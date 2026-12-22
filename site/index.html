@@ -39,7 +39,7 @@ nav a{display:inline-flex;align-items:center;min-height:44px;text-decoration:non
 nav .brand{font:700 20px "Familjen Grotesk",sans-serif;margin-right:auto;gap:10px}
 .lead{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:40px clamp(32px,6vw,88px);align-items:center;padding-top:clamp(28px,5vw,72px)}
 .lead h1{font-size:clamp(44px,5.8vw,76px)}.lead b{color:#fff}
-.meter{display:grid;gap:26px}.meter .bar i{height:56px}.meter .bar strong{font-size:32px}.meter .bar div>i{min-width:4px}
+.meter{display:grid;gap:22px}.meter h2{font-size:32px}.meter .bar i{height:56px}.meter .bar strong{font-size:32px}.meter .bar div>i{min-width:4px}
 .hero .meter .small{font-size:15px;color:#c4dcdf}
 .hero p{font-size:20px;color:#dcebec}
 
@@ -93,6 +93,7 @@ tfoot td{font-weight:600;border-top:2px solid var(--line)}
 .change{width:100%}.change td,.change th{text-align:left;padding:18px 24px 18px 0;font-size:19px;width:50%}
 .change thead th{font:700 24px "Familjen Grotesk",sans-serif}.change td:first-child{color:var(--soft)}.change td:last-child{font-weight:600}
 .two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:36px clamp(28px,5vw,72px)}
+.three{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:28px 40px}.three>div{border-top:3px solid var(--line);padding-top:16px;display:grid;gap:8px;align-content:start}.three>div:first-child{border-color:var(--coral)}
 .two>div{display:grid;gap:8px;align-content:start}
 
 .dark{background:var(--deep);color:#fff}.dark .soft{color:#c4dcdf}
@@ -106,7 +107,7 @@ tfoot td{font-weight:600;border-top:2px solid var(--line)}
 footer{background:#072f39;color:#dcebec;padding:26px max(5vw,16px);font-size:15px}
 footer div{max-width:1200px;margin:auto;display:flex;flex-wrap:wrap;gap:4px 26px;align-items:center}
 footer span{margin-right:auto}footer a{display:inline-flex;align-items:center;min-height:44px}
-@media(max-width:860px){.lead,.copy,.flow,.pair{grid-template-columns:minmax(0,1fr)}.steps{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:860px){.three{grid-template-columns:minmax(0,1fr)}.lead,.copy,.flow,.pair{grid-template-columns:minmax(0,1fr)}.steps{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:800px){nav a:not(.brand):not(.gh){display:none}}
 @media(max-width:600px){body{font-size:16px}.two{grid-template-columns:minmax(0,1fr)}
 .hex{grid-template-columns:minmax(0,1fr);justify-items:center;gap:8px}.part{width:100%}.part.core{width:min(100%,320px)}.way{display:none}
@@ -125,14 +126,15 @@ footer span{margin-right:auto}footer a{display:inline-flex;align-items:center;mi
   <div class="lead" id="top">
     <div class="stackv">
       <h1>We write software the wrong way.</h1>
-      <p>We write the same solution again and again, instead of writing it once and saying where it applies.</p>
+      <p>Take CRUD: create, read, update and delete. We write it again for every business object, instead of writing it once and saying where it applies.</p>
       <p><b>Write what is the same once, declare where it applies, and program only the difference.</b></p>
       <div class="links"><a href="#idea">See the idea</a><a href="https://github.com/de-braighter/declarative-hexagon">View on GitHub</a></div>
     </div>
     <div class="meter">
+      <h2>The code for CRUD</h2>
       <div class="slide"><label for="n">Business objects</label><input id="n" type="range" min="1" max="40" value="12"><output id="nv" for="n"></output></div>
       <div class="bars" id="bars" aria-live="polite"></div>
-      <p class="small">Lines of code for one application, projected from our own measurements without a framework. The skeleton is the shared part, written once for all business objects. <a href="#numbers">What was measured</a></p>
+      <p class="small">Lines of code for one application that only does CRUD, projected from our own measurements without a framework. The skeleton is the shared part, written once for all business objects. <a href="#numbers">What was measured</a></p>
     </div>
   </div>
 </header>
@@ -144,7 +146,7 @@ footer span{margin-right:auto}footer a{display:inline-flex;align-items:center;mi
     <div class="stackv">
       <h3>Measured: three examples, each built twice</h3>
       <table><thead><tr><th>Lines of code</th><th>The usual way</th><th>Declared</th></tr></thead>
-      <tbody><tr><td>Library</td><td>826</td><td>47</td></tr><tr><td>Lending desk</td><td>275</td><td>20</td></tr><tr><td>Master data in four systems</td><td>819</td><td>62</td></tr></tbody>
+      <tbody><tr><td>Library<br><span class="small soft">CRUD, loans with approval, messages</span></td><td>826</td><td>47</td></tr><tr><td>Lending desk<br><span class="small soft">Pickups with states, messages</span></td><td>275</td><td>20</td></tr><tr><td>Master data in four systems<br><span class="small soft">CRUD, copies kept in step by messages</span></td><td>819</td><td>62</td></tr></tbody>
       <tfoot><tr><td>Together</td><td>1920</td><td>129</td></tr></tfoot></table>
       <p class="small soft">Declared lines without the skeleton, which has 1757 lines of its own. Both builds keep the same contracts and pass the same tests.</p>
     </div>
@@ -153,7 +155,7 @@ footer span{margin-right:auto}footer a{display:inline-flex;align-items:center;mi
       <p>Neither side uses a framework. With one, the usual way needs fewer lines than shown here. How many was not measured.</p>
       <p>A business rule costs the same on both sides. It is the part worth writing.</p>
       <p>A shared skeleton is a dependency. Someone maintains it, and your team has to learn and trust it.</p>
-      <p class="small soft">The slider counts create, read, update, delete and list, without special cases. The contract is needed either way and is not counted.</p>
+      <p class="small soft">The slider at the top counts CRUD and a plain list, without search and without special cases. The contract is needed either way and is not counted.</p>
     </div>
   </div>
   <p><a href="https://github.com/de-braighter/declarative-hexagon/blob/main/docs/concept.md#the-proof-in-numbers">How it was measured, with every price</a></p>
@@ -170,7 +172,7 @@ footer span{margin-right:auto}footer a{display:inline-flex;align-items:center;mi
     <div class="stackv">
       <div class="huge">85<small>%</small></div>
       <div class="lines" id="lines" role="img" aria-label="183 lines of code, 156 of them copied"></div>
-      <p>In a small library application written the usual way, 156 of the 183 lines for members are the lines for books with the name replaced. <span class="soft">Measured in the project’s own example.</span></p>
+      <p>In a small library application written the usual way, 156 of the 183 lines for members are the lines for books with the name replaced. Both are plain CRUD. <span class="soft">Measured in the project’s own example.</span></p>
     </div>
   </div>
 </section>
@@ -185,7 +187,7 @@ footer span{margin-right:auto}footer a{display:inline-flex;align-items:center;mi
   <h2>Four steps from copying to declaring</h2>
   <ol class="steps">
     <li><svg viewBox="0 0 210 130" aria-hidden="true"><path class="s1" opacity=".35" d="M37 21.7L87 21.7L112 65L87 108.3L37 108.3L12 65z"/><path class="s1" opacity=".6" d="M75 21.7L125 21.7L150 65L125 108.3L75 108.3L50 65z"/><path class="so" style="stroke:var(--coral);stroke-width:5" d="M113 21.7L163 21.7L188 65L163 108.3L113 108.3L88 65z"/></svg>
-      <h3>Find the abstraction</h3><p>Look for what repeats and give it a name. Creating, reading, changing, deleting and listing is the clearest example.</p></li>
+      <h3>Find the abstraction</h3><p>Look for what repeats and give it a name. CRUD is the clearest example: create, read, update, delete and list.</p></li>
     <li><svg viewBox="0 0 210 130" aria-hidden="true"><path class="s1" d="M42 13.04L102 13.04L132 65L102 116.96L42 116.96L12 65z"/><path d="M52 10v110M92 10v110" stroke="var(--bg)" stroke-width="5"/></svg>
       <h3>Write one skeleton</h3><p>It covers the normal case completely, for every business object. That is the default.</p></li>
     <li><svg viewBox="0 0 210 130" aria-hidden="true"><path class="so" d="M42 13.04L102 13.04L132 65L102 116.96L42 116.96L12 65z"/><path class="sl" d="M52 13v104M92 13v104"/><circle class="s2" cx="72" cy="36" r="13"/><circle class="so" cx="72" cy="94" r="7"/><circle class="so" cx="38" cy="51" r="6"/><circle class="so" cx="38" cy="79" r="6"/><circle class="so" cx="106" cy="51" r="6"/><circle class="so" cx="106" cy="79" r="6"/></svg>
@@ -197,7 +199,7 @@ footer span{margin-right:auto}footer a{display:inline-flex;align-items:center;mi
 
 <section class="band peach" id="flow"><div class="stackv" style="gap:28px">
   <h2>Every request takes the same way</h2>
-  <p>A <b>driving adapter</b> receives the request, a <b>use case</b> does the work, and a <b>driven adapter</b> talks to a store. The answer returns the same way. Choose a business object to see what is different about it.</p>
+  <p>A <b>driving adapter</b> receives the request, a <b>use case</b> does the work, and a <b>driven adapter</b> talks to a store. The answer returns the same way. The example is CRUD for a small shop. Choose a business object to see what is different about it.</p>
   <div class="tabs" id="tabs" role="group" aria-label="Business object"></div>
   <div class="flow">
     <div class="stackv" style="gap:10px">
@@ -211,6 +213,17 @@ footer span{margin-right:auto}footer a{display:inline-flex;align-items:center;mi
     </div>
   </div>
   <p class="soft">What the application offers stands in an ordinary OpenAPI contract, without extensions. Which technology does the work is a choice: the example speaks REST and uses an SQL store, and it could just as well be a NoSQL store.</p>
+</div></section>
+
+<section class="band"><div class="stackv" style="gap:36px">
+  <div class="stackv"><h2>CRUD is the first case, not the only one</h2>
+  <p>It is where the copying is easiest to see. The same four steps apply wherever something repeats, and the examples show two more patterns.</p></div>
+  <div class="three">
+    <div><h3>CRUD</h3><p>Create, read, update, delete and list, for every business object. This is what the numbers at the top show.</p></div>
+    <div><h3>An action on an existing item</h3><p>Approve, cancel, ship. Load the item, check that the action is allowed now, change it and save it.</p></div>
+    <div><h3>Events</h3><p>A message triggers the same use case as a request, and a change sends a message to other systems.</p></div>
+  </div>
+  <p><a href="https://github.com/de-braighter/declarative-hexagon/blob/main/docs/patterns.md">More about the patterns beyond CRUD</a></p>
 </div></section>
 
 <section class="band peach"><div class="stackv" style="gap:36px">
