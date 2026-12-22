@@ -1,0 +1,282 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Declarative Hexagon</title>
+<meta name="description" content="Write what is the same once, declare where it applies, and program only the difference.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="canonical" href="https://de-braighter.github.io/declarative-hexagon/">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Declarative Hexagon">
+<meta property="og:description" content="Write what is the same once, declare where it applies, and program only the difference.">
+<meta property="og:url" content="https://de-braighter.github.io/declarative-hexagon/">
+<style>
+@font-face{font-family:"Familjen Grotesk";font-weight:700;font-display:swap;src:url(fonts/familjen-grotesk-latin-700-normal.woff2) format("woff2")}
+@font-face{font-family:"Instrument Sans";font-weight:400;font-display:swap;src:url(fonts/instrument-sans-latin-400-normal.woff2) format("woff2")}
+@font-face{font-family:"Instrument Sans";font-weight:600;font-display:swap;src:url(fonts/instrument-sans-latin-600-normal.woff2) format("woff2")}
+:root{color-scheme:light dark;
+--bg:light-dark(#fff,#07252d);--ink:light-dark(#0a2c35,#e9f3f3);--soft:light-dark(#47636a,#a9c3c7);
+--line:light-dark(#0a2c35,#5d8088);--peach:light-dark(#ffe6de,#123b45);--panel:light-dark(#fff,#0b2f38);
+--deep:#0c4552;--coral:#ff7458;--hot:light-dark(#b93517,#ff9a84);--usual:light-dark(#0c4552,#8fb9c0)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:24px;scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.55 "Instrument Sans",system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3,.big{font-family:"Familjen Grotesk","Instrument Sans",system-ui,sans-serif;line-height:1.05;margin:0;text-wrap:balance;letter-spacing:-.015em}
+h1{font-size:clamp(40px,5.4vw,68px)}h2{font-size:clamp(32px,4vw,48px)}h3{font-size:22px;line-height:1.2;letter-spacing:0}
+p{margin:0;max-width:62ch;text-wrap:pretty}a{color:inherit;text-underline-offset:3px}
+.band{padding:clamp(48px,7vw,104px) max(5vw,16px)}.band>*{max-width:1200px;margin-inline:auto}
+.stackv{display:grid;gap:20px}.soft{color:var(--soft)}.small{font-size:15px}
+:focus-visible{outline:3px solid var(--coral);outline-offset:3px}
+button{font:inherit;font-weight:600;min-height:46px;padding:8px 20px;border:0;border-radius:6px;cursor:pointer}
+code,pre{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace}
+pre{margin:0;overflow-x:auto;font-size:14.5px;line-height:1.6}
+
+.hero{background:var(--deep);color:#fff;padding-top:0;padding-bottom:clamp(48px,7vw,96px)}
+nav{display:flex;flex-wrap:wrap;align-items:center;gap:0 26px;padding-block:14px}
+nav a{display:inline-flex;align-items:center;min-height:44px;text-decoration:none}nav a:hover{text-decoration:underline}
+nav .brand{font:700 20px "Familjen Grotesk",sans-serif;margin-right:auto;gap:10px}
+.lead{display:grid;grid-template-columns:minmax(0,7fr) minmax(0,5fr);gap:28px clamp(32px,6vw,88px);align-items:end;padding-top:clamp(48px,9vw,130px)}
+.lead h1{font-size:clamp(46px,8vw,104px)}.lead b{color:#fff}
+.hero p{font-size:20px;color:#dcebec}
+
+
+.copy{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,6fr);gap:clamp(28px,6vw,88px);align-items:end}
+.huge{font:700 clamp(110px,19vw,240px)/.8 "Familjen Grotesk",sans-serif;letter-spacing:-.05em;margin-left:-.04em}
+.huge small{font-size:.45em;letter-spacing:0}
+.lines{display:grid;grid-template-columns:repeat(61,minmax(0,1fr));gap:2px}.lines i{height:14px;background:var(--usual)}.lines .n{background:var(--coral)}
+
+.ask{background:var(--coral);color:#2b0c04}
+.ask div{display:grid;gap:clamp(20px,3vw,36px)}
+.ask .old{font-size:clamp(24px,3vw,36px);text-decoration:line-through;text-decoration-thickness:2px}
+.ask .new{font-size:clamp(42px,7.4vw,92px)}
+.ask p:last-child{font-size:20px}
+
+.steps{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:32px 28px}
+.steps li{display:grid;gap:12px;align-content:start}
+.steps svg{width:100%;max-width:210px;height:auto}
+.s1{fill:var(--usual)}.s2{fill:var(--coral)}.so{fill:none;stroke:var(--usual);stroke-width:2.5}.sl{stroke:var(--usual);stroke-width:2.5;fill:none}
+
+.peach{background:var(--peach)}
+.tabs{display:flex;flex-wrap:wrap;gap:8px}
+.tabs button{background:transparent;color:var(--ink);box-shadow:inset 0 0 0 1.5px var(--line)}
+.tabs [aria-pressed=true]{background:var(--ink);color:var(--bg)}
+.flow{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,1fr);gap:36px;align-items:center}
+.hex{display:grid;grid-template-columns:minmax(0,1fr) 320px minmax(0,1fr);align-items:center}
+.part{display:grid;gap:8px;text-align:center;font-size:15px;line-height:1.3;color:#fff;background:#1c6473;border-radius:8px;padding:16px 10px}
+.part b{font:700 18px/1.15 "Familjen Grotesk",sans-serif}
+.part span,.part em{font-style:normal;border-radius:6px;padding:6px 8px;border:1.5px dashed #8fc0c8;transition:background .3s}
+.part em{border:0;padding:4px 0}
+/* The hexagon is regular: width to height is 2 to the square root of 3. */
+.part.core{aspect-ratio:2/1.7320508;border-radius:0;background:var(--deep);clip-path:polygon(25% 0,75% 0,100% 50%,75% 100%,25% 100%,0 50%);align-content:center;justify-items:center;padding:0}
+.core span{width:46%}.core em{width:66%}
+.part .on{background:var(--coral);color:#2b0c04;border:1.5px solid var(--coral);font-weight:600;padding:6px 8px}
+.way{display:flex;justify-content:space-between;gap:16px;font-size:15px}
+.note pre{font-size:13px}.note{background:var(--panel);border-radius:8px;padding:18px 20px;min-height:196px}
+
+.slide{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:8px 20px;align-items:center;font-weight:600}
+.slide output{font:700 40px/1 "Familjen Grotesk",sans-serif;min-width:1.3em;text-align:right;font-variant-numeric:tabular-nums}
+input[type=range]{width:100%;height:44px;accent-color:var(--coral);margin:0}
+.bars{display:grid;gap:18px}.bar{display:grid;gap:6px}
+.bar div{display:flex;align-items:center;gap:12px}
+.bar i{height:40px;background:var(--usual);min-width:3px;flex:none}.bar.dec i{background:var(--coral)}
+.bar strong{font:700 26px/1 "Familjen Grotesk",sans-serif;font-variant-numeric:tabular-nums}
+.pair{display:grid;grid-template-columns:minmax(0,3fr) minmax(0,2fr);gap:clamp(32px,5vw,72px);align-items:start}
+table{border-collapse:collapse;width:100%;font-variant-numeric:tabular-nums}
+th,td{text-align:right;padding:12px 0 12px 12px;border-top:1px solid color-mix(in srgb,var(--line) 35%,transparent);vertical-align:baseline}
+th:first-child,td:first-child{text-align:left;padding-left:0}thead th{border:0;font-size:15px;line-height:1.3}
+tfoot td{font-weight:600;border-top:2px solid var(--line)}
+.caveat{border-top:2px solid var(--line);padding-top:20px;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:20px 36px}
+
+.change{width:100%}.change td,.change th{text-align:left;padding:18px 24px 18px 0;font-size:19px;width:50%}
+.change thead th{font:700 24px "Familjen Grotesk",sans-serif}.change td:first-child{color:var(--soft)}.change td:last-child{font-weight:600}
+.two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:36px clamp(28px,5vw,72px)}
+.two>div{display:grid;gap:8px;align-content:start}
+
+.dark{background:var(--deep);color:#fff}.dark .soft{color:#c4dcdf}
+.dark pre{background:#072f39;border-radius:8px;padding:20px}
+.dark .part2{display:grid;gap:20px;align-content:start}
+.links{display:flex;flex-wrap:wrap;gap:10px}
+.links a{display:inline-flex;align-items:center;min-height:46px;padding:8px 20px;border-radius:6px;font-weight:600;text-decoration:none;box-shadow:inset 0 0 0 1.5px #8fb9c0}
+.links a:first-child{background:var(--coral);color:#2b0c04;box-shadow:none}
+.bar1{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:10px}
+#copy{background:transparent;color:#fff;box-shadow:inset 0 0 0 1.5px #8fb9c0}
+footer{background:#072f39;color:#dcebec;padding:26px max(5vw,16px);font-size:15px}
+footer div{max-width:1200px;margin:auto;display:flex;flex-wrap:wrap;gap:4px 26px;align-items:center}
+footer span{margin-right:auto}footer a{display:inline-flex;align-items:center;min-height:44px}
+@media(max-width:860px){.lead,.copy,.flow,.pair{grid-template-columns:minmax(0,1fr)}.steps{grid-template-columns:repeat(2,minmax(0,1fr))}.caveat{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:800px){nav a:not(.brand):not(.gh){display:none}}
+@media(max-width:600px){body{font-size:16px}.two{grid-template-columns:minmax(0,1fr)}
+.hex{grid-template-columns:minmax(0,1fr);justify-items:center;gap:8px}.part{width:100%}.part.core{width:min(100%,320px)}.way{display:none}
+.change td,.change th{font-size:16px;padding-right:14px}.slide{grid-template-columns:minmax(0,1fr) auto}.slide input{grid-column:1/-1;grid-row:2}}
+@media(max-width:420px){.steps{grid-template-columns:minmax(0,1fr)}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important;scroll-behavior:auto!important}}
+</style>
+</head>
+<body>
+<header class="band hero">
+  <nav aria-label="Main">
+    <a class="brand" href="#top"><svg width="28" height="26" viewBox="0 0 28 26" aria-hidden="true"><path d="M7.5 1.74L20.5 1.74L27 13L20.5 24.26L7.5 24.26L1 13z" fill="#ffd9cf"/><path d="M10.5 1.74h7v22.52h-7z" fill="#ff7458"/></svg>Declarative Hexagon</a>
+    <a href="#idea">The idea</a><a href="#flow">How it works</a><a href="#numbers">The numbers</a><a href="#start">Try it</a>
+    <a class="gh" href="https://github.com/de-braighter/declarative-hexagon">GitHub</a>
+  </nav>
+  <div class="lead" id="top">
+    <h1>We write software the wrong way.</h1>
+    <div class="stackv">
+      <p>We write the same solution again and again, instead of writing it once and saying where it applies.</p>
+      <p><b>Write what is the same once, declare where it applies, and program only the difference.</b></p>
+      <div class="links"><a href="#idea">See the idea</a><a href="https://github.com/de-braighter/declarative-hexagon">View on GitHub</a></div>
+    </div>
+  </div>
+</header>
+<main>
+<section class="band">
+  <div class="copy">
+    <div class="stackv">
+      <h2>Every new case starts as a copy</h2>
+      <p>An application has to manage customers, so we write the code and the tests for customers. Then articles are added. We copy everything, replace “customer” with “article” and are done.</p>
+      <p>After thirty business objects, the same thing is written thirty times, and tested thirty times. The one rule that matters gets lost in between. An improvement has to be repeated in every copy.</p>
+      <p>This is not careless work. Without a shared skeleton there is no other place to put what is the same.</p>
+    </div>
+    <div class="stackv">
+      <div class="huge">85<small>%</small></div>
+      <div class="lines" id="lines" role="img" aria-label="183 lines of code, 156 of them copied"></div>
+      <p>In a small library application written the usual way, 156 of the 183 lines for members are the lines for books with the name replaced. <span class="soft">Measured in the project’s own example.</span></p>
+    </div>
+  </div>
+</section>
+
+<section class="band ask" id="idea"><div>
+  <p class="big old">How do I program this case?</p>
+  <p class="big new" style="max-width:none">What is different about this case?</p>
+  <p>Everything that is not different has already been solved and should not be written again. What is different should be visible, and nothing else.</p>
+</div></section>
+
+<section class="band"><div class="stackv" style="gap:44px">
+  <h2>Four steps from copying to declaring</h2>
+  <ol class="steps">
+    <li><svg viewBox="0 0 210 130" aria-hidden="true"><path class="s1" opacity=".35" d="M37 21.7L87 21.7L112 65L87 108.3L37 108.3L12 65z"/><path class="s1" opacity=".6" d="M75 21.7L125 21.7L150 65L125 108.3L75 108.3L50 65z"/><path class="so" style="stroke:var(--coral);stroke-width:5" d="M113 21.7L163 21.7L188 65L163 108.3L113 108.3L88 65z"/></svg>
+      <h3>Find the abstraction</h3><p>Look for what repeats and give it a name. Creating, reading, changing, deleting and listing is the clearest example.</p></li>
+    <li><svg viewBox="0 0 210 130" aria-hidden="true"><path class="s1" d="M42 13.04L102 13.04L132 65L102 116.96L42 116.96L12 65z"/><path d="M52 10v110M92 10v110" stroke="var(--bg)" stroke-width="5"/></svg>
+      <h3>Write one skeleton</h3><p>It covers the normal case completely, for every business object. That is the default.</p></li>
+    <li><svg viewBox="0 0 210 130" aria-hidden="true"><path class="so" d="M42 13.04L102 13.04L132 65L102 116.96L42 116.96L12 65z"/><path class="sl" d="M52 13v104M92 13v104"/><circle class="s2" cx="72" cy="36" r="13"/><circle class="so" cx="72" cy="94" r="7"/><circle class="so" cx="38" cy="51" r="6"/><circle class="so" cx="38" cy="79" r="6"/><circle class="so" cx="106" cy="51" r="6"/><circle class="so" cx="106" cy="79" r="6"/></svg>
+      <h3>Leave hooks for what deviates</h3><p>Before and after every step there is a named place. Your own rule goes there, as ordinary code.</p></li>
+    <li><svg viewBox="0 0 210 130" aria-hidden="true"><path class="so" d="M12 8h150v114H12z"/><path class="sl" stroke-width="6" d="M30 32h64M30 54h84M30 98h54"/><path d="M30 76h112" stroke="var(--coral)" stroke-width="9"/></svg>
+      <h3>Configure where it is needed</h3><p>One short file says which business objects exist and names their special cases. It connects, it does not compute.</p></li>
+  </ol>
+</div></section>
+
+<section class="band peach" id="flow"><div class="stackv" style="gap:28px">
+  <h2>Every request takes the same way</h2>
+  <p>A <b>driving adapter</b> receives the request, a <b>use case</b> does the work, and a <b>driven adapter</b> talks to a store. The answer returns the same way. Choose a business object to see what is different about it.</p>
+  <div class="tabs" id="tabs" role="group" aria-label="Business object"></div>
+  <div class="flow">
+    <div class="stackv" style="gap:10px">
+      <div class="way"><span>Request comes in →</span><span>→ to the store</span></div>
+      <div class="hex" id="hex"></div>
+      <div class="way"><span>← Answer goes out</span><span>back from the store ←</span></div>
+    </div>
+    <div class="stackv">
+      <h3 id="say"></h3><p id="why"></p>
+      <div class="note stackv" style="gap:10px;align-content:start"><p class="small soft">All that is declared for it</p><pre id="yaml"></pre></div>
+    </div>
+  </div>
+  <p class="soft">What the application offers stands in an ordinary OpenAPI contract, without extensions. Which technology does the work is a choice: the example speaks REST and uses an SQL store, and it could just as well be a NoSQL store.</p>
+</div></section>
+
+<section class="band" id="numbers"><div class="stackv" style="gap:44px">
+  <div class="stackv"><h2>What a team gains</h2>
+  <p>The numbers are meant to show the benefit, not to rank one way of working above another. Move the slider to see how the code grows with each business object.</p></div>
+  <div class="pair">
+    <div class="stackv" style="gap:26px">
+      <div class="slide"><label for="n">Business objects</label><input id="n" type="range" min="1" max="40" value="12"><output id="nv" for="n"></output></div>
+      <div class="bars" id="bars" aria-live="polite"></div>
+      <p class="small soft">Lines of code, projected from the measured prices: one application, with create, read, update, delete and list, without special cases. The contract is needed either way and is not counted.</p>
+    </div>
+    <div class="stackv">
+      <h3>Measured: three examples, each built twice</h3>
+      <table><thead><tr><th>Lines of code</th><th>The usual way</th><th>Declared</th></tr></thead>
+      <tbody><tr><td>Library</td><td>826</td><td>47</td></tr><tr><td>Lending desk</td><td>275</td><td>20</td></tr><tr><td>Master data in four systems</td><td>819</td><td>62</td></tr></tbody>
+      <tfoot><tr><td>Together</td><td>1920</td><td>129</td></tr></tfoot></table>
+      <p class="small soft">Declared lines without the skeleton, which has 1757 lines of its own. Both builds keep the same contracts and pass the same tests.</p>
+    </div>
+  </div>
+  <div class="caveat">
+    <p>Neither side uses a framework. With one, the usual way needs fewer lines than shown here. How many was not measured.</p>
+    <p>A business rule costs the same on both sides. It is the part worth writing.</p>
+    <p>A shared skeleton is a dependency. Someone maintains it, and your team has to learn and trust it.</p>
+  </div>
+  <p><a href="https://github.com/de-braighter/declarative-hexagon/blob/main/docs/concept.md#the-proof-in-numbers">How it was measured, with every price</a></p>
+</div></section>
+
+<section class="band peach"><div class="stackv" style="gap:36px">
+  <h2>From copying code to designing the API</h2>
+  <table class="change"><thead><tr><th>Today</th><th>Declarative</th></tr></thead><tbody>
+  <tr><td>A new case is a copy.</td><td>A new case is a piece of contract and one line.</td></tr>
+  <tr><td>An improvement has to be repeated everywhere.</td><td>An improvement takes effect everywhere.</td></tr>
+  <tr><td>The special hides among the same.</td><td>Only the special is written down.</td></tr>
+  <tr><td>Tests grow with the number of cases.</td><td>Handwritten tests grow with the number of deviations.</td></tr></tbody></table>
+  <p>What remains is the work that needs judgment: designing the contract, choosing what applies where, and programming the rule that really is special. The standard tests are derived from the contract, 53 of them for the library example.</p>
+</div></section>
+
+<section class="band"><div class="stackv" style="gap:40px">
+  <h2>Fair objections</h2>
+  <div class="two">
+    <div><h3>“That is just a framework.”</h3><p>The means are old: templates, defaults, hooks and configuration. But we mostly leave them to the frameworks and keep copying in our own code. The point is to think about your own application this way.</p></div>
+    <div><h3>“A wrong abstraction is worse than a copy.”</h3><p>That is true. So wait until the repetition really shows, and keep the way out open. If a skeleton needs more and more switches, it is two skeletons.</p></div>
+    <div><h3>“Then we end up programming in YAML.”</h3><p>No. The configuration names and connects. As soon as something has to be decided or computed, it belongs into a hook, as code.</p></div>
+    <div><h3>“You can no longer see what happens.”</h3><p>The skeleton is ordinary code that you can read and debug. It is one place instead of thirty.</p></div>
+  </div>
+</div></section>
+
+<section class="band dark" id="start"><div class="pair">
+  <div class="part2">
+    <h2>Try the example</h2>
+    <p>You need Java 21 and Maven. The commands run the tests and start a small shop.</p>
+    <pre id="cmd">git clone https://github.com/de-braighter/declarative-hexagon
+cd declarative-hexagon/java
+mvn test
+mvn compile exec:java -pl examples -am</pre>
+    <div class="bar1"><button id="copy">Copy commands</button></div>
+    <div class="links"><a href="https://github.com/de-braighter/declarative-hexagon/blob/main/docs/concept.md">Read the concept</a><a href="https://github.com/de-braighter/declarative-hexagon">View on GitHub</a><a href="https://github.com/de-braighter/declarative-hexagon/blob/main/CONTRIBUTING.md">Contribute</a></div>
+  </div>
+  <div class="part2">
+    <h3>Where the project stands</h3>
+    <p>The examples show the idea and are not a finished framework. There is no sign-in, and the data lives in memory.</p>
+    <p>The implementation is in Java. The same declarations can also become a <a href="https://github.com/de-braighter/declarative-hexagon/blob/main/docs/spring.md">Spring Boot application</a>.</p>
+    <p>No packages are published yet, so you build it from the source.</p>
+    <p>Implementations in other languages are welcome.</p>
+  </div>
+</div></section>
+</main>
+<footer><div><span>Declarative Hexagon, declarative ports and adapters</span><a href="https://github.com/de-braighter/declarative-hexagon/blob/main/LICENSE">Apache License 2.0</a><a href="https://github.com/de-braighter/declarative-hexagon/blob/main/GOVERNANCE.md">Governance</a><a href="https://github.com/de-braighter/declarative-hexagon/blob/main/SECURITY.md">Security</a></div></footer>
+<script>
+{
+const $=i=>document.getElementById(i);
+$('lines').innerHTML=Array.from({length:183},(_,i)=>`<i${i%61>51?' class="n"':''}></i>`).join('');
+
+const items={
+ Customers:{on:{},say:'Nothing is different',why:'One line says that customers exist. Everything else is the default.',y:'/customers: {}'},
+ Articles:{on:{'2q':'reads from the store, only up to the highest price'},say:'One special search',why:'Articles can also be searched by their highest price. And the store uses other names for them.',y:'/articles:\n  table: product\n  columns: { label: product_name }\n  hooks:\n    driven.query: priceLimit'},
+ Contracts:{on:{'1b':'at most 60 months?'},say:'One business rule',why:'A contract runs for at most 60 months. The rule is checked before a contract is created or changed.',y:'/contracts:\n  hooks:\n    usecase.beforeCreate: limitDuration\n    usecase.beforeUpdate: limitDuration'},
+ Currencies:{on:{'2q':'own code: a fixed list instead of the store'},say:'One part replaced',why:'Currencies come from a fixed list. The other two parts stay as they are and do not notice.',y:'/currencies:\n  driven: fixedCurrencies'}};
+const parts=[['Driving adapter','receives and translates'],['Use case','does the work'],['Driven adapter','reads and writes the store']];
+const pick=n=>{const t=items[n];
+ $('tabs').innerHTML=Object.keys(items).map(k=>`<button id="t-${k}" aria-pressed="${k===n}">${k}</button>`).join('');
+ $('hex').innerHTML=parts.map(([name,does],i)=>{const c=(k,d,tag)=>`<${tag}${t.on[i+k]?' class="on"':''}>${t.on[i+k]||d}</${tag}>`;
+  return `<div class="part${i===1?' core':''}"><b>${name}</b>${c('b','before','span')}${c('q',does,'em')}${c('a','after','span')}</div>`}).join('');
+ $('say').textContent=t.say;$('why').textContent=t.why;$('yaml').textContent=t.y};
+$('tabs').onclick=e=>{const b=e.target.closest('button');if(b){const id=b.id;pick(b.textContent);$(id).focus()}};
+pick('Contracts');
+
+// Prices from docs/concept.md: 141 + 183 per resource, 3 + 1 per resource, skeleton 1757.
+const draw=()=>{const n=+$('n').value,u=141+183*n,d=3+n,o=1757+d,m=Math.max(u,o);$('nv').textContent=n;
+ $('bars').innerHTML=[['The usual way',u,''],['Declared, and you write the skeleton yourself',o,'dec'],['Declared, with a skeleton that already exists',d,'dec']]
+ .map(([l,v,c])=>`<div class="bar ${c}"><span>${l}</span><div><i style="width:calc((100% - 92px)*${v/m})"></i><strong>${v}</strong></div></div>`).join('')};
+$('n').oninput=draw;draw();
+$('copy').onclick=async()=>{try{await navigator.clipboard.writeText($('cmd').textContent);$('copy').textContent='Copied'}catch{$('copy').textContent='Select the text to copy it'}setTimeout(()=>$('copy').textContent='Copy commands',2000)};
+}
+</script>
+</body>
+</html>
