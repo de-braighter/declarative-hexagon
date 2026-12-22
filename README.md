@@ -92,6 +92,14 @@ registry.hook("limitDuration", ObjectNode.class, ObjectNode.class, Shop::limitDu
 
 The compiler checks the hook against its types, and the application checks at start that the types fit every point the hook is woven into. `limitDuration` fits `Create` and `Update`. Woven into `usecase.beforeRead`, it is reported before the first request.
 
+The weaver checks the hooks it finds. Only the shop knows that [both writes](example/shop/weave.yaml) require `limitDuration`.
+The standalone and slim Spring shops check both bindings before serving requests.
+The Spring example build runs the same check before generating the readable shop.
+
+The [shop tests](java/examples/src/test/java/cloud/debraighter/hexagon/examples/ShopSuite.java) check the business outcome across all three implementations.
+Creating or updating a contract for 60 months succeeds. At 61 months the rule rejects it with 422.
+Zero months violates the [request schema](example/shop/openapi.yaml) and returns 400. Neither rejection changes stored contracts.
+
 Because the flow is the same everywhere, hooks also work on a part that was replaced by a class of your own. Think of it as the lifecycle of a hexagon: a call enters through the driving adapter, passes the use case and the driven adapter, reaches the store and returns the same way.
 
 The only point outside the matrix is `driven.query` for custom SQL conditions.

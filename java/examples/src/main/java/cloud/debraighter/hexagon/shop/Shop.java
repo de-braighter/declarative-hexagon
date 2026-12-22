@@ -24,11 +24,17 @@ public final class Shop {
   }
 
   public static Server start(int port, Path weaveFile, String database) throws IOException {
-    return new Server(port, Weaver.weave(weaveFile, registry(database)));
+    var woven = Weaver.weave(weaveFile, registry(database));
+    ShopBindings.check(woven);
+    return new Server(port, woven);
   }
 
   public static Registry registry(String database) {
-    return Start.registry(database, new InMemoryBroker())
+    return Start.registry(database, new InMemoryBroker()).with(Shop::register);
+  }
+
+  public static void register(Registry registry) {
+    registry
         .hook("limitDuration", ObjectNode.class, ObjectNode.class, Shop::limitDuration)
         .queryHook("priceLimit", Shop::priceLimit)
         .driven("fixedCurrencies", FixedCurrencies::new);

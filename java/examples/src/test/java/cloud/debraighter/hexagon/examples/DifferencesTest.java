@@ -5,6 +5,7 @@ import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import cloud.debraighter.hexagon.shop.Shop;
+import cloud.debraighter.hexagon.shop.ShopBindings;
 import cloud.debraighter.hexagon.messages.InMemoryBroker;
 import cloud.debraighter.hexagon.messages.MessageDelegate;
 import cloud.debraighter.hexagon.library.Library;
@@ -23,22 +24,30 @@ import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.CsvSource;
+import org.junit.jupiter.params.provider.ValueSource;
 
 /** Tests what was written by hand: the special cases and the weaving itself. */
 class DifferencesTest {
   @TempDir Path directory;
 
-  @Test
-  void contractsAreLimitedTo60Months() throws Exception {
-    try (Server server = Shop.start(0, Path.of("../../example/shop/weave.yaml"), "rule")) {
-      Http http = new Http(server.uri());
-      var created = http.send("POST", "/contracts", "{\"title\":\"A\",\"months\":60}");
-      assertEquals(201, created.status());
-      assertEquals(422, http.send("POST", "/contracts", "{\"title\":\"A\",\"months\":61}").status());
-      String path = "/contracts/" + created.body().path("id").asText();
-      assertEquals(422, http.send("PUT", path, "{\"title\":\"A\",\"months\":61}").status());
-      assertEquals(60, http.send("GET", path, "").body().path("months").asInt());
-    }
+  @ParameterizedTest
+  @ValueSource(strings = {"usecase.beforeCreate", "usecase.beforeUpdate"})
+  void shopRequiresTheDurationRuleBeforeGeneration(String point) throws Exception {
+    Path file = weaveFile(point + ": limitDuration", "");
+    var error = assertThrows(IllegalArgumentException.class, () -> ShopBindings.main(new String[] {file.toString()}));
+    assertTrue(error.getMessage().contains("/contracts requires " + point + ": limitDuration"), error::getMessage);
+  }
+
+  @ParameterizedTest
+  @ValueSource(strings = {"usecase.beforeCreate", "usecase.beforeUpdate"})
+  void shopRequiresTheDurationRuleBeforeServing(String point) throws Exception {
+    Path file = weaveFile(point + ": limitDuration", "");
+    var error = assertThrows(IllegalArgumentException.class, () -> {
+      try (Server ignored = Shop.start(0, file, "missingRule")) {}
+    });
+    assertTrue(error.getMessage().contains("/contracts"), error::getMessage);
+    assertTrue(error.getMessage().contains(point), error::getMessage);
+    assertTrue(error.getMessage().contains("limitDuration"), error::getMessage);
   }
 
   @Test
