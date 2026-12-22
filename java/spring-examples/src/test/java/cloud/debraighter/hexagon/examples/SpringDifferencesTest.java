@@ -41,14 +41,26 @@ class SpringDifferencesTest {
   @TempDir Path directory;
 
   @ParameterizedTest
+  @ValueSource(strings = {"usecase.beforeCreate", "usecase.beforeUpdate"})
+  void slimShopRequiresTheDurationRuleBeforeServing(String point) throws Exception {
+    Files.copy(EXAMPLES.resolve("shop/openapi.yaml"), directory.resolve("openapi.yaml"));
+    String original = Files.readString(EXAMPLES.resolve("shop/weave.yaml"));
+    Path weave = Files.writeString(directory.resolve("weave.yaml"), original.replace(point + ": limitDuration", ""));
+    var error = assertThrows(IllegalArgumentException.class, () -> {
+      try (var ignored = SpringApplications.slim(cloud.debraighter.spring.slim.shop.ShopApplication.class,
+          weave, new InMemoryBroker())) {}
+    });
+    assertTrue(error.getMessage().contains("/contracts requires " + point + ": limitDuration"), error::getMessage);
+  }
+
+  @ParameterizedTest
   @ValueSource(strings = {"readable", "slim"})
-  void theShopHasItsRuleItsQueryAndItsCurrencies(String kind) throws Exception {
+  void theShopHasItsQueryAndItsCurrencies(String kind) throws Exception {
     InMemoryBroker broker = new InMemoryBroker();
     try (ConfigurableApplicationContext shop = kind.equals("slim")
         ? SpringApplications.slim(cloud.debraighter.spring.slim.shop.ShopApplication.class, EXAMPLES.resolve("shop/weave.yaml"), broker)
         : SpringApplications.readable(cloud.debraighter.spring.readable.shop.ShopApplication.class, null, broker)) {
       Http http = new Http(SpringApplications.uri(shop));
-      assertEquals(422, http.send("POST", "/contracts", "{\"title\":\"A\",\"months\":61}").status());
       assertEquals("Swiss franc", http.send("GET", "/currencies/CHF", "").body().path("name").asText());
       for (String price : new String[] {"1", "2.5", "3"}) {
         http.send("POST", "/articles", "{\"label\":\"A\",\"available\":true,\"price\":" + price + "}");

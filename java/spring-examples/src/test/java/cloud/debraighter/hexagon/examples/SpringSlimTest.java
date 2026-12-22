@@ -41,13 +41,8 @@ class SpringSlimTest {
   }
 
   @Nested
-  class Shop extends ContractSuite {
+  class Shop extends ShopSuite {
     private ConfigurableApplicationContext application;
-
-    @Override
-    Path weave() {
-      return Path.of("../../example/shop/weave.yaml");
-    }
 
     @Override
     URI start(InMemoryBroker broker) {

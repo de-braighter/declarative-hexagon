@@ -13,6 +13,7 @@
 
   <properties>
     <examples>${project.basedir}/../../example</examples>
+    <shop.weave>${examples}/shop/weave.yaml</shop.weave>
     <applications>${project.build.directory}/applications</applications>
   </properties>
 
@@ -83,6 +84,18 @@
       <version>${project.version}</version>
       <scope>provided</scope>
     </dependency>
+    <!-- The slim shop shares the standalone shop's rules. Spring supplies the infrastructure. -->
+    <dependency>
+      <groupId>cloud.debraighter</groupId>
+      <artifactId>hexagon-examples</artifactId>
+      <version>${project.version}</version>
+      <exclusions>
+        <exclusion>
+          <groupId>cloud.debraighter</groupId>
+          <artifactId>hexagon-start</artifactId>
+        </exclusion>
+      </exclusions>
+    </dependency>
     <dependency>
       <groupId>cloud.debraighter</groupId>
       <artifactId>hexagon-examples</artifactId>
@@ -110,6 +123,21 @@
         <artifactId>exec-maven-plugin</artifactId>
         <executions>
           <execution>
+            <id>check-shop-bindings</id>
+            <phase>generate-sources</phase>
+            <goals>
+              <goal>java</goal>
+            </goals>
+            <configuration>
+              <skip>false</skip>
+              <mainClass>cloud.debraighter.hexagon.shop.ShopBindings</mainClass>
+              <classpathScope>compile</classpathScope>
+              <arguments>
+                <argument>${shop.weave}</argument>
+              </arguments>
+            </configuration>
+          </execution>
+          <execution>
             <id>generate-applications</id>
             <phase>generate-sources</phase>
             <goals>
@@ -129,7 +157,7 @@
                 <argument>cloud.debraighter.spring.readable.desk</argument>
                 <argument>${applications}/readable/desk</argument>
                 <argument>readable</argument>
-                <argument>${examples}/shop/weave.yaml</argument>
+                <argument>${shop.weave}</argument>
                 <argument>cloud.debraighter.spring.readable.shop</argument>
                 <argument>${applications}/readable/shop</argument>
                 <argument>readable</argument>
@@ -149,7 +177,7 @@
                 <argument>cloud.debraighter.spring.slim.desk</argument>
                 <argument>${applications}/slim/desk</argument>
                 <argument>slim</argument>
-                <argument>${examples}/shop/weave.yaml</argument>
+                <argument>${shop.weave}</argument>
                 <argument>cloud.debraighter.spring.slim.shop</argument>
                 <argument>${applications}/slim/shop</argument>
                 <argument>slim</argument>

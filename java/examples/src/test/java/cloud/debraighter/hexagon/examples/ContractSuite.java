@@ -58,7 +58,7 @@ abstract class ContractSuite {
     stop();
   }
 
-  private JsonNode openapi() throws Exception {
+  JsonNode openapi() throws Exception {
     return YAML.readTree(weave().resolveSibling(YAML.readTree(weave().toFile()).path("openapi").asText()).toFile());
   }
 

@@ -87,7 +87,15 @@ It adds hooks and parts, and it replaces a default when it uses the same name, s
 
 ## The same tests
 
-The [test skeleton](../java/examples/src/test/java/cloud/debraighter/hexagon/examples/ContractSuite.java) derives its tests from the contracts. The [Spring examples](../java/spring-examples) are generated during the build, five applications in each form, and the 142 tests of these five run against both. [Tests of their own](../java/spring-examples/src/test/java/cloud/debraighter/hexagon/examples/SpringDifferencesTest.java) cover only what the contracts do not say.
+The [test skeleton](../java/examples/src/test/java/cloud/debraighter/hexagon/examples/ContractSuite.java) derives its tests from the contracts.
+The build generates five [Spring examples](../java/spring-examples) in each form and runs the same suites against both.
+The [shop suite](../java/examples/src/test/java/cloud/debraighter/hexagon/examples/ShopSuite.java) also checks the duration rule on both writes and validates the error bodies against OpenAPI.
+
+The slim shop reuses the [standalone shop](../java/examples/src/main/java/cloud/debraighter/hexagon/shop/Shop.java) through the examples module.
+Both check the duration hooks at startup. The readable shop takes its bindings from the weave file at generation time.
+The example build runs the [same check](../java/examples/src/main/java/cloud/debraighter/hexagon/shop/ShopBindings.java) before generation, even when tests are skipped.
+The shared tests check the generated behaviour during the build.
+[Spring-specific tests](../java/spring-examples/src/test/java/cloud/debraighter/hexagon/examples/SpringDifferencesTest.java) also cover startup, generation and custom queries.
 
 ## Limits
 

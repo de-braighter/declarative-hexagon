@@ -46,13 +46,20 @@ paths:
     get: { responses: { "200": { $ref: "#/components/responses/Contracts" } } }
     post:
       requestBody: { $ref: "#/components/requestBodies/Contract" }
-      responses: { "201": { $ref: "#/components/responses/Contract" } }
+      responses:
+        "201": { $ref: "#/components/responses/Contract" }
+        "400": { $ref: "#/components/responses/Invalid" }
+        "422": { $ref: "#/components/responses/DurationExceeded" }
   /contracts/{id}:
     parameters: [ { $ref: "#/components/parameters/id" } ]
     get: { responses: { "200": { $ref: "#/components/responses/Contract" } } }
     put:
       requestBody: { $ref: "#/components/requestBodies/Contract" }
-      responses: { "200": { $ref: "#/components/responses/Contract" } }
+      responses:
+        "200": { $ref: "#/components/responses/Contract" }
+        "400": { $ref: "#/components/responses/Invalid" }
+        "404": { $ref: "#/components/responses/NotFound" }
+        "422": { $ref: "#/components/responses/DurationExceeded" }
 
   # Currencies are read only.
   /currencies:
@@ -104,6 +111,12 @@ components:
       examples:
         - { title: Support, months: 12 }
         - { title: Support plus, months: 24 }
+    Problem:
+      type: object
+      required: [status, detail]
+      properties:
+        status: { type: integer }
+        detail: { type: string }
     Currency:
       type: object
       required: [id, name]
@@ -117,6 +130,9 @@ components:
     Contract: { required: true, content: { application/json: { schema: { $ref: "#/components/schemas/Contract" } } } }
 
   responses:
+    Invalid: { description: The request is invalid, content: { application/problem+json: { schema: { $ref: "#/components/schemas/Problem" } } } }
+    NotFound: { description: No such contract, content: { application/problem+json: { schema: { $ref: "#/components/schemas/Problem" } } } }
+    DurationExceeded: { description: A contract runs for at most 60 months, content: { application/problem+json: { schema: { $ref: "#/components/schemas/Problem" } } } }
     Customer: { description: One customer, content: { application/json: { schema: { $ref: "#/components/schemas/Customer" } } } }
     Customers: { description: One page of customers, headers: { X-Total-Count: { $ref: "#/components/headers/total" } }, content: { application/json: { schema: { type: array, items: { $ref: "#/components/schemas/Customer" } } } } }
     Article: { description: One article, content: { application/json: { schema: { $ref: "#/components/schemas/Article" } } } }
