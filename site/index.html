@@ -33,12 +33,14 @@ button{font:inherit;font-weight:600;min-height:46px;padding:8px 20px;border:0;bo
 code,pre{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace}
 pre{margin:0;overflow-x:auto;font-size:14.5px;line-height:1.6}
 
-.hero{background:var(--deep);color:#fff;padding-top:0;padding-bottom:clamp(48px,7vw,96px)}
+.hero{color-scheme:dark;background:var(--deep);color:#fff;padding-top:0;padding-bottom:clamp(48px,7vw,96px)}
 nav{display:flex;flex-wrap:wrap;align-items:center;gap:0 26px;padding-block:14px}
 nav a{display:inline-flex;align-items:center;min-height:44px;text-decoration:none}nav a:hover{text-decoration:underline}
 nav .brand{font:700 20px "Familjen Grotesk",sans-serif;margin-right:auto;gap:10px}
-.lead{display:grid;grid-template-columns:minmax(0,7fr) minmax(0,5fr);gap:28px clamp(32px,6vw,88px);align-items:end;padding-top:clamp(48px,9vw,130px)}
-.lead h1{font-size:clamp(46px,8vw,104px)}.lead b{color:#fff}
+.lead{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:40px clamp(32px,6vw,88px);align-items:center;padding-top:clamp(28px,5vw,72px)}
+.lead h1{font-size:clamp(44px,5.8vw,76px)}.lead b{color:#fff}
+.meter{display:grid;gap:26px}.meter .bar i{height:56px}.meter .bar strong{font-size:32px}.meter .bar div>i{min-width:4px}
+.hero .meter .small{font-size:15px;color:#c4dcdf}
 .hero p{font-size:20px;color:#dcebec}
 
 
@@ -87,7 +89,6 @@ table{border-collapse:collapse;width:100%;font-variant-numeric:tabular-nums}
 th,td{text-align:right;padding:12px 0 12px 12px;border-top:1px solid color-mix(in srgb,var(--line) 35%,transparent);vertical-align:baseline}
 th:first-child,td:first-child{text-align:left;padding-left:0}thead th{border:0;font-size:15px;line-height:1.3}
 tfoot td{font-weight:600;border-top:2px solid var(--line)}
-.caveat{border-top:2px solid var(--line);padding-top:20px;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:20px 36px}
 
 .change{width:100%}.change td,.change th{text-align:left;padding:18px 24px 18px 0;font-size:19px;width:50%}
 .change thead th{font:700 24px "Familjen Grotesk",sans-serif}.change td:first-child{color:var(--soft)}.change td:last-child{font-weight:600}
@@ -105,7 +106,7 @@ tfoot td{font-weight:600;border-top:2px solid var(--line)}
 footer{background:#072f39;color:#dcebec;padding:26px max(5vw,16px);font-size:15px}
 footer div{max-width:1200px;margin:auto;display:flex;flex-wrap:wrap;gap:4px 26px;align-items:center}
 footer span{margin-right:auto}footer a{display:inline-flex;align-items:center;min-height:44px}
-@media(max-width:860px){.lead,.copy,.flow,.pair{grid-template-columns:minmax(0,1fr)}.steps{grid-template-columns:repeat(2,minmax(0,1fr))}.caveat{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:860px){.lead,.copy,.flow,.pair{grid-template-columns:minmax(0,1fr)}.steps{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:800px){nav a:not(.brand):not(.gh){display:none}}
 @media(max-width:600px){body{font-size:16px}.two{grid-template-columns:minmax(0,1fr)}
 .hex{grid-template-columns:minmax(0,1fr);justify-items:center;gap:8px}.part{width:100%}.part.core{width:min(100%,320px)}.way{display:none}
@@ -118,19 +119,46 @@ footer span{margin-right:auto}footer a{display:inline-flex;align-items:center;mi
 <header class="band hero">
   <nav aria-label="Main">
     <a class="brand" href="#top"><svg width="28" height="26" viewBox="0 0 28 26" aria-hidden="true"><path d="M7.5 1.74L20.5 1.74L27 13L20.5 24.26L7.5 24.26L1 13z" fill="#ffd9cf"/><path d="M10.5 1.74h7v22.52h-7z" fill="#ff7458"/></svg>Declarative Hexagon</a>
-    <a href="#idea">The idea</a><a href="#flow">How it works</a><a href="#numbers">The numbers</a><a href="#start">Try it</a>
+    <a href="#numbers">The numbers</a><a href="#idea">The idea</a><a href="#flow">How it works</a><a href="#start">Try it</a>
     <a class="gh" href="https://github.com/de-braighter/declarative-hexagon">GitHub</a>
   </nav>
   <div class="lead" id="top">
-    <h1>We write software the wrong way.</h1>
     <div class="stackv">
+      <h1>We write software the wrong way.</h1>
       <p>We write the same solution again and again, instead of writing it once and saying where it applies.</p>
       <p><b>Write what is the same once, declare where it applies, and program only the difference.</b></p>
       <div class="links"><a href="#idea">See the idea</a><a href="https://github.com/de-braighter/declarative-hexagon">View on GitHub</a></div>
     </div>
+    <div class="meter">
+      <div class="slide"><label for="n">Business objects</label><input id="n" type="range" min="1" max="40" value="12"><output id="nv" for="n"></output></div>
+      <div class="bars" id="bars" aria-live="polite"></div>
+      <p class="small">Lines of code for one application, projected from our own measurements without a framework. The skeleton is the shared part, written once for all business objects. <a href="#numbers">What was measured</a></p>
+    </div>
   </div>
 </header>
 <main>
+<section class="band" id="numbers"><div class="stackv" style="gap:40px">
+  <div class="stackv"><h2>What a team gains</h2>
+  <p>The numbers are meant to show the benefit, not to rank one way of working above another.</p></div>
+  <div class="pair">
+    <div class="stackv">
+      <h3>Measured: three examples, each built twice</h3>
+      <table><thead><tr><th>Lines of code</th><th>The usual way</th><th>Declared</th></tr></thead>
+      <tbody><tr><td>Library</td><td>826</td><td>47</td></tr><tr><td>Lending desk</td><td>275</td><td>20</td></tr><tr><td>Master data in four systems</td><td>819</td><td>62</td></tr></tbody>
+      <tfoot><tr><td>Together</td><td>1920</td><td>129</td></tr></tfoot></table>
+      <p class="small soft">Declared lines without the skeleton, which has 1757 lines of its own. Both builds keep the same contracts and pass the same tests.</p>
+    </div>
+    <div class="stackv">
+      <h3>What to keep in mind</h3>
+      <p>Neither side uses a framework. With one, the usual way needs fewer lines than shown here. How many was not measured.</p>
+      <p>A business rule costs the same on both sides. It is the part worth writing.</p>
+      <p>A shared skeleton is a dependency. Someone maintains it, and your team has to learn and trust it.</p>
+      <p class="small soft">The slider counts create, read, update, delete and list, without special cases. The contract is needed either way and is not counted.</p>
+    </div>
+  </div>
+  <p><a href="https://github.com/de-braighter/declarative-hexagon/blob/main/docs/concept.md#the-proof-in-numbers">How it was measured, with every price</a></p>
+</div></section>
+
 <section class="band">
   <div class="copy">
     <div class="stackv">
@@ -183,31 +211,6 @@ footer span{margin-right:auto}footer a{display:inline-flex;align-items:center;mi
     </div>
   </div>
   <p class="soft">What the application offers stands in an ordinary OpenAPI contract, without extensions. Which technology does the work is a choice: the example speaks REST and uses an SQL store, and it could just as well be a NoSQL store.</p>
-</div></section>
-
-<section class="band" id="numbers"><div class="stackv" style="gap:44px">
-  <div class="stackv"><h2>What a team gains</h2>
-  <p>The numbers are meant to show the benefit, not to rank one way of working above another. Move the slider to see how the code grows with each business object.</p></div>
-  <div class="pair">
-    <div class="stackv" style="gap:26px">
-      <div class="slide"><label for="n">Business objects</label><input id="n" type="range" min="1" max="40" value="12"><output id="nv" for="n"></output></div>
-      <div class="bars" id="bars" aria-live="polite"></div>
-      <p class="small soft">Lines of code, projected from the measured prices: one application, with create, read, update, delete and list, without special cases. The contract is needed either way and is not counted.</p>
-    </div>
-    <div class="stackv">
-      <h3>Measured: three examples, each built twice</h3>
-      <table><thead><tr><th>Lines of code</th><th>The usual way</th><th>Declared</th></tr></thead>
-      <tbody><tr><td>Library</td><td>826</td><td>47</td></tr><tr><td>Lending desk</td><td>275</td><td>20</td></tr><tr><td>Master data in four systems</td><td>819</td><td>62</td></tr></tbody>
-      <tfoot><tr><td>Together</td><td>1920</td><td>129</td></tr></tfoot></table>
-      <p class="small soft">Declared lines without the skeleton, which has 1757 lines of its own. Both builds keep the same contracts and pass the same tests.</p>
-    </div>
-  </div>
-  <div class="caveat">
-    <p>Neither side uses a framework. With one, the usual way needs fewer lines than shown here. How many was not measured.</p>
-    <p>A business rule costs the same on both sides. It is the part worth writing.</p>
-    <p>A shared skeleton is a dependency. Someone maintains it, and your team has to learn and trust it.</p>
-  </div>
-  <p><a href="https://github.com/de-braighter/declarative-hexagon/blob/main/docs/concept.md#the-proof-in-numbers">How it was measured, with every price</a></p>
 </div></section>
 
 <section class="band peach"><div class="stackv" style="gap:36px">
@@ -273,7 +276,7 @@ pick('Contracts');
 // Prices from docs/concept.md: 141 + 183 per resource, 3 + 1 per resource, skeleton 1757.
 const draw=()=>{const n=+$('n').value,u=141+183*n,d=3+n,o=1757+d,m=Math.max(u,o);$('nv').textContent=n;
  $('bars').innerHTML=[['The usual way',u,''],['Declared, and you write the skeleton yourself',o,'dec'],['Declared, with a skeleton that already exists',d,'dec']]
- .map(([l,v,c])=>`<div class="bar ${c}"><span>${l}</span><div><i style="width:calc((100% - 92px)*${v/m})"></i><strong>${v}</strong></div></div>`).join('')};
+ .map(([l,v,c])=>`<div class="bar ${c}"><span>${l}</span><div><i style="width:calc((100% - 104px)*${v/m})"></i><strong>${v}</strong></div></div>`).join('')};
 $('n').oninput=draw;draw();
 $('copy').onclick=async()=>{try{await navigator.clipboard.writeText($('cmd').textContent);$('copy').textContent='Copied'}catch{$('copy').textContent='Select the text to copy it'}setTimeout(()=>$('copy').textContent='Copy commands',2000)};
 }
