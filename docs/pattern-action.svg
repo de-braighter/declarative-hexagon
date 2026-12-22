@@ -1,0 +1,64 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1240 790" width="1240" height="790" font-family="system-ui, 'Segoe UI', Helvetica, Arial, sans-serif" role="img">
+<title>Pattern: an action on an existing item</title>
+<defs><marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M0 0L10 5L0 10z" fill="#6b7280"/></marker><style>.m{font-family:ui-monospace,Consolas,Menlo,monospace}</style></defs>
+<rect width="1240" height="790" fill="#ffffff"/>
+<text x="24" y="40" font-size="24" fill="#1f2937" font-weight="700" text-anchor="start">Pattern: an action on an existing item</text>
+<text x="24" y="66" font-size="14" fill="#4b5563" font-weight="400" text-anchor="start">Approve, cancel, ship: load the item, check that the action is allowed now, change it, save it. Written once for every action.</text>
+<rect x="190" y="150" width="200" height="400" rx="12" fill="#e8effd"/>
+<rect x="850" y="150" width="200" height="400" rx="12" fill="#fdf1e0"/>
+<polygon points="440,350 530,150 710,150 800,350 710,550 530,550" fill="#e4f5ee" stroke="#047857" stroke-width="2"/>
+<text x="290" y="118" font-size="17" fill="#1d4ed8" font-weight="700" text-anchor="middle">Driving adapter</text>
+<text x="290" y="138" font-size="12.5" fill="#4b5563" font-weight="400" text-anchor="middle">here: POST /contracts/{id}/approve</text>
+<text x="620" y="118" font-size="17" fill="#047857" font-weight="700" text-anchor="middle">Use case</text>
+<text x="620" y="138" font-size="12.5" fill="#4b5563" font-weight="400" text-anchor="middle">approve</text>
+<text x="950" y="118" font-size="17" fill="#b45309" font-weight="700" text-anchor="middle">Driven adapter</text>
+<text x="950" y="138" font-size="12.5" fill="#4b5563" font-weight="400" text-anchor="middle">here: SQL</text>
+<rect x="28" y="200" width="124" height="300" rx="12" fill="#374151"/>
+<text x="90" y="350" font-size="16" fill="#ffffff" font-weight="700" text-anchor="middle">Actor</text>
+<text x="90" y="371" font-size="12.5" fill="#d1d5db" font-weight="400" text-anchor="middle">who calls</text>
+<rect x="1088" y="200" width="124" height="300" rx="12" fill="#374151"/>
+<text x="1150" y="356" font-size="16" fill="#ffffff" font-weight="700" text-anchor="middle">Store</text>
+<line x1="152" y1="215" x2="1086" y2="215" stroke="#6b7280" stroke-width="1.5" marker-end="url(#a)"/>
+<line x1="1088" y1="485" x2="154" y2="485" stroke="#6b7280" stroke-width="1.5" marker-end="url(#a)"/>
+<rect x="198.0" y="193" width="184" height="44" rx="7" fill="#ffffff" stroke="#1d4ed8" stroke-width="1.8"/>
+<text x="290" y="219.5" font-size="12.5" fill="#111827" font-weight="600" text-anchor="middle" class="m" xml:space="preserve">driving.beforeApprove</text>
+<rect x="528.0" y="193" width="184" height="44" rx="7" fill="#ffffff" stroke="#047857" stroke-width="1.8"/>
+<text x="620" y="219.5" font-size="12.5" fill="#111827" font-weight="600" text-anchor="middle" class="m" xml:space="preserve">usecase.beforeApprove</text>
+<rect x="858.0" y="193" width="184" height="44" rx="7" fill="#ffffff" stroke="#b45309" stroke-width="1.8"/>
+<text x="950" y="213" font-size="12.5" fill="#111827" font-weight="600" text-anchor="middle" class="m" xml:space="preserve">driven.before‹Op›</text>
+<text x="950" y="229" font-size="11" fill="#4b5563" font-weight="400" text-anchor="middle">Read, then Update</text>
+<rect x="858.0" y="463" width="184" height="44" rx="7" fill="#ffffff" stroke="#b45309" stroke-width="1.8"/>
+<text x="950" y="483" font-size="12.5" fill="#111827" font-weight="600" text-anchor="middle" class="m" xml:space="preserve">driven.after‹Op›</text>
+<text x="950" y="499" font-size="11" fill="#4b5563" font-weight="400" text-anchor="middle">Read, then Update</text>
+<rect x="528.0" y="463" width="184" height="44" rx="7" fill="#ffffff" stroke="#047857" stroke-width="1.8"/>
+<text x="620" y="489.5" font-size="12.5" fill="#111827" font-weight="600" text-anchor="middle" class="m" xml:space="preserve">usecase.afterApprove</text>
+<rect x="198.0" y="463" width="184" height="44" rx="7" fill="#ffffff" stroke="#1d4ed8" stroke-width="1.8"/>
+<text x="290" y="489.5" font-size="12.5" fill="#111827" font-weight="600" text-anchor="middle" class="m" xml:space="preserve">driving.afterApprove</text>
+<text x="290" y="345" font-size="12.5" fill="#1d4ed8" font-weight="700" text-anchor="middle">apply:</text>
+<text x="290" y="365" font-size="12.5" fill="#4b5563" font-weight="400" text-anchor="middle">check the call</text>
+<text x="290" y="383" font-size="12.5" fill="#4b5563" font-weight="400" text-anchor="middle">against the contract</text>
+<text x="950" y="345" font-size="12.5" fill="#b45309" font-weight="700" text-anchor="middle">apply:</text>
+<text x="950" y="365" font-size="12.5" fill="#4b5563" font-weight="400" text-anchor="middle">read the item,</text>
+<text x="950" y="383" font-size="12.5" fill="#4b5563" font-weight="400" text-anchor="middle">then update it</text>
+<text x="620" y="290" font-size="12.5" fill="#047857" font-weight="700" text-anchor="middle">apply, the default for every action:</text>
+<text x="530" y="318" font-size="13.5" fill="#1f2937" font-weight="400" text-anchor="start">1  load the item</text>
+<text x="530" y="342" font-size="13.5" fill="#1f2937" font-weight="400" text-anchor="start">2  check: allowed in this state?</text>
+<text x="530" y="366" font-size="13.5" fill="#1f2937" font-weight="400" text-anchor="start">3  change the state</text>
+<text x="530" y="390" font-size="13.5" fill="#1f2937" font-weight="400" text-anchor="start">4  save the item</text>
+<rect x="24" y="585" width="580" height="185" rx="12" fill="#f3f4f6"/>
+<text x="42" y="613" font-size="14" fill="#1f2937" font-weight="700" text-anchor="start">Declared in weave.yaml: only what differs</text>
+<text x="42" y="639" font-size="12.5" fill="#111827" font-weight="400" text-anchor="start" class="m" xml:space="preserve">/contracts:</text>
+<text x="42" y="659" font-size="12.5" fill="#111827" font-weight="400" text-anchor="start" class="m" xml:space="preserve">  state: status</text>
+<text x="42" y="679" font-size="12.5" fill="#111827" font-weight="400" text-anchor="start" class="m" xml:space="preserve">  actions:</text>
+<text x="42" y="699" font-size="12.5" fill="#111827" font-weight="400" text-anchor="start" class="m" xml:space="preserve">    approve: { from: draft,           to: active }</text>
+<text x="42" y="719" font-size="12.5" fill="#111827" font-weight="400" text-anchor="start" class="m" xml:space="preserve">    cancel:  { from: [draft, active], to: cancelled }</text>
+<text x="42" y="739" font-size="12.5" fill="#111827" font-weight="400" text-anchor="start" class="m" xml:space="preserve">  hooks:</text>
+<text x="42" y="759" font-size="12.5" fill="#111827" font-weight="400" text-anchor="start" class="m" xml:space="preserve">    usecase.beforeCancel: noOpenInvoices</text>
+<rect x="636" y="585" width="580" height="185" rx="12" fill="#f3f4f6"/>
+<text x="654" y="613" font-size="14" fill="#1f2937" font-weight="700" text-anchor="start">Tested for every action, without writing a test</text>
+<text x="654" y="639" font-size="13.5" fill="#1f2937" font-weight="400" text-anchor="start">From an allowed state the action succeeds.</text>
+<text x="654" y="661" font-size="13.5" fill="#1f2937" font-weight="400" text-anchor="start">Afterwards the item is in the declared state.</text>
+<text x="654" y="683" font-size="13.5" fill="#1f2937" font-weight="400" text-anchor="start">From any other state the action is rejected.</text>
+<text x="654" y="705" font-size="13.5" fill="#1f2937" font-weight="400" text-anchor="start">An unknown id answers "not found".</text>
+<text x="654" y="727" font-size="13.5" fill="#1f2937" font-weight="400" text-anchor="start">By hand: only the hook, here noOpenInvoices.</text>
+</svg>

@@ -1,0 +1,21 @@
+asyncapi: 3.0.0
+info: { title: Catalog, version: 1.0.0 }
+
+channels:
+  productCreated:
+    address: product.created
+    messages:
+      productCreated: { payload: { $ref: "openapi.yaml#/components/schemas/Product" } }
+  productUpdated:
+    address: product.updated
+    messages:
+      productUpdated: { payload: { $ref: "openapi.yaml#/components/schemas/Product" } }
+  productDeleted:
+    address: product.deleted
+    messages:
+      productDeleted: { payload: { $ref: "openapi.yaml#/components/schemas/Product" } }
+
+operations:
+  sendProductCreated: { action: send, channel: { $ref: "#/channels/productCreated" } }
+  sendProductUpdated: { action: send, channel: { $ref: "#/channels/productUpdated" } }
+  sendProductDeleted: { action: send, channel: { $ref: "#/channels/productDeleted" } }

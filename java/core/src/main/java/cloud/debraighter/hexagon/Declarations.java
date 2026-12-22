@@ -1,0 +1,279 @@
+package cloud.debraighter.hexagon;
+
+import com.fasterxml.jackson.databind.DeserializationFeature;
+import com.fasterxml.jackson.databind.JsonNode;
+import com.fasterxml.jackson.databind.ObjectMapper;
+import com.fasterxml.jackson.databind.node.JsonNodeFactory;
+import com.fasterxml.jackson.databind.node.ObjectNode;
+import com.fasterxml.jackson.dataformat.yaml.YAMLMapper;
+import com.networknt.schema.JsonSchema;
+import com.networknt.schema.JsonSchemaFactory;
+import com.networknt.schema.SpecVersion.VersionFlag;
+import com.networknt.schema.ValidationMessage;
+import java.io.IOException;
+import java.io.InputStream;
+import java.nio.file.Path;
+import java.util.ArrayList;
+import java.util.Comparator;
+import java.util.HashMap;
+import java.util.LinkedHashMap;
+import java.util.List;
+import java.util.Map;
+import java.util.Set;
+import java.util.TreeMap;
+import java.util.TreeSet;
+import java.util.stream.Stream;
+
+/**
+ * Reads the weave file and the contracts it names, and checks that they fit together. It needs no
+ * code of the application, so a generator can work from it as well as the {@link Weaver}.
+ *
+ * @param resources the resources by path, as far as they could be read. Use them only if there are no problems
+ * @param channels the channels of the AsyncAPI contract by address
+ * @param problems everything that does not fit together
+ */
+public record Declarations(Map<String, Resource> resources, Map<String, Channels.Channel> channels, List<String> problems) {
+  /** The weave file. */
+  record WeaveFile(String openapi, String asyncapi, Resource.Delegates delegates, Map<String, Special> resources) {}
+
+  /** What is different about one resource. Everything is optional. */
+  record Special(
+      String driving,
+      String usecase,
+      String driven,
+      String table,
+      Map<String, String> columns,
+      String state,
+      Map<String, Resource.Transition> actions,
+      Map<String, String> receive,
+      Map<String, String> send,
+      Map<String, String> hooks) {
+
+    Special {
+      columns = columns == null ? Map.of() : columns;
+      actions = actions == null ? Map.of() : actions;
+      receive = receive == null ? Map.of() : receive;
+      send = send == null ? Map.of() : send;
+      hooks = hooks == null ? Map.of() : hooks;
+    }
+  }
+
+  private static final Special NOTHING = new Special(null, null, null, null, null, null, null, null, null, null);
+  private static final List<String> CHANGES = List.of("create", "update", "delete");
+  private static final ObjectMapper YAML =
+      YAMLMapper.builder().enable(DeserializationFeature.ACCEPT_SINGLE_VALUE_AS_ARRAY).build();
+
+  /** Mistakes in how the files fit together are collected as problems. A malformed weave file is thrown at once. */
+  public static Declarations read(Path weaveFile) throws IOException {
+    JsonNode tree = YAML.readTree(weaveFile.toFile());
+    List<String> mistakes = schema().validate(tree).stream().map(ValidationMessage::getMessage).sorted().toList();
+    if (!mistakes.isEmpty()) {
+      throw new IllegalArgumentException(weaveFile + ":\n- " + String.join("\n- ", mistakes));
+    }
+    WeaveFile file = YAML.treeToValue(tree, WeaveFile.class);
+    List<String> problems = new ArrayList<>();
+    Map<String, Contract.Entry> contract = file.openapi() == null ? Map.of()
+        : Contract.read(YAML.readTree(weaveFile.resolveSibling(file.openapi()).toFile()), problems);
+    Map<String, Channels.Channel> channels = file.asyncapi() == null ? Map.of()
+        : Channels.read(weaveFile.resolveSibling(file.asyncapi()), problems);
+    Declarations declarations = new Declarations(new TreeMap<>(), channels, problems);
+
+    Set<String> paths = new TreeSet<>(contract.keySet());
+    paths.addAll(file.resources().keySet());
+    for (String path : paths) {
+      Special special = file.resources().get(path) == null ? NOTHING : file.resources().get(path);
+      Contract.Entry entry = file.openapi() == null ? declarations.fromMessages(path, special) : contract.get(path);
+      if (entry == null) {
+        if (file.openapi() != null) problems.add(path + ": woven, but there is no usable resource in the contract");
+      } else if (!file.resources().containsKey(path)) {
+        problems.add(path + ": in the contract, but not woven");
+      } else {
+        declarations.resources().put(path, declarations.resource(path, file.openapi() != null, entry, file.delegates(), special));
+      }
+    }
+    return declarations;
+  }
+
+  /**
+   * Without an OpenAPI contract, a resource is what its messages say: an item has the form of the
+   * message that brings it, and the operations are the ones that messages call.
+   */
+  private Contract.Entry fromMessages(String path, Special special) {
+    Channels.Channel source = special.receive().entrySet().stream()
+        .sorted(Comparator.comparingInt(on -> CHANGES.contains(on.getValue()) ? CHANGES.indexOf(on.getValue()) : CHANGES.size()))
+        .map(on -> channels.get(on.getKey())).findFirst().orElse(null);
+    if (source == null || !(source.payload() instanceof ObjectNode schema)) {
+      problems.add(path + ": without an OpenAPI contract it has to receive a message of the AsyncAPI contract");
+      return null;
+    }
+    Set<Operation<?, ?>> operations = Contract.operations();
+    Stream.concat(special.receive().values().stream(), special.actions().keySet().stream())
+        .forEach(name -> operations.add(operation(name)));
+    Map<String, ObjectNode> properties = new LinkedHashMap<>();
+    schema.path("properties").properties().forEach(property -> {
+      if (property.getValue() instanceof ObjectNode known) properties.put(property.getKey(), known);
+    });
+    String name = path.substring(path.lastIndexOf('/') + 1);
+    return new Contract.Entry(Character.toUpperCase(name.charAt(0)) + name.substring(1), operations, schema, properties, Map.of(), false);
+  }
+
+  private Resource resource(
+      String path, boolean http, Contract.Entry entry, Resource.Delegates defaults, Special special) {
+    Resource.Delegates delegates = defaults == null
+        ? new Resource.Delegates(
+            first(special.driving(), Registry.REST), first(special.usecase(), Registry.CRUD), first(special.driven(), Registry.SQL))
+        : new Resource.Delegates(
+            first(special.driving(), defaults.driving(), Registry.REST),
+            first(special.usecase(), defaults.usecase(), Registry.CRUD),
+            first(special.driven(), defaults.driven(), Registry.SQL));
+    boolean sql = delegates.driven().equals(Registry.SQL);
+
+    for (String property : special.columns().keySet()) {
+      if (!entry.properties().containsKey(property)) {
+        problems.add(path + ": columns: the contract has no property '" + property + "'");
+      }
+    }
+    if (!sql && (special.table() != null || !special.columns().isEmpty())) {
+      problems.add(path + ": table and columns have no effect with driven adapter '" + delegates.driven() + "'");
+    }
+    checkHooks(path, entry, special, delegates);
+    // Without handwritten code in between, the default has to understand every parameter.
+    boolean allDefault = sql && delegates.driving().equals(Registry.REST) && delegates.usecase().equals(Registry.CRUD);
+    if (allDefault && special.hooks().keySet().stream().noneMatch(
+        key -> key.equals(Hook.Point.QUERY) || key.endsWith("beforeList"))) {
+      entry.parameters().forEach((name, parameter) -> {
+        String problem = SearchParameters.problem(name, (ObjectNode) parameter.path("schema"), entry.properties());
+        if (problem != null) problems.add(path + ": parameter '" + name + "' " + problem);
+      });
+    }
+    checkActions(path, http, entry, special);
+    checkReceive(path, special);
+
+    Map<String, String> columns = new LinkedHashMap<>();
+    entry.properties().keySet().forEach(property ->
+        columns.put(property, special.columns().getOrDefault(property, snakeCase(property))));
+    String table = first(special.table(), snakeCase(path.substring(path.lastIndexOf('/') + 1)));
+    if (sql) checkNames(path, table, columns);
+    return new Resource(
+        path, entry.name(), http, entry.operations(), entry.schema(), entry.properties(), entry.parameters(),
+        entry.countsTotal(), delegates, table, columns, special.state(), special.actions(), special.receive(),
+        send(path, entry, special), special.hooks(), Map.of(), null);
+  }
+
+  /** Names cannot be bound as parameters of a statement, so only plain identifiers are accepted. */
+  private void checkNames(String path, String table, Map<String, String> columns) {
+    Stream.concat(Stream.of(table), columns.values().stream())
+        .filter(name -> !name.matches("[A-Za-z_][A-Za-z0-9_]*"))
+        .forEach(name -> problems.add(path + ": '" + name + "' is not a valid table or column name"));
+    if (columns.values().stream().distinct().count() < columns.size()) {
+      problems.add(path + ": two properties share a column");
+    }
+  }
+
+  private void checkHooks(String path, Contract.Entry entry, Special special, Resource.Delegates delegates) {
+    for (String key : special.hooks().keySet()) {
+      Hook.Point point = Hook.Point.parse(key).orElse(null);
+      if (key.equals(Hook.Point.QUERY)) {
+        if (!delegates.driven().equals(Registry.SQL)) {
+          problems.add(path + ": hook " + key + " has no effect with driven adapter '" + delegates.driven() + "'");
+        }
+      } else if (point == null) {
+        problems.add(path + ": there is no hook point '" + key + "'");
+      } else if (!entry.operations().contains(point.operation())
+          && (point.layer() != Hook.Layer.DRIVEN || point.operation().action)) {
+        // The driven adapter is different: it also reads before an update or a delete.
+        problems.add(path + ": hook " + key + " has no effect, because the contract has no such operation");
+      }
+    }
+  }
+
+  /** The actions of the contract and of the weave file must be the same, and their states must exist. */
+  private void checkActions(String path, boolean http, Contract.Entry entry, Special special) {
+    Set<String> offered = new TreeSet<>();
+    entry.operations().stream().filter(o -> o.action).forEach(o -> offered.add(o.segment()));
+    for (String action : offered) {
+      // Without a contract an unknown action can only come from receive, where it is reported.
+      if (http && !special.actions().containsKey(action)) {
+        problems.add(path + ": action '" + action + "' is in the contract, but has no entry under actions");
+      }
+    }
+    for (String action : special.actions().keySet()) {
+      if (!offered.contains(action)) {
+        problems.add(path + ": action '" + action + "' is not in the contract, expected POST " + path + "/{id}/" + action);
+      }
+    }
+    if (special.actions().isEmpty()) {
+      if (special.state() != null) problems.add(path + ": state has no effect without actions");
+      return;
+    }
+    JsonNode property = special.state() == null ? null : entry.properties().get(special.state());
+    if (property == null || property.path("enum").isEmpty()) {
+      problems.add(path + ": actions need 'state', the name of a property with an enum");
+      return;
+    }
+    List<String> states = new ArrayList<>();
+    property.path("enum").forEach(state -> states.add(state.asText()));
+    if (!states.contains(property.path("default").asText())) {
+      problems.add(path + ": property '" + special.state() + "' needs a default, the state of a new item");
+    }
+    special.actions().forEach((action, transition) -> {
+      List<String> named = new ArrayList<>(transition.from());
+      named.add(transition.to());
+      for (String state : named) {
+        if (!states.contains(state)) {
+          problems.add(path + ": action '" + action + "' names the state '" + state + "', the contract knows " + states);
+        }
+      }
+    });
+  }
+
+  /** Which operation sends to which channel. */
+  private Map<Operation<?, ?>, String> send(String path, Contract.Entry entry, Special special) {
+    Map<Operation<?, ?>, String> send = new HashMap<>();
+    special.send().forEach((name, channel) -> {
+      Operation<?, ?> operation = operation(name);
+      if (!entry.operations().contains(operation) || operation == Operation.LIST || operation == Operation.READ) {
+        problems.add(path + ": send: '" + name + "' is not a create, update, delete or action of the contract");
+      } else if (!channels.containsKey(channel) || !channels.get(channel).send()) {
+        problems.add(path + ": send: the AsyncAPI contract does not send on '" + channel + "'");
+      } else {
+        send.put(operation, channel);
+      }
+    });
+    return send;
+  }
+
+  private void checkReceive(String path, Special special) {
+    special.receive().forEach((channel, action) -> {
+      if (!special.actions().containsKey(action) && !CHANGES.contains(action)) {
+        problems.add(path + ": receive: '" + action + "' is neither create, update, delete nor an action of this resource");
+      }
+      Channels.Channel known = channels.get(channel);
+      if (known == null || !known.receive()) {
+        problems.add(path + ": receive: the AsyncAPI contract does not receive on '" + channel + "'");
+      } else if (!known.payload().path("properties").has("id")) {
+        problems.add(path + ": receive: the message on '" + channel + "' needs the property 'id' to name the item");
+      }
+    });
+  }
+
+  private static Operation<?, ?> operation(String name) {
+    return Operation.named(Character.toUpperCase(name.charAt(0)) + name.substring(1));
+  }
+
+  private static String snakeCase(String name) {
+    return name.replaceAll("([a-z0-9])([A-Z])", "$1_$2").replace('-', '_').toLowerCase();
+  }
+
+  private static String first(String... candidates) {
+    for (String candidate : candidates) if (candidate != null) return candidate;
+    throw new IllegalStateException();
+  }
+
+  /** The form of the weave file is defined once, in a JSON Schema that every language can use. */
+  private static JsonSchema schema() throws IOException {
+    try (InputStream stream = Declarations.class.getResourceAsStream("/weave.schema.json")) {
+      return JsonSchemaFactory.getInstance(VersionFlag.V202012).getSchema(stream);
+    }
+  }
+}

@@ -1,0 +1,68 @@
+package cloud.debraighter.hexagon.crud;
+
+import cloud.debraighter.hexagon.Aspect;
+import cloud.debraighter.hexagon.Call;
+import cloud.debraighter.hexagon.Hook;
+import cloud.debraighter.hexagon.Page;
+import cloud.debraighter.hexagon.Part;
+import cloud.debraighter.hexagon.Problem;
+import cloud.debraighter.hexagon.Query;
+import cloud.debraighter.hexagon.Registry;
+import cloud.debraighter.hexagon.Resource;
+import com.fasterxml.jackson.databind.node.ObjectNode;
+import java.util.UUID;
+
+/** The CRUD use cases for every resource. Business rules enter through hooks. */
+public class CrudDelegate extends Part {
+  private final Part driven;
+
+  public CrudDelegate(Resource resource, Part driven) {
+    super(resource, Hook.Layer.USECASE);
+    this.driven = driven;
+  }
+
+  public static Aspect aspect() {
+    return registry -> registry.useCase(Registry.CRUD, CrudDelegate::new);
+  }
+
+  @Override
+  protected void list(Call<Query, Page> call) {
+    driven.handle(call);
+  }
+
+  @Override
+  protected void create(Call<ObjectNode, ObjectNode> call) {
+    // A driving adapter may bring the id along, as a message does. Otherwise the item gets a new one.
+    if (!call.input().hasNonNull("id")) call.input().put("id", UUID.randomUUID().toString());
+    if (resource.state() != null) {
+      // A new item starts in the state the contract declares as default.
+      call.input().set(resource.state(), resource.properties().get(resource.state()).path("default"));
+    }
+    driven.handle(call);
+  }
+
+  @Override
+  protected void read(Call<String, ObjectNode> call) {
+    driven.handle(call);
+    if (call.output() == null) throw Problem.notFound(call.input());
+  }
+
+  @Override
+  protected void update(Call<ObjectNode, ObjectNode> call) {
+    String id = call.input().path("id").asText();
+    ObjectNode existing = existing(driven, id);
+    // What is read-only, such as the state, is not replaced by an update: it keeps its value.
+    resource.properties().forEach((name, schema) -> {
+      if (schema.path("readOnly").asBoolean() && existing.has(name)) call.input().set(name, existing.get(name));
+    });
+    driven.handle(call);
+    if (call.output() == null) throw Problem.notFound(id);
+  }
+
+  @Override
+  protected void delete(Call<String, ObjectNode> call) {
+    ObjectNode existing = existing(driven, call.input());
+    driven.handle(call);
+    call.output(existing); // so that a hook after the delete sees what is gone
+  }
+}

@@ -1,0 +1,77 @@
+package cloud.debraighter.hexagon;
+
+import java.util.HashMap;
+import java.util.Map;
+import java.util.function.BiFunction;
+import java.util.function.Function;
+
+/** Gives names to code, so that the weave file can refer to it without knowing any class. */
+public class Registry {
+  /** The names of the default delegates. The weave file means them when it names nothing else. */
+  public static final String REST = "rest";
+  public static final String CRUD = "crud";
+  public static final String SQL = "sql";
+
+  final Map<String, BiFunction<Resource, Part, Part>> driving = new HashMap<>();
+  final Map<String, BiFunction<Resource, Part, Part>> useCases = new HashMap<>();
+  final Map<String, Function<Resource, Part>> driven = new HashMap<>();
+  /** A hook together with the types it was written for. */
+  record TypedHook(Class<?> input, Class<?> output, Hook<?, ?> hook) {}
+
+  final Map<String, TypedHook> hooks = new HashMap<>();
+  final Map<String, QueryHook> queryHooks = new HashMap<>();
+  BiFunction<Resource, Part, Part> actions;
+  Messaging messaging;
+
+  public Registry(Aspect... aspects) {
+    for (Aspect aspect : aspects) with(aspect);
+  }
+
+  /** What is registered later replaces what has the same name. */
+  public final Registry with(Aspect aspect) {
+    aspect.register(this);
+    return this;
+  }
+
+  /** The factory gets the resource and the next part. */
+  public Registry driving(String name, BiFunction<Resource, Part, Part> factory) {
+    driving.put(name, factory);
+    return this;
+  }
+
+  public Registry useCase(String name, BiFunction<Resource, Part, Part> factory) {
+    useCases.put(name, factory);
+    return this;
+  }
+
+  public Registry driven(String name, Function<Resource, Part> factory) {
+    driven.put(name, factory);
+    return this;
+  }
+
+  /**
+   * The use cases for the actions of a contract, unless a resource names use cases of its own. They
+   * are separate from the ones named crud, so replacing those does not replace these.
+   */
+  public Registry actions(BiFunction<Resource, Part, Part> factory) {
+    actions = factory;
+    return this;
+  }
+
+  /** Needed as soon as the weave file uses receive or send. */
+  public Registry messages(Messaging messaging) {
+    this.messaging = messaging;
+    return this;
+  }
+
+  /** The types say which operations the hook fits. The weaver checks that at start. */
+  public <I, O> Registry hook(String name, Class<I> input, Class<O> output, Hook<I, O> hook) {
+    hooks.put(name, new TypedHook(input, output, hook));
+    return this;
+  }
+
+  public Registry queryHook(String name, QueryHook hook) {
+    queryHooks.put(name, hook);
+    return this;
+  }
+}

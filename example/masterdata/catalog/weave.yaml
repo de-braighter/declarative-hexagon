@@ -1,0 +1,10 @@
+# yaml-language-server: $schema=../../../schema/weave.schema.json
+openapi: openapi.yaml
+asyncapi: asyncapi.yaml
+
+resources:
+  /products:
+    send:
+      create: product.created
+      update: product.updated
+      delete: product.deleted

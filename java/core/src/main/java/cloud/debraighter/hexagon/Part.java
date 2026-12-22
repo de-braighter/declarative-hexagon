@@ -1,0 +1,71 @@
+package cloud.debraighter.hexagon;
+
+import com.fasterxml.jackson.databind.node.ObjectNode;
+
+/**
+ * One of the three parts of a hexagon: driving adapter, use case or driven adapter. Every part
+ * handles every call in the same way: before, apply, after. The typed methods are the port that all
+ * three parts share. A part overrides the ones it offers.
+ */
+public abstract class Part {
+  protected final Resource resource;
+  private final Hook.Layer layer;
+
+  protected Part(Resource resource, Hook.Layer layer) {
+    this.resource = resource;
+    this.layer = layer;
+  }
+
+  public final <I, O> void handle(Call<I, O> call) {
+    resource.run(layer, Hook.Phase.BEFORE, call); // hook, does nothing by default
+    call.operation().work.apply(this, call); // apply: the work of this part
+    resource.run(layer, Hook.Phase.AFTER, call); // hook, does nothing by default
+  }
+
+  /** Starts a new call at this part and returns its output. */
+  public final <I, O> O call(Operation<I, O> operation, I input) {
+    Call<I, O> call = Call.of(operation, input);
+    handle(call);
+    return call.output();
+  }
+
+  protected void list(Call<Query, Page> call) {
+    throw notOffered(call);
+  }
+
+  /** The output is the item as it was created. */
+  protected void create(Call<ObjectNode, ObjectNode> call) {
+    throw notOffered(call);
+  }
+
+  /** The input is the id. The output is the item, or null if there is none. */
+  protected void read(Call<String, ObjectNode> call) {
+    throw notOffered(call);
+  }
+
+  /** The input carries its id. The output is the item as it was updated, or null if there is none. */
+  protected void update(Call<ObjectNode, ObjectNode> call) {
+    throw notOffered(call);
+  }
+
+  /** The input is the id. The output is the item that was deleted, if the part knows it. */
+  protected void delete(Call<String, ObjectNode> call) {
+    throw notOffered(call);
+  }
+
+  /** An action of the contract. The input is the id, the output is the item after the action. */
+  protected void act(Call<String, ObjectNode> call) {
+    throw notOffered(call);
+  }
+
+  /** The item with this id. Ends the call if there is none. */
+  protected static ObjectNode existing(Part driven, String id) {
+    ObjectNode item = driven.call(Operation.READ, id);
+    if (item == null) throw Problem.notFound(id);
+    return item;
+  }
+
+  private RuntimeException notOffered(Call<?, ?> call) {
+    return new UnsupportedOperationException(getClass().getSimpleName() + " does not offer " + call.operation());
+  }
+}

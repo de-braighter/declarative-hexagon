@@ -1,0 +1,33 @@
+name: New language
+description: Propose an implementation in another language or framework
+title: "New language: "
+labels: [enhancement]
+body:
+  - type: input
+    id: language
+    attributes:
+      label: Language and framework
+    validations:
+      required: true
+  - type: textarea
+    id: first-step
+    attributes:
+      label: What would be the first small step?
+      description: For example the CRUD example, with the same contract and weave file as in Java.
+    validations:
+      required: true
+  - type: textarea
+    id: packages
+    attributes:
+      label: How would each aspect become a package of its own?
+      description: Every aspect should be usable alone and together with the others.
+  - type: dropdown
+    id: maintain
+    attributes:
+      label: Would you look after it?
+      options:
+        - "Yes"
+        - Together with others
+        - "No, it is only a suggestion"
+    validations:
+      required: true

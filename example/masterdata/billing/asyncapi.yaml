@@ -1,0 +1,13 @@
+asyncapi: 3.0.0
+info: { title: Billing, version: 1.0.0 }
+
+# The messages are described once, by the catalog. The billing reads them from the other end.
+channels:
+  productCreated: { $ref: "../catalog/asyncapi.yaml#/channels/productCreated" }
+  productUpdated: { $ref: "../catalog/asyncapi.yaml#/channels/productUpdated" }
+  productDeleted: { $ref: "../catalog/asyncapi.yaml#/channels/productDeleted" }
+
+operations:
+  receiveProductCreated: { action: receive, channel: { $ref: "#/channels/productCreated" } }
+  receiveProductUpdated: { action: receive, channel: { $ref: "#/channels/productUpdated" } }
+  receiveProductDeleted: { action: receive, channel: { $ref: "#/channels/productDeleted" } }

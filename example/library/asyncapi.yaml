@@ -1,0 +1,27 @@
+asyncapi: 3.0.0
+info: { title: Library, version: 1.0.0 }
+
+channels:
+  bookReturnedAtDesk:
+    address: desk.book-returned
+    messages:
+      bookReturned:
+        payload:
+          type: object
+          required: [id]
+          additionalProperties: false
+          properties:
+            id: { type: string, minLength: 1, description: The id of the loan }
+  loanApproved:
+    address: loan.approved
+    messages:
+      loanApproved: { payload: { $ref: "openapi.yaml#/components/schemas/Loan" } }
+  loanReturned:
+    address: loan.returned
+    messages:
+      loanReturned: { payload: { $ref: "openapi.yaml#/components/schemas/Loan" } }
+
+operations:
+  receiveBookReturned: { action: receive, channel: { $ref: "#/channels/bookReturnedAtDesk" } }
+  sendLoanApproved: { action: send, channel: { $ref: "#/channels/loanApproved" } }
+  sendLoanReturned: { action: send, channel: { $ref: "#/channels/loanReturned" } }

@@ -1,0 +1,13 @@
+package cloud.debraighter.hexagon;
+
+import com.fasterxml.jackson.databind.node.ObjectNode;
+import java.util.Map;
+
+/** What the weaver needs to connect a resource to messages, whatever carries them. */
+public interface Messaging {
+  /** Every message on a channel under receive becomes a call of the use cases. */
+  void receive(Resource resource, Map<String, Channels.Channel> contract, Part useCases);
+
+  /** Returns the step that sends the output of an operation, on the channel given for it. */
+  Hook<Object, ObjectNode> send(Resource resource, Map<String, Channels.Channel> contract, Map<Operation<?, ?>, String> channels);
+}

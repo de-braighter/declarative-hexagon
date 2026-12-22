@@ -1,0 +1,147 @@
+package cloud.debraighter.hexagon.rest;
+
+import cloud.debraighter.hexagon.Operation;
+import cloud.debraighter.hexagon.Page;
+import cloud.debraighter.hexagon.Part;
+import cloud.debraighter.hexagon.Problem;
+import cloud.debraighter.hexagon.Query;
+import cloud.debraighter.hexagon.Weaver;
+import com.fasterxml.jackson.core.JsonGenerator;
+import com.fasterxml.jackson.core.JsonProcessingException;
+import com.fasterxml.jackson.databind.DeserializationFeature;
+import com.fasterxml.jackson.databind.JsonNode;
+import com.fasterxml.jackson.databind.ObjectMapper;
+import com.fasterxml.jackson.databind.node.ObjectNode;
+import java.io.IOException;
+import java.net.URLDecoder;
+import java.nio.charset.StandardCharsets;
+import java.util.HashMap;
+import java.util.Map;
+import java.util.stream.Collectors;
+
+/** Speaks HTTP for the woven resources, whatever server receives the requests. */
+public final class RestEndpoint {
+  /** @param body null if there is none */
+  public record Answer(int status, String contentType, Map<String, String> headers, byte[] body) {}
+
+  private static final ObjectMapper JSON = new ObjectMapper()
+      .enable(DeserializationFeature.FAIL_ON_TRAILING_TOKENS)
+      .enable(DeserializationFeature.USE_BIG_DECIMAL_FOR_FLOATS)
+      .enable(JsonGenerator.Feature.WRITE_BIGDECIMAL_AS_PLAIN);
+
+  private final Map<String, Weaver.Woven> resources;
+
+  public RestEndpoint(Map<String, Weaver.Woven> resources) {
+    this.resources = new HashMap<>(resources);
+    // A resource that lives on messages only is not there for HTTP.
+    this.resources.values().removeIf(woven -> woven.adapter() == null);
+  }
+
+  /**
+   * @param path the decoded path
+   * @param query the query string as it was sent, or null
+   */
+  public Answer handle(String method, String path, String query, byte[] body) throws IOException {
+    try {
+      return dispatch(method, path, query, body);
+    } catch (Problem problem) {
+      return problem(problem.status, problem.getMessage(), Map.of());
+    } catch (RuntimeException e) {
+      e.printStackTrace(); // the details are for the operator, not for the caller
+      return problem(500, "Internal error", Map.of());
+    }
+  }
+
+  /** Turns the HTTP request into a call, sends it through the hexagon and answers with the result. */
+  private Answer dispatch(String requested, String path, String query, byte[] body) throws IOException {
+    String id = null;
+    String action = null;
+    Weaver.Woven woven = resources.get(path);
+    if (woven == null) { // /things/{id}
+      id = last(path);
+      woven = id.isEmpty() ? null : resources.get(parent(path));
+    }
+    if (woven == null && !parent(parent(path)).isEmpty()) { // /things/{id}/action
+      action = last(path);
+      id = last(parent(path));
+      woven = action.isEmpty() || id.isEmpty() ? null : resources.get(parent(parent(path)));
+    }
+    String segment = action;
+    if (woven == null || segment != null
+        && woven.resource().operations().stream().noneMatch(o -> o.action && o.segment().equals(segment))) {
+      throw new Problem(404, "No resource at " + path);
+    }
+
+    String method = requested.toLowerCase();
+    boolean onItem = id != null;
+    var available = woven.resource().operations().stream()
+        .filter(o -> segment == null ? !o.action && o.onItem == onItem : o.action && o.segment().equals(segment))
+        .toList();
+    var operation = available.stream().filter(o -> o.method.equals(method)).findFirst();
+    if (operation.isEmpty()) {
+      return problem(405, "The contract does not offer " + requested + " " + path,
+          Map.of("Allow", available.stream().map(o -> o.method.toUpperCase()).collect(Collectors.joining(", "))));
+    }
+    Part adapter = woven.adapter();
+    Operation<?, ?> chosen = operation.get();
+    JsonNode answer = null;
+    Map<String, String> headers = Map.of();
+    if (chosen == Operation.LIST) {
+      Page page = adapter.call(Operation.LIST, new Query(query(query)));
+      if (woven.resource().countsTotal()) {
+        headers = Map.of("X-Total-Count", String.valueOf(page.total()));
+      }
+      answer = JSON.createArrayNode().addAll(page.items());
+    } else if (chosen == Operation.CREATE) {
+      answer = adapter.call(Operation.CREATE, object(body));
+    } else if (chosen == Operation.READ) {
+      answer = adapter.call(Operation.READ, id);
+    } else if (chosen == Operation.UPDATE) {
+      answer = adapter.call(Operation.UPDATE, object(body).put("id", id));
+    } else if (chosen == Operation.DELETE) {
+      adapter.call(Operation.DELETE, id);
+    } else {
+      answer = adapter.call(Operation.action(segment), id);
+    }
+    return new Answer(chosen.status, "application/json", headers, answer == null ? null : JSON.writeValueAsBytes(answer));
+  }
+
+  private static ObjectNode query(String raw) {
+    ObjectNode query = JSON.createObjectNode();
+    if (raw == null) return query;
+    for (String pair : raw.split("&")) {
+      if (pair.isEmpty()) continue;
+      String[] parts = pair.split("=", 2);
+      String name = decode(parts[0]);
+      if (query.has(name)) throw Problem.invalid("'" + name + "' is given more than once");
+      query.put(name, parts.length == 2 ? decode(parts[1]) : "");
+    }
+    return query;
+  }
+
+  private static String last(String path) {
+    return path.substring(path.lastIndexOf('/') + 1);
+  }
+
+  private static String parent(String path) {
+    return path.substring(0, Math.max(0, path.lastIndexOf('/')));
+  }
+
+  private static String decode(String text) {
+    return URLDecoder.decode(text, StandardCharsets.UTF_8);
+  }
+
+  private static ObjectNode object(byte[] body) throws IOException {
+    try {
+      if (JSON.readTree(body) instanceof ObjectNode object) return object;
+      throw Problem.invalid("The request body must be a JSON object");
+    } catch (JsonProcessingException e) {
+      throw Problem.invalid("The request body is not valid JSON");
+    }
+  }
+
+  private static Answer problem(int status, String detail, Map<String, String> headers) throws IOException {
+    return new Answer(status, "application/problem+json", headers,
+        JSON.writeValueAsBytes(JSON.createObjectNode().put("status", status).put("detail", detail)));
+  }
+}

@@ -1,0 +1,126 @@
+openapi: 3.1.0
+info: { title: Library, version: 1.0.0 }
+
+paths:
+  /books:
+    get:
+      parameters:
+        - { $ref: "#/components/parameters/q" }
+        - { $ref: "#/components/parameters/limit" }
+        - { $ref: "#/components/parameters/offset" }
+      responses: { "200": { $ref: "#/components/responses/Books" }, "400": { $ref: "#/components/responses/Invalid" } }
+    post:
+      requestBody: { $ref: "#/components/requestBodies/Book" }
+      responses: { "201": { $ref: "#/components/responses/Book" }, "400": { $ref: "#/components/responses/Invalid" } }
+  /books/{id}:
+    parameters: [ { $ref: "#/components/parameters/id" } ]
+    get: { responses: { "200": { $ref: "#/components/responses/Book" }, "404": { $ref: "#/components/responses/NotFound" } } }
+    put:
+      requestBody: { $ref: "#/components/requestBodies/Book" }
+      responses: { "200": { $ref: "#/components/responses/Book" }, "400": { $ref: "#/components/responses/Invalid" }, "404": { $ref: "#/components/responses/NotFound" } }
+    delete: { responses: { "204": { description: Deleted }, "404": { $ref: "#/components/responses/NotFound" } } }
+  /members:
+    get:
+      responses: { "200": { $ref: "#/components/responses/Members" }, "400": { $ref: "#/components/responses/Invalid" } }
+    post:
+      requestBody: { $ref: "#/components/requestBodies/Member" }
+      responses: { "201": { $ref: "#/components/responses/Member" }, "400": { $ref: "#/components/responses/Invalid" } }
+  /members/{id}:
+    parameters: [ { $ref: "#/components/parameters/id" } ]
+    get: { responses: { "200": { $ref: "#/components/responses/Member" }, "404": { $ref: "#/components/responses/NotFound" } } }
+    put:
+      requestBody: { $ref: "#/components/requestBodies/Member" }
+      responses: { "200": { $ref: "#/components/responses/Member" }, "400": { $ref: "#/components/responses/Invalid" }, "404": { $ref: "#/components/responses/NotFound" } }
+    delete: { responses: { "204": { description: Deleted }, "404": { $ref: "#/components/responses/NotFound" } } }
+  # A member requests a loan, a librarian approves or rejects it, and the book comes back.
+  /loans:
+    get:
+      parameters:
+        - { name: status, in: query, schema: { type: string, enum: [requested, active, rejected, returned] } }
+      responses: { "200": { $ref: "#/components/responses/Loans" }, "400": { $ref: "#/components/responses/Invalid" } }
+    post:
+      requestBody: { $ref: "#/components/requestBodies/Loan" }
+      responses: { "201": { $ref: "#/components/responses/Loan" }, "400": { $ref: "#/components/responses/Invalid" }, "422": { $ref: "#/components/responses/RuleViolated" } }
+  /loans/{id}:
+    parameters: [ { $ref: "#/components/parameters/id" } ]
+    get: { responses: { "200": { $ref: "#/components/responses/Loan" }, "404": { $ref: "#/components/responses/NotFound" } } }
+  /loans/{id}/approve:
+    parameters: [ { $ref: "#/components/parameters/id" } ]
+    post: { responses: { "200": { $ref: "#/components/responses/Loan" }, "404": { $ref: "#/components/responses/NotFound" }, "409": { $ref: "#/components/responses/Conflict" } } }
+  /loans/{id}/reject:
+    parameters: [ { $ref: "#/components/parameters/id" } ]
+    post: { responses: { "200": { $ref: "#/components/responses/Loan" }, "404": { $ref: "#/components/responses/NotFound" }, "409": { $ref: "#/components/responses/Conflict" } } }
+  /loans/{id}/return:
+    parameters: [ { $ref: "#/components/parameters/id" } ]
+    post: { responses: { "200": { $ref: "#/components/responses/Loan" }, "404": { $ref: "#/components/responses/NotFound" }, "409": { $ref: "#/components/responses/Conflict" } } }
+
+components:
+  parameters:
+    id: { name: id, in: path, required: true, schema: { type: string } }
+    q: { name: q, in: query, description: Text to search for, schema: { type: string, minLength: 1 } }
+    limit: { name: limit, in: query, schema: { type: integer, minimum: 1, maximum: 100, default: 20 } }
+    offset: { name: offset, in: query, schema: { type: integer, format: int64, minimum: 0, maximum: 9223372036854775807, default: 0 } }
+
+  headers:
+    total: { description: Number of items on all pages, schema: { type: integer } }
+
+  schemas:
+    Book:
+      type: object
+      additionalProperties: false
+      required: [id, title]
+      properties:
+        id: { type: string, readOnly: true }
+        title: { type: string, minLength: 1 }
+        author: { type: string }
+        year: { type: integer, minimum: 0, maximum: 9999 }
+      examples:
+        - { title: Dune, author: Frank Herbert, year: 1965 }
+        - { title: Emma, author: Jane Austen }
+    Member:
+      type: object
+      additionalProperties: false
+      required: [id, name]
+      properties:
+        id: { type: string, readOnly: true }
+        name: { type: string, minLength: 1 }
+        email: { type: string }
+      examples:
+        - { name: Ada, email: ada@example.org }
+        - { name: Grace }
+    Loan:
+      type: object
+      additionalProperties: false
+      required: [id, bookId, memberId, days, status]
+      properties:
+        id: { type: string, readOnly: true }
+        bookId: { type: string, minLength: 1 }
+        memberId: { type: string, minLength: 1 }
+        days: { type: integer, minimum: 1, maximum: 3650 }
+        status: { type: string, readOnly: true, enum: [requested, active, rejected, returned], default: requested }
+      examples:
+        - { bookId: book-1, memberId: member-1, days: 14 }
+        - { bookId: book-2, memberId: member-2, days: 28 }
+
+    Problem:
+      type: object
+      required: [status, detail]
+      properties:
+        status: { type: integer }
+        detail: { type: string }
+  requestBodies:
+    Book: { required: true, content: { application/json: { schema: { $ref: "#/components/schemas/Book" } } } }
+    Member: { required: true, content: { application/json: { schema: { $ref: "#/components/schemas/Member" } } } }
+    Loan: { required: true, content: { application/json: { schema: { $ref: "#/components/schemas/Loan" } } } }
+
+  responses:
+    Invalid: { description: The request breaks the contract, content: { application/problem+json: { schema: { $ref: "#/components/schemas/Problem" } } } }
+    NotFound: { description: No such item, content: { application/problem+json: { schema: { $ref: "#/components/schemas/Problem" } } } }
+    Conflict: { description: Not allowed in this state, content: { application/problem+json: { schema: { $ref: "#/components/schemas/Problem" } } } }
+    RuleViolated: { description: A business rule forbids it, content: { application/problem+json: { schema: { $ref: "#/components/schemas/Problem" } } } }
+    Book: { description: One book, content: { application/json: { schema: { $ref: "#/components/schemas/Book" } } } }
+    Books: { description: One page of books, headers: { X-Total-Count: { $ref: "#/components/headers/total" } }, content: { application/json: { schema: { type: array, items: { $ref: "#/components/schemas/Book" } } } } }
+    Member: { description: One member, content: { application/json: { schema: { $ref: "#/components/schemas/Member" } } } }
+    Members: { description: All members, content: { application/json: { schema: { type: array, items: { $ref: "#/components/schemas/Member" } } } } }
+    Loan: { description: One loan, content: { application/json: { schema: { $ref: "#/components/schemas/Loan" } } } }
+    Loans: { description: All loans, content: { application/json: { schema: { type: array, items: { $ref: "#/components/schemas/Loan" } } } } }

@@ -1,0 +1,153 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/de-braighter/declarative-hexagon/schema/weave.schema.json",
+  "title": "Weave file",
+  "description": "Weaves an OpenAPI contract, the delegates and the special cases together. The same in every language.",
+  "type": "object",
+  "required": [
+    "resources"
+  ],
+  "anyOf": [
+    { "required": ["openapi"] },
+    { "required": ["asyncapi"] }
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "openapi": {
+      "description": "Path of the OpenAPI contract, relative to this file. Not needed if the application only receives and sends messages.",
+      "type": "string",
+      "minLength": 1
+    },
+    "asyncapi": {
+      "description": "Path of the AsyncAPI contract, relative to this file. Needed for receive and send.",
+      "type": "string",
+      "minLength": 1
+    },
+    "delegates": {
+      "description": "One delegate per part. They apply to every resource unless it says otherwise.",
+      "$ref": "#/$defs/delegates"
+    },
+    "resources": {
+      "description": "Every resource of the contract by its path. An empty entry means: everything is default.",
+      "type": "object",
+      "propertyNames": {
+        "pattern": "^/"
+      },
+      "additionalProperties": {
+        "$ref": "#/$defs/resource"
+      }
+    }
+  },
+  "$defs": {
+    "delegates": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "driving": {
+          "description": "The driving adapter, by default rest.",
+          "type": "string"
+        },
+        "usecase": {
+          "description": "The use cases, by default crud.",
+          "type": "string"
+        },
+        "driven": {
+          "description": "The driven adapter, by default sql.",
+          "type": "string"
+        }
+      }
+    },
+    "resource": {
+      "description": "What is different about one resource. Everything is optional.",
+      "type": [
+        "object",
+        "null"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "driving": {
+          "description": "Replaces the driving adapter for this resource.",
+          "type": "string"
+        },
+        "usecase": {
+          "description": "Replaces the use cases for this resource.",
+          "type": "string"
+        },
+        "driven": {
+          "description": "Replaces the driven adapter for this resource.",
+          "type": "string"
+        },
+        "table": {
+          "description": "sql only: the name of the table.",
+          "type": "string"
+        },
+        "columns": {
+          "description": "sql only: the column of a property, where it differs from the default.",
+          "type": "object",
+          "additionalProperties": {
+            "type": "string"
+          }
+        },
+        "state": {
+          "description": "The property that holds the state of an item. Needed for actions.",
+          "type": "string"
+        },
+        "actions": {
+          "description": "The actions of the contract: from which states each one is allowed and to which state it leads.",
+          "type": "object",
+          "additionalProperties": {
+            "type": "object",
+            "required": [
+              "from",
+              "to"
+            ],
+            "additionalProperties": false,
+            "properties": {
+              "from": {
+                "oneOf": [
+                  {
+                    "type": "string"
+                  },
+                  {
+                    "type": "array",
+                    "items": {
+                      "type": "string"
+                    },
+                    "minItems": 1
+                  }
+                ]
+              },
+              "to": {
+                "type": "string"
+              }
+            }
+          }
+        },
+        "receive": {
+          "description": "Messages that trigger a call: the address of the channel and the action, or create, update or delete when the message is the item.",
+          "type": "object",
+          "additionalProperties": {
+            "type": "string"
+          }
+        },
+        "send": {
+          "description": "Messages that go out after an operation: create, update, delete or an action, and the address of the channel.",
+          "type": "object",
+          "additionalProperties": {
+            "type": "string"
+          }
+        },
+        "hooks": {
+          "description": "Handwritten code by its registered name, for a point in the flow before, apply, after of an operation or an action.",
+          "type": "object",
+          "propertyNames": {
+            "pattern": "^((driving|usecase|driven)\\.(before|after)[A-Z][A-Za-z0-9]*|driven\\.query)$"
+          },
+          "additionalProperties": {
+            "type": "string"
+          }
+        }
+      }
+    }
+  }
+}
