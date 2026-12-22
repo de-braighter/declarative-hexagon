@@ -4,6 +4,8 @@
 
 Write what is the same once, declare where it applies, and program only the difference.
 
+The [website](https://de-braighter.github.io/declarative-hexagon/) explains the idea without code.
+
 The idea is explained in the [concept](docs/concept.md), with the [measured comparison](docs/concept.md#the-proof-in-numbers) against the usual way of writing the same applications. It uses the three parts of ports and adapters: a **driving adapter** calls a **use case**, and the use case calls a **driven adapter**. The technology is a choice: here the driving adapters speak REST and messages, and the driven adapter keeps the data in an SQL store. It could just as well be a NoSQL store.
 
 | Where | What |
@@ -15,6 +17,7 @@ The idea is explained in the [concept](docs/concept.md), with the [measured comp
 | [`example/library`](example/library), [`example/desk`](example/desk) | Actions with states, and messages between two applications |
 | [`example/masterdata`](example/masterdata) | A catalog and three systems that keep a copy, without a line of code |
 | [`java/.../conventional`](java/examples/src/main/java/cloud/debraighter/conventional) | Library, desk and master data once more, written the usual way, for the comparison |
+| [`site`](site) | The website, one page without a build step, published from `main` |
 | [`docs/spring.md`](docs/spring.md) | The same declarations as a Spring Boot application, as readable code or on top of a starter |
 | [`ContractSuite`](java/examples/src/test/java/cloud/debraighter/hexagon/examples/ContractSuite.java) | The test skeleton: derives the tests from the contracts and runs against every build |
 
