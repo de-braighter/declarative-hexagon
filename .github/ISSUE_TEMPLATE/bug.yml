@@ -1,0 +1,28 @@
+name: Bug
+description: Something does not do what the contract, the weave file or the documentation says
+labels: [bug]
+body:
+  - type: textarea
+    id: happened
+    attributes:
+      label: What happened, and what did you expect?
+    validations:
+      required: true
+  - type: textarea
+    id: reproduce
+    attributes:
+      label: How can we reproduce it?
+      description: The smallest contract and weave file that show the problem, and the request or message you sent.
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes:
+      label: Version or commit
+    validations:
+      required: true
+  - type: textarea
+    id: environment
+    attributes:
+      label: Environment
+      description: Java version, operating system, and Spring Boot version if you use it.

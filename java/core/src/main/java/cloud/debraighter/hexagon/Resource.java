@@ -1,0 +1,78 @@
+package cloud.debraighter.hexagon;
+
+import com.fasterxml.jackson.databind.JsonNode;
+import com.fasterxml.jackson.databind.node.ObjectNode;
+import java.util.List;
+import java.util.Map;
+import java.util.Set;
+
+/**
+ * Everything there is to know about one resource: its contract and the differences from the weave
+ * file.
+ *
+ * @param name the name of the item schema, for example Customer
+ * @param http whether the OpenAPI contract offers the resource. Otherwise it lives on messages only
+ * @param schema the item schema, with all references resolvable inside it
+ * @param properties the properties of the item schema by name
+ * @param parameters the query parameters of the list operation by name
+ * @param countsTotal whether the contract declares the header X-Total-Count
+ * @param delegates the names of the three parts
+ * @param columns the column of every property
+ * @param state the property that holds the state of an item, or null
+ * @param actions the transitions of the actions by name
+ * @param receive the operation to call by channel
+ * @param send the channel to send on by operation
+ * @param hookNames the names of the hooks by their point
+ * @param hooks the hooks themselves, once the resource is woven
+ * @param queryHook the hook for special queries once the resource is woven, or null
+ */
+public record Resource(
+    String path,
+    String name,
+    boolean http,
+    Set<Operation<?, ?>> operations,
+    ObjectNode schema,
+    Map<String, ObjectNode> properties,
+    Map<String, ObjectNode> parameters,
+    boolean countsTotal,
+    Delegates delegates,
+    String table,
+    Map<String, String> columns,
+    String state,
+    Map<String, Transition> actions,
+    Map<String, String> receive,
+    Map<Operation<?, ?>, String> send,
+    Map<String, String> hookNames,
+    Map<Hook.Point, Hook<?, ?>> hooks,
+    QueryHook queryHook) {
+
+  public record Delegates(String driving, String usecase, String driven) {}
+
+  /** From which states an action is allowed and to which state it leads. */
+  public record Transition(List<String> from, String to) {}
+
+  /** The type of a property. A nullable type like [string, "null"] counts as string. */
+  public static String type(JsonNode schema) {
+    JsonNode type = schema.path("type");
+    for (JsonNode candidate : type) {
+      if (!candidate.asText().equals("null")) return candidate.asText();
+    }
+    return type.asText();
+  }
+
+  public boolean readOnly(String property) {
+    return properties.get(property).path("readOnly").asBoolean();
+  }
+
+  Resource woven(Map<Hook.Point, Hook<?, ?>> hooks, QueryHook queryHook) {
+    return new Resource(path, name, http, operations, schema, properties, parameters, countsTotal, delegates,
+        table, columns, state, actions, receive, send, hookNames, hooks, queryHook);
+  }
+
+  /** The weaver has checked that the types of the hook fit the operation. */
+  @SuppressWarnings("unchecked")
+  <I, O> void run(Hook.Layer layer, Hook.Phase phase, Call<I, O> call) {
+    Hook<I, O> hook = (Hook<I, O>) hooks.get(new Hook.Point(layer, phase, call.operation()));
+    if (hook != null) hook.apply(call);
+  }
+}

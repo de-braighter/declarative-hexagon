@@ -1,0 +1,78 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1240 790" width="1240" height="790" font-family="system-ui, 'Segoe UI', Helvetica, Arial, sans-serif" role="img">
+<title>Pattern: events</title>
+<defs><marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M0 0L10 5L0 10z" fill="#6b7280"/></marker><style>.m{font-family:ui-monospace,Consolas,Menlo,monospace}</style></defs>
+<rect width="1240" height="790" fill="#ffffff"/>
+<text x="24" y="40" font-size="24" fill="#1f2937" font-weight="700" text-anchor="start">Pattern: events</text>
+<text x="24" y="66" font-size="14" fill="#4b5563" font-weight="400" text-anchor="start">The same use case, driven by a call or by a message. And after a change, a message goes out. Adapters are added, the use case stays.</text>
+<polygon points="470,330 545,170 695,170 770,330 695,490 545,490" fill="#e4f5ee" stroke="#047857" stroke-width="2"/>
+<text x="620" y="118" font-size="17" fill="#047857" font-weight="700" text-anchor="middle">Use case</text>
+<text x="620" y="138" font-size="12.5" fill="#4b5563" font-weight="400" text-anchor="middle">approve</text>
+<text x="620" y="262" font-size="14" fill="#1f2937" font-weight="600" text-anchor="middle">one use case</text>
+<text x="620" y="284" font-size="13" fill="#4b5563" font-weight="400" text-anchor="middle">whoever calls it,</text>
+<text x="620" y="303" font-size="13" fill="#4b5563" font-weight="400" text-anchor="middle">whoever it calls</text>
+<text x="620" y="378" font-size="12.5" fill="#047857" font-weight="600" text-anchor="middle" class="m" xml:space="preserve">before · apply · after</text>
+<text x="290" y="118" font-size="17" fill="#1d4ed8" font-weight="700" text-anchor="middle">Driving adapters</text>
+<text x="290" y="138" font-size="12.5" fill="#4b5563" font-weight="400" text-anchor="middle">one delegate per technology</text>
+<text x="950" y="118" font-size="17" fill="#b45309" font-weight="700" text-anchor="middle">Driven adapters</text>
+<text x="950" y="138" font-size="12.5" fill="#4b5563" font-weight="400" text-anchor="middle">one delegate per technology</text>
+<rect x="185" y="170" width="210" height="130" rx="12" fill="#e8effd"/>
+<text x="290" y="201" font-size="15" fill="#1d4ed8" font-weight="700" text-anchor="middle">REST</text>
+<text x="290" y="222" font-size="12.5" fill="#4b5563" font-weight="400" text-anchor="middle">here: POST</text>
+<text x="290" y="240" font-size="12.5" fill="#4b5563" font-weight="400" text-anchor="middle">/contracts/{id}/approve</text>
+<rect x="202" y="257" width="176" height="30" rx="7" fill="#ffffff" stroke="#1d4ed8" stroke-width="1.5"/>
+<text x="290" y="277" font-size="11.5" fill="#111827" font-weight="600" text-anchor="middle" class="m" xml:space="preserve">before · apply · after</text>
+<rect x="185" y="360" width="210" height="130" rx="12" fill="#e8effd"/>
+<text x="290" y="391" font-size="15" fill="#1d4ed8" font-weight="700" text-anchor="middle">Message consumer</text>
+<text x="290" y="412" font-size="12.5" fill="#4b5563" font-weight="400" text-anchor="middle">here: on payment.received</text>
+<rect x="202" y="447" width="176" height="30" rx="7" fill="#ffffff" stroke="#1d4ed8" stroke-width="1.5"/>
+<text x="290" y="467" font-size="11.5" fill="#111827" font-weight="600" text-anchor="middle" class="m" xml:space="preserve">before · apply · after</text>
+<rect x="845" y="170" width="210" height="130" rx="12" fill="#fdf1e0"/>
+<text x="950" y="201" font-size="15" fill="#b45309" font-weight="700" text-anchor="middle">Store</text>
+<text x="950" y="222" font-size="12.5" fill="#4b5563" font-weight="400" text-anchor="middle">here: SQL</text>
+<rect x="862" y="257" width="176" height="30" rx="7" fill="#ffffff" stroke="#b45309" stroke-width="1.5"/>
+<text x="950" y="277" font-size="11.5" fill="#111827" font-weight="600" text-anchor="middle" class="m" xml:space="preserve">before · apply · after</text>
+<rect x="845" y="360" width="210" height="130" rx="12" fill="#fdf1e0"/>
+<text x="950" y="391" font-size="15" fill="#b45309" font-weight="700" text-anchor="middle">Message publisher</text>
+<text x="950" y="412" font-size="12.5" fill="#4b5563" font-weight="400" text-anchor="middle">here: emit contract.approved</text>
+<text x="950" y="430" font-size="12.5" fill="#4b5563" font-weight="400" text-anchor="middle">once the change is stored</text>
+<rect x="862" y="447" width="176" height="30" rx="7" fill="#ffffff" stroke="#b45309" stroke-width="1.5"/>
+<text x="950" y="467" font-size="11.5" fill="#111827" font-weight="600" text-anchor="middle" class="m" xml:space="preserve">before · apply · after</text>
+<rect x="28" y="195" width="124" height="80" rx="12" fill="#374151"/>
+<text x="90" y="241" font-size="16" fill="#ffffff" font-weight="700" text-anchor="middle">Client</text>
+<rect x="28" y="385" width="124" height="80" rx="12" fill="#374151"/>
+<text x="90" y="431" font-size="16" fill="#ffffff" font-weight="700" text-anchor="middle">Broker</text>
+<rect x="1088" y="195" width="124" height="80" rx="12" fill="#374151"/>
+<text x="1150" y="241" font-size="16" fill="#ffffff" font-weight="700" text-anchor="middle">Storage</text>
+<rect x="1088" y="385" width="124" height="80" rx="12" fill="#374151"/>
+<text x="1150" y="431" font-size="16" fill="#ffffff" font-weight="700" text-anchor="middle">Broker</text>
+<line x1="152" y1="235" x2="183" y2="235" stroke="#6b7280" stroke-width="1.5" marker-end="url(#a)"/>
+<line x1="152" y1="425" x2="183" y2="425" stroke="#6b7280" stroke-width="1.5" marker-end="url(#a)"/>
+<line x1="395" y1="260" x2="462" y2="323" stroke="#6b7280" stroke-width="1.5" marker-end="url(#a)"/>
+<line x1="395" y1="400" x2="462" y2="337" stroke="#6b7280" stroke-width="1.5" marker-end="url(#a)"/>
+<line x1="778" y1="323" x2="843" y2="260" stroke="#6b7280" stroke-width="1.5" marker-end="url(#a)"/>
+<line x1="778" y1="337" x2="843" y2="400" stroke="#6b7280" stroke-width="1.5" marker-end="url(#a)"/>
+<line x1="1055" y1="235" x2="1086" y2="235" stroke="#6b7280" stroke-width="1.5" marker-end="url(#a)"/>
+<line x1="1055" y1="425" x2="1086" y2="425" stroke="#6b7280" stroke-width="1.5" marker-end="url(#a)"/>
+<circle cx="470" cy="330" r="7" fill="#ffffff" stroke="#047857" stroke-width="2"/>
+<circle cx="770" cy="330" r="7" fill="#ffffff" stroke="#047857" stroke-width="2"/>
+<text x="484" y="334.5" font-size="12" fill="#047857" font-weight="600" text-anchor="start">driving port</text>
+<text x="756" y="334.5" font-size="12" fill="#047857" font-weight="600" text-anchor="end">driven port</text>
+<rect x="24" y="555" width="580" height="215" rx="12" fill="#f3f4f6"/>
+<text x="42" y="583" font-size="14" fill="#1f2937" font-weight="700" text-anchor="start">Declared in weave.yaml: only what differs</text>
+<text x="42" y="609" font-size="12.5" fill="#111827" font-weight="400" text-anchor="start" class="m" xml:space="preserve">openapi:  openapi.yaml       # calls</text>
+<text x="42" y="629" font-size="12.5" fill="#111827" font-weight="400" text-anchor="start" class="m" xml:space="preserve">asyncapi: asyncapi.yaml      # messages, plain AsyncAPI</text>
+<text x="42" y="649" font-size="12.5" fill="#111827" font-weight="400" text-anchor="start" class="m" xml:space="preserve"></text>
+<text x="42" y="669" font-size="12.5" fill="#111827" font-weight="400" text-anchor="start" class="m" xml:space="preserve">/contracts:</text>
+<text x="42" y="689" font-size="12.5" fill="#111827" font-weight="400" text-anchor="start" class="m" xml:space="preserve">  receive:</text>
+<text x="42" y="709" font-size="12.5" fill="#111827" font-weight="400" text-anchor="start" class="m" xml:space="preserve">    payment.received: approve</text>
+<text x="42" y="729" font-size="12.5" fill="#111827" font-weight="400" text-anchor="start" class="m" xml:space="preserve">  send:</text>
+<text x="42" y="749" font-size="12.5" fill="#111827" font-weight="400" text-anchor="start" class="m" xml:space="preserve">    approve: contract.approved</text>
+<rect x="636" y="555" width="580" height="215" rx="12" fill="#f3f4f6"/>
+<text x="654" y="583" font-size="14" fill="#1f2937" font-weight="700" text-anchor="start">Tested for every event, without writing a test</text>
+<text x="654" y="609" font-size="13.5" fill="#1f2937" font-weight="400" text-anchor="start">A message has the same effect as the call.</text>
+<text x="654" y="631" font-size="13.5" fill="#1f2937" font-weight="400" text-anchor="start">A message that breaks the contract is rejected.</text>
+<text x="654" y="653" font-size="13.5" fill="#1f2937" font-weight="400" text-anchor="start">Every declared event goes out exactly once,</text>
+<text x="654" y="675" font-size="13.5" fill="#1f2937" font-weight="400" text-anchor="start">after the change is stored.</text>
+<text x="654" y="697" font-size="13.5" fill="#1f2937" font-weight="400" text-anchor="start">A failed call sends nothing.</text>
+<text x="654" y="719" font-size="13.5" fill="#1f2937" font-weight="400" text-anchor="start">The event matches its schema in the contract.</text>
+</svg>

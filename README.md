@@ -1,1 +1,152 @@
-# declarative-hexagon
+# Declarative Hexagon
+
+**Declarative ports and adapters**
+
+Write what is the same once, declare where it applies, and program only the difference.
+
+The idea is explained in the [concept](docs/concept.md), with the [measured comparison](docs/concept.md#the-proof-in-numbers) against the usual way of writing the same applications. It uses the three parts of ports and adapters: a **driving adapter** calls a **use case**, and the use case calls a **driven adapter**. The technology is a choice: here the driving adapters speak REST and messages, and the driven adapter keeps the data in an SQL store. It could just as well be a NoSQL store.
+
+| Where | What |
+| :--- | :--- |
+| [`docs/concept.md`](docs/concept.md), [`docs/patterns.md`](docs/patterns.md) | The idea, the numbers, and the patterns beyond CRUD |
+| [`schema/weave.schema.json`](schema/weave.schema.json) | The form of the weave file as JSON Schema, for editors and for every language |
+| [`java`](java) | The skeleton, one module per aspect, see [below](#take-only-what-you-need). [`RestDelegate`](java/rest/src/main/java/cloud/debraighter/hexagon/rest/RestDelegate.java) and [`MessageDelegate`](java/messages/src/main/java/cloud/debraighter/hexagon/messages/MessageDelegate.java) are adapters, [`CrudDelegate`](java/crud/src/main/java/cloud/debraighter/hexagon/crud/CrudDelegate.java) and [`ApprovalDelegate`](java/approval/src/main/java/cloud/debraighter/hexagon/approval/ApprovalDelegate.java) hold the use cases, [`SqlStoreDelegate`](java/sql/src/main/java/cloud/debraighter/hexagon/sql/SqlStoreDelegate.java) the store |
+| [`example/shop`](example/shop) | CRUD with search, hooks and a replaced part. [`Shop`](java/examples/src/main/java/cloud/debraighter/hexagon/shop/Shop.java) holds only what is different |
+| [`example/library`](example/library), [`example/desk`](example/desk) | Actions with states, and messages between two applications |
+| [`example/masterdata`](example/masterdata) | A catalog and three systems that keep a copy, without a line of code |
+| [`java/.../conventional`](java/examples/src/main/java/cloud/debraighter/conventional) | Library, desk and master data once more, written the usual way, for the comparison |
+| [`docs/spring.md`](docs/spring.md) | The same declarations as a Spring Boot application, as readable code or on top of a starter |
+| [`ContractSuite`](java/examples/src/test/java/cloud/debraighter/hexagon/examples/ContractSuite.java) | The test skeleton: derives the tests from the contracts and runs against every build |
+
+Each example is a folder with an OpenAPI contract without extensions, an AsyncAPI contract where messages are involved, and a `weave.yaml` that weaves contracts, delegates and special cases together.
+
+## Try it
+
+You need Java 21 and Maven.
+
+```bash
+cd java
+mvn test
+mvn compile exec:java -pl examples -am
+```
+
+```bash
+curl localhost:8080/customers -d '{"name": "Ada"}'
+curl localhost:8080/contracts -d '{"title": "Support", "months": 61}'   # rejected by the hook
+```
+
+## Add a resource
+
+1. Add paths and schema to `example/shop/openapi.yaml`, with two `examples` for the tests.
+2. Add one line to `example/shop/weave.yaml`: `/suppliers: {}`
+
+Interface, use cases, table and tests are there.
+
+## Search
+
+The search follows from the parameters of the list operation in `openapi.yaml`. Their names are enough, no extension is needed:
+
+| Parameter | Meaning |
+| :--- | :--- |
+| the name of a property, such as `available` | only items with exactly this value |
+| `q` | text in any string property, ignoring case |
+| `sort` | the order; the contract lists the allowed values as `enum`, a leading `-` means descending |
+| `limit`, `offset` | paging, with `default` and `maximum` from the contract |
+
+If the contract declares the header `X-Total-Count`, the response carries the total number of items.
+
+```bash
+curl 'localhost:8080/articles?q=pen&maxPrice=5&sort=-price&limit=10'
+```
+
+For special queries, every part has a hook before the search: `driving.beforeList`, `usecase.beforeList` and `driven.beforeList`. They can change the parameters. In addition, `driven.query` contributes its own SQL conditions. In the example `maxPrice` is not a property, so the hook `priceLimit` turns it into an SQL condition. If such a hook is missing, the application reports it at start.
+
+## Hooks
+
+Every part handles every call in the same way: **before, apply, after**. `apply` is the work of the part, and `before` and `after` are hooks that do nothing by default. With three parts (`driving`, `usecase`, `driven`) and five operations, that makes a full matrix of 30 points. The name always follows the same pattern, such as `usecase.beforeCreate` or `driving.afterList`.
+
+All parts and all hooks work on the same structure, the [`Call<I, O>`](java/core/src/main/java/cloud/debraighter/hexagon/Call.java). It carries the input through the hexagon and the output back. Generics give every operation its types:
+
+| Operation | Input `I` | Output `O` |
+| :--- | :--- | :--- |
+| `List` | `Query`, the search parameters | `Page`, the items and their total |
+| `Create` | the item | the item as created |
+| `Read` | the id | the item |
+| `Update` | the item with its id | the item as updated |
+| `Delete` | the id | the item that was deleted |
+
+A hook reads and changes the call, or throws a `Problem` to end it. It is registered with its types:
+
+```java
+static void limitDuration(Call<ObjectNode, ObjectNode> call) {
+  if (call.input().path("months").asLong() > 60) {
+    throw Problem.ruleViolated("A contract runs for at most 60 months");
+  }
+}
+
+registry.hook("limitDuration", ObjectNode.class, ObjectNode.class, Shop::limitDuration);
+```
+
+The compiler checks the hook against its types, and the application checks at start that the types fit every point the hook is woven into. `limitDuration` fits `Create` and `Update`. Woven into `usecase.beforeRead`, it is reported before the first request.
+
+Because the flow is the same everywhere, hooks also work on a part that was replaced by a class of your own. Think of it as the lifecycle of a hexagon: a call enters through the driving adapter, passes the use case and the driven adapter, reaches the store and returns the same way.
+
+The only point outside the matrix is `driven.query` for custom SQL conditions.
+
+![The hooks in the lifecycle of a hexagon: for list, read, create, update and delete, from the driving adapter through the use case and the driven adapter to the store and back](docs/lifecycle.svg)
+
+## Take only what you need
+
+Every aspect is a module of its own. It knows the core and no other aspect, so each one can be used alone, and all of them together:
+
+| Module | What it adds |
+| :--- | :--- |
+| [`core`](java/core) | The call, the flow before, apply, after, the hooks, and the reading of the declarations |
+| [`rest`](java/rest) | Driving adapter: REST |
+| [`messages`](java/messages) | Driving and driven adapter: receive and send messages |
+| [`crud`](java/crud) | Use cases: list, create, read, update, delete |
+| [`approval`](java/approval) | Use cases: actions that change the state of an item |
+| [`sql`](java/sql) | Driven adapter: an SQL store |
+| [`start`](java/start) | All of them together |
+
+```java
+new Registry(MessageDelegate.aspect(broker))                  // only messages
+    .useCase("own", (resource, driven) -> new MyUseCase(resource));
+
+new Registry(RestDelegate.aspect(), CrudDelegate.aspect())    // REST and CRUD on a store of your own
+    .driven("own", resource -> new MyStore(resource));
+```
+
+An application that only receives messages needs no OpenAPI contract: its items have the form of the messages. What the weave file uses but nobody has registered is reported at start. [`AspectsTest`](java/examples/src/test/java/cloud/debraighter/hexagon/examples/AspectsTest.java) runs every aspect without the others.
+
+## Spring Boot
+
+From the same declarations comes a Spring Boot application, in two forms: as **readable code** with a controller, a service and a repository for each resource and no dependency on this project, or as a **slim application** on top of a starter that sets up the aspects on the classpath. The same tests run against both. See [Spring Boot](docs/spring.md).
+
+## Beyond CRUD
+
+CRUD is only the first case. [Beyond CRUD](docs/patterns.md) describes the next two patterns: an action on an existing item, and events.
+
+The [library](example/library) uses all three: books and members, loans that are approved and returned, and events in plain AsyncAPI. Its [weave file](example/library/weave.yaml) has 18 lines, and [`Library`](java/examples/src/main/java/cloud/debraighter/hexagon/library/Library.java) holds the one business rule. The [desk](example/desk) is its counterpart: it receives what the library sends and answers it, and its AsyncAPI file points to the channels of the library instead of describing them again. [Master data](example/masterdata) travels from a catalog to three systems that keep a copy. Desk, catalog and receivers have no code of their own: [`Start`](java/start/src/main/java/cloud/debraighter/hexagon/start/Start.java) runs any weave file.
+
+Because the contract is plain OpenAPI, a test generator works out of the box:
+
+```sh
+(cd java && mvn compile exec:java -pl examples -am -Dexec.mainClass=cloud.debraighter.hexagon.library.Library) &
+pip install schemathesis
+schemathesis run example/library/openapi.yaml --url http://localhost:8080 --checks all
+```
+
+It reports one finding, the business rule: a loan of more than 28 days is valid for the contract and rejected by the rule.
+
+## Limits
+
+The examples are meant to show the idea and are not a framework. Properties are strings, numbers or booleans. There is no authentication and no protection against concurrent changes. The data lives in memory. Messages go through a broker inside the process, so two applications talk to each other only when they run in the same process, as the tests do. A receiver that fails is recorded and not retried. Mistakes in the weave file and the parts of a contract that the examples cannot serve are reported at start, as far as the examples know them.
+
+## Contributing
+
+Contributions are welcome, including implementations in other languages. [CONTRIBUTING.md](CONTRIBUTING.md) says how it works, [GOVERNANCE.md](GOVERNANCE.md) who decides. Please report security problems [privately](SECURITY.md).
+
+## License
+
+[Apache License 2.0](LICENSE)

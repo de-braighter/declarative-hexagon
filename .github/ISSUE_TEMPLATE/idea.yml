@@ -1,0 +1,23 @@
+name: Idea
+description: Suggest an improvement or a new pattern
+labels: [enhancement]
+body:
+  - type: textarea
+    id: problem
+    attributes:
+      label: What is written again and again today?
+      description: The problem, ideally with a short example of the code that is repeated.
+    validations:
+      required: true
+  - type: textarea
+    id: proposal
+    attributes:
+      label: What would you declare instead?
+      description: A sketch is enough, such as a few lines of a weave file.
+    validations:
+      required: true
+  - type: textarea
+    id: difference
+    attributes:
+      label: What remains to be programmed?
+      description: The special cases, and where they would hook in.

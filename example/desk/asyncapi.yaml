@@ -1,0 +1,12 @@
+asyncapi: 3.0.0
+info: { title: Desk, version: 1.0.0 }
+
+# The desk is the other end of the library. It does not describe the messages again:
+# the channels are the ones of the library, read from the opposite side.
+channels:
+  loanApproved: { $ref: "../library/asyncapi.yaml#/channels/loanApproved" }
+  bookReturnedAtDesk: { $ref: "../library/asyncapi.yaml#/channels/bookReturnedAtDesk" }
+
+operations:
+  receiveLoanApproved: { action: receive, channel: { $ref: "#/channels/loanApproved" } }
+  sendBookReturned: { action: send, channel: { $ref: "#/channels/bookReturnedAtDesk" } }

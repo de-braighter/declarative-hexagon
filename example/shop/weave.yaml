@@ -1,0 +1,30 @@
+# yaml-language-server: $schema=../../schema/weave.schema.json
+# Weaves the OpenAPI contract, the delegates and the special cases together.
+openapi: openapi.yaml
+
+# One delegate per part: the key is the part, the value names the technology. They apply to every resource unless it says otherwise.
+delegates:
+  driving: rest
+  usecase: crud
+  driven: sql
+
+resources:
+  # Nothing special: everything is default.
+  /customers: {}
+
+  # The store uses other names, and maxPrice is a special query.
+  /articles:
+    table: product
+    columns: { label: product_name }
+    hooks:
+      driven.query: priceLimit
+
+  # A business rule, hooked into the default flow.
+  /contracts:
+    hooks:
+      usecase.beforeCreate: limitDuration
+      usecase.beforeUpdate: limitDuration
+
+  # One part replaced completely by handwritten code.
+  /currencies:
+    driven: fixedCurrencies

@@ -1,0 +1,253 @@
+package cloud.debraighter.hexagon.sql;
+
+import static java.util.stream.Collectors.joining;
+
+import cloud.debraighter.hexagon.Aspect;
+import cloud.debraighter.hexagon.Call;
+import cloud.debraighter.hexagon.Hook;
+import cloud.debraighter.hexagon.Page;
+import cloud.debraighter.hexagon.Part;
+import cloud.debraighter.hexagon.Problem;
+import cloud.debraighter.hexagon.Query;
+import cloud.debraighter.hexagon.QueryHook;
+import cloud.debraighter.hexagon.Registry;
+import cloud.debraighter.hexagon.Resource;
+import cloud.debraighter.hexagon.SearchParameters;
+import com.fasterxml.jackson.databind.JsonNode;
+import com.fasterxml.jackson.databind.node.JsonNodeFactory;
+import com.fasterxml.jackson.databind.node.ObjectNode;
+import java.math.BigDecimal;
+import java.sql.Connection;
+import java.sql.PreparedStatement;
+import java.sql.ResultSet;
+import java.sql.SQLException;
+import java.util.ArrayList;
+import java.util.LinkedHashMap;
+import java.util.List;
+import java.util.Map;
+import java.util.Optional;
+import javax.sql.DataSource;
+
+/** The driven adapter for every resource, speaking SQL: one table, one column per property. */
+public class SqlStoreDelegate extends Part {
+  private record Column(String name, String type) {}
+
+  private final DataSource dataSource;
+  private final String table;
+  private final Map<String, Column> columns = new LinkedHashMap<>();
+
+  public SqlStoreDelegate(Resource resource, DataSource dataSource) {
+    super(resource, Hook.Layer.DRIVEN);
+    this.dataSource = dataSource;
+    this.table = quote(resource.table());
+    resource.properties().forEach((property, schema) ->
+        columns.put(property, new Column(
+            quote(resource.columns().get(property)), sqlType(property, schema))));
+    createTable();
+  }
+
+  public static Aspect aspect(DataSource dataSource) {
+    return registry -> registry.driven(Registry.SQL, resource -> new SqlStoreDelegate(resource, dataSource));
+  }
+
+  @Override
+  protected void create(Call<ObjectNode, ObjectNode> call) {
+    insert(call.input());
+    call.output(call.input());
+  }
+
+  @Override
+  protected void read(Call<String, ObjectNode> call) {
+    call.output(find(call.input()).orElse(null));
+  }
+
+  @Override
+  protected void update(Call<ObjectNode, ObjectNode> call) {
+    call.output(update(call.input()) ? call.input() : null);
+  }
+
+  @Override
+  protected void delete(Call<String, ObjectNode> call) {
+    delete(call.input());
+  }
+
+  @Override
+  protected void list(Call<Query, Page> call) {
+    ObjectNode remaining = call.input().parameters().deepCopy();
+    JsonNode sort = remaining.remove(SearchParameters.SORT);
+    JsonNode limit = remaining.remove(SearchParameters.LIMIT);
+    JsonNode offset = remaining.remove(SearchParameters.OFFSET);
+    if (limit != null && limit.asLong() < 0 || offset != null && offset.asLong() < 0) {
+      throw Problem.invalid("limit and offset must not be negative");
+    }
+
+    List<String> conditions = new ArrayList<>();
+    List<Object> values = new ArrayList<>();
+    QueryHook.Conditions add = (sql, arguments) -> {
+      conditions.add("(" + sql + ")");
+      values.addAll(List.of(arguments));
+    };
+    if (resource.queryHook() != null) resource.queryHook().apply(remaining, add);
+    remaining.properties().forEach(parameter -> addDefault(parameter.getKey(), parameter.getValue(), add));
+    String from = " from " + table
+        + (conditions.isEmpty() ? "" : " where " + String.join(" and ", conditions));
+
+    // Pages are only reliable if the order is unambiguous, so the id always has the last word.
+    String order = " order by ";
+    if (sort != null) {
+      order += column(SearchParameters.sortProperty(sort.asText()))
+          + (sort.asText().startsWith("-") ? " desc, " : ", ");
+    }
+    order += column("id");
+    List<Object> pageValues = new ArrayList<>(values);
+    String page = "";
+    if (offset != null) {
+      page += " offset ? rows";
+      pageValues.add(offset.asLong());
+    }
+    if (limit != null) {
+      page += " fetch next ? rows only";
+      pageValues.add(limit.asLong());
+    }
+    List<ObjectNode> items = query("select *" + from + order + page, pageValues, this::item);
+    long total = query("select count(*)" + from, values, row -> row.getLong(1)).getFirst();
+    call.output(new Page(items, total));
+  }
+
+  private void addDefault(String name, JsonNode value, QueryHook.Conditions conditions) {
+    if (name.equals(SearchParameters.TEXT)) {
+      List<String> searched = SearchParameters.searchable(resource.properties());
+      conditions.add(
+          searched.stream().map(p -> "position(lower(?) in lower(" + column(p) + ")) > 0").collect(joining(" or ")),
+          searched.stream().map(p -> value.asText()).toArray());
+    } else if (columns.containsKey(name)) {
+      conditions.add(column(name) + " = ?", sqlValue(value));
+    } else {
+      throw new IllegalStateException(resource.path() + ": no hook has handled the parameter '" + name + "'");
+    }
+  }
+
+  private Optional<ObjectNode> find(String id) {
+    String sql = "select * from " + table + " where " + column("id") + " = ?";
+    return query(sql, List.of(id), this::item).stream().findFirst();
+  }
+
+  private void insert(ObjectNode item) {
+    String names = columns.values().stream().map(Column::name).collect(joining(", "));
+    String marks = columns.values().stream().map(c -> "?").collect(joining(", "));
+    execute("insert into " + table + " (" + names + ") values (" + marks + ")", values(item));
+  }
+
+  private boolean update(ObjectNode item) {
+    String assignments = columns.values().stream().map(c -> c.name() + " = ?").collect(joining(", "));
+    List<Object> values = values(item);
+    values.add(item.path("id").asText());
+    return execute(
+        "update " + table + " set " + assignments + " where " + column("id") + " = ?", values) > 0;
+  }
+
+  private boolean delete(String id) {
+    return execute("delete from " + table + " where " + column("id") + " = ?", List.of(id)) > 0;
+  }
+
+  /** Convenient for an example. A real application would use migrations. */
+  private void createTable() {
+    String definitions = columns.values().stream().map(c -> c.name() + " " + c.type()).collect(joining(", "));
+    execute(
+        "create table if not exists " + table + " (" + definitions + ", primary key (" + column("id") + "))",
+        List.of());
+  }
+
+  private List<Object> values(ObjectNode row) {
+    List<Object> values = new ArrayList<>();
+    for (String property : columns.keySet()) {
+      JsonNode value = row.path(property);
+      values.add(value.isMissingNode() || value.isNull() ? null : sqlValue(value));
+    }
+    return values;
+  }
+
+  private static Object sqlValue(JsonNode value) {
+    return value.isBoolean() ? (Object) value.booleanValue()
+        : value.isNumber() ? value.decimalValue()
+        : value.asText();
+  }
+
+  private ObjectNode item(ResultSet row) throws SQLException {
+    ObjectNode item = JsonNodeFactory.instance.objectNode();
+    for (var entry : columns.entrySet()) {
+      Object value = row.getObject(entry.getValue().name().replace("\"", ""));
+      switch (value) {
+        case null -> {} // an absent property and a null column are the same thing
+        case Boolean bool -> item.put(entry.getKey(), bool);
+        case Long number -> item.put(entry.getKey(), number);
+        case BigDecimal number -> item.put(entry.getKey(), number);
+        default -> item.put(entry.getKey(), value.toString());
+      }
+    }
+    return item;
+  }
+
+  @FunctionalInterface
+  private interface RowReader<T> {
+    T read(ResultSet row) throws SQLException;
+  }
+
+  private <T> List<T> query(String sql, List<Object> parameters, RowReader<T> reader) {
+    try (Connection connection = dataSource.getConnection();
+        PreparedStatement statement = prepare(connection, sql, parameters);
+        ResultSet rows = statement.executeQuery()) {
+      List<T> results = new ArrayList<>();
+      while (rows.next()) results.add(reader.read(rows));
+      return results;
+    } catch (SQLException e) {
+      throw failure(e);
+    }
+  }
+
+  private int execute(String sql, List<Object> parameters) {
+    try (Connection connection = dataSource.getConnection();
+        PreparedStatement statement = prepare(connection, sql, parameters)) {
+      return statement.executeUpdate();
+    } catch (SQLException e) {
+      throw failure(e);
+    }
+  }
+
+  /** SQL states of class 22 mean that a value does not fit, for example a number with too many digits. */
+  private RuntimeException failure(SQLException e) {
+    return e.getSQLState() != null && e.getSQLState().startsWith("22")
+        ? Problem.invalid("A value is out of range")
+        : new IllegalStateException(resource.path() + ": " + e.getMessage(), e);
+  }
+
+  private static PreparedStatement prepare(Connection connection, String sql, List<Object> parameters)
+      throws SQLException {
+    PreparedStatement statement = connection.prepareStatement(sql);
+    for (int i = 0; i < parameters.size(); i++) statement.setObject(i + 1, parameters.get(i));
+    return statement;
+  }
+
+  private String column(String property) {
+    return columns.get(property).name();
+  }
+
+  /** Names cannot be bound as parameters, so only plain identifiers are accepted. */
+  private static String quote(String name) {
+    if (!name.matches("[A-Za-z_][A-Za-z0-9_]*")) {
+      throw new IllegalArgumentException("'" + name + "' is not a valid table or column name");
+    }
+    return '"' + name + '"';
+  }
+
+  private static String sqlType(String property, ObjectNode schema) {
+    return switch (Resource.type(schema)) {
+      case "string" -> "varchar";
+      case "integer" -> "bigint";
+      case "number" -> "decfloat";
+      case "boolean" -> "boolean";
+      default -> throw new IllegalArgumentException(
+          "property '" + property + "' is not a string, integer, number or boolean");
+    };
+  }
+}

@@ -1,0 +1,59 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1240 640" width="1240" height="640" font-family="system-ui, 'Segoe UI', Helvetica, Arial, sans-serif" role="img">
+<title>The hooks in the lifecycle of any hexagon</title>
+<defs><marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M0 0L10 5L0 10z" fill="#6b7280"/></marker><style>.m{font-family:ui-monospace,Consolas,Menlo,monospace}</style></defs>
+<rect width="1240" height="640" fill="#ffffff"/>
+<text x="24" y="40" font-size="24" fill="#1f2937" font-weight="700" text-anchor="start">The hooks in the lifecycle of any hexagon</text>
+<text x="24" y="66" font-size="14" fill="#4b5563" font-weight="400" text-anchor="start">One call, one structure, one flow in every part: before, apply, after. Whatever the operation and whatever the technology.</text>
+<rect x="190" y="150" width="200" height="400" rx="12" fill="#e8effd"/>
+<rect x="850" y="150" width="200" height="400" rx="12" fill="#fdf1e0"/>
+<polygon points="440,350 530,150 710,150 800,350 710,550 530,550" fill="#e4f5ee" stroke="#047857" stroke-width="2"/>
+<text x="290" y="118" font-size="17" fill="#1d4ed8" font-weight="700" text-anchor="middle">Driving adapter</text>
+<text x="290" y="138" font-size="12.5" fill="#4b5563" font-weight="400" text-anchor="middle">REST, CLI, message, timer</text>
+<text x="620" y="118" font-size="17" fill="#047857" font-weight="700" text-anchor="middle">Use case</text>
+<text x="620" y="138" font-size="12.5" fill="#4b5563" font-weight="400" text-anchor="middle">the application</text>
+<text x="950" y="118" font-size="17" fill="#b45309" font-weight="700" text-anchor="middle">Driven adapter</text>
+<text x="950" y="138" font-size="12.5" fill="#4b5563" font-weight="400" text-anchor="middle">store, service, queue</text>
+<rect x="28" y="200" width="124" height="300" rx="12" fill="#374151"/>
+<text x="90" y="345" font-size="16" fill="#ffffff" font-weight="700" text-anchor="middle">Actor</text>
+<text x="90" y="366" font-size="12.5" fill="#d1d5db" font-weight="400" text-anchor="middle">who calls</text>
+<rect x="1088" y="200" width="124" height="300" rx="12" fill="#374151"/>
+<text x="1150" y="345" font-size="16" fill="#ffffff" font-weight="700" text-anchor="middle">Outside</text>
+<text x="1150" y="366" font-size="12.5" fill="#d1d5db" font-weight="400" text-anchor="middle">what is called</text>
+<line x1="152" y1="250" x2="1086" y2="250" stroke="#6b7280" stroke-width="1.5" marker-end="url(#a)"/>
+<line x1="1088" y1="450" x2="154" y2="450" stroke="#6b7280" stroke-width="1.5" marker-end="url(#a)"/>
+<rect x="198.0" y="226" width="184" height="48" rx="7" fill="#ffffff" stroke="#1d4ed8" stroke-width="1.8"/>
+<circle cx="198.0" cy="226" r="11" fill="#1d4ed8"/>
+<text x="198.0" y="230.5" font-size="12.5" fill="#ffffff" font-weight="700" text-anchor="middle">1</text>
+<text x="290" y="254.5" font-size="12.5" fill="#111827" font-weight="600" text-anchor="middle" class="m">driving.before‹Op›</text>
+<rect x="528.0" y="226" width="184" height="48" rx="7" fill="#ffffff" stroke="#047857" stroke-width="1.8"/>
+<circle cx="528.0" cy="226" r="11" fill="#047857"/>
+<text x="528.0" y="230.5" font-size="12.5" fill="#ffffff" font-weight="700" text-anchor="middle">2</text>
+<text x="620" y="254.5" font-size="12.5" fill="#111827" font-weight="600" text-anchor="middle" class="m">usecase.before‹Op›</text>
+<rect x="858.0" y="226" width="184" height="48" rx="7" fill="#ffffff" stroke="#b45309" stroke-width="1.8"/>
+<circle cx="858.0" cy="226" r="11" fill="#b45309"/>
+<text x="858.0" y="230.5" font-size="12.5" fill="#ffffff" font-weight="700" text-anchor="middle">3</text>
+<text x="950" y="254.5" font-size="12.5" fill="#111827" font-weight="600" text-anchor="middle" class="m">driven.before‹Op›</text>
+<rect x="858.0" y="426" width="184" height="48" rx="7" fill="#ffffff" stroke="#b45309" stroke-width="1.8"/>
+<circle cx="858.0" cy="426" r="11" fill="#b45309"/>
+<text x="858.0" y="430.5" font-size="12.5" fill="#ffffff" font-weight="700" text-anchor="middle">4</text>
+<text x="950" y="454.5" font-size="12.5" fill="#111827" font-weight="600" text-anchor="middle" class="m">driven.after‹Op›</text>
+<rect x="528.0" y="426" width="184" height="48" rx="7" fill="#ffffff" stroke="#047857" stroke-width="1.8"/>
+<circle cx="528.0" cy="426" r="11" fill="#047857"/>
+<text x="528.0" y="430.5" font-size="12.5" fill="#ffffff" font-weight="700" text-anchor="middle">5</text>
+<text x="620" y="454.5" font-size="12.5" fill="#111827" font-weight="600" text-anchor="middle" class="m">usecase.after‹Op›</text>
+<rect x="198.0" y="426" width="184" height="48" rx="7" fill="#ffffff" stroke="#1d4ed8" stroke-width="1.8"/>
+<circle cx="198.0" cy="426" r="11" fill="#1d4ed8"/>
+<text x="198.0" y="430.5" font-size="12.5" fill="#ffffff" font-weight="700" text-anchor="middle">6</text>
+<text x="290" y="454.5" font-size="12.5" fill="#111827" font-weight="600" text-anchor="middle" class="m">driving.after‹Op›</text>
+<text x="620" y="206" font-size="13" fill="#4b5563" font-weight="400" text-anchor="middle">the call</text>
+<text x="620" y="502" font-size="13" fill="#4b5563" font-weight="400" text-anchor="middle">the result</text>
+<circle cx="440" cy="350" r="7" fill="#ffffff" stroke="#047857" stroke-width="2"/>
+<circle cx="800" cy="350" r="7" fill="#ffffff" stroke="#047857" stroke-width="2"/>
+<text x="452" y="355" font-size="12.5" fill="#047857" font-weight="600" text-anchor="start">driving port</text>
+<text x="788" y="355" font-size="12.5" fill="#047857" font-weight="600" text-anchor="end">driven port</text>
+<text x="290" y="355" font-size="12.5" fill="#4b5563" font-weight="400" text-anchor="middle">apply: translates the call</text>
+<text x="620" y="355" font-size="12.5" fill="#4b5563" font-weight="400" text-anchor="middle">apply: decides</text>
+<text x="950" y="355" font-size="12.5" fill="#4b5563" font-weight="400" text-anchor="middle">apply: talks to the outside</text>
+<text x="24" y="596" font-size="13" fill="#4b5563" font-weight="400" text-anchor="start">‹Op› is the name of an operation of the port, such as Create, Approve or Ship. Every operation gets the same six points.</text>
+<text x="24" y="620" font-size="13" fill="#4b5563" font-weight="400" text-anchor="start">before and after are hooks and do nothing by default. apply is the work of the part and hands the call on to the next part.</text>
+</svg>

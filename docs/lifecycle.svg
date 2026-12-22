@@ -1,0 +1,120 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1240 900" width="1240" height="900" font-family="system-ui, 'Segoe UI', Helvetica, Arial, sans-serif" role="img">
+<title>The hooks in the lifecycle of a hexagon</title>
+<defs><marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M0 0L10 5L0 10z" fill="#6b7280"/></marker><style>.m{font-family:ui-monospace,Consolas,Menlo,monospace}</style></defs>
+<rect width="1240" height="900" fill="#ffffff"/>
+<text x="24" y="40" font-size="24" fill="#1f2937" font-weight="700" text-anchor="start">The hooks in the lifecycle of a hexagon</text>
+<text x="24" y="66" font-size="14" fill="#4b5563" font-weight="400" text-anchor="start">One call travels through the three parts and back. Every part handles it the same way: before, apply, after.</text>
+<text x="328.0" y="108" font-size="17" fill="#1f2937" font-weight="700" text-anchor="middle">List</text>
+<text x="328.0" y="128" font-size="12" fill="#4b5563" font-weight="400" text-anchor="middle">here: GET /articles</text>
+<text x="524.0" y="108" font-size="17" fill="#1f2937" font-weight="700" text-anchor="middle">Read</text>
+<text x="524.0" y="128" font-size="12" fill="#4b5563" font-weight="400" text-anchor="middle">here: GET /articles/{id}</text>
+<text x="720.0" y="108" font-size="17" fill="#1f2937" font-weight="700" text-anchor="middle">Create</text>
+<text x="720.0" y="128" font-size="12" fill="#4b5563" font-weight="400" text-anchor="middle">here: POST /articles</text>
+<text x="916.0" y="108" font-size="17" fill="#1f2937" font-weight="700" text-anchor="middle">Update</text>
+<text x="916.0" y="128" font-size="12" fill="#4b5563" font-weight="400" text-anchor="middle">here: PUT /articles/{id}</text>
+<text x="1112.0" y="108" font-size="17" fill="#1f2937" font-weight="700" text-anchor="middle">Delete</text>
+<text x="1112.0" y="128" font-size="12" fill="#4b5563" font-weight="400" text-anchor="middle">here: DELETE /articles/{id}</text>
+<rect x="16" y="150" width="1208" height="76" rx="10" fill="#e8effd"/>
+<text x="32" y="180" font-size="16" fill="#1d4ed8" font-weight="700" text-anchor="start">Driving adapter</text>
+<text x="32" y="200" font-size="13" fill="#4b5563" font-weight="400" text-anchor="start">here: REST</text>
+<rect x="16" y="238" width="1208" height="112" rx="10" fill="#e4f5ee"/>
+<text x="32" y="268" font-size="16" fill="#047857" font-weight="700" text-anchor="start">Use case</text>
+<text x="32" y="288" font-size="13" fill="#4b5563" font-weight="400" text-anchor="start">here: CRUD</text>
+<rect x="16" y="362" width="1208" height="124" rx="10" fill="#fdf1e0"/>
+<text x="32" y="392" font-size="16" fill="#b45309" font-weight="700" text-anchor="start">Driven adapter</text>
+<text x="32" y="412" font-size="13" fill="#4b5563" font-weight="400" text-anchor="start">here: SQL</text>
+<rect x="16" y="558" width="1208" height="76" rx="10" fill="#fdf1e0"/>
+<text x="32" y="588" font-size="16" fill="#b45309" font-weight="700" text-anchor="start">Driven adapter</text>
+<text x="32" y="608" font-size="13" fill="#4b5563" font-weight="400" text-anchor="start">here: SQL</text>
+<rect x="16" y="646" width="1208" height="76" rx="10" fill="#e4f5ee"/>
+<text x="32" y="676" font-size="16" fill="#047857" font-weight="700" text-anchor="start">Use case</text>
+<text x="32" y="696" font-size="13" fill="#4b5563" font-weight="400" text-anchor="start">here: CRUD</text>
+<rect x="16" y="734" width="1208" height="76" rx="10" fill="#e8effd"/>
+<text x="32" y="764" font-size="16" fill="#1d4ed8" font-weight="700" text-anchor="start">Driving adapter</text>
+<text x="32" y="784" font-size="13" fill="#4b5563" font-weight="400" text-anchor="start">here: REST</text>
+<line x1="328.0" y1="136" x2="328.0" y2="830" stroke="#6b7280" stroke-width="1.5" marker-end="url(#a)"/>
+<line x1="524.0" y1="136" x2="524.0" y2="830" stroke="#6b7280" stroke-width="1.5" marker-end="url(#a)"/>
+<line x1="720.0" y1="136" x2="720.0" y2="830" stroke="#6b7280" stroke-width="1.5" marker-end="url(#a)"/>
+<line x1="916.0" y1="136" x2="916.0" y2="830" stroke="#6b7280" stroke-width="1.5" marker-end="url(#a)"/>
+<line x1="1112.0" y1="136" x2="1112.0" y2="830" stroke="#6b7280" stroke-width="1.5" marker-end="url(#a)"/>
+<rect x="16" y="498" width="1208" height="48" rx="10" fill="#374151"/>
+<text x="32" y="528" font-size="16" fill="#ffffff" font-weight="700" text-anchor="start">Store</text>
+<text x="328.0" y="527" font-size="13" fill="#ffffff" font-weight="400" text-anchor="middle">find all</text>
+<text x="524.0" y="527" font-size="13" fill="#ffffff" font-weight="400" text-anchor="middle">find</text>
+<text x="720.0" y="527" font-size="13" fill="#ffffff" font-weight="400" text-anchor="middle">insert</text>
+<text x="916.0" y="527" font-size="13" fill="#ffffff" font-weight="400" text-anchor="middle">update</text>
+<text x="1112.0" y="527" font-size="13" fill="#ffffff" font-weight="400" text-anchor="middle">delete</text>
+<rect x="237.0" y="166" width="182" height="44" rx="7" fill="#ffffff" stroke="#1d4ed8" stroke-width="1.8"/>
+<text x="328.0" y="192" font-size="12" fill="#111827" font-weight="600" text-anchor="middle" class="m">driving.beforeList</text>
+<rect x="433.0" y="166" width="182" height="44" rx="7" fill="#ffffff" stroke="#1d4ed8" stroke-width="1.8"/>
+<text x="524.0" y="192" font-size="12" fill="#111827" font-weight="600" text-anchor="middle" class="m">driving.beforeRead</text>
+<rect x="629.0" y="166" width="182" height="44" rx="7" fill="#ffffff" stroke="#1d4ed8" stroke-width="1.8"/>
+<text x="720.0" y="192" font-size="12" fill="#111827" font-weight="600" text-anchor="middle" class="m">driving.beforeCreate</text>
+<rect x="825.0" y="166" width="182" height="44" rx="7" fill="#ffffff" stroke="#1d4ed8" stroke-width="1.8"/>
+<text x="916.0" y="192" font-size="12" fill="#111827" font-weight="600" text-anchor="middle" class="m">driving.beforeUpdate</text>
+<rect x="1021.0" y="166" width="182" height="44" rx="7" fill="#ffffff" stroke="#1d4ed8" stroke-width="1.8"/>
+<text x="1112.0" y="192" font-size="12" fill="#111827" font-weight="600" text-anchor="middle" class="m">driving.beforeDelete</text>
+<rect x="237.0" y="290" width="182" height="44" rx="7" fill="#ffffff" stroke="#047857" stroke-width="1.8"/>
+<text x="328.0" y="316" font-size="12" fill="#111827" font-weight="600" text-anchor="middle" class="m">usecase.beforeList</text>
+<rect x="433.0" y="290" width="182" height="44" rx="7" fill="#ffffff" stroke="#047857" stroke-width="1.8"/>
+<text x="524.0" y="316" font-size="12" fill="#111827" font-weight="600" text-anchor="middle" class="m">usecase.beforeRead</text>
+<rect x="629.0" y="290" width="182" height="44" rx="7" fill="#ffffff" stroke="#047857" stroke-width="1.8"/>
+<text x="720.0" y="316" font-size="12" fill="#111827" font-weight="600" text-anchor="middle" class="m">usecase.beforeCreate</text>
+<rect x="825.0" y="290" width="182" height="44" rx="7" fill="#ffffff" stroke="#047857" stroke-width="1.8"/>
+<text x="916.0" y="316" font-size="12" fill="#111827" font-weight="600" text-anchor="middle" class="m">usecase.beforeUpdate</text>
+<rect x="1021.0" y="290" width="182" height="44" rx="7" fill="#ffffff" stroke="#047857" stroke-width="1.8"/>
+<text x="1112.0" y="316" font-size="12" fill="#111827" font-weight="600" text-anchor="middle" class="m">usecase.beforeDelete</text>
+<rect x="237.0" y="378" width="182" height="44" rx="7" fill="#ffffff" stroke="#b45309" stroke-width="1.8"/>
+<text x="328.0" y="404" font-size="12" fill="#111827" font-weight="600" text-anchor="middle" class="m">driven.beforeList</text>
+<rect x="433.0" y="378" width="182" height="44" rx="7" fill="#ffffff" stroke="#b45309" stroke-width="1.8"/>
+<text x="524.0" y="404" font-size="12" fill="#111827" font-weight="600" text-anchor="middle" class="m">driven.beforeRead</text>
+<rect x="629.0" y="378" width="182" height="44" rx="7" fill="#ffffff" stroke="#b45309" stroke-width="1.8"/>
+<text x="720.0" y="404" font-size="12" fill="#111827" font-weight="600" text-anchor="middle" class="m">driven.beforeCreate</text>
+<rect x="825.0" y="378" width="182" height="44" rx="7" fill="#ffffff" stroke="#b45309" stroke-width="1.8"/>
+<text x="916.0" y="404" font-size="12" fill="#111827" font-weight="600" text-anchor="middle" class="m">driven.beforeUpdate</text>
+<rect x="1021.0" y="378" width="182" height="44" rx="7" fill="#ffffff" stroke="#b45309" stroke-width="1.8"/>
+<text x="1112.0" y="404" font-size="12" fill="#111827" font-weight="600" text-anchor="middle" class="m">driven.beforeDelete</text>
+<rect x="237.0" y="574" width="182" height="44" rx="7" fill="#ffffff" stroke="#b45309" stroke-width="1.8"/>
+<text x="328.0" y="600" font-size="12" fill="#111827" font-weight="600" text-anchor="middle" class="m">driven.afterList</text>
+<rect x="433.0" y="574" width="182" height="44" rx="7" fill="#ffffff" stroke="#b45309" stroke-width="1.8"/>
+<text x="524.0" y="600" font-size="12" fill="#111827" font-weight="600" text-anchor="middle" class="m">driven.afterRead</text>
+<rect x="629.0" y="574" width="182" height="44" rx="7" fill="#ffffff" stroke="#b45309" stroke-width="1.8"/>
+<text x="720.0" y="600" font-size="12" fill="#111827" font-weight="600" text-anchor="middle" class="m">driven.afterCreate</text>
+<rect x="825.0" y="574" width="182" height="44" rx="7" fill="#ffffff" stroke="#b45309" stroke-width="1.8"/>
+<text x="916.0" y="600" font-size="12" fill="#111827" font-weight="600" text-anchor="middle" class="m">driven.afterUpdate</text>
+<rect x="1021.0" y="574" width="182" height="44" rx="7" fill="#ffffff" stroke="#b45309" stroke-width="1.8"/>
+<text x="1112.0" y="600" font-size="12" fill="#111827" font-weight="600" text-anchor="middle" class="m">driven.afterDelete</text>
+<rect x="237.0" y="662" width="182" height="44" rx="7" fill="#ffffff" stroke="#047857" stroke-width="1.8"/>
+<text x="328.0" y="688" font-size="12" fill="#111827" font-weight="600" text-anchor="middle" class="m">usecase.afterList</text>
+<rect x="433.0" y="662" width="182" height="44" rx="7" fill="#ffffff" stroke="#047857" stroke-width="1.8"/>
+<text x="524.0" y="688" font-size="12" fill="#111827" font-weight="600" text-anchor="middle" class="m">usecase.afterRead</text>
+<rect x="629.0" y="662" width="182" height="44" rx="7" fill="#ffffff" stroke="#047857" stroke-width="1.8"/>
+<text x="720.0" y="688" font-size="12" fill="#111827" font-weight="600" text-anchor="middle" class="m">usecase.afterCreate</text>
+<rect x="825.0" y="662" width="182" height="44" rx="7" fill="#ffffff" stroke="#047857" stroke-width="1.8"/>
+<text x="916.0" y="688" font-size="12" fill="#111827" font-weight="600" text-anchor="middle" class="m">usecase.afterUpdate</text>
+<rect x="1021.0" y="662" width="182" height="44" rx="7" fill="#ffffff" stroke="#047857" stroke-width="1.8"/>
+<text x="1112.0" y="688" font-size="12" fill="#111827" font-weight="600" text-anchor="middle" class="m">usecase.afterDelete</text>
+<rect x="237.0" y="750" width="182" height="44" rx="7" fill="#ffffff" stroke="#1d4ed8" stroke-width="1.8"/>
+<text x="328.0" y="776" font-size="12" fill="#111827" font-weight="600" text-anchor="middle" class="m">driving.afterList</text>
+<rect x="433.0" y="750" width="182" height="44" rx="7" fill="#ffffff" stroke="#1d4ed8" stroke-width="1.8"/>
+<text x="524.0" y="776" font-size="12" fill="#111827" font-weight="600" text-anchor="middle" class="m">driving.afterRead</text>
+<rect x="629.0" y="750" width="182" height="44" rx="7" fill="#ffffff" stroke="#1d4ed8" stroke-width="1.8"/>
+<text x="720.0" y="776" font-size="12" fill="#111827" font-weight="600" text-anchor="middle" class="m">driving.afterCreate</text>
+<rect x="825.0" y="750" width="182" height="44" rx="7" fill="#ffffff" stroke="#1d4ed8" stroke-width="1.8"/>
+<text x="916.0" y="776" font-size="12" fill="#111827" font-weight="600" text-anchor="middle" class="m">driving.afterUpdate</text>
+<rect x="1021.0" y="750" width="182" height="44" rx="7" fill="#ffffff" stroke="#1d4ed8" stroke-width="1.8"/>
+<text x="1112.0" y="776" font-size="12" fill="#111827" font-weight="600" text-anchor="middle" class="m">driving.afterDelete</text>
+<rect x="237.0" y="430" width="182" height="44" rx="7" fill="#ffffff" stroke="#b45309" stroke-width="1.8" stroke-dasharray="5 4"/>
+<text x="328.0" y="450" font-size="12" fill="#111827" font-weight="600" text-anchor="middle" class="m">driven.query</text>
+<text x="328.0" y="466" font-size="11" fill="#4b5563" font-weight="400" text-anchor="middle">custom SQL conditions</text>
+<rect x="825.0" y="246" width="182" height="26" rx="13" fill="#ffffff" stroke="#b45309" stroke-width="1.2"/>
+<text x="916.0" y="263" font-size="11.5" fill="#1f2937" font-weight="400" text-anchor="middle">loads the item first *</text>
+<rect x="1021.0" y="246" width="182" height="26" rx="13" fill="#ffffff" stroke="#b45309" stroke-width="1.2"/>
+<text x="1112.0" y="263" font-size="11.5" fill="#1f2937" font-weight="400" text-anchor="middle">loads the item first *</text>
+<text x="328.0" y="854" font-size="13" fill="#1f2937" font-weight="600" text-anchor="middle">items</text>
+<text x="524.0" y="854" font-size="13" fill="#1f2937" font-weight="600" text-anchor="middle">item</text>
+<text x="720.0" y="854" font-size="13" fill="#1f2937" font-weight="600" text-anchor="middle">item</text>
+<text x="916.0" y="854" font-size="13" fill="#1f2937" font-weight="600" text-anchor="middle">item</text>
+<text x="1112.0" y="854" font-size="13" fill="#1f2937" font-weight="600" text-anchor="middle">nothing</text>
+<text x="24" y="882" font-size="12" fill="#4b5563" font-weight="400" text-anchor="start">* This runs driven.beforeRead and driven.afterRead.  Dashed: the only point outside the matrix.  If a hook throws a problem, the call ends there.  Without an entry in weave.yaml a hook does nothing.</text>
+</svg>

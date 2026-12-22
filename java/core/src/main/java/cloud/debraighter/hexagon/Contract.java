@@ -1,0 +1,183 @@
+package cloud.debraighter.hexagon;
+
+import com.fasterxml.jackson.databind.JsonNode;
+import com.fasterxml.jackson.databind.node.ObjectNode;
+import java.util.Comparator;
+import java.util.LinkedHashMap;
+import java.util.List;
+import java.util.Map;
+import java.util.Set;
+import java.util.TreeMap;
+import java.util.TreeSet;
+import java.util.regex.Matcher;
+import java.util.regex.Pattern;
+
+/** Reads the resources, their CRUD operations and their actions out of a plain OpenAPI document. No extensions are needed or used. */
+final class Contract {
+  record Entry(
+      String name,
+      Set<Operation<?, ?>> operations,
+      ObjectNode schema,
+      Map<String, ObjectNode> properties,
+      Map<String, ObjectNode> parameters,
+      boolean countsTotal) {}
+
+  /** An action on an item, for example /things/{id}/approve. */
+  private static final Pattern ACTION = Pattern.compile("(.+)/\\{[^/{}]+}/([a-z][A-Za-z0-9]*)");
+
+  private static final Set<String> METHODS =
+      Set.of("get", "put", "post", "delete", "options", "head", "patch", "trace");
+
+  private final JsonNode document;
+  private final List<String> problems;
+
+  private Contract(JsonNode document, List<String> problems) {
+    this.document = document;
+    this.problems = problems;
+  }
+
+  /** Returns the resources by collection path and adds everything that is not CRUD to problems. */
+  static Map<String, Entry> read(JsonNode document, List<String> problems) {
+    return new Contract(document, problems).read();
+  }
+
+  private Map<String, Entry> read() {
+    Map<String, Set<Operation<?, ?>>> operations = new TreeMap<>();
+    Map<String, Set<String>> schemas = new TreeMap<>();
+    Map<String, Map<String, ObjectNode>> parameters = new TreeMap<>();
+    document.path("paths").properties().forEach(path -> {
+      Matcher action = ACTION.matcher(path.getKey());
+      boolean onItem = path.getKey().matches(".+/\\{[^/{}]+}");
+      String collection = action.matches() ? action.group(1)
+          : onItem ? path.getKey().substring(0, path.getKey().lastIndexOf('/')) : path.getKey();
+      if (collection.contains("{") || collection.length() < 2) {
+        problems.add(path.getKey() + ": only paths like /things, /things/{id} and /things/{id}/action are supported");
+        return;
+      }
+      operations.computeIfAbsent(collection, key -> operations());
+      schemas.computeIfAbsent(collection, key -> new TreeSet<>());
+      checkParameters(path.getKey(), path.getValue());
+      path.getValue().properties().stream()
+          .filter(member -> METHODS.contains(member.getKey()))
+          .forEach(member -> {
+            String where = member.getKey().toUpperCase() + " " + path.getKey();
+            Operation<?, ?> operation = !action.matches() ? operation(member.getKey(), onItem)
+                : member.getKey().equals("post") ? Operation.action(action.group(2)) : null;
+            if (operation == null) {
+              problems.add(where + ": neither a CRUD operation nor an action");
+              return;
+            }
+            operations.get(collection).add(operation);
+            if (operation == Operation.LIST) {
+              parameters.put(collection, listParameters(where, member.getValue()));
+            } else {
+              checkParameters(where, member.getValue());
+            }
+            schemas.get(collection).addAll(schemas(where, operation, member.getValue()));
+          });
+    });
+
+    Map<String, Entry> entries = new LinkedHashMap<>();
+    operations.forEach((path, found) -> {
+      Set<String> names = schemas.get(path);
+      if (names.size() != 1) {
+        problems.add(path + ": all operations must use the same item schema, found " + names);
+        return;
+      }
+      String name = names.iterator().next();
+      ObjectNode schema = schema(name);
+      Map<String, ObjectNode> properties = new LinkedHashMap<>();
+      schema.path("properties").properties().forEach(property ->
+          properties.put(property.getKey(), resolve(property.getValue()).deepCopy()));
+      if (!properties.containsKey("id") || !properties.get("id").path("readOnly").asBoolean()
+          || !properties.get("id").path("type").asText().equals("string")) {
+        problems.add(path + ": the item schema needs a read-only string property 'id'");
+        return;
+      }
+      JsonNode list = resolve(document.path("paths").path(path).path("get").path("responses").path("200"));
+      entries.put(path, new Entry(name, found, schema, properties, parameters.getOrDefault(path, Map.of()),
+          list.path("headers").has("X-Total-Count")));
+    });
+    return entries;
+  }
+
+  /** An empty set that keeps operations in their usual order. */
+  static Set<Operation<?, ?>> operations() {
+    return new TreeSet<>(Comparator.<Operation<?, ?>>comparingInt(Operation::ordinal).thenComparing(o -> o.name));
+  }
+
+  private static Operation<?, ?> operation(String method, boolean onItem) {
+    for (Operation<?, ?> operation : Operation.values()) {
+      if (operation.method.equals(method) && operation.onItem == onItem) return operation;
+    }
+    return null;
+  }
+
+  /** The query parameters of a list operation, with their schemas resolved. */
+  private Map<String, ObjectNode> listParameters(String where, JsonNode node) {
+    Map<String, ObjectNode> parameters = new LinkedHashMap<>();
+    for (JsonNode reference : node.path("parameters")) {
+      ObjectNode parameter = resolve(reference).deepCopy();
+      parameter.set("schema", resolve(parameter.path("schema")));
+      String name = parameter.path("name").asText();
+      if (!parameter.path("in").asText().equals("query")
+          || !Set.of("string", "integer", "number", "boolean")
+              .contains(parameter.path("schema").path("type").asText())) {
+        problems.add(where + ": parameter '" + name
+            + "' is not a query parameter of type string, integer, number or boolean");
+      } else {
+        parameters.put(name, parameter);
+      }
+    }
+    return parameters;
+  }
+
+  /** Anything else than the id in the path would be ignored, so it is reported instead. */
+  private void checkParameters(String where, JsonNode node) {
+    for (JsonNode reference : node.path("parameters")) {
+      JsonNode parameter = resolve(reference);
+      if (!parameter.path("in").asText().equals("path")) {
+        problems.add(where + ": parameter '" + parameter.path("name").asText() + "' is not supported");
+      }
+    }
+  }
+
+  /** The names of the item schemas an operation refers to in its request and its response. */
+  private Set<String> schemas(String where, Operation<?, ?> operation, JsonNode node) {
+    Set<String> names = new TreeSet<>();
+    if (operation == Operation.CREATE || operation == Operation.UPDATE) {
+      name(where + " request", resolve(node.path("requestBody")), false, names);
+    }
+    JsonNode response = node.path("responses").path(String.valueOf(operation.status));
+    if (response.isMissingNode()) {
+      problems.add(where + ": the contract must declare response " + operation.status);
+    } else if (operation != Operation.DELETE) {
+      name(where + " response", resolve(response), operation == Operation.LIST, names);
+    }
+    return names;
+  }
+
+  private void name(String where, JsonNode message, boolean list, Set<String> names) {
+    JsonNode schema = message.path("content").path("application/json").path("schema");
+    String reference = (list ? schema.path("items") : schema).path("$ref").asText();
+    String prefix = "#/components/schemas/";
+    if (reference.startsWith(prefix)) {
+      names.add(reference.substring(prefix.length()));
+    } else {
+      problems.add(where + ": needs an application/json schema that refers to " + prefix + "...");
+    }
+  }
+
+  private ObjectNode schema(String name) {
+    JsonNode found = document.path("components").path("schemas").path(name);
+    ObjectNode schema = found.isObject() ? found.deepCopy() : ((ObjectNode) document).objectNode();
+    // Keeps "#/components/schemas/..." references inside the schema resolvable.
+    schema.set("components", document.path("components"));
+    return schema;
+  }
+
+  private JsonNode resolve(JsonNode node) {
+    String reference = node.path("$ref").asText();
+    return reference.startsWith("#/") ? document.at(reference.substring(1)) : node;
+  }
+}

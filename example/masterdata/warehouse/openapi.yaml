@@ -1,0 +1,37 @@
+openapi: 3.1.0
+info: { title: Warehouse, version: 1.0.0 }
+
+# The warehouse keeps a copy of the products of the catalog. It can be read here and changes only through messages.
+paths:
+  /products:
+    get: { responses: { "200": { $ref: "#/components/responses/Products" }, "400": { $ref: "#/components/responses/Invalid" } } }
+  /products/{id}:
+    parameters: [ { $ref: "#/components/parameters/id" } ]
+    get: { responses: { "200": { $ref: "#/components/responses/Product" }, "404": { $ref: "#/components/responses/NotFound" } } }
+
+components:
+  parameters:
+    id: { name: id, in: path, required: true, schema: { type: string } }
+  schemas:
+    Product:
+      type: object
+      additionalProperties: false
+      required: [id, name]
+      properties:
+        id: { type: string, readOnly: true }
+        name: { type: string, minLength: 1 }
+        sku: { type: string }
+      examples:
+        - { name: Lamp, sku: L-100 }
+        - { name: Chair }
+    Problem:
+      type: object
+      required: [status, detail]
+      properties:
+        status: { type: integer }
+        detail: { type: string }
+  responses:
+    Invalid: { description: The request breaks the contract, content: { application/problem+json: { schema: { $ref: "#/components/schemas/Problem" } } } }
+    NotFound: { description: No such item, content: { application/problem+json: { schema: { $ref: "#/components/schemas/Problem" } } } }
+    Product: { description: One product, content: { application/json: { schema: { $ref: "#/components/schemas/Product" } } } }
+    Products: { description: All products, content: { application/json: { schema: { type: array, items: { $ref: "#/components/schemas/Product" } } } } }

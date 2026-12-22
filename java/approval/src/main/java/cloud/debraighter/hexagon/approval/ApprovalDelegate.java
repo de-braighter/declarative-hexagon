@@ -1,0 +1,38 @@
+package cloud.debraighter.hexagon.approval;
+
+import cloud.debraighter.hexagon.Aspect;
+import cloud.debraighter.hexagon.Call;
+import cloud.debraighter.hexagon.Hook;
+import cloud.debraighter.hexagon.Operation;
+import cloud.debraighter.hexagon.Part;
+import cloud.debraighter.hexagon.Problem;
+import cloud.debraighter.hexagon.Resource;
+import com.fasterxml.jackson.databind.node.ObjectNode;
+
+/** The use cases for every action, such as approve: load the item, check its state, change it, save. */
+public class ApprovalDelegate extends Part {
+  private final Part driven;
+
+  public ApprovalDelegate(Resource resource, Part driven) {
+    super(resource, Hook.Layer.USECASE);
+    this.driven = driven;
+  }
+
+  public static Aspect aspect() {
+    return registry -> registry.actions(ApprovalDelegate::new);
+  }
+
+  @Override
+  protected void act(Call<String, ObjectNode> call) {
+    String action = call.operation().segment();
+    Resource.Transition transition = resource.actions().get(action);
+    ObjectNode item = existing(driven, call.input());
+    String state = item.path(resource.state()).asText();
+    if (!transition.from().contains(state)) {
+      throw Problem.conflict("'" + action + "' is not allowed in state '" + state + "'");
+    }
+    item.put(resource.state(), transition.to());
+    if (driven.call(Operation.UPDATE, item) == null) throw Problem.notFound(call.input());
+    call.output(item);
+  }
+}

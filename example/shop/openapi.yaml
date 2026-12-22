@@ -1,0 +1,127 @@
+openapi: 3.1.0
+info: { title: Shop, version: 1.0.0 }
+
+paths:
+  /customers:
+    get:
+      parameters:
+        - { $ref: "#/components/parameters/q" }
+        - { $ref: "#/components/parameters/limit" }
+        - { $ref: "#/components/parameters/offset" }
+      responses: { "200": { $ref: "#/components/responses/Customers" } }
+    post:
+      requestBody: { $ref: "#/components/requestBodies/Customer" }
+      responses: { "201": { $ref: "#/components/responses/Customer" } }
+  /customers/{id}:
+    parameters: [ { $ref: "#/components/parameters/id" } ]
+    get: { responses: { "200": { $ref: "#/components/responses/Customer" } } }
+    put:
+      requestBody: { $ref: "#/components/requestBodies/Customer" }
+      responses: { "200": { $ref: "#/components/responses/Customer" } }
+    delete: { responses: { "204": { description: Deleted } } }
+
+  /articles:
+    get:
+      parameters:
+        - { $ref: "#/components/parameters/q" }
+        - { name: available, in: query, schema: { type: boolean } }
+        - { name: maxPrice, in: query, schema: { type: number, minimum: 0 } }
+        - { name: sort, in: query, schema: { type: string, enum: [label, -label, price, -price] } }
+        - { $ref: "#/components/parameters/limit" }
+        - { $ref: "#/components/parameters/offset" }
+      responses: { "200": { $ref: "#/components/responses/Articles" } }
+    post:
+      requestBody: { $ref: "#/components/requestBodies/Article" }
+      responses: { "201": { $ref: "#/components/responses/Article" } }
+  /articles/{id}:
+    parameters: [ { $ref: "#/components/parameters/id" } ]
+    get: { responses: { "200": { $ref: "#/components/responses/Article" } } }
+    put:
+      requestBody: { $ref: "#/components/requestBodies/Article" }
+      responses: { "200": { $ref: "#/components/responses/Article" } }
+    delete: { responses: { "204": { description: Deleted } } }
+
+  # Contracts can be created and changed, but never deleted.
+  /contracts:
+    get: { responses: { "200": { $ref: "#/components/responses/Contracts" } } }
+    post:
+      requestBody: { $ref: "#/components/requestBodies/Contract" }
+      responses: { "201": { $ref: "#/components/responses/Contract" } }
+  /contracts/{id}:
+    parameters: [ { $ref: "#/components/parameters/id" } ]
+    get: { responses: { "200": { $ref: "#/components/responses/Contract" } } }
+    put:
+      requestBody: { $ref: "#/components/requestBodies/Contract" }
+      responses: { "200": { $ref: "#/components/responses/Contract" } }
+
+  # Currencies are read only.
+  /currencies:
+    get: { responses: { "200": { $ref: "#/components/responses/Currencies" } } }
+  /currencies/{id}:
+    parameters: [ { $ref: "#/components/parameters/id" } ]
+    get: { responses: { "200": { $ref: "#/components/responses/Currency" } } }
+
+components:
+  parameters:
+    id: { name: id, in: path, required: true, schema: { type: string } }
+
+    q: { name: q, in: query, description: Text to search for, schema: { type: string, minLength: 1 } }
+    limit: { name: limit, in: query, schema: { type: integer, minimum: 1, maximum: 100, default: 20 } }
+    offset: { name: offset, in: query, schema: { type: integer, minimum: 0, default: 0 } }
+
+  headers:
+    total: { description: Number of items on all pages, schema: { type: integer } }
+
+  schemas:
+    Customer:
+      type: object
+      required: [id, name]
+      properties:
+        id: { type: string, readOnly: true }
+        name: { type: string, minLength: 1 }
+        email: { type: string }
+      examples:
+        - { name: Ada, email: ada@example.org }
+        - { name: Grace }
+    Article:
+      type: object
+      required: [id, label, price]
+      properties:
+        id: { type: string, readOnly: true }
+        label: { type: string, minLength: 1 }
+        price: { type: number, minimum: 0 }
+        available: { type: boolean }
+      examples:
+        - { label: Notebook, price: 12.5, available: true }
+        - { label: Pencil, price: 2, available: false }
+    Contract:
+      type: object
+      required: [id, title, months]
+      properties:
+        id: { type: string, readOnly: true }
+        title: { type: string, minLength: 1 }
+        months: { type: integer, minimum: 1 }
+      examples:
+        - { title: Support, months: 12 }
+        - { title: Support plus, months: 24 }
+    Currency:
+      type: object
+      required: [id, name]
+      properties:
+        id: { type: string, readOnly: true }
+        name: { type: string }
+
+  requestBodies:
+    Customer: { required: true, content: { application/json: { schema: { $ref: "#/components/schemas/Customer" } } } }
+    Article: { required: true, content: { application/json: { schema: { $ref: "#/components/schemas/Article" } } } }
+    Contract: { required: true, content: { application/json: { schema: { $ref: "#/components/schemas/Contract" } } } }
+
+  responses:
+    Customer: { description: One customer, content: { application/json: { schema: { $ref: "#/components/schemas/Customer" } } } }
+    Customers: { description: One page of customers, headers: { X-Total-Count: { $ref: "#/components/headers/total" } }, content: { application/json: { schema: { type: array, items: { $ref: "#/components/schemas/Customer" } } } } }
+    Article: { description: One article, content: { application/json: { schema: { $ref: "#/components/schemas/Article" } } } }
+    Articles: { description: One page of articles, headers: { X-Total-Count: { $ref: "#/components/headers/total" } }, content: { application/json: { schema: { type: array, items: { $ref: "#/components/schemas/Article" } } } } }
+    Contract: { description: One contract, content: { application/json: { schema: { $ref: "#/components/schemas/Contract" } } } }
+    Contracts: { description: All contracts, content: { application/json: { schema: { type: array, items: { $ref: "#/components/schemas/Contract" } } } } }
+    Currency: { description: One currency, content: { application/json: { schema: { $ref: "#/components/schemas/Currency" } } } }
+    Currencies: { description: All currencies, content: { application/json: { schema: { type: array, items: { $ref: "#/components/schemas/Currency" } } } } }

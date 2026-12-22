@@ -1,0 +1,20 @@
+# yaml-language-server: $schema=../../schema/weave.schema.json
+openapi: openapi.yaml
+asyncapi: asyncapi.yaml
+
+resources:
+  /books: {}
+  /members: {}
+  /loans:
+    state: status
+    actions:
+      approve: { from: requested, to: active }
+      reject: { from: requested, to: rejected }
+      return: { from: active, to: returned }
+    receive:
+      desk.book-returned: return
+    send:
+      approve: loan.approved
+      return: loan.returned
+    hooks:
+      usecase.beforeCreate: atMostFourWeeks
