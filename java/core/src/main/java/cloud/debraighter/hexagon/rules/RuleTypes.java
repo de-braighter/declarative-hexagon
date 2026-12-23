@@ -26,6 +26,29 @@ final class RuleTypes {
     this.schemas = Map.copyOf(schemas);
   }
 
+  RuleTypes(Map<String, Path> schemas, Map<String, Map<String, Object>> snapshots) {
+    this(schemas);
+    documents.putAll(snapshots);
+  }
+
+  /** The scalar contract must be completely enforced at the storage boundary. */
+  static Type outputType(Map<String, Object> schema) {
+    Type result = new RuleTypes(Map.of()).shape(Map.of(), schema, new LinkedHashSet<>());
+    require(!result.nullable() && result.kind() != OBJECT && result.kind() != ARRAY,
+        "expected a non-null scalar output contract");
+    if (!schema.containsKey("format")) return result;
+    String format = text(schema.get("format"), "format");
+    require(result.kind() == INTEGER && Set.of("int32", "int64").contains(format),
+        "unsupported output format '" + format + "'");
+    if (format.equals("int64")) return result;
+    String minimum = result.minimum() == null ? Integer.toString(Integer.MIN_VALUE)
+        : new BigDecimal(result.minimum()).max(BigDecimal.valueOf(Integer.MIN_VALUE)).toPlainString();
+    String maximum = result.maximum() == null ? Integer.toString(Integer.MAX_VALUE)
+        : new BigDecimal(result.maximum()).min(BigDecimal.valueOf(Integer.MAX_VALUE)).toPlainString();
+    return type(INTEGER, false, Map.of(), Set.of(), null, List.of(), minimum, maximum,
+        null, null, true, false);
+  }
+
   Type contract(Object value) {
     if (value instanceof List<?>) {
       return type(STRING, false, Map.of(), Set.of(), null, labels(value, "enumeration"),
@@ -39,9 +62,11 @@ final class RuleTypes {
       return Type.scalar(scalar);
     }
     String document = name.substring(0, marker);
-    require(schemas.containsKey(document), "unknown schema reference '" + name + "'");
+    require(schemas.containsKey(document) || documents.containsKey(document), "unknown schema reference '" + name + "'");
     try {
       Map<String, Object> root = documents.computeIfAbsent(document, this::readSchema);
+      require(root.get("openapi") instanceof String version && version.startsWith("3.1."),
+          "expected an OpenAPI 3.1 document");
       return resolve(root, name.substring(marker + 1), new LinkedHashSet<>());
     } catch (IllegalArgumentException failure) {
       throw new IllegalArgumentException("schema reference '" + name + "': " + failure.getMessage(), failure);

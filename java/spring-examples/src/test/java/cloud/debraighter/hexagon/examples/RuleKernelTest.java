@@ -95,6 +95,17 @@ class RuleKernelTest {
         assertEquals(expected, canonical(plan.batches(pages)), name);
         Object generated = classes.get(name).getMethod("batches", Iterable.class).invoke(null, pages);
         assertEquals(expected, canonical(generated), name);
+        String checkpoint = null;
+        String generatedCheckpoint = null;
+        for (var page : pages) {
+          checkpoint = plan.advance(checkpoint, page);
+          generatedCheckpoint = (String) classes.get(name).getMethod("advance", String.class, Map.class)
+              .invoke(null, generatedCheckpoint, page);
+          assertEquals(checkpoint, generatedCheckpoint, name + " exact checkpoint");
+        }
+        assertEquals(expected, canonical(plan.finishCheckpoint(checkpoint)), name);
+        assertEquals(expected, canonical(classes.get(name).getMethod("finishCheckpoint", String.class)
+            .invoke(null, checkpoint)), name);
         partitions++;
       }
       var empty = new LinkedHashMap<>(facts);
