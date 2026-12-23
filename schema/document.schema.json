@@ -2,22 +2,22 @@
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "https://github.com/de-braighter/declarative-hexagon/schema/document.schema.json",
   "title": "Document definition",
-  "description": "Format-neutral document definition. A builder interprets it with its data and theme into the neutral model of document-model.schema.json, which a renderer turns into Word, PDF and Excel.",
+  "description": "Format-neutral document definition. A builder interprets it with its data and theme into the neutral model of document-model.schema.json, which a renderer turns into Word, PDF and Excel. Every definition that a builder takes fits this schema. A definition that fits it may still be refused, with its place: the schema does not read an expression.",
   "type": "object",
   "required": [
-    "title",
     "body"
   ],
   "additionalProperties": false,
   "properties": {
     "title": {
-      "$ref": "#/$defs/Template"
+      "$ref": "#/$defs/Template",
+      "description": "Without it, the title is empty."
     },
     "theme": {
-      "description": "A theme file beside the document, or the theme itself.",
+      "description": "The look of the document. null says nothing, as no theme does.",
       "oneOf": [
         {
-          "type": "string"
+          "type": "null"
         },
         {
           "$ref": "#/$defs/Theme"
@@ -25,14 +25,19 @@
       ]
     },
     "data": {
-      "description": "A YAML or JSON file beside the document, or the data itself.",
-      "type": [
-        "string",
-        "object"
-      ]
+      "description": "Data that the definition brings itself, read where the caller gives none.",
+      "type": "object"
     },
     "page": {
-      "$ref": "#/$defs/Page"
+      "description": "null says nothing, as no page does.",
+      "oneOf": [
+        {
+          "type": "null"
+        },
+        {
+          "$ref": "#/$defs/Page"
+        }
+      ]
     },
     "header": {
       "$ref": "#/$defs/Band"
@@ -53,12 +58,18 @@
       "description": "The core: a path, a number or a 'string', and comparisons of them. A closing '| format' takes text, number, int, money, percent or date. Beyond the core, where the host does not compute the values: + - * /, sum(list, expression), count(list) and round(value, digits)."
     },
     "Template": {
-      "type": "string",
-      "description": "Text with {expression | format} placeholders."
+      "type": [
+        "string",
+        "number"
+      ],
+      "description": "Text with {expression | format} placeholders. A number is read as its text."
     },
     "Text": {
-      "type": "string",
-      "description": "A Markdown subset: # to ###, paragraphs, lists, **bold**, *italic*, ![width in mm](image) and --- for a page break. Data never becomes markup."
+      "type": [
+        "string",
+        "number"
+      ],
+      "description": "A Markdown subset: # to ###, paragraphs, lists, **bold**, *italic*, ![width in mm](image) and --- for a page break. Data never becomes markup. A number is read as its text."
     },
     "Labelled": {
       "description": "{Label: expression}, or a list whose entries are paths, with labels from their names, or {Label: expression} each. A label that is a whole number, such as a year, needs the list.",
@@ -294,7 +305,7 @@
         },
         "color": {
           "type": "string",
-          "pattern": "^[0-9A-Fa-f]{6}$"
+          "description": "The colour of headings, as a renderer reads it: six hexadecimal digits without #."
         },
         "locale": {
           "type": "string"
@@ -315,7 +326,14 @@
           "description": "The sign before decimals. Default: that of the locale in the runtime that builds the document."
         },
         "page": {
-          "$ref": "#/$defs/Page"
+          "oneOf": [
+            {
+              "type": "null"
+            },
+            {
+              "$ref": "#/$defs/Page"
+            }
+          ]
         },
         "header": {
           "$ref": "#/$defs/Band"

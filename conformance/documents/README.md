@@ -8,7 +8,7 @@ They lie here once, and no implementation holds a copy.
 | `inputs.json` | A definition with its data, its theme and its images, one case per line. Written by hand |
 | `cases.json` | Each input with the `model`, or the `error`, that it must answer. Generated |
 | `check-inputs.json` | A definition with the shape of its data. Written by hand |
-| `check-cases.json` | Each of them with the refusal of the check, or `null` where the definition is taken. Generated |
+| `check-cases.json` | Each of them with the refusal of the check, or `null` where the definition is taken. Generated. Node.js alone reads them so far |
 
 `core: true` marks a case that computes nothing. A host of this project builds with the core, where a rule computes and the document shows.
 A case that computes holds `coreError`, the refusal that the core must give instead.
@@ -16,7 +16,7 @@ A case that computes holds `coreError`, the refusal that the core must give inst
 ## A new case
 
 1. Add the input to `inputs.json` or `check-inputs.json`.
-2. Run `npm run cases` in [`node/documents`](../../node/documents), which writes the answers.
+2. Run `npm run cases -w documents` in [`node`](../../node), which writes the answers.
 3. Read the diff of the generated file: it must show the new case alone.
 4. Run `mvn verify` in `java`, so that Java answers it alike. Raise the two counts of `ConformanceTest` and of the test for Node.js.
 

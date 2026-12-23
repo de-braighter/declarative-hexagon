@@ -82,18 +82,26 @@ The cases lie there once. [`node/documents`](../node/documents) writes them and 
 ## In Node.js
 
 [`node/documents`](../node/documents) is the same builder in TypeScript, without a dependency at run time, so a page can build a model too.
-It is the first module of an implementation for Node.js. It reads no weave file yet.
+It reads no weave file yet: a host hands it the definition and the shape of the data.
 
 ```ts
-import { build, check, jsonOf } from "@de-braighter/hexagon-documents";
+import { build, check, Expressions, jsonOf, readShape } from "@de-braighter/hexagon-documents";
 
-check({ definition, image }, { number: "text", total: "number?", lines: [{ text: "text", amount: "number" }] });
-const model = jsonOf(build({ definition, image }, item, undefined, { expressions: "core" }));
+const shape = readShape({ number: "text", total: "number?", lines: [{ text: "text", amount: "number" }] });
+check({ definition, image }, shape);
+const model = jsonOf(build({ definition, image }, item, undefined, { expressions: Expressions.core, shape }));
 ```
 
 `check` judges a definition before any item is there, as the start does in Java. It takes the shape of the data in place of a contract:
 a value by its kind (`text`, `number`, `boolean`, `day`), with `?` where the data may hold none, an object by its members, a list as `[row]`, and `any` where nothing is known.
-[34 cases](../conformance/documents/check-cases.json) say what it refuses. The Java module does not read them yet: it judges against the contract, with words of its own.
+
+- A path that the shape does not hold is refused, also in a block that some data does not reach.
+- A value that may be none is refused where a number or a text is needed, such as in `total > 100`. A block that shows only `if: total` may use it so.
+- A definition is then built three times on trial, as in Java, from data made of the shape.
+
+A build that knows the shape reads a value that the item leaves out as no value. Without a shape, a path that the item lacks is refused, since it may be a typing mistake.
+
+[43 cases](../conformance/documents/check-cases.json) say what `check` refuses. The Java module does not read them yet: it judges against the contract, with words of its own, and it does not refuse a value that may be none in a comparison before the trial does.
 The builder for Node.js also knows the definitions that compute, which portloom's own runtime took. A host of this project builds with the core.
 
 ## A document computes nothing

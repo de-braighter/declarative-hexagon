@@ -16,6 +16,7 @@ import java.util.Base64;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 import java.util.function.Function;
 import java.util.stream.Stream;
 import org.junit.jupiter.api.DynamicTest;
@@ -31,6 +32,7 @@ class ConformanceTest {
   private static final ObjectMapper JSON = new ObjectMapper();
   /** The one home of the cases, which no implementation copies. */
   private static final Path CASES_FILE = Path.of("../../conformance/documents/cases.json");
+  private static final Path DEFINITION_SCHEMA = Path.of("../../schema/document.schema.json");
   private static final Path MODEL_SCHEMA = Path.of("../../schema/document-model.schema.json");
   private static final int CASES = 96;
   private static final int CORE_CASES = 76;
@@ -84,12 +86,17 @@ class ConformanceTest {
     assertEquals(CORE_CASES, core.size());
   }
 
+  /** A case that answers a model holds a definition that a builder takes, and a model as the schema describes it. */
   @Test
-  void everyModelOfTheCasesFitsTheSchemaOfTheModel() throws IOException {
-    JsonSchema schema = JsonSchemaFactory.getInstance(VersionFlag.V202012).getSchema(MODEL_SCHEMA.toUri());
+  void everyCaseThatIsBuiltFitsTheSchemas() throws IOException {
+    JsonSchemaFactory schemas = JsonSchemaFactory.getInstance(VersionFlag.V202012);
+    JsonSchema definition = schemas.getSchema(DEFINITION_SCHEMA.toUri());
+    JsonSchema model = schemas.getSchema(MODEL_SCHEMA.toUri());
     for (Map<String, Object> testCase : cases()) {
       if (!testCase.containsKey("model")) continue;
-      assertEquals(java.util.Set.of(), schema.validate(JSON.valueToTree(testCase.get("model"))), (String) testCase.get("name"));
+      String name = (String) testCase.get("name");
+      assertEquals(Set.of(), definition.validate(JSON.valueToTree(testCase.get("definition"))), name);
+      assertEquals(Set.of(), model.validate(JSON.valueToTree(testCase.get("model"))), name);
     }
   }
 }
