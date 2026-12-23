@@ -23,6 +23,7 @@ The idea is explained in the [concept](docs/concept.md), with the [measured comp
 | [`example/library`](example/library), [`example/desk`](example/desk) | Actions with states, and messages between two applications |
 | [`example/lending`](example/lending) | The library and the desk as one application: a weave file made of weave files |
 | [`example/lending-local`](example/lending-local) | The same application in one place where it runs: a weave file that fills the open places |
+| [`example/pickup-point`](example/pickup-point) | A contract only, which the desk implements |
 | [`example/masterdata`](example/masterdata) | A catalog and three systems that keep a copy, without a line of code |
 | [`example/tasks`](example/tasks) | Protection against changes by several people at once, without a line of code |
 | [`example/expenses`](example/expenses) | Three roles, and who may do what |
@@ -259,6 +260,21 @@ Weaver.application(weaveFile, catalogue, part -> code(part));
 ```
 
 So a place where the application runs is itself a weave file that wraps the application and sets what that leaves open. A place that is set is open no more: nobody further out can set it again. An offer that keeps another contract than the place asks for, a name the catalogue does not have and a place that does not exist are mistakes at the start. What no weave file sets, the registry may still fill in code.
+
+A weave file can also be a contract only. It says what holds and has no inside, so nobody can run it, and applications implement it:
+
+```yaml
+# example/pickup-point/weave.yaml
+contract: true
+openapi: ../desk/openapi.yaml
+```
+
+```yaml
+# example/desk/weave.yaml
+implements: ../pickup-point/weave.yaml
+```
+
+Who writes `implements` is checked before the start: the application has to offer at least the calls and messages of the contract, and may need at most the messages the contract needs or listens to. The check compares calls and addresses, not yet the schemas behind them.
 
 Everything is offered unless the weave file hides it:
 

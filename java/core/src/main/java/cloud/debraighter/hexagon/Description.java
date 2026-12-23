@@ -68,6 +68,21 @@ public record Description(SortedSet<String> calls, SortedSet<String> sends, List
     return need.explicit() != null ? need.explicit() : !calls.contains(need.call());
   }
 
+  /**
+   * What is missing for this application to stand where the contract is asked for. It fits when it offers
+   * at least what the contract offers, and needs at most what the contract needs or listens to.
+   */
+  public List<String> breaks(Description contract) {
+    List<String> breaks = new ArrayList<>();
+    contract.calls().stream().filter(call -> !calls.contains(call))
+        .forEach(call -> breaks.add("the contract offers " + call + ", and this application does not"));
+    contract.sends().stream().filter(address -> !sends.contains(address))
+        .forEach(address -> breaks.add("the contract sends " + address + ", and this application does not"));
+    required().stream().filter(address -> contract.needs().stream().noneMatch(need -> need.address().equals(address)))
+        .forEach(address -> breaks.add("this application needs " + address + ", and the contract does not say that anybody has to send it"));
+    return breaks;
+  }
+
   /** The call of an operation on a resource, as a contract writes it. */
   public static String call(String path, Operation<?, ?> operation) {
     return operation.method.toUpperCase() + " " + path + (operation.onItem ? "/{id}" : "")
@@ -112,6 +127,12 @@ public record Description(SortedSet<String> calls, SortedSet<String> sends, List
     // What the weave file fills is open no more, so nobody further out can fill it a second time.
     for (String place : declarations.set().keySet()) {
       if (!open.remove(place)) problems.add("set: there is no open place '" + place + "', open are " + open);
+    }
+
+    // A contract has no inside, so there is nothing to bring.
+    if (declarations.contract()) {
+      if (!declarations.set().isEmpty()) problems.add("set: a contract has no inside, so it has no place to fill");
+      open.clear();
     }
 
     List<String> wired = new ArrayList<>();

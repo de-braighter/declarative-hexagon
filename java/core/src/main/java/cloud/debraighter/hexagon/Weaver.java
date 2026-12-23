@@ -246,8 +246,32 @@ public final class Weaver {
     read.parts().forEach((name, part) -> parts.put(name, description(part)));
     List<String> problems = new ArrayList<>();
     Description description = Description.of(read.declarations(), parts, problems);
+    for (Path contract : read.declarations().keeps()) {
+      Path target = contract.toAbsolutePath().normalize();
+      if (!Files.isRegularFile(target)) {
+        problems.add("implements: there is no weave file at " + target);
+        continue;
+      }
+      try {
+        Deque<Path> around = new ArrayDeque<>();
+        around.push(read.file());
+        description.breaks(description(read(target, "", around)))
+            .forEach(broken -> problems.add("implements " + read.file().getParent().relativize(target) + ": " + broken));
+      } catch (IOException e) {
+        problems.add("implements: " + target + " cannot be read");
+      }
+    }
     raise(read.file(), problems);
     return description;
+  }
+
+  /** A contract says what holds and has no inside, so neither it nor an application made of it can run. */
+  private static void runnable(Read read) {
+    if (read.declarations().contract()) {
+      raise(read.file(), List.of((read.name().isEmpty() ? "this" : "part '" + read.name() + "'")
+          + " is a contract: it says what holds and has no inside, so it cannot run. Run an application that implements it"));
+    }
+    read.parts().values().forEach(Weaver::runnable);
   }
 
   private static void check(Read read, Function<String, Registry> registries) {
@@ -263,6 +287,7 @@ public final class Weaver {
 
   /** Checks every file, and says with a mistake which places nobody has filled. */
   private static void checked(Read read, Function<String, Registry> registries) {
+    runnable(read);
     try {
       check(read, registries);
     } catch (IllegalArgumentException e) {

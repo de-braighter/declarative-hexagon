@@ -106,7 +106,8 @@ class SetTest {
   void aPartMayFillItsOwnPlaces() throws IOException {
     Path source = EXAMPLES.resolve("desk");
     String desk = Files.readString(source.resolve("weave.yaml"))
-        .replace("openapi.yaml", source.resolve("openapi.yaml").toString()).replace("asyncapi.yaml", source.resolve("asyncapi.yaml").toString());
+        .replace("openapi.yaml", source.resolve("openapi.yaml").toString()).replace("asyncapi.yaml", source.resolve("asyncapi.yaml").toString())
+        .replace("../pickup-point/weave.yaml", EXAMPLES.resolve("pickup-point/weave.yaml").toString());
     Path weave = weave(desk + "\nset: { store: database in memory }\n");
     assertEquals(Set.of("broker", "http"), Weaver.describe(weave).open());
     Weaver.check(weave, catalogue, part -> Start.useCases().with(cloud.debraighter.hexagon.rest.RestDelegate.aspect())
