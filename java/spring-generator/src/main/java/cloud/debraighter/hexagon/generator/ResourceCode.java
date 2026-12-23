@@ -78,6 +78,39 @@ final class ResourceCode {
         .anyMatch(key -> key.equals(Hook.Point.QUERY) || key.endsWith("beforeList"));
   }
 
+  /** The record of what an action takes besides the id. */
+  private String input(String action, Resource.Transition transition) {
+    String where = resource.path() + ": action '" + action + "'";
+    JsonNode schema = transition.input().schema();
+    checkSchema(where, schema, false);
+    Set<String> required = new TreeSet<>();
+    schema.path("required").forEach(name -> required.add(name.asText()));
+    Map<String, Field> input = new LinkedHashMap<>();
+    transition.input().properties().forEach((name, property) -> {
+      if (!transition.set().containsValue(name)) {
+        problems.add(where + ": the generator has no Java for the input '" + name + "', which only a hook uses");
+      }
+      String enumeration = transition.set().entrySet().stream().filter(set -> set.getValue().equals(name))
+          .map(set -> fields.get(set.getKey())).filter(Field::enumeration).map(Field::type).findFirst().orElse(null);
+      input.put(name, Field.of(where, name, property, required.contains(name), enumeration, problems));
+    });
+    return "/** What '" + action + "' takes. */\npublic record " + inputType(action) + "(\n" + input.values().stream()
+        .map(field -> "    " + component(field, field.required())).collect(joining(",\n")) + ") {}\n";
+  }
+
+  private String inputType(String action) {
+    return type + Names.type(action) + "Input";
+  }
+
+  /** The variable for the input, which must not be the one for the item. */
+  private String input() {
+    return item.equals("input") ? "given" : "input";
+  }
+
+  private boolean takesInput(Operation<?, ?> action) {
+    return resource.actions().get(action.segment()).input() != null;
+  }
+
   /** A rule about the whole item would silently disappear from the code, so it is reported instead. */
   private void checkSchema(String where, JsonNode schema, boolean mayBeOpen) {
     Set<String> known = Set.of("type", "properties", "required", "additionalProperties", "components", "description",
@@ -107,6 +140,9 @@ final class ResourceCode {
     fields.values().stream().filter(Field::enumeration).forEach(field -> add(field.type(), enumeration(field)));
     if (searches && has(Operation.LIST)) add(type + "Search", search());
     if (resource.http()) add(type + "Controller", controller());
+    resource.actions().forEach((action, transition) -> {
+      if (transition.input() != null) add(inputType(action), input(action, transition));
+    });
     add(type + "Service", service());
     add(type + "Repository", resource.delegates().driven().equals(Registry.SQL) ? repository() : ownRepository());
     if (!resource.receive().isEmpty()) add(type + "Receiver", receiver());
@@ -149,7 +185,7 @@ final class ResourceCode {
     body.append(fields.values().stream()
         // What is read-only is set by the service, so a request does not need it.
         .map(field -> "    " + component(field, field.required() && !field.readOnly())).collect(joining(",\n")));
-    if (resource.state() == null) return body + ") {}\n";
+    if (resource.actions().values().stream().allMatch(action -> !action.set().isEmpty())) return body + ") {}\n";
     Field state = fields.get(resource.state());
     return body + ") {\n\n  public " + type + " with" + Names.type(state.name()) + "(" + state.type() + " " + state.name() + ") {\n"
         + "    return " + create(type, fields.values(), Field::name) + ";\n  }\n}\n";
@@ -240,8 +276,11 @@ final class ResourceCode {
     for (Operation<?, ?> action : resource.operations()) {
       if (!action.action) continue;
       methods.append("\n  @PostMapping(\"/{id}/").append(action.segment()).append("\")\n  ").append(type).append(" ")
-          .append(method(action)).append("(@PathVariable(\"id\") String id) {\n")
-          .append(called("driving", action, "id", "service." + method(action) + "(id)")).append("  }\n");
+          .append(method(action)).append("(@PathVariable(\"id\") String id").append(!takesInput(action) ? ""
+              : ", @Valid @RequestBody" + (resource.actions().get(action.segment()).input().required() ? "" : "(required = false)")
+                  + " " + inputType(action.segment()) + " " + input()).append(") {\n")
+          .append(called("driving", action, "id", "service." + method(action) + "(id" + (takesInput(action) ? ", " + input() : "") + ")"))
+          .append("  }\n");
     }
     return "@RestController\n@RequestMapping(" + Names.string(resource.path()) + ")\n"
         + classWith(type + "Controller", dependencies(type + "Service", "service"), methods);
@@ -279,7 +318,8 @@ final class ResourceCode {
         String call = "service." + (name.equals("delete") ? "delete" : method(operation));
         boolean before = resource.hookNames().containsKey("driving.before" + operation);
         methods.append(before ? "    String id = message.id();\n" : "")
-            .append(statement("driving", operation, "id", call + (before ? "(id)" : "(message.id())")));
+            .append(statement("driving", operation, "id", call + "(" + (before ? "id" : "message.id()")
+                + (operation.action && takesInput(operation) ? ", null" : "") + ")"));
       }
       methods.append("  }\n");
     });
@@ -370,14 +410,22 @@ final class ResourceCode {
     String current = item + "." + state.name() + "()";
     String allowed = transition.from().stream()
         .map(from -> current + " != " + state.type() + "." + Names.constant(from)).collect(joining(" && "));
-    return "\n  public " + type + " " + method(action) + "(String id) {\n"
+    String changed = transition.set().isEmpty()
+        ? item + ".with" + Names.type(state.name()) + "(" + state.type() + "." + Names.constant(transition.to()) + ")"
+        : create(type, fields.values(), field -> {
+          String input = transition.set().get(field.name());
+          if (field.name().equals(state.name())) return state.type() + "." + Names.constant(transition.to());
+          if (input == null) return item + "." + field.name() + "()";
+          return (transition.input().required() ? "" : input() + " == null ? null : ") + input() + "." + input + "()";
+        });
+    return "\n  public " + type + " " + method(action) + "(String id"
+        + (takesInput(action) ? ", " + inputType(action.segment()) + " " + input() : "") + ") {\n"
         + hook("usecase", "before", action, "id")
         + "    " + type + " " + item + " = found(id, repository.find(id));\n"
         + "    if (" + allowed + ") {\n      throw "
         + (http ? "new ResponseStatusException(HttpStatus.CONFLICT, " : "new IllegalStateException(")
         + "\"'" + action.segment() + "' is not allowed in state '\" + " + current + ".text() + \"'\");\n    }\n"
-        + changed(action, "found(id, repository.update(" + item + ".with" + Names.type(state.name()) + "("
-            + state.type() + "." + Names.constant(transition.to()) + ")))")
+        + changed(action, "repository.update(" + changed + ", " + current + ")")
         + "  }\n";
   }
 
@@ -411,16 +459,16 @@ final class ResourceCode {
         || resource.hookNames().containsKey("driven.beforeRead") || resource.hookNames().containsKey("driven.afterRead");
   }
 
-  private boolean updates() {
-    return has(Operation.UPDATE) || operations.stream().anyMatch(o -> o.action);
-  }
-
   private String ownRepository() {
     StringBuilder methods = new StringBuilder();
     if (has(Operation.LIST)) methods.append("\n  Page<").append(type).append("> findAll(").append(searches ? type + "Search search" : "").append(");\n");
     if (finds()) methods.append("\n  Optional<").append(type).append("> find(String id);\n");
     if (has(Operation.CREATE)) methods.append("\n  ").append(type).append(" insert(").append(type).append(" ").append(item).append(");\n");
-    if (updates()) methods.append("\n  /** Empty if there is no such item. */\n  Optional<").append(type).append("> update(").append(type).append(" ").append(item).append(");\n");
+    if (hasActions()) {
+      methods.append("\n  /** Stores the item if it still is in the expected state, and throws otherwise. */\n  ").append(type).append(" update(")
+          .append(type).append(" ").append(item).append(", ").append(fields.get(resource.state()).type()).append(" expected);\n");
+    }
+    if (has(Operation.UPDATE)) methods.append("\n  /** Empty if there is no such item. */\n  Optional<").append(type).append("> update(").append(type).append(" ").append(item).append(");\n");
     if (has(Operation.DELETE)) methods.append("\n  void delete(String id);\n");
     return "/** The weave file replaces this part by '" + Names.comment(resource.delegates().driven()) + "'. The application provides it as a bean. */\n"
         + "public interface " + type + "Repository {" + methods + "}\n";
@@ -460,11 +508,11 @@ final class ResourceCode {
           .append("    return ").append(item).append(";\n  }\n");
     }
     if (resource.usesStoredRule()) {
-      methods.append(update(table, true));
+      methods.append(update(table, Condition.REVISION));
+    } else if (has(Operation.UPDATE)) {
+      methods.append(update(table, Condition.NONE));
     }
-    if (updates() && (!resource.usesStoredRule() || operations.stream().anyMatch(operation -> operation.action))) {
-      methods.append(update(table, false));
-    }
+    if (hasActions()) methods.append(update(table, Condition.STATE));
     if (has(Operation.DELETE)) {
       methods.append("\n  void delete(String id) {\n").append(hook("driven", "before", Operation.DELETE, "id"))
           .append("    jdbc.sql(\"\"\"\n        delete from ").append(table).append(" where ").append(column("id"))
@@ -491,12 +539,23 @@ final class ResourceCode {
         + "\"No item with id \" + id));\n  }\n";
   }
 
-  private String update(String table, boolean conditional) {
+  /** What has to be true of the stored item, so that an update may replace it. */
+  private enum Condition { NONE, REVISION, STATE }
+
+  private boolean hasActions() {
+    return operations.stream().anyMatch(operation -> operation.action);
+  }
+
+  private String update(String table, Condition condition) {
+    boolean conditional = condition == Condition.REVISION;
     StringBuilder method = new StringBuilder("\n");
     if (conditional) {
       method.append("  ").append(type).append(" update(").append(type).append(" ").append(item)
           .append(", ").append(type).append("Snapshot snapshot) {\n    ").append(type)
           .append(" approved = ").append(item).append(";\n");
+    } else if (condition == Condition.STATE) {
+      method.append("  ").append(type).append(" update(").append(type).append(" ").append(item).append(", ")
+          .append(fields.get(resource.state()).type()).append(" expected) {\n");
     } else {
       method.append("  /** Empty if there is no such item. */\n  Optional<").append(type).append("> update(")
           .append(type).append(" ").append(item).append(") {\n");
@@ -516,22 +575,28 @@ final class ResourceCode {
     if (conditional) {
       method.append(" and ").append(revisionColumn()).append(" is not distinct from :").append(revisionParameter("expected"));
     }
+    if (condition == Condition.STATE) {
+      method.append(" and ").append(column(resource.state())).append(" = :").append(reservedParameter("expected_state"));
+    }
     method.append("\"\"\")\n").append(bound());
     if (resource.usesStoredRule()) method.append(bindRevision());
     if (conditional) {
       method.append("        .param(").append(Names.string(revisionParameter("expected")))
           .append(", snapshot.revision(), java.sql.Types.VARCHAR)\n");
     }
+    if (condition == Condition.STATE) {
+      method.append("        .param(").append(Names.string(reservedParameter("expected_state"))).append(", expected.text())\n");
+    }
     method.append("        .update();\n");
-    if (conditional) {
+    if (condition != Condition.NONE) {
       method.append("    if (updated == 0) throw ")
           .append(http ? "new ResponseStatusException(HttpStatus.CONFLICT, " : "new IllegalStateException(")
-          .append("\"The stored item changed after rule approval\");\n");
+          .append(conditional ? "\"The stored item changed after rule approval\");\n" : "\"The stored item changed before the write\");\n");
     } else {
       method.append("    if (updated == 0) return Optional.empty();\n");
     }
     method.append(hook("driven", "after", Operation.UPDATE, item));
-    return method.append("    return ").append(conditional ? item : "Optional.of(" + item + ")")
+    return method.append("    return ").append(condition != Condition.NONE ? item : "Optional.of(" + item + ")")
         .append(";\n  }\n").toString();
   }
 
@@ -540,7 +605,11 @@ final class ResourceCode {
   }
 
   private String revisionParameter(String kind) {
-    String name = "__hexagon_" + kind + "_revision";
+    return reservedParameter(kind + "_revision");
+  }
+
+  private String reservedParameter(String kind) {
+    String name = "__hexagon_" + kind;
     while (fields.containsKey(name)) name += "_";
     return name;
   }
@@ -722,7 +791,7 @@ final class ResourceCode {
   /** Neither one of the names in the code nor the item itself. */
   private String hookVariable(String name) {
     String variable = Names.variable(name, "Hook");
-    return variable.equals(item) || parameters.containsKey(variable) || Set.of("snapshot", "approved").contains(variable)
+    return variable.equals(item) || parameters.containsKey(variable) || Set.of("snapshot", "approved", "input", "given", "expected").contains(variable)
         ? variable + "Hook" : variable;
   }
 

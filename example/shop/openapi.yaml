@@ -61,6 +61,29 @@ paths:
         "404": { $ref: "#/components/responses/NotFound" }
         "422": { $ref: "#/components/responses/DurationExceeded" }
 
+  # A claim is accepted or declined. Who declines has to say why.
+  /claims:
+    get: { responses: { "200": { $ref: "#/components/responses/Claims" } } }
+    post:
+      requestBody: { $ref: "#/components/requestBodies/Claim" }
+      responses: { "201": { $ref: "#/components/responses/Claim" } }
+  /claims/{id}:
+    parameters: [ { $ref: "#/components/parameters/id" } ]
+    get: { responses: { "200": { $ref: "#/components/responses/Claim" } } }
+  /claims/{id}/accept:
+    parameters: [ { $ref: "#/components/parameters/id" } ]
+    post:
+      requestBody: { content: { application/json: { schema: { $ref: "#/components/schemas/Acceptance" } } } }
+      responses: { "200": { $ref: "#/components/responses/Claim" } }
+  /claims/{id}/decline:
+    parameters: [ { $ref: "#/components/parameters/id" } ]
+    post:
+      requestBody: { required: true, content: { application/json: { schema: { $ref: "#/components/schemas/Refusal" } } } }
+      responses: { "200": { $ref: "#/components/responses/Claim" } }
+  /claims/{id}/reopen:
+    parameters: [ { $ref: "#/components/parameters/id" } ]
+    post: { responses: { "200": { $ref: "#/components/responses/Claim" } } }
+
   # Currencies are read only.
   /currencies:
     get: { responses: { "200": { $ref: "#/components/responses/Currencies" } } }
@@ -111,6 +134,30 @@ components:
       examples:
         - { title: Support, months: 12 }
         - { title: Support plus, months: 24 }
+    Claim:
+      type: object
+      required: [id, text, status]
+      properties:
+        id: { type: string, readOnly: true }
+        text: { type: string, minLength: 1 }
+        status: { type: string, readOnly: true, enum: [open, accepted, declined], default: open }
+        note: { type: string, readOnly: true, description: What was said about the last decision }
+      examples:
+        - { text: The pencil is broken }
+        - { text: The notebook never arrived }
+    Acceptance:
+      type: object
+      properties:
+        note: { type: string, maxLength: 200 }
+      examples:
+        - { note: A new one is on its way }
+    Refusal:
+      type: object
+      required: [reason]
+      properties:
+        reason: { type: string, minLength: 3, maxLength: 200 }
+      examples:
+        - { reason: It was used as a lever }
     Problem:
       type: object
       required: [status, detail]
@@ -136,6 +183,7 @@ components:
     Customer: { required: true, content: { application/json: { schema: { $ref: "#/components/schemas/Customer" } } } }
     Article: { required: true, content: { application/json: { schema: { $ref: "#/components/schemas/Article" } } } }
     Contract: { required: true, content: { application/json: { schema: { $ref: "#/components/schemas/Contract" } } } }
+    Claim: { required: true, content: { application/json: { schema: { $ref: "#/components/schemas/Claim" } } } }
 
   responses:
     Invalid: { description: The request is invalid, content: { application/problem+json: { schema: { $ref: "#/components/schemas/Problem" } } } }
@@ -147,5 +195,7 @@ components:
     Articles: { description: One page of articles, headers: { X-Total-Count: { $ref: "#/components/headers/total" } }, content: { application/json: { schema: { type: array, items: { $ref: "#/components/schemas/Article" } } } } }
     Contract: { description: One contract, content: { application/json: { schema: { $ref: "#/components/schemas/Contract" } } } }
     Contracts: { description: All contracts, content: { application/json: { schema: { type: array, items: { $ref: "#/components/schemas/Contract" } } } } }
+    Claim: { description: One claim, content: { application/json: { schema: { $ref: "#/components/schemas/Claim" } } } }
+    Claims: { description: All claims, content: { application/json: { schema: { type: array, items: { $ref: "#/components/schemas/Claim" } } } } }
     Currency: { description: One currency, content: { application/json: { schema: { $ref: "#/components/schemas/Currency" } } } }
     Currencies: { description: All currencies, content: { application/json: { schema: { type: array, items: { $ref: "#/components/schemas/Currency" } } } } }

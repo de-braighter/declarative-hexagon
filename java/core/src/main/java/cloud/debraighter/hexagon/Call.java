@@ -19,6 +19,8 @@ public final class Call<I, O> {
   private O output;
   private StoredSnapshot stored;
   private Map<String, JsonNode> approved;
+  private ObjectNode arguments;
+  private String expectedState;
 
   private Call(Operation<I, O> operation, I input) {
     this.operation = operation;
@@ -39,6 +41,29 @@ public final class Call<I, O> {
 
   public Call<I, O> input(I input) {
     this.input = input;
+    return this;
+  }
+
+  /** What the caller gives to an action besides the id, such as a reason. Null if there is nothing. */
+  public ObjectNode arguments() {
+    return arguments;
+  }
+
+  public Call<I, O> arguments(ObjectNode arguments) {
+    this.arguments = arguments;
+    return this;
+  }
+
+  /**
+   * The state an action has found. A store writes only if the item is still in this state, so that
+   * of two actions at the same time one is rejected. Null if the write has no such condition.
+   */
+  public String expectedState() {
+    return expectedState;
+  }
+
+  public Call<I, O> expectedState(String state) {
+    this.expectedState = state;
     return this;
   }
 

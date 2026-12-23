@@ -23,6 +23,7 @@ import java.util.Map;
 import java.util.Set;
 import java.util.TreeMap;
 import java.util.TreeSet;
+import java.util.function.Predicate;
 import java.util.stream.Stream;
 
 /**
@@ -139,7 +140,7 @@ public record Declarations(Map<String, Resource> resources, Map<String, Channels
       if (property.getValue() instanceof ObjectNode known) properties.put(property.getKey(), known);
     });
     String name = path.substring(path.lastIndexOf('/') + 1);
-    return new Contract.Entry(Character.toUpperCase(name.charAt(0)) + name.substring(1), operations, schema, properties, Map.of(), false);
+    return new Contract.Entry(Character.toUpperCase(name.charAt(0)) + name.substring(1), operations, schema, properties, Map.of(), false, Map.of());
   }
 
   private Resource resource(
@@ -172,7 +173,14 @@ public record Declarations(Map<String, Resource> resources, Map<String, Channels
       });
     }
     checkActions(path, http, entry, special);
-    checkReceive(path, special);
+    checkReceive(path, entry, special);
+    Map<String, Resource.Transition> actions = new LinkedHashMap<>();
+    special.actions().forEach((action, transition) -> {
+      Resource.Input input = entry.inputs().get(action);
+      actions.put(action, transition.with(input));
+      checkInput(path + ": action '" + action + "'", entry, special, delegates, transition,
+          input == null ? Map.of() : input.properties(), key -> Hook.Point.parse(key).filter(point -> point.operation() == operation(action)).isPresent());
+    });
 
     Map<String, RuleBinding> ruleBindings = Map.of();
     try {
@@ -192,7 +200,7 @@ public record Declarations(Map<String, Resource> resources, Map<String, Channels
     }
     return new Resource(
         path, entry.name(), http, entry.operations(), entry.schema(), entry.properties(), entry.parameters(),
-        entry.countsTotal(), delegates, table, columns, special.state(), special.actions(), special.receive(),
+        entry.countsTotal(), delegates, table, columns, special.state(), actions, special.receive(),
         send(path, entry, special), special.hooks(), ruleBindings, Map.of(), null);
   }
 
@@ -263,6 +271,28 @@ public record Declarations(Map<String, Resource> resources, Map<String, Channels
     });
   }
 
+  /** Every input has to arrive somewhere: in a property that only actions write, or in a hook. */
+  private void checkInput(String where, Contract.Entry entry, Special special, Resource.Delegates delegates,
+      Resource.Transition transition, Map<String, ObjectNode> inputs, Predicate<String> hookPoint) {
+    transition.set().forEach((target, name) -> {
+      JsonNode input = inputs.get(name);
+      JsonNode property = entry.properties().get(target);
+      if (input == null) {
+        problems.add(where + ": set: the request body of the contract has no property '" + name + "'");
+      } else if (property == null) {
+        problems.add(where + ": set: the contract has no property '" + target + "'");
+      } else if (target.equals("id") || target.equals(special.state()) || !property.path("readOnly").asBoolean()) {
+        problems.add(where + ": set: '" + target + "' must be a read-only property, but neither the id nor the state");
+      } else if (!Resource.type(input).equals(Resource.type(property))
+          || property.has("enum") && !property.path("enum").equals(input.path("enum"))) {
+        problems.add(where + ": set: '" + name + "' has other values than '" + target + "'");
+      }
+    });
+    boolean handwritten = !delegates.usecase().equals(Registry.CRUD) || special.hooks().keySet().stream().anyMatch(hookPoint);
+    inputs.keySet().stream().filter(name -> !handwritten && !transition.set().containsValue(name)).forEach(name ->
+        problems.add(where + ": nothing uses the input '" + name + "', neither set nor a hook"));
+  }
+
   /** Which operation sends to which channel. */
   private Map<Operation<?, ?>, String> send(String path, Contract.Entry entry, Special special) {
     Map<Operation<?, ?>, String> send = new HashMap<>();
@@ -279,10 +309,13 @@ public record Declarations(Map<String, Resource> resources, Map<String, Channels
     return send;
   }
 
-  private void checkReceive(String path, Special special) {
+  private void checkReceive(String path, Contract.Entry entry, Special special) {
     special.receive().forEach((channel, action) -> {
       if (!special.actions().containsKey(action) && !CHANGES.contains(action)) {
         problems.add(path + ": receive: '" + action + "' is neither create, update, delete nor an action of this resource");
+      }
+      if (entry.inputs().containsKey(action) && entry.inputs().get(action).required()) {
+        problems.add(path + ": receive: a message cannot give the input that '" + action + "' requires");
       }
       Channels.Channel known = channels.get(channel);
       if (known == null || !known.receive()) {

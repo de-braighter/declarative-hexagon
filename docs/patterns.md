@@ -15,8 +15,12 @@ Approve, cancel, ship. Almost every business operation has the same shape: load 
 | Abstraction | The contract already names the action: `POST /contracts/{id}/approve`. |
 | Skeleton | Load, check the state, change the state, save. Once for all actions. |
 | Hooks | Only the rule that is really special, such as `noOpenInvoices`. |
-| Configuration | From which states the action is allowed and where it leads. |
+| Configuration | From which states the action is allowed, where it leads and where its input is stored. |
 | Tests | Allowed transitions succeed, all others are rejected. For every action. |
+
+An action may take more than the id, such as the reason for a refusal. The contract says so with a request body, and the weave file says which read-only property keeps it: `decline: { from: open, to: declined, set: { note: reason } }`. A hook reads the input from `call.arguments()`. If a caller leaves out an optional input, the property is empty afterwards. An input that nothing uses is a mistake and is reported at the start.
+
+The change is written only if the item is still in the state the action has found. So of two people who accept and decline at the same time, one gets the answer 409.
 
 ## Events
 

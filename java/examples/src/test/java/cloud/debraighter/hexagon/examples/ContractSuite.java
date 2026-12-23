@@ -63,7 +63,7 @@ abstract class ContractSuite {
   }
 
   /** The item schema of a collection, as the list operation of the contract names it. */
-  private static JsonNode schema(JsonNode document, String path) {
+  private static JsonNode schemaOf(JsonNode document, String path) {
     String name = document.path("paths").path(path).at("/get/responses/200/$ref").asText();
     String schema = document.at(name.substring(1) + "/content/application~1json/schema/items/$ref").asText();
     return document.at(schema.substring(1));
@@ -77,7 +77,7 @@ abstract class ContractSuite {
         .filter(path -> !path.getKey().contains("{"))
         .map(path -> DynamicContainer.dynamicContainer(path.getKey(),
             tests(document, path.getKey(), path.getValue(), paths.path(path.getKey() + "/{id}"),
-                schema(document, path.getKey()))));
+                schemaOf(document, path.getKey()))));
   }
 
   @TestFactory
@@ -87,16 +87,16 @@ abstract class ContractSuite {
         .filter(resource -> resource.getValue().has("actions"))
         .map(resource -> {
           String path = resource.getKey();
-          Machine machine = new Machine(path, resource.getValue(), schema(document, path), document.path("paths").path(path).has("post"));
+          Machine machine = new Machine(document, path, resource.getValue());
           var tests = new ArrayList<DynamicTest>();
           machine.transitions.forEach((action, transition) -> {
             add(tests, "'" + action + "' on an unknown id is not found", () ->
-                assertEquals(404, http.send("POST", path + "/unknown/" + action, "").status()));
+                assertEquals(404, machine.act("unknown", action).status()));
             machine.routes.forEach((state, route) -> {
               if (transition.from().contains(state)) {
                 add(tests, "'" + action + "' leads from " + state + " to " + transition.to(), () -> {
                   String id = machine.itemIn(state);
-                  Http.Answer answer = http.send("POST", path + "/" + id + "/" + action, "");
+                  Http.Answer answer = machine.act(id, action);
                   assertEquals(200, answer.status(), () -> "" + answer.body());
                   assertEquals(transition.to(), answer.body().path(machine.state).asText());
                   assertEquals(answer.body(), http.send("GET", path + "/" + id, "").body());
@@ -104,7 +104,7 @@ abstract class ContractSuite {
               } else {
                 add(tests, "'" + action + "' is rejected in state " + state, () -> {
                   String id = machine.itemIn(state);
-                  assertEquals(409, http.send("POST", path + "/" + id + "/" + action, "").status());
+                  assertEquals(409, machine.act(id, action).status());
                   assertEquals(state, http.send("GET", path + "/" + id, "").body().path(machine.state).asText());
                 });
               }
@@ -121,7 +121,7 @@ abstract class ContractSuite {
         .filter(resource -> resource.getValue().has("receive") || resource.getValue().has("send"))
         .map(resource -> {
           String path = resource.getKey();
-          Machine machine = new Machine(path, resource.getValue(), schema(document, path), document.path("paths").path(path).has("post"));
+          Machine machine = new Machine(document, path, resource.getValue());
           var tests = new ArrayList<DynamicTest>();
           resource.getValue().path("receive").properties().forEach(on -> {
             String channel = on.getKey();
@@ -188,7 +188,7 @@ abstract class ContractSuite {
             add(tests, "'" + operation + "' sends one message on " + channel, () -> {
               String id = machine.itemIn(transition.from().getFirst());
               int before = broker.published(channel).size();
-              JsonNode item = http.send("POST", path + "/" + id + "/" + operation, "").body();
+              JsonNode item = machine.act(id, operation).body();
               assertEquals(before + 1, broker.published(channel).size());
               // The message says nothing else than the answer. It may say less.
               JsonNode message = Http.normalize(broker.published(channel).getLast());
@@ -199,7 +199,7 @@ abstract class ContractSuite {
                 .ifPresent(state -> add(tests, "a rejected '" + operation + "' sends nothing", () -> {
                   String id = machine.itemIn(state);
                   int before = broker.published(channel).size();
-                  assertEquals(409, http.send("POST", path + "/" + id + "/" + operation, "").status());
+                  assertEquals(409, machine.act(id, operation).status());
                   assertEquals(before, broker.published(channel).size());
                 }));
           });
@@ -216,6 +216,7 @@ abstract class ContractSuite {
 
   /** The states and actions of one resource, and how to bring a new item into each state. */
   private final class Machine {
+    final JsonNode document;
     final String path;
     final String state;
     final JsonNode example;
@@ -226,12 +227,13 @@ abstract class ContractSuite {
     /** The actions that lead from a new item to a state, for every state that can be reached. */
     final Map<String, List<String>> routes = new LinkedHashMap<>();
 
-    Machine(String path, JsonNode special, JsonNode schema, boolean posts) {
+    Machine(JsonNode document, String path, JsonNode special) {
+      this.document = document;
       this.path = path;
-      this.schema = schema;
+      this.schema = schemaOf(document, path);
       this.second = schema.path("examples").path(1);
       // Without a POST in the contract, items come into being through a message.
-      this.creating = posts ? null : special.path("receive").properties().stream()
+      this.creating = document.path("paths").path(path).has("post") ? null : special.path("receive").properties().stream()
           .filter(on -> on.getValue().asText().equals("create")).map(Map.Entry::getKey).findFirst().orElseThrow();
       this.state = special.path("state").asText();
       this.example = schema.path("examples").path(0);
@@ -267,12 +269,24 @@ abstract class ContractSuite {
       return message;
     }
 
+    /** Calls an action with the example of its input, if the contract has one. */
+    Http.Answer act(String id, String action) throws Exception {
+      JsonNode body = resolved(document.path("paths").path(path + "/{id}/" + action).at("/post/requestBody"));
+      JsonNode input = resolved(body.at("/content/application~1json/schema")).path("examples").path(0);
+      String call = path + "/" + id + "/" + action;
+      return input.isMissingNode() ? http.send("POST", call, "") : http.send("POST", call, input);
+    }
+
+    private JsonNode resolved(JsonNode node) {
+      return node.has("$ref") ? document.at(node.path("$ref").asText().substring(1)) : node;
+    }
+
     /** Creates an item and brings it into the state. Returns its id. */
     String itemIn(String target) throws Exception {
       String id = creating == null
           ? create(path, example).path("id").asText() : announce(creating).path("id").asText();
       for (String action : routes.get(target)) {
-        assertEquals(200, http.send("POST", path + "/" + id + "/" + action, "").status());
+        assertEquals(200, act(id, action).status());
       }
       return id;
     }

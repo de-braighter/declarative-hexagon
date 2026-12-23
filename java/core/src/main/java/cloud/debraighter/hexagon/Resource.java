@@ -53,8 +53,30 @@ public record Resource(
   /** Reserved physical column used by SQL adapters for conditional writes. */
   public static final String REVISION_COLUMN = "__hexagon_revision";
 
-  /** From which states an action is allowed and to which state it leads. */
-  public record Transition(List<String> from, String to) {}
+  /**
+   * From which states an action is allowed and to which state it leads.
+   *
+   * @param set the input to store, by the property that receives it
+   * @param input what the contract lets the caller give, or null
+   */
+  public record Transition(List<String> from, String to, Map<String, String> set, Input input) {
+    public Transition {
+      set = set == null ? Map.of() : set;
+    }
+
+    Transition with(Input input) {
+      return new Transition(from, to, set, input);
+    }
+  }
+
+  /**
+   * The request body of an action.
+   *
+   * @param schema its schema, with all references resolvable inside it
+   * @param properties its properties by name
+   * @param required whether a call without a body breaks the contract
+   */
+  public record Input(ObjectNode schema, Map<String, ObjectNode> properties, boolean required) {}
 
   /** A resource with handwritten hooks only. */
   public Resource(String path, String name, boolean http, Set<Operation<?, ?>> operations,

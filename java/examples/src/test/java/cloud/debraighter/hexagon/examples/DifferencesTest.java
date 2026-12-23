@@ -208,6 +208,12 @@ class DifferencesTest {
       driven: fixedCurrencies  | { driven: fixedCurrencies, table: x } | table and columns have no effect
       driven: fixedCurrencies       | { driven: fixedCurrencies, hooks: { driven.query: priceLimit } } | driven.query has no effect with driven adapter
       driven.query: priceLimit | driving.afterRead: limitDuration      | parameter 'maxPrice' is neither a property nor
+      note: reason                  | note: because                      | the request body of the contract has no property 'because'
+      note: reason                  | notes: reason                      | the contract has no property 'notes'
+      note: reason                  | text: reason                       | 'text' must be a read-only property
+      note: reason                  | status: reason                     | 'status' must be a read-only property
+      , set: { note: reason }       | ``                                 | nothing uses the input 'reason'
+      to: open }                    | to: open, set: { note: note } }    | the request body of the contract has no property 'note'
       """)
   void mistakesAreReportedBeforeTheFirstRequest(String text, String replacement, String message)
       throws Exception {
@@ -215,6 +221,36 @@ class DifferencesTest {
     var error = assertThrows(IllegalArgumentException.class,
         () -> Weaver.weave(file, Shop.registry("mistakes")));
     assertTrue(error.getMessage().contains(message), error.getMessage());
+  }
+
+  @ParameterizedTest
+  @CsvSource(delimiter = '|', quoteCharacter = '`', textBlock = """
+      reason: { type: string, minLength: 3, maxLength: 200 } | reason: { type: integer } | 'reason' has other values than 'note'
+      schemas/Refusal"                                       | schemas/Refused"          | needs an application/json schema of type object
+      delete: { responses: { "204": { description: Deleted } } } | delete: { requestBody: { content: {} }, responses: { "204": { description: Deleted } } } | DELETE /customers/{id}: a request body is not supported here
+      """)
+  void anInputThatWouldGetLostIsReported(String text, String replacement, String message) throws Exception {
+    Path file = weaveFile("", "");
+    String contract = Files.readString(directory.resolve("openapi.yaml"));
+    assertTrue(contract.contains(text), text);
+    Files.writeString(directory.resolve("openapi.yaml"), contract.replace(text, replacement));
+    var error = assertThrows(IllegalArgumentException.class, () -> Weaver.weave(file, Shop.registry("inputs")));
+    assertTrue(error.getMessage().contains(message), error.getMessage());
+  }
+
+  @Test
+  void aMessageCannotGiveARequiredInput() throws Exception {
+    for (String name : List.of("openapi.yaml", "asyncapi.yaml", "weave.yaml")) {
+      Files.copy(Path.of("../../example/library/" + name), directory.resolve(name));
+    }
+    String action = "  /loans/{id}/return:\n    parameters: [ { $ref: \"#/components/parameters/id\" } ]\n    post: {";
+    String contract = Files.readString(directory.resolve("openapi.yaml"));
+    assertTrue(contract.contains(action));
+    Files.writeString(directory.resolve("openapi.yaml"), contract.replace(action, action
+        + " requestBody: { required: true, content: { application/json: { schema: { type: object, properties: { note: { type: string } } } } } },"));
+    var error = assertThrows(IllegalArgumentException.class,
+        () -> Library.start(0, directory.resolve("weave.yaml"), "messageInput", new InMemoryBroker()));
+    assertTrue(error.getMessage().contains("a message cannot give the input that 'return' requires"), error.getMessage());
   }
 
   @Test

@@ -10,6 +10,9 @@ import com.networknt.schema.SpecVersion.VersionFlag;
 import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.concurrent.CyclicBarrier;
+import java.util.concurrent.Executors;
+import java.util.concurrent.Future;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.CsvSource;
@@ -70,6 +73,60 @@ abstract class ShopSuite extends ContractSuite {
       assertFalse(error.required("message").asText().contains("/"), () -> "names a place: " + error);
     });
     assertEquals(List.of(properties.split(",")), named);
+  }
+
+  private String claim() throws Exception {
+    return "/claims/" + http.send("POST", "/claims", "{\"text\":\"Broken\"}").body().required("id").asText();
+  }
+
+  @Test
+  void whatAnActionTakesIsStored() throws Exception {
+    String claim = claim();
+    var declined = http.send("POST", claim + "/decline", "{\"reason\":\"Too late\"}");
+    assertEquals(200, declined.status());
+    assertEquals("Too late", declined.body().path("note").asText());
+    assertEquals(declined.body(), http.send("GET", claim, "").body());
+    // An action without an input leaves the property alone, one whose input is missing empties it.
+    assertEquals("Too late", http.send("POST", claim + "/reopen", "").body().path("note").asText());
+    var accepted = http.send("POST", claim + "/accept", "");
+    assertEquals(200, accepted.status());
+    assertFalse(accepted.body().hasNonNull("note"));
+    assertFalse(http.send("GET", claim, "").body().hasNonNull("note"));
+  }
+
+  @ParameterizedTest
+  @CsvSource(delimiter = '|', nullValues = "none", value = {
+      "decline | none                              | none",
+      "decline | {}                                | reason",
+      "decline | {\"reason\":\"No\"}               | reason",
+      "decline | {\"reason\":\"Too late\",\"x\":1} | x",
+      "decline | []                                | none",
+      "accept  | {\"note\":1}                      | note",
+      "accept  | {\"reason\":\"Fine\"}             | reason"})
+  void whatAnActionTakesKeepsTheContract(String action, String body, String property) throws Exception {
+    String claim = claim();
+    var answer = http.send("POST", claim + "/" + action, body == null ? "" : body);
+    assertEquals(400, answer.status());
+    if (property != null) assertEquals(property, answer.body().at("/errors/0/property").asText());
+    assertEquals("open", http.send("GET", claim, "").body().path("status").asText());
+  }
+
+  @Test
+  void ofTwoActionsAtTheSameTimeOneIsRejected() throws Exception {
+    try (var pool = Executors.newFixedThreadPool(2)) {
+      for (int round = 0; round < 50; round++) {
+        String claim = claim();
+        var start = new CyclicBarrier(2);
+        List<Future<Integer>> answers = new ArrayList<>();
+        for (String action : List.of("accept", "decline")) {
+          answers.add(pool.submit(() -> {
+            start.await();
+            return http.send("POST", claim + "/" + action, action.equals("accept") ? "" : "{\"reason\":\"Too late\"}").status();
+          }));
+        }
+        assertEquals(609, answers.get(0).get() + answers.get(1).get(), "one 200 and one 409");
+      }
+    }
   }
 
   private void rejectedWritesLeaveContractsUnchanged(String proposal, int status) throws Exception {

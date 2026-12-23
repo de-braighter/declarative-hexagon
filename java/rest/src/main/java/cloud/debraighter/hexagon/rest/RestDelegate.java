@@ -20,6 +20,8 @@ import com.networknt.schema.SpecVersion.VersionFlag;
 import com.networknt.schema.ValidationMessage;
 import java.math.BigDecimal;
 import java.util.Comparator;
+import java.util.HashMap;
+import java.util.Map;
 import java.util.stream.Collectors;
 
 /** The driving adapter for every resource, speaking REST: check the call against the contract and hand it on. */
@@ -27,12 +29,17 @@ public class RestDelegate extends Part {
   private final Part useCase;
   private final JsonSchema requestSchema;
   private final JsonSchema parameterSchema;
+  private final Map<String, JsonSchema> inputSchemas = new HashMap<>();
 
   public RestDelegate(Resource resource, Part useCase) {
     super(resource, Hook.Layer.DRIVING);
     this.useCase = useCase;
-    this.requestSchema = requestSchema(resource);
+    this.requestSchema = requestSchema(resource.schema(), resource.properties());
     this.parameterSchema = parameterSchema(resource);
+    resource.actions().forEach((action, transition) -> {
+      Resource.Input input = transition.input();
+      if (input != null) inputSchemas.put(action, requestSchema(input.schema(), input.properties()));
+    });
   }
 
   public static Aspect aspect() {
@@ -71,6 +78,8 @@ public class RestDelegate extends Part {
 
   @Override
   protected void act(Call<String, ObjectNode> call) {
+    JsonSchema schema = inputSchemas.get(call.operation().segment());
+    if (schema != null && call.arguments() != null) check(schema, call.arguments());
     useCase.handle(call);
   }
 
@@ -144,19 +153,19 @@ public class RestDelegate extends Part {
     return item;
   }
 
-  /** The item schema as it applies to requests. */
-  private static JsonSchema requestSchema(Resource resource) {
-    ObjectNode schema = resource.schema().deepCopy();
+  /** The schema of an item or of an input as it applies to requests. */
+  private static JsonSchema requestSchema(ObjectNode declared, Map<String, ObjectNode> known) {
+    ObjectNode schema = declared.deepCopy();
     schema.put("type", "object");
     // OpenAPI: a required read-only property is required in responses only.
     ArrayNode required = schema.arrayNode();
     schema.path("required").forEach(name -> {
-      ObjectNode property = resource.properties().get(name.asText());
+      ObjectNode property = known.get(name.asText());
       if (property == null || !property.path("readOnly").asBoolean()) required.add(name);
     });
     schema.set("required", required);
     ObjectNode properties = schema.putObject("properties");
-    resource.properties().forEach((name, property) -> properties.set(name, within64Bits(property)));
+    known.forEach((name, property) -> properties.set(name, within64Bits(property)));
     // Rejecting unknown fields is better than losing them silently.
     if (!schema.has("additionalProperties")) schema.put("additionalProperties", false);
     return compile(schema);
