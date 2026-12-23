@@ -16,6 +16,7 @@ import java.io.IOException;
 import java.io.InputStream;
 import java.io.UncheckedIOException;
 import java.util.ArrayList;
+import java.util.Collections;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Locale;
@@ -99,7 +100,7 @@ public final class DeclaredDocuments implements DocumentCheck {
         problems.add("documents: " + entry.getKey() + ": " + e.getMessage());
       }
     });
-    if (problems.isEmpty()) byPath = Map.copyOf(read);
+    if (problems.isEmpty()) byPath = Collections.unmodifiableMap(read); // a copy would lose the order
   }
 
   /**
