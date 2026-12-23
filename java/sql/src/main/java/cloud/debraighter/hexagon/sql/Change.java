@@ -7,11 +7,13 @@ import cloud.debraighter.hexagon.sql.Made.Column;
 import cloud.debraighter.hexagon.sql.Migrations.Entry;
 import cloud.debraighter.hexagon.sql.Migrations.Place;
 import com.fasterxml.jackson.databind.JsonNode;
+import com.fasterxml.jackson.databind.node.ObjectNode;
 import com.networknt.schema.JsonSchema;
 import com.networknt.schema.JsonSchemaFactory;
 import com.networknt.schema.SchemaValidatorsConfig;
 import com.networknt.schema.SpecVersion.VersionFlag;
 import com.networknt.schema.ValidationMessage;
+import java.sql.ResultSet;
 import java.sql.SQLException;
 import java.util.ArrayList;
 import java.util.HashSet;
@@ -304,8 +306,23 @@ final class Change {
       if (rows > 0 && !kept.contains(place)) gone.add(place.toString());
       if (rows > 0) says.accept("The contract no longer knows the column " + place + ". Its data stays in the database");
     }
-    for (String column : now.keySet()) if (!columns.containsKey(column) && !column.equals(REVISION)) fresh.add(table + "." + column);
+    for (String column : now.keySet()) {
+      if (column.equals(REVISION)) continue;
+      boolean empty = !columns.containsKey(column) || !columns.get(column).served() && sql.rows(table, column) == 0;
+      if (empty) fresh.add(table + "." + column);
+    }
     if (ambiguous("column", gone, fresh)) return;
+    String id = resources.stream().filter(resource -> resource.table().equals(table)).findFirst().orElseThrow().columns().get("id");
+    if (!sql.key(table).equals(id)) {
+      if (sql.rows(table) == 0) {
+        sql.drop(table, null);
+        makeTable(table);
+      } else {
+        problems.add("The ids of the table '" + table + "' stand in the column " + sql.key(table) + ", and the contract looks for them in "
+            + id + ". Write a rename into the migrations: { rename: { " + table + "." + sql.key(table) + ": " + id + " } }");
+      }
+      return;
+    }
 
     for (var column : now.entrySet()) followColumn(new Place(table, column.getKey()), column.getValue(), columns);
     columns.replaceAll((name, column) -> new Column(column.type(), now.containsKey(name)));
@@ -373,6 +390,17 @@ final class Change {
     return rows == 1 ? "1 row" : rows + " rows";
   }
 
+  /** An empty column of a property that has to be there says null, if the contract allows that. */
+  private static ObjectNode item(Resource resource, ResultSet row) throws SQLException {
+    ObjectNode item = SqlStoreDelegate.item(resource, row);
+    for (JsonNode required : resource.schema().path("required")) {
+      JsonNode property = resource.properties().get(required.asText());
+      if (property == null || item.has(required.asText())) continue;
+      for (JsonNode type : property.path("type")) if (type.asText().equals("null")) item.putNull(required.asText());
+    }
+    return item;
+  }
+
   /** Reads every item once and compares it with the contract. */
   private void checkRows(Resource resource) throws SQLException {
     JsonSchema schema = JsonSchemaFactory.getInstance(VersionFlag.V202012)
@@ -383,7 +411,7 @@ final class Change {
       statement.setFetchSize(ROWS_AT_ONCE);
       try (var rows = statement.executeQuery("select * from " + Sql.name(resource.table()))) {
         while (rows.next()) {
-          for (ValidationMessage mistake : schema.validate(SqlStoreDelegate.item(resource, rows))) {
+          for (ValidationMessage mistake : schema.validate(item(resource, rows))) {
             (NEEDED.contains(mistake.getType()) ? needed : others).merge(mistake.getMessage(), 1, Integer::sum);
           }
         }

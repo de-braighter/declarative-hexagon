@@ -12,10 +12,18 @@ public interface Storage extends AutoCloseable {
    */
   List<String> check(Path migrations, List<Resource> resources);
 
-  /** Makes the store fit the contract. Returns what stands in the way, and then nothing has changed. */
+  /**
+   * Finds out how the store will fit the contract. Nothing has changed before {@link #commit}, because an
+   * application may have several stores, and what stands in the way of one keeps all of them as they are.
+   *
+   * @return what stands in the way
+   */
   List<String> prepare(Path migrations, List<Resource> resources);
 
-  /** The application ends. */
+  /** Does what {@link #prepare} has found out, completely or not at all. */
+  void commit();
+
+  /** The application ends, or it does not start. What is not committed has never happened. */
   @Override
   default void close() {}
 }

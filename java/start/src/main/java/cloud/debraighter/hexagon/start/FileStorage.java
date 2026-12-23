@@ -30,6 +30,8 @@ final class FileStorage implements Storage {
   private final Consumer<String> says;
   /** Held as long as the application runs, also in the moment when one file takes the place of the other. */
   private FileChannel lock;
+  /** The changed copy, until it takes the place of the file. */
+  private OwnTables changed;
 
   /**
    * @param name the file without the ending that H2 gives it
@@ -63,23 +65,36 @@ final class FileStorage implements Storage {
     }
   }
 
+  private Path next() {
+    return name.resolveSibling(name.getFileName() + ".next");
+  }
+
   private List<String> follow(Path migrations, List<Resource> resources) throws IOException {
     Path file = file(name);
-    Path next = name.resolveSibling(name.getFileName() + ".next");
-    Files.deleteIfExists(file(next)); // a start before this one did not come to its end
+    if (Files.isSymbolicLink(file)) {
+      return List.of("The file of the database is a link, and a changed copy could not take its place. Name the file that it leads to");
+    }
+    Files.deleteIfExists(file(next())); // a start before this one did not come to its end
     if (Files.exists(file)) {
       if (tables(name).settled(migrations, resources)) return List.of();
-      Files.copy(file, file(next));
+      Files.copy(file, file(next()));
     }
-    List<String> problems = tables(next).prepare(migrations, resources);
-    if (problems.isEmpty()) {
-      force(file(next), StandardOpenOption.WRITE);
-      Files.move(file(next), file, StandardCopyOption.ATOMIC_MOVE);
+    changed = tables(next());
+    return changed.prepare(migrations, resources);
+  }
+
+  @Override
+  public void commit() {
+    if (changed == null) return;
+    try {
+      changed.commit();
+      changed = null;
+      force(file(next()), StandardOpenOption.WRITE);
+      Files.move(file(next()), file(name), StandardCopyOption.ATOMIC_MOVE);
       forceDirectory();
-    } else {
-      Files.delete(file(next));
+    } catch (IOException e) {
+      throw new UncheckedIOException("The file of the database could not be replaced: " + e.getMessage(), e);
     }
-    return problems;
   }
 
   private OwnTables tables(Path name) {
@@ -121,6 +136,9 @@ final class FileStorage implements Storage {
     if (lock == null) return;
     try (FileChannel ending = lock) {
       lock = null;
+      if (changed != null) changed.close();
+      changed = null;
+      Files.deleteIfExists(file(next()));
       if (Files.exists(file(name))) {
         try (var connection = open.apply(name).getConnection(); var statement = connection.createStatement()) {
           statement.execute("shutdown");

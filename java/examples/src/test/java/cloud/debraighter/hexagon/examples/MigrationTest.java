@@ -10,6 +10,7 @@ import cloud.debraighter.hexagon.rest.Server;
 import cloud.debraighter.hexagon.start.Start;
 import com.fasterxml.jackson.databind.JsonNode;
 import java.io.ByteArrayOutputStream;
+import java.io.IOException;
 import java.io.PrintStream;
 import java.net.URI;
 import java.net.http.HttpClient;
@@ -28,6 +29,7 @@ import java.util.TreeMap;
 import java.util.TreeSet;
 import java.util.stream.Stream;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.condition.EnabledIfEnvironmentVariable;
 import org.junit.jupiter.api.io.TempDir;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.MethodSource;
@@ -48,6 +50,7 @@ class MigrationTest {
     String path = "/requests";
     boolean tagged;
     String migrations = "";
+    String idColumn = "id";
 
     Version with(String property, String schema) {
       requests.put(property, schema);
@@ -82,6 +85,19 @@ class MigrationTest {
     Version migrations(String... entries) {
       migrations = String.join("\n", entries) + "\n";
       return this;
+    }
+
+    Version idIn(String column) {
+      idColumn = column;
+      return this;
+    }
+
+    /** Returns the weave file. */
+    Path write(Path directory) throws IOException {
+      Files.writeString(directory.resolve("openapi.yaml"), contract());
+      Files.writeString(directory.resolve("migrations.yaml"), migrations);
+      return Files.writeString(directory.resolve("weave.yaml"), "openapi: openapi.yaml\nmigrations: migrations.yaml\nresources: { "
+          + path + ": { columns: { id: " + idColumn + " } }" + (people.isEmpty() ? "" : ", /people: {}") + " }\n");
     }
 
     private String contract() {
@@ -129,10 +145,7 @@ class MigrationTest {
   }
 
   private Server start(Version version) throws Exception {
-    Files.writeString(directory.resolve("openapi.yaml"), version.contract());
-    Files.writeString(directory.resolve("migrations.yaml"), version.migrations);
-    Path weave = Files.writeString(directory.resolve("weave.yaml"), "openapi: openapi.yaml\nmigrations: migrations.yaml\nresources: { "
-        + version.path + ": {}" + (version.people.isEmpty() ? "" : ", /people: {}") + " }\n");
+    Path weave = version.write(directory);
     PrintStream console = System.out;
     ByteArrayOutputStream heard = new ByteArrayOutputStream();
     System.setOut(new PrintStream(heard, true, StandardCharsets.UTF_8));
@@ -437,6 +450,104 @@ class MigrationTest {
       assertEquals(201, new Http(running.uri()).send("POST", "/people", "{\"name\":\"Ada\"}").status());
     }
     run(version().with("place", "{ type: string }"));
+  }
+
+  /** Whoever is cut off must not go on with what it knew before. */
+  @Test
+  @EnabledIfEnvironmentVariable(named = Postgres.ADDRESS, matches = ".+")
+  void nobodyWritesPastAMigration() throws Exception {
+    given("PostgreSQL");
+    Version next = version().with("status", "{ type: string, enum: [open, done] }")
+        .migrations("nobody waits: { values: { requests.status: { waiting: open } } }");
+    String waits = "{\"title\":\"Late\",\"status\":\"waiting\"}";
+    try (Server old = start(version())) {
+      Http http = new Http(old.uri());
+      assertEquals(200, http.send("GET", "/requests", "").status());
+      cutOff();
+      int first = http.send("POST", "/requests", waits).status(); // it may meet a connection that has just ended
+      if (first != 201) assertEquals(201, http.send("POST", "/requests", waits).status(), "nothing has changed meanwhile");
+      assertThrows(IllegalArgumentException.class, () -> start(next).close(), "it runs again");
+      cutOff();
+      try (Server now = start(next)) {
+        assertEquals(500, http.send("POST", "/requests", waits).status());
+        assertEquals(4, items(now, "/requests").size());
+      }
+    }
+  }
+
+  /** Ends every connection of this test, as a restart of the database does. */
+  private void cutOff() throws Exception {
+    try (Connection connection = DriverManager.getConnection(address); var statement = connection.createStatement()) {
+      statement.execute("select pg_terminate_backend(pid) from pg_locks where locktype = 'advisory' and pid <> pg_backend_pid()"
+          + " and objid::bigint = hashtext(current_schema())::bigint & 4294967295");
+    }
+  }
+
+  @ParameterizedTest
+  @MethodSource("databases")
+  void aQuestionInOnePartKeepsTheOthersAsTheyWere(String kind) throws Exception {
+    begin(kind);
+    Path one = Files.createDirectories(directory.resolve("one"));
+    Path two = Files.createDirectories(directory.resolve("two"));
+    Path weave = Files.writeString(directory.resolve("both.yaml"),
+        "parts:\n  one: { use: one/weave.yaml, at: /one }\n  two: { use: two/weave.yaml, at: /two }\n");
+    version().write(one);
+    version().write(two);
+    try (Server server = Start.start(weave, 0, address, new InMemoryBroker())) {
+      Http http = new Http(server.uri());
+      for (String part : List.of("/one", "/two")) {
+        assertEquals(201, http.send("POST", part + "/requests", "{\"title\":\"Alps\",\"note\":\"by train\"}").status());
+      }
+    }
+    Version renamed = version().without("note").with("remark", "{ type: string }");
+    renamed.write(two);
+    version().without("note").with("remark", "{ type: string }").migrations("name: { rename: { requests.note: remark } }").write(one);
+    String message = assertThrows(IllegalArgumentException.class,
+        () -> Start.start(weave, 0, address, new InMemoryBroker()).close()).getMessage();
+    assertTrue(message.contains("in part two: ") && message.contains("requests.note"), message);
+    version().write(one);
+    version().write(two);
+    try (Server server = Start.start(weave, 0, address, new InMemoryBroker())) {
+      assertEquals("by train", items(server, "/one/requests").get("Alps").path("note").asText());
+    }
+  }
+
+  @ParameterizedTest
+  @MethodSource("databases")
+  void nothingIsAValueWhereTheContractSaysSo(String kind) throws Exception {
+    begin(kind);
+    Version version = version().with("end", "{ type: [string, \"null\"] }").requires("end");
+    try (Server server = start(version)) {
+      assertEquals(201, new Http(server.uri()).send("POST", "/requests", "{\"title\":\"Alps\",\"end\":null}").status());
+    }
+    assertEquals(1, run(version.with("place", "{ type: string }")).size());
+  }
+
+  @ParameterizedTest
+  @MethodSource("databases")
+  void theIdOfAnEmptyTableMayTakeAnotherColumn(String kind) throws Exception {
+    begin(kind);
+    run(version());
+    given(version().idIn("request_id"));
+    refused(version(), "requests.request_id", "rename");
+    assertEquals(3, run(version().idIn("request_id")).size());
+  }
+
+  @ParameterizedTest
+  @MethodSource("databases")
+  void anEmptyColumnFromBeforeIsNewAgain(String kind) throws Exception {
+    begin(kind);
+    run(version().with("remark", "{ type: string }"));
+    given(version());
+    refused(version().without("note").with("remark", "{ type: string }"), "requests.note, which holds data", "requests.remark");
+  }
+
+  @Test
+  void aLinkIsNotReplacedByACopy() throws Exception {
+    given("file");
+    Files.move(directory.resolve("data.mv.db"), directory.resolve("real.mv.db"));
+    Files.createSymbolicLink(directory.resolve("data.mv.db"), directory.resolve("real.mv.db"));
+    refused(version().with("place", "{ type: string }"), "is a link");
   }
 
   @ParameterizedTest

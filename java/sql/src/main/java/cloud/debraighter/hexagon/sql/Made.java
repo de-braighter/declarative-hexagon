@@ -5,6 +5,7 @@ import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Objects;
 import java.util.TreeMap;
 
 /** What the application has made in its database, as the database itself has recorded it. */
@@ -64,6 +65,16 @@ final class Made {
     for (int i = 0; i < entries.size(); i++) {
       sql.execute("insert into " + ENTRIES + " values (?, ?, ?)", i, entries.get(i).getFirst(), entries.get(i).getLast());
     }
+  }
+
+  @Override
+  public boolean equals(Object other) {
+    return other instanceof Made made && tables.equals(made.tables) && checked.equals(made.checked) && entries.equals(made.entries);
+  }
+
+  @Override
+  public int hashCode() {
+    return Objects.hash(tables, checked, entries);
   }
 
   boolean serves(String table) {

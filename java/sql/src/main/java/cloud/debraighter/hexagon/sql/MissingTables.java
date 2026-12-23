@@ -12,6 +12,7 @@ import javax.sql.DataSource;
 /** Makes the tables that are missing and says nothing about the others, because they may belong to somebody else. */
 final class MissingTables implements Storage {
   private final DataSource dataSource;
+  private List<Resource> resources = List.of();
 
   MissingTables(DataSource dataSource) {
     this.dataSource = dataSource;
@@ -25,6 +26,12 @@ final class MissingTables implements Storage {
 
   @Override
   public List<String> prepare(Path migrations, List<Resource> resources) {
+    this.resources = resources;
+    return List.of();
+  }
+
+  @Override
+  public void commit() {
     Map<String, String> ids = resources.stream()
         .collect(Collectors.toMap(Resource::table, resource -> resource.columns().get("id"), (one, other) -> one));
     try (var connection = dataSource.getConnection()) {
@@ -40,7 +47,6 @@ final class MissingTables implements Storage {
         // Rows from before have no revision yet, and a caller could not name them.
         sql.execute("update " + table + " set " + revision + " = '0' where " + revision + " is null");
       }
-      return List.of();
     } catch (SQLException e) {
       throw new IllegalStateException("The tables could not be made: " + e.getMessage(), e);
     }
