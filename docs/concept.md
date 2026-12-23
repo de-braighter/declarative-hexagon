@@ -195,6 +195,8 @@ A small landscape, projected with the price list: one application keeps eight ki
 
 **A message is described once.** The desk and the receivers of master data do not describe their messages again. Their AsyncAPI files point to the channels of the sender and read them from the other end. The usual builds repeat the form of each message as code. The skeleton itself has [one delegate for messages](../java/messages/src/main/java/cloud/debraighter/hexagon/messages/MessageDelegate.java) and uses the same code on both sides of the hexagon: as a driving adapter where the application receives, as a driven adapter where it sends.
 
+**An item is described once, too.** A contract may refer to another file with `$ref`: to a whole schema, as the receivers of master data do with the product of the catalog, or to a single property, as the [desk](../example/desk/openapi.yaml) does with the id, the book, the member and the days of a loan. The reference says that both applications mean the same thing, which an equal name does not. The skeleton puts what is borrowed in its place when it reads the contract. Such a reference stands alone, because anything beside it would change what the other file describes.
+
 ### What is left out
 
 The contracts are not counted, because they are written either way: about 25 lines of OpenAPI for a simple resource. An AsyncAPI file that only points to the contract of another application is counted as declared. Tests of the contract are not counted, because a generator can produce them either way. What a generator for OpenAPI cannot know is what the weave file declares, which action is allowed in which state and which message belongs to which operation. In the library, 21 of the 53 tests come from there.

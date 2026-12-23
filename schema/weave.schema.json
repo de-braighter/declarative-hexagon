@@ -48,6 +48,11 @@
       "type": "string",
       "minLength": 1
     },
+    "documents": {
+      "description": "Path of the file that declares the documents of the resources, relative to this file. Without it the application has none.",
+      "type": "string",
+      "minLength": 1
+    },
     "pins": {
       "description": "Path of the trusted immutable rule-version fingerprints, relative to this file.",
       "type": "string",

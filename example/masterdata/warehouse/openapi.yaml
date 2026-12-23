@@ -13,17 +13,7 @@ components:
   parameters:
     id: { name: id, in: path, required: true, schema: { type: string } }
   schemas:
-    Product:
-      type: object
-      additionalProperties: false
-      required: [id, name]
-      properties:
-        id: { type: string, readOnly: true }
-        name: { type: string, minLength: 1 }
-        sku: { type: string }
-      examples:
-        - { name: Lamp, sku: L-100 }
-        - { name: Chair }
+    Product: { $ref: "../catalog/openapi.yaml#/components/schemas/Product" }
     Problem:
       type: object
       required: [status, detail]

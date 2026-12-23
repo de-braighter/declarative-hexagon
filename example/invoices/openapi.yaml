@@ -1,0 +1,58 @@
+# An invoice holds its total. A rule or the caller computes it; the document only shows it.
+openapi: 3.1.0
+info: { title: Invoices, version: 1.0.0 }
+
+paths:
+  /customers:
+    get: { responses: { "200": { $ref: "#/components/responses/Customers" } } }
+    post:
+      requestBody: { $ref: "#/components/requestBodies/Customer" }
+      responses: { "201": { $ref: "#/components/responses/Customer" } }
+  /customers/{id}:
+    parameters: [ { $ref: "#/components/parameters/id" } ]
+    get: { responses: { "200": { $ref: "#/components/responses/Customer" } } }
+  /invoices:
+    get: { responses: { "200": { $ref: "#/components/responses/Invoices" } } }
+    post:
+      requestBody: { $ref: "#/components/requestBodies/Invoice" }
+      responses: { "201": { $ref: "#/components/responses/Invoice" } }
+  /invoices/{id}:
+    parameters: [ { $ref: "#/components/parameters/id" } ]
+    get: { responses: { "200": { $ref: "#/components/responses/Invoice" } } }
+
+components:
+  parameters:
+    id: { name: id, in: path, required: true, schema: { type: string } }
+
+  schemas:
+    Customer:
+      type: object
+      required: [id, name]
+      properties:
+        id: { type: string, readOnly: true }
+        name: { type: string, minLength: 1 }
+        email: { type: string }
+    Invoice:
+      type: object
+      required: [id, number, date, customer, total]
+      properties:
+        id: { type: string, readOnly: true }
+        number: { type: string, minLength: 1 }
+        date: { type: string, format: date }
+        customer: { type: string, minLength: 1 }
+        note: { type: string }
+        total: { type: number, minimum: 0 }
+
+  requestBodies:
+    Customer: { required: true, content: { application/json: { schema: { $ref: "#/components/schemas/Customer" } } } }
+    Invoice: { required: true, content: { application/json: { schema: { $ref: "#/components/schemas/Invoice" } } } }
+
+  responses:
+    Customer: { description: OK, content: { application/json: { schema: { $ref: "#/components/schemas/Customer" } } } }
+    Customers:
+      description: OK
+      content: { application/json: { schema: { type: array, items: { $ref: "#/components/schemas/Customer" } } } }
+    Invoice: { description: OK, content: { application/json: { schema: { $ref: "#/components/schemas/Invoice" } } } }
+    Invoices:
+      description: OK
+      content: { application/json: { schema: { type: array, items: { $ref: "#/components/schemas/Invoice" } } } }

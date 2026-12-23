@@ -5,6 +5,7 @@ import cloud.debraighter.hexagon.SignIn;
 import cloud.debraighter.hexagon.Weaver;
 import cloud.debraighter.hexagon.approval.ApprovalDelegate;
 import cloud.debraighter.hexagon.crud.CrudDelegate;
+import cloud.debraighter.hexagon.documents.DeclaredDocuments;
 import cloud.debraighter.hexagon.messages.Broker;
 import cloud.debraighter.hexagon.messages.InMemoryBroker;
 import cloud.debraighter.hexagon.messages.MessageDelegate;
@@ -96,6 +97,6 @@ public final class Start {
   static Registry registry(Database database, Broker broker) {
     return new Registry(
         RestDelegate.aspect(), MessageDelegate.aspect(broker), CrudDelegate.aspect(), ApprovalDelegate.aspect(),
-        database.aspect(System.out::println), UiPages.aspect());
+        database.aspect(System.out::println), UiPages.aspect(), new DeclaredDocuments().aspect());
   }
 }
