@@ -43,6 +43,7 @@ public final class Generator {
       if (!Names.valid(part)) throw new IllegalArgumentException("'" + packageName + "' is not a package in Java");
     }
     Declarations declarations = Declarations.read(weaveFile);
+    if (!slim && declarations.ui() != null) declarations.problems().add("ui: the readable code has no pages");
     List<String> problems = new ArrayList<>(declarations.problems());
     Map<String, String> files = new TreeMap<>();
     String application = Names.type(packageName.substring(packageName.lastIndexOf('.') + 1)) + "Application";

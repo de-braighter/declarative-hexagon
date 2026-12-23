@@ -109,6 +109,23 @@ class SpringDifferencesTest {
     }
   }
 
+  @Test
+  void theSlimShopServesThePage() throws Exception {
+    try (var shop = SpringApplications.slim(cloud.debraighter.spring.slim.shop.ShopApplication.class,
+        EXAMPLES.resolve("shop/weave.yaml"), new InMemoryBroker())) {
+      UiTest.check(SpringApplications.uri(shop));
+    }
+  }
+
+  @Test
+  void theReadableCodeSaysThatItHasNoPage() throws Exception {
+    Files.copy(EXAMPLES.resolve("masterdata/catalog/openapi.yaml"), directory.resolve("openapi.yaml"));
+    Files.writeString(directory.resolve("ui.yaml"), "title: Catalog");
+    Files.writeString(directory.resolve("weave.yaml"), "openapi: openapi.yaml\nui: ui.yaml\nresources: { /products: {} }\n");
+    var error = assertThrows(IllegalArgumentException.class, this::generate);
+    assertTrue(error.getMessage().contains("the readable code has no pages"), error::getMessage);
+  }
+
   /** Whatever is generated keeps the contracts, so the two kinds can also talk to each other. */
   @Test
   void aReadableLibraryAndASlimDeskShareABroker() throws Exception {

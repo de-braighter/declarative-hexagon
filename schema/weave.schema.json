@@ -38,6 +38,11 @@
       "type": "string",
       "minLength": 1
     },
+    "ui": {
+      "description": "Path of the file that says how the pages differ from the contract, relative to this file. Without it everything is default.",
+      "type": "string",
+      "minLength": 1
+    },
     "pins": {
       "description": "Path of the trusted immutable rule-version fingerprints, relative to this file.",
       "type": "string",

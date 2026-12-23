@@ -28,6 +28,7 @@ record Project(Declarations declarations, boolean slim, String packageName, Stri
           && r.operations().stream().anyMatch(o -> !o.action))) own(dependencies, "crud");
       if (resources.stream().anyMatch(r -> !r.actions().isEmpty())) own(dependencies, "approval");
       if (sql) own(dependencies, "sql");
+      if (declarations.ui() != null) own(dependencies, "ui");
     } else {
       dependency(dependencies, "org.springframework.boot", "spring-boot-starter-validation", null, null);
       dependency(dependencies, "org.springframework.boot", "spring-boot-starter-jackson", null, null);

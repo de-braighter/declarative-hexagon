@@ -22,9 +22,9 @@ public final class Shop {
   }
 
   public static Server start(int port, Path weaveFile, String database) throws IOException {
-    var woven = Weaver.weave(weaveFile, registry(database));
-    ShopBindings.check(woven);
-    return new Server(port, woven);
+    var application = Weaver.application(weaveFile, registry(database));
+    ShopBindings.check(application.resources());
+    return new Server(port, application);
   }
 
   public static Registry registry(String database) {

@@ -93,8 +93,9 @@ public final class Weaver {
 
   /** Pages are made of the declarations, so these have to be right first. */
   private Map<String, Pages.File> files() {
+    if (declarations.ui() != null && registry.pages == null) problems.add("ui needs pages in the registry");
     if (registry.pages == null || !problems.isEmpty()) return Map.of();
-    Map<String, Pages.File> files = registry.pages.files(declarations.resources(), problems);
+    Map<String, Pages.File> files = registry.pages.files(declarations, problems);
     declarations.resources().values().stream().filter(Resource::http).map(Resource::path)
         .filter(path -> files.keySet().stream().anyMatch(file -> file.equals(path) || file.startsWith(path + "/")))
         .forEach(path -> problems.add(path + ": the application serves its pages under this path"));
