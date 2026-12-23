@@ -1,0 +1,22 @@
+openapi: 3.1.0
+info: {title: Invoice summary experiment, version: "1"}
+paths: {}
+components:
+  schemas:
+    Invoices:
+      type: array
+      items:
+        type: object
+        additionalProperties: false
+        required: [status]
+        properties:
+          status: {type: string, enum: [OPEN, PAID]}
+          amount: {type: [number, "null"], minimum: 0}
+    Summary:
+      type: object
+      additionalProperties: false
+      required: [knownOpen, missing, unknown]
+      properties:
+        knownOpen: {type: number, minimum: 0}
+        missing: {type: integer, minimum: 0}
+        unknown: {type: integer, minimum: 0}

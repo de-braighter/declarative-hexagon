@@ -81,8 +81,10 @@ public record Declarations(Map<String, Resource> resources, Map<String, Channels
         : Contract.read(YAML.readTree(weaveFile.resolveSibling(file.openapi()).toFile()), problems);
     Map<String, Channels.Channel> channels = file.asyncapi() == null ? Map.of()
         : Channels.read(weaveFile.resolveSibling(file.asyncapi()), problems);
+    Map<String, Path> ruleSchemas = file.openapi() == null ? Map.of()
+        : Map.of("openapi", weaveFile.resolveSibling(file.openapi()));
     Rules rules = file.rules() == null ? Rules.empty()
-        : Rules.compile(STRICT_YAML.readTree(weaveFile.resolveSibling(file.rules()).toFile()));
+        : Rules.compile(weaveFile.resolveSibling(file.rules()), ruleSchemas);
     Declarations declarations = new Declarations(new TreeMap<>(), channels, problems);
 
     Set<String> paths = new TreeSet<>(contract.keySet());

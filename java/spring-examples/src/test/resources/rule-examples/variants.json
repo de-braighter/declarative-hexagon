@@ -1,0 +1,87 @@
+{
+  "creditDue": {
+    "base": "credit",
+    "changes": [
+      {
+        "find": "  - due: payment + fee\n",
+        "replace": "  - due: round(payment + fee, 2, HALF_UP)\n"
+      }
+    ]
+  },
+  "creditLimits": {
+    "base": "credit",
+    "changes": [
+      {
+        "find": "  - preLimit: disposable * factor(preRisk)\n  - postLimit: disposable * factor(postRisk)\n",
+        "replace": "  - preLimit: round(disposable * factor(preRisk), 2, HALF_UP)\n  - postLimit: round(disposable * factor(postRisk), 2, HALF_UP)\n"
+      }
+    ]
+  },
+  "creditBoth": {
+    "base": "credit",
+    "changes": [
+      {
+        "find": "  - due: payment + fee\n",
+        "replace": "  - due: round(payment + fee, 2, HALF_UP)\n"
+      },
+      {
+        "find": "  - preLimit: disposable * factor(preRisk)\n  - postLimit: disposable * factor(postRisk)\n",
+        "replace": "  - preLimit: round(disposable * factor(preRisk), 2, HALF_UP)\n  - postLimit: round(disposable * factor(postRisk), 2, HALF_UP)\n"
+      }
+    ]
+  },
+  "creditBalance": {
+    "base": "credit",
+    "changes": [
+      {
+        "find": "  - preAffordable: preLimit > due\n  - postAffordable: postLimit > due\n",
+        "replace": "  - preBudget: preLimit - fee\n  - preBalance:\n      fold: Term\n      seed: Amount\n      step: acc * growth - preBudget\n  - preAffordable: preBalance < 0\n  - postBudget: postLimit - fee\n  - postBalance:\n      fold: Term\n      seed: Amount\n      step: acc * growth - postBudget\n  - postAffordable: postBalance < 0\n"
+      }
+    ]
+  },
+  "creditAtEnd": {
+    "base": "credit",
+    "changes": [
+      {
+        "find": "  - preAffordable: preLimit > due\n  - postAffordable: postLimit > due\n",
+        "replace": "  - preBudget: preLimit - fee\n  - preRaw:\n      fold: Term\n      seed: Amount\n      step: acc * growth - preBudget\n  - preBalance: round(preRaw, 2, HALF_UP)\n  - preAffordable: preBalance < 0\n  - postBudget: postLimit - fee\n  - postRaw:\n      fold: Term\n      seed: Amount\n      step: acc * growth - postBudget\n  - postBalance: round(postRaw, 2, HALF_UP)\n  - postAffordable: postBalance < 0\n"
+      }
+    ]
+  },
+  "creditMonthly": {
+    "base": "credit",
+    "changes": [
+      {
+        "find": "  - preAffordable: preLimit > due\n  - postAffordable: postLimit > due\n",
+        "replace": "  - preBudget: preLimit - fee\n  - preBalance:\n      fold: Term\n      seed: Amount\n      step: round(acc * growth - preBudget, 2, HALF_UP)\n  - preAffordable: preBalance < 0\n  - postBudget: postLimit - fee\n  - postBalance:\n      fold: Term\n      seed: Amount\n      step: round(acc * growth - postBudget, 2, HALF_UP)\n  - postAffordable: postBalance < 0\n"
+      }
+    ]
+  },
+  "creditEven": {
+    "base": "credit",
+    "changes": [
+      {
+        "find": "  - due: payment + fee\n",
+        "replace": "  - due: round(payment + fee, 2, HALF_EVEN)\n"
+      }
+    ]
+  },
+  "renewal15": {
+    "base": "renewal",
+    "changes": [
+      {
+        "find": "  result: &discount 10 if creditOK and years >= 5 else 0\n",
+        "replace": "  result: &discount 15 if creditOK and years >= 5 else 0\n"
+      }
+    ]
+  },
+  "renewal20": {
+    "base": "renewal",
+    "changes": [
+      {
+        "find": "  result: &discount 10 if creditOK and years >= 5 else 0\n",
+        "replace": "  result: &discount 20 if creditOK and years >= 5 else 0\n"
+      }
+    ]
+  }
+}

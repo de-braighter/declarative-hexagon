@@ -18,6 +18,11 @@
       <version>2.22.4</version>
     </dependency>
     <dependency>
+      <groupId>org.yaml</groupId>
+      <artifactId>snakeyaml</artifactId>
+      <version>2.7</version>
+    </dependency>
+    <dependency>
       <groupId>com.networknt</groupId>
       <artifactId>json-schema-validator</artifactId>
       <version>1.5.9</version>
@@ -29,6 +34,13 @@
       <!-- The schema of the weave file is shared by all languages. -->
       <resource>
         <directory>../../schema</directory>
+      </resource>
+      <!-- The generator emits the very same JDK-only rule semantics as Java source. -->
+      <resource>
+        <directory>src/main/java</directory>
+        <includes>
+          <include>cloud/debraighter/hexagon/rules/Kernel.java</include>
+        </includes>
       </resource>
     </resources>
   </build>

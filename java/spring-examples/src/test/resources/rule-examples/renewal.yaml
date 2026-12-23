@@ -1,0 +1,92 @@
+# Illustrative terms for an existing V1 contract without pauses.
+termAllowed:
+  inputs: {operation: &operations [Amend, Renew], previousMonths: integer, months: integer}
+  guard: previousMonths > 0 and previousMonths <= 60 and months > 0
+  returns: boolean
+  result: &term months <= 48 or (operation == 'Amend' and months == previousMonths)
+
+creditOK:
+  inputs: {score: integer, overdueDays: integer}
+  guard: score >= 0 and score <= 100 and overdueDays >= 0
+  returns: boolean
+  result: &credit score >= 70 and overdueDays <= 30
+
+discountPct:
+  inputs: {creditOK: boolean, years: integer}
+  guard: years >= 0
+  returns: integer
+  result: &discount 10 if creditOK and years >= 5 else 0
+
+netCents:
+  inputs: {listCents: integer, discountPct: integer}
+  guard: listCents > 0 and discountPct >= 0 and discountPct < 100
+  returns: integer
+  result: &net round(listCents * (100 - discountPct) / 100, 0, HALF_UP)
+
+marginPct:
+  inputs: {netCents: integer, costCents: integer}
+  guard: netCents > 0 and costCents >= 0
+  returns: number
+  result: &margin (netCents - costCents) * 100 / netCents
+
+route:
+  inputs: {termAllowed: boolean, creditOK: boolean, marginPct: number}
+  returns: &routes [Accept, Review, Decline]
+  result: &decision >-
+    'Decline' if not termAllowed or not creditOK or marginPct < 10
+    else 'Review' if marginPct < 15 else 'Accept'
+
+# Direct controls share expressions. Their combined input guard is maintained separately.
+quote:
+  inputs: &facts
+    operation: *operations
+    previousMonths: integer
+    months: integer
+    score: integer
+    overdueDays: integer
+    years: integer
+    listCents: integer
+    costCents: integer
+  guard: &domain >-
+    previousMonths > 0 and previousMonths <= 60 and months > 0 and score >= 0 and score <= 100
+    and overdueDays >= 0 and years >= 0 and listCents > 0 and costCents >= 0
+  derive: &assessment
+    - termAllowed: *term
+    - creditOK: *credit
+    - discountPct: *discount
+    - netCents: *net
+    - marginPct: *margin
+    - route: *decision
+  result: &offerFields {discountPct: discountPct, netCents: netCents, decision: route}
+
+renewal:
+  inputs: *facts
+  guard: *domain
+  derive: *assessment
+  returns: *routes
+  result: route
+
+# The external binding resolves named inputs from complete sibling rules.
+boundQuote:
+  inputs: {discountPct: integer, netCents: integer, route: *routes}
+  result: *offerFields
+
+activation:
+  inputs: {route: *routes, signed: boolean}
+  returns: boolean
+  result: route == 'Accept' and signed
+
+reviewAmount:
+  inputs: {route: *routes, netCents: integer}
+  returns: integer
+  result: netCents if route == 'Review' else 0
+
+instructions:
+  inputs: {route: *routes, activation: boolean, reviewAmount: integer}
+  result: {decision: route, activate: activation, reviewCents: reviewAmount}
+
+# The optional prefix check supplies one trusted boolean.
+exceptionRoute:
+  inputs: {route: *routes, manual: boolean}
+  returns: *routes
+  result: "'Review' if manual and route == 'Accept' else route"

@@ -1,0 +1,45 @@
+limitDuration:
+  inputs: {months: integer}
+  guard: months > 0
+  result: months <= 60
+
+atMostFourWeeks:
+  inputs: {days: integer}
+  guard: days > 0
+  result: days <= 28
+
+newTerm:
+  inputs: {months: integer}
+  guard: months > 0
+  result: months <= 48
+
+revisedTerm:
+  inputs: {previous: integer, months: integer}
+  guard: previous > 0 and months > 0
+  result: previous == months or months <= 48
+
+highValueJustification:
+  inputs: {amount: number, threshold: number, minChars: integer, justification: string}
+  guard: amount >= 0 and threshold >= 0 and minChars > 0
+  result: amount < threshold or utf16Length(justification) >= minChars
+
+initiateShipping:
+  inputs:
+    actor: &identity [A, B, C]
+    owner: *identity
+    state: [Draft, Requested]
+    rappen: integer
+    risk: [Low, High]
+    zone: [EU, OutsideEU]
+    customerState: [Active, Inactive]
+  guard: rappen >= 0
+  derive:
+    - ownsDraft: actor == owner and state == 'Draft'
+    - riskAllowed: rappen <= 10000000 or risk == 'Low'
+    - destinationAllowed: zone == 'EU' or customerState == 'Active'
+  result: ownsDraft and riskAllowed and destinationAllowed
+
+# The shop supplies filtered prices in a stable order.
+addPrice:
+  inputs: {subtotal: number, price: number}
+  result: subtotal + price

@@ -1,0 +1,95 @@
+package cloud.debraighter.hexagon.generator;
+
+import cloud.debraighter.hexagon.rules.Kernel;
+import java.io.IOException;
+import java.io.InputStream;
+import java.nio.charset.StandardCharsets;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.util.Map;
+import java.util.stream.Collectors;
+
+/** Generates a named, independently callable rule from the shared compiler's plan. */
+public final class RuleSource {
+  private static final String SOURCE = "/cloud/debraighter/hexagon/rules/Kernel.java";
+  private static final String PACKAGE = "package cloud.debraighter.hexagon.rules;";
+  private static final String MARK = "// Generated from rule plan. Do not edit.\n";
+
+  private RuleSource() {}
+
+  /**
+   * Writes the rule and the portable kernel below a Java source root. Several rules may share it.
+   * The generated rule exposes run(Map&lt;String, ?&gt;) and has no Hexagon artifact dependency.
+   */
+  public static void write(Kernel.Plan plan, String packageName, String className, Path sourceRoot) throws IOException {
+    for (String part : packageName.split("\\.", -1)) {
+      if (!Names.valid(part)) throw new IllegalArgumentException("Invalid package: " + packageName);
+    }
+    if (!Names.valid(className) || Source.knows(className) || className.equals("Kernel")
+        || className.equals("Object") || className.equals("String")) {
+      throw new IllegalArgumentException("Invalid generated rule class: " + className);
+    }
+    String helperPackage = packageName + ".rulekernel";
+    Path folder = sourceRoot.resolve(packageName.replace('.', '/'));
+    String body = "public final class " + className + " {\n"
+        + "  private " + className + "() {}\n\n" + method(plan) + "}\n";
+    String rule = Source.file(MARK, packageName, Map.of("Kernel", helperPackage), body);
+    writeGenerated(folder.resolve("rulekernel/Kernel.java"), helperSource(helperPackage, MARK));
+    writeGenerated(folder.resolve(className + ".java"), rule);
+  }
+
+  private static void writeGenerated(Path path, String source) throws IOException {
+    if (Files.exists(path)) {
+      String existing = Files.readString(path);
+      if (existing.equals(source)) return;
+      if (!existing.startsWith(MARK)) throw new IOException(path + " exists and was not generated");
+    }
+    Files.createDirectories(path.getParent());
+    Files.writeString(path, source);
+  }
+
+  static String helperSource(String packageName, String header) throws IOException {
+    try (InputStream input = Kernel.class.getResourceAsStream(SOURCE)) {
+      if (input == null) throw new IOException("Missing portable kernel source " + SOURCE);
+      String source = new String(input.readAllBytes(), StandardCharsets.UTF_8);
+      if (!source.contains(PACKAGE)) throw new IOException("Unexpected package in " + SOURCE);
+      return header + source.replace(PACKAGE, "package " + packageName + ";");
+    }
+  }
+
+  /** A direct Java method, with the same typed contracts used by the interpreter. */
+  static String method(Kernel.Plan plan) {
+    return new RuleMethod(plan).write();
+  }
+
+  static String type(Kernel.Type type) {
+    if (type == null) return "null";
+    return "new Kernel.Type(Kernel.Kind." + type.kind().name() + ", " + type.nullable()
+        + ", " + types(type.fields()) + ", " + strings("Set", type.required().stream().sorted().toList())
+        + ", " + type(type.item()) + ", " + strings("List", type.choices())
+        + ", " + nullable(type.minimum()) + ", " + nullable(type.maximum())
+        + ", " + type.minLength() + ", " + type.maxLength() + ", " + type.additionalProperties()
+        + ", " + type.streamable() + ")";
+  }
+
+  static String types(Map<String, Kernel.Type> types) {
+    if (types.isEmpty()) return "Map.of()";
+    return types.entrySet().stream().map(entry -> "Map.entry(" + Names.string(entry.getKey()) + ", "
+        + type(entry.getValue()) + ")").collect(Collectors.joining(", ", "Kernel.orderedEntries(", ")"));
+  }
+
+  private static String strings(String collection, Iterable<String> strings) {
+    StringBuilder code = new StringBuilder(collection + ".of(");
+    boolean first = true;
+    for (String text : strings) {
+      if (!first) code.append(", ");
+      code.append(Names.string(text));
+      first = false;
+    }
+    return code.append(")").toString();
+  }
+
+  private static String nullable(String text) {
+    return text == null ? "null" : Names.string(text);
+  }
+}

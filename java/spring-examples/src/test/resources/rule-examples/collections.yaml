@@ -1,0 +1,65 @@
+# Bind each input directly to the schema of the supplied value.
+loanCount:
+  inputs:
+    loans: &loans library#/components/responses/Loans/content/application~1json/schema
+  fold: loans
+  seed: 0
+  step: acc + 1
+
+activeDays:
+  inputs: &library
+    loans: *loans
+    member: library#/components/schemas/Member
+  fold: loans
+  seed: 0
+  step: acc + item.days if item.memberId == member.id and item.status == 'active' else acc
+
+activeLoans:
+  inputs: *library
+  returns: *loans
+  fold: loans
+  seed: []
+  step: append(acc, item) if item.memberId == member.id and item.status == 'active' else acc
+
+withinDuration:
+  inputs:
+    contracts: shop#/components/responses/Contracts/content/application~1json/schema
+  fold: contracts
+  seed: true
+  step: acc and item.months <= 60
+
+underCap:
+  inputs:
+    articles: &articles shop#/components/responses/Articles/content/application~1json/schema
+    cap: shop#/paths/~1articles/get/parameters/2/schema
+  fold: articles
+  seed: 0
+  step: acc + 1 if item.price <= cap else acc
+
+unstatedAvailability:
+  inputs:
+    articles: *articles
+  fold: articles
+  seed: 0
+  step: acc if has(item.available) else acc + 1
+
+invoiceSummary:
+  inputs:
+    invoices: billing#/components/schemas/Invoices
+  returns: billing#/components/schemas/Summary
+  fold: invoices
+  seed: {knownOpen: 0, missing: 0, unknown: 0}
+  step:
+    knownOpen: >-
+      acc.knownOpen + item.amount
+      if item.status == 'OPEN' and has(item.amount) and not isNull(item.amount)
+      else acc.knownOpen
+    missing: acc.missing + 1 if item.status == 'OPEN' and not has(item.amount) else acc.missing
+    unknown: >-
+      acc.unknown + 1
+      if item.status == 'OPEN' and has(item.amount) and isNull(item.amount)
+      else acc.unknown
+  finish:
+    knownOpen: round(acc.knownOpen, 2, HALF_UP)
+    missing: acc.missing
+    unknown: acc.unknown

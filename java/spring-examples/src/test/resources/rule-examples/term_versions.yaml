@@ -1,0 +1,43 @@
+newAgreement:
+  inputs: {day: integer}
+  guard: day >= 0
+  templates: &calendar
+    effective: "'V1' if x < 100 else 'V2' if x < 200 else 'V3'"
+  returns: &versions [V1, V2, V3]
+  result: effective(day)
+
+existingAgreement:
+  inputs:
+    day: integer
+    agreedVersion: *versions
+    protection: [Term, Agreement]
+    operation: [Amend, Renew]
+    previousMonths: integer
+    previousPause: integer
+    months: integer
+    pause: integer
+  guard: day >= 0 and previousMonths > 0 and previousPause >= 0
+  templates: *calendar
+  derive:
+    - unchanged: months == previousMonths and pause == previousPause
+    - preserve: operation == 'Amend' and (unchanged or protection == 'Agreement')
+  returns: *versions
+  result: agreedVersion if preserve else effective(day)
+
+V1:
+  inputs: &terms {months: integer, pause: integer}
+  guard: &valid months > 0 and pause >= 0
+  returns: boolean
+  result: months <= 60
+
+V2:
+  inputs: *terms
+  guard: *valid
+  returns: boolean
+  result: months <= 48
+
+V3:
+  inputs: *terms
+  guard: *valid
+  returns: boolean
+  result: months + pause <= 48

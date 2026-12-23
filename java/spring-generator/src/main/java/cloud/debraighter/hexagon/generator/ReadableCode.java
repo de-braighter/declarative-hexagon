@@ -3,6 +3,7 @@ package cloud.debraighter.hexagon.generator;
 import cloud.debraighter.hexagon.Declarations;
 import cloud.debraighter.hexagon.Registry;
 import cloud.debraighter.hexagon.Resource;
+import java.io.IOException;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
@@ -26,12 +27,14 @@ final class ReadableCode {
   }
 
   /** Adds the files by their path below the package of the application. */
-  void write(Map<String, String> files) {
+  void write(Map<String, String> files) throws IOException {
     boolean http = Generator.http(declarations);
     boolean messages = Generator.messages(declarations);
     Map<String, String> shared = new TreeMap<>();
     shared.put(application, Generator.application(application));
     Map<String, String> sharedTypes = new TreeMap<>(Map.of("Page", packageName, "MessageBroker", packageName));
+    boolean hasRules = declarations.resources().values().stream().anyMatch(resource -> !resource.ruleBindings().isEmpty());
+    if (hasRules) sharedTypes.put("Kernel", packageName + ".rulekernel");
     Map<String, String> enums = new TreeMap<>();
     StringBuilder tables = new StringBuilder();
     boolean lists = false;
@@ -74,5 +77,9 @@ final class ReadableCode {
       files.put("schema.sql", "-- " + header + "\n" + tables.toString().stripTrailing() + "\n");
     }
     shared.forEach((type, body) -> files.put(type + ".java", Source.file("// " + header + "\n", packageName, enums, body)));
+    if (hasRules && files.putIfAbsent("rulekernel/Kernel.java",
+        RuleSource.helperSource(packageName + ".rulekernel", "// " + header + "\n")) != null) {
+      problems.add("The rule kernel shares a generated class name");
+    }
   }
 }
