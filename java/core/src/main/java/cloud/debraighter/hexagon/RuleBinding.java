@@ -8,7 +8,10 @@ import com.fasterxml.jackson.databind.node.ObjectNode;
 import java.util.Collections;
 import java.util.LinkedHashMap;
 import java.util.Map;
+import java.util.Set;
 import java.util.TreeMap;
+import java.util.TreeSet;
+import java.util.stream.Collectors;
 
 /** A checked rule and its input sources, shared by the weaver and code generator. */
 public record RuleBinding(String name, Map<String, Source> inputs, Plan plan, RuleComposition composition) {
@@ -62,8 +65,16 @@ public record RuleBinding(String name, Map<String, Source> inputs, Plan plan, Ru
       throw new IllegalStateException("Rule '" + name + "' could not be evaluated", error);
     }
     if (!allowed) {
-      throw Problem.ruleViolated("Rule '" + name + "' rejected the proposal");
+      String message = "Rule '" + name + "' rejected the proposal";
+      throw new Problem(422, message,
+          proposedProperties().stream().map(property -> new Problem.Error(property, message)).toList());
     }
+  }
+
+  /** The properties of the proposal that the rule reads. Any of them may be the reason of a rejection. */
+  public Set<String> proposedProperties() {
+    return inputs.values().stream().filter(source -> source.kind() == Kind.PROPOSED).map(Source::property)
+        .collect(Collectors.toCollection(TreeSet::new));
   }
 
   static Object scalar(JsonNode value) {

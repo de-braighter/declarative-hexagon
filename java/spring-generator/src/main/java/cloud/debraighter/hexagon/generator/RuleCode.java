@@ -53,8 +53,7 @@ final class RuleCode {
         .append("      throw new IllegalStateException(").append(Names.string(message + " could not be evaluated")).append(", error);\n")
         .append("    }\n")
         .append("    if (!allowed) {\n")
-        .append("      throw new ").append(http ? "ResponseStatusException(HttpStatus.UNPROCESSABLE_CONTENT, "
-            : "IllegalStateException(").append(Names.string(message + " rejected the proposal")).append(");\n")
+        .append(rejection(message + " rejected the proposal", binding, http))
         .append("    }\n  }\n");
     if (binding.usesStored()) {
       body.append(approval(type, binding, fields, http));
@@ -66,6 +65,18 @@ final class RuleCode {
           .append(className(binding)).append(".batches(pages);\n  }\n");
     }
     return body.append("}\n").toString();
+  }
+
+  private static String rejection(String message, RuleBinding binding, boolean http) {
+    if (!http) return "      throw new IllegalStateException(" + Names.string(message) + ");\n";
+    String created = "new ResponseStatusException(HttpStatus.UNPROCESSABLE_CONTENT, " + Names.string(message) + ")";
+    if (binding.proposedProperties().isEmpty()) return "      throw " + created + ";\n";
+    String errors = binding.proposedProperties().stream()
+        .map(property -> "Map.of(\"property\", " + Names.string(property) + ", \"message\", " + Names.string(message) + ")")
+        .collect(Collectors.joining(",\n          "));
+    return "      var rejection = " + created + ";\n"
+        + "      rejection.getBody().setProperty(\"errors\", List.of(" + errors + "));\n"
+        + "      throw rejection;\n";
   }
 
   private static String approval(String type, RuleBinding binding, Map<String, Field> fields, boolean http) {

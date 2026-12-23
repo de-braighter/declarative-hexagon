@@ -117,6 +117,14 @@ components:
       properties:
         status: { type: integer }
         detail: { type: string }
+        errors:
+          type: array
+          items:
+            type: object
+            required: [property, message]
+            properties:
+              property: { type: string }
+              message: { type: string }
     Currency:
       type: object
       required: [id, name]

@@ -8,7 +8,11 @@ import com.fasterxml.jackson.databind.JsonNode;
 import com.networknt.schema.JsonSchemaFactory;
 import com.networknt.schema.SpecVersion.VersionFlag;
 import java.nio.file.Path;
+import java.util.ArrayList;
+import java.util.List;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.CsvSource;
 
 /** The duration rule is independent of the hooks that implement it. */
 abstract class ShopSuite extends ContractSuite {
@@ -46,6 +50,26 @@ abstract class ShopSuite extends ContractSuite {
   @Test
   void ruleRejectionLeavesContractsUnchanged() throws Exception {
     rejectedWritesLeaveContractsUnchanged(contract(LIMIT + 1), 422);
+  }
+
+  /** So that a message can stand at its field, whatever has refused the value. */
+  @ParameterizedTest
+  @CsvSource(delimiter = '|', value = {
+      "{\"title\":\"\",\"months\":0}               | 400 | months,title",
+      "{\"title\":\"Support\"}                       | 400 | months",
+      "{\"title\":\"Support\",\"months\":\"many\"}   | 400 | months",
+      "{\"title\":\"Support\",\"months\":1,\"x\":1} | 400 | x",
+      "{\"title\":\"Support\",\"months\":61}         | 422 | months"})
+  void aProblemNamesItsProperties(String proposal, int status, String properties) throws Exception {
+    var answer = http.send("POST", "/contracts", proposal);
+    assertEquals(status, answer.status());
+    List<String> named = new ArrayList<>();
+    answer.body().required("errors").forEach(error -> {
+      named.add(error.required("property").asText());
+      assertFalse(error.required("message").asText().isBlank());
+      assertFalse(error.required("message").asText().contains("/"), () -> "names a place: " + error);
+    });
+    assertEquals(List.of(properties.split(",")), named);
   }
 
   private void rejectedWritesLeaveContractsUnchanged(String proposal, int status) throws Exception {

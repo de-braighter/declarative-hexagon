@@ -19,6 +19,7 @@ import com.networknt.schema.SchemaValidatorsConfig;
 import com.networknt.schema.SpecVersion.VersionFlag;
 import com.networknt.schema.ValidationMessage;
 import java.math.BigDecimal;
+import java.util.Comparator;
 import java.util.stream.Collectors;
 
 /** The driving adapter for every resource, speaking REST: check the call against the contract and hand it on. */
@@ -90,7 +91,7 @@ public class RestDelegate extends Part {
       } else if (schema.has("default")) {
         parameters.set(name, schema.path("default"));
       } else if (parameter.path("required").asBoolean()) {
-        throw Problem.invalid("'" + name + "' is required");
+        throw Problem.invalid(name, "is required");
       }
     });
     check(parameterSchema, parameters);
@@ -111,16 +112,26 @@ public class RestDelegate extends Part {
         default -> json.textNode(text);
       };
     } catch (NumberFormatException e) {
-      throw Problem.invalid("'" + name + "' must be of type " + type);
+      throw Problem.invalid(name, "must be of type " + type);
     }
   }
 
   private static void check(JsonSchema schema, JsonNode value) {
-    var errors = schema.validate(value);
-    if (!errors.isEmpty()) {
-      throw Problem.invalid(
-          errors.stream().map(ValidationMessage::getMessage).sorted().collect(Collectors.joining("; ")));
+    var messages = schema.validate(value);
+    if (!messages.isEmpty()) {
+      throw new Problem(400,
+          messages.stream().map(ValidationMessage::getMessage).sorted().collect(Collectors.joining("; ")),
+          messages.stream().filter(message -> property(message) != null)
+              .map(message -> new Problem.Error(property(message), message.getError()))
+              .sorted(Comparator.comparing(Problem.Error::property).thenComparing(Problem.Error::message)).toList());
     }
+  }
+
+  /** A missing or an unknown property is reported at the item that should or should not have it. */
+  private static String property(ValidationMessage message) {
+    if (message.getProperty() != null) return message.getProperty();
+    var location = message.getInstanceLocation();
+    return location.getNameCount() == 0 ? null : location.getName(0);
   }
 
   private ObjectNode item(JsonNode body) {

@@ -12,7 +12,7 @@ final class Source {
   static {
     know("java.math", "BigDecimal");
     know("java.sql", "ResultSet", "SQLException");
-    know("java.util", "ArrayList", "HashMap", "LinkedHashMap", "List", "Map", "NoSuchElementException", "Objects", "Optional", "Set", "UUID", "Arrays");
+    know("java.util", "ArrayList", "Comparator", "HashMap", "LinkedHashMap", "List", "Map", "NoSuchElementException", "Objects", "Optional", "Set", "UUID", "Arrays");
     know("java.util.concurrent", "ConcurrentHashMap", "CopyOnWriteArrayList");
     know("java.util.function", "Consumer");
     know("java.util.stream", "Collectors");
@@ -31,6 +31,7 @@ final class Source {
     know("org.springframework.dao", "DataIntegrityViolationException");
     know("org.springframework.format", "FormatterRegistry");
     know("org.springframework.http", "HttpHeaders", "HttpStatus", "HttpStatusCode", "ProblemDetail", "ResponseEntity");
+    know("org.springframework.http.converter", "HttpMessageNotReadableException");
     know("org.springframework.jdbc.core.simple", "JdbcClient");
     know("org.springframework.jdbc.datasource.init", "DataSourceInitializer", "ResourceDatabasePopulator");
     know("org.springframework.stereotype", "Component", "Repository", "Service");
@@ -45,8 +46,9 @@ final class Source {
     know("org.springframework.web.servlet.config.annotation", "InterceptorRegistry", "WebMvcConfigurer");
     know("org.springframework.web.servlet.mvc.method.annotation", "ResponseEntityExceptionHandler");
     know("tools.jackson.core", "StreamWriteFeature");
-    know("tools.jackson.databind", "DeserializationFeature", "MapperFeature");
+    know("tools.jackson.databind", "DatabindException", "DeserializationFeature", "MapperFeature");
     know("tools.jackson.databind.cfg", "CoercionAction", "CoercionInputShape");
+    know("tools.jackson.databind.exc", "UnrecognizedPropertyException");
     know("tools.jackson.databind.json", "JsonMapper");
     know("tools.jackson.databind.type", "LogicalType");
   }
