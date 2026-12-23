@@ -117,7 +117,7 @@ final class ResourceCode {
     });
     resource.ruleBindings().forEach((name, binding) -> {
       if (!Names.valid(hookType(name))) problems.add(resource.path() + ": the hook '" + name + "' has no name in Java");
-      add(hookType(name), RuleCode.write(hookType(name), type, binding, http));
+      add(hookType(name), RuleCode.write(hookType(name), type, binding, fields, http));
     });
     for (String key : resource.hookNames().keySet()) {
       if (!placed.contains(key)) problems.add(resource.path() + ": the readable code has no place for the hook " + key);

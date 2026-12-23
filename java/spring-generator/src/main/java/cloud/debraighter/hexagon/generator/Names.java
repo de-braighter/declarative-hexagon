@@ -24,7 +24,8 @@ final class Names {
   /** A type name, with a suffix if the generated code already needs the name for something else. */
   static String type(String name, String suffix) {
     String type = type(name);
-    return Source.knows(type) || type.equals("Page") || type.equals("MessageBroker") || javaLang(type) ? type + suffix : type;
+    return Source.knows(type) || type.equals("Page") || type.equals("MessageBroker") || type.equals("Kernel")
+        || javaLang(type) ? type + suffix : type;
   }
 
   /** The names of fields and local variables in the generated code. */

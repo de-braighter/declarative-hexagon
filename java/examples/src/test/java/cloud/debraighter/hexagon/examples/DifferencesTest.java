@@ -239,7 +239,7 @@ class DifferencesTest {
   }
 
   @ParameterizedTest
-  @ValueSource(strings = {"month <= 60", "months + 1 <= 60", "months <= 9223372036854775808"})
+  @ValueSource(strings = {"month <= 60", "months + <= 60", "unknown(months)"})
   void invalidRuleExpressionsAreRejectedAtStartup(String expression) throws Exception {
     Path file = weaveFile("openapi: openapi.yaml", "openapi: openapi.yaml");
     Path rules = directory.resolve("rules.yaml");
@@ -260,7 +260,32 @@ class DifferencesTest {
     Path file = weaveFile("openapi: openapi.yaml", "openapi: openapi.yaml");
     Path rules = directory.resolve("rules.yaml");
     Files.writeString(rules, Files.readString(rules) + "  result: months <= 61\n");
-    assertThrows(java.io.IOException.class, () -> Shop.start(0, file, "duplicateRule").close());
+    var error = assertThrows(IllegalArgumentException.class, () -> Shop.start(0, file, "duplicateRule").close());
+    assertTrue(error.getMessage().contains("duplicate key"), error.getMessage());
+  }
+
+  @Test
+  void sourceMustGuaranteeValuesInTheRuleEnumeration() throws Exception {
+    Path file = weaveFile("inputs: {months: proposed.months}", "inputs: {title: proposed.title}");
+    Files.writeString(directory.resolve("rules.yaml"), """
+        limitDuration:
+          inputs: {title: [Draft, Renew]}
+          result: title == 'Draft'
+        """);
+    var error = assertThrows(IllegalArgumentException.class, () -> Shop.start(0, file, "enumMismatch").close());
+    assertTrue(error.getMessage().contains("outside the rule input contract"), error.getMessage());
+  }
+
+  @Test
+  void sourceMustGuaranteeTheNumericBoundsOfTheRule() throws Exception {
+    Path file = weaveFile("openapi: openapi.yaml", "openapi: openapi.yaml");
+    Files.writeString(directory.resolve("rules.yaml"), """
+        limitDuration:
+          inputs: {months: 'openapi#/components/parameters/limit/schema'}
+          result: months <= 60
+        """);
+    var error = assertThrows(IllegalArgumentException.class, () -> Shop.start(0, file, "boundMismatch").close());
+    assertTrue(error.getMessage().contains("outside the rule input contract"), error.getMessage());
   }
 
   @Test

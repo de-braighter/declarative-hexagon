@@ -32,23 +32,79 @@ All paths are relative to the weave file. The key under `ruleBindings` is the ho
 Several hooks on the same resource may use a binding. A resource may supply a different binding for the same rule.
 When a hook name matches a rule in the library, it needs an explicit binding. Choose distinct names for handwritten hooks.
 
-## Expressions in this implementation
+## Language
 
-The rule document maps names to definitions with `inputs`, optional `guard`, optional `returns: boolean` and required `result`.
-Both expressions are comparisons of declared integer inputs or decimal integer literals within the signed 64-bit range.
-The operators are `<`, `<=`, `==`, `!=`, `>=` and `>`. Inputs are required writable non-null integer fields from the proposed item.
-The binding identifies each source with `proposed.<property>`. The supported hook points are `usecase.beforeCreate` and `usecase.beforeUpdate`.
+Each named definition has `inputs`, an optional `guard`, optional ordered `derive` definitions and an optional `returns` contract.
+The body is a scalar expression, a record of expressions, or a fold with an optional `finish` expression.
 
-Invalid rules or bindings stop the application or generation. Missing or noninteger facts and false guards cause evaluation failures.
-A false result is a business rejection (HTTP 422). Request schema errors return HTTP 400 before the rule runs.
+| Form | Meaning |
+| --- | --- |
+| `integer`, `number`, `boolean`, `string`, string enumeration | Types for named input facts and results |
+| `schemaName#/pointer` | Refer to a supported OpenAPI schema, including arrays, objects and optional or nullable fields. |
+| `+`, `-`, `*`, `/`, `**` | Exact rational arithmetic. Integral powers range from -600 through 600. |
+| `<`, `<=`, `>`, `>=`, `==`, `!=` | Ordered numeric comparison and scalar equality |
+| `if ... else ...`, `and`, `or`, `not` | Boolean expressions with lazy branches |
+| `round(amount, places, HALF_UP)` or `HALF_EVEN` | Round explicitly to 0 through 18 decimal places. |
+| `item.field`, `has(item.field)`, `isNull(item.field)` | Read a declared property, test presence, or test an explicit null. |
+| `utf16Length(text)`, `append(array, item)` | Text length in UTF-16 units and appending an array element |
+| `templates` | A unary expression with parameter `x`. It may use the built-in operations. |
+| `fold`, `seed`, `step`, `finish` | Advance an accumulator over an integer count or an ordered array. |
+
+Numbers remain exact until an explicit rounding call. An integer contract requires an integral value. The rule kernel uses arbitrary precision rationals.
+The existing HTTP adapters still apply their own data representation and structural validation.
+
+A guard runs before the ordered definitions. A false guard or invalid fact stops evaluation. A false predicate is a business rejection (HTTP 422).
+Missing inputs, additional inputs, unknown names, incompatible branches and unsupported operations are invalid.
+A field read fails for absent or null fields. Use a lazy condition to guard a read.
+
+For example, this rule computes a sum and rounds it only after all items have been processed.
+
+```yaml
+subtotal:
+  inputs:
+    articles: openapi#/components/responses/Articles/content/application~1json/schema
+  fold: articles
+  seed: 0
+  step: acc + item.price
+  finish: round(acc, 2, HALF_UP)
+```
+
+Each step has the accumulator `acc` and, for an array, the current `item`.
+Numeric folds admit counts from 0 through 600. A step preserves the accumulator shape. The final expression sees only `acc`.
+For eligible array folds, `batches` consumes pages in order with fixed non-array inputs and completes the value once.
+An empty array seed requires a declared array return contract to supply its element shape. A scalar final result uses a typed scalar or record seed.
+
+Schema references resolve through the named OpenAPI documents supplied to the compiler. Weave supplies its own OpenAPI document under the name `openapi`.
+The schema subset includes the shapes and constraints used by the examples. Unsupported validation keywords cause a compilation error.
+
+## Binding the rule to a write
+
+A current write hook binds required writable non-null scalar fields from the proposed item. Its rule returns a Boolean.
+The property must supply values within the rule's declared input contract, including any enumeration and value bounds.
+The binding identifies each source with `proposed.<property>`. The supported points are `usecase.beforeCreate` and `usecase.beforeUpdate`.
+Invalid rules or bindings stop the application or generation. Request schema errors return HTTP 400 before the rule runs.
 
 ## Execution
 
-The shared declarations compiler resolves the rule, checks its inputs and builds a typed comparison model.
+The shared compiler resolves the rule, checks its contracts and builds a typed expression model.
 Standalone and Slim evaluate that model before the write. Readable generates a Java method from the model and calls it before the write.
-The generated project has no dependency on a Hexagon artifact. Its rule code uses Java integer comparisons.
+The generated project has no dependency on a Hexagon artifact. It contains the same JDK-only value semantics as the interpreter.
 
-The first slice covers integer predicates on proposed values. Arithmetic, folds, stored-state bindings, returning values, version selection and composition remain future slices.
+Every compiled rule is also directly callable. A consumer supplies the named facts and receives the calculated value, whether scalar, record or array.
+
+```java
+var rules = RuleCompiler.compile(Path.of("rules.yaml"));
+Object result = rules.get("limitDuration").run(Map.of("months", 60));
+
+RuleSource.write(rules.get("limitDuration"), "example.rules", "DurationRule", Path.of("src/generated/java"));
+```
+
+`RuleCompiler` and `Kernel` are in `cloud.debraighter.hexagon.rules`. `RuleSource` is in `cloud.debraighter.hexagon.generator`.
+The generated class exposes `run(Map<String, ?>)` and, for an eligible collection fold, `batches(Iterable<? extends Map<String, ?>>)`.
+It compiles with JDK 21 alone. Numeric results are reduced rational values. `Rational.decimalExact()` converts a terminating result to BigDecimal.
+
+The language computes values and verdicts. Stored-state bindings, rule version selection, composition of complete rules, persistence and delivery recovery remain host responsibilities.
+The broader hook integration and an explicit JsonLogic provider remain future slices.
 
 ## Check all three
 
@@ -59,6 +115,8 @@ mvn -f java/pom.xml verify
 ```
 
 The three shop suites check 60 and 61 months on both create and update. They verify 400 for zero and preserve stored contracts on rejections.
+The [rule kernel test](../java/spring-examples/src/test/java/cloud/debraighter/hexagon/examples/RuleKernelTest.java) compiles the exploration examples and their generated Java counterparts.
+It compiles generated rules on an empty application classpath and runs them with a JDK-only parent class loader.
 To replay a changed policy in a separate checkout, set the result in the shop rule document to `months <= 48`, then run the same suites with an independent expected limit.
 
 ```sh
