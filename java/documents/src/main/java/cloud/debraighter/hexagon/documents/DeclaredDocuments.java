@@ -52,9 +52,9 @@ public final class DeclaredDocuments implements DocumentCheck {
     return registry -> registry.documents(this);
   }
 
-  /** The paths of the resources that have a document, once the application is checked. */
+  /** The paths of the resources that have a document, once the application is checked, in the order of the alphabet. */
   public List<String> paths() {
-    return List.copyOf(byPath.keySet());
+    return byPath.keySet().stream().sorted().toList();
   }
 
   /**

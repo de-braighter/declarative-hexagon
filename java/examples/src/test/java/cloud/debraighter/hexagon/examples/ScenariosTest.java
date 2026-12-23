@@ -54,7 +54,7 @@ class ScenariosTest {
   @Test
   void theLibraryKeepsItsPromises() throws IOException {
     List<Scenarios.Result> results = Scenarios.read(EXAMPLES.resolve("library/scenarios.yaml"))
-        .run(EXAMPLES.resolve("library/weave.yaml"), name -> Library.registry(name, new InMemoryBroker()));
+        .run(EXAMPLES.resolve("library/weave.yaml"), name -> Library.code(Start.registry(name, new InMemoryBroker())));
     assertEquals(List.of(), results.stream().filter(result -> result.failure() != null).toList());
   }
 
