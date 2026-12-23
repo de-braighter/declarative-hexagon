@@ -120,9 +120,8 @@ public final class Weaver {
 
   /** A document shows an item of the contract, so the declarations have to be right first. */
   private void documents() {
-    if (declarations.documents() == null) return;
-    if (registry.documents == null) problems.add("documents needs the documents aspect in the registry");
-    else if (problems.isEmpty()) registry.documents.check(declarations, problems);
+    if (declarations.documents() != null && registry.documents == null) problems.add("documents needs the documents aspect in the registry");
+    if (registry.documents != null) registry.documents.check(declarations, problems);
   }
 
   /** Pages are made of the declarations, so these have to be right first. */

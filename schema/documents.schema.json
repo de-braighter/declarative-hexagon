@@ -26,8 +26,7 @@
       "description": "A path into the item such as customer.name, a number or a 'text', a comparison of them, and a format after a bar: text, number, int, money, percent or date.",
       "type": [
         "string",
-        "number",
-        "boolean"
+        "number"
       ]
     },
     "labelled": {
@@ -209,7 +208,7 @@
           "$ref": "#/$defs/text"
         },
         "body": {
-          "description": "Default: the item's values as fields and a table for each of its lists.",
+          "description": "Default: the item's values as fields and a table for each of its lists. An entry without a body shows it.",
           "$ref": "#/$defs/blocks"
         },
         "header": {
@@ -292,5 +291,8 @@
         }
       }
     }
-  }
+  },
+  "required": [
+    "documents"
+  ]
 }

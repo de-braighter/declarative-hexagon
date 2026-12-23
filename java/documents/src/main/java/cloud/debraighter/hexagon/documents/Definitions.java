@@ -12,17 +12,19 @@ import java.util.regex.Matcher;
  * the place as the build does.
  */
 final class Definitions {
-  private static final Shape BAND = Shape.of(Map.of("title", Shape.VALUE, "page", Shape.VALUE, "pages", Shape.VALUE));
+  private static final Shape BAND = Shape.of(Map.of("title", Shape.VALUE));
+  /** The marks of a header or a footer. They are no paths: only written just so do they stand for the page. */
+  private static final List<String> MARKS = List.of("page", "pages");
 
   private Definitions() {}
 
   /** The shape that a path is read in, and around it what encloses it, such as the document around a row. */
-  private record Known(Shape shape, Known parent) {}
+  private record Known(Shape shape, Known parent, boolean band) {}
 
   /** @param shape what the data holds, or null where nothing says it */
   static void read(Map<String, Object> own, Map<String, Object> theme, Shape shape) {
-    Known root = shape == null ? null : new Known(shape, null);
-    Known band = shape == null ? null : new Known(BAND, root);
+    Known root = shape == null ? null : new Known(shape, null, false);
+    Known band = shape == null ? null : new Known(BAND, root, true);
     Documents.at("title", () -> text(own.get("title") == null ? "" : own.get("title"), root));
     for (String key : List.of("header", "footer")) {
       Object given = (own.containsKey(key) ? own : theme).get(key);
@@ -63,12 +65,15 @@ final class Definitions {
     Shape list = expression(source, known);
     if (known == null) return null;
     if (list.rows() == null) throw new IllegalArgumentException("\"" + Values.text(source) + "\" is not a list in the contract");
-    return new Known(list.rows(), known);
+    return new Known(list.rows(), known, known.band());
   }
 
   private static Void text(Object template, Known known) {
     Matcher matcher = Documents.FILLED.matcher(Values.text(template));
-    while (matcher.find()) expression(matcher.group(1), known);
+    while (matcher.find()) {
+      boolean mark = known != null && known.band() && MARKS.contains(matcher.group(1));
+      if (!mark) expression(matcher.group(1), known);
+    }
     return null;
   }
 
