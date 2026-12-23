@@ -105,7 +105,6 @@ class ExpensesTest extends ExpensesSuite {
       "openapi: 3.1.0 | openapi: 3.2.0 | only the versions 3.0 and 3.1",
       "signIn: { type: http, scheme: | signIn: { type: http, schema: | components securitySchemes signIn",
       "security: [ { signIn: [LEAD] } ]~      responses: { | responses: { security: [ { signIn: [LEAD] } ], | responses security: has no effect",
-      "security: [ { signIn: [FINANCE, LEAD] } ] | security: [ { signIn: [&STAFF FINANCE, *STAFF] } ] | the alias *STAFF is not supported",
       "/policies: | /other/{id}: { $ref: '#/components/pathItems/Other' }~  /policies: | /other/{id}: $ref is not supported here",
       "components: | components:~  security: [ { signIn: [] } ] | components security: has no effect"})
   void aMistakeInTheContractIsReported(String correct, String wrong, String message, @TempDir Path directory) throws Exception {
@@ -117,6 +116,18 @@ class ExpensesTest extends ExpensesSuite {
     var error = assertThrows(IllegalArgumentException.class,
         () -> Weaver.check(weave, Start.registry("check", new InMemoryBroker())));
     assertTrue(error.getMessage().contains(message), error::getMessage);
+  }
+
+  /** The anchor has the name of another role on purpose. */
+  @Test
+  void anAliasIsWhatItStandsFor(@TempDir Path directory) throws Exception {
+    Files.writeString(directory.resolve("openapi.yaml"), Files.readString(EXPENSES.resolve("openapi.yaml"))
+        .replaceFirst("\\[LEAD]", "[&STAFF LEAD]").replaceFirst("(approve:[\\s\\S]*?)\\[LEAD]", "$1[*STAFF]"));
+    Path weave = Files.copy(EXPENSES.resolve("weave.yaml"), directory.resolve("weave.yaml"));
+    var endpoint = new RestEndpoint(application(weave, INVENTED));
+    String approve = "/expenses/missing/approve";
+    assertEquals(403, endpoint.handle(request("POST", approve, "cookie", cookie("Sam"), "sec-fetch-site", "same-origin")).status());
+    assertEquals(404, endpoint.handle(request("POST", approve, "cookie", cookie("Lea"), "sec-fetch-site", "same-origin")).status());
   }
 
   @Test
