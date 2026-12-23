@@ -92,6 +92,15 @@ class ManagedOutputRuntimeTest {
   }
 
   private Part weave(boolean optionalOutput, Aspect hook) throws Exception {
+    Path weave = fixture(directory, optionalOutput);
+    JdbcDataSource dataSource = new JdbcDataSource();
+    dataSource.setURL("jdbc:h2:mem:managed-" + UUID.randomUUID() + ";DB_CLOSE_DELAY=-1");
+    Registry registry = new Registry(CrudDelegate.aspect(), ApprovalDelegate.aspect(), SqlStoreDelegate.aspect(dataSource), hook)
+        .driving("own", (resource, useCases) -> useCases);
+    return Weaver.weave(weave, registry).get("/items").useCases();
+  }
+
+  static Path fixture(Path directory, boolean optionalOutput) throws Exception {
     Files.writeString(directory.resolve("openapi.yaml"), """
         openapi: 3.1.0
         info: { title: Managed values, version: 1.0.0 }
@@ -177,10 +186,6 @@ class ManagedOutputRuntimeTest {
                 inputs: {title: proposed.title}
                 store: {note: "$"}
         """;
-    JdbcDataSource dataSource = new JdbcDataSource();
-    dataSource.setURL("jdbc:h2:mem:managed-" + UUID.randomUUID() + ";DB_CLOSE_DELAY=-1");
-    Registry registry = new Registry(CrudDelegate.aspect(), ApprovalDelegate.aspect(), SqlStoreDelegate.aspect(dataSource), hook)
-        .driving("own", (resource, useCases) -> useCases);
-    return Weaver.weave(Files.writeString(directory.resolve("weave.yaml"), weave), registry).get("/items").useCases();
+    return Files.writeString(directory.resolve("weave.yaml"), weave);
   }
 }

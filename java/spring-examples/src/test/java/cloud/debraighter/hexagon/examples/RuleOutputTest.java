@@ -3,6 +3,7 @@ package cloud.debraighter.hexagon.examples;
 import cloud.debraighter.hexagon.rules.Kernel;
 import cloud.debraighter.hexagon.rules.RuleCompiler;
 import cloud.debraighter.hexagon.rules.RuleOutput;
+import com.fasterxml.jackson.databind.node.ObjectNode;
 import java.math.BigDecimal;
 import java.nio.file.Files;
 import java.nio.file.Path;
@@ -34,6 +35,47 @@ class RuleOutputTest {
     var enumeration = new RuleOutput("$", RuleCompiler.outputType(Map.of("type", "string", "enum", List.of("V1", "V3"))));
     assertEquals("V1", enumeration.convert("V1"));
     assertThrows(IllegalArgumentException.class, () -> enumeration.convert("V4"));
+  }
+
+  @ParameterizedTest
+  @ValueSource(strings = {"runtime", "slim", "readable"})
+  void managedValuesSurviveUnboundUpdatesAndActions(String mode) throws Exception {
+    Path weave = ManagedOutputRuntimeTest.fixture(directory, false);
+    Files.writeString(weave, Files.readString(weave)
+        .replace("    driving: own\n", "")
+        .replace("      driven.beforeCreate: mutate\n", "")
+        .replace("      driven.beforeUpdate: mutate\n", "      usecase.beforeUpdate: replaceManaged\n"));
+    var hook = new RenewalApplication.TestHook(
+        registry -> registry.hook("replaceManaged", ObjectNode.class, ObjectNode.class, call ->
+            call.input().put("id", "ignored").put("total", 123).put("title", "Normalized")),
+        """
+        package %s.items;
+        @org.springframework.stereotype.Component
+        final class Mutation implements ReplaceManaged {
+          public Item apply(Item item) {
+            return new Item("ignored", item.amount(), "Normalized", item.status(), 123L, item.note());
+          }
+        }
+        """);
+    String database = "jdbc:h2:mem:managedaction-" + UUID.randomUUID() + ";DB_CLOSE_DELAY=-1";
+    try (var app = RenewalApplication.start(mode, weave, database, directory.resolve("actionapp"), hook)) {
+      Http http = app.http();
+      var created = http.send("POST", "/items", "{\"amount\":5,\"title\":\"First\",\"total\":999}");
+      assertEquals(201, created.status());
+      String id = created.body().required("id").asText();
+      assertEquals(10, created.body().required("total").asInt());
+      String path = "/items/" + id;
+      var updated = http.send("PUT", path, "{\"amount\":7,\"title\":\"Second\",\"total\":999}");
+      assertEquals(200, updated.status());
+      assertEquals(id, updated.body().required("id").asText());
+      assertEquals(10, updated.body().required("total").asInt());
+      assertEquals("Normalized", updated.body().required("title").asText());
+      var approved = http.send("POST", path + "/approve", "");
+      assertEquals(200, approved.status());
+      assertEquals("approved", approved.body().required("status").asText());
+      assertEquals(10, approved.body().required("total").asInt());
+      assertEquals(approved.body(), http.send("GET", path, "").body());
+    }
   }
 
   @ParameterizedTest

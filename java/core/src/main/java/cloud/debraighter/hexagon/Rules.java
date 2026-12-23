@@ -144,6 +144,8 @@ final class Rules {
     Type source = RuleOutput.selectType(result, path);
     require(target.kind() == source.kind() || target.kind() == Kind.NUMBER && source.kind() == Kind.INTEGER,
         "incompatible result path '" + path + "' for output property '" + property + "'");
+    require(target.choices().isEmpty() || source.choices().isEmpty() || target.choices().containsAll(source.choices()),
+        "result path '" + path + "' includes values outside the output enumeration for '" + property + "'");
     return new RuleOutput(path, target);
   }
 

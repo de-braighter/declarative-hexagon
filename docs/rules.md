@@ -107,6 +107,8 @@ The target must be a read-only scalar property other than the ID or an action st
 Managed fields not assigned by an update retain their previous values. Incoming managed properties are ignored.
 Integer results must fit the stored integer range. Number results must have an exact terminating decimal representation within the default SQL precision and scale limit of 100,000.
 The target's supported OpenAPI constraints, including enumeration, bounds and text length, apply before the write. Unsupported target constraints stop loading.
+Declared result enumerations must fit the target enumeration. An unrestricted string is checked against the target at evaluation time.
+Extension keywords on managed scalar schemas must be supported by the rule contract.
 An invalid calculated output is an evaluation error (HTTP 500).
 
 The [renewal Weave](../example/renewal/weave.yaml) registers existing agreements at their original limit and binds the composed renewal decision to an update.
@@ -163,6 +165,7 @@ Both Java paths preserve the same stored facts for that evaluation. Existing row
 The revision column is private to SQL. Each writer of that table must use the same protocol. A second Weave resource may not alias a revision-protected table.
 The snapshot read accesses storage directly. A revision-bound resource must not declare driven read hooks.
 The CRUD and SQL delegates are required for managed outputs. Store hooks may transform unrelated fields.
+The use case retains its assigned identity and restores managed values after a handwritten before-hook. Changes to these values after approval cause HTTP 409.
 
 With a 10% discount both bindings below save an agreed net price of 9000 cents and approve the same contract.
 The one changed mapping controls the price cap read by the next renewal.

@@ -192,6 +192,16 @@ class RenewalBindingTest {
         assertFalse(Files.exists(target));
       }
     }
+    Path incompatibleEnum = fixture("enum", weave, rules);
+    Path enumApi = incompatibleEnum.resolveSibling("openapi.yaml");
+    Files.writeString(enumApi, Files.readString(enumApi)
+        .replace("enum: &routes [Accept, Review, Decline], readOnly: true", "enum: [Accept], readOnly: true")
+        .replaceFirst("enum: \\*routes", "enum: &routes [Accept, Review, Decline]"));
+    var enumError = assertThrows(IllegalArgumentException.class,
+        () -> Weaver.weave(incompatibleEnum, RenewalApplication.registry(database)));
+    assertTrue(enumError.getMessage().contains("outside the output enumeration"), enumError::getMessage);
+    assertThrows(IllegalArgumentException.class, () -> Generator.generate(false, incompatibleEnum,
+        "org.example.incompatible", incompatibleEnum.resolveSibling("readable")));
     Path aliased = fixture("alias", weave + "  /alias: {table: contracts}\n", rules);
     Path api = aliased.resolveSibling("openapi.yaml");
     Files.writeString(api, Files.readString(api).replace("paths:\n", """
