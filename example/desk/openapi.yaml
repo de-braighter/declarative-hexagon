@@ -27,10 +27,10 @@ components:
       additionalProperties: false
       required: [id, bookId, memberId, days, status]
       properties:
-        id: { type: string, readOnly: true, description: The id of the loan }
-        bookId: { type: string, minLength: 1 }
-        memberId: { type: string, minLength: 1 }
-        days: { type: integer, minimum: 1, maximum: 3650 }
+        id: { $ref: "../library/openapi.yaml#/components/schemas/Loan/properties/id" }
+        bookId: { $ref: "../library/openapi.yaml#/components/schemas/Loan/properties/bookId" }
+        memberId: { $ref: "../library/openapi.yaml#/components/schemas/Loan/properties/memberId" }
+        days: { $ref: "../library/openapi.yaml#/components/schemas/Loan/properties/days" }
         status: { type: string, readOnly: true, enum: [waiting, collected, returned], default: waiting }
       examples:
         - { bookId: book-1, memberId: member-1, days: 14 }

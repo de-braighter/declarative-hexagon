@@ -90,10 +90,18 @@ final class OpenApi {
   }
 
   /**
-   * Reads a contract. Jackson reads an alias as the name of its anchor, which can be the name of another
+   * Reads a contract. What it borrows from another file is put in its place, and the references that could
+   * not be followed are added to problems.
+   */
+  static JsonNode read(Path file, ObjectMapper yaml, List<String> problems) throws IOException {
+    return References.inline(file, read(file, yaml), true, other -> read(other, yaml), problems);
+  }
+
+  /**
+   * Reads one file. Jackson reads an alias as the name of its anchor, which can be the name of another
    * role, so what it stands for is put in its place first.
    */
-  static JsonNode read(Path file, ObjectMapper yaml) throws IOException {
+  private static JsonNode read(Path file, ObjectMapper yaml) throws IOException {
     if (!hasAlias(file)) return yaml.readTree(file.toFile());
     try (Reader reader = Files.newBufferedReader(file)) {
       return expand(new Yaml().compose(reader), yaml, Collections.newSetFromMap(new IdentityHashMap<>()));
