@@ -43,7 +43,8 @@ class DescriptionTest {
     String weave = Files.readString(source.resolve("weave.yaml"));
     assertTrue(weave.contains(from));
     return weave(weave.replace(from, to).replace("openapi.yaml", source.resolve("openapi.yaml").toString())
-        .replace("asyncapi.yaml", source.resolve("asyncapi.yaml").toString()));
+        .replace("asyncapi.yaml", source.resolve("asyncapi.yaml").toString())
+        .replace("../pickup-point/weave.yaml", EXAMPLES.resolve("pickup-point/weave.yaml").toString()));
   }
 
   private String problem(Path weave) {
