@@ -34,16 +34,18 @@ class RenewalBindingTest {
     String database = "jdbc:h2:mem:renewal-" + UUID.randomUUID() + ";DB_CLOSE_DELAY=-1;LOCK_TIMEOUT=15000";
     String weave = Files.readString(RENEWAL.resolve("weave.yaml"));
     String rules = Files.readString(RENEWAL.resolve("rules.yaml"));
-    String legacy = weave.substring(0, weave.indexOf("      activateRenewal:\n"))
-        .replace("usecase.beforeUpdate: activateRenewal", "usecase.beforeUpdate: registerAgreement");
     List<String> contracts = new ArrayList<>();
-    try (var app = application(mode, "legacy", legacy, rules, database)) {
+    try (var app = application(mode, "register", weave, rules, database)) {
       Http http = app.http();
       expect(http, "POST", "/contracts", proposal(61, true), 422);
-      for (int i = 0; i < 6; i++) contracts.add(register(http));
+      for (int i = 0; i < 9; i++) contracts.add(register(http));
     }
 
-    // The previous release created rows without a private revision. The new release uses those rows directly.
+    // Simulate existing agreement rows whose business fields have been migrated but which lack a private revision.
+    try (var connection = DriverManager.getConnection(database, "sa", "");
+         var statement = connection.createStatement()) {
+      statement.execute("alter table \"contracts\" drop column \"__hexagon_revision\"");
+    }
     try (var app = application(mode, "ten", weave, rules, database)) {
       Http http = app.http();
       String path = contracts.get(0);
@@ -54,9 +56,16 @@ class RenewalBindingTest {
       expect(http, "PUT", path, proposal(48, true).put("operation", "Amend"), 400);
       expect(http, "PUT", "/contracts/missing", proposal(48, true), 404);
       assertEquals(before, read(http, path));
-      expect(http, "PUT", path, proposal(48, true), 200);
-      assertEquals(48, read(http, path).required("months").asInt());
-      assertFalse(read(http, path).has("__hexagon_revision"));
+      expect(http, "PUT", path, forged(proposal(48, true)), 200);
+      JsonNode approved = read(http, path);
+      assertEquals(48, approved.required("months").asInt());
+      assertManaged(approved, 9000, 9000, 10);
+      assertFalse(approved.has("__hexagon_revision"));
+      String approvedRevision = revision(database, path);
+      // Without the prior price cap this quote would be accepted: 100.00 net and 25% margin.
+      expect(http, "PUT", path, proposal(48, true).put("years", 4), 422);
+      assertEquals(approved, read(http, path));
+      assertEquals(approvedRevision, revision(database, path));
     }
 
     for (int discount : List.of(15, 20)) {
@@ -67,11 +76,14 @@ class RenewalBindingTest {
         Http http = app.http();
         String path = contracts.get(discount == 15 ? 1 : 2);
         JsonNode before = read(http, path);
+        String beforeRevision = revision(database, path);
         expect(http, "PUT", path, proposal(48, true), 422);
         assertEquals(before, read(http, path));
+        assertEquals(beforeRevision, revision(database, path));
         // A shorter customer history disables the discount. The same rule graph now accepts.
         expect(http, "PUT", path, proposal(48, true).put("years", 4), 200);
         assertEquals(48, read(http, path).required("months").asInt());
+        assertManaged(read(http, path), 10000, 10000, 0);
       }
     }
 
@@ -87,8 +99,37 @@ class RenewalBindingTest {
       expect(http, "PUT", path, proposal(48, true), 200);
       expect(http, "PUT", path, proposal(60, true), 422);
 
-      concurrentChange(http, contracts.get(4), database, true);
-      concurrentChange(http, contracts.get(5), database, false);
+      concurrentChange(http, contracts.get(4), database, "terms");
+      concurrentChange(http, contracts.get(5), database, "revision");
+      concurrentChange(http, contracts.get(8), database, "output");
+    }
+
+    // Only the output binding changes. The same accepted assessment retains the original price cap.
+    String retain = weave.replace("priceCapCents: assessment.quote.netCents", "priceCapCents: previousCapCents");
+    assertNotEquals(weave, retain);
+    try (var app = application(mode, "retain", retain, rules, database)) {
+      Http http = app.http();
+      String path = contracts.get(6);
+      expect(http, "PUT", path, proposal(48, true), 200);
+      assertManaged(read(http, path), 9000, 10000, 10);
+      expect(http, "PUT", path, proposal(48, true).put("years", 4), 200);
+      assertManaged(read(http, path), 10000, 10000, 0);
+    }
+
+    // The result is a valid integer but violates the managed field's positive-price constraint.
+    String invalidOutput = weave.replace("priceCapCents: assessment.quote.netCents",
+        "priceCapCents: assessment.instructions.reviewCents");
+    assertNotEquals(weave, invalidOutput);
+    try (var app = application(mode, "invalidoutput", invalidOutput, rules, database)) {
+      Http http = app.http();
+      String path = contracts.get(7);
+      JsonNode before = read(http, path);
+      String beforeRevision = revision(database, path);
+      expect(http, "PUT", path, proposal(60, true), 422);
+      expect(http, "PUT", path, proposal(48, true), 500);
+      assertEquals(before, read(http, path));
+      assertEquals(beforeRevision, revision(database, path));
+      register(http);
     }
   }
 
@@ -97,18 +138,24 @@ class RenewalBindingTest {
   void approvedInputsCannotChangeInTheStoreHook(String mode) throws Exception {
     String database = "jdbc:h2:mem:mutation-" + UUID.randomUUID() + ";DB_CLOSE_DELAY=-1";
     String weave = Files.readString(RENEWAL.resolve("weave.yaml"))
-        .replace("    hooks:\n", "    hooks:\n      driven.beforeUpdate: normalizeProposal\n");
+        .replace("    hooks:\n", "    hooks:\n      driven.beforeUpdate: normalizeProposal\n      driven.beforeCreate: normalizeProposal\n");
     Path file = fixture("mutation", weave, Files.readString(RENEWAL.resolve("rules.yaml")));
     try (var app = RenewalApplication.start(mode, file, database, file.resolveSibling("mutatingapp"), true)) {
       Http http = app.http();
+      long beforeCreate = rowCount(database);
+      expect(http, "POST", "/contracts", proposal(60, true).put("title", "change-output"), 409);
+      assertEquals(beforeCreate, rowCount(database));
       String path = register(http);
       JsonNode before = read(http, path);
       expect(http, "PUT", path, proposal(48, true).put("title", "change-approved"), 409);
+      assertEquals(before, read(http, path));
+      expect(http, "PUT", path, proposal(48, true).put("title", "change-output"), 409);
       assertEquals(before, read(http, path));
       expect(http, "PUT", path, proposal(48, true), 200);
       JsonNode after = read(http, path);
       assertEquals(48, after.required("months").asInt());
       assertEquals("Normalized", after.required("title").asText());
+      assertManaged(after, 9000, 9000, 10);
     }
   }
 
@@ -120,15 +167,21 @@ class RenewalBindingTest {
         weave.replace("context.operation", "context.missing"),
         weave.replace("operation: Renew", "operation: invalid"),
         weave.replace("previousMonths: stored.months", "previousMonths: stored.title"),
-        weave.replace("months: proposed.months}", "months: stored.months}"),
-        weave.replace("composition: activation", "composition: renewal"),
-        weave.replace("composition: activation", "composition: missing"),
-        weave.replace("composition: activation", "rule: registerTerm\n        composition: activation"),
+        weave.replace("months: proposed.months,", "months: stored.months,"),
+        weave.replace("composition: protectedRenewal", "composition: renewal"),
+        weave.replace("composition: protectedRenewal", "composition: missing"),
+        weave.replace("composition: protectedRenewal", "rule: registerTerm\n        composition: protectedRenewal"),
         weave.replace("          signed: proposed.signed\n", ""),
         weave.replace("  /contracts:\n", "  /contracts:\n    usecase: custom\n"),
         weave.replace("  /contracts:\n", "  /contracts:\n    columns: {title: __HEXAGON_REVISION}\n"),
         weave.replace("    hooks:\n", "    hooks:\n      driven.beforeRead: readId\n"),
-        weave.replace("    hooks:\n", "    hooks:\n      driven.afterRead: readItem\n"));
+        weave.replace("    hooks:\n", "    hooks:\n      driven.afterRead: readItem\n"),
+        weave.replace("allow: allowed", "allow: nonexistent"),
+        weave.replace("agreedNetCents: assessment.quote.netCents", "months: assessment.quote.netCents"),
+        weave.replace("agreedNetCents: assessment.quote.netCents", "id: assessment.quote.netCents"),
+        weave.replace("agreedNetCents: assessment.quote.netCents", "agreedNetCents: assessment.instructions.decision"),
+        weave.replace("agreedNetCents: assessment.quote.netCents", "agreedNetCents: assessment.quote.unknown"),
+        weave.replace("          priceCapCents: netCents\n", ""));
     String database = "jdbc:h2:mem:invalid-" + UUID.randomUUID() + ";DB_CLOSE_DELAY=-1";
     for (int i = 0; i < invalid.size(); i++) {
       Path file = fixture("invalid" + i, invalid.get(i), rules);
@@ -139,6 +192,16 @@ class RenewalBindingTest {
         assertFalse(Files.exists(target));
       }
     }
+    Path incompatibleEnum = fixture("enum", weave, rules);
+    Path enumApi = incompatibleEnum.resolveSibling("openapi.yaml");
+    Files.writeString(enumApi, Files.readString(enumApi)
+        .replace("enum: &routes [Accept, Review, Decline], readOnly: true", "enum: [Accept], readOnly: true")
+        .replaceFirst("enum: \\*routes", "enum: &routes [Accept, Review, Decline]"));
+    var enumError = assertThrows(IllegalArgumentException.class,
+        () -> Weaver.weave(incompatibleEnum, RenewalApplication.registry(database)));
+    assertTrue(enumError.getMessage().contains("outside the output enumeration"), enumError::getMessage);
+    assertThrows(IllegalArgumentException.class, () -> Generator.generate(false, incompatibleEnum,
+        "org.example.incompatible", incompatibleEnum.resolveSibling("readable")));
     Path aliased = fixture("alias", weave + "  /alias: {table: contracts}\n", rules);
     Path api = aliased.resolveSibling("openapi.yaml");
     Files.writeString(api, Files.readString(api).replace("paths:\n", """
@@ -188,7 +251,42 @@ class RenewalBindingTest {
   }
 
   private static String register(Http http) throws Exception {
-    return "/contracts/" + expect(http, "POST", "/contracts", proposal(60, true), 201).required("id").asText();
+    JsonNode created = expect(http, "POST", "/contracts", forged(proposal(60, true)), 201);
+    assertManaged(created, 10000, 10000, 0);
+    return "/contracts/" + created.required("id").asText();
+  }
+
+  private static ObjectNode forged(ObjectNode proposal) {
+    return proposal.put("agreedNetCents", 1).put("priceCapCents", 1).put("discountPct", -1)
+        .put("decision", "Unknown").put("activated", "not a boolean");
+  }
+
+  private static void assertManaged(JsonNode row, int netCents, int priceCapCents, int discount) {
+    assertEquals(netCents, row.required("agreedNetCents").asInt());
+    assertEquals(priceCapCents, row.required("priceCapCents").asInt());
+    assertEquals(discount, row.required("discountPct").asInt());
+    assertEquals("Accept", row.required("decision").asText());
+    assertTrue(row.required("activated").asBoolean());
+  }
+
+  private static String revision(String database, String path) throws Exception {
+    try (var connection = DriverManager.getConnection(database, "sa", "");
+         var statement = connection.prepareStatement("select \"__hexagon_revision\" from \"contracts\" where \"id\" = ?")) {
+      statement.setString(1, path.substring(path.lastIndexOf('/') + 1));
+      try (var rows = statement.executeQuery()) {
+        assertTrue(rows.next());
+        return rows.getString(1);
+      }
+    }
+  }
+
+  private static long rowCount(String database) throws Exception {
+    try (var connection = DriverManager.getConnection(database, "sa", "");
+         var statement = connection.createStatement();
+         var rows = statement.executeQuery("select count(*) from \"contracts\"")) {
+      assertTrue(rows.next());
+      return rows.getLong(1);
+    }
   }
 
   private static JsonNode read(Http http, String path) throws Exception {
@@ -202,19 +300,23 @@ class RenewalBindingTest {
   }
 
   /** The competing transaction holds the row until the approved request reaches its conditional write. */
-  private static void concurrentChange(Http http, String path, String database, boolean changeTerms) throws Exception {
+  private static void concurrentChange(Http http, String path, String database, String kind) throws Exception {
+    boolean changeTerms = kind.equals("terms");
+    boolean changeOutput = kind.equals("output");
     String id = path.substring(path.lastIndexOf('/') + 1);
+    String winningRevision = UUID.randomUUID().toString();
     try (Connection writer = DriverManager.getConnection(database, "sa", "");
         Connection monitor = DriverManager.getConnection(database, "sa", "");
         var tasks = Executors.newVirtualThreadPerTaskExecutor()) {
       writer.setAutoCommit(false);
       try (var change = writer.prepareStatement("""
-          update "contracts" set "months" = ?, "title" = ?, "__hexagon_revision" = ? where "id" = ?
+          update "contracts" set "months" = ?, "title" = ?, "price_cap_cents" = ?, "__hexagon_revision" = ? where "id" = ?
           """)) {
         change.setInt(1, changeTerms ? 48 : 60);
         change.setString(2, changeTerms ? "Concurrent winner" : "Support");
-        change.setString(3, UUID.randomUUID().toString());
-        change.setString(4, id);
+        change.setInt(3, changeOutput ? 8500 : 10000);
+        change.setString(4, winningRevision);
+        change.setString(5, id);
         assertEquals(1, change.executeUpdate());
       }
 
@@ -230,7 +332,9 @@ class RenewalBindingTest {
       JsonNode row = read(http, path);
       assertEquals(changeTerms ? 48 : 60, row.required("months").asInt());
       assertEquals(changeTerms ? "Concurrent winner" : "Support", row.required("title").asText());
-      if (changeTerms) expect(http, "PUT", path, proposal(60, true), 422);
+      assertManaged(row, 10000, changeOutput ? 8500 : 10000, 0);
+      assertEquals(winningRevision, revision(database, path));
+      if (changeTerms || changeOutput) expect(http, "PUT", path, proposal(60, true), 422);
     }
   }
 

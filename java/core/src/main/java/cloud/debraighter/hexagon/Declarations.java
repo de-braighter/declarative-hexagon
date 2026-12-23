@@ -35,7 +35,7 @@ import java.util.stream.Stream;
  */
 public record Declarations(Map<String, Resource> resources, Map<String, Channels.Channel> channels, List<String> problems) {
   /** The weave file. */
-  record WeaveFile(String openapi, String asyncapi, String rules, String compositions,
+  record WeaveFile(String openapi, String asyncapi, String rules, String compositions, String pins, String archive,
       Map<String, JsonNode> context, Resource.Delegates delegates, Map<String, Special> resources) {}
 
   /** What is different about one resource. Everything is optional. */
@@ -89,7 +89,9 @@ public record Declarations(Map<String, Resource> resources, Map<String, Channels
     Rules rules = Rules.compile(
         file.rules() == null ? null : weaveFile.resolveSibling(file.rules()),
         file.compositions() == null ? null : weaveFile.resolveSibling(file.compositions()),
-        ruleSchemas, file.context());
+        file.pins() == null ? null : weaveFile.resolveSibling(file.pins()),
+        ruleSchemas, file.context(), weaveFile,
+        file.archive() == null ? null : weaveFile.resolveSibling(file.archive()).toAbsolutePath().normalize());
     Declarations declarations = new Declarations(new TreeMap<>(), channels, problems);
 
     Set<String> paths = new TreeSet<>(contract.keySet());
@@ -111,7 +113,7 @@ public record Declarations(Map<String, Resource> resources, Map<String, Channels
 
   /** Every writer sharing a revision-protected table needs the same storage protocol. */
   private void checkStoredRuleTables() {
-    resources.values().stream().filter(Resource::usesStoredRule).map(Resource::table).distinct().forEach(table -> {
+    resources.values().stream().filter(Resource::requiresRevision).map(Resource::table).distinct().forEach(table -> {
       List<String> paths = resources.values().stream()
           .filter(resource -> resource.delegates().driven().equals(Registry.SQL) && resource.table().equals(table))
           .map(Resource::path).toList();
@@ -176,7 +178,7 @@ public record Declarations(Map<String, Resource> resources, Map<String, Channels
 
     Map<String, RuleBinding> ruleBindings = Map.of();
     try {
-      ruleBindings = rules.bind(entry, delegates, special.hooks(), special.ruleBindings());
+      ruleBindings = rules.bind(entry, delegates, special.hooks(), special.ruleBindings(), special.state());
     } catch (IllegalArgumentException error) {
       problems.add(path + ": " + error.getMessage());
     }
@@ -186,9 +188,9 @@ public record Declarations(Map<String, Resource> resources, Map<String, Channels
         columns.put(property, special.columns().getOrDefault(property, snakeCase(property))));
     String table = first(special.table(), snakeCase(path.substring(path.lastIndexOf('/') + 1)));
     if (sql) checkNames(path, table, columns);
-    if (ruleBindings.values().stream().anyMatch(RuleBinding::usesStored)
+    if (ruleBindings.values().stream().anyMatch(binding -> binding.usesStored() || binding.hasOutputs())
         && columns.values().stream().anyMatch(Resource.REVISION_COLUMN::equalsIgnoreCase)) {
-      problems.add(path + ": column '" + Resource.REVISION_COLUMN + "' is reserved for stored rule inputs");
+      problems.add(path + ": column '" + Resource.REVISION_COLUMN + "' is reserved for revision-protected rules");
     }
     return new Resource(
         path, entry.name(), http, entry.operations(), entry.schema(), entry.properties(), entry.parameters(),

@@ -1,6 +1,7 @@
 package cloud.debraighter.hexagon.rules;
 
 import java.io.IOException;
+import java.io.StringReader;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.ArrayList;
@@ -23,13 +24,17 @@ final class RuleYaml {
   private RuleYaml() {}
 
   static Map<String, Object> read(Path path) throws IOException {
+    return read(Files.readString(path), path.toString());
+  }
+
+  static Map<String, Object> read(String source, String description) {
     LoaderOptions options = new LoaderOptions();
     options.setAllowDuplicateKeys(false);
-    try (var reader = Files.newBufferedReader(path)) {
-      var document = new Yaml(options).compose(reader);
+    try {
+      var document = new Yaml(options).compose(new StringReader(source));
       return mapping(value(document, Collections.newSetFromMap(new IdentityHashMap<>())), "document");
     } catch (RuntimeException error) {
-      throw new IllegalArgumentException(path + ": " + error.getMessage(), error);
+      throw new IllegalArgumentException(description + ": " + error.getMessage(), error);
     }
   }
 
