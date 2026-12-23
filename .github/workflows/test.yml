@@ -24,7 +24,7 @@ jobs:
           distribution: temurin
           java-version: 21
           cache: maven
-      # The suites start the Node.js build as well, so that one suite judges both.
+      # NodeProcessTest starts the Node.js build. Once it serves resources, the suites judge it as well.
       - uses: actions/setup-node@v6
         with:
           node-version: 24

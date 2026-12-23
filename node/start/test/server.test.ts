@@ -14,7 +14,7 @@ describe("startServer", () => {
         detail: "The Node.js implementation does not serve resources yet.",
       });
     } finally {
-      server.close();
+      await new Promise((resolve) => server.close(resolve));
     }
   });
 });

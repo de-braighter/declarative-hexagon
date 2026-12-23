@@ -21,7 +21,7 @@ Security problems do not belong in an issue. See [SECURITY.md](SECURITY.md).
   mvn verify
   ```
 
-  You need Java 21 and Maven. The suites also start the Node.js build, so you need Node.js 24 as well. A change under `node/` runs its own checks too:
+  You need Java 21 and Maven. A test starts the Node.js build, so you need Node.js 24 as well. A change under `node/` runs its own checks too:
 
   ```bash
   cd node

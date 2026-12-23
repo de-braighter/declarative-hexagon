@@ -1,3 +1,4 @@
+import { existsSync } from "node:fs";
 import { parseArgs } from "node:util";
 
 /** What a start needs: the weave file, and the port to listen on, where 0 lets the system choose. */
@@ -7,6 +8,8 @@ export interface StartArguments {
 }
 
 const HIGHEST_PORT = 65_535;
+
+const DIGITS = /^\d+$/;
 
 const USAGE = "Usage: hexagon-start --weave <weave.yaml> [--port <number>]";
 
@@ -31,8 +34,12 @@ const argumentsOfValues = (weave: string | undefined, portText: string): StartAr
   if (weave === undefined || weave === "") {
     return `The weave file is missing.\n${USAGE}`;
   }
-  const port = Number(portText);
-  if (!Number.isInteger(port) || port < 0 || port > HIGHEST_PORT) {
+  if (!existsSync(weave)) {
+    return `The weave file ${weave} does not exist.\n${USAGE}`;
+  }
+  // Number alone would take "", "1e3" and "0x50" for ports, so only digits pass.
+  const port = DIGITS.test(portText) ? Number(portText) : Number.NaN;
+  if (!Number.isInteger(port) || port > HIGHEST_PORT) {
     return `The port must be a whole number from 0 to ${HIGHEST_PORT}, not ${portText}.\n${USAGE}`;
   }
   return { weave, port };

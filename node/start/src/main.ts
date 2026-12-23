@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-import { stderr, stdout } from "node:process";
+import process from "node:process";
 import { startArgumentsOf } from "./arguments.ts";
 import { addressOf, startServer } from "./server.ts";
 
@@ -10,9 +10,9 @@ const EXIT_ON_WRONG_ARGUMENTS = 2;
 
 const argumentsOrProblem = startArgumentsOf(process.argv.slice(2));
 if (typeof argumentsOrProblem === "string") {
-  stderr.write(`${argumentsOrProblem}\n`);
+  process.stderr.write(`${argumentsOrProblem}\n`);
   process.exit(EXIT_ON_WRONG_ARGUMENTS);
 }
 const server = await startServer(argumentsOrProblem.port);
-stdout.write(`${LISTENING} ${addressOf(server)}\n`);
+process.stdout.write(`${LISTENING} ${addressOf(server)}\n`);
 process.once("SIGTERM", () => server.close());

@@ -30,4 +30,4 @@ A case is data, never code: an input and the answer that both builds must give f
 ## Whole applications
 
 Where an aspect is judged through a running application, the cases are the contract, the weave file and the test skeleton [`ContractSuite`](../java/examples/src/test/java/cloud/debraighter/hexagon/examples/ContractSuite.java).
-The suites talk to the application over HTTP only. [`NodeProcess`](../java/examples/src/test/java/cloud/debraighter/hexagon/examples/NodeProcess.java) starts the Node.js build with a weave file, so the same suite judges both builds.
+The suites talk to the application over HTTP only. [`NodeProcess`](../java/examples/src/test/java/cloud/debraighter/hexagon/examples/NodeProcess.java) starts the Node.js build with a weave file. Once that build serves resources, the same suite judges both builds.
