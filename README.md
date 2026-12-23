@@ -235,6 +235,7 @@ An application says what it offers and what it needs. `Weaver.describe(weaveFile
 - the calls it answers and the messages it sends,
 - the messages somebody outside must send, and those it only listens to. A received message is required exactly when what it does cannot be done by a call the application offers. The desk needs `loan.approved`, because a pickup comes into being in no other way. The library can do without `desk.book-returned`, because a loan can be returned with a call as well. `required: { loan.approved: false }` on the resource says otherwise.
 - A message that one part sends and another receives is connected inside, so nobody outside has to bring it.
+- what somebody has to bring before it can run: `http` for the calls, `broker` for the messages and a `store`. All parts share `http` and the broker, and every part keeps a store of its own, so the lending example is open for `broker`, `http`, `library.store` and `desk.store`. For now this only says so: the registry still fills these places in code.
 
 Everything is offered unless the weave file hides it:
 

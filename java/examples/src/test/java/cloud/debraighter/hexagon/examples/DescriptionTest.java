@@ -129,6 +129,23 @@ class DescriptionTest {
   }
 
   @Test
+  void anApplicationSaysWhatSomebodyHasToBring() throws IOException {
+    assertEquals(Set.of("broker", "http", "store"), Weaver.describe(EXAMPLES.resolve("library/weave.yaml")).open());
+    // A shop without messages needs no broker.
+    assertEquals(Set.of("http", "store"), Weaver.describe(EXAMPLES.resolve("shop/weave.yaml")).open());
+  }
+
+  @Test
+  void partsShareHttpAndTheBrokerAndKeepTheirStores() throws IOException {
+    assertEquals(Set.of("broker", "desk.store", "http", "library.store"),
+        Weaver.describe(EXAMPLES.resolve("lending/weave.yaml")).open());
+
+    Files.writeString(Files.createDirectory(directory.resolve("inner")).resolve("weave.yaml"), PARTS);
+    Description company = Weaver.describe(weave("parts:\n  lending: { use: inner/weave.yaml, at: /lending }\n"));
+    assertEquals(Set.of("broker", "http", "lending.desk.store", "lending.library.store"), company.open());
+  }
+
+  @Test
   void aHiddenMessageStaysInside() throws Exception {
     InMemoryBroker broker = new InMemoryBroker();
     try (Server server = cloud.debraighter.hexagon.lending.Lending.start(0, EXAMPLES.resolve("lending/weave.yaml"),

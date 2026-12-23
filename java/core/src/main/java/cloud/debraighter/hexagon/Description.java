@@ -16,9 +16,15 @@ import java.util.TreeSet;
  * @param needs the messages it receives and nobody inside sends
  * @param wired who sends to whom inside, for a reader
  * @param hidden the calls that exist inside and are not offered
+ * @param open what somebody has to bring before the application can run: http for the calls, broker for
+ *     the messages, and a store. All parts share http and the broker, and every part keeps a store of its
+ *     own, such as library.store
  */
 public record Description(SortedSet<String> calls, SortedSet<String> sends, List<Need> needs, List<String> wired,
-    SortedSet<String> hidden) {
+    SortedSet<String> hidden, SortedSet<String> open) {
+  public static final String HTTP = "http";
+  public static final String BROKER = "broker";
+  public static final String STORE = "store";
 
   /**
    * A message the application receives from the outside.
@@ -72,9 +78,13 @@ public record Description(SortedSet<String> calls, SortedSet<String> sends, List
     TreeSet<String> hidden = new TreeSet<>();
     List<Sent> sent = new ArrayList<>();
     List<Need> received = new ArrayList<>();
+    TreeSet<String> open = new TreeSet<>();
 
     declarations.resources().values().forEach(resource -> {
       if (resource.http()) resource.operations().forEach(operation -> calls.add(call(resource.path(), operation)));
+      if (resource.http()) open.add(HTTP);
+      if (!resource.receive().isEmpty() || !resource.send().isEmpty()) open.add(BROKER);
+      open.add(STORE);
       resource.send().values().forEach(address -> sent.add(new Sent(address, resource.path())));
       Map<String, Boolean> says = declarations.required().getOrDefault(resource.path(), Map.of());
       resource.receive().forEach((address, does) -> received.add(new Need(address, resource.path(),
@@ -86,6 +96,7 @@ public record Description(SortedSet<String> calls, SortedSet<String> sends, List
       part.calls().forEach(call -> calls.add(moved(call, place)));
       part.hidden().forEach(call -> hidden.add(moved(call, place)));
       part.sends().forEach(address -> sent.add(new Sent(address, name)));
+      part.open().forEach(slot -> open.add(slot.equals(HTTP) || slot.equals(BROKER) ? slot : name + "." + slot));
       // Whether a part needs a message is the part's affair, so its answer stands one level up.
       part.needs().forEach(need -> received.add(new Need(need.address(), name + " " + need.by(), moved(need.call(), place),
           part.required(need))));
@@ -116,7 +127,7 @@ public record Description(SortedSet<String> calls, SortedSet<String> sends, List
       gone.forEach(calls::remove);
       hidden.addAll(gone);
     }
-    Description before = new Description(calls, sends, needs, wired, hidden);
+    Description before = new Description(calls, sends, needs, wired, hidden, open);
     for (String address : addresses) {
       List<Need> gone = needs.stream().filter(need -> need.address().equals(address)).toList();
       if (!sends.remove(address) && gone.isEmpty()) problems.add("hide: '" + address + "' matches no message");
