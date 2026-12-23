@@ -56,7 +56,25 @@ final class SharedCode {
           e.getBody().setDetail(e.getFieldErrors().stream()
               .map(error -> "'" + error.getField() + "' " + error.getDefaultMessage())
               .sorted().collect(Collectors.joining("; ")));
+          e.getBody().setProperty("errors", e.getFieldErrors().stream()
+              .map(error -> Map.of("property", error.getField(), "message", String.valueOf(error.getDefaultMessage())))
+              .sorted(Comparator.comparing(error -> error.get("property") + " " + error.get("message"))).toList());
           return super.handleMethodArgumentNotValid(e, headers, status, request);
+        }
+
+        /** Names the property that is unknown or has a value of another type. */
+        @Override
+        protected ResponseEntity<Object> handleHttpMessageNotReadable(
+            HttpMessageNotReadableException e, HttpHeaders headers, HttpStatusCode status, WebRequest request) {
+          ProblemDetail body = ProblemDetail.forStatusAndDetail(status, "Failed to read request");
+          if (e.getCause() instanceof DatabindException cause && !cause.getPath().isEmpty()
+              && cause.getPath().getFirst().getPropertyName() != null) {
+            String property = cause.getPath().getFirst().getPropertyName();
+            String message = cause instanceof UnrecognizedPropertyException ? "is not known" : "has a value that does not fit";
+            body.setDetail("'" + property + "' " + message);
+            body.setProperty("errors", List.of(Map.of("property", property, "message", message)));
+          }
+          return handleExceptionInternal(e, body, headers, status, request);
         }
 
         /** For example a number with more digits than the database can hold. */

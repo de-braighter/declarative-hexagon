@@ -16,6 +16,7 @@ import java.io.IOException;
 import java.net.URLDecoder;
 import java.nio.charset.StandardCharsets;
 import java.util.HashMap;
+import java.util.List;
 import java.util.Map;
 import java.util.stream.Collectors;
 
@@ -45,10 +46,10 @@ public final class RestEndpoint {
     try {
       return dispatch(method, path, query, body);
     } catch (Problem problem) {
-      return problem(problem.status, problem.getMessage(), Map.of());
+      return problem(problem.status, problem.getMessage(), problem.errors, Map.of());
     } catch (RuntimeException e) {
       e.printStackTrace(); // the details are for the operator, not for the caller
-      return problem(500, "Internal error", Map.of());
+      return problem(500, "Internal error", List.of(), Map.of());
     }
   }
 
@@ -79,7 +80,7 @@ public final class RestEndpoint {
         .toList();
     var operation = available.stream().filter(o -> o.method.equals(method)).findFirst();
     if (operation.isEmpty()) {
-      return problem(405, "The contract does not offer " + requested + " " + path,
+      return problem(405, "The contract does not offer " + requested + " " + path, List.of(),
           Map.of("Allow", available.stream().map(o -> o.method.toUpperCase()).collect(Collectors.joining(", "))));
     }
     Part adapter = woven.adapter();
@@ -140,8 +141,13 @@ public final class RestEndpoint {
     }
   }
 
-  private static Answer problem(int status, String detail, Map<String, String> headers) throws IOException {
-    return new Answer(status, "application/problem+json", headers,
-        JSON.writeValueAsBytes(JSON.createObjectNode().put("status", status).put("detail", detail)));
+  private static Answer problem(int status, String detail, List<Problem.Error> errors, Map<String, String> headers)
+      throws IOException {
+    ObjectNode body = JSON.createObjectNode().put("status", status).put("detail", detail);
+    if (!errors.isEmpty()) {
+      var list = body.putArray("errors");
+      errors.forEach(error -> list.addObject().put("property", error.property()).put("message", error.message()));
+    }
+    return new Answer(status, "application/problem+json", headers, JSON.writeValueAsBytes(body));
   }
 }

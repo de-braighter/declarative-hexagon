@@ -15,8 +15,8 @@ import java.nio.file.Path;
 import java.util.Collections;
 import java.util.LinkedHashMap;
 import java.util.Map;
-import java.util.TreeMap;
 import java.util.Set;
+import java.util.TreeMap;
 import java.util.TreeSet;
 
 /** Checked inputs, verdict and managed outputs shared by the weaver and code generator. */
@@ -110,6 +110,7 @@ public record RuleBinding(String name, Map<String, Source> inputs, Plan plan, Ru
     return inputs.values().stream().anyMatch(source -> source.kind() == Kind.JSON_LOGIC);
   }
 
+  /** The properties of the proposal that the rule reads. Any of them may be the reason of a rejection. */
   public Set<String> proposedProperties() {
     Set<String> properties = new TreeSet<>();
     inputs.values().forEach(source -> source.proposedProperties(properties));
@@ -183,7 +184,9 @@ public record RuleBinding(String name, Map<String, Source> inputs, Plan plan, Ru
         result = DecisionArchive.withEvidence(result, evidence);
       }
       if (allow != null && !Kernel.bool(RuleOutput.select(result, allow))) {
-        throw Problem.ruleViolated("Rule '" + name + "' rejected the proposal");
+        String message = "Rule '" + name + "' rejected the proposal";
+        throw new Problem(422, message,
+            proposedProperties().stream().map(property -> new Problem.Error(property, message)).toList());
       }
       ObjectNode values = JsonNodeFactory.instance.objectNode();
       for (var output : outputs.entrySet()) {

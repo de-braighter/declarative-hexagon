@@ -95,6 +95,8 @@ The [weave file](example/shop/weave.yaml) binds the argument to `proposed.months
 The runtime and code generator use the same checked rule model. The [rule documentation](docs/rules.md) describes supported expressions and input sources.
 Handwritten hooks remain available for other behaviour. They read and change the typed call, or throw a `Problem` to end it.
 
+A rejected request answers `application/problem+json`. Where single properties are the reason, the list `errors` names each one with its message, so that a form can show it at the right field. For a rule these are all properties of the proposal that it reads.
+
 The weaver checks the hooks and rule bindings it finds. Only the shop knows that [both writes](example/shop/weave.yaml) require `limitDuration`.
 The standalone and slim Spring shops check both bindings before serving requests.
 The Spring example build runs the same check before generating the readable shop.
