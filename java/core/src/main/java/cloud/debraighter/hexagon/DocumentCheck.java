@@ -1,0 +1,10 @@
+package cloud.debraighter.hexagon;
+
+import java.util.List;
+
+/** Reads the documents that the weave file names and checks them against the contract, before any part is built. */
+@FunctionalInterface
+public interface DocumentCheck {
+  /** Mistakes go to problems, so that they are reported at the start. */
+  void check(Declarations declarations, List<String> problems);
+}

@@ -1,0 +1,296 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/de-braighter/declarative-hexagon/schema/documents.schema.json",
+  "title": "Documents",
+  "description": "Declares the documents of an application: what a resource's item looks like on paper. A definition has the form of portloom's doc, in its core: it reads and compares, and computes no value, since a rule computes.",
+  "type": "object",
+  "additionalProperties": false,
+  "properties": {
+    "documents": {
+      "description": "The documents by the path of their resource. An empty entry means: the default document of the resource.",
+      "type": "object",
+      "propertyNames": {
+        "pattern": "^/"
+      },
+      "additionalProperties": {
+        "$ref": "#/$defs/document"
+      }
+    }
+  },
+  "$defs": {
+    "text": {
+      "description": "Text with a small Markdown. {path} and {path | format} show a value of the item.",
+      "type": "string"
+    },
+    "expression": {
+      "description": "A path into the item such as customer.name, a number or a 'text', a comparison of them, and a format after a bar: text, number, int, money, percent or date.",
+      "type": [
+        "string",
+        "number",
+        "boolean"
+      ]
+    },
+    "labelled": {
+      "description": "{Label: expression}, or a list whose entries are paths, with labels from their names, or {Label: expression} each. A label that is a whole number, such as a year, needs the list.",
+      "oneOf": [
+        {
+          "type": "object",
+          "minProperties": 1,
+          "additionalProperties": {
+            "$ref": "#/$defs/expression"
+          }
+        },
+        {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "oneOf": [
+              {
+                "$ref": "#/$defs/expression"
+              },
+              {
+                "type": "object",
+                "minProperties": 1,
+                "maxProperties": 1,
+                "additionalProperties": {
+                  "$ref": "#/$defs/expression"
+                }
+              }
+            ]
+          }
+        }
+      ]
+    },
+    "blocks": {
+      "oneOf": [
+        {
+          "$ref": "#/$defs/block"
+        },
+        {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/block"
+          }
+        }
+      ]
+    },
+    "band": {
+      "description": "\"left | center | right\", blocks, or {first, rest} for a first page of its own.",
+      "oneOf": [
+        {
+          "$ref": "#/$defs/blocks"
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "minProperties": 1,
+          "properties": {
+            "first": {
+              "$ref": "#/$defs/blocks"
+            },
+            "rest": {
+              "$ref": "#/$defs/blocks"
+            }
+          }
+        }
+      ]
+    },
+    "block": {
+      "oneOf": [
+        {
+          "$ref": "#/$defs/text"
+        },
+        {
+          "type": "object",
+          "unevaluatedProperties": false,
+          "properties": {
+            "if": {
+              "description": "The block shows only while this holds.",
+              "$ref": "#/$defs/expression"
+            },
+            "each": {
+              "description": "A list of the item. The block shows once per row.",
+              "$ref": "#/$defs/expression"
+            },
+            "align": {
+              "enum": [
+                "left",
+                "center",
+                "right"
+              ]
+            }
+          },
+          "oneOf": [
+            {
+              "required": [
+                "text"
+              ],
+              "properties": {
+                "text": {
+                  "$ref": "#/$defs/text"
+                }
+              }
+            },
+            {
+              "required": [
+                "fields"
+              ],
+              "properties": {
+                "fields": {
+                  "$ref": "#/$defs/labelled"
+                }
+              }
+            },
+            {
+              "required": [
+                "table"
+              ],
+              "properties": {
+                "table": {
+                  "description": "A list of the item.",
+                  "$ref": "#/$defs/expression"
+                },
+                "columns": {
+                  "description": "Default: every property of a row.",
+                  "$ref": "#/$defs/labelled"
+                },
+                "totals": {
+                  "description": "A total row from the item: {Column: expression}. A rule computes the total.",
+                  "type": "object",
+                  "minProperties": 1,
+                  "additionalProperties": {
+                    "$ref": "#/$defs/expression"
+                  }
+                }
+              }
+            },
+            {
+              "required": [
+                "row"
+              ],
+              "properties": {
+                "row": {
+                  "description": "Cells side by side.",
+                  "type": "array",
+                  "minItems": 1,
+                  "items": {
+                    "$ref": "#/$defs/blocks"
+                  }
+                },
+                "widths": {
+                  "type": "array",
+                  "items": {
+                    "type": "number",
+                    "exclusiveMinimum": 0
+                  }
+                }
+              }
+            },
+            {
+              "required": [
+                "body"
+              ],
+              "properties": {
+                "body": {
+                  "$ref": "#/$defs/blocks"
+                }
+              }
+            }
+          ]
+        }
+      ]
+    },
+    "document": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "title": {
+          "description": "Default: the name of the item's schema.",
+          "$ref": "#/$defs/text"
+        },
+        "body": {
+          "description": "Default: the item's values as fields and a table for each of its lists.",
+          "$ref": "#/$defs/blocks"
+        },
+        "header": {
+          "$ref": "#/$defs/band"
+        },
+        "footer": {
+          "description": "Default: the page of the pages, on the right.",
+          "$ref": "#/$defs/band"
+        },
+        "page": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "size": {
+              "enum": [
+                "A4",
+                "LETTER"
+              ]
+            },
+            "landscape": {
+              "type": "boolean"
+            },
+            "margin": {
+              "description": "In mm: one number, [top/bottom, left/right] or [top, right, bottom, left].",
+              "oneOf": [
+                {
+                  "type": "number",
+                  "minimum": 0
+                },
+                {
+                  "type": "array",
+                  "items": {
+                    "type": "number",
+                    "minimum": 0
+                  },
+                  "minItems": 2,
+                  "maxItems": 4
+                }
+              ]
+            }
+          }
+        },
+        "theme": {
+          "description": "The look. Default: Arial 10, English numbers and days, EUR.",
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "font": {
+              "type": "string"
+            },
+            "size": {
+              "type": "number",
+              "minimum": 4,
+              "maximum": 72
+            },
+            "color": {
+              "type": "string",
+              "pattern": "^[0-9A-Fa-f]{6}$"
+            },
+            "locale": {
+              "description": "A language tag such as de-CH.",
+              "type": "string",
+              "minLength": 1
+            },
+            "currency": {
+              "type": "string"
+            },
+            "total": {
+              "description": "The word of a total row.",
+              "type": "string"
+            },
+            "group": {
+              "description": "The sign between the thousands of a number. With decimal, it makes a number read the same in every runtime.",
+              "type": "string"
+            },
+            "decimal": {
+              "type": "string"
+            }
+          }
+        }
+      }
+    }
+  }
+}

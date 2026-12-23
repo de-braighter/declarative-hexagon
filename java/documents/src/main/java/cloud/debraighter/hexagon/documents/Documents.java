@@ -27,13 +27,13 @@ public final class Documents {
   private static final List<String> ALIGNS = List.of("left", "center", "right");
   private static final String DEFAULT_FOOTER = "| {page} / {pages}";
   private static final Pattern PLACED = Pattern.compile("^(body|header|footer)\\b");
-  private static final Pattern FILLED = Pattern.compile("\\{([^}]*)\\}");
+  static final Pattern FILLED = Pattern.compile("\\{([^}]*)\\}");
   private static final Pattern INLINE = Pattern.compile("\\{[^}]*\\}|\\*\\*|\\*");
   /** What a line may hold: every sign but those that end a line for the reference. */
   private static final String IN_LINE = "[^\\n\\r\\u2028\\u2029]";
   private static final Pattern HEADING = Pattern.compile("^(#{1,3}) (" + IN_LINE + "+)$");
   private static final Pattern WHOLE_NUMBER = Pattern.compile("0|[1-9]\\d*");
-  private static final String CORE_SUM = "sum: the core computes no value, so the data must hold the total; name it in totals";
+  static final String CORE_SUM = "sum: the core computes no value, so the data must hold the total; name it in totals";
   private static final List<String> TEXTS = List.of("group", "decimal", "font", "color", "locale", "currency", "total");
   /** The font sizes in points that a page can still set. */
   private static final double SMALLEST_SIZE = 4;
@@ -81,7 +81,7 @@ public final class Documents {
     }
     Values.locale(base.containsKey("locale") ? base.get("locale") : look.get("locale"));
     base.forEach((key, value) -> { if (!LAYOUT.contains(key)) look.put(key, value); });
-    refuseComputation(own, base);
+    Definitions.read(own, base, null);
     Scope root = new Scope(data != null ? data : own.get("data") instanceof Map<?, ?> inline ? Values.object(inline) : Map.of(), null);
     Context context = new Context(look, images, null);
     String title = at("title", () -> filled(own.get("title") == null ? "" : Values.text(own.get("title")), root, context));
@@ -94,6 +94,20 @@ public final class Documents {
     model.put("footer", bandOf("footer", DEFAULT_FOOTER, own, base, banding, context));
     model.put("blocks", blocks(own.get("body"), root, context, "body"));
     return model;
+  }
+
+  /**
+   * Refuses a definition that computes a value, or that reads a path which the shape of its data does not hold.
+   * It needs no data, so a definition can be judged when it is stored or when an application starts.
+   *
+   * @param shape what the data of the document holds, or null to judge the computation alone
+   * @throws IllegalArgumentException with the place in the definition
+   */
+  static void check(Object definition, Shape shape) {
+    if (!(definition instanceof Map<?, ?> given)) throw new IllegalArgumentException("a document needs title and body");
+    Map<String, Object> own = Values.object(given);
+    only(own, concat(List.of("title", "theme", "data", "body"), LAYOUT), "document");
+    Definitions.read(own, own.get("theme") instanceof Map<?, ?> theme ? Values.object(theme) : Map.of(), shape);
   }
 
   private static Map<String, Object> defaultTheme() {
@@ -120,7 +134,7 @@ public final class Documents {
   }
 
   /** Names the place of a mistake, unless a place deeper in the definition has named it already. */
-  private static <T> T at(String where, Supplier<T> build) {
+  static <T> T at(String where, Supplier<T> build) {
     try {
       return build.get();
     } catch (IllegalArgumentException e) {
@@ -202,7 +216,7 @@ public final class Documents {
    * The parts of "left | center | right". The bar inside {value | format} is no separator. A brace that never closes
    * ends a piece, and the last piece of a part stands for it, as the reference's pattern reads the line.
    */
-  private static List<String> parts(Object given) {
+  static List<String> parts(Object given) {
     List<String> parts = new ArrayList<>();
     if (!(given instanceof String line) || Values.trimmed(line).contains("\n")) return parts;
     parts.add("");
@@ -228,74 +242,6 @@ public final class Documents {
     }
     close.run();
     return parts;
-  }
-
-  /**
-   * Refuses a definition that computes, without its data: a branch that this data does not reach is checked too, so a
-   * definition can be judged when it is stored. It names the place as the build does.
-   */
-  private static void refuseComputation(Map<String, Object> own, Map<String, Object> theme) {
-    at("title", () -> refuseInText(own.get("title") == null ? "" : own.get("title")));
-    for (String key : List.of("header", "footer")) {
-      Object given = (own.containsKey(key) ? own : theme).get(key);
-      at(key, () -> {
-        if (given instanceof Map<?, ?> map && (map.containsKey("first") || map.containsKey("rest"))) {
-          refuseInStrip(map.get("first") == null ? "" : map.get("first"), key);
-          refuseInStrip(map.get("rest") == null ? "" : map.get("rest"), key);
-        } else if (given != null) {
-          refuseInStrip(given, key);
-        }
-        return null;
-      });
-    }
-    refuseInBlocks(own.get("body"), "body");
-  }
-
-  private static Void refuseInText(Object template) {
-    Matcher matcher = FILLED.matcher(Values.text(template));
-    while (matcher.find()) Expression.read(matcher.group(1));
-    return null;
-  }
-
-  private static void refuseInValue(Object source) {
-    if (Values.text(source).contains("{")) refuseInText(source);
-    else Expression.read(Values.text(source));
-  }
-
-  private static void refuseInStrip(Object given, String key) {
-    if ("".equals(given)) return;
-    if (parts(given).size() > 1) refuseInText(given);
-    else refuseInBlocks(given, key);
-  }
-
-  private static void refuseInBlocks(Object body, String where) {
-    List<?> items = body instanceof List<?> list ? list : java.util.Collections.singletonList(body);
-    for (int i = 0; i < items.size(); i++) {
-      Object item = items.get(i);
-      String place = where + "[" + (i + 1) + "]";
-      at(place, () -> refuseInBlock(item, place));
-    }
-  }
-
-  private static Void refuseInBlock(Object given, String where) {
-    if (given instanceof String text) return refuseInText(text);
-    if (!(given instanceof Map<?, ?> map)) return null;
-    Map<String, Object> item = Values.object(map);
-    for (String key : List.of("each", "if")) if (item.containsKey(key)) Expression.read(Values.text(item.get(key)));
-    if (item.containsKey("text")) refuseInText(item.get("text"));
-    if (item.containsKey("body")) refuseInBlocks(item.get("body"), where + ".body");
-    if (item.get("row") instanceof List<?> cells) for (int i = 0; i < cells.size(); i++) refuseInBlocks(cells.get(i), where + ".row[" + (i + 1) + "]");
-    refuseInValues(item.get("fields"));
-    if (!item.containsKey("table")) return null;
-    Expression.read(Values.text(item.get("table")));
-    refuseInValues(item.get("columns"));
-    if (item.containsKey("sum") && !(item.get("sum") instanceof List<?> none && none.isEmpty())) throw new IllegalArgumentException(CORE_SUM);
-    if (item.get("totals") instanceof Map<?, ?> totals) totals.values().forEach(Documents::refuseInValue);
-    return null;
-  }
-
-  private static void refuseInValues(Object given) {
-    if (given instanceof Map || given instanceof List) for (Named value : named(given)) refuseInValue(value.source());
   }
 
   private static Map<String, Object> block(String kind, Object... members) {
@@ -408,10 +354,10 @@ public final class Documents {
   }
 
   /** A label with the expression of its value. */
-  private record Named(String label, String source) {}
+  record Named(String label, String source) {}
 
   /** {Label: expression}, or the short form [path, path], whose labels come from the paths. */
-  private static List<Named> named(Object given) {
+  static List<Named> named(Object given) {
     List<Named> out = new ArrayList<>();
     if (given instanceof Map<?, ?> map) {
       // The reference's language moves a key that is a whole number before the others, so it refuses such a label in a map.
