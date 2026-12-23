@@ -8,6 +8,8 @@
     "node": ">=24"
   },
   "workspaces": [
+    "core",
+    "documents",
     "start"
   ],
   "scripts": {

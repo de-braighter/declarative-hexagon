@@ -1,0 +1,4 @@
+openapi: ../../../../example/tasks/openapi.yaml
+resources:
+  /tasks:
+    state: status

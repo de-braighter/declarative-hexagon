@@ -1,0 +1,13 @@
+{
+  "model" : {
+    "title" : "Notes",
+    "ui" : null,
+    "documents" : null,
+    "parts" : { },
+    "hide" : [ ],
+    "required" : { },
+    "channels" : { },
+    "resources" : { }
+  },
+  "problems" : [ "$ref missing.yaml#/Note in openapi.yaml: the file cannot be read", "/notes: the item schema needs a read-only string property 'id'", "/notes: woven, but there is no usable resource in the contract" ]
+}

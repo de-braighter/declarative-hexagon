@@ -3,6 +3,8 @@ package cloud.debraighter.hexagon.start;
 import cloud.debraighter.hexagon.Registry;
 import cloud.debraighter.hexagon.SignIn;
 import cloud.debraighter.hexagon.Weaver;
+import cloud.debraighter.hexagon.Catalogue;
+import cloud.debraighter.hexagon.Description;
 import cloud.debraighter.hexagon.approval.ApprovalDelegate;
 import cloud.debraighter.hexagon.crud.CrudDelegate;
 import cloud.debraighter.hexagon.documents.DeclaredDocuments;
@@ -86,6 +88,26 @@ public final class Start {
 
   private static Function<String, Registry> registries(Database database, Broker broker) {
     return part -> part.isEmpty() ? registry(database, broker) : part(database.part(part), broker);
+  }
+
+  /**
+   * What the weave file of an example can choose from with set: rest for http, a broker in the process, and
+   * a database in memory, which every part gets as its own.
+   */
+  public static Catalogue catalogue(String database, Broker broker) {
+    return new Catalogue()
+        .offer("rest", Description.HTTP, part -> RestDelegate.aspect())
+        .offer("broker in the process", Description.BROKER, part -> MessageDelegate.aspect(broker))
+        .offer("database in memory", Description.STORE, part -> {
+          JdbcDataSource dataSource = new JdbcDataSource();
+          dataSource.setURL("jdbc:h2:mem:" + database + "-" + part.replace('.', '-') + ";DB_CLOSE_DELAY=-1");
+          return SqlStoreDelegate.aspect(dataSource);
+        });
+  }
+
+  /** The use cases every example needs, without anything that fills an open place. */
+  public static Registry useCases() {
+    return new Registry(CrudDelegate.aspect(), ApprovalDelegate.aspect(), new DeclaredDocuments().aspect());
   }
 
   /** Says what is wrong with a weave file and its contracts. Opens no port and no database. */

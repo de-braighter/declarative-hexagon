@@ -5,8 +5,6 @@ import cloud.debraighter.hexagon.rules.Kernel;
 import cloud.debraighter.hexagon.rules.RuleCompiler;
 import com.fasterxml.jackson.databind.JsonNode;
 import java.lang.reflect.InvocationTargetException;
-import java.math.BigDecimal;
-import java.math.RoundingMode;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.ArrayList;
@@ -62,8 +60,8 @@ class RuleKernelTest {
       }
       assertEquals(2784, cases);
       assertEquals(92, checkBatches(plans, classes, collectionCases));
-      checkOperations(plans, classes);
-      checkContractsAndBatches(plans, classes);
+      assertEquals(1031, checkOperations(plans, classes));
+      checkBatchRejections(plans, classes);
       System.out.println("Java interpreter and generated Java matched " + cases
           + " exploration cases and all 92 collection partitions.");
     }
@@ -117,69 +115,28 @@ class RuleKernelTest {
     return partitions;
   }
 
-  private static void checkOperations(Map<String, Kernel.Plan> plans, Map<String, Class<?>> classes) throws Exception {
-    String prefix = "operations_";
-    check(plans.get(prefix + "numbers"), classes.get(prefix + "numbers"), Map.of(),
-        Map.ofEntries(Map.entry("decimal", number("0.3")), Map.entry("repeating", Map.of("$number", "1/3")),
-            Map.entry("precision", number("12345678901234567890.123456789")), Map.entry("power", number("1")),
-            Map.entry("halfUp", number("-1.01")), Map.entry("halfEven", number("-1")),
-            Map.entry("finelyRounded", number("0.666666666666666667")), Map.entry("minusPower", number("-4")),
-            Map.entry("comparison", true), Map.entry("lazyIf", number("7")),
-            Map.entry("lazyAnd", false), Map.entry("lazyOr", true)), "operations");
-    check(plans.get(prefix + "counted"), classes.get(prefix + "counted"), Map.of("n", 600), number("179700"), "fold");
-    check(plans.get(prefix + "enumBranches"), classes.get(prefix + "enumBranches"),
-        Map.of("left", "A", "right", "B", "chooseLeft", false), true, "second branch enumeration");
-    check(plans.get(prefix + "enumBranches"), classes.get(prefix + "enumBranches"),
-        Map.of("left", "A", "right", "B", "chooseLeft", true), false, "first branch enumeration");
-    var invalidEnums = Map.of("left", "unknown", "right", "unknown", "chooseLeft", true);
-    var invalidRuntime = assertThrows(IllegalArgumentException.class,
-        () -> plans.get(prefix + "enumBranches").run(invalidEnums));
-    var invalidGenerated = assertThrows(InvocationTargetException.class,
-        () -> invoke(classes.get(prefix + "enumBranches"), invalidEnums));
-    assertTrue(invalidRuntime.getMessage().startsWith("left:"));
-    assertEquals(invalidRuntime.getMessage(), invalidGenerated.getCause().getMessage());
-    for (var entry : Map.of("counted", List.of(Map.of("n", 601), Map.of("n", -1)),
-        "domain", List.of(Map.of("n", 0), Map.of("n", "1"), Map.of()),
-        "power", List.of(Map.of("base", 0, "exponent", 0), Map.of("base", 2, "exponent", 601),
-            Map.of("base", 2, "exponent", new BigDecimal("0.5"))),
-        "strictFailure", List.of(Map.of()), "badReturn", List.of(Map.of())).entrySet()) {
-      for (Map<?, ?> raw : entry.getValue()) {
-        @SuppressWarnings("unchecked") Map<String, Object> facts = (Map<String, Object>) raw;
-        assertThrows(IllegalArgumentException.class, () -> plans.get(prefix + entry.getKey()).run(facts));
-        var error = assertThrows(InvocationTargetException.class,
-            () -> invoke(classes.get(prefix + entry.getKey()), facts));
-        assertInstanceOf(IllegalArgumentException.class, error.getCause());
+  /** The checks of conformance/rules/checks.jsonl: a value, or invalid when the rule is evaluated. */
+  private static int checkOperations(Map<String, Kernel.Plan> plans, Map<String, Class<?>> classes) throws Exception {
+    int checks = 0;
+    for (String line : Files.readAllLines(FIXTURES.resolve("checks.jsonl"))) {
+      JsonNode row = JSON.readTree(line);
+      String name = row.required("library").asText() + "_" + row.required("rule").asText();
+      String label = row.required("label").asText();
+      Map<String, Object> facts = JSON.convertValue(row.required("facts"), FACTS);
+      if (row.has("invalid")) {
+        assertEquals("evaluate", row.required("invalid").asText(), label);
+        reject(plans.get(name), classes.get(name), facts);
+      } else {
+        check(plans.get(name), classes.get(name), facts, JSON.convertValue(row.required("expected"), Object.class), label);
       }
+      checks++;
     }
-    for (int i = -250; i <= 250; i++) {
-      BigDecimal decimal = BigDecimal.valueOf(i, 3);
-      for (var mode : List.of(RoundingMode.HALF_UP, RoundingMode.HALF_EVEN)) {
-        String name = prefix + (mode == RoundingMode.HALF_UP ? "roundUp" : "roundEven");
-        check(plans.get(name), classes.get(name), Map.of("x", decimal),
-            number(decimal.setScale(2, mode).toPlainString()), name);
-      }
-    }
+    return checks;
   }
 
-  private static void checkContractsAndBatches(Map<String, Kernel.Plan> plans, Map<String, Class<?>> classes)
+  private static void checkBatchRejections(Map<String, Kernel.Plan> plans, Map<String, Class<?>> classes)
       throws Exception {
     var loan = Map.<String, Object>of("id", "a", "bookId", "b", "memberId", "m", "days", 14, "status", "active");
-    for (var change : List.of(Map.of("days", 3651), Map.of("days", new BigDecimal("1.5")),
-        Map.of("status", "unknown"), Map.of("unlisted", "field"))) {
-      var bad = new LinkedHashMap<>(loan);
-      bad.putAll(change);
-      reject(plans.get("collections_loanCount"), classes.get("collections_loanCount"), Map.of("loans", List.of(bad)));
-    }
-    var missing = new LinkedHashMap<>(loan);
-    missing.remove("id");
-    reject(plans.get("collections_loanCount"), classes.get("collections_loanCount"), Map.of("loans", List.of(missing)));
-    reject(plans.get("collections_invoiceSummary"), classes.get("collections_invoiceSummary"),
-        Map.of("invoices", List.of(Map.of("status", "OPEN", "amount", -1))));
-    reject(plans.get("versions_existingAgreement"), classes.get("versions_existingAgreement"), Map.of());
-    reject(plans.get("rules_limitDuration"), classes.get("rules_limitDuration"), Map.of("months", 1, "extra", true));
-    check(plans.get("collections_loanCount"), classes.get("collections_loanCount"),
-        Map.of("loans", java.util.Collections.nCopies(601, loan)), number("601"), "array beyond numeric fold limit");
-
     Kernel.Plan activeDays = plans.get("collections_activeDays");
     Class<?> generated = classes.get("collections_activeDays");
     var first = Map.<String, Object>of("loans", List.of(loan), "member", Map.of("id", "m", "name", "Ada"));
@@ -197,27 +154,23 @@ class RuleKernelTest {
   }
 
   private static void reject(Kernel.Plan plan, Class<?> generated, Map<String, ?> facts) throws Exception {
-    assertThrows(IllegalArgumentException.class, () -> plan.run(facts));
+    var runtime = assertThrows(IllegalArgumentException.class, () -> plan.run(facts));
     var error = assertThrows(InvocationTargetException.class, () -> invoke(generated, facts));
     assertInstanceOf(IllegalArgumentException.class, error.getCause());
+    assertEquals(runtime.getMessage(), error.getCause().getMessage());
   }
 
   @Test
   void illTypedOrOpenExpressionsAreRejectedByTheCommonCompiler() throws Exception {
-    for (String spec : List.of(
-        "r: {inputs: {}, result: 1, result: 2}",
-        "r: {inputs: {}, guard: 1, result: 1}",
-        "r: {inputs: {}, result: missing}",
-        "r: {inputs: {}, derive: [{x: y}, {y: 1}], result: x}",
-        "r: {inputs: {}, result: 1 if true else 'invalid'}",
-        "r: {inputs: {}, result: unknown(3)}",
-        "r: {inputs: {}, result: round(1, 19, HALF_UP)}",
-        "r: {inputs: {}, fold: 2, seed: true, step: acc + 1}",
-        "r: {inputs: {s: [Draft, Requested]}, result: \"s == 'Drfat'\"}",
-        "r: {inputs: {x: 'shop#/unknown'}, result: x}")) {
-      Path file = Files.writeString(directory.resolve("invalid.yaml"), spec);
-      assertThrows(IllegalArgumentException.class, () -> RuleCompiler.compile(file), spec);
+    int invalid = 0;
+    for (String line : Files.readAllLines(FIXTURES.resolve("invalid.jsonl"))) {
+      JsonNode row = JSON.readTree(line);
+      assertEquals("compile", row.required("invalid").asText());
+      Path file = Files.writeString(directory.resolve("invalid.yaml"), row.required("document").asText());
+      assertThrows(IllegalArgumentException.class, () -> RuleCompiler.compile(file), row.required("label").asText());
+      invalid++;
     }
+    assertEquals(10, invalid);
   }
 
   private static void check(Kernel.Plan plan, Class<?> generated, Map<String, ?> facts,

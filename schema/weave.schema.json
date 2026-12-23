@@ -97,6 +97,23 @@
       "items": { "type": "string", "minLength": 1 },
       "uniqueItems": true
     },
+    "contract": {
+      "description": "Whether this file is a contract only. A contract says what holds, the calls and the messages, and has no inside: nobody can run it. Applications implement it.",
+      "type": "boolean"
+    },
+    "implements": {
+      "description": "The weave files of the contracts this application keeps. It has to offer at least the calls and messages of each, and may need at most the messages the contract needs or listens to. Checked before the start.",
+      "oneOf": [
+        { "type": "string", "minLength": 1 },
+        { "type": "array", "items": { "type": "string", "minLength": 1 }, "minItems": 1, "uniqueItems": true }
+      ]
+    },
+    "set": {
+      "description": "What fills an open place of the application: the place, such as store, broker, http or library.store for the store of the part library, and the name of an offer in the catalogue. The offer has to keep the contract the place asks for. A place that is set is open no more, so a file further out cannot set it again.",
+      "type": "object",
+      "propertyNames": { "pattern": "^([a-z][a-z0-9-]*\\.)*(http|broker|store)$" },
+      "additionalProperties": { "type": "string", "minLength": 1 }
+    },
     "parts": {
       "description": "Other weave files that this application is made of, by a name of your choice. A part stays what it is and does not know that it is a part. Every part keeps its own store, all of them share the messages.",
       "type": "object",

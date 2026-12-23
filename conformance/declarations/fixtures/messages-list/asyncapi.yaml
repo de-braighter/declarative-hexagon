@@ -1,0 +1,6 @@
+asyncapi: 3.0.0
+info: { title: A, version: 1.0.0 }
+channels:
+  known: { address: note.known, messages: [ { payload: { type: object, properties: { id: { type: string } } } } ] }
+operations:
+  receiveKnown: { action: receive, channel: { $ref: "#/channels/known" } }

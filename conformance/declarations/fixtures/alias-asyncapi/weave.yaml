@@ -1,0 +1,4 @@
+asyncapi: asyncapi.yaml
+resources:
+  /notes:
+    receive: { note.other: create }

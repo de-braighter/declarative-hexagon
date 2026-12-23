@@ -14,7 +14,7 @@ import java.util.regex.Pattern;
 
 /**
  * Builds the neutral model of a document from a definition, an item and a theme. The definition has the form of
- * portloom's doc, and the model is the value that portloom's doc-model.schema.json describes: maps, lists, texts,
+ * schema/document.schema.json, and the model is the value that schema/document-model.schema.json describes: maps, lists, texts,
  * Doubles and Booleans, ready to be written as JSON. A renderer reads nothing else.
  *
  * <p>Only the core of a definition is built: structure, paths, formats and comparisons. A definition that computes

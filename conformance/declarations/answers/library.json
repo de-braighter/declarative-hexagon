@@ -1,0 +1,1351 @@
+{
+  "model" : {
+    "title" : "Library",
+    "ui" : null,
+    "documents" : null,
+    "parts" : { },
+    "hide" : [ ],
+    "required" : { },
+    "channels" : {
+      "desk.book-returned" : {
+        "receive" : true,
+        "send" : false,
+        "payload" : {
+          "type" : "object",
+          "required" : [ "id" ],
+          "additionalProperties" : false,
+          "properties" : {
+            "id" : {
+              "type" : "string",
+              "readOnly" : true
+            }
+          }
+        }
+      },
+      "loan.approved" : {
+        "receive" : false,
+        "send" : true,
+        "payload" : {
+          "type" : "object",
+          "additionalProperties" : false,
+          "required" : [ "id", "bookId", "memberId", "days", "status" ],
+          "properties" : {
+            "id" : {
+              "type" : "string",
+              "readOnly" : true
+            },
+            "bookId" : {
+              "type" : "string",
+              "minLength" : 1
+            },
+            "memberId" : {
+              "type" : "string",
+              "minLength" : 1
+            },
+            "days" : {
+              "type" : "integer",
+              "minimum" : 1,
+              "maximum" : 3650
+            },
+            "status" : {
+              "type" : "string",
+              "readOnly" : true,
+              "enum" : [ "requested", "active", "rejected", "returned" ],
+              "default" : "requested"
+            }
+          },
+          "examples" : [ {
+            "bookId" : "book-1",
+            "memberId" : "member-1",
+            "days" : 14
+          }, {
+            "bookId" : "book-2",
+            "memberId" : "member-2",
+            "days" : 28
+          } ]
+        }
+      },
+      "loan.returned" : {
+        "receive" : false,
+        "send" : true,
+        "payload" : {
+          "type" : "object",
+          "additionalProperties" : false,
+          "required" : [ "id", "bookId", "memberId", "days", "status" ],
+          "properties" : {
+            "id" : {
+              "type" : "string",
+              "readOnly" : true
+            },
+            "bookId" : {
+              "type" : "string",
+              "minLength" : 1
+            },
+            "memberId" : {
+              "type" : "string",
+              "minLength" : 1
+            },
+            "days" : {
+              "type" : "integer",
+              "minimum" : 1,
+              "maximum" : 3650
+            },
+            "status" : {
+              "type" : "string",
+              "readOnly" : true,
+              "enum" : [ "requested", "active", "rejected", "returned" ],
+              "default" : "requested"
+            }
+          },
+          "examples" : [ {
+            "bookId" : "book-1",
+            "memberId" : "member-1",
+            "days" : 14
+          }, {
+            "bookId" : "book-2",
+            "memberId" : "member-2",
+            "days" : 28
+          } ]
+        }
+      }
+    },
+    "resources" : {
+      "/books" : {
+        "name" : "Book",
+        "http" : true,
+        "operations" : [ "Create", "Delete", "List", "Read", "Update" ],
+        "schema" : {
+          "type" : "object",
+          "additionalProperties" : false,
+          "required" : [ "id", "title" ],
+          "properties" : {
+            "id" : {
+              "type" : "string",
+              "readOnly" : true
+            },
+            "title" : {
+              "type" : "string",
+              "minLength" : 1
+            },
+            "author" : {
+              "type" : "string"
+            },
+            "year" : {
+              "type" : "integer",
+              "minimum" : 0,
+              "maximum" : 9999
+            }
+          },
+          "examples" : [ {
+            "title" : "Dune",
+            "author" : "Frank Herbert",
+            "year" : 1965
+          }, {
+            "title" : "Emma",
+            "author" : "Jane Austen"
+          } ],
+          "components" : {
+            "parameters" : {
+              "id" : {
+                "name" : "id",
+                "in" : "path",
+                "required" : true,
+                "schema" : {
+                  "type" : "string"
+                }
+              },
+              "q" : {
+                "name" : "q",
+                "in" : "query",
+                "description" : "Text to search for",
+                "schema" : {
+                  "type" : "string",
+                  "minLength" : 1
+                }
+              },
+              "limit" : {
+                "name" : "limit",
+                "in" : "query",
+                "schema" : {
+                  "type" : "integer",
+                  "minimum" : 1,
+                  "maximum" : 100,
+                  "default" : 20
+                }
+              },
+              "offset" : {
+                "name" : "offset",
+                "in" : "query",
+                "schema" : {
+                  "type" : "integer",
+                  "format" : "int64",
+                  "minimum" : 0,
+                  "maximum" : 9223372036854775807,
+                  "default" : 0
+                }
+              }
+            },
+            "headers" : {
+              "total" : {
+                "description" : "Number of items on all pages",
+                "schema" : {
+                  "type" : "integer"
+                }
+              }
+            },
+            "schemas" : {
+              "Book" : {
+                "type" : "object",
+                "additionalProperties" : false,
+                "required" : [ "id", "title" ],
+                "properties" : {
+                  "id" : {
+                    "type" : "string",
+                    "readOnly" : true
+                  },
+                  "title" : {
+                    "type" : "string",
+                    "minLength" : 1
+                  },
+                  "author" : {
+                    "type" : "string"
+                  },
+                  "year" : {
+                    "type" : "integer",
+                    "minimum" : 0,
+                    "maximum" : 9999
+                  }
+                },
+                "examples" : [ {
+                  "title" : "Dune",
+                  "author" : "Frank Herbert",
+                  "year" : 1965
+                }, {
+                  "title" : "Emma",
+                  "author" : "Jane Austen"
+                } ]
+              },
+              "Member" : {
+                "type" : "object",
+                "additionalProperties" : false,
+                "required" : [ "id", "name" ],
+                "properties" : {
+                  "id" : {
+                    "type" : "string",
+                    "readOnly" : true
+                  },
+                  "name" : {
+                    "type" : "string",
+                    "minLength" : 1
+                  },
+                  "email" : {
+                    "type" : "string"
+                  }
+                },
+                "examples" : [ {
+                  "name" : "Ada",
+                  "email" : "ada@example.org"
+                }, {
+                  "name" : "Grace"
+                } ]
+              },
+              "Loan" : {
+                "type" : "object",
+                "additionalProperties" : false,
+                "required" : [ "id", "bookId", "memberId", "days", "status" ],
+                "properties" : {
+                  "id" : {
+                    "type" : "string",
+                    "readOnly" : true
+                  },
+                  "bookId" : {
+                    "type" : "string",
+                    "minLength" : 1
+                  },
+                  "memberId" : {
+                    "type" : "string",
+                    "minLength" : 1
+                  },
+                  "days" : {
+                    "type" : "integer",
+                    "minimum" : 1,
+                    "maximum" : 3650
+                  },
+                  "status" : {
+                    "type" : "string",
+                    "readOnly" : true,
+                    "enum" : [ "requested", "active", "rejected", "returned" ],
+                    "default" : "requested"
+                  }
+                },
+                "examples" : [ {
+                  "bookId" : "book-1",
+                  "memberId" : "member-1",
+                  "days" : 14
+                }, {
+                  "bookId" : "book-2",
+                  "memberId" : "member-2",
+                  "days" : 28
+                } ]
+              },
+              "Problem" : {
+                "type" : "object",
+                "required" : [ "status", "detail" ],
+                "properties" : {
+                  "status" : {
+                    "type" : "integer"
+                  },
+                  "detail" : {
+                    "type" : "string"
+                  }
+                }
+              }
+            },
+            "requestBodies" : {
+              "Book" : {
+                "required" : true,
+                "content" : {
+                  "application/json" : {
+                    "schema" : {
+                      "$ref" : "#/components/schemas/Book"
+                    }
+                  }
+                }
+              },
+              "Member" : {
+                "required" : true,
+                "content" : {
+                  "application/json" : {
+                    "schema" : {
+                      "$ref" : "#/components/schemas/Member"
+                    }
+                  }
+                }
+              },
+              "Loan" : {
+                "required" : true,
+                "content" : {
+                  "application/json" : {
+                    "schema" : {
+                      "$ref" : "#/components/schemas/Loan"
+                    }
+                  }
+                }
+              }
+            },
+            "responses" : {
+              "Invalid" : {
+                "description" : "The request breaks the contract",
+                "content" : {
+                  "application/problem+json" : {
+                    "schema" : {
+                      "$ref" : "#/components/schemas/Problem"
+                    }
+                  }
+                }
+              },
+              "NotFound" : {
+                "description" : "No such item",
+                "content" : {
+                  "application/problem+json" : {
+                    "schema" : {
+                      "$ref" : "#/components/schemas/Problem"
+                    }
+                  }
+                }
+              },
+              "Conflict" : {
+                "description" : "Not allowed in this state",
+                "content" : {
+                  "application/problem+json" : {
+                    "schema" : {
+                      "$ref" : "#/components/schemas/Problem"
+                    }
+                  }
+                }
+              },
+              "RuleViolated" : {
+                "description" : "A business rule forbids it",
+                "content" : {
+                  "application/problem+json" : {
+                    "schema" : {
+                      "$ref" : "#/components/schemas/Problem"
+                    }
+                  }
+                }
+              },
+              "Book" : {
+                "description" : "One book",
+                "content" : {
+                  "application/json" : {
+                    "schema" : {
+                      "$ref" : "#/components/schemas/Book"
+                    }
+                  }
+                }
+              },
+              "Books" : {
+                "description" : "One page of books",
+                "headers" : {
+                  "X-Total-Count" : {
+                    "$ref" : "#/components/headers/total"
+                  }
+                },
+                "content" : {
+                  "application/json" : {
+                    "schema" : {
+                      "type" : "array",
+                      "items" : {
+                        "$ref" : "#/components/schemas/Book"
+                      }
+                    }
+                  }
+                }
+              },
+              "Member" : {
+                "description" : "One member",
+                "content" : {
+                  "application/json" : {
+                    "schema" : {
+                      "$ref" : "#/components/schemas/Member"
+                    }
+                  }
+                }
+              },
+              "Members" : {
+                "description" : "All members",
+                "content" : {
+                  "application/json" : {
+                    "schema" : {
+                      "type" : "array",
+                      "items" : {
+                        "$ref" : "#/components/schemas/Member"
+                      }
+                    }
+                  }
+                }
+              },
+              "Loan" : {
+                "description" : "One loan",
+                "content" : {
+                  "application/json" : {
+                    "schema" : {
+                      "$ref" : "#/components/schemas/Loan"
+                    }
+                  }
+                }
+              },
+              "Loans" : {
+                "description" : "All loans",
+                "content" : {
+                  "application/json" : {
+                    "schema" : {
+                      "type" : "array",
+                      "items" : {
+                        "$ref" : "#/components/schemas/Loan"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "properties" : [ "author", "id", "title", "year" ],
+        "parameters" : {
+          "limit" : {
+            "name" : "limit",
+            "in" : "query",
+            "schema" : {
+              "type" : "integer",
+              "minimum" : 1,
+              "maximum" : 100,
+              "default" : 20
+            }
+          },
+          "offset" : {
+            "name" : "offset",
+            "in" : "query",
+            "schema" : {
+              "type" : "integer",
+              "format" : "int64",
+              "minimum" : 0,
+              "maximum" : 9223372036854775807,
+              "default" : 0
+            }
+          },
+          "q" : {
+            "name" : "q",
+            "in" : "query",
+            "description" : "Text to search for",
+            "schema" : {
+              "type" : "string",
+              "minLength" : 1
+            }
+          }
+        },
+        "countsTotal" : true,
+        "versioning" : {
+          "answered" : false,
+          "expected" : false
+        },
+        "access" : {
+          "Create" : {
+            "open" : true,
+            "alternatives" : [ ]
+          },
+          "Delete" : {
+            "open" : true,
+            "alternatives" : [ ]
+          },
+          "List" : {
+            "open" : true,
+            "alternatives" : [ ]
+          },
+          "Read" : {
+            "open" : true,
+            "alternatives" : [ ]
+          },
+          "Update" : {
+            "open" : true,
+            "alternatives" : [ ]
+          }
+        },
+        "delegates" : {
+          "driving" : "rest",
+          "usecase" : "crud",
+          "driven" : "sql"
+        },
+        "table" : "books",
+        "columns" : {
+          "author" : "author",
+          "id" : "id",
+          "title" : "title",
+          "year" : "year"
+        },
+        "state" : null,
+        "actions" : { },
+        "receive" : { },
+        "send" : { },
+        "hooks" : { }
+      },
+      "/loans" : {
+        "name" : "Loan",
+        "http" : true,
+        "operations" : [ "Approve", "Create", "List", "Read", "Reject", "Return" ],
+        "schema" : {
+          "type" : "object",
+          "additionalProperties" : false,
+          "required" : [ "id", "bookId", "memberId", "days", "status" ],
+          "properties" : {
+            "id" : {
+              "type" : "string",
+              "readOnly" : true
+            },
+            "bookId" : {
+              "type" : "string",
+              "minLength" : 1
+            },
+            "memberId" : {
+              "type" : "string",
+              "minLength" : 1
+            },
+            "days" : {
+              "type" : "integer",
+              "minimum" : 1,
+              "maximum" : 3650
+            },
+            "status" : {
+              "type" : "string",
+              "readOnly" : true,
+              "enum" : [ "requested", "active", "rejected", "returned" ],
+              "default" : "requested"
+            }
+          },
+          "examples" : [ {
+            "bookId" : "book-1",
+            "memberId" : "member-1",
+            "days" : 14
+          }, {
+            "bookId" : "book-2",
+            "memberId" : "member-2",
+            "days" : 28
+          } ],
+          "components" : {
+            "parameters" : {
+              "id" : {
+                "name" : "id",
+                "in" : "path",
+                "required" : true,
+                "schema" : {
+                  "type" : "string"
+                }
+              },
+              "q" : {
+                "name" : "q",
+                "in" : "query",
+                "description" : "Text to search for",
+                "schema" : {
+                  "type" : "string",
+                  "minLength" : 1
+                }
+              },
+              "limit" : {
+                "name" : "limit",
+                "in" : "query",
+                "schema" : {
+                  "type" : "integer",
+                  "minimum" : 1,
+                  "maximum" : 100,
+                  "default" : 20
+                }
+              },
+              "offset" : {
+                "name" : "offset",
+                "in" : "query",
+                "schema" : {
+                  "type" : "integer",
+                  "format" : "int64",
+                  "minimum" : 0,
+                  "maximum" : 9223372036854775807,
+                  "default" : 0
+                }
+              }
+            },
+            "headers" : {
+              "total" : {
+                "description" : "Number of items on all pages",
+                "schema" : {
+                  "type" : "integer"
+                }
+              }
+            },
+            "schemas" : {
+              "Book" : {
+                "type" : "object",
+                "additionalProperties" : false,
+                "required" : [ "id", "title" ],
+                "properties" : {
+                  "id" : {
+                    "type" : "string",
+                    "readOnly" : true
+                  },
+                  "title" : {
+                    "type" : "string",
+                    "minLength" : 1
+                  },
+                  "author" : {
+                    "type" : "string"
+                  },
+                  "year" : {
+                    "type" : "integer",
+                    "minimum" : 0,
+                    "maximum" : 9999
+                  }
+                },
+                "examples" : [ {
+                  "title" : "Dune",
+                  "author" : "Frank Herbert",
+                  "year" : 1965
+                }, {
+                  "title" : "Emma",
+                  "author" : "Jane Austen"
+                } ]
+              },
+              "Member" : {
+                "type" : "object",
+                "additionalProperties" : false,
+                "required" : [ "id", "name" ],
+                "properties" : {
+                  "id" : {
+                    "type" : "string",
+                    "readOnly" : true
+                  },
+                  "name" : {
+                    "type" : "string",
+                    "minLength" : 1
+                  },
+                  "email" : {
+                    "type" : "string"
+                  }
+                },
+                "examples" : [ {
+                  "name" : "Ada",
+                  "email" : "ada@example.org"
+                }, {
+                  "name" : "Grace"
+                } ]
+              },
+              "Loan" : {
+                "type" : "object",
+                "additionalProperties" : false,
+                "required" : [ "id", "bookId", "memberId", "days", "status" ],
+                "properties" : {
+                  "id" : {
+                    "type" : "string",
+                    "readOnly" : true
+                  },
+                  "bookId" : {
+                    "type" : "string",
+                    "minLength" : 1
+                  },
+                  "memberId" : {
+                    "type" : "string",
+                    "minLength" : 1
+                  },
+                  "days" : {
+                    "type" : "integer",
+                    "minimum" : 1,
+                    "maximum" : 3650
+                  },
+                  "status" : {
+                    "type" : "string",
+                    "readOnly" : true,
+                    "enum" : [ "requested", "active", "rejected", "returned" ],
+                    "default" : "requested"
+                  }
+                },
+                "examples" : [ {
+                  "bookId" : "book-1",
+                  "memberId" : "member-1",
+                  "days" : 14
+                }, {
+                  "bookId" : "book-2",
+                  "memberId" : "member-2",
+                  "days" : 28
+                } ]
+              },
+              "Problem" : {
+                "type" : "object",
+                "required" : [ "status", "detail" ],
+                "properties" : {
+                  "status" : {
+                    "type" : "integer"
+                  },
+                  "detail" : {
+                    "type" : "string"
+                  }
+                }
+              }
+            },
+            "requestBodies" : {
+              "Book" : {
+                "required" : true,
+                "content" : {
+                  "application/json" : {
+                    "schema" : {
+                      "$ref" : "#/components/schemas/Book"
+                    }
+                  }
+                }
+              },
+              "Member" : {
+                "required" : true,
+                "content" : {
+                  "application/json" : {
+                    "schema" : {
+                      "$ref" : "#/components/schemas/Member"
+                    }
+                  }
+                }
+              },
+              "Loan" : {
+                "required" : true,
+                "content" : {
+                  "application/json" : {
+                    "schema" : {
+                      "$ref" : "#/components/schemas/Loan"
+                    }
+                  }
+                }
+              }
+            },
+            "responses" : {
+              "Invalid" : {
+                "description" : "The request breaks the contract",
+                "content" : {
+                  "application/problem+json" : {
+                    "schema" : {
+                      "$ref" : "#/components/schemas/Problem"
+                    }
+                  }
+                }
+              },
+              "NotFound" : {
+                "description" : "No such item",
+                "content" : {
+                  "application/problem+json" : {
+                    "schema" : {
+                      "$ref" : "#/components/schemas/Problem"
+                    }
+                  }
+                }
+              },
+              "Conflict" : {
+                "description" : "Not allowed in this state",
+                "content" : {
+                  "application/problem+json" : {
+                    "schema" : {
+                      "$ref" : "#/components/schemas/Problem"
+                    }
+                  }
+                }
+              },
+              "RuleViolated" : {
+                "description" : "A business rule forbids it",
+                "content" : {
+                  "application/problem+json" : {
+                    "schema" : {
+                      "$ref" : "#/components/schemas/Problem"
+                    }
+                  }
+                }
+              },
+              "Book" : {
+                "description" : "One book",
+                "content" : {
+                  "application/json" : {
+                    "schema" : {
+                      "$ref" : "#/components/schemas/Book"
+                    }
+                  }
+                }
+              },
+              "Books" : {
+                "description" : "One page of books",
+                "headers" : {
+                  "X-Total-Count" : {
+                    "$ref" : "#/components/headers/total"
+                  }
+                },
+                "content" : {
+                  "application/json" : {
+                    "schema" : {
+                      "type" : "array",
+                      "items" : {
+                        "$ref" : "#/components/schemas/Book"
+                      }
+                    }
+                  }
+                }
+              },
+              "Member" : {
+                "description" : "One member",
+                "content" : {
+                  "application/json" : {
+                    "schema" : {
+                      "$ref" : "#/components/schemas/Member"
+                    }
+                  }
+                }
+              },
+              "Members" : {
+                "description" : "All members",
+                "content" : {
+                  "application/json" : {
+                    "schema" : {
+                      "type" : "array",
+                      "items" : {
+                        "$ref" : "#/components/schemas/Member"
+                      }
+                    }
+                  }
+                }
+              },
+              "Loan" : {
+                "description" : "One loan",
+                "content" : {
+                  "application/json" : {
+                    "schema" : {
+                      "$ref" : "#/components/schemas/Loan"
+                    }
+                  }
+                }
+              },
+              "Loans" : {
+                "description" : "All loans",
+                "content" : {
+                  "application/json" : {
+                    "schema" : {
+                      "type" : "array",
+                      "items" : {
+                        "$ref" : "#/components/schemas/Loan"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "properties" : [ "bookId", "days", "id", "memberId", "status" ],
+        "parameters" : {
+          "status" : {
+            "name" : "status",
+            "in" : "query",
+            "schema" : {
+              "type" : "string",
+              "enum" : [ "requested", "active", "rejected", "returned" ]
+            }
+          }
+        },
+        "countsTotal" : false,
+        "versioning" : {
+          "answered" : false,
+          "expected" : false
+        },
+        "access" : {
+          "Approve" : {
+            "open" : true,
+            "alternatives" : [ ]
+          },
+          "Create" : {
+            "open" : true,
+            "alternatives" : [ ]
+          },
+          "List" : {
+            "open" : true,
+            "alternatives" : [ ]
+          },
+          "Read" : {
+            "open" : true,
+            "alternatives" : [ ]
+          },
+          "Reject" : {
+            "open" : true,
+            "alternatives" : [ ]
+          },
+          "Return" : {
+            "open" : true,
+            "alternatives" : [ ]
+          }
+        },
+        "delegates" : {
+          "driving" : "rest",
+          "usecase" : "crud",
+          "driven" : "sql"
+        },
+        "table" : "loans",
+        "columns" : {
+          "bookId" : "book_id",
+          "days" : "days",
+          "id" : "id",
+          "memberId" : "member_id",
+          "status" : "status"
+        },
+        "state" : "status",
+        "actions" : {
+          "approve" : {
+            "from" : [ "requested" ],
+            "to" : "active",
+            "set" : { },
+            "input" : null
+          },
+          "reject" : {
+            "from" : [ "requested" ],
+            "to" : "rejected",
+            "set" : { },
+            "input" : null
+          },
+          "return" : {
+            "from" : [ "active" ],
+            "to" : "returned",
+            "set" : { },
+            "input" : null
+          }
+        },
+        "receive" : {
+          "desk.book-returned" : "return"
+        },
+        "send" : {
+          "Approve" : "loan.approved",
+          "Return" : "loan.returned"
+        },
+        "hooks" : {
+          "usecase.beforeCreate" : "atMostFourWeeks"
+        }
+      },
+      "/members" : {
+        "name" : "Member",
+        "http" : true,
+        "operations" : [ "Create", "Delete", "List", "Read", "Update" ],
+        "schema" : {
+          "type" : "object",
+          "additionalProperties" : false,
+          "required" : [ "id", "name" ],
+          "properties" : {
+            "id" : {
+              "type" : "string",
+              "readOnly" : true
+            },
+            "name" : {
+              "type" : "string",
+              "minLength" : 1
+            },
+            "email" : {
+              "type" : "string"
+            }
+          },
+          "examples" : [ {
+            "name" : "Ada",
+            "email" : "ada@example.org"
+          }, {
+            "name" : "Grace"
+          } ],
+          "components" : {
+            "parameters" : {
+              "id" : {
+                "name" : "id",
+                "in" : "path",
+                "required" : true,
+                "schema" : {
+                  "type" : "string"
+                }
+              },
+              "q" : {
+                "name" : "q",
+                "in" : "query",
+                "description" : "Text to search for",
+                "schema" : {
+                  "type" : "string",
+                  "minLength" : 1
+                }
+              },
+              "limit" : {
+                "name" : "limit",
+                "in" : "query",
+                "schema" : {
+                  "type" : "integer",
+                  "minimum" : 1,
+                  "maximum" : 100,
+                  "default" : 20
+                }
+              },
+              "offset" : {
+                "name" : "offset",
+                "in" : "query",
+                "schema" : {
+                  "type" : "integer",
+                  "format" : "int64",
+                  "minimum" : 0,
+                  "maximum" : 9223372036854775807,
+                  "default" : 0
+                }
+              }
+            },
+            "headers" : {
+              "total" : {
+                "description" : "Number of items on all pages",
+                "schema" : {
+                  "type" : "integer"
+                }
+              }
+            },
+            "schemas" : {
+              "Book" : {
+                "type" : "object",
+                "additionalProperties" : false,
+                "required" : [ "id", "title" ],
+                "properties" : {
+                  "id" : {
+                    "type" : "string",
+                    "readOnly" : true
+                  },
+                  "title" : {
+                    "type" : "string",
+                    "minLength" : 1
+                  },
+                  "author" : {
+                    "type" : "string"
+                  },
+                  "year" : {
+                    "type" : "integer",
+                    "minimum" : 0,
+                    "maximum" : 9999
+                  }
+                },
+                "examples" : [ {
+                  "title" : "Dune",
+                  "author" : "Frank Herbert",
+                  "year" : 1965
+                }, {
+                  "title" : "Emma",
+                  "author" : "Jane Austen"
+                } ]
+              },
+              "Member" : {
+                "type" : "object",
+                "additionalProperties" : false,
+                "required" : [ "id", "name" ],
+                "properties" : {
+                  "id" : {
+                    "type" : "string",
+                    "readOnly" : true
+                  },
+                  "name" : {
+                    "type" : "string",
+                    "minLength" : 1
+                  },
+                  "email" : {
+                    "type" : "string"
+                  }
+                },
+                "examples" : [ {
+                  "name" : "Ada",
+                  "email" : "ada@example.org"
+                }, {
+                  "name" : "Grace"
+                } ]
+              },
+              "Loan" : {
+                "type" : "object",
+                "additionalProperties" : false,
+                "required" : [ "id", "bookId", "memberId", "days", "status" ],
+                "properties" : {
+                  "id" : {
+                    "type" : "string",
+                    "readOnly" : true
+                  },
+                  "bookId" : {
+                    "type" : "string",
+                    "minLength" : 1
+                  },
+                  "memberId" : {
+                    "type" : "string",
+                    "minLength" : 1
+                  },
+                  "days" : {
+                    "type" : "integer",
+                    "minimum" : 1,
+                    "maximum" : 3650
+                  },
+                  "status" : {
+                    "type" : "string",
+                    "readOnly" : true,
+                    "enum" : [ "requested", "active", "rejected", "returned" ],
+                    "default" : "requested"
+                  }
+                },
+                "examples" : [ {
+                  "bookId" : "book-1",
+                  "memberId" : "member-1",
+                  "days" : 14
+                }, {
+                  "bookId" : "book-2",
+                  "memberId" : "member-2",
+                  "days" : 28
+                } ]
+              },
+              "Problem" : {
+                "type" : "object",
+                "required" : [ "status", "detail" ],
+                "properties" : {
+                  "status" : {
+                    "type" : "integer"
+                  },
+                  "detail" : {
+                    "type" : "string"
+                  }
+                }
+              }
+            },
+            "requestBodies" : {
+              "Book" : {
+                "required" : true,
+                "content" : {
+                  "application/json" : {
+                    "schema" : {
+                      "$ref" : "#/components/schemas/Book"
+                    }
+                  }
+                }
+              },
+              "Member" : {
+                "required" : true,
+                "content" : {
+                  "application/json" : {
+                    "schema" : {
+                      "$ref" : "#/components/schemas/Member"
+                    }
+                  }
+                }
+              },
+              "Loan" : {
+                "required" : true,
+                "content" : {
+                  "application/json" : {
+                    "schema" : {
+                      "$ref" : "#/components/schemas/Loan"
+                    }
+                  }
+                }
+              }
+            },
+            "responses" : {
+              "Invalid" : {
+                "description" : "The request breaks the contract",
+                "content" : {
+                  "application/problem+json" : {
+                    "schema" : {
+                      "$ref" : "#/components/schemas/Problem"
+                    }
+                  }
+                }
+              },
+              "NotFound" : {
+                "description" : "No such item",
+                "content" : {
+                  "application/problem+json" : {
+                    "schema" : {
+                      "$ref" : "#/components/schemas/Problem"
+                    }
+                  }
+                }
+              },
+              "Conflict" : {
+                "description" : "Not allowed in this state",
+                "content" : {
+                  "application/problem+json" : {
+                    "schema" : {
+                      "$ref" : "#/components/schemas/Problem"
+                    }
+                  }
+                }
+              },
+              "RuleViolated" : {
+                "description" : "A business rule forbids it",
+                "content" : {
+                  "application/problem+json" : {
+                    "schema" : {
+                      "$ref" : "#/components/schemas/Problem"
+                    }
+                  }
+                }
+              },
+              "Book" : {
+                "description" : "One book",
+                "content" : {
+                  "application/json" : {
+                    "schema" : {
+                      "$ref" : "#/components/schemas/Book"
+                    }
+                  }
+                }
+              },
+              "Books" : {
+                "description" : "One page of books",
+                "headers" : {
+                  "X-Total-Count" : {
+                    "$ref" : "#/components/headers/total"
+                  }
+                },
+                "content" : {
+                  "application/json" : {
+                    "schema" : {
+                      "type" : "array",
+                      "items" : {
+                        "$ref" : "#/components/schemas/Book"
+                      }
+                    }
+                  }
+                }
+              },
+              "Member" : {
+                "description" : "One member",
+                "content" : {
+                  "application/json" : {
+                    "schema" : {
+                      "$ref" : "#/components/schemas/Member"
+                    }
+                  }
+                }
+              },
+              "Members" : {
+                "description" : "All members",
+                "content" : {
+                  "application/json" : {
+                    "schema" : {
+                      "type" : "array",
+                      "items" : {
+                        "$ref" : "#/components/schemas/Member"
+                      }
+                    }
+                  }
+                }
+              },
+              "Loan" : {
+                "description" : "One loan",
+                "content" : {
+                  "application/json" : {
+                    "schema" : {
+                      "$ref" : "#/components/schemas/Loan"
+                    }
+                  }
+                }
+              },
+              "Loans" : {
+                "description" : "All loans",
+                "content" : {
+                  "application/json" : {
+                    "schema" : {
+                      "type" : "array",
+                      "items" : {
+                        "$ref" : "#/components/schemas/Loan"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "properties" : [ "email", "id", "name" ],
+        "parameters" : { },
+        "countsTotal" : false,
+        "versioning" : {
+          "answered" : false,
+          "expected" : false
+        },
+        "access" : {
+          "Create" : {
+            "open" : true,
+            "alternatives" : [ ]
+          },
+          "Delete" : {
+            "open" : true,
+            "alternatives" : [ ]
+          },
+          "List" : {
+            "open" : true,
+            "alternatives" : [ ]
+          },
+          "Read" : {
+            "open" : true,
+            "alternatives" : [ ]
+          },
+          "Update" : {
+            "open" : true,
+            "alternatives" : [ ]
+          }
+        },
+        "delegates" : {
+          "driving" : "rest",
+          "usecase" : "crud",
+          "driven" : "sql"
+        },
+        "table" : "members",
+        "columns" : {
+          "email" : "email",
+          "id" : "id",
+          "name" : "name"
+        },
+        "state" : null,
+        "actions" : { },
+        "receive" : { },
+        "send" : { },
+        "hooks" : { }
+      }
+    }
+  },
+  "problems" : [ ]
+}
