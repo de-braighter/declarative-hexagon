@@ -5,6 +5,7 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import cloud.debraighter.hexagon.library.Library;
 import cloud.debraighter.hexagon.messages.InMemoryBroker;
 import cloud.debraighter.hexagon.start.Scenarios;
+import cloud.debraighter.hexagon.start.Start;
 import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
@@ -60,7 +61,7 @@ class PageScenariosTest {
 
   private static void run(Path scenarios, String example) throws IOException {
     List<Scenarios.Result> results = Scenarios.read(scenarios).run(
-        EXAMPLES.resolve(example + "/weave.yaml"), name -> Library.registry(name, new InMemoryBroker()), new PageVisit(browser));
+        EXAMPLES.resolve(example + "/weave.yaml"), name -> Library.code(Start.registry(name, new InMemoryBroker())), new PageVisit(browser));
     assertEquals(List.of(), results.stream().filter(result -> result.failure() != null).toList());
   }
 }

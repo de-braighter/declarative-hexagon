@@ -45,7 +45,7 @@ A wrong name would make a scenario pass or fail for the wrong reason. So the per
 `Start` knows no hooks. An application that has some runs its scenarios from a test, with its own registry:
 
 ```java
-List<Scenarios.Result> results = Scenarios.read(file).run(weaveFile, database -> Library.registry(database, new InMemoryBroker()));
+List<Scenarios.Result> results = Scenarios.read(file).run(weaveFile, database -> Library.code(Start.registry(database, new InMemoryBroker())));
 ```
 
 The scenarios of the [library](../example/library/scenarios.yaml) run like this. Those of [expenses](../example/expenses/scenarios.yaml) and [tasks](../example/tasks/scenarios.yaml) need no code.
@@ -70,5 +70,6 @@ Without the variable `CHROME` this test does not run. The [driver](../java/examp
 
 ## Limits
 
+- An application [made of others](../README.md#applications-as-parts) has no scenarios yet. Those of its parts run for each part.
 - What arrives or leaves by message is not a step yet.
 - A step cannot wait or set the time.
