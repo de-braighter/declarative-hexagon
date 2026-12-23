@@ -1,0 +1,7 @@
+# yaml-language-server: $schema=../../schema/weave.schema.json
+openapi: openapi.yaml
+documents: documents.yaml
+
+resources:
+  /customers: {}
+  /invoices: {}

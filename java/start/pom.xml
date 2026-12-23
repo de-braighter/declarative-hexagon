@@ -44,6 +44,11 @@
     </dependency>
     <dependency>
       <groupId>cloud.debraighter</groupId>
+      <artifactId>hexagon-documents</artifactId>
+      <version>${project.version}</version>
+    </dependency>
+    <dependency>
+      <groupId>cloud.debraighter</groupId>
       <artifactId>hexagon-security</artifactId>
       <version>${project.version}</version>
     </dependency>

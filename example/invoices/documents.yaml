@@ -1,0 +1,15 @@
+# yaml-language-server: $schema=../../schema/documents.schema.json
+# One document per resource. An empty entry is the default document: the item's values as fields.
+documents:
+  /customers: {}
+  /invoices:
+    title: Invoice {number}
+    footer: "{title} | | {page} / {pages}"
+    body:
+      - "# Invoice {number}"
+      - fields:
+          Customer: customer
+          Date: date | date
+          Total: total | money
+      - if: note
+        text: "{note}"

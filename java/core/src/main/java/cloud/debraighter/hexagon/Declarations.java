@@ -34,12 +34,13 @@ import java.util.stream.Stream;
  * @param channels the channels of the AsyncAPI contract by address
  * @param title the title of the OpenAPI contract, or null
  * @param ui the file that says how the pages differ from the contract, or null
+ * @param documents the file that declares the documents of the resources, or null
  * @param problems everything that does not fit together
  */
 public record Declarations(Map<String, Resource> resources, Map<String, Channels.Channel> channels,
-    String title, Path ui, List<String> problems) {
+    String title, Path ui, Path documents, List<String> problems) {
   /** The weave file. */
-  record WeaveFile(String openapi, String asyncapi, String rules, String compositions, String pins, String archive, String ui,
+  record WeaveFile(String openapi, String asyncapi, String rules, String compositions, String pins, String archive, String ui, String documents,
       Map<String, JsonNode> context, Resource.Delegates delegates, Map<String, Special> resources) {}
 
   /** What is different about one resource. Everything is optional. */
@@ -75,6 +76,17 @@ public record Declarations(Map<String, Resource> resources, Map<String, Channels
       YAMLMapper.builder().enable(StreamReadFeature.STRICT_DUPLICATE_DETECTION)
           .enable(DeserializationFeature.USE_BIG_DECIMAL_FOR_FLOATS).build();
 
+  /**
+   * The OpenAPI contract as the skeleton reads it: what it borrows from another file is in its place.
+   * A test that derives its cases from the contract reads it the same way.
+   */
+  public static JsonNode contract(Path file) throws IOException {
+    List<String> problems = new ArrayList<>();
+    JsonNode document = OpenApi.read(file, STRICT_YAML, problems);
+    if (!problems.isEmpty()) throw new IllegalArgumentException(file + ":\n- " + String.join("\n- ", problems));
+    return document;
+  }
+
   /** Mistakes in how the files fit together are collected as problems. A malformed weave file is thrown at once. */
   public static Declarations read(Path weaveFile) throws IOException {
     JsonNode tree = STRICT_YAML.readTree(weaveFile.toFile());
@@ -85,7 +97,7 @@ public record Declarations(Map<String, Resource> resources, Map<String, Channels
     WeaveFile file = YAML.treeToValue(tree, WeaveFile.class);
     List<String> problems = new ArrayList<>();
     Path contractFile = file.openapi() == null ? null : weaveFile.resolveSibling(file.openapi());
-    JsonNode openapi = contractFile == null ? null : OpenApi.read(contractFile, STRICT_YAML);
+    JsonNode openapi = contractFile == null ? null : OpenApi.read(contractFile, STRICT_YAML, problems);
     if (openapi != null) problems.addAll(OpenApi.mistakes(openapi));
     Map<String, Contract.Entry> contract = openapi == null ? Map.of() : Contract.read(openapi, problems);
     Map<String, Channels.Channel> channels = file.asyncapi() == null ? Map.of()
@@ -100,7 +112,8 @@ public record Declarations(Map<String, Resource> resources, Map<String, Channels
         file.archive() == null ? null : weaveFile.resolveSibling(file.archive()).toAbsolutePath().normalize());
     Declarations declarations = new Declarations(new TreeMap<>(), channels,
         openapi == null ? null : openapi.path("info").path("title").asText(null),
-        file.ui() == null ? null : weaveFile.resolveSibling(file.ui()), problems);
+        file.ui() == null ? null : weaveFile.resolveSibling(file.ui()),
+        file.documents() == null ? null : weaveFile.resolveSibling(file.documents()), problems);
 
     Set<String> paths = new TreeSet<>(contract.keySet());
     paths.addAll(file.resources().keySet());
