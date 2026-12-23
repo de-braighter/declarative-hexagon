@@ -1,0 +1,75 @@
+{
+  "model" : {
+    "title" : "Notes",
+    "ui" : null,
+    "documents" : null,
+    "parts" : { },
+    "hide" : [ ],
+    "required" : { },
+    "channels" : { },
+    "resources" : {
+      "/notes" : {
+        "name" : "Note",
+        "http" : true,
+        "operations" : [ "List" ],
+        "schema" : {
+          "type" : "object",
+          "properties" : {
+            "id" : {
+              "type" : "string",
+              "readOnly" : true
+            },
+            "text" : {
+              "type" : "string"
+            }
+          },
+          "components" : {
+            "schemas" : {
+              "Note" : {
+                "type" : "object",
+                "properties" : {
+                  "id" : {
+                    "type" : "string",
+                    "readOnly" : true
+                  },
+                  "text" : {
+                    "type" : "string"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "properties" : [ "id", "text" ],
+        "parameters" : { },
+        "countsTotal" : false,
+        "versioning" : {
+          "answered" : false,
+          "expected" : false
+        },
+        "access" : {
+          "List" : {
+            "open" : true,
+            "alternatives" : [ ]
+          }
+        },
+        "delegates" : {
+          "driving" : "rest",
+          "usecase" : "crud",
+          "driven" : "sql"
+        },
+        "table" : "notes",
+        "columns" : {
+          "id" : "id",
+          "text" : "text"
+        },
+        "state" : null,
+        "actions" : { },
+        "receive" : { },
+        "send" : { },
+        "hooks" : { }
+      }
+    }
+  },
+  "problems" : [ "openapi: only the versions 3.0 and 3.1 are supported, found '2.0.0'" ]
+}

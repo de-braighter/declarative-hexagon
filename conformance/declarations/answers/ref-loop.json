@@ -1,0 +1,13 @@
+{
+  "model" : {
+    "title" : "Notes",
+    "ui" : null,
+    "documents" : null,
+    "parts" : { },
+    "hide" : [ ],
+    "required" : { },
+    "channels" : { },
+    "resources" : { }
+  },
+  "problems" : [ "$ref a.yaml#/Note in b.yaml: leads back to itself", "/notes: the item schema needs a read-only string property 'id'", "/notes: woven, but there is no usable resource in the contract" ]
+}

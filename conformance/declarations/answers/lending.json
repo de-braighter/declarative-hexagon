@@ -1,0 +1,22 @@
+{
+  "model" : {
+    "title" : null,
+    "ui" : null,
+    "documents" : null,
+    "parts" : {
+      "library" : {
+        "use" : "../library/weave.yaml",
+        "at" : "/library"
+      },
+      "desk" : {
+        "use" : "../desk/weave.yaml",
+        "at" : "/desk"
+      }
+    },
+    "hide" : [ "loan.approved" ],
+    "required" : { },
+    "channels" : { },
+    "resources" : { }
+  },
+  "problems" : [ ]
+}

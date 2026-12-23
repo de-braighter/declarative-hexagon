@@ -1,0 +1,10 @@
+{"label": "a key twice", "document": "r: {inputs: {}, result: 1, result: 2}", "invalid": "compile"}
+{"label": "a guard that is not a boolean", "document": "r: {inputs: {}, guard: 1, result: 1}", "invalid": "compile"}
+{"label": "an unknown name", "document": "r: {inputs: {}, result: missing}", "invalid": "compile"}
+{"label": "a derivation that reads a later one", "document": "r: {inputs: {}, derive: [{x: y}, {y: 1}], result: x}", "invalid": "compile"}
+{"label": "branches of two types", "document": "r: {inputs: {}, result: 1 if true else 'invalid'}", "invalid": "compile"}
+{"label": "an unknown operation", "document": "r: {inputs: {}, result: unknown(3)}", "invalid": "compile"}
+{"label": "rounding to more than 18 places", "document": "r: {inputs: {}, result: round(1, 19, HALF_UP)}", "invalid": "compile"}
+{"label": "a step that changes the type of its accumulator", "document": "r: {inputs: {}, fold: 2, seed: true, step: acc + 1}", "invalid": "compile"}
+{"label": "a comparison with a word outside the enumeration", "document": "r: {inputs: {s: [Draft, Requested]}, result: \"s == 'Drfat'\"}", "invalid": "compile"}
+{"label": "a schema that cannot be found", "document": "r: {inputs: {x: 'shop#/unknown'}, result: x}", "invalid": "compile"}

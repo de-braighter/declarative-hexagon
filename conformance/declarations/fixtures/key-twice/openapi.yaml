@@ -1,0 +1,4 @@
+openapi: 3.1.0
+info: { title: Notes, version: 1.0.0 }
+info: { title: Twice, version: 1.0.0 }
+paths: {}

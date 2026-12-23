@@ -112,14 +112,26 @@ public final class Weaver {
    *     its name, such as library, or lending.library for a part of a part
    */
   public static Application application(Path weaveFile, Function<String, Registry> registries) throws IOException {
+    return application(weaveFile, null, registries);
+  }
+
+  /**
+   * The same for a weave file that fills open places with set. The weave file chooses among the offers of
+   * the catalogue, and the registries bring only what is the application's own, such as its hooks.
+   *
+   * @param registries may give null for a part that has no code of its own
+   */
+  public static Application application(Path weaveFile, Catalogue catalogue, Function<String, Registry> registries)
+      throws IOException {
     Read read = read(weaveFile, "", new ArrayDeque<>());
     List<String> problems = new ArrayList<>();
     claims(read, problems);
     raise(weaveFile, problems);
     // Every part is checked before the first one is built, so a mistake in one leaves no other half started.
-    Map<String, Registry> asked = new HashMap<>();
-    Function<String, Registry> once = part -> asked.computeIfAbsent(part, registries);
-    check(read, once);
+    // First what the files say about themselves, so that a place set twice or misspelled is named as such.
+    if (sound(read)) description(read);
+    Function<String, Registry> once = filled(read, catalogue, registries);
+    checked(read, once);
     Description description = description(read);
     Application built = build(read, once, Map.of());
     return new Application(built.resources(), built.files(), built.signIn(), built.parts(), description.hidden());
@@ -137,12 +149,83 @@ public final class Weaver {
 
   /** The same for a weave file that is made of others, see {@link #application(Path, Function)}. */
   public static void check(Path weaveFile, Function<String, Registry> registries) throws IOException {
+    check(weaveFile, null, registries);
+  }
+
+  /** The same for a weave file that fills open places with set, see {@link #application(Path, Catalogue, Function)}. */
+  public static void check(Path weaveFile, Catalogue catalogue, Function<String, Registry> registries) throws IOException {
     Read read = read(weaveFile, "", new ArrayDeque<>());
     List<String> problems = new ArrayList<>();
     claims(read, problems);
     raise(weaveFile, problems);
-    check(read, registries);
-    description(read);
+    if (sound(read)) description(read);
+    checked(read, filled(read, catalogue, registries));
+  }
+
+  /** Whether the files could be read without a mistake. Otherwise the check of every part says more. */
+  private static boolean sound(Read read) {
+    return read.declarations().problems().isEmpty() && read.parts().values().stream().allMatch(Weaver::sound);
+  }
+
+  /**
+   * The registries with what the weave files set. Every part is asked once, so a part has one registry
+   * however often it is looked at.
+   */
+  private static Function<String, Registry> filled(Read read, Catalogue catalogue, Function<String, Registry> registries) {
+    Map<String, List<Aspect>> chosen = new HashMap<>();
+    List<String> problems = new ArrayList<>();
+    choose(read, Map.of(), catalogue, chosen, problems);
+    raise(read.file(), problems);
+    Map<String, Registry> asked = new HashMap<>();
+    return part -> asked.computeIfAbsent(part, name -> {
+      Registry registry = registries.apply(name);
+      List<Aspect> aspects = chosen.getOrDefault(name, List.of());
+      if (registry == null && !aspects.isEmpty()) registry = new Registry();
+      for (Aspect aspect : aspects) registry.with(aspect);
+      return registry;
+    });
+  }
+
+  /**
+   * Finds for every file what fills its places: what the file sets itself, or else what a file around it sets.
+   *
+   * @param around what the files around this one set, by the place as this file names it
+   */
+  private static void choose(Read read, Map<String, String> around, Catalogue catalogue, Map<String, List<Aspect>> chosen,
+      List<String> problems) {
+    Map<String, String> set = read.declarations().set();
+    String where = read.name().isEmpty() ? "" : "in part " + read.name() + ": ";
+    if (catalogue == null && !set.isEmpty()) {
+      problems.add(where + "set needs a catalogue to choose from, so start with application(weaveFile, catalogue, registries)");
+      return;
+    }
+    set.forEach((place, name) -> {
+      Catalogue.Offer offer = catalogue.offers.get(name);
+      String contract = Description.contract(place);
+      if (offer == null) {
+        problems.add(where + "set: the catalogue has no '" + name + "' for " + place + ", known are " + catalogue.offers.keySet());
+      } else if (!offer.contract().equals(contract)) {
+        problems.add(where + "set: " + place + " takes a " + contract + ", and '" + name + "' is a " + offer.contract());
+      }
+    });
+    Map<String, String> here = new HashMap<>(around);
+    here.putAll(set);
+    if (!read.declarations().resources().isEmpty()) {
+      for (String contract : Description.CONTRACTS) {
+        Catalogue.Offer offer = here.containsKey(contract) ? catalogue.offers.get(here.get(contract)) : null;
+        if (offer != null && offer.contract().equals(contract)) {
+          chosen.computeIfAbsent(read.name(), name -> new ArrayList<>()).add(offer.aspect().apply(read.name()));
+        }
+      }
+    }
+    read.parts().forEach((name, part) -> {
+      Map<String, String> inside = new HashMap<>();
+      here.forEach((place, offer) -> {
+        if (place.equals(Description.HTTP) || place.equals(Description.BROKER)) inside.put(place, offer);
+        else if (place.startsWith(name + ".")) inside.put(place.substring(name.length() + 1), offer);
+      });
+      choose(part, inside, catalogue, chosen, problems);
+    });
   }
 
   /**
@@ -163,8 +246,32 @@ public final class Weaver {
     read.parts().forEach((name, part) -> parts.put(name, description(part)));
     List<String> problems = new ArrayList<>();
     Description description = Description.of(read.declarations(), parts, problems);
+    for (Path contract : read.declarations().keeps()) {
+      Path target = contract.toAbsolutePath().normalize();
+      if (!Files.isRegularFile(target)) {
+        problems.add("implements: there is no weave file at " + target);
+        continue;
+      }
+      try {
+        Deque<Path> around = new ArrayDeque<>();
+        around.push(read.file());
+        description.breaks(description(read(target, "", around)))
+            .forEach(broken -> problems.add("implements " + read.file().getParent().relativize(target) + ": " + broken));
+      } catch (IOException e) {
+        problems.add("implements: " + target + " cannot be read");
+      }
+    }
     raise(read.file(), problems);
     return description;
+  }
+
+  /** A contract says what holds and has no inside, so neither it nor an application made of it can run. */
+  private static void runnable(Read read) {
+    if (read.declarations().contract()) {
+      raise(read.file(), List.of((read.name().isEmpty() ? "this" : "part '" + read.name() + "'")
+          + " is a contract: it says what holds and has no inside, so it cannot run. Run an application that implements it"));
+    }
+    read.parts().values().forEach(Weaver::runnable);
   }
 
   private static void check(Read read, Function<String, Registry> registries) {
@@ -176,6 +283,47 @@ public final class Weaver {
     }
     raise(read.file(), weaver == null ? read.declarations().problems() : weaver.problems);
     read.parts().values().forEach(part -> check(part, registries));
+  }
+
+  /** Checks every file, and says with a mistake which places nobody has filled. */
+  private static void checked(Read read, Function<String, Registry> registries) {
+    runnable(read);
+    try {
+      check(read, registries);
+    } catch (IllegalArgumentException e) {
+      Set<String> open = new TreeSet<>();
+      open(read, registries, open);
+      if (open.isEmpty()) throw e;
+      throw new IllegalArgumentException(e.getMessage() + "\nStill open: " + String.join(", ", open)
+          + ". Somebody has to bring these before the application can run, see Weaver.describe.", e);
+    }
+  }
+
+  /**
+   * The places of {@link Description#open()} that the registries do not fill: no registry for the part, no
+   * adapter of the name the weave file asks for, or nobody who carries messages.
+   */
+  public static Set<String> open(Path weaveFile, Function<String, Registry> registries) throws IOException {
+    Read read = read(weaveFile, "", new ArrayDeque<>());
+    Set<String> open = new TreeSet<>();
+    open(read, registries, open);
+    return open;
+  }
+
+  private static void open(Read read, Function<String, Registry> registries, Set<String> open) {
+    Registry registry = registries.apply(read.name());
+    for (Resource resource : read.declarations().resources().values()) {
+      if (resource.http() && (registry == null || !registry.driving.containsKey(resource.delegates().driving()))) {
+        open.add(Description.HTTP);
+      }
+      if ((!resource.receive().isEmpty() || !resource.send().isEmpty()) && (registry == null || registry.messaging == null)) {
+        open.add(Description.BROKER);
+      }
+      if (registry == null || !registry.driven.containsKey(resource.delegates().driven())) {
+        open.add(read.name().isEmpty() ? Description.STORE : read.name() + "." + Description.STORE);
+      }
+    }
+    read.parts().values().forEach(part -> open(part, registries, open));
   }
 
   private static final String NO_PAGES = "the pages of a part are not served yet, so its registry must have none";

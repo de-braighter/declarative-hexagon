@@ -2,7 +2,7 @@
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "https://github.com/de-braighter/declarative-hexagon/schema/documents.schema.json",
   "title": "Documents",
-  "description": "Declares the documents of an application: what a resource's item looks like on paper. A definition has the form of portloom's doc, in its core: it reads and compares, and computes no value, since a rule computes.",
+  "description": "Declares the documents of an application: what a resource's item looks like on paper. A definition has the form of document.schema.json, in its core: it reads and compares, and computes no value, since a rule computes.",
   "type": "object",
   "additionalProperties": false,
   "properties": {
