@@ -1,0 +1,17 @@
+# yaml-language-server: $schema=../../schema/weave.schema.json
+# A contract only: what somebody has to offer to be the place where borrowed books are picked up.
+# It has no inside and nobody can run it. The desk is one application that implements it.
+contract: true
+openapi: ../desk/openapi.yaml
+asyncapi: ../desk/asyncapi.yaml
+
+resources:
+  /pickups:
+    state: status
+    actions:
+      collect: { from: waiting, to: collected }
+      return: { from: collected, to: returned }
+    receive:
+      loan.approved: create
+    send:
+      return: desk.book-returned

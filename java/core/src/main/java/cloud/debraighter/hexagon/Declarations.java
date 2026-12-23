@@ -37,32 +37,41 @@ import java.util.stream.Stream;
  * @param documents the file that declares the documents of the resources, or null
  * @param parts the weave files this one is made of, by the name it gives them
  * @param hide what the application does not offer to the outside: a path, a call or the address of a message
+ * @param contract whether the file is a contract only: it says what holds and has no inside, so nobody can run it
+ * @param keeps the weave files of the contracts this application says it implements
+ * @param set what fills an open place, by the place: the name of an offer in the catalogue
  * @param required by path and address, whether somebody outside must send a received message
  * @param problems everything that does not fit together
  */
 public record Declarations(Map<String, Resource> resources, Map<String, Channels.Channel> channels,
     String title, Path ui, Path documents, Map<String, Mount> parts, List<String> hide,
-    Map<String, Map<String, Boolean>> required, List<String> problems) {
+    Map<String, String> set, boolean contract, List<Path> keeps, Map<String, Map<String, Boolean>> required, List<String> problems) {
   /**
    * Another weave file as a part of this one.
    *
+   * @param weaveFile the weave file of the part, or of the contract an open part asks for
    * @param at the path under which its resources are reached, or null if they keep their paths
+   * @param open whether the part is only asked for: the file is a contract, and set chooses who keeps it
    */
-  public record Mount(Path weaveFile, String at) {}
+  public record Mount(Path weaveFile, String at, boolean open) {}
 
   /** The weave file. */
   record WeaveFile(String openapi, String asyncapi, String rules, String compositions, String pins, String archive, String ui, String documents,
       Map<String, JsonNode> context, Resource.Delegates delegates, Map<String, Special> resources, Map<String, Use> parts,
-      List<String> hide) {
+      List<String> hide, Map<String, String> set, Boolean contract,
+      @com.fasterxml.jackson.annotation.JsonProperty("implements") List<String> keeps) {
     WeaveFile {
       resources = resources == null ? Map.of() : resources;
       parts = parts == null ? Map.of() : parts;
       hide = hide == null ? List.of() : hide;
+      set = set == null ? Map.of() : set;
+      contract = contract != null && contract;
+      keeps = keeps == null ? List.of() : keeps;
     }
   }
 
   /** A part as the weave file names it. */
-  record Use(String use, String at) {}
+  record Use(String use, String at, String contract) {}
 
   /** What is different about one resource. Everything is optional. */
   record Special(
@@ -136,9 +145,10 @@ public record Declarations(Map<String, Resource> resources, Map<String, Channels
     Declarations declarations = new Declarations(new TreeMap<>(), channels,
         openapi == null ? null : openapi.path("info").path("title").asText(null),
         file.ui() == null ? null : weaveFile.resolveSibling(file.ui()),
-        file.documents() == null ? null : weaveFile.resolveSibling(file.documents()), new LinkedHashMap<>(), file.hide(), new TreeMap<>(), problems);
+        file.documents() == null ? null : weaveFile.resolveSibling(file.documents()), new LinkedHashMap<>(), file.hide(), new TreeMap<>(file.set()), file.contract(),
+        file.keeps().stream().map(weaveFile::resolveSibling).toList(), new TreeMap<>(), problems);
     file.parts().forEach((name, part) ->
-        declarations.parts().put(name, new Mount(weaveFile.resolveSibling(part.use()), part.at())));
+        declarations.parts().put(name, new Mount(weaveFile.resolveSibling(part.use() == null ? part.contract() : part.use()), part.at(), part.use() == null)));
 
     Set<String> paths = new TreeSet<>(contract.keySet());
     paths.addAll(file.resources().keySet());

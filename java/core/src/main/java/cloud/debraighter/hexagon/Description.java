@@ -25,6 +25,13 @@ public record Description(SortedSet<String> calls, SortedSet<String> sends, List
   public static final String HTTP = "http";
   public static final String BROKER = "broker";
   public static final String STORE = "store";
+  /** The contracts an open place can ask for. A place is named after its contract, with the names of the parts before it. */
+  public static final List<String> CONTRACTS = List.of(HTTP, BROKER, STORE);
+
+  /** The contract an open place asks for: store for library.store. */
+  public static String contract(String place) {
+    return place.substring(place.lastIndexOf('.') + 1);
+  }
 
   /**
    * A message the application receives from the outside.
@@ -59,6 +66,21 @@ public record Description(SortedSet<String> calls, SortedSet<String> sends, List
 
   private boolean required(Need need) {
     return need.explicit() != null ? need.explicit() : !calls.contains(need.call());
+  }
+
+  /**
+   * What is missing for this application to stand where the contract is asked for. It fits when it offers
+   * at least what the contract offers, and needs at most what the contract needs or listens to.
+   */
+  public List<String> breaks(Description contract) {
+    List<String> breaks = new ArrayList<>();
+    contract.calls().stream().filter(call -> !calls.contains(call))
+        .forEach(call -> breaks.add("the contract offers " + call + ", and this application does not"));
+    contract.sends().stream().filter(address -> !sends.contains(address))
+        .forEach(address -> breaks.add("the contract sends " + address + ", and this application does not"));
+    required().stream().filter(address -> contract.needs().stream().noneMatch(need -> need.address().equals(address)))
+        .forEach(address -> breaks.add("this application needs " + address + ", and the contract does not say that anybody has to send it"));
+    return breaks;
   }
 
   /** The call of an operation on a resource, as a contract writes it. */
@@ -97,10 +119,23 @@ public record Description(SortedSet<String> calls, SortedSet<String> sends, List
       part.hidden().forEach(call -> hidden.add(moved(call, place)));
       part.sends().forEach(address -> sent.add(new Sent(address, name)));
       part.open().forEach(slot -> open.add(slot.equals(HTTP) || slot.equals(BROKER) ? slot : name + "." + slot));
+      // A part that is only asked for is a place of its own, until a weave file sets who keeps the contract.
+      if (declarations.parts().get(name).open()) open.add(name);
       // Whether a part needs a message is the part's affair, so its answer stands one level up.
       part.needs().forEach(need -> received.add(new Need(need.address(), name + " " + need.by(), moved(need.call(), place),
           part.required(need))));
     });
+
+    // What the weave file fills is open no more, so nobody further out can fill it a second time.
+    for (String place : declarations.set().keySet()) {
+      if (!open.remove(place)) problems.add("set: there is no open place '" + place + "', open are " + open);
+    }
+
+    // A contract has no inside, so there is nothing to bring.
+    if (declarations.contract()) {
+      if (!declarations.set().isEmpty()) problems.add("set: a contract has no inside, so it has no place to fill");
+      open.clear();
+    }
 
     List<String> wired = new ArrayList<>();
     List<Need> needs = new ArrayList<>();

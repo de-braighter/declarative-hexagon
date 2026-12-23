@@ -1,0 +1,82 @@
+import type { Access } from "./access.ts";
+import type { Versioning } from "./contract-entry.ts";
+import type { Input } from "./contract-operation.ts";
+import type { Json, JsonObject } from "./json.ts";
+import { type OperationSet, withCapitalOf } from "./operation.ts";
+import type { Transition } from "./weave-file.ts";
+
+/** The parts that every resource takes, unless the weave file names others. */
+export const DefaultPart = { driving: "rest", usecase: "crud", driven: "sql" } as const;
+export type DefaultPart = (typeof DefaultPart)[keyof typeof DefaultPart];
+
+/** Reserved physical column used by SQL adapters for conditional writes. */
+export const REVISION_COLUMN = "__hexagon_revision";
+
+/** The names of the three parts of a resource. */
+export interface Parts {
+  readonly driving: string;
+  readonly usecase: string;
+  readonly driven: string;
+}
+
+/** An action with what the contract lets the caller give, if anything. */
+export interface Action extends Transition {
+  readonly input?: Input;
+}
+
+/** What the rules say of a binding of a hook to a rule. */
+export interface RuleBinding {
+  readonly name: string;
+  /** The properties whose value the rule gives. */
+  readonly outputs: ReadonlySet<string>;
+  /** Whether the rule reads what is stored of the item. */
+  readonly usesStored: boolean;
+}
+
+/** Everything there is to know about one resource: its contract and the differences from the weave file. */
+export interface Resource {
+  readonly path: string;
+  /** The name of the item schema, such as Customer. */
+  readonly name: string;
+  /** Whether the OpenAPI contract offers the resource; otherwise it lives on messages only. */
+  readonly http: boolean;
+  readonly operations: OperationSet;
+  readonly schema: JsonObject;
+  readonly properties: ReadonlyMap<string, Json>;
+  readonly parameters: ReadonlyMap<string, JsonObject>;
+  readonly countsTotal: boolean;
+  readonly versioning: Versioning;
+  /** Who may call which operation, by the operation's name. */
+  readonly accesses: ReadonlyMap<string, Access>;
+  readonly parts: Parts;
+  readonly table: string;
+  readonly columns: ReadonlyMap<string, string>;
+  readonly state?: string;
+  readonly actions: ReadonlyMap<string, Action>;
+  /** The operation to call, by channel. */
+  readonly receive: ReadonlyMap<string, string>;
+  /** Whether somebody outside must send a received message, by address, as the weave file says. */
+  readonly required: ReadonlyMap<string, boolean>;
+  /** The channel to send on, by the operation's name. */
+  readonly send: ReadonlyMap<string, string>;
+  /** The names of the hooks by their point. */
+  readonly hookNames: ReadonlyMap<string, string>;
+  readonly ruleBindings: ReadonlyMap<string, RuleBinding>;
+}
+
+/** Whether the store has to keep a revision of every item, for its rules or for the ETag. */
+export const tracksRevision = (resource: Resource): boolean =>
+  resource.versioning.answered ||
+  [...resource.ruleBindings.values()].some((binding) => binding.usesStored || binding.outputs.size > 0);
+
+export const snakeCaseOf = (name: string): string =>
+  name
+    .replace(/([a-z0-9])([A-Z])/g, "$1_$2")
+    .replaceAll("-", "_")
+    .toLowerCase();
+
+/** The last segment of a path, such as things of /api/things. */
+export const lastSegmentOf = (path: string): string => path.slice(path.lastIndexOf("/") + 1);
+
+/** The name of an item that only messages describe, from its path. */
+export const itemNameOf = (path: string): string => withCapitalOf(lastSegmentOf(path));

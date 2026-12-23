@@ -1,0 +1,53 @@
+import type { Entry } from "./contract-entry.ts";
+import type { Json } from "./json.ts";
+import type { Parts, RuleBinding } from "./resource.ts";
+import { Refused } from "./weave-file.ts";
+
+/** The files of the rules beside a weave file, as absolute paths. */
+export interface RuleFiles {
+  readonly rules?: string;
+  readonly compositions?: string;
+  readonly pins?: string;
+  readonly archive?: string;
+  /** The schemas that rules may name, by their name, such as openapi. */
+  readonly schemas: ReadonlyMap<string, string>;
+  readonly context: ReadonlyMap<string, Json>;
+  readonly weave: string;
+}
+
+/** What binding the rules of one resource found: the bindings, or why they do not fit. */
+export type Bound = { readonly bindings: ReadonlyMap<string, RuleBinding> } | { readonly problem: string };
+
+/** The rules of one weave file, compiled. */
+export interface Rules {
+  bind(
+    entry: Entry,
+    parts: Parts,
+    hooks: ReadonlyMap<string, string>,
+    bindings: ReadonlyMap<string, Json>,
+    state: string | undefined,
+  ): Bound;
+}
+
+/**
+ * The port through which the declarations reach the rules, which live in their own package. It throws, as the
+ * Java build does, when the files of the rules cannot be read.
+ */
+export type CompileRules = (files: RuleFiles) => Rules;
+
+const NO_BINDINGS: Bound = { bindings: new Map() };
+
+/** Without the package of the rules, a weave file may name no rules, and no hook may name a binding. */
+export const compileNoRules: CompileRules = (files) => {
+  if (files.rules !== undefined || files.compositions !== undefined || files.pins !== undefined) {
+    throw new Refused(`${files.weave}: the rules need the package of the rules`);
+  }
+  return {
+    bind: (_entry, _parts, _hooks, bindings) => {
+      const [name] = bindings.keys();
+      return name === undefined
+        ? NO_BINDINGS
+        : { problem: `rule binding '${name}' needs the package of the rules` };
+    },
+  };
+};

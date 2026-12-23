@@ -1,0 +1,5 @@
+openapi: openapi.yaml
+resources:
+  /switches:
+    state: position
+    actions: { flip: { from: "off", to: "on" } }

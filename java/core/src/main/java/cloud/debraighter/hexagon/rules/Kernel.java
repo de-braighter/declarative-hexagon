@@ -19,6 +19,8 @@ import java.util.function.BiFunction;
 public final class Kernel {
   private static final int MAX_REPETITIONS = 600;
   private static final int MAX_DECIMAL_PLACES = 18;
+  /** The most digits before or after the point of a number, so that a fact such as 1E+999999999 is refused. */
+  private static final int MAX_DIGITS = 1000;
 
   private Kernel() {}
 
@@ -45,6 +47,8 @@ public final class Kernel {
         throw new IllegalArgumentException("invalid number " + text, error);
       }
       int scale = decimal.scale();
+      require(decimal.signum() == 0 || scale <= MAX_DIGITS && (long) decimal.precision() - scale <= MAX_DIGITS,
+          "number beyond " + MAX_DIGITS + " digits");
       BigInteger units = decimal.unscaledValue();
       return scale >= 0 ? new Rational(units, BigInteger.TEN.pow(scale))
           : new Rational(units.multiply(BigInteger.TEN.pow(-scale)), BigInteger.ONE);

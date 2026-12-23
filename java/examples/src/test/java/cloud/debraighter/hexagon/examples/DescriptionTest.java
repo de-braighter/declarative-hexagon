@@ -43,7 +43,8 @@ class DescriptionTest {
     String weave = Files.readString(source.resolve("weave.yaml"));
     assertTrue(weave.contains(from));
     return weave(weave.replace(from, to).replace("openapi.yaml", source.resolve("openapi.yaml").toString())
-        .replace("asyncapi.yaml", source.resolve("asyncapi.yaml").toString()));
+        .replace("asyncapi.yaml", source.resolve("asyncapi.yaml").toString())
+        .replace("../pickup-point/weave.yaml", EXAMPLES.resolve("pickup-point/weave.yaml").toString()));
   }
 
   private String problem(Path weave) {
@@ -143,6 +144,36 @@ class DescriptionTest {
     Files.writeString(Files.createDirectory(directory.resolve("inner")).resolve("weave.yaml"), PARTS);
     Description company = Weaver.describe(weave("parts:\n  lending: { use: inner/weave.yaml, at: /lending }\n"));
     assertEquals(Set.of("broker", "http", "lending.desk.store", "lending.library.store"), company.open());
+  }
+
+  @Test
+  void theStartSaysWhichPlacesAreStillOpen() throws IOException {
+    Path lending = EXAMPLES.resolve("lending/weave.yaml");
+    InMemoryBroker broker = new InMemoryBroker();
+    var plain = Start.registries(UUID.randomUUID().toString(), broker);
+    Function<String, Registry> all = part -> part.equals("library") ? Library.code(plain.apply(part)) : plain.apply(part);
+    assertEquals(Set.of(), Weaver.open(lending, all));
+
+    // Nobody brought anything for the desk.
+    Function<String, Registry> withoutDesk = part -> part.equals("desk") ? null : all.apply(part);
+    assertEquals(Set.of("broker", "desk.store", "http"), Weaver.open(lending, withoutDesk));
+    String problem = assertThrows(IllegalArgumentException.class, () -> Weaver.check(lending, withoutDesk)).getMessage();
+    assertTrue(problem.contains("part 'desk' has no registry of its own"), problem);
+    assertTrue(problem.contains("Still open: broker, desk.store, http."), problem);
+
+    // The library has a store and nobody who carries its messages.
+    Function<String, Registry> withoutBroker = part -> part.equals("library")
+        ? new Registry(cloud.debraighter.hexagon.rest.RestDelegate.aspect(), cloud.debraighter.hexagon.crud.CrudDelegate.aspect(),
+            cloud.debraighter.hexagon.approval.ApprovalDelegate.aspect(),
+            cloud.debraighter.hexagon.sql.SqlStoreDelegate.aspect(dataSource()))
+        : all.apply(part);
+    assertEquals(Set.of("broker"), Weaver.open(lending, withoutBroker));
+  }
+
+  private static javax.sql.DataSource dataSource() {
+    org.h2.jdbcx.JdbcDataSource dataSource = new org.h2.jdbcx.JdbcDataSource();
+    dataSource.setURL("jdbc:h2:mem:" + UUID.randomUUID() + ";DB_CLOSE_DELAY=-1");
+    return dataSource;
   }
 
   @Test
