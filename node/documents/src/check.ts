@@ -9,6 +9,7 @@ const SHOWN = "with every block shown: ";
 const LEAST = "for data that holds only what it must: ";
 /** The keys of a block under which further blocks stand. */
 const KEYS_OF_BLOCKS = ["body", "row", "first", "rest"];
+const THEME_KEY = "theme";
 const KEYS_OF_BODIES: readonly string[] = ["body", BandKey.header, BandKey.footer];
 
 /**
@@ -28,13 +29,23 @@ function shownAlways(part: unknown): unknown {
   );
 }
 
-const unconditional = (own: Entries): Entries =>
-  Object.fromEntries(
-    Object.entries(own).map(([key, member]) => [
-      key,
-      KEYS_OF_BODIES.includes(key) ? shownAlways(member) : member,
-    ]),
+/** A definition or a theme with every `if` of its body, its header and its footer left out. */
+function unconditional(entries: Entries): Entries {
+  const shownOf = (key: string, member: unknown): unknown => {
+    if (key === THEME_KEY && isRecord(member)) {
+      return unconditional(member);
+    }
+    return KEYS_OF_BODIES.includes(key) ? shownAlways(member) : member;
+  };
+  return Object.fromEntries(
+    Object.entries(entries).map(([key, member]) => [key, shownOf(key, member)]),
   );
+}
+
+const unconditionalSource = (source: Source): Source =>
+  isRecord(source.definition)
+    ? { ...source, definition: unconditional(source.definition) }
+    : source;
 
 /** Runs a trial, and says in what it refuses which trial it was. */
 function tryOut(what: string, run: () => unknown): void {
@@ -51,7 +62,8 @@ function tryOut(what: string, run: () => unknown): void {
  * three times from data made of the shape: with every value, the same with every `if` left out,
  * and with only the values that the data must hold. So a text under the format `money` and a total
  * of a column that the table lacks are found here. A trial is no proof: it finds what data of the
- * shape shows, not what every value does.
+ * shape shows, not what every value does. Where the shape is open in any part, nothing is built on
+ * trial, and only the core and the paths are judged.
  *
  * @param shape the shape of the data, as `readShape` reads it
  * @throws Error with the place in the definition
@@ -61,19 +73,16 @@ export function check(source: Source, shape: unknown, themeFile?: Source): void 
   if (!isObjectShape(known)) {
     throw new Error("shape: the data of a document is an object of members");
   }
-  const options: Options = { expressions: Expressions.core, shape: known };
-  judge(source, themeFile, options);
+  judge(source, themeFile, { expressions: Expressions.core, shape: known });
   // Data cannot be made of an open shape, so nothing is built on trial then.
   if (!isCertain(known)) {
     return;
   }
+  // The data on trial is made of the shape, and the definition is judged against it already.
+  const trial: Options = { expressions: Expressions.core };
   const full = sampleOfObject(known, true);
-  const least = sampleOfObject(known, false);
-  build(source, full, themeFile, options);
-  const { definition } = source;
-  if (isRecord(definition)) {
-    const shown = { ...source, definition: unconditional(definition) };
-    tryOut(SHOWN, () => build(shown, full, themeFile, options));
-  }
-  tryOut(LEAST, () => build(source, least, themeFile, options));
+  build(source, full, themeFile, trial);
+  const shownTheme = themeFile && unconditionalSource(themeFile);
+  tryOut(SHOWN, () => build(unconditionalSource(source), full, shownTheme, trial));
+  tryOut(LEAST, () => build(source, sampleOfObject(known, false), themeFile, trial));
 }

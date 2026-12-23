@@ -7,6 +7,7 @@ import type { Scope } from "./expression.ts";
 import type { Band, DocumentModel } from "./model.ts";
 import { pageOf } from "./page.ts";
 import { isRecord, type Entries } from "./record.ts";
+import { completedBy } from "./shape.ts";
 import { openDefinition } from "./theme.ts";
 
 export { Expressions, type Options, type Source } from "./context.ts";
@@ -44,7 +45,10 @@ export function build(
     themeFile,
     options,
   );
-  const root: Scope = { values: data ?? (isRecord(own.data) ? own.data : {}) };
+  const given = data ?? (isRecord(own.data) ? own.data : {});
+  // With a shape, a value that the data may leave out reads as no value, as the shape says.
+  const completed = options.shape === undefined ? given : completedBy(given, options.shape);
+  const root: Scope = { values: isRecord(completed) ? completed : given };
   const context: Context = { theme, image: source.image, expressions };
   const title = inPlace("title", () => filledText(String(own.title ?? ""), root, context));
   const banding: Scope = { values: { title }, parent: root };

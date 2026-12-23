@@ -1,25 +1,16 @@
 // What is known of the data while a definition is read without it: the shape of each scope.
-import { hasPlaceholder, labelledOf, PLACEHOLDER } from "./cells.ts";
-import { readExpression, type Expressions } from "./context.ts";
-import { ExpressionKind, pathsOf } from "./expression.ts";
-import { isRecord } from "./record.ts";
-import { Kind, memberOf, rowOf, type Shape } from "./shape.ts";
+import { isOptional, memberOf, rowOf, type Shape } from "./shape.ts";
 
 /**
  * The shape that a path is read in, and around it what encloses it, such as the document around
- * a row. `band` says that the scope lies in a header or a footer.
+ * a row. `band` says that the scope lies in a header or a footer. `held` names the paths that an
+ * `if` around this place has asked for, so they hold a value here.
  */
-export type Known = { shape: Shape; parent?: Known; band?: boolean };
+export type Known = { shape: Shape; parent?: Known; band?: boolean; held?: readonly string[] };
 
 /**
- * The marks of a header or a footer. They are no paths: only written just so do they stand for the
- * page.
- */
-const PAGE_MARKS = ["page", "pages"];
-
-/**
- * The nearest scope whose shape holds the first name of a path, as a row reads what stands around
- * it.
+ * The nearest scope whose shape holds the first name of a path, as a row reads what stands
+ * around it.
  */
 function holderOf(name: string, known: Known): Known | undefined {
   let holder: Known | undefined = known;
@@ -29,7 +20,8 @@ function holderOf(name: string, known: Known): Known | undefined {
   return holder;
 }
 
-function shapeOfPath(path: string, known: Known): Shape {
+/** @throws Error where no scope holds the path */
+export function shapeOfPath(path: string, known: Known): Shape {
   const [head = "", ...members] = path.split(".");
   const holder = holderOf(head, known);
   const memberOrNone = (shape: Shape | undefined, name: string): Shape | undefined =>
@@ -41,69 +33,33 @@ function shapeOfPath(path: string, known: Known): Shape {
   return found;
 }
 
-/**
- * Reads an expression, and with a shape refuses a path that the shape does not hold.
- *
- * @returns the shape of what the expression reads where that is one path, a truth value where it
- *   compares, and undefined without a shape
- */
-export function shapeOfExpression(
-  source: unknown,
-  expressions: Expressions,
-  known?: Known,
-): Shape | undefined {
-  const { expression } = readExpression(String(source), expressions);
-  if (!known) {
-    return undefined;
+function isHeld(path: string, known: Known | undefined): boolean {
+  if (known === undefined) {
+    return false;
   }
-  const shapes = pathsOf(expression).map((path) => shapeOfPath(path, known));
-  return expression.kind === ExpressionKind.path ? shapes[0] : Kind.boolean;
+  return known.held?.includes(path) === true || isHeld(path, known.parent);
 }
 
-/** The scope of one row of the list that the expression reads, or undefined without a shape. */
-export function knownOfRows(
-  source: unknown,
-  expressions: Expressions,
-  known?: Known,
-): Known | undefined {
-  const list = shapeOfExpression(source, expressions, known);
-  if (!known || list === undefined) {
-    return undefined;
-  }
+/** Whether the data may hold no value at the path, and no `if` around this place has asked for one. */
+export const mayBeAbsent = (path: string, known: Known): boolean =>
+  isOptional(shapeOfPath(path, known)) && !isHeld(path, known);
+
+/** The same scope inside a block that shows only if the path holds a value. */
+export const heldBy = (known: Known, path: string): Known => ({
+  ...known,
+  held: [...(known.held ?? []), path],
+});
+
+/**
+ * The scope of one row of a list.
+ *
+ * @param source the expression that reads the list, for the message
+ * @throws Error where the shape is no list
+ */
+export function knownOfRow(list: Shape, source: string, around: Known): Known {
   const row = rowOf(list);
   if (row === undefined) {
-    throw new Error(`"${String(source)}" is not a list in the shape of the data`);
+    throw new Error(`"${source}" is not a list in the shape of the data`);
   }
-  return { shape: row, parent: known, ...(known.band && { band: true }) };
-}
-
-/** Reads each {expression} of a text. */
-export function readFilled(text: unknown, expressions: Expressions, known?: Known): void {
-  for (const [, source = ""] of String(text).matchAll(PLACEHOLDER)) {
-    if (!(known?.band && PAGE_MARKS.includes(source))) {
-      shapeOfExpression(source, expressions, known);
-    }
-  }
-}
-
-/** Reads what a field, a column or a total shows: an expression, or a text with placeholders. */
-export function readValue(source: unknown, expressions: Expressions, known?: Known): void {
-  if (hasPlaceholder(String(source))) {
-    readFilled(source, expressions, known);
-  } else {
-    shapeOfExpression(source, expressions, known);
-  }
-}
-
-/**
- * Reads the fields of a block or the columns of a table. What is neither a map nor a list, the
- * build refuses.
- */
-export function readLabelled(value: unknown, expressions: Expressions, known?: Known): void {
-  if (!isRecord(value) && !Array.isArray(value)) {
-    return;
-  }
-  for (const { source } of labelledOf(value)) {
-    readValue(source, expressions, known);
-  }
+  return { shape: row, parent: around, ...(around.band && { band: true }) };
 }

@@ -1,14 +1,15 @@
 // Reads a definition without its data, so that a host can judge it when it is stored.
 import { isSplitBand, partsOf } from "./bands.ts";
 import { BandKey, CORE_SUM, Expressions, inPlace } from "./context.ts";
+import { heldBy, type Known } from "./known.ts";
 import {
   knownOfRows,
-  readFilled,
+  pathOfCondition,
   readLabelled,
+  readText,
   readValue,
   shapeOfExpression,
-  type Known,
-} from "./known.ts";
+} from "./reading.ts";
 import { isRecord, type Entries } from "./record.ts";
 import { Kind, type Shape } from "./shape.ts";
 
@@ -41,14 +42,25 @@ function readCellsOfRow(
   }
 }
 
+/**
+ * Reads the `if` of a block, and answers the scope of what the block shows: where the `if` asks
+ * for one path, that path holds a value there.
+ */
+function shownIf(condition: unknown, expressions: Expressions, known?: Known): Known | undefined {
+  if (condition === undefined) {
+    return known;
+  }
+  shapeOfExpression(condition, expressions, known);
+  const path = pathOfCondition(condition, expressions);
+  return known && path !== undefined ? heldBy(known, path) : known;
+}
+
 function readBlock(item: Entries, where: string, expressions: Expressions, around?: Known): void {
   // What stands beside `each` is read once per row, so in the scope of a row.
-  const known = item.each === undefined ? around : knownOfRows(item.each, expressions, around);
-  if (item.if !== undefined) {
-    shapeOfExpression(item.if, expressions, known);
-  }
+  const row = item.each === undefined ? around : knownOfRows(item.each, expressions, around);
+  const known = shownIf(item.if, expressions, row);
   if (item.text !== undefined) {
-    readFilled(item.text, expressions, known);
+    readText(item.text, expressions, known);
   }
   if (item.body !== undefined) {
     readEntries(item.body, `${where}.body`, expressions, known);
@@ -68,7 +80,7 @@ function readEntries(body: unknown, where: string, expressions: Expressions, kno
   const entries: unknown[] = Array.isArray(body) ? body : [body];
   const readAt = (entry: unknown, place: string): void => {
     if (typeof entry === "string") {
-      readFilled(entry, expressions, known);
+      readText(entry, expressions, known);
     } else if (isRecord(entry)) {
       readBlock(entry, place, expressions, known);
     }
@@ -84,7 +96,7 @@ function readStrip(value: unknown, key: BandKey, expressions: Expressions, known
     return;
   }
   if (partsOf(value).length > 1) {
-    readFilled(value, expressions, known);
+    readText(value, expressions, known);
   } else {
     readEntries(value, key, expressions, known);
   }
@@ -121,7 +133,7 @@ export function readDefinition(
 ): void {
   const root: Known | undefined = shape === undefined ? undefined : { shape };
   const banding: Known | undefined = root && { shape: BAND_SHAPE, parent: root, band: true };
-  inPlace("title", () => readFilled(own.title ?? "", expressions, root));
+  inPlace("title", () => readText(own.title ?? "", expressions, root));
   for (const key of [BandKey.header, BandKey.footer]) {
     inPlace(key, () => readBand(key, own, theme, expressions, banding));
   }

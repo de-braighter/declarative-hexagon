@@ -3,6 +3,8 @@
 // A definition is judged against it when it is stored, so a path that the data will not hold is
 // found before a print.
 
+import { isRecord } from "./record.ts";
+
 /** A value: a text, a number, a truth value, or a day as `2026-12-21`. */
 export const Kind = { text: "text", number: "number", boolean: "boolean", day: "day" } as const;
 export type Kind = (typeof Kind)[keyof typeof Kind];
@@ -33,7 +35,9 @@ export type ObjectShape = { readonly [name: string]: Shape };
 export const isObjectShape = (shape: Shape): shape is ObjectShape =>
   typeof shape === "object" && !Array.isArray(shape);
 const isList = (shape: Shape): shape is readonly [Shape] => Array.isArray(shape);
-const isOptional = (shape: Shape) => typeof shape === "string" && shape.endsWith(OPTIONAL);
+/** Whether the data may hold no value there. */
+export const isOptional = (shape: Shape): boolean =>
+  typeof shape === "string" && shape.endsWith(OPTIONAL);
 const kindOf = (shape: string) =>
   (shape.endsWith(OPTIONAL) ? shape.slice(0, -OPTIONAL.length) : shape) as Kind;
 
@@ -114,4 +118,26 @@ export function sampleOf(shape: Shape, all: boolean): unknown {
     return sampleOfObject(shape, all);
   }
   return shape === OPEN || (!all && isOptional(shape)) ? null : SAMPLES[kindOf(shape)];
+}
+
+/** A member that the data left out, read as no value where the shape says that it may hold none. */
+const completedMember = (value: unknown, member: Shape): unknown =>
+  value === undefined && isOptional(member) ? null : completedBy(value, member);
+
+/**
+ * The data with every value that it may leave out written as no value, so that a path of the
+ * shape is always in the data. Data that does not fit the shape is answered as it is.
+ */
+export function completedBy(data: unknown, shape: Shape): unknown {
+  if (isList(shape)) {
+    return Array.isArray(data) ? data.map((row) => completedBy(row, shape[0])) : data;
+  }
+  if (!isObjectShape(shape) || !isRecord(data)) {
+    return data;
+  }
+  const completed = Object.entries(shape).map(([name, member]) => [
+    name,
+    completedMember(data[name], member),
+  ]);
+  return { ...data, ...Object.fromEntries(completed.filter(([, value]) => value !== undefined)) };
 }

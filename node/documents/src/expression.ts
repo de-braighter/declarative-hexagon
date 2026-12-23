@@ -80,20 +80,6 @@ export function computes(expression: Expression): boolean {
   );
 }
 
-/** The paths that the expression reads, in the order in which it names them. */
-export function pathsOf(expression: Expression): string[] {
-  switch (expression.kind) {
-    case ExpressionKind.path:
-      return [expression.path];
-    case ExpressionKind.binary:
-      return [...pathsOf(expression.left), ...pathsOf(expression.right)];
-    case ExpressionKind.call:
-      return expression.inputs.flatMap(pathsOf);
-    default:
-      return [];
-  }
-}
-
 /** The expression as a message names it. */
 export function textOf(expression: Expression): string {
   switch (expression.kind) {
