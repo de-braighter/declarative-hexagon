@@ -20,7 +20,7 @@ Java names an invalid rule by a message, not a code. The cases compare the stage
 
 ## 2. Hypotheses
 
-- **H1.** Node gives the answer of every shared case that needs no types from OpenAPI. These are 2,036 of the 2,784 lines of `cases.jsonl`, 1,022 of the 1,029 lines of `checks.jsonl`, and the 10 lines of `invalid.jsonl`.
+- **H1.** Node gives the answer of every shared case that needs no types from OpenAPI. These are 2,036 of the 2,784 lines of `cases.jsonl`, 1,024 of the 1,031 lines of `checks.jsonl`, and the 10 lines of `invalid.jsonl`.
 - **H2.** On every generated case of section 4, Node and both Java paths give the answer of the oracle.
 - **H3.** The laws of section 3 hold in both builds on the generated cases.
 
@@ -76,7 +76,7 @@ A law that the batch and checkpoint step needs is stated now, but judged only wh
 
 ### 3.3 Bounds
 
-- A number with more than 1,000 digits before or after its decimal point is `invalid`: at `evaluate` as a fact, at `compile` as a literal. `1E+1000` has 1,001 digits before its point. Java today runs `10^999999999` for `1E+999999999` and does not end, which is finding F1 below. Both builds must refuse such a number by this bound before the run.
+- A number other than zero with more than 1,000 digits before or after its decimal point is `invalid` at `evaluate`, as a fact when it is bound and as a literal when it is evaluated. `1E+1000` has 1,001 digits before its point; `0E+1001` is zero and admitted. Java today runs `10^999999999` for `1E+999999999` and does not end, which is finding F1 below. Both builds must refuse such a number by this bound before the run.
 - A case must end within 2 seconds in each build. A case that does not is a difference.
 
 ## 4. The generator

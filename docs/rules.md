@@ -69,7 +69,8 @@ From the loosest to the tightest binding:
 A number literal is digits with an optional point and digits after it. It has no sign and no exponent; a fact may have both.
 A text literal stands in single or double quotes. It knows the escapes `\\ \' \" \n \r \t \b \f \a \v`, `\xHH`, `\uHHHH` and `\UHHHHHHHH`, and no line break.
 White space is what Java's `Character.isWhitespace` admits. Every YAML scalar is read as text, so `seed: 0` is the expression `0`.
-A number with more than 1,000 digits before or after its decimal point is invalid, so `1E+1000` is refused.
+A fact or a literal other than zero with more than 1,000 digits before or after its decimal point is invalid when it is read for an evaluation, so the fact `1E+1000` is refused.
+The calls `round(amount, places, MODE)` and `append(array, item)` take their arguments in parentheses. The places of `round` are a bare digit token from 0 to 18.
 
 Numbers remain exact until an explicit rounding call. An integer contract requires an integral value. The rule kernel uses arbitrary precision rationals.
 The existing HTTP adapters still apply their own data representation and structural validation.

@@ -8,7 +8,7 @@ Both builds of the rule kernel read this folder: Java's [`RuleKernelTest`](../..
 | `checks.jsonl` | the same, or `invalid: evaluate` in place of `expected`, for arithmetic, bounds, rounding, contracts and limits |
 | `invalid.jsonl` | a rule `document` as text, its `label`, and `invalid: compile` |
 
-The cases were taken from the Java build at commit `fdb2adc`. A value is written as in `cases.jsonl`. `invalid` names the stage where a rule fails: `compile` when its document is read, `evaluate` when it runs on its facts. Java names the reason by a message only, so the stage is compared.
+The cases were taken from the Java build at commit `fdb2adc`. A value is written as in `cases.jsonl`. `invalid` names the stage where a rule fails: `compile` when its document is read, `evaluate` when it runs on its facts. Java names the reason by a message only, so the stage is compared. `RuleKernelTest` also requires the interpreter and the generated class to give the same message; it no longer pins a message's words, such as `left:` for a fact outside its enumeration.
 
 ## The exploration
 

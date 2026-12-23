@@ -47,7 +47,8 @@ public final class Kernel {
         throw new IllegalArgumentException("invalid number " + text, error);
       }
       int scale = decimal.scale();
-      require(scale <= MAX_DIGITS && decimal.precision() - scale <= MAX_DIGITS, "number beyond " + MAX_DIGITS + " digits");
+      require(decimal.signum() == 0 || scale <= MAX_DIGITS && (long) decimal.precision() - scale <= MAX_DIGITS,
+          "number beyond " + MAX_DIGITS + " digits");
       BigInteger units = decimal.unscaledValue();
       return scale >= 0 ? new Rational(units, BigInteger.TEN.pow(scale))
           : new Rational(units.multiply(BigInteger.TEN.pow(-scale)), BigInteger.ONE);
