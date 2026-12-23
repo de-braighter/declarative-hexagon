@@ -90,6 +90,68 @@ class ContractOnlyTest {
     assertTrue(problem(weave).contains("implements contract.yaml: this application needs desk.book-returned, and the contract does not say"));
   }
 
+  /** A library that asks for a pickup point and does not say who that is. */
+  private Path branch(String set) throws IOException {
+    Path inner = directory.resolve("branch");
+    if (!Files.exists(inner)) Files.createDirectory(inner);
+    Files.writeString(inner.resolve("weave.yaml"), """
+        parts:
+          library: { use: %s, at: /library }
+          point: { contract: %s, at: /point }
+        """.formatted(EXAMPLES.resolve("library/weave.yaml"), CONTRACT));
+    return Files.writeString(directory.resolve("weave.yaml"), "parts:\n  branch: { use: branch/weave.yaml }\n" + set);
+  }
+
+  private java.util.function.Function<String, cloud.debraighter.hexagon.Registry> registries() {
+    var plain = Start.registries(UUID.randomUUID().toString(), new InMemoryBroker());
+    return part -> part.endsWith("library") ? cloud.debraighter.hexagon.library.Library.code(plain.apply(part)) : plain.apply(part);
+  }
+
+  @Test
+  void aPartCanBeAskedForByItsContract() throws IOException {
+    Description branch = Weaver.describe(directory.resolve(branch("")).resolveSibling("branch/weave.yaml"));
+    // The contract says enough to see how the parts fit, before anybody implements it.
+    assertTrue(branch.calls().contains("POST /point/pickups/{id}/collect"));
+    assertEquals(java.util.List.of(), branch.needs());
+    assertEquals(Set.of("broker", "http", "library.store", "point"), branch.open());
+
+    String problem = assertThrows(IllegalArgumentException.class, () -> Weaver.check(branch(""), registries())).getMessage();
+    assertTrue(problem.contains("part 'branch.point' is still open: it asks for an application that keeps this contract"), problem);
+  }
+
+  @Test
+  void setChoosesWhoKeepsTheContract() throws Exception {
+    Path weave = branch("set: { branch.point: " + EXAMPLES.resolve("desk/weave.yaml") + " }\n");
+    assertEquals(Set.of("broker", "branch.library.store", "branch.point.store", "http"), Weaver.describe(weave).open());
+
+    try (var server = new cloud.debraighter.hexagon.rest.Server(0, Weaver.application(weave, registries()))) {
+      Http http = new Http(server.uri());
+      String id = http.send("POST", "/library/loans", "{\"bookId\":\"book-1\",\"memberId\":\"member-1\",\"days\":14}").body().path("id").asText();
+      http.send("POST", "/library/loans/" + id + "/approve", "");
+      assertEquals("waiting", http.send("GET", "/point/pickups/" + id, "").body().path("status").asText());
+    }
+  }
+
+  @Test
+  void whoIsChosenHasToKeepTheContract() throws IOException {
+    String problem = assertThrows(IllegalArgumentException.class, () -> Weaver.describe(
+        branch("set: { branch.point: " + EXAMPLES.resolve("shop/weave.yaml") + " }\n"))).getMessage();
+    assertTrue(problem.contains("set: branch.point: "), problem);
+    assertTrue(problem.contains("does not keep the contract: the contract offers POST /pickups/{id}/collect, and this application does not"), problem);
+
+    assertTrue(problem(branch("set: { branch.point: " + CONTRACT + " }\n")).contains("is a contract itself, and a contract cannot run"));
+    assertTrue(problem(branch("set: { branch.point: nowhere/weave.yaml }\n")).contains("set: branch.point: there is no weave file at"));
+    assertTrue(problem(branch("set: { branch.pont: " + EXAMPLES.resolve("desk/weave.yaml") + " }\n")).contains("set: there is no open place 'branch.pont'"));
+    assertTrue(problem(branch("set: { branch.library: " + EXAMPLES.resolve("desk/weave.yaml") + " }\n")).contains("set: there is no open place 'branch.library'"));
+  }
+
+  @Test
+  void onlyAContractCanBeAskedFor() throws IOException {
+    Path weave = Files.writeString(directory.resolve("weave.yaml"),
+        "parts:\n  point: { contract: " + EXAMPLES.resolve("desk/weave.yaml") + " }\n");
+    assertTrue(problem(weave).contains("which is no contract. Take it with use"));
+  }
+
   @Test
   void aContractThatIsNotThereIsAMistake() throws IOException {
     assertTrue(problem(desk("../pickup-point/weave.yaml", "../pickup-pint/weave.yaml")).contains("implements: there is no weave file at"));

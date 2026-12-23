@@ -295,6 +295,21 @@ openapi: ../desk/openapi.yaml
 implements: ../pickup-point/weave.yaml
 ```
 
+A part can be asked for by its contract alone. Its name is then an open place, and a weave file further out chooses with `set` which application keeps the contract:
+
+```yaml
+parts:
+  library: { use: ../library/weave.yaml, at: /library }
+  point: { contract: ../pickup-point/weave.yaml, at: /point }
+```
+
+```yaml
+set:
+  branch.point: ../desk/weave.yaml
+```
+
+The contract says enough to see how the parts fit before anybody implements it. Whoever is chosen has to keep the contract, whether or not it says so with `implements`.
+
 Who writes `implements` is checked before the start: the application has to offer at least the calls and messages of the contract, and may need at most the messages the contract needs or listens to. The check compares calls and addresses, not yet the schemas behind them.
 
 Everything is offered unless the weave file hides it:
