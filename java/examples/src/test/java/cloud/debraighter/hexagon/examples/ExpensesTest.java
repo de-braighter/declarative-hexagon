@@ -34,6 +34,8 @@ import org.junit.jupiter.params.provider.ValueSource;
 class ExpensesTest extends ExpensesSuite {
   private static final Map<String, Set<String>> PERSONS = Map.of("Sam", Set.of("STAFF"), "Lea", Set.of("LEAD"),
       "Fay", Set.of("FINANCE"), "Kim", Set.of("FINANCE", "LEAD"), "Guest", Set.of());
+  private static final InventedPersons INVENTED = new InventedPersons(PERSONS);
+  private static final String KEY = INVENTED.start().split("key=")[1];
 
   private Server server;
 
@@ -44,7 +46,7 @@ class ExpensesTest extends ExpensesSuite {
 
   @Override
   URI start(Path weave) throws Exception {
-    server = new Server(0, application(weave, new InventedPersons(PERSONS)));
+    server = new Server(0, application(weave, INVENTED));
     return server.uri();
   }
 
@@ -53,9 +55,13 @@ class ExpensesTest extends ExpensesSuite {
     server.close();
   }
 
+  private static String cookie(String person) {
+    return "invented=" + KEY + "." + person;
+  }
+
   @Override
   String[] as(String person) {
-    return new String[] {"Cookie", "other=1; invented-person=" + person, "Sec-Fetch-Site", "same-origin"};
+    return new String[] {"Cookie", "other=1; " + cookie(person), "Sec-Fetch-Site", "same-origin"};
   }
 
   @Test
@@ -70,8 +76,8 @@ class ExpensesTest extends ExpensesSuite {
   /** Somebody who puts the parts together by hand and forgets the sign-in shuts everybody out, not in. */
   @Test
   void withoutASignInNobodyIsLetIn() throws Exception {
-    var woven = application(EXPENSES.resolve("weave.yaml"), new InventedPersons(PERSONS)).resources();
-    assertEquals(401, new RestEndpoint(woven).handle(request("GET", "/expenses", "cookie", "invented-person=Sam")).status());
+    var woven = application(EXPENSES.resolve("weave.yaml"), INVENTED).resources();
+    assertEquals(401, new RestEndpoint(woven).handle(request("GET", "/expenses", "cookie", cookie("Sam"))).status());
   }
 
   @ParameterizedTest
@@ -82,8 +88,18 @@ class ExpensesTest extends ExpensesSuite {
       "{ signIn: [FINANCE, LEAD] } | { signIn: [FINANCE], other: [LEAD] } | two sign-ins at once are not supported",
       "[ { signIn: [STAFF] }, { signIn: [LEAD] } ] | [ { signIn: [] }, { signIn: [LEAD] } ] | [LEAD] has no effect",
       "[ { signIn: [STAFF] }, { signIn: [LEAD] } ] | [ { signIn: [LEAD, STAFF] }, { signIn: [LEAD] } ] | [LEAD] is enough",
-      "/expenses/{id}/approve: | /expenses/{id}/approve:~    security: [ { signIn: [LEAD] } ] | /approve: security has no effect here",
-      "components: | components:~  security: [ { signIn: [] } ] | components: security has no effect here"})
+      "/expenses/{id}/approve: | /expenses/{id}/approve:~    security: [ { signIn: [LEAD] } ] | /approve: 'security' has no effect here",
+      "security: [ { signIn: [STAFF] } ] | security: [ { signIn: STAFF } ] | must be a list of entries",
+      "security: [ { signIn: [STAFF] } ] | security: [ signIn ] | must be a list of entries",
+      "security: [ { signIn: [STAFF] } ] | security: STAFF | must be a list of entries",
+      "security: [ { signIn: [STAFF] } ] | security: | must be a list of entries",
+      "security: [ { signIn: [STAFF] } ] | security: { signIn: [STAFF] } | must be a list of entries",
+      "security: [ { signIn: [] } ] | security: [ signIn ] | must be a list of entries",
+      "security: [ { signIn: [] } ] | security: | must be a list of entries",
+      "security: [ { signIn: [LEAD] } ] | Security: [ { signIn: [LEAD] } ] | approve: 'Security' has no effect here",
+      "info: { title: Expenses, version: 1.0.0 } | info: { title: Expenses, version: 1.0.0, security: [] } | info: 'security' has no effect",
+      "/policies: | /expenses/{key}/approve:~    post: { security: [], responses: { '200': { $ref: '#/components/responses/Expense' } } }~  /policies: | is the same operation",
+      "components: | components:~  security: [ { signIn: [] } ] | components: 'security' has no effect here"})
   void aMistakeInTheContractIsReported(String correct, String wrong, String message, @TempDir Path directory) throws Exception {
     String contract = Files.readString(EXPENSES.resolve("openapi.yaml"));
     assertTrue(contract.contains(correct));
@@ -100,7 +116,7 @@ class ExpensesTest extends ExpensesSuite {
       Files.writeString(directory.resolve(name), Files.readString(EXPENSES.resolve(name)).replace("/policies", "/sign-in"));
     }
     var error = assertThrows(IllegalArgumentException.class,
-        () -> application(directory.resolve("weave.yaml"), new InventedPersons(PERSONS)));
+        () -> application(directory.resolve("weave.yaml"), INVENTED));
     assertTrue(error.getMessage().contains("/sign-in: the path belongs to the sign-in"), error::getMessage);
   }
 
@@ -112,31 +128,48 @@ class ExpensesTest extends ExpensesSuite {
   }
 
   private static RestEndpoint endpoint() throws Exception {
-    return new RestEndpoint(application(EXPENSES.resolve("weave.yaml"), new InventedPersons(PERSONS)));
+    return new RestEndpoint(application(EXPENSES.resolve("weave.yaml"), INVENTED));
   }
 
   @Test
   void aPersonIsChosenAndLeavesAgain() throws Exception {
     var endpoint = endpoint();
-    String page = new String(endpoint.handle(request("GET", "/sign-in")).body(), StandardCharsets.UTF_8);
+    String page = new String(endpoint.handle(request("GET", INVENTED.start())).body(), StandardCharsets.UTF_8);
     assertTrue(page.contains("These persons are invented") && page.contains("<button>Kim</button>"), page);
-    var in = endpoint.handle(request("POST", "/sign-in?person=Sam&back=/ui/", "sec-fetch-site", "same-origin"));
+    var in = endpoint.handle(request("POST", "/sign-in?key=" + KEY + "&person=Sam&back=/ui/", "sec-fetch-site", "same-origin"));
     assertEquals(303, in.status());
     assertEquals("/ui/", in.headers().get("Location"));
     String cookie = in.headers().get("Set-Cookie");
     assertTrue(cookie.contains("HttpOnly") && cookie.contains("SameSite=Lax"), cookie);
     assertEquals(200, endpoint.handle(request("GET", "/expenses", "cookie", cookie.split(";")[0])).status());
-    var out = endpoint.handle(request("POST", "/sign-out", "sec-fetch-site", "same-origin"));
-    assertTrue(out.headers().get("Set-Cookie").contains("Max-Age=0"));
+    var out = endpoint.handle(request("POST", "/sign-out", "sec-fetch-site", "same-origin", "cookie", cookie("Sam")));
+    assertEquals(303, out.status());
+    String nobody = out.headers().get("Set-Cookie").split(";")[0];
+    assertEquals(401, endpoint.handle(request("GET", "/expenses", "cookie", nobody)).status());
+    // The key is still there, so the next person can be chosen.
+    assertEquals(200, endpoint.handle(request("GET", "/sign-in", "cookie", nobody)).status());
     assertEquals(405, endpoint.handle(request("GET", "/sign-out")).status());
-    assertEquals(400, endpoint.handle(request("POST", "/sign-in?person=Eve", "sec-fetch-site", "same-origin")).status());
-    assertEquals(401, endpoint.handle(request("GET", "/expenses", "cookie", "invented-person=Eve")).status());
+    assertEquals(400, endpoint.handle(request("POST", "/sign-in?key=" + KEY + "&person=Eve", "sec-fetch-site", "same-origin")).status());
+    assertEquals(401, endpoint.handle(request("GET", "/expenses", "cookie", cookie("Eve"))).status());
+  }
+
+  /** A proxy need not show itself, so the header alone would not be enough. */
+  @Test
+  void withoutTheKeyNobodyIsInvented() throws Exception {
+    var endpoint = endpoint();
+    assertEquals(403, endpoint.handle(request("GET", "/sign-in")).status());
+    assertEquals(403, endpoint.handle(request("GET", "/sign-in?key=guess")).status());
+    assertEquals(403, endpoint.handle(request("POST", "/sign-in?person=Sam", "sec-fetch-site", "same-origin")).status());
+    for (String cookie : new String[] {"invented=Sam", "invented=.Sam", "invented=guess.Sam"}) {
+      assertEquals(401, endpoint.handle(request("GET", "/expenses", "cookie", cookie)).status(), cookie);
+    }
   }
 
   @ParameterizedTest
-  @ValueSource(strings = {"https://evil.example/", "//evil.example/", "/\\evil.example", "javascript:alert(1)", "/a%0D%0Ab", ""})
+  @ValueSource(strings = {"https://evil.example/", "//evil.example/", "/\\evil.example", "javascript:alert(1)", "/a%0D%0Ab", "/%C4%8D%C4%8ASet-Cookie:x=y",
+      "/%C4%AFevil.example", ""})
   void theWayBackStaysInTheApplication(String back) throws Exception {
-    var answer = endpoint().handle(request("POST", "/sign-in?person=Sam&back=" + back, "sec-fetch-site", "same-origin"));
+    var answer = endpoint().handle(request("POST", "/sign-in?key=" + KEY + "&person=Sam&back=" + back, "sec-fetch-site", "same-origin"));
     assertEquals("/ui/", answer.headers().get("Location"));
   }
 
@@ -144,7 +177,7 @@ class ExpensesTest extends ExpensesSuite {
   @ValueSource(strings = {"forwarded", "x-forwarded-for", "x-forwarded-host", "via", "x-real-ip"})
   void behindAProxyNobodyIsInvented(String header) throws Exception {
     var endpoint = endpoint();
-    assertEquals(403, endpoint.handle(request("GET", "/expenses", header, "x", "cookie", "invented-person=Sam")).status());
+    assertEquals(403, endpoint.handle(request("GET", "/expenses", header, "x", "cookie", cookie("Sam"))).status());
     assertEquals(403, endpoint.handle(request("GET", "/sign-in", header, "x")).status());
   }
 
@@ -157,24 +190,23 @@ class ExpensesTest extends ExpensesSuite {
   void aChangeWithACookieShowsWhereItComesFrom(String header, String value, int status) throws Exception {
     var endpoint = endpoint();
     var created = endpoint.handle(new RestEndpoint.Request("POST", "/expenses", null, Map.of("host", "localhost:8080",
-        "content-type", "application/json", "cookie", "invented-person=Sam", "sec-fetch-site", "same-origin"),
+        "content-type", "application/json", "cookie", cookie("Sam"), "sec-fetch-site", "same-origin"),
         "{\"title\":\"Train\",\"amount\":1}".getBytes(StandardCharsets.UTF_8)));
     String id = new ObjectMapper().readTree(created.body()).path("id").asText();
     assertEquals(status, endpoint.handle(
-        request("DELETE", "/expenses/" + id, "cookie", "invented-person=Sam", header, value)).status());
+        request("DELETE", "/expenses/" + id, "cookie", cookie("Sam"), header, value)).status());
   }
 
   @Test
   void aNameIsShownAsText() throws Exception {
     Map<String, Set<String>> persons = new LinkedHashMap<>(Map.of("<b>\"Zoë\" & Co", Set.of()));
     var invented = new InventedPersons(persons);
-    var asked = new SignIn.Request("GET", "/sign-in", null, Map.of());
+    var asked = new SignIn.Request("GET", "/sign-in", invented.start().split("\\?")[1], Map.of());
     assertTrue(invented.answer(asked).html().contains("<button>&lt;b>&quot;Zoë&quot; &amp; Co</button>"));
     assertNull(invented.person(asked));
-    var in = invented.answer(new SignIn.Request("POST", "/sign-in",
-        "person=" + URLEncoder.encode("<b>\"Zoë\" & Co", StandardCharsets.UTF_8), Map.of()));
+    var in = invented.answer(new SignIn.Request("POST", "/sign-in", invented.start().split("\\?")[1] + "&person=" + URLEncoder.encode("<b>\"Zoë\" & Co", StandardCharsets.UTF_8), Map.of()));
     String cookie = in.headers().get("Set-Cookie").split(";")[0];
     assertEquals("<b>\"Zoë\" & Co", invented.person(new SignIn.Request("GET", "/", null, Map.of("cookie", cookie))).name());
-    assertThrows(Problem.class, () -> invented.person(new SignIn.Request("GET", "/", null, Map.of("cookie", "invented-person=%zz"))));
+    assertThrows(Problem.class, () -> invented.person(new SignIn.Request("GET", "/", null, Map.of("cookie", "invented=%zz"))));
   }
 }
