@@ -1,0 +1,115 @@
+package cloud.debraighter.hexagon.examples;
+
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertThrows;
+import static org.junit.jupiter.api.Assertions.assertTrue;
+
+import cloud.debraighter.hexagon.Catalogue;
+import cloud.debraighter.hexagon.Registry;
+import cloud.debraighter.hexagon.Weaver;
+import cloud.debraighter.hexagon.library.Library;
+import cloud.debraighter.hexagon.messages.InMemoryBroker;
+import cloud.debraighter.hexagon.rest.Server;
+import cloud.debraighter.hexagon.start.Start;
+import java.io.IOException;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.util.Set;
+import java.util.UUID;
+import java.util.function.Function;
+import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.io.TempDir;
+
+/** An open place asks for a contract, and the weave file chooses with set who keeps it. */
+class SetTest {
+  private static final Path EXAMPLES = Path.of("../../example").toAbsolutePath().normalize();
+  private static final String LENDING = "parts:\n  lending: { use: " + EXAMPLES.resolve("lending/weave.yaml") + " }\n";
+
+  @TempDir Path directory;
+  private final InMemoryBroker broker = new InMemoryBroker();
+  private final Catalogue catalogue = Start.catalogue(UUID.randomUUID().toString(), broker);
+
+  /** Only what is the application's own: the use cases, and the rule the library brings. */
+  private static Registry code(String part) {
+    return part.endsWith("library") ? Library.code(Start.useCases()) : part.isEmpty() ? null : Start.useCases();
+  }
+
+  private Path weave(String content) throws IOException {
+    return Files.writeString(directory.resolve("weave.yaml"), content);
+  }
+
+  private String problem(Path weave) {
+    return assertThrows(IllegalArgumentException.class, () -> Weaver.check(weave, catalogue, SetTest::code)).getMessage();
+  }
+
+  @Test
+  void aPlaceWhereItRunsFillsWhatTheApplicationLeavesOpen() throws Exception {
+    Path local = EXAMPLES.resolve("lending-local/weave.yaml");
+    assertEquals(Set.of(), Weaver.describe(local).open());
+
+    try (Server server = new Server(0, Weaver.application(local, catalogue, SetTest::code))) {
+      Http http = new Http(server.uri());
+      String id = http.send("POST", "/library/loans", "{\"bookId\":\"book-1\",\"memberId\":\"member-1\",\"days\":14}").body().path("id").asText();
+      assertEquals(422, http.send("POST", "/library/loans", "{\"bookId\":\"book-1\",\"memberId\":\"member-1\",\"days\":61}").status());
+      http.send("POST", "/library/loans/" + id + "/approve", "");
+      assertEquals("waiting", http.send("GET", "/desk/pickups/" + id, "").body().path("status").asText());
+    }
+  }
+
+  @Test
+  void whatIsSetIsOpenNoMore() throws IOException {
+    Path weave = weave(LENDING + "set: { broker: broker in the process, lending.desk.store: database in memory }\n");
+    assertEquals(Set.of("http", "lending.library.store"), Weaver.describe(weave).open());
+
+    Files.writeString(Files.createDirectory(directory.resolve("inner")).resolve("weave.yaml"),
+        LENDING + "set: { lending.desk.store: database in memory }\n");
+    String problem = problem(weave("parts:\n  site: { use: inner/weave.yaml }\nset: { site.lending.desk.store: database in memory }\n"));
+    assertTrue(problem.contains("set: there is no open place 'site.lending.desk.store', open are [broker, http, site.lending.library.store]"), problem);
+  }
+
+  @Test
+  void whatIsNotSetIsNamedAtTheStart() throws IOException {
+    String problem = problem(weave(LENDING + "set: { http: rest, broker: broker in the process, lending.library.store: database in memory }\n"));
+    assertTrue(problem.contains("Still open: lending.desk.store."), problem);
+  }
+
+  @Test
+  void theCodeMayStillFillAPlace() throws IOException {
+    Path weave = weave(LENDING + "set: { http: rest, broker: broker in the process, lending.library.store: database in memory }\n");
+    var plain = Start.registries(UUID.randomUUID().toString(), broker);
+    Function<String, Registry> registries = part -> part.equals("lending.desk") ? plain.apply(part) : code(part);
+    Weaver.check(weave, catalogue, registries);
+  }
+
+  @Test
+  void anOfferHasToKeepTheContractOfThePlace() throws IOException {
+    String problem = problem(weave(LENDING + "set: { broker: database in memory, http: rset, lending.desk.store: database in memory }\n"));
+    assertTrue(problem.contains("set: broker takes a broker, and 'database in memory' is a store"), problem);
+    assertTrue(problem.contains("set: the catalogue has no 'rset' for http, known are [broker in the process, database in memory, rest]"), problem);
+  }
+
+  @Test
+  void aPlaceThatDoesNotExistIsAMistake() throws IOException {
+    String problem = problem(weave(LENDING + "set: { http: rest, broker: broker in the process, lending.desks.store: database in memory }\n"));
+    assertTrue(problem.contains("set: there is no open place 'lending.desks.store'"), problem);
+  }
+
+  @Test
+  void setNeedsACatalogue() throws IOException {
+    Path local = EXAMPLES.resolve("lending-local/weave.yaml");
+    String problem = assertThrows(IllegalArgumentException.class, () -> Weaver.check(local, SetTest::code)).getMessage();
+    assertTrue(problem.contains("set needs a catalogue to choose from"), problem);
+    assertThrows(IllegalArgumentException.class, () -> new Catalogue().offer("cache", "cache", part -> registry -> {}));
+  }
+
+  @Test
+  void aPartMayFillItsOwnPlaces() throws IOException {
+    Path source = EXAMPLES.resolve("desk");
+    String desk = Files.readString(source.resolve("weave.yaml"))
+        .replace("openapi.yaml", source.resolve("openapi.yaml").toString()).replace("asyncapi.yaml", source.resolve("asyncapi.yaml").toString());
+    Path weave = weave(desk + "\nset: { store: database in memory }\n");
+    assertEquals(Set.of("broker", "http"), Weaver.describe(weave).open());
+    Weaver.check(weave, catalogue, part -> Start.useCases().with(cloud.debraighter.hexagon.rest.RestDelegate.aspect())
+        .with(cloud.debraighter.hexagon.messages.MessageDelegate.aspect(broker)));
+  }
+}

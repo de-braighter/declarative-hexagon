@@ -22,6 +22,7 @@ The idea is explained in the [concept](docs/concept.md), with the [measured comp
 | [`example/chunks`](example/chunks) | Restartable exact array folds over a stable paged source |
 | [`example/library`](example/library), [`example/desk`](example/desk) | Actions with states, and messages between two applications |
 | [`example/lending`](example/lending) | The library and the desk as one application: a weave file made of weave files |
+| [`example/lending-local`](example/lending-local) | The same application in one place where it runs: a weave file that fills the open places |
 | [`example/masterdata`](example/masterdata) | A catalog and three systems that keep a copy, without a line of code |
 | [`example/tasks`](example/tasks) | Protection against changes by several people at once, without a line of code |
 | [`example/expenses`](example/expenses) | Three roles, and who may do what |
@@ -236,6 +237,28 @@ An application says what it offers and what it needs. `Weaver.describe(weaveFile
 - the messages somebody outside must send, and those it only listens to. A received message is required exactly when what it does cannot be done by a call the application offers. The desk needs `loan.approved`, because a pickup comes into being in no other way. The library can do without `desk.book-returned`, because a loan can be returned with a call as well. `required: { loan.approved: false }` on the resource says otherwise.
 - A message that one part sends and another receives is connected inside, so nobody outside has to bring it.
 - what somebody has to bring before it can run: `http` for the calls, `broker` for the messages and a `store`. All parts share `http` and the broker, and every part keeps a store of its own, so the lending example is open for `broker`, `http`, `library.store` and `desk.store`. The registry still fills these places in code. If the start fails, it names the places nobody has filled, such as `Still open: broker, desk.store`, and `Weaver.open(weaveFile, registries)` gives them at any time.
+
+The weave file fills an open place with `set`. A place asks for a contract (`http`, `broker` or `store`), the catalogue names what keeps it, and the weave file chooses. No class is named:
+
+```yaml
+# example/lending-local/weave.yaml: the lending application on a developer's machine
+parts:
+  lending: { use: ../lending/weave.yaml }
+
+set:
+  http: rest
+  broker: broker in the process
+  lending.library.store: database in memory
+  lending.desk.store: database in memory
+```
+
+```java
+Catalogue catalogue = new Catalogue()
+    .offer("database in memory", Description.STORE, part -> SqlStoreDelegate.aspect(database(part)));
+Weaver.application(weaveFile, catalogue, part -> code(part));
+```
+
+So a place where the application runs is itself a weave file that wraps the application and sets what that leaves open. A place that is set is open no more: nobody further out can set it again. An offer that keeps another contract than the place asks for, a name the catalogue does not have and a place that does not exist are mistakes at the start. What no weave file sets, the registry may still fill in code.
 
 Everything is offered unless the weave file hides it:
 

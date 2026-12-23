@@ -25,6 +25,13 @@ public record Description(SortedSet<String> calls, SortedSet<String> sends, List
   public static final String HTTP = "http";
   public static final String BROKER = "broker";
   public static final String STORE = "store";
+  /** The contracts an open place can ask for. A place is named after its contract, with the names of the parts before it. */
+  public static final List<String> CONTRACTS = List.of(HTTP, BROKER, STORE);
+
+  /** The contract an open place asks for: store for library.store. */
+  public static String contract(String place) {
+    return place.substring(place.lastIndexOf('.') + 1);
+  }
 
   /**
    * A message the application receives from the outside.
@@ -101,6 +108,11 @@ public record Description(SortedSet<String> calls, SortedSet<String> sends, List
       part.needs().forEach(need -> received.add(new Need(need.address(), name + " " + need.by(), moved(need.call(), place),
           part.required(need))));
     });
+
+    // What the weave file fills is open no more, so nobody further out can fill it a second time.
+    for (String place : declarations.set().keySet()) {
+      if (!open.remove(place)) problems.add("set: there is no open place '" + place + "', open are " + open);
+    }
 
     List<String> wired = new ArrayList<>();
     List<Need> needs = new ArrayList<>();

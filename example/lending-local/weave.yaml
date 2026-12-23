@@ -1,0 +1,11 @@
+# yaml-language-server: $schema=../../schema/weave.schema.json
+# The lending application in one place where it runs: on a developer's machine. It wraps the application and
+# fills what that leaves open. Another place wraps the same application and sets other things.
+parts:
+  lending: { use: ../lending/weave.yaml }
+
+set:
+  http: rest
+  broker: broker in the process
+  lending.library.store: database in memory
+  lending.desk.store: database in memory
