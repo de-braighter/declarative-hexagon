@@ -20,6 +20,7 @@ import java.nio.charset.StandardCharsets;
 import java.nio.file.Path;
 import java.security.Principal;
 import java.util.HashMap;
+import java.util.List;
 import java.util.Map;
 import javax.sql.DataSource;
 import org.slf4j.LoggerFactory;
@@ -57,7 +58,7 @@ public class HexagonAutoConfiguration {
       @Value("${hexagon.weave:weave.yaml}") String weaveFile, ObjectProvider<Aspect> aspects) throws IOException {
     Weaver.Application application =
         Weaver.application(Path.of(weaveFile), new Registry(aspects.orderedStream().toArray(Aspect[]::new)));
-    return new WovenResources(application.resources(), application.files(), application.signIn());
+    return new WovenResources(application.resources(), application.files(), application.signIn(), application.hidden());
   }
 
   @Configuration(proxyBeanMethods = false)
@@ -160,7 +161,7 @@ public class HexagonAutoConfiguration {
     /** Controllers of the application come first. */
     @Bean
     SimpleUrlHandlerMapping wovenMapping(WovenResources resources) {
-      RestEndpoint endpoint = new RestEndpoint(new Weaver.Application(resources.byPath(), resources.files(), resources.signIn()));
+      RestEndpoint endpoint = new RestEndpoint(new Weaver.Application(resources.byPath(), resources.files(), resources.signIn(), Map.of(), resources.hidden(), List.of()));
       HttpRequestHandler handler = (request, response) -> answer(endpoint, request, response);
       Map<String, Object> mappings = new HashMap<>();
       resources.byPath().forEach((path, woven) -> {

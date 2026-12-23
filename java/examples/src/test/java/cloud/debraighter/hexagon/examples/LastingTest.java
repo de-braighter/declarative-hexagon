@@ -4,6 +4,7 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
+import cloud.debraighter.hexagon.lending.Lending;
 import cloud.debraighter.hexagon.messages.InMemoryBroker;
 import cloud.debraighter.hexagon.rest.Server;
 import cloud.debraighter.hexagon.start.Start;
@@ -126,6 +127,31 @@ class LastingTest {
       assertEquals(List.of("Äpfel"), names(http, "q=m%C3%BCller"));
       assertEquals(List.of("Äpfel"), names(http, "q=%C3%84PF"));
     }
+  }
+
+  /** Both parts have a table of their own, although neither knows of the other. */
+  @ParameterizedTest
+  @MethodSource("databases")
+  void everyPartKeepsItsOwnData(String kind) throws Exception {
+    String address = address(kind);
+    Path lending = Path.of("../../example/lending/weave.yaml");
+    String loan;
+    try (Server server = Lending.start(0, lending, address, new InMemoryBroker())) {
+      Http http = new Http(server.uri());
+      String book = http.send("POST", "/library/books", "{\"title\":\"Dune\",\"year\":1965}").body().path("id").asText();
+      String member = http.send("POST", "/library/members", "{\"name\":\"Ada\"}").body().path("id").asText();
+      Http.Answer lent = http.send("POST", "/library/loans",
+          JSON.createObjectNode().put("bookId", book).put("memberId", member).put("days", 14).toString());
+      assertEquals(201, lent.status(), () -> "" + lent.body());
+      loan = lent.body().path("id").asText();
+      assertEquals(200, http.send("POST", "/library/loans/" + loan + "/approve", "").status());
+    }
+    try (Server server = Lending.start(0, lending, address, new InMemoryBroker())) {
+      Http http = new Http(server.uri());
+      assertEquals("active", http.send("GET", "/library/loans/" + loan, "").body().path("status").asText());
+      assertEquals(1, http.send("GET", "/desk/pickups", "").body().size());
+    }
+    if (kind.equals("file")) assertTrue(Files.exists(directory.resolve("data-desk.mv.db")));
   }
 
   @ParameterizedTest
