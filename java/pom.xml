@@ -18,6 +18,7 @@
     <module>approval</module>
     <module>sql</module>
     <module>ui</module>
+    <module>security</module>
     <!-- All of them together. -->
     <module>start</module>
     <!-- The same declarations as a Spring Boot application: on top of the modules above, or as readable code. -->

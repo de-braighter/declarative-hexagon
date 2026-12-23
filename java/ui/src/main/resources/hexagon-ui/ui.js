@@ -237,8 +237,8 @@ const drawItem = async (page, id) => {
 
 /** Sent as a request of this page, because a link could be followed from anywhere. */
 const signOut = async () => {
-  await fetch("../sign-out", { method: "POST" });
-  location.assign(location.pathname);
+  const answer = await fetch("../sign-out", { method: "POST" });
+  location.assign(answer.headers.get("Location") ?? location.pathname);
 };
 const drawPerson = () =>
   who.name

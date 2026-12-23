@@ -167,7 +167,7 @@ class ExpensesTest extends ExpensesSuite {
     assertTrue(cookie.contains("HttpOnly") && cookie.contains("SameSite=Lax"), cookie);
     assertEquals(200, endpoint.handle(request("GET", "/expenses", "cookie", cookie.split(";")[0])).status());
     var out = endpoint.handle(request("POST", "/sign-out", "sec-fetch-site", "same-origin", "cookie", cookie("Sam")));
-    assertEquals(303, out.status());
+    assertEquals(204, out.status());
     String nobody = out.headers().get("Set-Cookie").split(";")[0];
     assertEquals(401, endpoint.handle(request("GET", "/expenses", "cookie", nobody)).status());
     // The key is still there, so the next person can be chosen.

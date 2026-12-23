@@ -6,7 +6,6 @@ import cloud.debraighter.hexagon.SignIn;
 import com.fasterxml.jackson.core.type.TypeReference;
 import com.fasterxml.jackson.dataformat.yaml.YAMLMapper;
 import java.io.IOException;
-import java.net.URLDecoder;
 import java.net.URLEncoder;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Path;
@@ -27,9 +26,6 @@ public final class InventedPersons implements SignIn {
   private static final int NAME_BYTES = 4;
   /** What a proxy adds. Behind one, the address of this machine no longer keeps strangers out. */
   private static final Set<String> PROXY = Set.of("forwarded", "via", "x-real-ip");
-
-  /** Printable ASCII, no second slash and no backslash, because browsers take that for a host. */
-  private static final String PATH = "/([!-.0-\\[\\]-~][!-\\[\\]-~]{0,1000})?";
 
   private final Map<String, Set<String>> roles;
   private final String key;
@@ -62,9 +58,9 @@ public final class InventedPersons implements SignIn {
 
   /** What the cookie says after the key, or null if the key is missing or wrong. */
   private String chosen(Request request) {
-    String cookie = cookie(request.headers().getOrDefault("cookie", ""));
-    if (cookie == null) return null;
-    String[] parts = cookie.split("\\.", 2);
+    String sent = request.cookie(cookie);
+    if (sent == null) return null;
+    String[] parts = Request.decode(sent).split("\\.", 2);
     return key.equals(parts[0]) ? parts.length == 2 ? parts[1] : "" : null;
   }
 
@@ -95,27 +91,28 @@ public final class InventedPersons implements SignIn {
   @Override
   public Answer answer(Request request) {
     refuseProxies(request);
-    Map<String, String> asked = query(request.query());
-    String back = local(asked.get("back"));
     boolean post = request.method().equals("POST");
     if (request.path().equals(OUT)) {
       if (!post) return new Answer(405, Map.of("Allow", "POST"), null);
-      return leave(IN, chosen(request) == null ? "" : key);
+      return leave(204, "/ui/", chosen(request) == null ? "" : key);
     }
     if (!post && !request.method().equals("GET")) return new Answer(405, Map.of("Allow", "GET, POST"), null);
-    if (chosen(request) == null && !key.equals(asked.get("key"))) {
+    if (chosen(request) == null && !key.equals(request.parameter("key"))) {
       throw new Problem(403, "Open the address that the application has printed at its start. It holds the key");
     }
     // The key leaves the address, so that it does not stay in the history of the browser.
-    if (!post && asked.containsKey("key")) return leave(IN + "?back=" + encode(back), chosen(request) == null ? key : key + "." + chosen(request));
-    if (!post) return choice(back);
-    String name = asked.get("person");
+    if (!post && request.parameter("key") != null) {
+      String person = chosen(request);
+      return leave(303, IN + "?back=" + encode(request.back()), person == null ? key : key + "." + person);
+    }
+    if (!post) return choice(request.back());
+    String name = request.parameter("person");
     if (name == null || !roles.containsKey(name)) throw Problem.invalid("There is no such person");
-    return leave(back, key + "." + name);
+    return leave(303, request.back(), key + "." + name);
   }
 
-  private Answer leave(String to, String value) {
-    return new Answer(303, Map.of("Location", to, "Set-Cookie", cookieOf(value)), null);
+  private Answer leave(int status, String to, String value) {
+    return new Answer(status, Map.of("Location", to, "Set-Cookie", cookieOf(value)), null);
   }
 
   private String cookieOf(String value) {
@@ -146,39 +143,8 @@ public final class InventedPersons implements SignIn {
     }
   }
 
-  /** Only a path of this application, so that a link cannot lead elsewhere. */
-  private static String local(String back) {
-    return back != null && back.matches(PATH) ? back : "/ui/";
-  }
-
-  private String cookie(String header) {
-    for (String pair : header.split(";")) {
-      String[] parts = pair.strip().split("=", 2);
-      if (parts[0].equals(cookie) && parts.length == 2) return decode(parts[1]);
-    }
-    return null;
-  }
-
-  private static Map<String, String> query(String raw) {
-    Map<String, String> query = new LinkedHashMap<>();
-    if (raw == null) return query;
-    for (String pair : raw.split("&")) {
-      String[] parts = pair.split("=", 2);
-      query.put(decode(parts[0]), parts.length == 2 ? decode(parts[1]) : "");
-    }
-    return query;
-  }
-
   private static String encode(String text) {
     return URLEncoder.encode(text, StandardCharsets.UTF_8);
-  }
-
-  private static String decode(String text) {
-    try {
-      return URLDecoder.decode(text, StandardCharsets.UTF_8);
-    } catch (IllegalArgumentException e) {
-      throw Problem.invalid("The request is not encoded as a URL");
-    }
   }
 
   private static String text(String raw) {

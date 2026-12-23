@@ -1,5 +1,8 @@
 package cloud.debraighter.hexagon;
 
+import java.net.URI;
+import java.net.URLDecoder;
+import java.nio.charset.StandardCharsets;
 import java.util.Map;
 import java.util.Set;
 
@@ -11,7 +14,7 @@ import java.util.Set;
 public interface SignIn {
   /** Where a page sends somebody to sign in, if the sign-in has a path for it. The query {@code back} is the way back. */
   String IN = "/sign-in";
-  /** Where a page sends a POST to sign out. */
+  /** Where a page sends a POST to sign out. The header Location of the answer says where to go then. */
   String OUT = "/sign-out";
 
   /**
@@ -22,13 +25,58 @@ public interface SignIn {
    * @param query the query string as it was sent, or null
    * @param headers the first value of a header by its name in small letters
    */
-  record Request(String method, String path, String query, Map<String, String> headers) {}
+  record Request(String method, String path, String query, Map<String, String> headers) {
+    /** The cookie with this name as it was sent, or null. */
+    public String cookie(String name) {
+      for (String pair : headers.getOrDefault("cookie", "").split(";")) {
+        String[] parts = pair.strip().split("=", 2);
+        if (parts[0].equals(name) && parts.length == 2) return parts[1];
+      }
+      return null;
+    }
+
+    /** The parameter with this name out of the query, or null. */
+    public String parameter(String name) {
+      if (query == null) return null;
+      for (String pair : query.split("&")) {
+        String[] parts = pair.split("=", 2);
+        if (parts[0].equals(name) && parts.length == 2) return decode(parts[1]);
+      }
+      return null;
+    }
+
+    /** Printable ASCII, no second slash and no backslash, because browsers take that for a host. */
+    private static final String PATH = "/([!-.0-\\[\\]-~][!-\\[\\]-~]{0,1000})?";
+
+    /** The way back after the sign-in. Only a path of this application, so that a link cannot lead elsewhere. */
+    public String back() {
+      String back = parameter("back");
+      return back != null && back.matches(PATH) ? back : "/ui/";
+    }
+
+    /** Text out of a URL. */
+    public static String decode(String text) {
+      try {
+        return URLDecoder.decode(text, StandardCharsets.UTF_8);
+      } catch (IllegalArgumentException e) {
+        throw Problem.invalid("The request is not encoded as a URL");
+      }
+    }
+  }
 
   /** @param html a page, or null if there is none */
   record Answer(int status, Map<String, String> headers, String html) {}
 
   /** The person who sends the request, or null. A role is never taken from the request itself. */
   Person person(Request request);
+
+  /**
+   * The address at which people reach the application, without a path, or null if only this machine does. A
+   * server answers to no other name then, and a change has to come from a page of this address.
+   */
+  default URI address() {
+    return null;
+  }
 
   /** The paths that belong to the sign-in. No resource and no page may use them. */
   default Set<String> paths() {
