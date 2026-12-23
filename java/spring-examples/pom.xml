@@ -77,6 +77,11 @@
       <artifactId>hexagon-sql</artifactId>
       <version>${project.version}</version>
     </dependency>
+    <dependency>
+      <groupId>cloud.debraighter</groupId>
+      <artifactId>hexagon-ui</artifactId>
+      <version>${project.version}</version>
+    </dependency>
     <!-- Runs during the build, the applications do not need it. -->
     <dependency>
       <groupId>cloud.debraighter</groupId>

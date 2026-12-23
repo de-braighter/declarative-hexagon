@@ -32,11 +32,14 @@ import java.util.stream.Stream;
  *
  * @param resources the resources by path, as far as they could be read. Use them only if there are no problems
  * @param channels the channels of the AsyncAPI contract by address
+ * @param title the title of the OpenAPI contract, or null
+ * @param ui the file that says how the pages differ from the contract, or null
  * @param problems everything that does not fit together
  */
-public record Declarations(Map<String, Resource> resources, Map<String, Channels.Channel> channels, List<String> problems) {
+public record Declarations(Map<String, Resource> resources, Map<String, Channels.Channel> channels,
+    String title, Path ui, List<String> problems) {
   /** The weave file. */
-  record WeaveFile(String openapi, String asyncapi, String rules, String compositions,
+  record WeaveFile(String openapi, String asyncapi, String rules, String compositions, String ui,
       Map<String, JsonNode> context, Resource.Delegates delegates, Map<String, Special> resources) {}
 
   /** What is different about one resource. Everything is optional. */
@@ -81,8 +84,8 @@ public record Declarations(Map<String, Resource> resources, Map<String, Channels
     }
     WeaveFile file = YAML.treeToValue(tree, WeaveFile.class);
     List<String> problems = new ArrayList<>();
-    Map<String, Contract.Entry> contract = file.openapi() == null ? Map.of()
-        : Contract.read(YAML.readTree(weaveFile.resolveSibling(file.openapi()).toFile()), problems);
+    JsonNode openapi = file.openapi() == null ? null : YAML.readTree(weaveFile.resolveSibling(file.openapi()).toFile());
+    Map<String, Contract.Entry> contract = openapi == null ? Map.of() : Contract.read(openapi, problems);
     Map<String, Channels.Channel> channels = file.asyncapi() == null ? Map.of()
         : Channels.read(weaveFile.resolveSibling(file.asyncapi()), problems);
     Map<String, Path> ruleSchemas = file.openapi() == null ? Map.of()
@@ -91,7 +94,9 @@ public record Declarations(Map<String, Resource> resources, Map<String, Channels
         file.rules() == null ? null : weaveFile.resolveSibling(file.rules()),
         file.compositions() == null ? null : weaveFile.resolveSibling(file.compositions()),
         ruleSchemas, file.context());
-    Declarations declarations = new Declarations(new TreeMap<>(), channels, problems);
+    Declarations declarations = new Declarations(new TreeMap<>(), channels,
+        openapi == null ? null : openapi.path("info").path("title").asText(null),
+        file.ui() == null ? null : weaveFile.resolveSibling(file.ui()), problems);
 
     Set<String> paths = new TreeSet<>(contract.keySet());
     paths.addAll(file.resources().keySet());

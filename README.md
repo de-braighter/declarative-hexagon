@@ -121,6 +121,7 @@ Every aspect is a module of its own. It knows the core and no other aspect, so e
 | [`crud`](java/crud) | Use cases: list, create, read, update, delete |
 | [`approval`](java/approval) | Use cases: actions that change the state of an item |
 | [`sql`](java/sql) | Driven adapter: an SQL store |
+| [`ui`](java/ui) | A page for every resource, made from the contract |
 | [`start`](java/start) | All of them together |
 
 ```java
@@ -132,6 +133,10 @@ new Registry(RestDelegate.aspect(), CrudDelegate.aspect())    // REST and CRUD o
 ```
 
 An application that only receives messages needs no OpenAPI contract: its items have the form of the messages. What the weave file uses but nobody has registered is reported at start. [`AspectsTest`](java/examples/src/test/java/cloud/debraighter/hexagon/examples/AspectsTest.java) runs every aspect without the others.
+
+## A page from the contract
+
+With the module `ui`, every application has a page at `/ui/`: lists with search and paging, forms, and the actions that the state of an item allows. It needs nothing but the contract and the weave file. What should look different goes into a `ui.yaml`, and only that. See [The page](docs/ui.md).
 
 ## Spring Boot
 

@@ -1,0 +1,171 @@
+package cloud.debraighter.hexagon.ui;
+
+import cloud.debraighter.hexagon.Declarations;
+import cloud.debraighter.hexagon.Operation;
+import cloud.debraighter.hexagon.Resource;
+import cloud.debraighter.hexagon.SearchParameters;
+import com.fasterxml.jackson.databind.JsonNode;
+import com.fasterxml.jackson.databind.node.ArrayNode;
+import com.fasterxml.jackson.databind.node.JsonNodeFactory;
+import com.fasterxml.jackson.databind.node.ObjectNode;
+import java.util.HashSet;
+import java.util.LinkedHashSet;
+import java.util.List;
+import java.util.Map;
+import java.util.Set;
+
+/**
+ * What a page needs to know, and no more. It is public, so it names what goes into it one by one:
+ * nothing about tables, columns, hooks, rules or their context.
+ */
+final class View {
+  /** What a page can use of the schema of a value. */
+  private static final List<String> SCHEMA = List.of("type", "enum", "format", "description", "pattern",
+      "minimum", "maximum", "exclusiveMinimum", "exclusiveMaximum", "minLength", "maxLength", "default");
+  /** The items on one page, if the contract allows as many. */
+  private static final int PAGE = 20;
+  private static final Set<String> PAGING = Set.of(SearchParameters.LIMIT, SearchParameters.OFFSET);
+
+  private final Declarations declarations;
+  private final JsonNode differences;
+  private final List<String> problems;
+
+  View(Declarations declarations, JsonNode differences, List<String> problems) {
+    this.declarations = declarations;
+    this.differences = differences;
+    this.problems = problems;
+  }
+
+  ObjectNode draw() {
+    ObjectNode view = JsonNodeFactory.instance.objectNode();
+    view.put("title", differences.path("title").asText(declarations.title()));
+    Set<String> paths = new LinkedHashSet<>();
+    differences.path("pages").fieldNames().forEachRemaining(path -> {
+      if (resource(path) == null) problems.add("ui: pages: the contract has no resource " + path);
+      else paths.add(path);
+    });
+    declarations.resources().values().stream().filter(Resource::http).map(Resource::path).forEach(paths::add);
+    ArrayNode pages = view.putArray("pages");
+    paths.forEach(path -> pages.add(page(resource(path), differences.path("pages").path(path))));
+    return view;
+  }
+
+  private Resource resource(String path) {
+    Resource resource = declarations.resources().get(path);
+    return resource == null || !resource.http() ? null : resource;
+  }
+
+  private ObjectNode page(Resource resource, JsonNode own) {
+    String where = "ui: " + resource.path();
+    ObjectNode page = JsonNodeFactory.instance.objectNode();
+    page.put("path", resource.path());
+    String last = resource.path().substring(resource.path().lastIndexOf('/') + 1);
+    page.put("title", own.path("title").asText(words(last)));
+    page.put("item", words(resource.name()));
+    page.put("state", resource.state());
+    ArrayNode operations = page.putArray("operations");
+    resource.operations().stream().filter(operation -> !operation.action).forEach(o -> operations.add(o.segment()));
+
+    Map<String, ObjectNode> properties = resource.properties();
+    page.set("fields", fields(where, properties, resource.schema(), own.path("fields"), "id"));
+    ArrayNode list = page.putArray("list");
+    own.path("list").forEach(name -> {
+      if (!properties.containsKey(name.asText())) {
+        problems.add(where + ": list: the contract has no property '" + name.asText() + "'");
+      }
+      list.add(name);
+    });
+    if (list.isEmpty()) properties.keySet().stream().filter(name -> !name.equals("id")).forEach(list::add);
+
+    ArrayNode search = page.putArray("search");
+    resource.parameters().forEach((name, parameter) -> {
+      if (PAGING.contains(name)) return;
+      // A parameter named like a property looks like it.
+      JsonNode mine = properties.containsKey(name) ? own.path("fields").path(name) : null;
+      ObjectNode shown = field(where, name, (ObjectNode) parameter.path("schema"), mine);
+      if (name.equals(SearchParameters.TEXT)) shown.put("label", "Search");
+      if (name.equals(SearchParameters.SORT)) shown.put("label", "Sort by");
+      search.add(shown.put("required", parameter.path("required").asBoolean()));
+    });
+    if (resource.parameters().keySet().containsAll(PAGING)) {
+      JsonNode limit = resource.parameters().get(SearchParameters.LIMIT).path("schema");
+      page.put("limit", Math.min(PAGE, limit.path("maximum").asInt(PAGE)));
+    }
+
+    named(where + ": actions", own.path("actions"), resource.actions().keySet(), "action");
+    ArrayNode actions = page.putArray("actions");
+    resource.actions().forEach((name, transition) -> {
+      JsonNode mine = own.path("actions").path(name);
+      ObjectNode action = actions.addObject().put("name", name).put("label", mine.path("label").asText(words(name)));
+      transition.from().forEach(action.putArray("from")::add);
+      String place = where + ": actions: " + name;
+      if (transition.input() == null) {
+        named(place + ": fields", mine.path("fields"), Set.of(), "input");
+      } else {
+        Resource.Input input = transition.input();
+        action.set("fields", fields(place, input.properties(), input.schema(), mine.path("fields"), null));
+      }
+    });
+    return page;
+  }
+
+  private ArrayNode fields(
+      String where, Map<String, ObjectNode> properties, JsonNode schema, JsonNode own, String without) {
+    named(where + ": fields", own, properties.keySet(), "property");
+    Set<String> required = new HashSet<>();
+    schema.path("required").forEach(name -> required.add(name.asText()));
+    ArrayNode fields = JsonNodeFactory.instance.arrayNode();
+    properties.forEach((name, property) -> {
+      if (name.equals(without)) return;
+      fields.add(field(where, name, property, own.path(name))
+          .put("required", required.contains(name)).put("readOnly", property.path("readOnly").asBoolean()));
+    });
+    return fields;
+  }
+
+  /** @param own the differences, or null if there cannot be any */
+  private ObjectNode field(String where, String name, ObjectNode property, JsonNode own) {
+    ObjectNode field = JsonNodeFactory.instance.objectNode().put("name", name);
+    ObjectNode schema = field.putObject("schema");
+    SCHEMA.stream().filter(property::has).forEach(keyword -> schema.set(keyword, property.get(keyword)));
+    schema.put("type", Resource.type(property));
+    boolean refers = own != null && own.has("from");
+    if (refers) reference(where + ": fields: " + name, property, own, field);
+    String fallback = words(refers ? name.replaceAll("(?<=.)Id$", "") : name);
+    return field.put("label", own == null ? fallback : own.path("label").asText(fallback));
+  }
+
+  private void reference(String where, ObjectNode property, JsonNode own, ObjectNode field) {
+    String path = own.path("from").asText();
+    Resource other = resource(path);
+    if (other == null) {
+      problems.add(where + ": from: the contract has no resource " + path);
+      return;
+    }
+    if (!other.operations().contains(Operation.LIST)) {
+      problems.add(where + ": from: " + path + " has no list to choose from");
+    }
+    if (!Resource.type(property).equals("string")) {
+      problems.add(where + ": from: an id is a text, this property is not");
+    }
+    String show = own.path("show").asText(other.properties().entrySet().stream()
+        .filter(entry -> !entry.getKey().equals("id") && Resource.type(entry.getValue()).equals("string"))
+        .map(Map.Entry::getKey).findFirst().orElse("id"));
+    if (!other.properties().containsKey(show)) {
+      problems.add(where + ": show: " + path + " has no property '" + show + "'");
+    }
+    field.put("from", path).put("show", show);
+  }
+
+  private void named(String where, JsonNode own, Set<String> known, String kind) {
+    own.fieldNames().forEachRemaining(name -> {
+      if (!known.contains(name)) problems.add(where + ": the contract has no " + kind + " '" + name + "'");
+    });
+  }
+
+  /** The name as a person reads it: bookId becomes Book id, leave-requests becomes Leave requests. */
+  private static String words(String name) {
+    String text = name.replaceAll("([a-z0-9])([A-Z])", "$1 $2").replaceAll("[-_]", " ").toLowerCase();
+    return Character.toUpperCase(text.charAt(0)) + text.substring(1);
+  }
+}

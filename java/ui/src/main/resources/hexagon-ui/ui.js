@@ -1,0 +1,256 @@
+// Draws the pages: a list, a new item, and one item with its actions. The view in app.json says what there is.
+import { Refused, call, element, formOf, has, isNumber, isPlain, listed, textsOf } from "./fields.js";
+
+const app = await (await fetch("app.json")).json();
+const [title, menu, main, notice] = ["title", "pages", "page", "notice"].map((id) => document.getElementById(id));
+/** No id looks like this in an address, because a plus sign in an id is written as %2B. */
+const NEW = "+";
+const addressOf = (page, id) =>
+  `#${page.path}${id === undefined ? "" : `/${id === NEW ? NEW : encodeURIComponent(id)}`}`;
+
+const say = (text) => {
+  notice.textContent = text;
+  clearTimeout(say.timer);
+  say.timer = setTimeout(() => {
+    notice.textContent = "";
+  }, 5000);
+};
+const top = (text, ...tools) => element("div", { class: "top" }, element("h1", { tabindex: -1 }, text), ...tools);
+const go = (address) => {
+  if (location.hash === address) draw();
+  else location.hash = address;
+};
+
+const drawList = async (page, query) => {
+  const asked = Object.fromEntries(new URLSearchParams(query)),
+    offset = Number(asked.offset ?? 0);
+  delete asked.offset;
+  const text = textsOf(app),
+    shown = page.list.map(
+      (name) => page.fields.find((field) => field.name === name) ?? { name, label: "Id", schema: { type: "string" } },
+    );
+  const find = (values) => go(`${addressOf(page)}?${new URLSearchParams(values)}`);
+  // An address knows only text, a field needs the value.
+  const values = Object.fromEntries(
+    page.search
+      .filter(({ name }) => name in asked)
+      .map((field) => [field.name, field.schema.type === "string" ? asked[field.name] : JSON.parse(asked[field.name])]),
+  );
+  const search =
+    page.search.length > 0 &&
+    (await formOf({ app, fields: page.search, values, verb: "Search", submit: find, search: true }));
+  const tools = has(page, "create") && element("a", { class: "button main", href: addressOf(page, NEW) }, "New");
+  let part;
+  try {
+    part = await listed(page, asked, offset);
+  } catch (error) {
+    if (!(error instanceof Refused)) throw error;
+    return [top(page.title, tools), search, element("p", { class: "problem", role: "alert" }, error.message)];
+  }
+  const cell = async (item, field, first) => {
+    const content = await text(field, item[field.name]);
+    const link = first && has(page, "read") && element("a", { href: addressOf(page, item.id) }, content);
+    return element("td", { class: isNumber(field) && "number" }, link || content);
+  };
+  const rows = await Promise.all(
+    part.items.map(async (item) =>
+      element("tr", {}, await Promise.all(shown.map((field, at) => cell(item, field, at === 0)))),
+    ),
+  );
+  const head = shown.map((field) => element("th", { scope: "col", class: isNumber(field) && "number" }, field.label));
+  const turn = (label, to) =>
+    element(
+      "a",
+      { class: "button", href: `${addressOf(page)}?${new URLSearchParams({ ...asked, offset: to })}` },
+      label,
+    );
+  const range =
+    part.items.length > 0 && `${offset + 1} to ${part.end}${part.total === undefined ? "" : ` of ${part.total}`}`;
+  return [
+    top(page.title, tools),
+    search,
+    rows.length === 0
+      ? element("p", {}, query ? "Nothing found." : "Nothing here yet.")
+      : element(
+          "div",
+          { class: "scroll", tabindex: 0, role: "region", "aria-label": page.title },
+          element("table", {}, element("thead", {}, element("tr", {}, head)), element("tbody", {}, rows)),
+        ),
+    page.limit &&
+      (offset > 0 || part.more) &&
+      element(
+        "div",
+        { class: "tools" },
+        offset > 0 && turn("Previous", Math.max(0, offset - page.limit)),
+        element("span", {}, range),
+        part.more && turn("Next", part.end),
+      ),
+  ];
+};
+
+/** For a resource without a list: whoever knows the id can open the item. */
+const drawEntrance = async (page) => [
+  top(page.title, has(page, "create") && element("a", { class: "button main", href: addressOf(page, NEW) }, "New")),
+  has(page, "read") &&
+    (await formOf({
+      app,
+      fields: [{ name: "id", label: "Id", required: true, schema: { type: "string" } }],
+      verb: "Open",
+      submit: async ({ id }) => {
+        if (id === undefined) throw new Refused("", [{ property: "id", message: "is required" }]);
+        go(addressOf(page, id));
+      },
+    })),
+];
+
+const drawNew = async (page) => [
+  top(`New: ${page.item}`),
+  await formOf({
+    app,
+    fields: page.fields.filter((field) => !field.readOnly),
+    verb: "Save",
+    tools: [element("a", { href: addressOf(page) }, "Cancel")],
+    submit: async (values) => {
+      const made = await call("POST", page.path, values);
+      say("Saved");
+      go(addressOf(page, has(page, "read") ? made.id : undefined));
+    },
+  }),
+];
+
+/** A question before something happens. The browser keeps the focus inside, and gives it back afterwards. */
+const ask = async (question, fields, verb, submit) => {
+  const dialog = element(
+    "dialog",
+    { "aria-label": question, onclose: () => dialog.remove() },
+    element("h2", {}, question),
+  );
+  dialog.append(
+    await formOf({
+      app,
+      fields,
+      verb,
+      tools: [element("button", { type: "button", onclick: () => dialog.close() }, "Cancel")],
+      submit: async (values) => {
+        await submit(values);
+        dialog.close();
+        await draw();
+      },
+    }),
+  );
+  document.body.append(dialog);
+  dialog.showModal();
+};
+
+const drawItem = async (page, id) => {
+  const path = `${page.path}/${encodeURIComponent(id)}`,
+    item = await call("GET", path),
+    text = textsOf(app);
+  const problem = element("p", { class: "problem", role: "alert" });
+  const act = async (action, values) => {
+    await call("POST", `${path}/${action.name}`, values);
+    say(`${action.label}: done`);
+  };
+  const start = async (action) => {
+    problem.textContent = "";
+    if (action.fields) return ask(action.label, action.fields, action.label, (values) => act(action, values));
+    try {
+      await act(action);
+      return await draw();
+    } catch (error) {
+      if (!(error instanceof Refused)) throw error;
+      problem.textContent = error.message;
+    }
+  };
+  const remove = () =>
+    ask(`Delete this ${page.item.toLowerCase()}?`, [], "Delete", async () => {
+      await call("DELETE", path);
+      say("Deleted");
+      history.replaceState(null, "", addressOf(page));
+    });
+  // Only what the state allows is offered. The application decides all the same.
+  const actions = page.actions.filter((action) => action.from.includes(item[page.state]));
+  const editable = has(page, "update") ? page.fields.filter((field) => !field.readOnly && isPlain(field)) : [];
+  const fixed = page.fields.filter((field) => !editable.includes(field));
+  const facts = [
+    ...(has(page, "list") ? [] : [["Id", id]]),
+    ...(await Promise.all(fixed.map(async (field) => [field.label, await text(field, item[field.name])]))),
+  ];
+  return [
+    top(
+      page.item,
+      element("a", { href: addressOf(page) }, has(page, "list") ? "Back to the list" : "Open another one"),
+    ),
+    facts.length > 0 &&
+      element("dl", {}, facts.map(([label, value]) => [element("dt", {}, label), element("dd", {}, value)]).flat()),
+    editable.length > 0 &&
+      (await formOf({
+        app,
+        fields: editable,
+        values: item,
+        verb: "Save",
+        submit: async (values) => {
+          await call("PUT", path, values);
+          say("Saved");
+          await draw();
+        },
+      })),
+    problem,
+    element(
+      "div",
+      { class: "tools" },
+      actions.map((action) => element("button", { class: "main", onclick: () => start(action) }, action.label)),
+      has(page, "delete") && element("button", { onclick: remove }, "Delete"),
+    ),
+  ];
+};
+
+const pageAt = (address) =>
+  app.pages
+    .filter((page) => address === page.path || address.startsWith(`${page.path}/`))
+    .sort((a, b) => b.path.length - a.path.length)[0];
+
+let drawing = 0;
+async function draw() {
+  const mine = (drawing += 1),
+    [address, query] = location.hash.slice(1).split("?");
+  const page = pageAt(address) ?? app.pages[0],
+    rest = address.slice(page.path.length + 1);
+  menu.replaceChildren(
+    ...app.pages.map((one) =>
+      element("a", { href: addressOf(one), "aria-current": one === page && "page" }, one.title),
+    ),
+  );
+  let drawn;
+  try {
+    drawn = await (rest === NEW
+      ? drawNew(page)
+      : rest
+        ? drawItem(page, decodeURIComponent(rest))
+        : has(page, "list")
+          ? drawList(page, query)
+          : drawEntrance(page));
+  } catch (error) {
+    if (!(error instanceof Refused)) throw error;
+    drawn = [
+      top(page.title, element("a", { href: addressOf(page) }, "Back")),
+      element("p", { class: "problem", role: "alert" }, error.message),
+    ];
+  }
+  if (mine !== drawing) return; // the person has gone on in the meantime
+  main.replaceChildren(...drawn.filter(Boolean));
+  document.title = `${main.querySelector("h1").textContent} · ${app.title}`;
+  main.querySelector("h1").focus();
+}
+
+title.textContent = app.title;
+addEventListener("hashchange", draw);
+// The notice belongs to what was done before.
+addEventListener(
+  "submit",
+  () => {
+    notice.textContent = "";
+  },
+  { capture: true },
+);
+await draw();

@@ -239,4 +239,4 @@ The developer moves from copying code to designing the API and configuring the a
 
 ## Scope
 
-The [implementation in Java](../java) shows the idea with CRUD, with actions on an item and with events, and deliberately stops there. Rule languages and user interfaces are not part of it.
+The [implementation in Java](../java) shows the idea with CRUD, with actions on an item, with events, with rules and with a simple [page](ui.md) from the same declarations.

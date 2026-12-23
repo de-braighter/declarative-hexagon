@@ -11,6 +11,7 @@ import cloud.debraighter.hexagon.messages.MessageDelegate;
 import cloud.debraighter.hexagon.rest.RestDelegate;
 import cloud.debraighter.hexagon.rest.RestEndpoint;
 import cloud.debraighter.hexagon.sql.SqlStoreDelegate;
+import cloud.debraighter.hexagon.ui.UiPages;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 import java.io.IOException;
@@ -82,6 +83,16 @@ public class HexagonAutoConfiguration {
     @Order(DEFAULTS)
     Aspect sqlAspect(DataSource dataSource) {
       return SqlStoreDelegate.aspect(dataSource);
+    }
+  }
+
+  @Configuration(proxyBeanMethods = false)
+  @ConditionalOnClass(UiPages.class)
+  static class Ui {
+    @Bean
+    @Order(DEFAULTS)
+    Aspect uiAspect() {
+      return UiPages.aspect();
     }
   }
 

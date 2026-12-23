@@ -14,5 +14,5 @@ public interface Pages {
    * that they are reported at the start. The files are public: nothing of a resource that only the
    * application should know, such as a table, may get into them.
    */
-  Map<String, File> files(Map<String, Resource> resources, List<String> problems);
+  Map<String, File> files(Declarations declarations, List<String> problems);
 }

@@ -1,0 +1,85 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/de-braighter/declarative-hexagon/schema/ui.schema.json",
+  "title": "User interface",
+  "description": "Says how the pages of an application differ from what its contract gives. The same for every page that draws it.",
+  "type": "object",
+  "additionalProperties": false,
+  "properties": {
+    "title": {
+      "description": "The name of the application. Default: the title of the contract.",
+      "$ref": "#/$defs/text"
+    },
+    "pages": {
+      "description": "The resources by path, in the order of the menu. What is not named follows after them. An empty entry means: everything is default.",
+      "type": "object",
+      "propertyNames": { "pattern": "^/" },
+      "additionalProperties": { "$ref": "#/$defs/page" }
+    }
+  },
+  "$defs": {
+    "text": { "type": "string", "minLength": 1 },
+    "page": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "title": {
+          "description": "Default: the last part of the path in words.",
+          "$ref": "#/$defs/text"
+        },
+        "list": {
+          "description": "The properties that the list shows, in this order. Default: all but the id.",
+          "type": "array",
+          "items": { "$ref": "#/$defs/text" },
+          "minItems": 1,
+          "uniqueItems": true
+        },
+        "fields": {
+          "description": "The differences of single properties by name.",
+          "type": "object",
+          "additionalProperties": { "$ref": "#/$defs/field" }
+        },
+        "actions": {
+          "description": "The differences of single actions by name.",
+          "type": "object",
+          "additionalProperties": { "$ref": "#/$defs/action" }
+        }
+      }
+    },
+    "field": {
+      "type": "object",
+      "additionalProperties": false,
+      "dependentRequired": { "show": ["from"] },
+      "properties": {
+        "label": {
+          "description": "Default: the name in words.",
+          "$ref": "#/$defs/text"
+        },
+        "from": {
+          "description": "The property holds the id of an item of this resource, so a person chooses the item.",
+          "type": "string",
+          "pattern": "^/"
+        },
+        "show": {
+          "description": "The property of the other item that stands for it. Default: its first text.",
+          "$ref": "#/$defs/text"
+        }
+      }
+    },
+    "action": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "label": {
+          "description": "Default: the name in words.",
+          "$ref": "#/$defs/text"
+        },
+        "fields": {
+          "description": "The differences of single inputs by name.",
+          "type": "object",
+          "additionalProperties": { "$ref": "#/$defs/field" }
+        }
+      }
+    }
+  }
+}

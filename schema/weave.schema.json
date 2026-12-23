@@ -36,6 +36,11 @@
       "type": "string",
       "minLength": 1
     },
+    "ui": {
+      "description": "Path of the file that says how the pages differ from the contract, relative to this file. Without it everything is default.",
+      "type": "string",
+      "minLength": 1
+    },
     "context": {
       "description": "Fixed scalar facts supplied by the server configuration.",
       "type": "object",
