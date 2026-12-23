@@ -5,6 +5,7 @@ import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.junit.jupiter.api.DynamicTest.dynamicTest;
 
+import cloud.debraighter.hexagon.Declarations;
 import cloud.debraighter.hexagon.messages.InMemoryBroker;
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.node.MissingNode;
@@ -59,7 +60,7 @@ abstract class ContractSuite {
   }
 
   JsonNode openapi() throws Exception {
-    return YAML.readTree(weave().resolveSibling(YAML.readTree(weave().toFile()).path("openapi").asText()).toFile());
+    return Declarations.contract(weave().resolveSibling(YAML.readTree(weave().toFile()).path("openapi").asText()));
   }
 
   /** The item schema of a collection, as the list operation of the contract names it. */

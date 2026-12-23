@@ -49,7 +49,8 @@ public final class Channels {
       }
       JsonNode message = channel.node().path("messages").elements().hasNext()
           ? channel.node().path("messages").elements().next() : channel.node().path("messages");
-      JsonNode payload = new Place(channel.file(), message.path("payload")).resolved().node();
+      // The payload is checked on its own, so everything it refers to is put in its place.
+      JsonNode payload = References.inline(channel.file(), message.path("payload"), false, Channels::load, problems);
       Channel known = channels.getOrDefault(address, new Channel(false, false, payload));
       channels.put(address, new Channel(
           known.receive() || action.equals("receive"), known.send() || action.equals("send"), payload));
