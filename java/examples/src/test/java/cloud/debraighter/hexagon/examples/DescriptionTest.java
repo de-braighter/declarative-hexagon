@@ -146,6 +146,36 @@ class DescriptionTest {
   }
 
   @Test
+  void theStartSaysWhichPlacesAreStillOpen() throws IOException {
+    Path lending = EXAMPLES.resolve("lending/weave.yaml");
+    InMemoryBroker broker = new InMemoryBroker();
+    var plain = Start.registries(UUID.randomUUID().toString(), broker);
+    Function<String, Registry> all = part -> part.equals("library") ? Library.code(plain.apply(part)) : plain.apply(part);
+    assertEquals(Set.of(), Weaver.open(lending, all));
+
+    // Nobody brought anything for the desk.
+    Function<String, Registry> withoutDesk = part -> part.equals("desk") ? null : all.apply(part);
+    assertEquals(Set.of("broker", "desk.store", "http"), Weaver.open(lending, withoutDesk));
+    String problem = assertThrows(IllegalArgumentException.class, () -> Weaver.check(lending, withoutDesk)).getMessage();
+    assertTrue(problem.contains("part 'desk' has no registry of its own"), problem);
+    assertTrue(problem.contains("Still open: broker, desk.store, http."), problem);
+
+    // The library has a store and nobody who carries its messages.
+    Function<String, Registry> withoutBroker = part -> part.equals("library")
+        ? new Registry(cloud.debraighter.hexagon.rest.RestDelegate.aspect(), cloud.debraighter.hexagon.crud.CrudDelegate.aspect(),
+            cloud.debraighter.hexagon.approval.ApprovalDelegate.aspect(),
+            cloud.debraighter.hexagon.sql.SqlStoreDelegate.aspect(dataSource()))
+        : all.apply(part);
+    assertEquals(Set.of("broker"), Weaver.open(lending, withoutBroker));
+  }
+
+  private static javax.sql.DataSource dataSource() {
+    org.h2.jdbcx.JdbcDataSource dataSource = new org.h2.jdbcx.JdbcDataSource();
+    dataSource.setURL("jdbc:h2:mem:" + UUID.randomUUID() + ";DB_CLOSE_DELAY=-1");
+    return dataSource;
+  }
+
+  @Test
   void aHiddenMessageStaysInside() throws Exception {
     InMemoryBroker broker = new InMemoryBroker();
     try (Server server = cloud.debraighter.hexagon.lending.Lending.start(0, EXAMPLES.resolve("lending/weave.yaml"),
