@@ -21,6 +21,7 @@ The idea is explained in the [concept](docs/concept.md), with the [measured comp
 | [`example/masterdata`](example/masterdata) | A catalog and three systems that keep a copy, without a line of code |
 | [`java/.../conventional`](java/examples/src/main/java/cloud/debraighter/conventional) | Library, desk and master data once more, written the usual way, for the comparison |
 | [`site`](site) | The website, one page without a build step, published from `main` |
+| [`docs/documents.md`](docs/documents.md) | The model of a document from a definition and an item, in a form shared with portloom |
 | [`docs/spring.md`](docs/spring.md) | The same declarations as a Spring Boot application, as readable code or on top of a starter |
 | [`ContractSuite`](java/examples/src/test/java/cloud/debraighter/hexagon/examples/ContractSuite.java) | The test skeleton: derives the tests from the contracts and runs against every build |
 
