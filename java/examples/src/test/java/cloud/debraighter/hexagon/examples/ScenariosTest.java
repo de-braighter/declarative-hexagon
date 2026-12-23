@@ -103,6 +103,21 @@ class ScenariosTest {
     assertTrue(failure.startsWith("step 5 (") && failure.contains("must list [a, b], and lists [b, a]"), failure);
   }
 
+  /** As on a page: whoever leaves a form empty still sends it, and the contract decides. */
+  @Test
+  void anActionWithoutInputSendsAnEmptyForm() throws IOException {
+    String contract = Files.readString(EXAMPLES.resolve("tasks/openapi.yaml"))
+        .replace("title: { type: string, minLength: 1 }", "title: { type: string, minLength: 1 }\n        note: { type: string, readOnly: true }");
+    String finish = "  /tasks/{id}/finish:\n    parameters: [ { $ref: \"#/components/parameters/id\" } ]\n    post:\n";
+    assertTrue(contract.contains(finish));
+    Files.writeString(directory.resolve("openapi.yaml"), contract.replace(finish, finish
+        + "      requestBody: { required: true, content: { application/json: { schema: { type: object, properties: { note: { type: string } } } } } }\n"));
+    Path weave = Files.writeString(directory.resolve("weave.yaml"),
+        Files.readString(TASKS).replace("to: done }", "to: done, set: { note: note } }"));
+    assertEquals(null, failure(weave, "{ do: create, at: /tasks, with: { title: A }, name: a }", "{ do: finish, item: a, then: { note: null } }",
+        "{ do: create, at: /tasks, with: { title: B }, name: b }", "{ do: finish, item: b, with: { note: Well done }, then: { note: Well done } }"));
+  }
+
   @Test
   void namesThatNobodyKnowsAreFoundBeforeTheFirstStep() throws IOException {
     String message = assertThrows(IllegalArgumentException.class, () -> failure(EXPENSES,

@@ -121,7 +121,11 @@ final class Visit {
   private ObjectNode body(Resource resource, Scenarios.Step step, Seen before) {
     Operation<?, ?> operation = step.operation();
     if (operation == Operation.LIST || operation == Operation.READ || operation == Operation.DELETE) return null;
-    if (operation.action && step.with().isEmpty()) return null;
+    if (operation.action) {
+      // Whoever leaves a form empty still sends it.
+      Resource.Input input = resource.actions().get(operation.segment()).input();
+      if (input == null || !input.required() && step.with().isEmpty()) return null;
+    }
     ObjectNode body = JSON.createObjectNode();
     if (operation == Operation.UPDATE && before != null) {
       before.item().properties().stream().filter(property -> !resource.readOnly(property.getKey()))
