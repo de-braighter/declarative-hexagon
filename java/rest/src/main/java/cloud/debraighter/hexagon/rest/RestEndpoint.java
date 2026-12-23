@@ -170,7 +170,7 @@ public final class RestEndpoint {
           : problem(403, "This needs a role that " + person.name() + " does not have", List.of(), Map.of());
     }
     checkBody(body, request.header("Content-Type"));
-    Tags expected = woven.resource().versioning().expected().containsKey(chosen) ? Tags.read(request.header("If-Match")) : null;
+    Tags expected = woven.resource().versioning().expected() ? Tags.read(request.header("If-Match")) : null;
     JsonNode answer = null;
     Map<String, String> headers = new HashMap<>();
     if (!access.open()) headers.put("Cache-Control", "no-store"); // the next person at this browser may be another one

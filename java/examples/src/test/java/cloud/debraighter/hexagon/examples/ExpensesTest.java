@@ -79,11 +79,15 @@ class ExpensesTest extends ExpensesSuite {
       "openapi: 3.1.0 | openapi: 3.0.3 | OpenAPI 3.0 allows no roles here",
       "    signIn: { type: http | signOn: { type: http | declares no security scheme 'signIn'",
       "type: http, scheme: bearer | type: apiKey, in: cookie, name: session | must be of type http",
-      "{ signIn: [FINANCE, LEAD] } | { signIn: [FINANCE], other: [LEAD] } | two sign-ins at once are not supported"})
+      "{ signIn: [FINANCE, LEAD] } | { signIn: [FINANCE], other: [LEAD] } | two sign-ins at once are not supported",
+      "[ { signIn: [STAFF] }, { signIn: [LEAD] } ] | [ { signIn: [] }, { signIn: [LEAD] } ] | [LEAD] has no effect",
+      "[ { signIn: [STAFF] }, { signIn: [LEAD] } ] | [ { signIn: [LEAD, STAFF] }, { signIn: [LEAD] } ] | [LEAD] is enough",
+      "/expenses/{id}/approve: | /expenses/{id}/approve:~    security: [ { signIn: [LEAD] } ] | /approve: security has no effect here",
+      "components: | components:~  security: [ { signIn: [] } ] | components: security has no effect here"})
   void aMistakeInTheContractIsReported(String correct, String wrong, String message, @TempDir Path directory) throws Exception {
     String contract = Files.readString(EXPENSES.resolve("openapi.yaml"));
     assertTrue(contract.contains(correct));
-    Files.writeString(directory.resolve("openapi.yaml"), contract.replace(correct, wrong));
+    Files.writeString(directory.resolve("openapi.yaml"), contract.replace(correct, wrong.replace("~", "\n")));
     Path weave = Files.copy(EXPENSES.resolve("weave.yaml"), directory.resolve("weave.yaml"));
     var error = assertThrows(IllegalArgumentException.class,
         () -> Weaver.check(weave, Start.registry("check", new InMemoryBroker())));

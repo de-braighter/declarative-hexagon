@@ -30,6 +30,9 @@ final class Contract {
   /** An action on an item, for example /things/{id}/approve. */
   private static final Pattern ACTION = Pattern.compile("(.+)/\\{[^/{}]+}/([a-z][A-Za-z0-9]*)");
 
+  /** OpenAPI ignores it elsewhere, and the author would believe that it protects something. */
+  private static final String MISPLACED = "security has no effect here, only in an operation or at the top of the contract";
+
   private static final Set<String> METHODS =
       Set.of("get", "put", "post", "delete", "options", "head", "patch", "trace");
 
@@ -51,8 +54,9 @@ final class Contract {
     Map<String, Set<String>> schemas = new TreeMap<>();
     Map<String, Map<String, ObjectNode>> parameters = new TreeMap<>();
     Map<String, Map<String, Resource.Input>> inputs = new TreeMap<>();
-    Map<String, Map<Operation<?, ?>, Boolean>> expected = new TreeMap<>();
     Map<String, Map<Operation<?, ?>, Access>> accesses = new TreeMap<>();
+    Map<String, Set<Operation<?, ?>>> conditional = new TreeMap<>();
+    if (document.path("components").has("security")) problems.add("components: " + MISPLACED);
     document.path("paths").properties().forEach(path -> {
       Matcher action = ACTION.matcher(path.getKey());
       boolean onItem = path.getKey().matches(".+/\\{[^/{}]+}");
@@ -65,6 +69,7 @@ final class Contract {
       operations.computeIfAbsent(collection, key -> operations());
       schemas.computeIfAbsent(collection, key -> new TreeSet<>());
       checkParameters(path.getKey(), path.getValue());
+      if (path.getValue().has("security")) problems.add(path.getKey() + ": " + MISPLACED);
       path.getValue().properties().stream()
           .filter(member -> METHODS.contains(member.getKey()))
           .forEach(member -> {
@@ -80,8 +85,9 @@ final class Contract {
             if (operation == Operation.LIST) {
               parameters.put(collection, listParameters(where, member.getValue()));
             } else {
-              Boolean ifMatch = ifMatch(where, operation, member.getValue());
-              if (ifMatch != null) expected.computeIfAbsent(collection, key -> new HashMap<>()).put(operation, ifMatch);
+              if (ifMatch(where, operation, member.getValue())) {
+                conditional.computeIfAbsent(collection, key -> operations()).add(operation);
+              }
             }
             if (operation != Operation.READ && answersTag(member.getValue(), operation)) {
               problems.add(where + ": only reading one item answers an ETag");
@@ -112,9 +118,17 @@ final class Contract {
         return;
       }
       JsonNode list = resolve(document.path("paths").path(path).path("get").path("responses").path("200"));
+      Set<Operation<?, ?>> changes = operations();
+      found.stream().filter(Contract::changesItem).forEach(changes::add);
+      Set<Operation<?, ?>> protectedOnes = conditional.getOrDefault(path, Set.of());
       Resource.Versioning versioning = new Resource.Versioning(
-          found.contains(Operation.READ) && answersTag(readOf(path), Operation.READ), expected.getOrDefault(path, Map.of()));
-      if (!versioning.answered() && !versioning.expected().isEmpty()) {
+          found.contains(Operation.READ) && answersTag(readOf(path), Operation.READ), !protectedOnes.isEmpty());
+      // One change without the condition is enough to overwrite what somebody else has done.
+      changes.removeAll(protectedOnes);
+      if (versioning.expected() && !changes.isEmpty()) {
+        problems.add(path + ": If-Match is missing for " + changes.stream().map(Operation::segment).toList() + ", other changes need it");
+      }
+      if (!versioning.answered() && versioning.expected()) {
         problems.add(path + ": If-Match needs an ETag, which reading one item has to declare as a header");
       }
       entries.put(path, new Entry(name, found, schema, properties, parameters.getOrDefault(path, Map.of()),
@@ -173,15 +187,25 @@ final class Contract {
     return parameters;
   }
 
-  /** Whether the operation takes the header If-Match: null if not, true if it is required. */
-  private Boolean ifMatch(String where, Operation<?, ?> operation, JsonNode node) {
-    Boolean found = null;
+  private static boolean changesItem(Operation<?, ?> operation) {
+    return operation.onItem && operation != Operation.READ;
+  }
+
+  /** Whether the operation needs the header If-Match. */
+  private boolean ifMatch(String where, Operation<?, ?> operation, JsonNode node) {
+    boolean found = false;
     for (JsonNode reference : node.path("parameters")) {
       JsonNode parameter = resolve(reference);
-      boolean condition = operation.onItem && operation != Operation.READ && parameter.path("in").asText().equals("header")
+      boolean condition = changesItem(operation) && parameter.path("in").asText().equals("header")
           && parameter.path("name").asText().equalsIgnoreCase("If-Match");
-      if (condition) found = parameter.path("required").asBoolean();
-      else checkParameter(where, parameter);
+      if (!condition) {
+        checkParameter(where, parameter);
+        continue;
+      }
+      found = true;
+      if (!parameter.path("required").asBoolean()) {
+        problems.add(where + ": If-Match must be required, or a change without it overwrites everything. A caller may send *");
+      }
     }
     return found;
   }
@@ -212,6 +236,10 @@ final class Contract {
         }
         alternatives.add(roles);
       });
+    }
+    for (Set<String> needed : alternatives) {
+      alternatives.stream().filter(more -> more != needed && more.containsAll(needed)).forEach(more -> problem(where + ": "
+          + more + " has no effect, because " + (needed.isEmpty() ? "every signed-in person" : needed) + " is enough"));
     }
     return new Access(open, alternatives);
   }

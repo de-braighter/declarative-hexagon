@@ -67,10 +67,10 @@ class UiTest {
   }
 
   @Test
-  void thePageKnowsWhichOperationsNeedTheLatestState() throws Exception {
+  void thePageKnowsWhetherAChangeNeedsTheLatestState() throws Exception {
     JsonNode tasks = view(Path.of("../../example/tasks/weave.yaml")).path("pages").path(0);
-    assertEquals("[\"delete\",\"finish\",\"update\"]", tasks.path("conditional").toString());
-    assertEquals("[]", view(SHOP.resolve("weave.yaml")).path("pages").path(0).path("conditional").toString());
+    assertEquals("true", tasks.path("versioned").toString());
+    assertEquals("false", view(SHOP.resolve("weave.yaml")).path("pages").path(0).path("versioned").toString());
   }
 
   @Test

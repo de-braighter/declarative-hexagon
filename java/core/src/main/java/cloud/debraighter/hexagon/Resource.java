@@ -18,7 +18,7 @@ import java.util.Collections;
  * @param properties the properties of the item schema by name
  * @param parameters the query parameters of the list operation by name
  * @param countsTotal whether the contract declares the header X-Total-Count
- * @param versioning which operations ask for the latest state of an item
+ * @param versioning whether a change needs the latest state of an item
  * @param access who may call which operation
  * @param delegates the names of the three parts
  * @param columns the column of every property
@@ -58,10 +58,10 @@ public record Resource(
    * The protection against changes by several callers at once, as the contract declares it.
    *
    * @param answered whether reading an item answers an ETag
-   * @param expected the operations that take the header If-Match, and whether they need it
+   * @param expected whether every change of an item needs the header If-Match
    */
-  public record Versioning(boolean answered, Map<Operation<?, ?>, Boolean> expected) {
-    public static final Versioning NONE = new Versioning(false, Map.of());
+  public record Versioning(boolean answered, boolean expected) {
+    public static final Versioning NONE = new Versioning(false, false);
   }
 
   public record Delegates(String driving, String usecase, String driven) {}
