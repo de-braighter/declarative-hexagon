@@ -24,5 +24,26 @@ jobs:
           distribution: temurin
           java-version: 21
           cache: maven
+      # The suites start the Node.js build as well, so that one suite judges both.
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 24
       - run: mvn --batch-mode verify
         working-directory: java
+
+  node:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    defaults:
+      run:
+        working-directory: node
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: node/package-lock.json
+      - run: npm ci
+      - run: npm run check
+      - run: npm test

@@ -1,0 +1,34 @@
+# Declarative Hexagon in Node.js
+
+The Node.js implementation of the same idea, with the same contracts, weave files and cases as [Java](../java).
+It grows module by module; the plan names the order. Today it holds the frame and `start`, which answers every request with 501.
+
+You need Node.js 24.
+
+```bash
+cd node
+npm ci
+npm run check   # types, format and lint
+npm test
+node start/src/main.ts --weave ../example/shop/weave.yaml --port 8080
+```
+
+## One package per aspect
+
+Each Java module gets one package of the same name, such as `node/documents`. A package depends on `core` and on no other aspect.
+
+## Clean code
+
+The checks enforce the rules where they can, so that a pull request does not depend on review alone:
+
+| Rule | Check |
+| :--- | :--- |
+| A source file holds one concern and at most 200 lines | Biome `noExcessiveLinesPerFile` |
+| A function stays below a cognitive complexity of 16 and 40 lines | Biome `noExcessiveCognitiveComplexity`, `noExcessiveLinesPerFunction` |
+| No `any`, no `enum`, no non-null assertion | Biome, and `strict` in `tsconfig.base.json` |
+| Only syntax that Node.js can strip, so tests run without a build | `erasableSyntaxOnly` |
+| A value from outside stays `unknown` until a parser has checked it | Review |
+| A name says what it holds, in whole words; a function that acts is a verb, one that derives a value the noun it returns | Review |
+| Every member of a closed set is written through an `as const` object | Review |
+
+The shared cases lie in [`conformance/`](../conformance).
