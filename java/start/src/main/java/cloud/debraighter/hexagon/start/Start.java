@@ -21,6 +21,7 @@ import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.function.Function;
+import org.h2.jdbcx.JdbcDataSource;
 
 /**
  * Starts any weave file. An application without special cases has no code of its own: its
