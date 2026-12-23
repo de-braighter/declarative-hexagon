@@ -164,6 +164,11 @@ export const sendOf = (reading: ResourceReading): ReadonlyMap<string, string> =>
 
 export const checkReceive = (reading: ResourceReading): void => {
   const { path, special, problems } = reading;
+  for (const address of special.required.keys()) {
+    if (!special.receive.has(address)) {
+      problems.push(`${path}: required: '${address}' is not a message this resource receives`);
+    }
+  }
   for (const [channel, action] of special.receive) {
     if (!special.actions.has(action) && !CHANGES.includes(action)) {
       problems.push(

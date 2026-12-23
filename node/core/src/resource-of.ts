@@ -71,6 +71,7 @@ export const resourceOf = (reading: ResourceReading, rules: Rules): Resource => 
     ...(special.state === undefined ? {} : { state: special.state }),
     actions,
     receive: special.receive,
+    required: special.required,
     send: sendOf(reading),
     hookNames: special.hooks,
     ruleBindings,

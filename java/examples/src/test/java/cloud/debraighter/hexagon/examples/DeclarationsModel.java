@@ -34,6 +34,12 @@ final class DeclarationsModel {
     ObjectNode parts = model.putObject("parts");
     declarations.parts().forEach((name, part) ->
         parts.putObject(name).put("use", relative(home, part.weaveFile())).put("at", part.at()));
+    model.set("hide", texts(declarations.hide()));
+    ObjectNode required = model.putObject("required");
+    new TreeMap<>(declarations.required()).forEach((path, byAddress) -> {
+      ObjectNode entry = required.putObject(path);
+      new TreeMap<>(byAddress).forEach(entry::put);
+    });
     ObjectNode channels = model.putObject("channels");
     new TreeMap<>(declarations.channels()).forEach((address, channel) -> channels.set(address, channel(channel)));
     ObjectNode resources = model.putObject("resources");

@@ -1,6 +1,6 @@
 import type { ValidateFunction } from "ajv";
 import { Ajv2020 } from "ajv/dist/2020.js";
-import { isList, type Json, memberOf, membersOf, textOf } from "./json.ts";
+import { elementsOf, isList, type Json, memberOf, membersOf, textOf } from "./json.ts";
 import { schemaOf } from "./openapi.ts";
 import { yamlOf } from "./yaml-file.ts";
 
@@ -31,6 +31,8 @@ export interface Special extends Delegates {
   readonly actions: ReadonlyMap<string, Transition>;
   readonly receive: ReadonlyMap<string, string>;
   readonly send: ReadonlyMap<string, string>;
+  /** Whether somebody outside must send a received message, by the address of its channel. */
+  readonly required: ReadonlyMap<string, boolean>;
   readonly hooks: ReadonlyMap<string, string>;
   /** The bindings of hooks to rules, as the rules read them. */
   readonly ruleBindings: ReadonlyMap<string, Json>;
@@ -62,6 +64,8 @@ export interface WeaveFile {
   /** Every resource that the file weaves, also one that says nothing. */
   readonly resources: ReadonlyMap<string, Special>;
   readonly parts: ReadonlyMap<string, Use>;
+  /** What the application does not offer to the outside: a path, a call or the address of a message. */
+  readonly hide: readonly string[];
 }
 
 let validator: ValidateFunction | undefined;
@@ -98,6 +102,7 @@ export const weaveFileOf = (file: string): WeaveFile => {
     resources: new Map(
       membersOf(memberOf(tree, "resources")).map(([path, special]) => [path, specialOf(special)]),
     ),
+    hide: elementsOf(memberOf(tree, "hide")).map((entry) => textOf(entry)),
     parts: new Map(membersOf(memberOf(tree, "parts")).map(([name, part]) => [name, useOf(part)])),
   };
 };
@@ -129,6 +134,9 @@ const specialOf = (value: Json): Special => ({
   ),
   receive: textsOf(memberOf(value, "receive")),
   send: textsOf(memberOf(value, "send")),
+  required: new Map(
+    membersOf(memberOf(value, "required")).map(([address, isRequired]) => [address, isRequired === true]),
+  ),
   hooks: textsOf(memberOf(value, "hooks")),
   ruleBindings: new Map(membersOf(memberOf(value, "ruleBindings"))),
 });

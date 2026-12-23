@@ -4,6 +4,8 @@
     "ui" : null,
     "documents" : "documents.yaml",
     "parts" : { },
+    "hide" : [ ],
+    "required" : { },
     "channels" : { },
     "resources" : {
       "/customers" : {

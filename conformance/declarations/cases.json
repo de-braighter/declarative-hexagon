@@ -1,5 +1,5 @@
 {
-  "javaCommit": "fdb2adc",
+  "javaCommit": "b8b48d1",
   "cases": [
     {
       "name": "desk: an application of actions and messages",
@@ -182,6 +182,13 @@
         "weave": "conformance/declarations/fixtures/field-at-wrong-place/weave.yaml"
       },
       "answer": "answers/field-at-wrong-place.json"
+    },
+    {
+      "name": "required-not-received: a required message that the resource does not receive",
+      "input": {
+        "weave": "conformance/declarations/fixtures/required-not-received/weave.yaml"
+      },
+      "answer": "answers/required-not-received.json"
     }
   ]
 }

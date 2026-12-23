@@ -55,6 +55,8 @@ export interface Resource {
   readonly actions: ReadonlyMap<string, Action>;
   /** The operation to call, by channel. */
   readonly receive: ReadonlyMap<string, string>;
+  /** Whether somebody outside must send a received message, by address, as the weave file says. */
+  readonly required: ReadonlyMap<string, boolean>;
   /** The channel to send on, by the operation's name. */
   readonly send: ReadonlyMap<string, string>;
   /** The names of the hooks by their point. */

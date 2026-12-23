@@ -4,6 +4,8 @@
     "ui" : null,
     "documents" : null,
     "parts" : { },
+    "hide" : [ ],
+    "required" : { },
     "channels" : { },
     "resources" : {
       "/expenses" : {

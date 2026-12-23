@@ -33,6 +33,10 @@ export interface Declarations {
   readonly documents?: string;
   /** The weave files this one is made of, by the name it gives them. */
   readonly parts: ReadonlyMap<string, Mount>;
+  /** What the application does not offer to the outside: a path, a call or the address of a message. */
+  readonly hide: readonly string[];
+  /** By path and address, whether somebody outside must send a received message. */
+  readonly required: ReadonlyMap<string, ReadonlyMap<string, boolean>>;
   /** Everything that does not fit together. */
   readonly problems: readonly string[];
 }
@@ -67,9 +71,15 @@ export const declarationsOf = (
     ...optionalFile("ui", besideIt(FileKey.ui)),
     ...optionalFile("documents", besideIt(FileKey.documents)),
     parts: mountsOf(weaveFile, file),
+    hide: file.hide,
+    required: new Map(
+      [...resources.values()].filter(isRequiring).map((resource) => [resource.path, resource.required]),
+    ),
     problems,
   };
 };
+
+const isRequiring = (resource: Resource): boolean => resource.required.size > 0;
 
 const optionalFile = (name: string, file: string | undefined): Record<string, string> =>
   file === undefined ? {} : { [name]: file };
@@ -108,6 +118,7 @@ const NOTHING = {
   actions: new Map(),
   receive: new Map(),
   send: new Map(),
+  required: new Map(),
   hooks: new Map(),
   ruleBindings: new Map(),
 } as const;

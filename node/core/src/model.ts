@@ -21,6 +21,10 @@ export const modelOf = (declarations: Declarations, home: string): JsonObject =>
       { use: relativeOf(home, part.weaveFile), at: part.at ?? null },
     ]),
   ),
+  hide: sortedTexts(declarations.hide),
+  required: sortedObjectOf(
+    new Map([...declarations.required].map(([path, byAddress]) => [path, sortedObjectOf(byAddress)])),
+  ),
   channels: sortedObjectOf(
     new Map([...declarations.channels].map(([address, channel]) => [address, channelOf(channel)])),
   ),

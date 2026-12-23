@@ -13,6 +13,8 @@
         "at" : "/desk"
       }
     },
+    "hide" : [ "loan.approved" ],
+    "required" : { },
     "channels" : { },
     "resources" : { }
   },
