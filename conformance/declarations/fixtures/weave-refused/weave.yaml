@@ -1,0 +1,4 @@
+openapi: ../../../../example/tasks/openapi.yaml
+colour: red
+resources:
+  /tasks: {}

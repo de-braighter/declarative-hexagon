@@ -1,0 +1,92 @@
+{
+  "model" : {
+    "title" : "Switches",
+    "ui" : null,
+    "documents" : null,
+    "parts" : { },
+    "hide" : [ ],
+    "required" : { },
+    "channels" : { },
+    "resources" : {
+      "/switches" : {
+        "name" : "Switch",
+        "http" : true,
+        "operations" : [ "Flip", "List" ],
+        "schema" : {
+          "type" : "object",
+          "properties" : {
+            "id" : {
+              "type" : "string",
+              "readOnly" : true
+            },
+            "position" : {
+              "type" : "string",
+              "readOnly" : true,
+              "enum" : [ "off", "on", null ],
+              "default" : "off"
+            }
+          },
+          "components" : {
+            "schemas" : {
+              "Switch" : {
+                "type" : "object",
+                "properties" : {
+                  "id" : {
+                    "type" : "string",
+                    "readOnly" : true
+                  },
+                  "position" : {
+                    "type" : "string",
+                    "readOnly" : true,
+                    "enum" : [ "off", "on", null ],
+                    "default" : "off"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "properties" : [ "id", "position" ],
+        "parameters" : { },
+        "countsTotal" : false,
+        "versioning" : {
+          "answered" : false,
+          "expected" : false
+        },
+        "access" : {
+          "Flip" : {
+            "open" : true,
+            "alternatives" : [ ]
+          },
+          "List" : {
+            "open" : true,
+            "alternatives" : [ ]
+          }
+        },
+        "delegates" : {
+          "driving" : "rest",
+          "usecase" : "crud",
+          "driven" : "sql"
+        },
+        "table" : "switches",
+        "columns" : {
+          "id" : "id",
+          "position" : "position"
+        },
+        "state" : "position",
+        "actions" : {
+          "flip" : {
+            "from" : [ "off" ],
+            "to" : "broken",
+            "set" : { },
+            "input" : null
+          }
+        },
+        "receive" : { },
+        "send" : { },
+        "hooks" : { }
+      }
+    }
+  },
+  "problems" : [ "/switches: action 'flip' names the state 'broken', the contract knows [off, on, null]" ]
+}

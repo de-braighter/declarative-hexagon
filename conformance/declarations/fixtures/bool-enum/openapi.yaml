@@ -1,0 +1,23 @@
+openapi: 3.1.0
+info: { title: Switches, version: 1.0.0 }
+paths:
+  /switches:
+    get:
+      responses:
+        "200":
+          description: OK
+          content: { application/json: { schema: { type: array, items: { $ref: "#/components/schemas/Switch" } } } }
+  /switches/{id}/flip:
+    parameters: [ { name: id, in: path, required: true, schema: { type: string } } ]
+    post:
+      responses:
+        "200":
+          description: OK
+          content: { application/json: { schema: { $ref: "#/components/schemas/Switch" } } }
+components:
+  schemas:
+    Switch:
+      type: object
+      properties:
+        id: { type: string, readOnly: true }
+        position: { type: string, readOnly: true, enum: [off, on], default: off }
