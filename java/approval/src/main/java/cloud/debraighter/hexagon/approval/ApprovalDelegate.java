@@ -44,13 +44,15 @@ public class ApprovalDelegate extends Part {
     if (!transition.from().contains(state)) {
       throw Problem.conflict("'" + action + "' is not allowed in state '" + state + "'");
     }
+    ObjectNode found = item.objectNode();
+    resource.properties().keySet().forEach(name -> found.set(name, item.get(name))); // null if there is none
     item.put(resource.state(), transition.to());
     // What is not given is empty afterwards. An older value would look as if it belonged to this action.
     transition.set().forEach((property, input) -> {
       JsonNode value = call.arguments() == null ? null : call.arguments().get(input);
       if (value == null || value.isNull()) item.remove(property); else item.set(property, value);
     });
-    Call<ObjectNode, ObjectNode> update = Call.of(Operation.UPDATE, item).expectedState(state).expected(call.expected());
+    Call<ObjectNode, ObjectNode> update = Call.of(Operation.UPDATE, item).unchanged(found).expected(call.expected());
     if (managed) {
       update.stored(snapshot);
       update.prepareManagedOutputs(resource.managedOutputs());

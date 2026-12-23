@@ -196,6 +196,9 @@ final class Contract {
       if (!parameter.path("required").asBoolean()) {
         problems.add(where + ": If-Match must be required, or a change without it overwrites everything. A caller may send *");
       }
+      if (parameter.path("schema").size() != 1 || !parameter.path("schema").path("type").asText().equals("string")) {
+        problems.add(where + ": the schema of If-Match must be { type: string }, because anything else has no effect");
+      }
     }
     return found;
   }

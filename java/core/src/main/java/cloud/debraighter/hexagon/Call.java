@@ -20,7 +20,7 @@ public final class Call<I, O> {
   private O output;
   private StoredSnapshot stored;
   private ObjectNode arguments;
-  private String expectedState;
+  private ObjectNode unchanged;
   private Tags expected;
   private String revision;
   private final Map<String, JsonNode> approved = new LinkedHashMap<>();
@@ -59,15 +59,16 @@ public final class Call<I, O> {
   }
 
   /**
-   * The state an action has found. A store writes only if the item is still in this state, so that
-   * of two actions at the same time one is rejected. Null if the write has no such condition.
+   * What a use case has read and builds on, by property. A store writes only if all of it is still
+   * stored, so that nobody undoes what somebody else has done meanwhile. Null if the write has no such condition.
    */
-  public String expectedState() {
-    return expectedState;
+  public ObjectNode unchanged() {
+    return unchanged;
   }
 
-  public Call<I, O> expectedState(String state) {
-    this.expectedState = state;
+  /** @param properties as they were read. One without a value has to be null */
+  public Call<I, O> unchanged(ObjectNode properties) {
+    this.unchanged = properties;
     return this;
   }
 
