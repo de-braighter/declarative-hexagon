@@ -36,6 +36,9 @@ class ExpensesTest extends ExpensesSuite {
       "Fay", Set.of("FINANCE"), "Kim", Set.of("FINANCE", "LEAD"), "Guest", Set.of());
   private static final InventedPersons INVENTED = new InventedPersons(PERSONS);
   private static final String KEY = INVENTED.start().split("key=")[1];
+  /** With the key and without a person. */
+  private static final String COOKIE = INVENTED.answer(new SignIn.Request("GET", "/sign-in", "key=" + KEY, Map.of()))
+      .headers().get("Set-Cookie").split(";")[0];
 
   private Server server;
 
@@ -56,7 +59,7 @@ class ExpensesTest extends ExpensesSuite {
   }
 
   private static String cookie(String person) {
-    return "invented=" + KEY + "." + person;
+    return COOKIE + "." + person;
   }
 
   @Override
@@ -88,7 +91,7 @@ class ExpensesTest extends ExpensesSuite {
       "{ signIn: [FINANCE, LEAD] } | { signIn: [FINANCE], other: [LEAD] } | two sign-ins at once are not supported",
       "[ { signIn: [STAFF] }, { signIn: [LEAD] } ] | [ { signIn: [] }, { signIn: [LEAD] } ] | [LEAD] has no effect",
       "[ { signIn: [STAFF] }, { signIn: [LEAD] } ] | [ { signIn: [LEAD, STAFF] }, { signIn: [LEAD] } ] | [LEAD] is enough",
-      "/expenses/{id}/approve: | /expenses/{id}/approve:~    security: [ { signIn: [LEAD] } ] | /approve: 'security' has no effect here",
+      "/expenses/{id}/approve: | /expenses/{id}/approve:~    security: [ { signIn: [LEAD] } ] | paths /expenses/{id}/approve security: has no effect",
       "security: [ { signIn: [STAFF] } ] | security: [ { signIn: STAFF } ] | must be a list of entries",
       "security: [ { signIn: [STAFF] } ] | security: [ signIn ] | must be a list of entries",
       "security: [ { signIn: [STAFF] } ] | security: STAFF | must be a list of entries",
@@ -96,12 +99,18 @@ class ExpensesTest extends ExpensesSuite {
       "security: [ { signIn: [STAFF] } ] | security: { signIn: [STAFF] } | must be a list of entries",
       "security: [ { signIn: [] } ] | security: [ signIn ] | must be a list of entries",
       "security: [ { signIn: [] } ] | security: | must be a list of entries",
-      "security: [ { signIn: [LEAD] } ] | Security: [ { signIn: [LEAD] } ] | approve: 'Security' has no effect here",
-      "info: { title: Expenses, version: 1.0.0 } | info: { title: Expenses, version: 1.0.0, security: [] } | info: 'security' has no effect",
+      "security: [ { signIn: [LEAD] } ] | Security: [ { signIn: [LEAD] } ] | approve post Security: has no effect",
+      "info: { title: Expenses, version: 1.0.0 } | info: { title: Expenses, version: 1.0.0, security: [] } | info security: has no effect",
       "/policies: | /expenses/{key}/approve:~    post: { security: [], responses: { '200': { $ref: '#/components/responses/Expense' } } }~  /policies: | is the same operation",
-      "components: | components:~  security: [ { signIn: [] } ] | components: 'security' has no effect here"})
+      "openapi: 3.1.0 | openapi: 3.2.0 | only the versions 3.0 and 3.1",
+      "signIn: { type: http, scheme: | signIn: { type: http, schema: | components securitySchemes signIn",
+      "security: [ { signIn: [LEAD] } ]~      responses: { | responses: { security: [ { signIn: [LEAD] } ], | responses security: has no effect",
+      "security: [ { signIn: [FINANCE, LEAD] } ] | security: [ { signIn: [&STAFF FINANCE, *STAFF] } ] | the alias *STAFF is not supported",
+      "/policies: | /other/{id}: { $ref: '#/components/pathItems/Other' }~  /policies: | /other/{id}: $ref is not supported here",
+      "components: | components:~  security: [ { signIn: [] } ] | components security: has no effect"})
   void aMistakeInTheContractIsReported(String correct, String wrong, String message, @TempDir Path directory) throws Exception {
     String contract = Files.readString(EXPENSES.resolve("openapi.yaml"));
+    correct = correct.replace("~", "\n");
     assertTrue(contract.contains(correct));
     Files.writeString(directory.resolve("openapi.yaml"), contract.replace(correct, wrong.replace("~", "\n")));
     Path weave = Files.copy(EXPENSES.resolve("weave.yaml"), directory.resolve("weave.yaml"));
@@ -134,7 +143,11 @@ class ExpensesTest extends ExpensesSuite {
   @Test
   void aPersonIsChosenAndLeavesAgain() throws Exception {
     var endpoint = endpoint();
-    String page = new String(endpoint.handle(request("GET", INVENTED.start())).body(), StandardCharsets.UTF_8);
+    // The key goes from the address into the cookie, so that it does not stay in the history.
+    var first = endpoint.handle(request("GET", INVENTED.start()));
+    assertEquals(303, first.status());
+    assertEquals("/sign-in?back=%2Fui%2F", first.headers().get("Location"));
+    String page = new String(endpoint.handle(request("GET", "/sign-in", "cookie", first.headers().get("Set-Cookie").split(";")[0])).body(), StandardCharsets.UTF_8);
     assertTrue(page.contains("These persons are invented") && page.contains("<button>Kim</button>"), page);
     var in = endpoint.handle(request("POST", "/sign-in?key=" + KEY + "&person=Sam&back=/ui/", "sec-fetch-site", "same-origin"));
     assertEquals(303, in.status());
@@ -160,7 +173,8 @@ class ExpensesTest extends ExpensesSuite {
     assertEquals(403, endpoint.handle(request("GET", "/sign-in")).status());
     assertEquals(403, endpoint.handle(request("GET", "/sign-in?key=guess")).status());
     assertEquals(403, endpoint.handle(request("POST", "/sign-in?person=Sam", "sec-fetch-site", "same-origin")).status());
-    for (String cookie : new String[] {"invented=Sam", "invented=.Sam", "invented=guess.Sam"}) {
+    String name = COOKIE.split("=")[0];
+    for (String cookie : new String[] {name + "=Sam", name + "=.Sam", name + "=guess.Sam", name + "=" + KEY}) {
       assertEquals(401, endpoint.handle(request("GET", "/expenses", "cookie", cookie)).status(), cookie);
     }
   }
@@ -201,12 +215,14 @@ class ExpensesTest extends ExpensesSuite {
   void aNameIsShownAsText() throws Exception {
     Map<String, Set<String>> persons = new LinkedHashMap<>(Map.of("<b>\"Zoë\" & Co", Set.of()));
     var invented = new InventedPersons(persons);
-    var asked = new SignIn.Request("GET", "/sign-in", invented.start().split("\\?")[1], Map.of());
+    String key = invented.answer(new SignIn.Request("GET", "/sign-in", invented.start().split("\\?")[1], Map.of()))
+        .headers().get("Set-Cookie").split(";")[0];
+    var asked = new SignIn.Request("GET", "/sign-in", null, Map.of("cookie", key));
     assertTrue(invented.answer(asked).html().contains("<button>&lt;b>&quot;Zoë&quot; &amp; Co</button>"));
     assertNull(invented.person(asked));
     var in = invented.answer(new SignIn.Request("POST", "/sign-in", invented.start().split("\\?")[1] + "&person=" + URLEncoder.encode("<b>\"Zoë\" & Co", StandardCharsets.UTF_8), Map.of()));
     String cookie = in.headers().get("Set-Cookie").split(";")[0];
     assertEquals("<b>\"Zoë\" & Co", invented.person(new SignIn.Request("GET", "/", null, Map.of("cookie", cookie))).name());
-    assertThrows(Problem.class, () -> invented.person(new SignIn.Request("GET", "/", null, Map.of("cookie", "invented=%zz"))));
+    assertThrows(Problem.class, () -> invented.person(new SignIn.Request("GET", "/", null, Map.of("cookie", key.split("=")[0] + "=%zz"))));
   }
 }

@@ -30,18 +30,6 @@ final class Contract {
   /** An action on an item, for example /things/{id}/approve. */
   private static final Pattern ACTION = Pattern.compile("(.+)/\\{[^/{}]+}/([a-z][A-Za-z0-9]*)");
 
-  /** The fields that OpenAPI knows, by where they stand. Any other is ignored by every tool, and its author believes in it. */
-  private static final Map<String, Set<String>> FIELDS = Map.of(
-      "contract", Set.of("openapi", "$self", "info", "jsonSchemaDialect", "servers", "paths", "webhooks", "components",
-          "security", "tags", "externalDocs"),
-      "info", Set.of("title", "summary", "description", "termsOfService", "contact", "license", "version"),
-      "components", Set.of("schemas", "responses", "parameters", "examples", "requestBodies", "headers", "securitySchemes",
-          "links", "callbacks", "pathItems", "mediaTypes"),
-      "path", Set.of("$ref", "summary", "description", "get", "put", "post", "delete", "options", "head", "patch", "trace",
-          "query", "additionalOperations", "servers", "parameters"),
-      "operation", Set.of("tags", "summary", "description", "externalDocs", "operationId", "parameters", "requestBody",
-          "responses", "callbacks", "deprecated", "security", "servers"));
-
   private static final Set<String> METHODS =
       Set.of("get", "put", "post", "delete", "options", "head", "patch", "trace");
 
@@ -65,9 +53,6 @@ final class Contract {
     Map<String, Map<String, Resource.Input>> inputs = new TreeMap<>();
     Map<String, Map<Operation<?, ?>, Access>> accesses = new TreeMap<>();
     Map<String, Set<Operation<?, ?>>> conditional = new TreeMap<>();
-    checkFields("openapi", "contract", document);
-    checkFields("info", "info", document.path("info"));
-    checkFields("components", "components", document.path("components"));
     document.path("paths").properties().forEach(path -> {
       Matcher action = ACTION.matcher(path.getKey());
       boolean onItem = path.getKey().matches(".+/\\{[^/{}]+}");
@@ -80,7 +65,7 @@ final class Contract {
       operations.computeIfAbsent(collection, key -> operations());
       schemas.computeIfAbsent(collection, key -> new TreeSet<>());
       checkParameters(path.getKey(), path.getValue());
-      checkFields(path.getKey(), "path", path.getValue());
+      if (path.getValue().has("$ref")) problems.add(path.getKey() + ": $ref is not supported here");
       path.getValue().properties().stream()
           .filter(member -> METHODS.contains(member.getKey()))
           .forEach(member -> {
@@ -92,7 +77,6 @@ final class Contract {
               return;
             }
             operations.get(collection).add(operation);
-            checkFields(where, "operation", member.getValue());
             Access access = access(where, member.getValue());
             if (accesses.computeIfAbsent(collection, key -> new HashMap<>()).put(operation, access) != null) {
               problems.add(where + ": another path of the contract is the same operation");
@@ -221,6 +205,9 @@ final class Contract {
       if (!parameter.path("required").asBoolean()) {
         problems.add(where + ": If-Match must be required, or a change without it overwrites everything. A caller may send *");
       }
+      if (parameter.path("schema").size() != 1 || !parameter.path("schema").path("type").asText().equals("string")) {
+        problems.add(where + ": the schema of If-Match must be { type: string }, because anything else has no effect");
+      }
     }
     return found;
   }
@@ -281,14 +268,6 @@ final class Contract {
     Set<String> names = new TreeSet<>();
     entry.fieldNames().forEachRemaining(names::add);
     return names;
-  }
-
-  private void checkFields(String where, String kind, JsonNode node) {
-    node.fieldNames().forEachRemaining(name -> {
-      if (!FIELDS.get(kind).contains(name) && !name.startsWith("x-")) {
-        problems.add(where + ": '" + name + "' has no effect here, because OpenAPI does not know it at this place");
-      }
-    });
   }
 
   /** What many operations inherit is told once. */
