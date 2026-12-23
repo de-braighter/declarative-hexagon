@@ -1,6 +1,6 @@
 // Reads a PNG or a JPEG with its size in pixels from its own header bytes.
 // It needs no file system, so a browser can call it.
-import { ImageType, type Image } from "./model.ts";
+import { type Image, ImageType } from "./model.ts";
 
 /** The first bytes of each kind of file, and how many bytes its header needs at least. */
 const PNG_SIGNATURE = 0x89504e47;
@@ -27,10 +27,7 @@ const isAFrame = (marker: number): boolean =>
   marker >= FIRST_FRAME_MARKER && marker <= LAST_FRAME_MARKER && !SIZELESS_MARKERS.includes(marker);
 
 /** The size that the first frame of a JPEG names, or undefined where the bytes hold no frame. */
-function sizeOfJpeg(
-  data: Uint8Array,
-  view: DataView,
-): { width: number; height: number } | undefined {
+function sizeOfJpeg(data: Uint8Array, view: DataView): { width: number; height: number } | undefined {
   let offset = SEGMENT_MARKER_LENGTH;
   while (offset + FRAME_LENGTH < data.length) {
     if (isAFrame(view.getUint8(offset + 1))) {

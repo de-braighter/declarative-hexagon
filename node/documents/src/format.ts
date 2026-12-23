@@ -1,5 +1,5 @@
 // Turns a value into a cell of the model, and a cell into the text that a page shows.
-import { Format, type Cell, type Theme, type Value } from "./model.ts";
+import { type Cell, Format, type Theme, type Value } from "./model.ts";
 import { rounded } from "./rounding.ts";
 
 export { rounded } from "./rounding.ts";
@@ -45,8 +45,7 @@ function dayOf(text: string): Date {
 }
 
 const isDayText = (value: unknown, format?: Format): value is string =>
-  typeof value === "string" &&
-  (format === Format.date || (format === undefined && PLAIN_DAY.test(value)));
+  typeof value === "string" && (format === Format.date || (format === undefined && PLAIN_DAY.test(value)));
 
 const needsANumber = (format?: Format): format is Format =>
   format !== undefined && NUMBER_FORMATS.includes(format);

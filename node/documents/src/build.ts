@@ -2,11 +2,11 @@
 import { bandOf } from "./bands.ts";
 import { blocksOf } from "./blocks.ts";
 import { filledText } from "./cells.ts";
-import { BandKey, inPlace, type Context, type Options, type Source } from "./context.ts";
+import { BandKey, type Context, inPlace, type Options, type Source } from "./context.ts";
 import type { Scope } from "./expression.ts";
 import type { Band, DocumentModel } from "./model.ts";
 import { pageOf } from "./page.ts";
-import { isRecord, type Entries } from "./record.ts";
+import { type Entries, isRecord } from "./record.ts";
 import { completedBy } from "./shape.ts";
 import { openDefinition } from "./theme.ts";
 
@@ -40,11 +40,7 @@ export function build(
   themeFile?: Source,
   options: Options = {},
 ): DocumentModel {
-  const { expressions, own, base, themeEntries, theme } = openDefinition(
-    source,
-    themeFile,
-    options,
-  );
+  const { expressions, own, base, themeEntries, theme } = openDefinition(source, themeFile, options);
   const given = data ?? (isRecord(own.data) ? own.data : {});
   // With a shape, a value that the data may leave out reads as no value, as the shape says.
   const completed = options.shape === undefined ? given : completedBy(given, options.shape);

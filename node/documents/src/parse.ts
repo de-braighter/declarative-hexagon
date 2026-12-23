@@ -1,5 +1,5 @@
 // Reads the text of an expression, `expression | format`, into its tree.
-import { ExpressionKind, levelOf, NO_OPERATOR, type Expression } from "./expression.ts";
+import { type Expression, ExpressionKind, levelOf, NO_OPERATOR } from "./expression.ts";
 import { Format } from "./model.ts";
 
 export type Parsed = { expression: Expression; format?: Format };
@@ -14,8 +14,7 @@ const LOWEST_LEVEL = 1;
 /** The bar and the name of the format after it. */
 const FORMAT_TOKENS = 2;
 const FORMATS: readonly string[] = Object.values(Format);
-const isFormat = (name: string | undefined): name is Format =>
-  name !== undefined && FORMATS.includes(name);
+const isFormat = (name: string | undefined): name is Format => name !== undefined && FORMATS.includes(name);
 
 const next = (cursor: Cursor): string | undefined => cursor.tokens[cursor.position];
 const refuse = (cursor: Cursor): never => {
@@ -104,9 +103,7 @@ function readFormat(cursor: Cursor): Format | undefined {
   const name = cursor.tokens[cursor.position + 1];
   if (!isFormat(name)) {
     const allowed = FORMATS.join(", ");
-    throw new Error(
-      `expression "${cursor.source}": format "${name}" is unknown, allowed: ${allowed}`,
-    );
+    throw new Error(`expression "${cursor.source}": format "${name}" is unknown, allowed: ${allowed}`);
   }
   cursor.position += FORMAT_TOKENS;
   return name;

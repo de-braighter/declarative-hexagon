@@ -3,8 +3,8 @@ import { blocksOf } from "./blocks.ts";
 import { allowOnly, type Context } from "./context.ts";
 import type { Scope } from "./expression.ts";
 import { alignedBlocks, refusePageBreaks } from "./layout.ts";
-import { Align, BlockKind, type Band, type Block } from "./model.ts";
-import { isRecord, type Entries } from "./record.ts";
+import { Align, type Band, type Block, BlockKind } from "./model.ts";
+import { type Entries, isRecord } from "./record.ts";
 import { blocksOfText } from "./text.ts";
 
 /** The bar inside {value | format} is no separator. */

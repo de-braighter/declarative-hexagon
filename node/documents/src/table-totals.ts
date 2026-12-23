@@ -1,12 +1,12 @@
 // The totals of a table: a sum of a column, or a value that the data holds.
 import { cellOfSource } from "./cells.ts";
-import { CORE_SUM, Expressions, type Context } from "./context.ts";
+import { CORE_SUM, type Context, Expressions } from "./context.ts";
 import type { Scope } from "./expression.ts";
 import { isNumeric, MONEY_DIGITS } from "./format.ts";
-import { Format, type Cell } from "./model.ts";
-import { isRecord, type Entries } from "./record.ts";
+import { type Cell, Format } from "./model.ts";
+import { type Entries, isRecord } from "./record.ts";
 import { rounded } from "./rounding.ts";
-import { columnAt, type ColumnPlan } from "./table-rows.ts";
+import { type ColumnPlan, columnAt } from "./table-rows.ts";
 
 /**
  * What a table says of its totals: the columns to sum, and the expression of each total that the

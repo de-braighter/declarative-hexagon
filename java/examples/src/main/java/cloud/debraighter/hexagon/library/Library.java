@@ -25,9 +25,12 @@ public final class Library {
   }
 
   public static Server start(int port, Path weaveFile, String database, Broker broker) throws IOException {
-    Registry registry = Start.registry(database, broker)
-        .hook("atMostFourWeeks", ObjectNode.class, ObjectNode.class, Library::atMostFourWeeks);
-    return new Server(port, Weaver.application(weaveFile, registry));
+    return new Server(port, Weaver.application(weaveFile, code(Start.registry(database, broker))));
+  }
+
+  /** Adds the code of the library to a registry. */
+  public static Registry code(Registry registry) {
+    return registry.hook("atMostFourWeeks", ObjectNode.class, ObjectNode.class, Library::atMostFourWeeks);
   }
 
   /** The business rule of this library. */

@@ -13,12 +13,15 @@ The idea is explained in the [concept](docs/concept.md), with the [measured comp
 | [`docs/concept.md`](docs/concept.md), [`docs/patterns.md`](docs/patterns.md) | The idea, the numbers, and the patterns beyond CRUD |
 | [`schema/weave.schema.json`](schema/weave.schema.json) | The form of the weave file as JSON Schema, for editors and for every language |
 | [`schema/openapi`](schema/openapi) | The schemas of OpenAPI 3.0 and 3.1, against which every contract is checked at the start |
+| [`node`](node) | The Node.js build, growing module by module beside Java, with the same contracts and weave files |
+| [`conformance`](conformance) | The cases that the Java and the Node.js build both read, once |
 | [`java`](java) | The skeleton, one module per aspect, see [below](#take-only-what-you-need). [`RestDelegate`](java/rest/src/main/java/cloud/debraighter/hexagon/rest/RestDelegate.java) and [`MessageDelegate`](java/messages/src/main/java/cloud/debraighter/hexagon/messages/MessageDelegate.java) are adapters, [`CrudDelegate`](java/crud/src/main/java/cloud/debraighter/hexagon/crud/CrudDelegate.java) and [`ApprovalDelegate`](java/approval/src/main/java/cloud/debraighter/hexagon/approval/ApprovalDelegate.java) hold the use cases, [`SqlStoreDelegate`](java/sql/src/main/java/cloud/debraighter/hexagon/sql/SqlStoreDelegate.java) the store |
 | [`example/shop`](example/shop) | CRUD with search, hooks and a replaced part. [`Shop`](java/examples/src/main/java/cloud/debraighter/hexagon/shop/Shop.java) holds only what is different |
 | [`example/renewal`](example/renewal) | Contract renewal with composed rules, managed outputs and a conditional write |
 | [`example/versioned-renewal`](example/versioned-renewal) | Pinned policy versions, term and agreement protection, durable decision evidence |
 | [`example/chunks`](example/chunks) | Restartable exact array folds over a stable paged source |
 | [`example/library`](example/library), [`example/desk`](example/desk) | Actions with states, and messages between two applications |
+| [`example/lending`](example/lending) | The library and the desk as one application: a weave file made of weave files |
 | [`example/masterdata`](example/masterdata) | A catalog and three systems that keep a copy, without a line of code |
 | [`example/tasks`](example/tasks) | Protection against changes by several people at once, without a line of code |
 | [`example/expenses`](example/expenses) | Three roles, and who may do what |
@@ -205,6 +208,29 @@ schemathesis run example/library/openapi.yaml --url http://localhost:8080 --chec
 ```
 
 It reports one finding, the business rule: a loan of more than 28 days is valid for the contract and rejected by the rule.
+
+## Applications as parts
+
+A weave file can be made of other weave files. The [lending example](example/lending/weave.yaml) puts the library and the desk together:
+
+```yaml
+parts:
+  library: { use: ../library/weave.yaml, at: /library }
+  desk: { use: ../desk/weave.yaml, at: /desk }
+```
+
+A part stays what it is and does not know that it is a part. It keeps its contracts, its code and its own store, and all parts share the messages. So the library still answers `/loans` in its own contract, and the application reaches it at `/library/loans`. Approving a loan there makes a pickup appear at `/desk/pickups`.
+
+- `at` gives a part its place. Without it, the part keeps its paths.
+- Two parts must not offer the same path, and no place may lie inside another. Both are mistakes at the start and are never settled silently.
+- A part may itself be made of parts.
+- Every part has a registry of its own: `Weaver.application(weaveFile, registries)` asks for it by the name of the part, such as `library`, or `lending.library` for a part of a part. [`Lending`](java/examples/src/main/java/cloud/debraighter/hexagon/lending/Lending.java) only says which part brings code.
+
+```sh
+cd java && mvn compile exec:java -pl examples -am -Dexec.mainClass=cloud.debraighter.hexagon.lending.Lending
+```
+
+Not yet supported in a part: pages and a sign-in. The generator for Spring writes one application, so each part is generated on its own.
 
 ## Limits
 

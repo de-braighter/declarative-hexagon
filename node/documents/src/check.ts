@@ -2,7 +2,7 @@
 // shape of its data, and by building it from data that is made of the shape.
 import { build, Expressions, judge, type Options, type Source } from "./build.ts";
 import { BandKey } from "./context.ts";
-import { isRecord, messageOf, type Entries } from "./record.ts";
+import { type Entries, isRecord, messageOf } from "./record.ts";
 import { isCertain, isObjectShape, readShape, sampleOfObject } from "./shape.ts";
 
 const SHOWN = "with every block shown: ";
@@ -37,15 +37,11 @@ function unconditional(entries: Entries): Entries {
     }
     return KEYS_OF_BODIES.includes(key) ? shownAlways(member) : member;
   };
-  return Object.fromEntries(
-    Object.entries(entries).map(([key, member]) => [key, shownOf(key, member)]),
-  );
+  return Object.fromEntries(Object.entries(entries).map(([key, member]) => [key, shownOf(key, member)]));
 }
 
 const unconditionalSource = (source: Source): Source =>
-  isRecord(source.definition)
-    ? { ...source, definition: unconditional(source.definition) }
-    : source;
+  isRecord(source.definition) ? { ...source, definition: unconditional(source.definition) } : source;
 
 /** Runs a trial, and says in what it refuses which trial it was. */
 function tryOut(what: string, run: () => unknown): void {

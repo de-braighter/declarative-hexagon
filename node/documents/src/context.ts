@@ -2,8 +2,8 @@
 // refusal.
 import { computes } from "./expression.ts";
 import type { Image, Theme } from "./model.ts";
-import { parse, type Parsed } from "./parse.ts";
-import { messageOf, type Entries } from "./record.ts";
+import { type Parsed, parse } from "./parse.ts";
+import { type Entries, messageOf } from "./record.ts";
 import type { Shape } from "./shape.ts";
 
 /** A parsed definition, or a parsed theme, and the loader for the images that it names. */
@@ -34,8 +34,7 @@ export type Context = {
   band?: BandKey;
 };
 
-export const CORE_SUM =
-  "sum: the core computes no value, so the data must hold the total; name it in totals";
+export const CORE_SUM = "sum: the core computes no value, so the data must hold the total; name it in totals";
 /** A message that starts so names its place already. */
 const NAMES_ITS_PLACE = /^(body|header|footer)\b/;
 

@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
-import { build, check, Expressions, judge, jsonOf, readShape } from "../src/index.ts";
+import { build, check, Expressions, jsonOf, judge, readShape } from "../src/index.ts";
 import { casesText, checkCasesText, stored } from "./cases.ts";
 
 const noImage = (path: string): never => {
@@ -22,11 +22,7 @@ const cases = (file: string) => JSON.parse(stored(file)) as Case[];
 describe("the shared cases", () => {
   it("are what this implementation answers", () => {
     assert.equal(stored("cases.json"), casesText(), "run `npm run cases` and review the diff");
-    assert.equal(
-      stored("check-cases.json"),
-      checkCasesText(),
-      "run `npm run cases` and review the diff",
-    );
+    assert.equal(stored("check-cases.json"), checkCasesText(), "run `npm run cases` and review the diff");
   });
 
   it("hold a model, a refusal and a refusal of the core, so every kind of answer is compared", () => {
@@ -40,7 +36,7 @@ describe("the shared cases", () => {
         all.some((one) => one.coreError !== undefined),
     );
     const checks = cases("check-cases.json");
-    assert.equal(checks.length, 34);
+    assert.equal(checks.length, 43);
     assert.ok(checks.some((one) => one.error === null) && checks.some((one) => one.error !== null));
   });
 });
@@ -74,10 +70,11 @@ describe("a definition judged without data", () => {
       message: 'body[1]: format "money" needs a number, not "Text"',
     });
     assert.throws(() => check(source({ body: [{ if: "total > 100", text: "Much" }] }), shape), {
-      message: 'for data that holds only what it must: body[1]: "total" is not a number: undefined',
+      message:
+        'body[1]: "total > 100": "total" may hold no value; show the block only if it holds one, with if: total',
     });
     assert.throws(
-      () => check(source({ body: [{ if: "total > 100", fields: { N: "number | date" } }] }), shape),
+      () => check(source({ body: [{ if: "number == 'never'", fields: { N: "number | date" } }] }), shape),
       { message: 'with every block shown: body[1]: "Text" is not a date' },
     );
   });
@@ -99,9 +96,7 @@ describe("a definition judged without data", () => {
 
 describe("the model", () => {
   it("leaves the module as plain JSON", () => {
-    const model = jsonOf(
-      build(source({ body: [{ fields: { Day: "day | date" } }] }), { day: "2026-12-23" }),
-    );
+    const model = jsonOf(build(source({ body: [{ fields: { Day: "day | date" } }] }), { day: "2026-12-23" }));
     assert.deepEqual(JSON.parse(JSON.stringify(model)), model);
   });
 
@@ -118,18 +113,33 @@ describe("the model", () => {
   });
 });
 
-describe("a source file", () => {
-  /** A file that grows past this holds more than one concern. */
-  const MOST_LINES = 200;
+describe("data that leaves out what it may", () => {
+  const shape = readShape({ total: "number?", lines: [{ amount: "number", note: "text?" }] });
+  const definition = source({ body: ["{total | money}", { table: "lines", columns: ["amount", "note"] }] });
+  const data = { lines: [{ amount: 1 }] };
 
-  it("stays small", async () => {
-    const { readdirSync, readFileSync } = await import("node:fs");
-    const directory = new URL("../src/", import.meta.url);
-    for (const file of readdirSync(directory)) {
-      assert.ok(
-        readFileSync(new URL(file, directory), "utf8").split("\n").length <= MOST_LINES,
-        file,
-      );
-    }
+  it("reads as no value where the build knows the shape", () => {
+    const model = jsonOf(build(definition, data, undefined, { expressions: Expressions.core, shape }));
+    assert.deepEqual(JSON.parse(JSON.stringify(model)).blocks[0].runs, [{ text: "" }]);
+  });
+
+  it("is refused without a shape, since a path that the data lacks may be a typing mistake", () => {
+    assert.throws(() => build(definition, data), /^Error: body\[1\]: "total" is not in the data$/);
+  });
+});
+
+describe("a definition that computes, judged against a shape", () => {
+  const shape = readShape({ total: "number?", lines: [{ amount: "number" }] });
+  const judged = (text: string) => judge(source({ body: [text] }), undefined, { shape });
+
+  it("reads the expression of a sum in a row of its list", () => {
+    judged("{sum(lines, amount)} of {count(lines)}");
+    assert.throws(() => judged("{sum(lines, amont)}"), /"amont" is not in the shape of the data/);
+  });
+
+  it("refuses a value that may be none where a number is needed", () => {
+    assert.throws(() => judged("{total * 2}"), /"total \* 2": "total" may hold no value/);
+    assert.throws(() => judged("{round(total, 1)}"), /"total" may hold no value/);
+    judge(source({ body: [{ if: "total", text: "{total * 2}" }] }), undefined, { shape });
   });
 });

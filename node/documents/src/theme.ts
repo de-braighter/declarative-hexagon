@@ -2,7 +2,7 @@
 import { allowOnly, BandKey, Expressions, type Options, type Source } from "./context.ts";
 import { readDefinition } from "./definition.ts";
 import type { Theme } from "./model.ts";
-import { isRecord, type Entries } from "./record.ts";
+import { type Entries, isRecord } from "./record.ts";
 
 const DEFAULT_THEME: Theme = {
   font: "Arial",
@@ -64,11 +64,7 @@ function themeOf(entries: Entries): Theme {
  * Reads the definition and its theme as far as no data is needed, and refuses what is wrong with
  * them.
  */
-export function openDefinition(
-  source: Source,
-  themeFile: Source | undefined,
-  options: Options,
-): Opened {
+export function openDefinition(source: Source, themeFile: Source | undefined, options: Options): Opened {
   const expressions = options.expressions ?? Expressions.computed;
   const own = source.definition;
   if (!isRecord(own)) {

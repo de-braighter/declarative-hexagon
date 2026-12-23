@@ -1,11 +1,11 @@
 // The blocks of a body: which kind an entry is, and what `if`, `each` and `align` do to it.
-import { cellOfSource, labelledOf, type Labelled } from "./cells.ts";
-import { allowOnly, inPlace, readExpression, type Context } from "./context.ts";
+import { cellOfSource, type Labelled, labelledOf } from "./cells.ts";
+import { allowOnly, type Context, inPlace, readExpression } from "./context.ts";
 import { asRows, evaluate } from "./evaluate.ts";
 import type { Scope } from "./expression.ts";
 import { alignedBlocks, refusePageBreaks } from "./layout.ts";
-import { Align, BlockKind, type Block, type Field, type Row } from "./model.ts";
-import { isRecord, type Entries } from "./record.ts";
+import { Align, type Block, BlockKind, type Field, type Row } from "./model.ts";
+import { type Entries, isRecord } from "./record.ts";
 import { tableOf } from "./table.ts";
 import { blocksOfText } from "./text.ts";
 

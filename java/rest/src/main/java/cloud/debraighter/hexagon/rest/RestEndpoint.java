@@ -61,12 +61,22 @@ public final class RestEndpoint {
   private final Map<String, Weaver.Woven> resources;
   private final Map<String, Pages.File> files;
   private final SignIn signIn;
+  /** The path under which this application is reached as a part of another one. Empty if it is none. */
+  private final String place;
+  /** The applications this one is made of, by the path under which each of them is reached. */
+  private final Map<String, RestEndpoint> parts = new HashMap<>();
 
   public RestEndpoint(Map<String, Weaver.Woven> resources) {
     this(new Weaver.Application(resources, Map.of()));
   }
 
   public RestEndpoint(Weaver.Application application) {
+    this(application, "");
+  }
+
+  private RestEndpoint(Weaver.Application application, String place) {
+    this.place = place;
+    application.parts().forEach((at, part) -> parts.put(at, new RestEndpoint(part, place + at)));
     this.resources = new HashMap<>(application.resources());
     this.files = application.files();
     this.signIn = application.signIn();
@@ -86,7 +96,15 @@ public final class RestEndpoint {
       Origin.check(request, signIn);
       if (signIn != null && signIn.paths().contains(request.path())) return signIn(request);
       Answer file = file(request);
-      return file != null ? file : dispatch(request);
+      if (file != null) return file;
+      for (var part : parts.entrySet()) {
+        String at = part.getKey();
+        if (!request.path().equals(at) && !request.path().startsWith(at + "/")) continue;
+        // A part sees the paths of its own contract and does not know where it was put.
+        String inside = request.path().length() == at.length() ? "/" : request.path().substring(at.length());
+        return part.getValue().answer(new Request(request.method(), inside, request.query(), request.headers(), request.body()));
+      }
+      return dispatch(request);
     } catch (Problem problem) {
       return problem(problem.status, problem.getMessage(), problem.errors, Map.of());
     } catch (RuntimeException e) {
@@ -163,7 +181,7 @@ public final class RestEndpoint {
     String segment = action;
     if (woven == null || segment != null
         && woven.resource().operations().stream().noneMatch(o -> o.action && o.segment().equals(segment))) {
-      throw new Problem(404, "No resource at " + path);
+      throw new Problem(404, "No resource at " + place + path);
     }
 
     String method = request.method().toLowerCase();
@@ -173,7 +191,7 @@ public final class RestEndpoint {
         .toList();
     var operation = available.stream().filter(o -> o.method.equals(method)).findFirst();
     if (operation.isEmpty()) {
-      return problem(405, "The contract does not offer " + request.method() + " " + path, List.of(),
+      return problem(405, "The contract does not offer " + request.method() + " " + place + path, List.of(),
           Map.of("Allow", available.stream().map(o -> o.method.toUpperCase()).collect(Collectors.joining(", "))));
     }
     Part adapter = woven.adapter();

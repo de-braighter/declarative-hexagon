@@ -10,14 +10,13 @@ import {
   readValue,
   shapeOfExpression,
 } from "./reading.ts";
-import { isRecord, type Entries } from "./record.ts";
+import { type Entries, isRecord } from "./record.ts";
 import { Kind, type Shape } from "./shape.ts";
 
 /** A header and a footer read the title of the document beside its data. */
 const BAND_SHAPE: Shape = { title: Kind.text };
 
-const namesASum = (item: Entries): boolean =>
-  item.sum !== undefined && [item.sum].flat().length > 0;
+const namesASum = (item: Entries): boolean => item.sum !== undefined && [item.sum].flat().length > 0;
 
 function readTable(item: Entries, expressions: Expressions, known?: Known): void {
   readLabelled(item.columns, expressions, knownOfRows(item.table, expressions, known));
@@ -30,12 +29,7 @@ function readTable(item: Entries, expressions: Expressions, known?: Known): void
   }
 }
 
-function readCellsOfRow(
-  row: unknown,
-  where: string,
-  expressions: Expressions,
-  known?: Known,
-): void {
+function readCellsOfRow(row: unknown, where: string, expressions: Expressions, known?: Known): void {
   const cells: unknown[] = Array.isArray(row) ? row : [];
   for (const [index, cell] of cells.entries()) {
     readEntries(cell, `${where}.row[${index + 1}]`, expressions, known);
@@ -103,13 +97,7 @@ function readStrip(value: unknown, key: BandKey, expressions: Expressions, known
 }
 
 /** The document's header or footer replaces the theme's. */
-function readBand(
-  key: BandKey,
-  own: Entries,
-  theme: Entries,
-  expressions: Expressions,
-  known?: Known,
-): void {
+function readBand(key: BandKey, own: Entries, theme: Entries, expressions: Expressions, known?: Known): void {
   const band = (own[key] === undefined ? theme : own)[key];
   if (isSplitBand(band)) {
     readStrip(band.first ?? "", key, expressions, known);
@@ -125,12 +113,7 @@ function readBand(
  * computes, and with a shape a path that the shape does not hold. It names the place as the build
  * does.
  */
-export function readDefinition(
-  own: Entries,
-  theme: Entries,
-  expressions: Expressions,
-  shape?: Shape,
-): void {
+export function readDefinition(own: Entries, theme: Entries, expressions: Expressions, shape?: Shape): void {
   const root: Known | undefined = shape === undefined ? undefined : { shape };
   const banding: Known | undefined = root && { shape: BAND_SHAPE, parent: root, band: true };
   inPlace("title", () => readText(own.title ?? "", expressions, root));

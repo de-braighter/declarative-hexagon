@@ -1,9 +1,9 @@
 // One value of a document: a cell of a table or a field, and a text with its values filled in.
-import { readExpression, type Context } from "./context.ts";
+import { type Context, readExpression } from "./context.ts";
 import { evaluate } from "./evaluate.ts";
 import type { Scope } from "./expression.ts";
 import { cellOf, shownTextOf } from "./format.ts";
-import { Format, type Cell } from "./model.ts";
+import { type Cell, Format } from "./model.ts";
 import { isRecord, isWholeNumber } from "./record.ts";
 
 /** An expression with the label under which a field or a column shows it. */

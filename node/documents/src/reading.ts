@@ -1,8 +1,8 @@
 // Reads the expressions of a definition against what is known of the data, without the data.
 import { hasPlaceholder, labelledOf, PLACEHOLDER } from "./cells.ts";
-import { readExpression, type Expressions } from "./context.ts";
-import { ExpressionKind, textOf, type Binary, type Call, type Expression } from "./expression.ts";
-import { knownOfRow, mayBeAbsent, shapeOfPath, type Known } from "./known.ts";
+import { type Expressions, readExpression } from "./context.ts";
+import { type Binary, type Call, type Expression, ExpressionKind, textOf } from "./expression.ts";
+import { type Known, knownOfRow, mayBeAbsent, shapeOfPath } from "./known.ts";
 import { isRecord } from "./record.ts";
 import { Kind, type Shape } from "./shape.ts";
 
@@ -88,9 +88,7 @@ export function shapeOfExpression(
     return undefined;
   }
   judge(expression, known);
-  return expression.kind === ExpressionKind.path
-    ? shapeOfPath(expression.path, known)
-    : Kind.boolean;
+  return expression.kind === ExpressionKind.path ? shapeOfPath(expression.path, known) : Kind.boolean;
 }
 
 /** The path that a condition asks for, where it is one path and nothing else. */
@@ -100,11 +98,7 @@ export function pathOfCondition(source: unknown, expressions: Expressions): stri
 }
 
 /** The scope of one row of the list that the expression reads, or undefined without a shape. */
-export function knownOfRows(
-  source: unknown,
-  expressions: Expressions,
-  known?: Known,
-): Known | undefined {
+export function knownOfRows(source: unknown, expressions: Expressions, known?: Known): Known | undefined {
   const list = shapeOfExpression(source, expressions, known);
   return known && list !== undefined ? knownOfRow(list, String(source), known) : undefined;
 }

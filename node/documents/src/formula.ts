@@ -1,12 +1,12 @@
 // The formula of a cell that computes, for a sheet that computes it again.
 import { evaluate } from "./evaluate.ts";
 import {
+  type Expression,
   ExpressionKind,
   isComparison,
   isNegativeLiteral,
-  textOf,
-  type Expression,
   type Scope,
+  textOf,
 } from "./expression.ts";
 import type { Formula } from "./model.ts";
 

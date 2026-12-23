@@ -87,8 +87,7 @@ function checkCaseOf(input: CheckInput) {
 
 const written = (cases: unknown[]) => `${JSON.stringify(cases, null, 1)}\n`;
 export const casesText = (): string => written(read<Input>("inputs.json").map(caseOf));
-export const checkCasesText = (): string =>
-  written(read<CheckInput>("check-inputs.json").map(checkCaseOf));
+export const checkCasesText = (): string => written(read<CheckInput>("check-inputs.json").map(checkCaseOf));
 export const stored = (file: string): string => readFileSync(at(file), "utf8");
 
 if (process.argv.includes("--write")) {

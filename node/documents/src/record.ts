@@ -7,8 +7,7 @@ export const isObject = (value: unknown): value is Entries =>
   value !== null && typeof value === "object" && !Array.isArray(value);
 
 /** An object of members, as a definition and its data write one: no list and no day. */
-export const isRecord = (value: unknown): value is Entries =>
-  isObject(value) && !(value instanceof Date);
+export const isRecord = (value: unknown): value is Entries => isObject(value) && !(value instanceof Date);
 
 const WHOLE_NUMBER = /^(0|[1-9]\d*)$/;
 /**

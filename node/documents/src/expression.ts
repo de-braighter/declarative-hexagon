@@ -50,9 +50,7 @@ const LEVEL_BY_OPERATOR: Record<string, number> = {
 
 /** A name such as toString is no operator, so the level is asked of the table's own keys alone. */
 export const levelOf = (operator: string): number =>
-  Object.hasOwn(LEVEL_BY_OPERATOR, operator)
-    ? (LEVEL_BY_OPERATOR[operator] ?? NO_OPERATOR)
-    : NO_OPERATOR;
+  Object.hasOwn(LEVEL_BY_OPERATOR, operator) ? (LEVEL_BY_OPERATOR[operator] ?? NO_OPERATOR) : NO_OPERATOR;
 
 export const isComparison = (operator: string): boolean => levelOf(operator) === COMPARISON;
 
@@ -75,9 +73,7 @@ export function computes(expression: Expression): boolean {
   if (expression.kind !== ExpressionKind.binary || isNegativeLiteral(expression)) {
     return false;
   }
-  return (
-    !isComparison(expression.operator) || computes(expression.left) || computes(expression.right)
-  );
+  return !isComparison(expression.operator) || computes(expression.left) || computes(expression.right);
 }
 
 /** The expression as a message names it. */

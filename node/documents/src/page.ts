@@ -1,7 +1,7 @@
 // The page of a document: its paper, its direction and its margins.
 import { allowOnly } from "./context.ts";
-import { PageSize, type Margin, type Page } from "./model.ts";
-import { isRecord, type Entries } from "./record.ts";
+import { type Margin, type Page, PageSize } from "./model.ts";
+import { type Entries, isRecord } from "./record.ts";
 
 /** Width and height of the paper in mm. */
 const PAPER: Record<PageSize, readonly [number, number]> = {
@@ -19,9 +19,7 @@ const isAMargin = (value: unknown): value is number => typeof value === "number"
 function marginOf(given: unknown): Margin {
   const sides: unknown[] = [given].flat();
   if (!COUNTS_OF_MARGINS.includes(sides.length) || !sides.every(isAMargin)) {
-    throw new Error(
-      "margin: one number, [top/bottom, left/right] or [top, right, bottom, left] in mm",
-    );
+    throw new Error("margin: one number, [top/bottom, left/right] or [top, right, bottom, left] in mm");
   }
   const [top = DEFAULT_MARGIN, right = top, bottom = top, left = right] = sides;
   return { top, right, bottom, left };

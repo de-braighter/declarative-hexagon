@@ -1,5 +1,5 @@
 // What holds for blocks wherever they stand: their alignment, and where a page may not break.
-import { BlockKind, type Align, type Block } from "./model.ts";
+import { type Align, type Block, BlockKind } from "./model.ts";
 
 /** A row, a header and a footer hold together, so the page break `---` has no place in them. */
 export function refusePageBreaks(blocks: Block[], where: string): Block[] {

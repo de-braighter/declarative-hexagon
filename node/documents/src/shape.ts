@@ -17,12 +17,7 @@ const OPTIONAL = "?";
  * members;
  * a list by the shape of one row, in a list of one entry; or `any`.
  */
-export type Shape =
-  | Kind
-  | `${Kind}?`
-  | typeof OPEN
-  | { readonly [name: string]: Shape }
-  | readonly [Shape];
+export type Shape = Kind | `${Kind}?` | typeof OPEN | { readonly [name: string]: Shape } | readonly [Shape];
 
 const KINDS: readonly string[] = Object.values(Kind);
 const SAMPLES: Record<Kind, unknown> = {
@@ -36,8 +31,7 @@ export const isObjectShape = (shape: Shape): shape is ObjectShape =>
   typeof shape === "object" && !Array.isArray(shape);
 const isList = (shape: Shape): shape is readonly [Shape] => Array.isArray(shape);
 /** Whether the data may hold no value there. */
-export const isOptional = (shape: Shape): boolean =>
-  typeof shape === "string" && shape.endsWith(OPTIONAL);
+export const isOptional = (shape: Shape): boolean => typeof shape === "string" && shape.endsWith(OPTIONAL);
 const kindOf = (shape: string) =>
   (shape.endsWith(OPTIONAL) ? shape.slice(0, -OPTIONAL.length) : shape) as Kind;
 
@@ -102,9 +96,7 @@ export function sampleOfObject(shape: ObjectShape, all: boolean): Record<string,
  */
 export const isCertain = (shape: Shape): boolean =>
   shape !== OPEN &&
-  (isList(shape)
-    ? isCertain(shape[0])
-    : !isObjectShape(shape) || Object.values(shape).every(isCertain));
+  (isList(shape) ? isCertain(shape[0]) : !isObjectShape(shape) || Object.values(shape).every(isCertain));
 
 /**
  * Data of the shape. `all` holds every value and one row per list; otherwise only what the data

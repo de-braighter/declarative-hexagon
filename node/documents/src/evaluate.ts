@@ -1,15 +1,15 @@
 // Evaluates an expression over the data of a scope.
 import {
-  ExpressionKind,
-  isComparison,
-  textOf,
   type Binary,
   type Call,
   type Expression,
+  ExpressionKind,
+  isComparison,
   type Scope,
+  textOf,
 } from "./expression.ts";
+import { type Entries, isObject } from "./record.ts";
 import { rounded } from "./rounding.ts";
-import { isObject, type Entries } from "./record.ts";
 
 const MOST_DIGITS = 10;
 type Ordered = string | number;
@@ -63,9 +63,7 @@ function numberOf(value: unknown, expression: Expression): number {
 function digitsOf(value: unknown, expression: Expression): number {
   if (typeof value !== "number" || !Number.isInteger(value) || value < 0 || value > MOST_DIGITS) {
     const found = JSON.stringify(value);
-    throw new Error(
-      `"${textOf(expression)}" is not a count of decimals from 0 to ${MOST_DIGITS}: ${found}`,
-    );
+    throw new Error(`"${textOf(expression)}" is not a count of decimals from 0 to ${MOST_DIGITS}: ${found}`);
   }
   return value;
 }
@@ -78,8 +76,7 @@ export function asRows(value: unknown, name: string): Entries[] {
   return value.map((row) => (isObject(row) ? row : { value: row }));
 }
 
-const rowsOf = (list: Expression, scope: Scope): Entries[] =>
-  asRows(evaluate(list, scope), textOf(list));
+const rowsOf = (list: Expression, scope: Scope): Entries[] => asRows(evaluate(list, scope), textOf(list));
 
 function sumOf(list: Expression, addend: Expression, scope: Scope): number {
   // A row without a value adds nothing, as an empty cell does in a table's total.
@@ -146,9 +143,7 @@ function evaluateBinary(binary: Binary, scope: Scope): unknown {
   if (binary.operator === "!=") {
     return left !== right;
   }
-  return isComparison(binary.operator)
-    ? compare(binary, left, right)
-    : compute(binary, left, right);
+  return isComparison(binary.operator) ? compare(binary, left, right) : compute(binary, left, right);
 }
 
 export function evaluate(expression: Expression, scope: Scope): unknown {

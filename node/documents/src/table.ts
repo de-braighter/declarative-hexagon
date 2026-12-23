@@ -1,12 +1,12 @@
 // A table: its columns, its rows and its totals.
 import { labelledOf } from "./cells.ts";
-import { readExpression, type Context } from "./context.ts";
+import { type Context, readExpression } from "./context.ts";
 import { asRows, evaluate } from "./evaluate.ts";
 import type { Scope } from "./expression.ts";
 import { isNumeric, shownTextOf } from "./format.ts";
 import { BlockKind, type Cell, type Column, type Table } from "./model.ts";
-import { isWholeNumber, type Entries } from "./record.ts";
-import { columnAt, planOf, rowsOf, type ColumnPlan } from "./table-rows.ts";
+import { type Entries, isWholeNumber } from "./record.ts";
+import { type ColumnPlan, columnAt, planOf, rowsOf } from "./table-rows.ts";
 import { totalsOf } from "./table-totals.ts";
 
 /** The bounds of a column's weight, in signs, and the room around its longest text. */
@@ -56,5 +56,6 @@ export function tableOf(item: Entries, scope: Scope, context: Context): Table {
     return total ? [...columnAt(rows, index), total] : columnAt(rows, index);
   };
   const columns = plans.map((plan, index) => columnOf(plan.label, cellsOfColumn(index), context));
-  return { kind: BlockKind.table, columns, rows, totals, totalLabel: context.theme.total };
+  const total = totals && { totals };
+  return { kind: BlockKind.table, columns, rows, ...total, totalLabel: context.theme.total };
 }

@@ -2,7 +2,7 @@
 // paragraphs.
 import type { Context } from "./context.ts";
 import type { Scope } from "./expression.ts";
-import { BlockKind, type Block, type Image, type Run } from "./model.ts";
+import { type Block, BlockKind, type Image, type Run } from "./model.ts";
 import { runsOf } from "./runs.ts";
 
 const HEADING = /^(#{1,3}) (.+)$/;

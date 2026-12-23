@@ -1,0 +1,23 @@
+{
+  "name": "declarative-hexagon-node",
+  "private": true,
+  "description": "The Node.js implementation of Declarative Hexagon: one package per aspect, as in Java.",
+  "license": "Apache-2.0",
+  "type": "module",
+  "engines": {
+    "node": ">=24"
+  },
+  "workspaces": [
+    "documents",
+    "start"
+  ],
+  "scripts": {
+    "check": "tsc -p . && biome check .",
+    "test": "node --test \"*/test/**/*.test.ts\""
+  },
+  "devDependencies": {
+    "@biomejs/biome": "2.6.12",
+    "@types/node": "24.19.5",
+    "typescript": "7.1.2"
+  }
+}

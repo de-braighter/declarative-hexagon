@@ -2,10 +2,10 @@
 // language builds the same value, and schema/document-model.schema.json describes it.
 // A day is its ISO text, an image its bytes in base64, and a column without a total holds null.
 import {
-  BlockKind,
   type Align,
   type Band,
   type Block,
+  BlockKind,
   type Cell,
   type DocumentModel,
   type Field,

@@ -1,10 +1,10 @@
 // The rows of a table: a cell per column, and the formula of a cell that computes.
 import { cellOfSource, hasPlaceholder, type Labelled } from "./cells.ts";
-import { readExpression, type Context } from "./context.ts";
+import { type Context, readExpression } from "./context.ts";
 import { ExpressionKind, type Scope } from "./expression.ts";
 import { isNumeric, MONEY_DIGITS } from "./format.ts";
 import { toFormula } from "./formula.ts";
-import { Format, type Cell, type Formula } from "./model.ts";
+import { type Cell, Format, type Formula } from "./model.ts";
 import type { Parsed } from "./parse.ts";
 import type { Entries } from "./record.ts";
 
@@ -48,9 +48,7 @@ function withFormula(
   columnsByPath: ReadonlyMap<string, number>,
 ): Cell {
   const formula =
-    plan.parsed && isNumeric(cell)
-      ? toFormula(plan.parsed.expression, row, columnsByPath)
-      : undefined;
+    plan.parsed && isNumeric(cell) ? toFormula(plan.parsed.expression, row, columnsByPath) : undefined;
   if (!formula) {
     return cell;
   }
@@ -83,12 +81,7 @@ function cellsOfRow(
   const cellsOfPaths = plans.map(cellOfPath);
   const row: Scope = { values, parent: scope, shown };
   const cellOfColumn = (plan: ColumnPlan, index: number): Cell =>
-    withFormula(
-      cellsOfPaths[index] ?? cellOfSource(plan.source, row, context),
-      plan,
-      row,
-      columnsByPath,
-    );
+    withFormula(cellsOfPaths[index] ?? cellOfSource(plan.source, row, context), plan, row, columnsByPath);
   return plans.map(cellOfColumn);
 }
 
