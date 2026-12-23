@@ -1,0 +1,19 @@
+{
+  "name": "@de-braighter/hexagon-documents-office",
+  "version": "0.1.0",
+  "private": true,
+  "description": "A file of Word and a file of Excel from the model of a document.",
+  "license": "Apache-2.0",
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "dependencies": {
+    "@de-braighter/hexagon-documents": "0.1.0",
+    "docx": "9.19.0",
+    "exceljs": "4.4.0"
+  },
+  "devDependencies": {
+    "jszip": "3.10.2"
+  }
+}

@@ -104,6 +104,8 @@ A build that knows the shape reads a value that the item leaves out as no value.
 [43 cases](../conformance/documents/check-cases.json) say what `check` refuses. The Java module does not read them yet: it judges against the contract, with words of its own, and it does not refuse a value that may be none in a comparison before the trial does.
 The builder for Node.js also knows the definitions that compute, which portloom's own runtime took. A host of this project builds with the core.
 
+[`node/documents-office`](../node/documents-office) turns the model into a file of Word or of Excel, with `renderDocx` and `renderXlsx`. No route answers such a file yet.
+
 ## A document computes nothing
 
 A definition reads paths and compares them. It has no arithmetic and no sum: `quantity * price` is refused with its place.
