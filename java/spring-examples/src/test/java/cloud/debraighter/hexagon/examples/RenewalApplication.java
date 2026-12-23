@@ -104,6 +104,7 @@ record RenewalApplication(Http http, AutoCloseable stop) implements AutoCloseabl
     registry.hook("normalizeProposal", ObjectNode.class, ObjectNode.class, call -> {
       ObjectNode proposal = call.input();
       if (proposal.path("title").asText().equals("change-approved")) proposal.put("months", 60);
+      else if (proposal.path("title").asText().equals("change-output")) proposal.put("priceCapCents", 1);
       else proposal.put("title", "Normalized");
     });
   }
@@ -115,9 +116,12 @@ record RenewalApplication(Http http, AutoCloseable stop) implements AutoCloseabl
         final class Mutation implements NormalizeProposal {
           public Contract apply(Contract item) {
             boolean changeApproved = item.title().equals("change-approved");
-            return new Contract(item.id(), changeApproved ? item.title() : "Normalized",
+            boolean changeOutput = item.title().equals("change-output");
+            return new Contract(item.id(), changeApproved || changeOutput ? item.title() : "Normalized",
                 changeApproved ? 60L : item.months(), item.score(), item.overdueDays(), item.years(),
-                item.listCents(), item.costCents(), item.signed());
+                item.listCents(), item.costCents(), item.signed(),
+                item.agreedNetCents(), changeOutput ? 1L : item.priceCapCents(),
+                item.discountPct(), item.decision(), item.activated());
           }
         }
         """.formatted(packageName));

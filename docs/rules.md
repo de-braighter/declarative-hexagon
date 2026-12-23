@@ -79,7 +79,7 @@ The schema subset includes the shapes and constraints used by the examples. Unsu
 
 ## Binding the rule to a write
 
-A write hook selects a named rule with `rule` or a named composition with `composition`. The selected result must be Boolean.
+A write hook selects a named rule with `rule` or a named composition with `composition`. It may use the result as a verdict or map its values to stored fields.
 Each binding supplies exactly the declared argument names. The supported points are `usecase.beforeCreate` and `usecase.beforeUpdate`.
 
 | Source | Meaning |
@@ -92,8 +92,25 @@ Each field must be non-null and supply values within the rule's declared input c
 Context values are checked against the contract at load time. They are fixed for each loaded release.
 Invalid rules or bindings stop the application or generation. Request schema errors return HTTP 400 before the rule runs.
 
-The [renewal Weave](../example/renewal/weave.yaml) registers existing agreements at their original limit and binds a composed activation decision to an update.
-The operation comes from Weave. The prior duration comes from storage. The proposed agreement supplies the remaining application facts.
+## Binding and storing the result
+
+The result binding has two optional entries.
+
+| Entry | Meaning |
+| --- | --- |
+| `allow` | A required non-null Boolean result path. False rejects the write with HTTP 422. |
+| `store` | A map of managed OpenAPI properties to required non-null scalar result paths. The path `$` selects the result itself. |
+
+A binding without either entry uses its Boolean result as the verdict, as in the shop. A binding with `store` alone may store any valid result.
+Select nested record fields with dotted paths. The rule or composition runs once. After approval, the binding validates all mapped values before passing them to storage.
+The target must be a read-only scalar property other than the ID or an action state. Required managed fields must be initialized by the create binding when creation is offered.
+Managed fields not assigned by an update retain their previous values. Incoming managed properties are ignored.
+Integer results must fit the stored integer range. Number results must have an exact terminating decimal representation within the default SQL precision and scale limit of 100,000.
+The target's supported OpenAPI constraints, including enumeration, bounds and text length, apply before the write. Unsupported target constraints stop loading.
+An invalid calculated output is an evaluation error (HTTP 500).
+
+The [renewal Weave](../example/renewal/weave.yaml) registers existing agreements at their original limit and binds the composed renewal decision to an update.
+The operation comes from Weave. The prior duration and price cap come from storage. The proposed agreement supplies the remaining application facts.
 
 ```yaml
 compositions: compositions.yaml
@@ -106,10 +123,17 @@ resources:
       usecase.beforeUpdate: activateRenewal
     ruleBindings:
       registerAgreement:
-        rule: registerTerm
-        inputs: {months: proposed.months}
+        rule: registerAgreementResult
+        inputs: {months: proposed.months, listCents: proposed.listCents, signed: proposed.signed}
+        allow: allowed
+        store:
+          agreedNetCents: netCents
+          priceCapCents: netCents
+          discountPct: discountPct
+          decision: decision
+          activated: activate
       activateRenewal:
-        composition: activation
+        composition: protectedRenewal
         inputs:
           operation: context.operation
           previousMonths: stored.months
@@ -120,20 +144,37 @@ resources:
           listCents: proposed.listCents
           costCents: proposed.costCents
           signed: proposed.signed
+          previousCapCents: stored.priceCapCents
+        allow: allowed
+        store:
+          agreedNetCents: assessment.quote.netCents
+          priceCapCents: assessment.quote.netCents
+          discountPct: assessment.quote.discountPct
+          decision: assessment.instructions.decision
+          activated: assessment.instructions.activate
 ```
 
-The composed activation uses the term, credit, discount, price, margin and route rules. Acceptance and a signature permit the write.
+The composed assessment uses the term, credit, discount, price, margin and route rules. Acceptance, a signature and the stored price cap permit the write.
 Review or decline returns HTTP 422. The demonstration supplies credit and pricing facts through the request contract.
 
-Before evaluating a stored-fact rule, SQL reads the authoritative row and a private revision together. A missing row returns HTTP 404.
-The conditional write checks that revision and assigns a new one. A competing write or a change to approved proposal inputs returns HTTP 409.
+For an update involving stored inputs or managed outputs, SQL reads the authoritative row and a private revision together. A missing row returns HTTP 404.
+The conditional write saves the approved terms, managed outputs and fresh revision in one SQL statement. A competing write or a change to approved inputs or managed outputs returns HTTP 409.
 Both Java paths preserve the same stored facts for that evaluation. Existing rows without a revision acquire one on their next approved write.
 The revision column is private to SQL. Each writer of that table must use the same protocol. A second Weave resource may not alias a revision-protected table.
 The snapshot read accesses storage directly. A revision-bound resource must not declare driven read hooks.
-Driven update hooks may transform unrelated fields. Changing an approved input after the rule ran stops the write with HTTP 409.
+The CRUD and SQL delegates are required for managed outputs. Store hooks may transform unrelated fields.
+
+With a 10% discount both bindings below save an agreed net price of 9000 cents and approve the same contract.
+The one changed mapping controls the price cap read by the next renewal.
+
+| `store.priceCapCents` | Saved cap | Next quote at 10000 cents |
+| --- | ---: | --- |
+| `assessment.quote.netCents` | 9000 | Reject |
+| `previousCapCents` | 10000 | Accept |
 
 The [HTTP tests](../java/spring-examples/src/test/java/cloud/debraighter/hexagon/examples/RenewalBindingTest.java) run the same example using standalone, Slim and Readable.
-They change the discount from 10 to 15 and 20 percent, then switch the context to amendment. They check migration, rejected writes and a competing database writer.
+They change the discount, context and output mapping. They verify registration and renewal, subsequent decisions, rejected and invalid outputs, and competing changes to terms or managed fields.
+Schema migrations of existing business fields use the application's migrations. The SQL adapters initialize the private revision column when needed.
 
 ## Execution
 
@@ -172,6 +213,7 @@ renewal:
 The `boundQuote` rule receives the calculated discount, price and decision. The `instructions` rule uses the same decision for activation and approval.
 Both return records declared in the [renewal OpenAPI schema](../example/renewal/openapi.yaml).
 The `combinedRenewal` rule receives these two results and returns one record with both.
+The `protectedRenewal` rule consumes that record and the separate price-cap check. It returns the approval verdict and the values the storage binding uses.
 
 ```mermaid
 flowchart LR
@@ -221,8 +263,8 @@ The [composition tests](../java/spring-examples/src/test/java/cloud/debraighter/
 
 The tests also tighten a constituent guard and attempt to supply a fabricated intermediate result. Both execution paths reject these inputs.
 
-The composition API executes decisions and generates independent Java code. A composition with a Boolean result can also be bound to a Weave write hook.
-Policy version selection, storing arbitrary rule outputs and delivery recovery remain separate work.
+The composition API executes decisions and generates independent Java code. Weave may bind its verdict and scalar managed outputs to a write.
+Policy version selection, historical policy archives and delivery recovery remain separate work.
 An explicit JsonLogic provider is also outside this implementation.
 
 ## Check all three

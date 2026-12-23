@@ -44,7 +44,7 @@ public class SqlStoreDelegate extends Part implements StoredSnapshot.Reader {
     super(resource, Hook.Layer.DRIVEN);
     this.dataSource = dataSource;
     this.table = quote(resource.table());
-    this.tracksRevision = resource.usesStoredRule();
+    this.tracksRevision = resource.requiresRevision();
     resource.properties().forEach((property, schema) ->
         columns.put(property, new Column(
             quote(resource.columns().get(property)), sqlType(property, schema))));
@@ -57,6 +57,7 @@ public class SqlStoreDelegate extends Part implements StoredSnapshot.Reader {
 
   @Override
   protected void create(Call<ObjectNode, ObjectNode> call) {
+    call.checkApproval(resource.managedOutputs());
     insert(call.input());
     call.output(call.input());
   }
@@ -68,7 +69,7 @@ public class SqlStoreDelegate extends Part implements StoredSnapshot.Reader {
 
   @Override
   protected void update(Call<ObjectNode, ObjectNode> call) {
-    call.checkApproval();
+    call.checkApproval(resource.managedOutputs());
     boolean updated = update(call.input(), call.stored());
     if (!updated && call.stored() != null) {
       throw Problem.conflict("The stored item changed before the write");

@@ -26,6 +26,24 @@ final class RuleTypes {
     this.schemas = Map.copyOf(schemas);
   }
 
+  /** The scalar contract must be completely enforced at the storage boundary. */
+  static Type outputType(Map<String, Object> schema) {
+    Type result = new RuleTypes(Map.of()).shape(Map.of(), schema, new LinkedHashSet<>());
+    require(!result.nullable() && result.kind() != OBJECT && result.kind() != ARRAY,
+        "expected a non-null scalar output contract");
+    if (!schema.containsKey("format")) return result;
+    String format = text(schema.get("format"), "format");
+    require(result.kind() == INTEGER && Set.of("int32", "int64").contains(format),
+        "unsupported output format '" + format + "'");
+    if (format.equals("int64")) return result;
+    String minimum = result.minimum() == null ? Integer.toString(Integer.MIN_VALUE)
+        : new BigDecimal(result.minimum()).max(BigDecimal.valueOf(Integer.MIN_VALUE)).toPlainString();
+    String maximum = result.maximum() == null ? Integer.toString(Integer.MAX_VALUE)
+        : new BigDecimal(result.maximum()).min(BigDecimal.valueOf(Integer.MAX_VALUE)).toPlainString();
+    return type(INTEGER, false, Map.of(), Set.of(), null, List.of(), minimum, maximum,
+        null, null, true, false);
+  }
+
   Type contract(Object value) {
     if (value instanceof List<?>) {
       return type(STRING, false, Map.of(), Set.of(), null, labels(value, "enumeration"),

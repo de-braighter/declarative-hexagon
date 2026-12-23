@@ -5,6 +5,7 @@ import com.fasterxml.jackson.databind.node.ObjectNode;
 import java.util.LinkedHashMap;
 import java.util.Map;
 import java.util.Objects;
+import java.util.Set;
 
 /**
  * One call of one operation on its way through the hexagon and back. Every part and every hook
@@ -18,7 +19,8 @@ public final class Call<I, O> {
   private I input;
   private O output;
   private StoredSnapshot stored;
-  private Map<String, JsonNode> approved;
+  private final Map<String, JsonNode> approved = new LinkedHashMap<>();
+  private ObjectNode managedResult;
 
   private Call(Operation<I, O> operation, I input) {
     this.operation = operation;
@@ -52,31 +54,64 @@ public final class Call<I, O> {
     stored = Objects.requireNonNull(snapshot, "stored snapshot");
   }
 
-  void approve(RuleBinding binding) {
+  void approve(RuleBinding binding, ObjectNode result) {
     ObjectNode proposal = (ObjectNode) input;
-    Map<String, JsonNode> facts = new LinkedHashMap<>();
-    facts.put("id", proposal.path("id").deepCopy());
+    rememberIdentity();
     binding.inputs().values().forEach(source -> {
       if (source.kind() == RuleBinding.Kind.PROPOSED) {
-        facts.put(source.property(), proposal.path(source.property()).deepCopy());
+        approved.putIfAbsent(source.property(), proposal.path(source.property()).deepCopy());
       }
     });
-    approved = Map.copyOf(facts);
+    managedResult = Objects.requireNonNull(result, "rule result").deepCopy();
   }
 
-  /** Checks that the proposal still contains the facts a stored-fact rule approved. */
-  public void checkApproval() {
-    if (stored == null) return;
-    if (approved == null) throw new IllegalStateException("Stored facts were not approved");
+  /** Keeps the identity assigned by the use case before a write hook runs. */
+  public void rememberIdentity() {
+    ObjectNode proposal = stored == null ? (ObjectNode) input : stored.item();
+    approved.putIfAbsent("id", proposal.path("id").deepCopy());
+  }
+
+  /** Restores stored or computed values after the use case has prepared the item. */
+  public void prepareManagedOutputs(Set<String> managed) {
+    if (managed.isEmpty()) return;
+    if (operation == Operation.UPDATE && stored == null) {
+      throw new IllegalStateException("Managed values require a stored snapshot for updates");
+    }
     ObjectNode proposal = (ObjectNode) input;
+    ObjectNode previous = stored == null ? null : stored.item();
+    rememberIdentity();
+    proposal.set("id", approved.get("id").deepCopy());
+    for (String name : managed) {
+      JsonNode value = managedResult != null && managedResult.has(name) ? managedResult.get(name)
+          : previous == null ? null : previous.get(name);
+      if (value == null || value.isNull()) proposal.remove(name);
+      else proposal.set(name, value.deepCopy());
+      approved.putIfAbsent(name, proposal.path(name).deepCopy());
+    }
+  }
+
+  /** Checks that all approved inputs and managed outputs still describe the write. */
+  public void checkApproval() {
+    checkApproval(Set.of());
+  }
+
+  public void checkApproval(Set<String> managed) {
+    if (stored != null && approved.isEmpty()) throw new IllegalStateException("Stored facts were not approved");
+    if (!managed.isEmpty() && (!approved.containsKey("id") || !approved.keySet().containsAll(managed)
+        || operation == Operation.UPDATE && stored == null)) {
+      throw new IllegalStateException("Managed values were not prepared for this write");
+    }
+    if (approved.isEmpty()) return;
+    if (!(input instanceof ObjectNode proposal)) throw Problem.conflict("The approved write was changed");
     for (var fact : approved.entrySet()) {
       if (!sameFact(fact.getValue(), proposal.path(fact.getKey()))) {
-        throw Problem.conflict("An approved input changed before the write");
+        throw Problem.conflict("An approved value changed before the write");
       }
     }
   }
 
   private static boolean sameFact(JsonNode approved, JsonNode actual) {
+    if ((approved.isMissingNode() || approved.isNull()) && (actual.isMissingNode() || actual.isNull())) return true;
     if (approved.isNumber() && actual.isNumber()) {
       return approved.decimalValue().compareTo(actual.decimalValue()) == 0;
     }

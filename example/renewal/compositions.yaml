@@ -16,3 +16,6 @@ instructions:
 renewal:
   root: combinedRenewal
   inputs: *signedAssessment
+protectedRenewal:
+  root: protectedRenewal
+  inputs: [operation, previousMonths, months, score, overdueDays, years, listCents, costCents, signed, previousCapCents]

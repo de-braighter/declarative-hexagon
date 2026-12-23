@@ -3,15 +3,19 @@ package cloud.debraighter.hexagon;
 import cloud.debraighter.hexagon.rules.Kernel;
 import cloud.debraighter.hexagon.rules.Kernel.Plan;
 import cloud.debraighter.hexagon.rules.RuleComposition;
+import cloud.debraighter.hexagon.rules.RuleOutput;
 import com.fasterxml.jackson.databind.JsonNode;
+import com.fasterxml.jackson.databind.node.JsonNodeFactory;
 import com.fasterxml.jackson.databind.node.ObjectNode;
+import java.math.BigDecimal;
 import java.util.Collections;
 import java.util.LinkedHashMap;
 import java.util.Map;
 import java.util.TreeMap;
 
-/** A checked rule and its input sources, shared by the weaver and code generator. */
-public record RuleBinding(String name, Map<String, Source> inputs, Plan plan, RuleComposition composition) {
+/** Checked inputs, verdict and managed outputs shared by the weaver and code generator. */
+public record RuleBinding(String name, Map<String, Source> inputs, Plan plan, RuleComposition composition,
+    String allow, Map<String, RuleOutput> outputs) {
   public enum Kind { PROPOSED, STORED, CONTEXT }
 
   /** A property of the proposal or stored item, or a fixed scalar fact from the weave file. */
@@ -27,9 +31,15 @@ public record RuleBinding(String name, Map<String, Source> inputs, Plan plan, Ru
 
   public RuleBinding {
     inputs = Collections.unmodifiableMap(new TreeMap<>(inputs));
+    outputs = Collections.unmodifiableMap(new TreeMap<>(outputs == null ? Map.of() : outputs));
+    if (allow == null && outputs.isEmpty()) allow = "$";
     if ((plan == null) == (composition == null)) {
       throw new IllegalArgumentException("Expected exactly one rule or composition");
     }
+  }
+
+  public RuleBinding(String name, Map<String, Source> inputs, Plan plan, RuleComposition composition) {
+    this(name, inputs, plan, composition, "$", Map.of());
   }
 
   public RuleBinding(String name, Map<String, String> inputs, Plan plan) {
@@ -46,24 +56,40 @@ public record RuleBinding(String name, Map<String, Source> inputs, Plan plan, Ru
     return inputs.values().stream().anyMatch(source -> source.kind() == Kind.STORED);
   }
 
-  /** A false predicate rejects the proposal. An evaluation failure stops the call. */
-  void apply(ObjectNode proposal) {
-    apply(proposal, null);
+  public boolean hasOutputs() {
+    return !outputs.isEmpty();
   }
 
-  /** Evaluate a complete rule or composition with its checked input sources. */
-  void apply(ObjectNode proposal, ObjectNode stored) {
+  /** A false predicate rejects the proposal. An evaluation failure stops the call. */
+  ObjectNode apply(ObjectNode proposal) {
+    return apply(proposal, null);
+  }
+
+  /** Evaluate the rule, check its verdict and project detached values for the write. */
+  ObjectNode apply(ObjectNode proposal, ObjectNode stored) {
     Map<String, Object> facts = new LinkedHashMap<>();
-    boolean allowed;
     try {
       inputs.forEach((argument, source) -> facts.put(argument, source.read(proposal, stored)));
-      allowed = Kernel.bool(composition == null ? plan.run(facts) : composition.run(facts));
+      Object result = composition == null ? plan.run(facts) : composition.run(facts);
+      if (allow != null && !Kernel.bool(RuleOutput.select(result, allow))) {
+        throw Problem.ruleViolated("Rule '" + name + "' rejected the proposal");
+      }
+      ObjectNode values = JsonNodeFactory.instance.objectNode();
+      outputs.forEach((property, output) -> values.set(property, outputNode(output.convert(result))));
+      return values;
     } catch (IllegalArgumentException error) {
       throw new IllegalStateException("Rule '" + name + "' could not be evaluated", error);
     }
-    if (!allowed) {
-      throw Problem.ruleViolated("Rule '" + name + "' rejected the proposal");
-    }
+  }
+
+  private static JsonNode outputNode(Object value) {
+    return switch (value) {
+      case Long integer -> JsonNodeFactory.instance.numberNode(integer.longValue());
+      case BigDecimal number -> JsonNodeFactory.instance.numberNode(number);
+      case String text -> JsonNodeFactory.instance.textNode(text);
+      case Boolean bool -> JsonNodeFactory.instance.booleanNode(bool);
+      default -> throw new IllegalArgumentException("Missing or unsupported scalar rule output");
+    };
   }
 
   static Object scalar(JsonNode value) {
