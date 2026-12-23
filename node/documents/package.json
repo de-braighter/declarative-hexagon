@@ -1,0 +1,14 @@
+{
+  "name": "@de-braighter/hexagon-documents",
+  "version": "0.1.0",
+  "private": true,
+  "description": "The model of a document from a definition and an item, and the check of a definition before any item is there. No dependency at run time.",
+  "license": "Apache-2.0",
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "scripts": {
+    "cases": "node test/cases.ts --write"
+  }
+}

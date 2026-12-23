@@ -1,6 +1,7 @@
 # yaml-language-server: $schema=../../schema/weave.schema.json
 openapi: openapi.yaml
 asyncapi: asyncapi.yaml
+implements: ../pickup-point/weave.yaml
 
 resources:
   /pickups:
