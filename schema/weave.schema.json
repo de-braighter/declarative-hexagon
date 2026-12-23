@@ -86,6 +86,12 @@
         "$ref": "#/$defs/resource"
       }
     },
+    "hide": {
+      "description": "What the application does not offer to the outside. Everything else is offered. An entry is a path such as /library/members, which hides every call at and below it, one call such as POST /library/loans/{id}/return, or the address of a message such as loan.approved. An entry that matches nothing is a mistake.",
+      "type": "array",
+      "items": { "type": "string", "minLength": 1 },
+      "uniqueItems": true
+    },
     "parts": {
       "description": "Other weave files that this application is made of, by a name of your choice. A part stays what it is and does not know that it is a part. Every part keeps its own store, all of them share the messages.",
       "type": "object",
@@ -210,6 +216,11 @@
           "additionalProperties": {
             "type": "string"
           }
+        },
+        "required": {
+          "description": "Whether somebody outside must send a received message, by the address of the channel. Without an entry a message is required exactly when what it does cannot be done by a call the resource offers.",
+          "type": "object",
+          "additionalProperties": { "type": "boolean" }
         },
         "send": {
           "description": "Messages that go out after an operation: create, update, delete or an action, and the address of the channel.",

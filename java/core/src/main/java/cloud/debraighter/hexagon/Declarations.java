@@ -36,10 +36,13 @@ import java.util.stream.Stream;
  * @param ui the file that says how the pages differ from the contract, or null
  * @param documents the file that declares the documents of the resources, or null
  * @param parts the weave files this one is made of, by the name it gives them
+ * @param hide what the application does not offer to the outside: a path, a call or the address of a message
+ * @param required by path and address, whether somebody outside must send a received message
  * @param problems everything that does not fit together
  */
 public record Declarations(Map<String, Resource> resources, Map<String, Channels.Channel> channels,
-    String title, Path ui, Path documents, Map<String, Mount> parts, List<String> problems) {
+    String title, Path ui, Path documents, Map<String, Mount> parts, List<String> hide,
+    Map<String, Map<String, Boolean>> required, List<String> problems) {
   /**
    * Another weave file as a part of this one.
    *
@@ -49,10 +52,12 @@ public record Declarations(Map<String, Resource> resources, Map<String, Channels
 
   /** The weave file. */
   record WeaveFile(String openapi, String asyncapi, String rules, String compositions, String pins, String archive, String ui, String documents,
-      Map<String, JsonNode> context, Resource.Delegates delegates, Map<String, Special> resources, Map<String, Use> parts) {
+      Map<String, JsonNode> context, Resource.Delegates delegates, Map<String, Special> resources, Map<String, Use> parts,
+      List<String> hide) {
     WeaveFile {
       resources = resources == null ? Map.of() : resources;
       parts = parts == null ? Map.of() : parts;
+      hide = hide == null ? List.of() : hide;
     }
   }
 
@@ -70,6 +75,7 @@ public record Declarations(Map<String, Resource> resources, Map<String, Channels
       Map<String, Resource.Transition> actions,
       Map<String, String> receive,
       Map<String, String> send,
+      Map<String, Boolean> required,
       Map<String, String> hooks,
       Map<String, Rules.Binding> ruleBindings) {
 
@@ -78,12 +84,13 @@ public record Declarations(Map<String, Resource> resources, Map<String, Channels
       actions = actions == null ? Map.of() : actions;
       receive = receive == null ? Map.of() : receive;
       send = send == null ? Map.of() : send;
+      required = required == null ? Map.of() : required;
       hooks = hooks == null ? Map.of() : hooks;
       ruleBindings = ruleBindings == null ? Map.of() : ruleBindings;
     }
   }
 
-  private static final Special NOTHING = new Special(null, null, null, null, null, null, null, null, null, null, null);
+  private static final Special NOTHING = new Special(null, null, null, null, null, null, null, null, null, null, null, null);
   private static final List<String> CHANGES = List.of("create", "update", "delete");
   private static final ObjectMapper YAML =
       YAMLMapper.builder().enable(DeserializationFeature.ACCEPT_SINGLE_VALUE_AS_ARRAY)
@@ -129,7 +136,7 @@ public record Declarations(Map<String, Resource> resources, Map<String, Channels
     Declarations declarations = new Declarations(new TreeMap<>(), channels,
         openapi == null ? null : openapi.path("info").path("title").asText(null),
         file.ui() == null ? null : weaveFile.resolveSibling(file.ui()),
-        file.documents() == null ? null : weaveFile.resolveSibling(file.documents()), new LinkedHashMap<>(), problems);
+        file.documents() == null ? null : weaveFile.resolveSibling(file.documents()), new LinkedHashMap<>(), file.hide(), new TreeMap<>(), problems);
     file.parts().forEach((name, part) ->
         declarations.parts().put(name, new Mount(weaveFile.resolveSibling(part.use()), part.at())));
 
@@ -359,6 +366,9 @@ public record Declarations(Map<String, Resource> resources, Map<String, Channels
   }
 
   private void checkReceive(String path, Contract.Entry entry, Special special) {
+    special.required().keySet().stream().filter(address -> !special.receive().containsKey(address))
+        .forEach(address -> problems.add(path + ": required: '" + address + "' is not a message this resource receives"));
+    if (!special.required().isEmpty()) required.put(path, special.required());
     special.receive().forEach((channel, action) -> {
       if (!special.actions().containsKey(action) && !CHANGES.contains(action)) {
         problems.add(path + ": receive: '" + action + "' is neither create, update, delete nor an action of this resource");
