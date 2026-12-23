@@ -2,8 +2,12 @@ package cloud.debraighter.hexagon.rules;
 
 import java.math.BigDecimal;
 import java.math.BigInteger;
+import java.nio.charset.StandardCharsets;
+import java.security.MessageDigest;
+import java.security.NoSuchAlgorithmException;
 import java.util.ArrayList;
 import java.util.Collections;
+import java.util.HexFormat;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
@@ -232,6 +236,39 @@ public final class Kernel {
         return evaluate(body.args().get(2), scope);
       }));
     }
+
+    /** Advance an exact checkpoint. A null checkpoint starts at the declared seed. */
+    public String advance(String checkpoint, Map<String, ?> page) {
+      require(streamable(), "expected a streamable array fold");
+      Expr source = body.args().get(0);
+      return Kernel.advance(identity(), inputs, source.token(), evaluate(body.args().get(1), Map.of()),
+          checkpoint, page, (context, acc, item) -> {
+            Map<String, Object> scope = new LinkedHashMap<>(context);
+            scope.put("acc", acc);
+            scope.put("item", item);
+            return evaluate(body.args().get(2), scope);
+          });
+    }
+
+    public Object finishCheckpoint(String checkpoint) {
+      require(streamable(), "expected a streamable array fold");
+      return finish(checkpointValue(identity(), checkpoint));
+    }
+
+    public String advanceEncoded(String checkpoint, String page) {
+      return advance(checkpoint, ExactValues.decodeMap(page));
+    }
+
+    public String finishEncodedCheckpoint(String checkpoint) {
+      return ExactValues.encode(finishCheckpoint(checkpoint));
+    }
+
+    /** Both execution paths bind checkpoints to the same compiled policy and contracts. */
+    public String identity() {
+      return digest(record("name", name, "inputs", typeMap(inputs), "returns", typeValue(returns),
+          "guard", exprValue(guard), "derives", exprMap(derives), "body", exprValue(body),
+          "finish", exprValue(finish)));
+    }
   }
 
   @FunctionalInterface
@@ -255,6 +292,72 @@ public final class Kernel {
     }
     require(fixed != null, "provide at least one delivery");
     return state;
+  }
+
+  /** Resumable counterpart to batches. A checkpoint includes the exact context and accumulator. */
+  public static String advance(String identity, Map<String, Type> inputs, String source, Object seed,
+      String checkpoint, Map<String, ?> page, Step step) {
+    require(inputs.containsKey(source) && inputs.get(source).streamable(), "expected a streamable array fold");
+    Map<String, Object> scope = bind(inputs, page);
+    Object rows = scope.remove(source);
+    Map<String, Object> context = immutableMap(scope);
+    Object state = seed;
+    if (checkpoint != null) {
+      Map<?, ?> saved = checkpoint(identity, checkpoint);
+      require(context.equals(saved.get("context")), "changed context");
+      state = saved.get("state");
+    }
+    Object result = fold(rows, state, (acc, item) -> step.apply(context, acc, item));
+    return ExactValues.encode(record("identity", identity, "context", context, "state", result));
+  }
+
+  public static Object checkpointValue(String identity, String checkpoint) {
+    return checkpoint(identity, checkpoint).get("state");
+  }
+
+  private static Map<?, ?> checkpoint(String identity, String checkpoint) {
+    require(checkpoint != null, "provide at least one delivery");
+    Map<?, ?> saved = object(ExactValues.decode(checkpoint));
+    require(saved.keySet().equals(Set.of("identity", "context", "state")) &&
+        Objects.equals(saved.get("identity"), identity), "checkpoint belongs to another rule");
+    return saved;
+  }
+
+  private static Object typeValue(Type type) {
+    if (type == null) return null;
+    return record("kind", type.kind().name(), "nullable", type.nullable(), "fields", typeMap(type.fields()),
+        "required", type.required().stream().sorted().toList(), "item", typeValue(type.item()),
+        "choices", type.choices(), "minimum", type.minimum(), "maximum", type.maximum(),
+        "minLength", type.minLength(), "maxLength", type.maxLength(),
+        "additionalProperties", type.additionalProperties(), "streamable", type.streamable());
+  }
+
+  private static Object typeMap(Map<String, Type> types) {
+    Map<String, Object> values = new LinkedHashMap<>();
+    types.forEach((key, type) -> values.put(key, typeValue(type)));
+    return values;
+  }
+
+  private static Object exprValue(Expr expr) {
+    if (expr == null) return null;
+    return record("op", expr.op(), "type", typeValue(expr.type()), "token", expr.token(),
+        "args", expr.args().stream().map(Kernel::exprValue).toList(), "fields", exprMap(expr.fields()));
+  }
+
+  private static Object exprMap(Map<String, Expr> exprs) {
+    Map<String, Object> values = new LinkedHashMap<>();
+    exprs.forEach((key, expr) -> values.put(key, exprValue(expr)));
+    // Ordered definitions are significant even though the value encoding sorts map keys.
+    return record("order", new ArrayList<>(exprs.keySet()), "expressions", values);
+  }
+
+  private static String digest(Object value) {
+    try {
+      return HexFormat.of().formatHex(MessageDigest.getInstance("SHA-256")
+          .digest(ExactValues.encode(value).getBytes(StandardCharsets.US_ASCII)));
+    } catch (NoSuchAlgorithmException impossible) {
+      throw new IllegalStateException(impossible);
+    }
   }
 
   private static boolean literalSeed(Expr expr) {

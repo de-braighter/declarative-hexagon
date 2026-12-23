@@ -52,7 +52,7 @@ public final class Generator {
       if (slim) {
         files.put(application + ".java", Source.file("// " + header + "\n", packageName, Map.of(), application(application)));
       } else {
-        new ReadableCode(declarations, packageName, application, header, problems).write(files);
+        new ReadableCode(declarations, packageName, application, header, problems, project).write(files);
       }
     }
     if (!problems.isEmpty()) {

@@ -14,7 +14,7 @@ import java.util.stream.Collectors;
 /** Emits direct calls to the independently generated rules of a checked composition. */
 public final class CompositionSource {
   private static final String MARK = "// Generated from rule composition. Do not edit.\n";
-  private static final String SHARED_RULE_MARK = "// Generated for shared rule composition. Do not edit.\n";
+  static final String SHARED_RULE_MARK = "// Generated for shared rule composition. Do not edit.\n";
   private static final String RULE_PREFIX = "Rule_";
 
   private CompositionSource() {}
@@ -42,6 +42,10 @@ public final class CompositionSource {
     add(sources, folder.resolve(className + ".java"),
         Source.file(MARK, packageName, Map.of("Kernel", packageName + ".rulekernel"), body));
 
+    writeSources(sources);
+  }
+
+  static void writeSources(Map<Path, String> sources) throws IOException {
     // Reject a conflicting release before writing any new files.
     for (var source : sources.entrySet()) {
       checkExisting(source.getKey(), source.getValue());
@@ -55,7 +59,7 @@ public final class CompositionSource {
     return RULE_PREFIX + name;
   }
 
-  private static void add(Map<Path, String> sources, Path path, String text) {
+  static void add(Map<Path, String> sources, Path path, String text) {
     // Case-only names are not portable across source-root file systems.
     for (Path other : sources.keySet()) {
       if (!path.equals(other) && path.toString().equalsIgnoreCase(other.toString())) {

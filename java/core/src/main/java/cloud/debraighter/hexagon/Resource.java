@@ -5,6 +5,8 @@ import com.fasterxml.jackson.databind.node.ObjectNode;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
+import java.util.TreeSet;
+import java.util.Collections;
 
 /**
  * Everything there is to know about one resource: its contract and the differences from the weave
@@ -104,6 +106,18 @@ public record Resource(
 
   public boolean usesStoredRule() {
     return ruleBindings.values().stream().anyMatch(RuleBinding::usesStored);
+  }
+
+  /** Every write to this resource participates in the same row revision protocol. */
+  public boolean requiresRevision() {
+    return usesStoredRule() || ruleBindings.values().stream().anyMatch(RuleBinding::hasOutputs);
+  }
+
+  /** The fields owned by rule output bindings, including fields assigned only on one write. */
+  public Set<String> managedOutputs() {
+    Set<String> fields = new TreeSet<>();
+    ruleBindings.values().forEach(binding -> fields.addAll(binding.outputs().keySet()));
+    return Collections.unmodifiableSet(fields);
   }
 
   Resource woven(Map<Hook.Point, Hook<?, ?>> hooks, QueryHook queryHook) {

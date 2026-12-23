@@ -1,5 +1,5 @@
 openapi: 3.1.0
-info: {title: Contract renewal decision, version: "1"}
+info: {title: Contract renewal decision, version: "2"}
 paths:
   /contracts:
     post:
@@ -42,7 +42,7 @@ components:
     Contract:
       type: object
       additionalProperties: false
-      required: [id, title, months, score, overdueDays, years, listCents, costCents, signed]
+      required: [id, title, months, score, overdueDays, years, listCents, costCents, signed, agreedNetCents, priceCapCents, discountPct, decision, activated]
       properties:
         id: { type: string, readOnly: true }
         title: { type: string, minLength: 1 }
@@ -53,6 +53,21 @@ components:
         listCents: { type: integer, minimum: 1 }
         costCents: { type: integer, minimum: 0 }
         signed: { type: boolean }
+        agreedNetCents: { type: integer, minimum: 1, readOnly: true }
+        priceCapCents: { type: integer, minimum: 1, readOnly: true }
+        discountPct: { type: integer, minimum: 0, maximum: 100, readOnly: true }
+        decision: { type: string, enum: &routes [Accept, Review, Decline], readOnly: true }
+        activated: { type: boolean, readOnly: true }
+    Registration:
+      type: object
+      additionalProperties: false
+      required: [allowed, netCents, discountPct, decision, activate]
+      properties:
+        allowed: {type: boolean}
+        netCents: {type: integer}
+        discountPct: {type: integer}
+        decision: {type: string, enum: *routes}
+        activate: {type: boolean}
     Quote:
       type: object
       additionalProperties: false
@@ -60,7 +75,7 @@ components:
       properties:
         discountPct: {type: integer}
         netCents: {type: integer}
-        decision: {type: string, enum: &routes [Accept, Review, Decline]}
+        decision: {type: string, enum: *routes}
     Instructions:
       type: object
       additionalProperties: false
@@ -76,3 +91,20 @@ components:
       properties:
         quote: {$ref: "#/components/schemas/Quote"}
         instructions: {$ref: "#/components/schemas/Instructions"}
+    ProtectedRenewal:
+      type: object
+      additionalProperties: false
+      required: [assessment, allowed, previousCapCents]
+      properties:
+        assessment: {$ref: "#/components/schemas/Renewal"}
+        allowed: {type: boolean}
+        previousCapCents: {type: integer}
+    ManualRenewal:
+      type: object
+      additionalProperties: false
+      required: [assessment, allowed, previousCapCents, decision]
+      properties:
+        assessment: {$ref: "#/components/schemas/Renewal"}
+        allowed: {type: boolean}
+        previousCapCents: {type: integer}
+        decision: {type: string, enum: *routes}

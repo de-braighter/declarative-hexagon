@@ -13,7 +13,9 @@
   ],
   "additionalProperties": false,
   "dependentRequired": {
-    "compositions": ["rules"]
+    "compositions": ["rules"],
+    "pins": ["rules"],
+    "archive": ["pins"]
   },
   "properties": {
     "openapi": {
@@ -38,6 +40,16 @@
     },
     "ui": {
       "description": "Path of the file that says how the pages differ from the contract, relative to this file. Without it everything is default.",
+      "type": "string",
+      "minLength": 1
+    },
+    "pins": {
+      "description": "Path of the trusted immutable rule-version fingerprints, relative to this file.",
+      "type": "string",
+      "minLength": 1
+    },
+    "archive": {
+      "description": "Directory for versioned decision evidence, relative to this file.",
       "type": "string",
       "minLength": 1
     },
@@ -183,14 +195,15 @@
           }
         },
         "ruleBindings": {
-          "description": "Bindings of named hooks to business rules or compositions.",
+          "description": "Bindings of named hooks to business rules, compositions or version selectors.",
           "type": "object",
           "additionalProperties": {
             "type": "object",
             "required": ["inputs"],
             "oneOf": [
               { "required": ["rule"] },
-              { "required": ["composition"] }
+              { "required": ["composition"] },
+              { "required": ["selector"] }
             ],
             "additionalProperties": false,
             "properties": {
@@ -202,12 +215,62 @@
                 "type": "string",
                 "minLength": 1
               },
+              "selector": {
+                "description": "Rule selecting one of the pinned predicate versions.",
+                "type": "string",
+                "minLength": 1
+              },
               "inputs": {
-                "description": "Rule input to proposed property, stored property or fixed context fact.",
+                "description": "Rule input to a proposed property, stored property, fixed context fact or explicit JsonLogic calculation.",
                 "type": "object",
                 "additionalProperties": {
+                  "oneOf": [
+                    { "type": "string", "pattern": "^(proposed|stored|context)\\.[^.]+$" },
+                    {
+                      "type": "object",
+                      "required": ["jsonLogic", "inputs"],
+                      "additionalProperties": false,
+                      "properties": {
+                        "jsonLogic": { "type": "string", "minLength": 1 },
+                        "inputs": {
+                          "type": "object",
+                          "additionalProperties": { "type": "string", "pattern": "^(proposed|stored|context)\\.[^.]+$" }
+                        }
+                      }
+                    }
+                  ]
+                }
+              },
+              "allow": {
+                "description": "Boolean result path that permits the write. Use $ for the root.",
+                "type": "string",
+                "pattern": "^[^.]+(\\.[^.]+)*$"
+              },
+              "store": {
+                "description": "Read-only property to required scalar result path. Use $ for the root.",
+                "type": "object",
+                "propertyNames": {
+                  "minLength": 1
+                },
+                "additionalProperties": {
                   "type": "string",
-                  "pattern": "^(proposed|stored|context)\\.[^.]+$"
+                  "pattern": "^[^.]+(\\.[^.]+)*$"
+                }
+              },
+              "checks": {
+                "description": "Independent examples evaluated at startup and generation. Approved examples list exactly the mapped outputs.",
+                "type": "array",
+                "minItems": 1,
+                "items": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "required": ["proposed", "allowed"],
+                  "properties": {
+                    "proposed": {"type": "object"},
+                    "stored": {"type": "object"},
+                    "allowed": {"type": "boolean"},
+                    "outputs": {"type": "object"}
+                  }
                 }
               }
             }

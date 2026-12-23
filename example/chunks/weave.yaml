@@ -1,0 +1,6 @@
+# yaml-language-server: $schema=../../schema/weave.schema.json
+openapi: openapi.yaml
+rules: rules.yaml
+resources:
+  /summaries:
+    usecase: batchWorker

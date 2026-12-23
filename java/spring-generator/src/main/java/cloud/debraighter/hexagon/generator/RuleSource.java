@@ -13,7 +13,7 @@ import java.util.stream.Collectors;
 
 /** Generates a named, independently callable rule from the shared compiler's plan. */
 public final class RuleSource {
-  private static final String SOURCE = "/cloud/debraighter/hexagon/rules/Kernel.java";
+  private static final String SOURCE = "/cloud/debraighter/hexagon/rules/";
   private static final String PACKAGE = "package cloud.debraighter.hexagon.rules;";
   private static final String MARK = "// Generated from rule plan. Do not edit.\n";
 
@@ -38,7 +38,9 @@ public final class RuleSource {
     String body = body(plan, className);
     Map<Path, String> sources = new LinkedHashMap<>();
     sources.put(folder.resolve("rulekernel/Kernel.java"), helperSource(helperPackage, MARK));
-    sources.put(folder.resolve(className + ".java"), Source.file(header, packageName, Map.of("Kernel", helperPackage), body));
+    sources.put(folder.resolve("rulekernel/ExactValues.java"), helperSource("ExactValues", helperPackage, MARK));
+    sources.put(folder.resolve(className + ".java"), Source.file(header, packageName,
+        Map.of("Kernel", helperPackage, "ExactValues", helperPackage), body));
     return sources;
   }
 
@@ -47,7 +49,7 @@ public final class RuleSource {
       if (!Names.valid(part)) throw new IllegalArgumentException("Invalid package: " + packageName);
     }
     if (!Names.valid(className) || Source.knows(className)
-        || Set.of("Kernel", "Object", "String", "var", "yield", "record", "sealed", "permits").contains(className)) {
+        || Set.of("Kernel", "ExactValues", "RuleOutput", "Object", "String", "var", "yield", "record", "sealed", "permits").contains(className)) {
       throw new IllegalArgumentException("Invalid generated rule class: " + className);
     }
   }
@@ -63,10 +65,15 @@ public final class RuleSource {
   }
 
   static String helperSource(String packageName, String header) throws IOException {
-    try (InputStream input = Kernel.class.getResourceAsStream(SOURCE)) {
-      if (input == null) throw new IOException("Missing portable kernel source " + SOURCE);
+    return helperSource("Kernel", packageName, header);
+  }
+
+  static String helperSource(String helper, String packageName, String header) throws IOException {
+    String path = SOURCE + helper + ".java";
+    try (InputStream input = Kernel.class.getResourceAsStream(path)) {
+      if (input == null) throw new IOException("Missing portable rule source " + path);
       String source = new String(input.readAllBytes(), StandardCharsets.UTF_8);
-      if (!source.contains(PACKAGE)) throw new IOException("Unexpected package in " + SOURCE);
+      if (!source.contains(PACKAGE)) throw new IOException("Unexpected package in " + path);
       return header + source.replace(PACKAGE, "package " + packageName + ";");
     }
   }
