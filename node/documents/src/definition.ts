@@ -1,77 +1,129 @@
 // Reads a definition without its data, so that a host can judge it when it is stored.
-import { partsOf } from "./bands.ts";
-import { named } from "./cells.ts";
-import { at, CORE_SUM, Expressions, isMap, read, type Ctx, type Map_ } from "./context.ts";
-import type { Expr } from "./expr.ts";
-import { memberOf, rowOf, type Shape } from "./shape.ts";
+import { isSplitBand, partsOf } from "./bands.ts";
+import { BandKey, CORE_SUM, Expressions, inPlace } from "./context.ts";
+import {
+  knownOfRows,
+  readFilled,
+  readLabelled,
+  readValue,
+  shapeOfExpression,
+  type Known,
+} from "./known.ts";
+import { isRecord, type Entries } from "./record.ts";
+import { Kind, type Shape } from "./shape.ts";
 
-/** The shape that a path is read in, and around it what encloses it, such as the document around a row. */
-export type Known = { shape: Shape; parent?: Known; band?: boolean };
-export const BAND_SHAPE: Shape = { title: "text" };
-/** The marks of a header or a footer. They are no paths: only written just so do they stand for the page. */
-export const MARKS = ["page", "pages"];
-export const pathsOf = (e: Expr): string[] => (e.t === "path" ? [e.p] : e.t === "bin" ? [...pathsOf(e.l), ...pathsOf(e.r)] : e.t === "call" ? e.args.flatMap(pathsOf) : []);
-export function shapeOf(path: string, known: Known): Shape {
-  const [head = "", ...rest] = path.split(".");
-  let holder: Known | undefined = known;
-  while (holder && memberOf(holder.shape, head) === undefined) holder = holder.parent;
-  const found = rest.reduce<Shape | undefined>((shape, name) => (shape === undefined ? undefined : memberOf(shape, name)), holder && memberOf(holder.shape, head));
-  if (found === undefined) throw new Error(`"${path}" is not in the shape of the data`);
-  return found;
+/** A header and a footer read the title of the document beside its data. */
+const BAND_SHAPE: Shape = { title: Kind.text };
+
+const namesASum = (item: Entries): boolean =>
+  item.sum !== undefined && [item.sum].flat().length > 0;
+
+function readTable(item: Entries, expressions: Expressions, known?: Known): void {
+  readLabelled(item.columns, expressions, knownOfRows(item.table, expressions, known));
+  if (expressions === Expressions.core && namesASum(item)) {
+    throw new Error(CORE_SUM);
+  }
+  // A total is read beside the table, not in a row.
+  for (const source of Object.values(isRecord(item.totals) ? item.totals : {})) {
+    readValue(source, expressions, known);
+  }
+}
+
+function readCellsOfRow(
+  row: unknown,
+  where: string,
+  expressions: Expressions,
+  known?: Known,
+): void {
+  const cells: unknown[] = Array.isArray(row) ? row : [];
+  for (const [index, cell] of cells.entries()) {
+    readEntries(cell, `${where}.row[${index + 1}]`, expressions, known);
+  }
+}
+
+function readBlock(item: Entries, where: string, expressions: Expressions, around?: Known): void {
+  // What stands beside `each` is read once per row, so in the scope of a row.
+  const known = item.each === undefined ? around : knownOfRows(item.each, expressions, around);
+  if (item.if !== undefined) {
+    shapeOfExpression(item.if, expressions, known);
+  }
+  if (item.text !== undefined) {
+    readFilled(item.text, expressions, known);
+  }
+  if (item.body !== undefined) {
+    readEntries(item.body, `${where}.body`, expressions, known);
+  }
+  readCellsOfRow(item.row, where, expressions, known);
+  readLabelled(item.fields, expressions, known);
+  if (item.table !== undefined) {
+    readTable(item, expressions, known);
+  }
 }
 
 /**
- * Reads a whole definition without its data: a branch that some data does not reach is read too, so a host can judge
- * a definition when it is stored. In the core it refuses a definition that computes, and with a shape a path that the
- * shape does not hold. It names the place as the build does.
+ * Reads a body, which is one entry or a list of entries. An entry that is no text and no block, the
+ * build refuses.
  */
-export function readDefinition(own: Map_, theme: Map_, expressions: Expressions, shape?: Shape) {
-  const ctx = { expressions } as Ctx; // read() needs the profile alone
+function readEntries(body: unknown, where: string, expressions: Expressions, known?: Known): void {
+  const entries: unknown[] = Array.isArray(body) ? body : [body];
+  const readAt = (entry: unknown, place: string): void => {
+    if (typeof entry === "string") {
+      readFilled(entry, expressions, known);
+    } else if (isRecord(entry)) {
+      readBlock(entry, place, expressions, known);
+    }
+  };
+  for (const [index, entry] of entries.entries()) {
+    const place = `${where}[${index + 1}]`;
+    inPlace(place, () => readAt(entry, place));
+  }
+}
+
+function readStrip(value: unknown, key: BandKey, expressions: Expressions, known?: Known): void {
+  if (value === "") {
+    return;
+  }
+  if (partsOf(value).length > 1) {
+    readFilled(value, expressions, known);
+  } else {
+    readEntries(value, key, expressions, known);
+  }
+}
+
+/** The document's header or footer replaces the theme's. */
+function readBand(
+  key: BandKey,
+  own: Entries,
+  theme: Entries,
+  expressions: Expressions,
+  known?: Known,
+): void {
+  const band = (own[key] === undefined ? theme : own)[key];
+  if (isSplitBand(band)) {
+    readStrip(band.first ?? "", key, expressions, known);
+    readStrip(band.rest ?? "", key, expressions, known);
+  } else if (band !== undefined) {
+    readStrip(band, key, expressions, known);
+  }
+}
+
+/**
+ * Reads a whole definition without its data: a branch that some data does not reach is read too,
+ * so a host can judge a definition when it is stored. In the core it refuses a definition that
+ * computes, and with a shape a path that the shape does not hold. It names the place as the build
+ * does.
+ */
+export function readDefinition(
+  own: Entries,
+  theme: Entries,
+  expressions: Expressions,
+  shape?: Shape,
+): void {
   const root: Known | undefined = shape === undefined ? undefined : { shape };
   const banding: Known | undefined = root && { shape: BAND_SHAPE, parent: root, band: true };
-  /** Answers the shape of what the expression reads, where that is one path. */
-  const expression = (source: unknown, known?: Known): Shape | undefined => {
-    const { expr } = read(String(source), ctx);
-    if (!known) return undefined;
-    const shapes = pathsOf(expr).map((path) => shapeOf(path, known));
-    return expr.t === "path" ? shapes[0] : "boolean";
-  };
-  const rows = (source: unknown, known?: Known): Known | undefined => {
-    const list = expression(source, known);
-    if (!known || list === undefined) return undefined;
-    const row = rowOf(list);
-    if (row === undefined) throw new Error(`"${String(source)}" is not a list in the shape of the data`);
-    return { shape: row, parent: known, ...(known.band && { band: true }) };
-  };
-  const filled = (source: unknown, known?: Known) => {
-    for (const [, inner = ""] of String(source).matchAll(/\{([^}]*)\}/g)) if (!(known?.band && MARKS.includes(inner))) expression(inner, known);
-  };
-  const value = (source: unknown, known?: Known) => { if (String(source).includes("{")) filled(source, known); else expression(source, known); };
-  const values = (v: unknown, known?: Known) => { if (isMap(v) || Array.isArray(v)) for (const [, source] of named(v)) value(source, known); };
-  const listed = (body: unknown, where: string, known?: Known) => (Array.isArray(body) ? body : [body]).forEach((item, i) => at(`${where}[${i + 1}]`, () => one(item, `${where}[${i + 1}]`, known)));
-  const one = (item: unknown, where: string, around?: Known) => {
-    if (typeof item === "string") return filled(item, around);
-    if (!isMap(item)) return;
-    // What stands beside `each` is read once per row, so in the scope of a row.
-    const known = item.each !== undefined ? rows(item.each, around) : around;
-    if (item.if !== undefined) expression(item.if, known);
-    if (item.text !== undefined) filled(item.text, known);
-    if (item.body !== undefined) listed(item.body, `${where}.body`, known);
-    if (Array.isArray(item.row)) item.row.forEach((c, i) => listed(c, `${where}.row[${i + 1}]`, known));
-    values(item.fields, known);
-    if (item.table === undefined) return;
-    values(item.columns, rows(item.table, known));
-    if (expressions === Expressions.core && item.sum !== undefined && [item.sum].flat().length > 0) throw new Error(CORE_SUM);
-    if (isMap(item.totals)) for (const source of Object.values(item.totals)) value(source, known);
-  };
-  const strip = (v: unknown, key: string) => (v === "" ? undefined : partsOf(v).length > 1 ? filled(v, banding) : listed(v, key, banding));
-  const banded = (key: "header" | "footer") => at(key, () => {
-    const v = (own[key] !== undefined ? own : theme)[key];
-    if (isMap(v) && ("first" in v || "rest" in v)) { strip(v.first ?? "", key); strip(v.rest ?? "", key); }
-    else if (v !== undefined) strip(v, key);
-  });
-  at("title", () => filled(own.title ?? "", root));
-  banded("header");
-  banded("footer");
-  listed(own.body, "body", root);
+  inPlace("title", () => readFilled(own.title ?? "", expressions, root));
+  for (const key of [BandKey.header, BandKey.footer]) {
+    inPlace(key, () => readBand(key, own, theme, expressions, banding));
+  }
+  readEntries(own.body, "body", expressions, root);
 }

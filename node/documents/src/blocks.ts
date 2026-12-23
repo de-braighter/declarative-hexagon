@@ -1,60 +1,162 @@
 // The blocks of a body: which kind an entry is, and what `if`, `each` and `align` do to it.
-import { cell, named } from "./cells.ts";
-import { at, isMap, only, read, type Ctx, type Map_ } from "./context.ts";
-import { asRows, evaluate, type Scope } from "./expr.ts";
-import type { Align, Block } from "./model.ts";
-import { table } from "./table.ts";
-import { text } from "./text.ts";
+import { cellOfSource, labelledOf, type Labelled } from "./cells.ts";
+import { allowOnly, inPlace, readExpression, type Context } from "./context.ts";
+import { asRows, evaluate } from "./evaluate.ts";
+import type { Scope } from "./expression.ts";
+import { alignedBlocks, refusePageBreaks } from "./layout.ts";
+import { Align, BlockKind, type Block, type Field, type Row } from "./model.ts";
+import { isRecord, type Entries } from "./record.ts";
+import { tableOf } from "./table.ts";
+import { blocksOfText } from "./text.ts";
 
-export function unbroken(bs: Block[], where: string): Block[] {
-  if (bs.some((b) => b.kind === "pagebreak")) throw new Error(`the page break --- is not allowed in: ${where}`);
-  return bs;
-}
-export const aligned = (bs: Block[], align: Align): Block[] => bs.map((b) => {
-  if (b.kind === "row") return { ...b, cells: b.cells.map((c) => ({ ...c, blocks: aligned(c.blocks, align) })) };
-  if (b.kind === "heading" || b.kind === "paragraph" || b.kind === "image") return { ...b, align: b.align ?? align };
-  if (b.kind === "pagebreak") return b;
-  throw new Error("align applies to text and images only");
-});
+/** The kinds of a block as a definition writes them; an entry names exactly one. */
+const EntryKind = {
+  text: "text",
+  fields: "fields",
+  table: "table",
+  row: "row",
+  body: "body",
+} as const;
+type EntryKind = (typeof EntryKind)[keyof typeof EntryKind];
 
-export const KINDS = ["text", "fields", "table", "row", "body"] as const;
-export function blocks(body: unknown, scope: Scope, ctx: Ctx, where: string): Block[] {
-  return (Array.isArray(body) ? body : [body]).flatMap((item, i) => at(`${where}[${i + 1}]`, () => block(item, scope, ctx, `${where}[${i + 1}]`)));
+const ENTRY_KINDS = Object.values(EntryKind);
+const KEYS_OF_EVERY_KIND = ["if", "each", "align"];
+const KEYS_BY_KIND: Record<EntryKind, readonly string[]> = {
+  [EntryKind.text]: [],
+  [EntryKind.fields]: [],
+  [EntryKind.table]: ["columns", "sum", "totals"],
+  [EntryKind.row]: ["widths"],
+  [EntryKind.body]: [],
+};
+const ALIGNS: readonly unknown[] = Object.values(Align);
+const isAlign = (value: unknown): value is Align => ALIGNS.includes(value);
+const isAWidth = (value: unknown): value is number => typeof value === "number" && value > 0;
+
+function kindOf(item: Entries): EntryKind {
+  const [kind, ...others] = ENTRY_KINDS.filter((candidate) => candidate in item);
+  if (kind === undefined || others.length > 0) {
+    const found = Object.keys(item).join(", ");
+    throw new Error(`exactly one of ${ENTRY_KINDS.join(", ")} is needed, found: ${found}`);
+  }
+  allowOnly(item, [...KEYS_OF_EVERY_KIND, kind, ...KEYS_BY_KIND[kind]], "block");
+  return kind;
 }
-export function block(item: unknown, scope: Scope, ctx: Ctx, where: string): Block[] {
-  if (typeof item === "string") return text(item, scope, ctx);
-  if (!isMap(item)) throw new Error("expected text or a block");
-  const kind = KINDS.filter((k) => k in item);
-  if (kind.length !== 1) throw new Error(`exactly one of ${KINDS.join(", ")} is needed, found: ${Object.keys(item).join(", ")}`);
-  only(item, ["if", "each", "align", kind[0]!, ...(kind[0] === "table" ? ["columns", "sum", "totals"] : kind[0] === "row" ? ["widths"] : [])], "block"); // length checked above
-  if (item.each !== undefined) {
-    const { each, ...rest } = item;
-    return asRows(evaluate(read(String(each), ctx).expr, scope), String(each)).flatMap((vars) => block(rest, { vars, parent: scope }, ctx, where));
+
+/** The share of each cell in the width of its row. Without widths, the cells share it alike. */
+function sharesOf(item: Entries, count: number): number[] {
+  const widths = item.widths ?? Array.from({ length: count }, () => 1);
+  if (!Array.isArray(widths) || widths.length !== count || !widths.every(isAWidth)) {
+    throw new Error(`widths: ${count} numbers above 0 are needed`);
   }
-  if (item.if !== undefined) {
-    const test = evaluate(read(String(item.if), ctx).expr, scope);
-    if (!test || (Array.isArray(test) && test.length === 0)) return [];
-  }
-  if (item.align !== undefined) {
-    const { align, if: _done, ...rest } = item;
-    if (align !== "left" && align !== "center" && align !== "right") throw new Error("align: left, center or right");
-    return aligned(block(rest, scope, ctx, where), align);
-  }
-  if (kind[0] === "row") return [row(item, scope, ctx, where)];
-  if (kind[0] === "text") return text(String(item.text), scope, ctx);
-  if (kind[0] === "body") return blocks(item.body, scope, ctx, `${where}.body`);
-  if (kind[0] === "fields") return [{ kind: "fields", rows: named(item.fields).map(([label, e]) => ({ label, cell: cell(e, scope, ctx) })) }];
-  const built = table(item, scope, ctx);
-  // An empty list without columns names no column, and a table of none is no table.
-  return built.kind === "table" && built.columns.length === 0 ? [] : [built];
+  const whole = widths.reduce((sum, width) => sum + width, 0);
+  return widths.map((width) => width / whole);
 }
 
 /** Each entry is one cell: a block, or a list of blocks that stand below each other. */
-export function row(item: Map_, scope: Scope, ctx: Ctx, where: string): Block {
-  if (!Array.isArray(item.row) || item.row.length === 0) throw new Error("row: expected a list");
-  const cells: unknown[] = item.row;
-  const widths = (item.widths ?? cells.map(() => 1)) as number[];
-  if (!Array.isArray(widths) || widths.length !== cells.length || widths.some((w) => typeof w !== "number" || w <= 0)) throw new Error(`widths: ${cells.length} numbers above 0 are needed`);
-  const all = widths.reduce((a, b) => a + b, 0);
-  return { kind: "row", cells: cells.map((c, i) => ({ share: widths[i]! / all, blocks: unbroken(blocks(c, scope, ctx, `${where}.row[${i + 1}]`), "row") })) }; // same length, checked above
+function rowOf(item: Entries, scope: Scope, context: Context, where: string): Row {
+  if (!Array.isArray(item.row) || item.row.length === 0) {
+    throw new Error("row: expected a list");
+  }
+  const entries: unknown[] = item.row;
+  const blocksAt = (index: number): Block[] =>
+    refusePageBreaks(blocksOf(entries[index], scope, context, `${where}.row[${index + 1}]`), "row");
+  const cells = sharesOf(item, entries.length).map((share, index) => ({
+    share,
+    blocks: blocksAt(index),
+  }));
+  return { kind: BlockKind.row, cells };
+}
+
+/**
+ * Whether an `if` shows its block: a value that is none, false, 0, an empty text or an empty list
+ * does not.
+ */
+function holds(condition: unknown, scope: Scope, context: Context): boolean {
+  const { expression } = readExpression(String(condition), context.expressions);
+  const answer = evaluate(expression, scope);
+  return Boolean(answer) && !(Array.isArray(answer) && answer.length === 0);
+}
+
+/** What stands beside `each` is built once per row of the list, in the scope of that row. */
+function repeated(item: Entries, scope: Scope, context: Context, where: string): Block[] {
+  const { each, ...once } = item;
+  const source = String(each);
+  const { expression } = readExpression(source, context.expressions);
+  return asRows(evaluate(expression, scope), source).flatMap((values) =>
+    blocksOfEntry(once, { values, parent: scope }, context, where),
+  );
+}
+
+function alignedEntry(item: Entries, scope: Scope, context: Context, where: string): Block[] {
+  // The `if` has held already, so it is not asked a second time.
+  const { align, if: _held, ...plain } = item;
+  if (!isAlign(align)) {
+    throw new Error("align: left, center or right");
+  }
+  return alignedBlocks(blocksOfEntry(plain, scope, context, where), align);
+}
+
+function fieldsOf(item: Entries, scope: Scope, context: Context): Field[] {
+  const fieldOf = ({ label, source }: Labelled): Field => ({
+    label,
+    cell: cellOfSource(source, scope, context),
+  });
+  return labelledOf(item.fields).map(fieldOf);
+}
+
+function blocksOfKind(
+  kind: EntryKind,
+  item: Entries,
+  scope: Scope,
+  context: Context,
+  where: string,
+): Block[] {
+  switch (kind) {
+    case EntryKind.row:
+      return [rowOf(item, scope, context, where)];
+    case EntryKind.text:
+      return blocksOfText(String(item.text), scope, context);
+    case EntryKind.body:
+      return blocksOf(item.body, scope, context, `${where}.body`);
+    case EntryKind.fields:
+      return [{ kind: BlockKind.fields, rows: fieldsOf(item, scope, context) }];
+    default: {
+      const table = tableOf(item, scope, context);
+      // An empty list without columns names no column, and a table of none is no table.
+      return table.columns.length === 0 ? [] : [table];
+    }
+  }
+}
+
+function blocksOfEntry(item: unknown, scope: Scope, context: Context, where: string): Block[] {
+  if (typeof item === "string") {
+    return blocksOfText(item, scope, context);
+  }
+  if (!isRecord(item)) {
+    throw new Error("expected text or a block");
+  }
+  const kind = kindOf(item);
+  if (item.each !== undefined) {
+    return repeated(item, scope, context, where);
+  }
+  if (item.if !== undefined && !holds(item.if, scope, context)) {
+    return [];
+  }
+  if (item.align !== undefined) {
+    return alignedEntry(item, scope, context, where);
+  }
+  return blocksOfKind(kind, item, scope, context, where);
+}
+
+/**
+ * The blocks of a body, which is one entry or a list of entries. Each refusal names its entry,
+ * counted from 1.
+ */
+export function blocksOf(body: unknown, scope: Scope, context: Context, where: string): Block[] {
+  const entries: unknown[] = Array.isArray(body) ? body : [body];
+  const blocksAt = (entry: unknown, index: number): Block[] => {
+    const place = `${where}[${index + 1}]`;
+    return inPlace(place, () => blocksOfEntry(entry, scope, context, place));
+  };
+  return entries.flatMap(blocksAt);
 }

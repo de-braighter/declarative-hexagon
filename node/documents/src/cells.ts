@@ -1,31 +1,70 @@
 // One value of a document: a cell of a table or a field, and a text with its values filled in.
-import { isMap, read, type Ctx } from "./context.ts";
-import { evaluate, type Scope } from "./expr.ts";
-import { infer, show } from "./format.ts";
-import type { Cell } from "./model.ts";
+import { readExpression, type Context } from "./context.ts";
+import { evaluate } from "./evaluate.ts";
+import type { Scope } from "./expression.ts";
+import { cellOf, shownTextOf } from "./format.ts";
+import { Format, type Cell } from "./model.ts";
+import { isRecord, isWholeNumber } from "./record.ts";
 
-/** `{Label: expression}` or the short form `[path, path]`, whose labels come from the paths. */
-export function named(v: unknown): [string, string][] {
-  if (isMap(v)) {
-    // JavaScript moves a key that is a whole number before the others, so a map cannot keep such a label in its place.
-    for (const label of Object.keys(v)) if (/^(0|[1-9]\d*)$/.test(label)) throw new Error(`the label "${label}" is a whole number, which a map does not keep in its place; write a list of {Label: expression}`);
-    return Object.entries(v).map(([k, e]) => [k, String(e)]);
+/** An expression with the label under which a field or a column shows it. */
+export type Labelled = { label: string; source: string };
+
+/** A value in a text, written as {expression}. */
+export const PLACEHOLDER = /\{([^}]*)\}/g;
+export const hasPlaceholder = (source: string): boolean => source.includes("{");
+
+function refuseAWholeNumber(label: string): void {
+  if (isWholeNumber(label)) {
+    throw new Error(
+      `the label "${label}" is a whole number, which a map does not keep in its place; ` +
+        "write a list of {Label: expression}",
+    );
   }
-  if (Array.isArray(v)) return v.map((e) => {
-    if (isMap(e) && Object.keys(e).length === 1) return [Object.keys(e)[0]!, String(Object.values(e)[0])] as [string, string]; // one key, checked
+}
 
-    const name = String(e).split("|")[0]!.trim().split(".").at(-1)!; // split never answers an empty list
-    return [name.charAt(0).toUpperCase() + name.slice(1), String(e)];
-  });
+/** The label of the short form: the last name of the path, with a capital. */
+function labelOfPath(source: string): string {
+  const [path = ""] = source.split("|");
+  const name = path.trim().split(".").at(-1) ?? "";
+  return name.charAt(0).toUpperCase() + name.slice(1);
+}
+
+/** An entry of a list: `{Label: expression}`, or a path whose label comes from its last name. */
+function labelledOfEntry(entry: unknown): Labelled {
+  const [only, ...others] = isRecord(entry) ? Object.entries(entry) : [];
+  if (only !== undefined && others.length === 0) {
+    return { label: only[0], source: String(only[1]) };
+  }
+  return { label: labelOfPath(String(entry)), source: String(entry) };
+}
+
+/** `{Label: expression}`, a list of such, or the short form `[path, path]`. */
+export function labelledOf(value: unknown): Labelled[] {
+  if (isRecord(value)) {
+    Object.keys(value).forEach(refuseAWholeNumber);
+    return Object.entries(value).map(([label, source]) => ({ label, source: String(source) }));
+  }
+  if (Array.isArray(value)) {
+    return value.map(labelledOfEntry);
+  }
   throw new Error("expected {Label: expression} or [path, …]");
 }
-export function cell(source: string, scope: Scope, ctx: Ctx): Cell {
-  if (source.includes("{")) return { value: plainText(source, scope, ctx), format: "text" };
-  const { expr, format } = read(source, ctx);
-  return infer(evaluate(expr, scope), format);
+
+/** The text that a page shows for an expression. */
+export function shownValueOf(source: string, scope: Scope, context: Context): string {
+  const { expression, format } = readExpression(source, context.expressions);
+  return shownTextOf(cellOf(evaluate(expression, scope), format), context.theme);
 }
-export const fill = (source: string, scope: Scope, ctx: Ctx) => {
-  const { expr, format } = read(source, ctx);
-  return show(infer(evaluate(expr, scope), format), ctx.theme);
-};
-export const plainText = (s: string, scope: Scope, ctx: Ctx) => s.replace(/\{([^}]*)\}/g, (_, e: string) => fill(e, scope, ctx));
+
+/** A text with each {expression} replaced by what it shows. */
+export const filledText = (text: string, scope: Scope, context: Context): string =>
+  text.replace(PLACEHOLDER, (_whole, source: string) => shownValueOf(source, scope, context));
+
+/** The cell of an expression, or of a text with placeholders, which is a text. */
+export function cellOfSource(source: string, scope: Scope, context: Context): Cell {
+  if (hasPlaceholder(source)) {
+    return { value: filledText(source, scope, context), format: Format.text };
+  }
+  const { expression, format } = readExpression(source, context.expressions);
+  return cellOf(evaluate(expression, scope), format);
+}

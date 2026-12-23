@@ -1,50 +1,93 @@
-// A text of a definition, read as a small subset of Markdown.
-import { fill } from "./cells.ts";
-import type { Ctx } from "./context.ts";
-import type { Scope } from "./expr.ts";
-import type { Block, Run } from "./model.ts";
+// A text of a definition, read as a small subset of Markdown: headings, lists, images and
+// paragraphs.
+import type { Context } from "./context.ts";
+import type { Scope } from "./expression.ts";
+import { BlockKind, type Block, type Image, type Run } from "./model.ts";
+import { runsOf } from "./runs.ts";
 
-/** Markdown subset. Structure is read before the data is filled in, so data never becomes markup. */
-export function text(source: string, scope: Scope, ctx: Ctx): Block[] {
-  const inline = (s: string): Run[] => {
-    const runs: Run[] = [];
-    // Neighbours of one look are one run, so the model does not show where a value was filled in.
-    const push = (run: Run) => {
-      const last = runs.at(-1);
-      if (last && !last.page && !run.page && last.bold === run.bold && last.italic === run.italic) last.text += run.text;
-      else runs.push(run);
-    };
-    let bold = false, italic = false;
-    for (const part of s.split(/(\{[^}]*\}|\*\*|\*)/)) {
-      if (part === "**") bold = !bold;
-      else if (part === "*") italic = !italic;
-      else if (ctx.band && (part === "{page}" || part === "{pages}")) push({ text: "", page: part === "{page}" ? "current" : "total", ...(bold && { bold }), ...(italic && { italic }) });
-      else if (part) push({ text: part.startsWith("{") && part.endsWith("}") ? fill(part.slice(1, -1), scope, ctx) : part, ...(bold && { bold }), ...(italic && { italic }) });
-    }
-    return runs;
-  };
-  const out: Block[] = [];
-  let para: string[] = [];
-  const flush = () => { if (para.length) out.push({ kind: "paragraph", runs: inline(para.join("\n")) }); para = []; };
-  for (const line of source.split("\n").map((l) => l.trimEnd())) {
-    const heading = /^(#{1,3}) (.+)$/.exec(line), image = /^!\[([\d.]*)\]\(([^)]+)\)$/.exec(line), item = /^(-|\d+\.) (.+)$/.exec(line);
-    if (heading) { flush(); out.push({ kind: "heading", level: heading[1]!.length, runs: inline(heading[2]!) }); }
-    else if (image) {
-      flush();
-      const loaded = ctx.image(image[2]!);
-      const mm = image[1] ? Number(image[1]) : (loaded.width * 25.4) / 96;
-      if (!(mm > 0)) throw new Error(`the width of the image ${image[2]!} must be a number of mm above 0`);
-      out.push({ kind: "image", image: loaded, mm });
-    }
-    else if (line === "---") { flush(); out.push({ kind: "pagebreak" }); }
-    else if (item) {
-      flush();
-      const ordered = item[1] !== "-", last = out.at(-1);
-      if (last?.kind === "list" && last.ordered === ordered) last.items.push(inline(item[2]!));
-      else out.push({ kind: "list", ordered, items: [inline(item[2]!)] });
-    } else if (line === "") flush();
-    else para.push(line);
+const HEADING = /^(#{1,3}) (.+)$/;
+const IMAGE = /^!\[([\d.]*)\]\(([^)]+)\)$/;
+const LIST_ITEM = /^(-|\d+\.) (.+)$/;
+const PAGE_BREAK = "---";
+const BULLET = "-";
+const MM_PER_INCH = 25.4;
+const PIXELS_PER_INCH = 96;
+
+/** The blocks so far, and the lines of the paragraph that is still open. */
+type Draft = {
+  readonly blocks: Block[];
+  lines: string[];
+  readonly runsOf: (text: string) => Run[];
+  readonly imageOf: (path: string) => Image;
+};
+
+function closeParagraph(draft: Draft): void {
+  if (draft.lines.length > 0) {
+    draft.blocks.push({ kind: BlockKind.paragraph, runs: draft.runsOf(draft.lines.join("\n")) });
   }
-  flush();
-  return out;
+  draft.lines = [];
+}
+
+function addHeading(draft: Draft, [, marks = "", title = ""]: RegExpExecArray): void {
+  draft.blocks.push({ kind: BlockKind.heading, level: marks.length, runs: draft.runsOf(title) });
+}
+
+/** Without a width in mm, an image is as wide as its pixels are on a screen. */
+function addImage(draft: Draft, [, width = "", path = ""]: RegExpExecArray): void {
+  const image = draft.imageOf(path);
+  const mm = width === "" ? (image.width * MM_PER_INCH) / PIXELS_PER_INCH : Number(width);
+  if (!(mm > 0)) {
+    throw new Error(`the width of the image ${path} must be a number of mm above 0`);
+  }
+  draft.blocks.push({ kind: BlockKind.image, image, mm });
+}
+
+/** An item joins the list before it, where that is of its kind. */
+function addListItem(draft: Draft, [, bullet = "", words = ""]: RegExpExecArray): void {
+  const ordered = bullet !== BULLET;
+  const last = draft.blocks.at(-1);
+  if (last?.kind === BlockKind.list && last.ordered === ordered) {
+    last.items.push(draft.runsOf(words));
+  } else {
+    draft.blocks.push({ kind: BlockKind.list, ordered, items: [draft.runsOf(words)] });
+  }
+}
+
+/** A line that is none of these belongs to the open paragraph, which the caller keeps. */
+function addStructure(draft: Draft, line: string): boolean {
+  const heading = HEADING.exec(line);
+  const image = IMAGE.exec(line);
+  const item = LIST_ITEM.exec(line);
+  if (!heading && !image && !item && line !== PAGE_BREAK && line !== "") {
+    return false;
+  }
+  closeParagraph(draft);
+  if (heading) {
+    addHeading(draft, heading);
+  } else if (image) {
+    addImage(draft, image);
+  } else if (line === PAGE_BREAK) {
+    draft.blocks.push({ kind: BlockKind.pagebreak });
+  } else if (item) {
+    addListItem(draft, item);
+  }
+  return true;
+}
+
+/** The structure is read before the data is filled in, so data never becomes markup. */
+export function blocksOfText(source: string, scope: Scope, context: Context): Block[] {
+  const draft: Draft = {
+    blocks: [],
+    lines: [],
+    runsOf: (text) => runsOf(text, scope, context),
+    imageOf: context.image,
+  };
+  for (const line of source.split("\n")) {
+    const trimmed = line.trimEnd();
+    if (!addStructure(draft, trimmed)) {
+      draft.lines.push(trimmed);
+    }
+  }
+  closeParagraph(draft);
+  return draft.blocks;
 }
