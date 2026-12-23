@@ -1,0 +1,187 @@
+{
+  "javaCommit": "fdb2adc",
+  "cases": [
+    {
+      "name": "desk: an application of actions and messages",
+      "input": {
+        "weave": "example/desk/weave.yaml"
+      },
+      "answer": "answers/desk.json"
+    },
+    {
+      "name": "expenses: three roles, and who may do what",
+      "input": {
+        "weave": "example/expenses/weave.yaml"
+      },
+      "answer": "answers/expenses.json"
+    },
+    {
+      "name": "invoices: the documents of the resources",
+      "input": {
+        "weave": "example/invoices/weave.yaml"
+      },
+      "answer": "answers/invoices.json"
+    },
+    {
+      "name": "lending: a weave file made of two parts",
+      "input": {
+        "weave": "example/lending/weave.yaml"
+      },
+      "answer": "answers/lending.json"
+    },
+    {
+      "name": "library: actions with states and an input",
+      "input": {
+        "weave": "example/library/weave.yaml"
+      },
+      "answer": "answers/library.json"
+    },
+    {
+      "name": "masterdata-billing: a copy kept by messages",
+      "input": {
+        "weave": "example/masterdata/billing/weave.yaml"
+      },
+      "answer": "answers/masterdata-billing.json"
+    },
+    {
+      "name": "masterdata-catalog: a catalog that sends its changes",
+      "input": {
+        "weave": "example/masterdata/catalog/weave.yaml"
+      },
+      "answer": "answers/masterdata-catalog.json"
+    },
+    {
+      "name": "masterdata-sales: a copy kept by messages, beside a resource of its own",
+      "input": {
+        "weave": "example/masterdata/sales/weave.yaml"
+      },
+      "answer": "answers/masterdata-sales.json"
+    },
+    {
+      "name": "masterdata-warehouse: a copy that lives on messages only",
+      "input": {
+        "weave": "example/masterdata/warehouse/weave.yaml"
+      },
+      "answer": "answers/masterdata-warehouse.json"
+    },
+    {
+      "name": "tasks: protection against changes by several people at once",
+      "input": {
+        "weave": "example/tasks/weave.yaml"
+      },
+      "answer": "answers/tasks.json"
+    },
+    {
+      "name": "action-not-in-contract: an action that the contract does not offer",
+      "input": {
+        "weave": "conformance/declarations/fixtures/action-not-in-contract/weave.yaml"
+      },
+      "answer": "answers/action-not-in-contract.json"
+    },
+    {
+      "name": "action-unknown-state: an action that leads to a state the contract does not know",
+      "input": {
+        "weave": "conformance/declarations/fixtures/action-unknown-state/weave.yaml"
+      },
+      "answer": "answers/action-unknown-state.json"
+    },
+    {
+      "name": "action-without-entry: an action of the contract without an entry under actions",
+      "input": {
+        "weave": "conformance/declarations/fixtures/action-without-entry/weave.yaml"
+      },
+      "answer": "answers/action-without-entry.json"
+    },
+    {
+      "name": "column-name-not-plain: a column name that is not a plain identifier",
+      "input": {
+        "weave": "conformance/declarations/fixtures/column-name-not-plain/weave.yaml"
+      },
+      "answer": "answers/column-name-not-plain.json"
+    },
+    {
+      "name": "key-twice: a contract that holds a key twice at one place",
+      "input": {
+        "weave": "conformance/declarations/fixtures/key-twice/weave.yaml"
+      },
+      "answer": "answers/key-twice.json"
+    },
+    {
+      "name": "not-woven: a resource of the contract that the weave file does not name",
+      "input": {
+        "weave": "conformance/declarations/fixtures/not-woven/weave.yaml"
+      },
+      "answer": "answers/not-woven.json"
+    },
+    {
+      "name": "openapi-version: a contract of a version other than 3.0 and 3.1",
+      "input": {
+        "weave": "conformance/declarations/fixtures/openapi-version/weave.yaml"
+      },
+      "answer": "answers/openapi-version.json"
+    },
+    {
+      "name": "ref-loop: references between two files that lead back to themselves",
+      "input": {
+        "weave": "conformance/declarations/fixtures/ref-loop/weave.yaml"
+      },
+      "answer": "answers/ref-loop.json"
+    },
+    {
+      "name": "ref-missing-file: a reference into a file that does not exist",
+      "input": {
+        "weave": "conformance/declarations/fixtures/ref-missing-file/weave.yaml"
+      },
+      "answer": "answers/ref-missing-file.json"
+    },
+    {
+      "name": "table-without-sql: a table for a driven adapter other than sql",
+      "input": {
+        "weave": "conformance/declarations/fixtures/table-without-sql/weave.yaml"
+      },
+      "answer": "answers/table-without-sql.json"
+    },
+    {
+      "name": "unknown-column: a column for a property that the contract does not hold",
+      "input": {
+        "weave": "conformance/declarations/fixtures/unknown-column/weave.yaml"
+      },
+      "answer": "answers/unknown-column.json"
+    },
+    {
+      "name": "unknown-hook-point: a hook at a point that does not exist",
+      "input": {
+        "weave": "conformance/declarations/fixtures/unknown-hook-point/weave.yaml"
+      },
+      "answer": "answers/unknown-hook-point.json"
+    },
+    {
+      "name": "weave-refused: a weave file that its schema refuses",
+      "input": {
+        "weave": "conformance/declarations/fixtures/weave-refused/weave.yaml"
+      },
+      "answer": "answers/weave-refused.json"
+    },
+    {
+      "name": "woven-without-contract: a resource that the weave file names and the contract does not hold",
+      "input": {
+        "weave": "conformance/declarations/fixtures/woven-without-contract/weave.yaml"
+      },
+      "answer": "answers/woven-without-contract.json"
+    },
+    {
+      "name": "notes: a small contract that is right, the base of the cases of contracts",
+      "input": {
+        "weave": "conformance/declarations/fixtures/notes/weave.yaml"
+      },
+      "answer": "answers/notes.json"
+    },
+    {
+      "name": "field-at-wrong-place: a field that OpenAPI does not know at its place",
+      "input": {
+        "weave": "conformance/declarations/fixtures/field-at-wrong-place/weave.yaml"
+      },
+      "answer": "answers/field-at-wrong-place.json"
+    }
+  ]
+}

@@ -1,0 +1,258 @@
+{
+  "model" : {
+    "title" : "Billing",
+    "ui" : null,
+    "documents" : null,
+    "parts" : { },
+    "channels" : {
+      "product.created" : {
+        "receive" : true,
+        "send" : false,
+        "payload" : {
+          "type" : "object",
+          "additionalProperties" : false,
+          "required" : [ "id", "name" ],
+          "properties" : {
+            "id" : {
+              "type" : "string",
+              "readOnly" : true
+            },
+            "name" : {
+              "type" : "string",
+              "minLength" : 1
+            },
+            "sku" : {
+              "type" : "string"
+            }
+          },
+          "examples" : [ {
+            "name" : "Lamp",
+            "sku" : "L-100"
+          }, {
+            "name" : "Chair"
+          } ]
+        }
+      },
+      "product.deleted" : {
+        "receive" : true,
+        "send" : false,
+        "payload" : {
+          "type" : "object",
+          "additionalProperties" : false,
+          "required" : [ "id", "name" ],
+          "properties" : {
+            "id" : {
+              "type" : "string",
+              "readOnly" : true
+            },
+            "name" : {
+              "type" : "string",
+              "minLength" : 1
+            },
+            "sku" : {
+              "type" : "string"
+            }
+          },
+          "examples" : [ {
+            "name" : "Lamp",
+            "sku" : "L-100"
+          }, {
+            "name" : "Chair"
+          } ]
+        }
+      },
+      "product.updated" : {
+        "receive" : true,
+        "send" : false,
+        "payload" : {
+          "type" : "object",
+          "additionalProperties" : false,
+          "required" : [ "id", "name" ],
+          "properties" : {
+            "id" : {
+              "type" : "string",
+              "readOnly" : true
+            },
+            "name" : {
+              "type" : "string",
+              "minLength" : 1
+            },
+            "sku" : {
+              "type" : "string"
+            }
+          },
+          "examples" : [ {
+            "name" : "Lamp",
+            "sku" : "L-100"
+          }, {
+            "name" : "Chair"
+          } ]
+        }
+      }
+    },
+    "resources" : {
+      "/products" : {
+        "name" : "Product",
+        "http" : true,
+        "operations" : [ "List", "Read" ],
+        "schema" : {
+          "type" : "object",
+          "additionalProperties" : false,
+          "required" : [ "id", "name" ],
+          "properties" : {
+            "id" : {
+              "type" : "string",
+              "readOnly" : true
+            },
+            "name" : {
+              "type" : "string",
+              "minLength" : 1
+            },
+            "sku" : {
+              "type" : "string"
+            }
+          },
+          "examples" : [ {
+            "name" : "Lamp",
+            "sku" : "L-100"
+          }, {
+            "name" : "Chair"
+          } ],
+          "components" : {
+            "parameters" : {
+              "id" : {
+                "name" : "id",
+                "in" : "path",
+                "required" : true,
+                "schema" : {
+                  "type" : "string"
+                }
+              }
+            },
+            "schemas" : {
+              "Product" : {
+                "type" : "object",
+                "additionalProperties" : false,
+                "required" : [ "id", "name" ],
+                "properties" : {
+                  "id" : {
+                    "type" : "string",
+                    "readOnly" : true
+                  },
+                  "name" : {
+                    "type" : "string",
+                    "minLength" : 1
+                  },
+                  "sku" : {
+                    "type" : "string"
+                  }
+                },
+                "examples" : [ {
+                  "name" : "Lamp",
+                  "sku" : "L-100"
+                }, {
+                  "name" : "Chair"
+                } ]
+              },
+              "Problem" : {
+                "type" : "object",
+                "required" : [ "status", "detail" ],
+                "properties" : {
+                  "status" : {
+                    "type" : "integer"
+                  },
+                  "detail" : {
+                    "type" : "string"
+                  }
+                }
+              }
+            },
+            "responses" : {
+              "Invalid" : {
+                "description" : "The request breaks the contract",
+                "content" : {
+                  "application/problem+json" : {
+                    "schema" : {
+                      "$ref" : "#/components/schemas/Problem"
+                    }
+                  }
+                }
+              },
+              "NotFound" : {
+                "description" : "No such item",
+                "content" : {
+                  "application/problem+json" : {
+                    "schema" : {
+                      "$ref" : "#/components/schemas/Problem"
+                    }
+                  }
+                }
+              },
+              "Product" : {
+                "description" : "One product",
+                "content" : {
+                  "application/json" : {
+                    "schema" : {
+                      "$ref" : "#/components/schemas/Product"
+                    }
+                  }
+                }
+              },
+              "Products" : {
+                "description" : "All products",
+                "content" : {
+                  "application/json" : {
+                    "schema" : {
+                      "type" : "array",
+                      "items" : {
+                        "$ref" : "#/components/schemas/Product"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "properties" : [ "id", "name", "sku" ],
+        "parameters" : { },
+        "countsTotal" : false,
+        "versioning" : {
+          "answered" : false,
+          "expected" : false
+        },
+        "access" : {
+          "List" : {
+            "open" : true,
+            "alternatives" : [ ]
+          },
+          "Read" : {
+            "open" : true,
+            "alternatives" : [ ]
+          }
+        },
+        "delegates" : {
+          "driving" : "rest",
+          "usecase" : "crud",
+          "driven" : "sql"
+        },
+        "table" : "products",
+        "columns" : {
+          "id" : "id",
+          "name" : "name",
+          "sku" : "sku"
+        },
+        "state" : null,
+        "actions" : { },
+        "receive" : {
+          "product.created" : "create",
+          "product.deleted" : "delete",
+          "product.updated" : "update"
+        },
+        "send" : { },
+        "hooks" : { }
+      }
+    }
+  },
+  "problems" : [ ]
+}

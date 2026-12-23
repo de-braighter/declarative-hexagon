@@ -1,0 +1,421 @@
+{
+  "model" : {
+    "title" : "Expenses",
+    "ui" : null,
+    "documents" : null,
+    "parts" : { },
+    "channels" : { },
+    "resources" : {
+      "/expenses" : {
+        "name" : "Expense",
+        "http" : true,
+        "operations" : [ "Approve", "Create", "Delete", "List", "Pay", "Read", "Update" ],
+        "schema" : {
+          "type" : "object",
+          "required" : [ "id", "title", "amount", "status" ],
+          "properties" : {
+            "id" : {
+              "type" : "string",
+              "readOnly" : true
+            },
+            "title" : {
+              "type" : "string",
+              "minLength" : 1
+            },
+            "amount" : {
+              "type" : "number",
+              "exclusiveMinimum" : 0
+            },
+            "status" : {
+              "type" : "string",
+              "readOnly" : true,
+              "enum" : [ "open", "approved", "paid" ],
+              "default" : "open"
+            }
+          },
+          "components" : {
+            "securitySchemes" : {
+              "signIn" : {
+                "type" : "http",
+                "scheme" : "bearer",
+                "description" : "How a person signs in is the matter of the application"
+              }
+            },
+            "parameters" : {
+              "id" : {
+                "name" : "id",
+                "in" : "path",
+                "required" : true,
+                "schema" : {
+                  "type" : "string"
+                }
+              }
+            },
+            "schemas" : {
+              "Expense" : {
+                "type" : "object",
+                "required" : [ "id", "title", "amount", "status" ],
+                "properties" : {
+                  "id" : {
+                    "type" : "string",
+                    "readOnly" : true
+                  },
+                  "title" : {
+                    "type" : "string",
+                    "minLength" : 1
+                  },
+                  "amount" : {
+                    "type" : "number",
+                    "exclusiveMinimum" : 0
+                  },
+                  "status" : {
+                    "type" : "string",
+                    "readOnly" : true,
+                    "enum" : [ "open", "approved", "paid" ],
+                    "default" : "open"
+                  }
+                }
+              },
+              "Policy" : {
+                "type" : "object",
+                "required" : [ "id", "title" ],
+                "properties" : {
+                  "id" : {
+                    "type" : "string",
+                    "readOnly" : true
+                  },
+                  "title" : {
+                    "type" : "string",
+                    "minLength" : 1
+                  }
+                }
+              }
+            },
+            "requestBodies" : {
+              "Expense" : {
+                "required" : true,
+                "content" : {
+                  "application/json" : {
+                    "schema" : {
+                      "$ref" : "#/components/schemas/Expense"
+                    }
+                  }
+                }
+              },
+              "Policy" : {
+                "required" : true,
+                "content" : {
+                  "application/json" : {
+                    "schema" : {
+                      "$ref" : "#/components/schemas/Policy"
+                    }
+                  }
+                }
+              }
+            },
+            "responses" : {
+              "Expense" : {
+                "description" : "OK",
+                "content" : {
+                  "application/json" : {
+                    "schema" : {
+                      "$ref" : "#/components/schemas/Expense"
+                    }
+                  }
+                }
+              },
+              "Expenses" : {
+                "description" : "OK",
+                "content" : {
+                  "application/json" : {
+                    "schema" : {
+                      "type" : "array",
+                      "items" : {
+                        "$ref" : "#/components/schemas/Expense"
+                      }
+                    }
+                  }
+                }
+              },
+              "Policy" : {
+                "description" : "OK",
+                "content" : {
+                  "application/json" : {
+                    "schema" : {
+                      "$ref" : "#/components/schemas/Policy"
+                    }
+                  }
+                }
+              },
+              "Policies" : {
+                "description" : "OK",
+                "content" : {
+                  "application/json" : {
+                    "schema" : {
+                      "type" : "array",
+                      "items" : {
+                        "$ref" : "#/components/schemas/Policy"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "properties" : [ "amount", "id", "status", "title" ],
+        "parameters" : { },
+        "countsTotal" : false,
+        "versioning" : {
+          "answered" : false,
+          "expected" : false
+        },
+        "access" : {
+          "Approve" : {
+            "open" : false,
+            "alternatives" : [ [ "LEAD" ] ]
+          },
+          "Create" : {
+            "open" : false,
+            "alternatives" : [ [ "STAFF" ] ]
+          },
+          "Delete" : {
+            "open" : false,
+            "alternatives" : [ [ "STAFF" ], [ "LEAD" ] ]
+          },
+          "List" : {
+            "open" : false,
+            "alternatives" : [ [ "STAFF" ], [ "LEAD" ], [ "FINANCE" ] ]
+          },
+          "Pay" : {
+            "open" : false,
+            "alternatives" : [ [ "FINANCE", "LEAD" ] ]
+          },
+          "Read" : {
+            "open" : false,
+            "alternatives" : [ [ ] ]
+          },
+          "Update" : {
+            "open" : false,
+            "alternatives" : [ [ "STAFF" ] ]
+          }
+        },
+        "delegates" : {
+          "driving" : "rest",
+          "usecase" : "crud",
+          "driven" : "sql"
+        },
+        "table" : "expenses",
+        "columns" : {
+          "amount" : "amount",
+          "id" : "id",
+          "status" : "status",
+          "title" : "title"
+        },
+        "state" : "status",
+        "actions" : {
+          "approve" : {
+            "from" : [ "open" ],
+            "to" : "approved",
+            "set" : { },
+            "input" : null
+          },
+          "pay" : {
+            "from" : [ "approved" ],
+            "to" : "paid",
+            "set" : { },
+            "input" : null
+          }
+        },
+        "receive" : { },
+        "send" : { },
+        "hooks" : { }
+      },
+      "/policies" : {
+        "name" : "Policy",
+        "http" : true,
+        "operations" : [ "Create", "List", "Read" ],
+        "schema" : {
+          "type" : "object",
+          "required" : [ "id", "title" ],
+          "properties" : {
+            "id" : {
+              "type" : "string",
+              "readOnly" : true
+            },
+            "title" : {
+              "type" : "string",
+              "minLength" : 1
+            }
+          },
+          "components" : {
+            "securitySchemes" : {
+              "signIn" : {
+                "type" : "http",
+                "scheme" : "bearer",
+                "description" : "How a person signs in is the matter of the application"
+              }
+            },
+            "parameters" : {
+              "id" : {
+                "name" : "id",
+                "in" : "path",
+                "required" : true,
+                "schema" : {
+                  "type" : "string"
+                }
+              }
+            },
+            "schemas" : {
+              "Expense" : {
+                "type" : "object",
+                "required" : [ "id", "title", "amount", "status" ],
+                "properties" : {
+                  "id" : {
+                    "type" : "string",
+                    "readOnly" : true
+                  },
+                  "title" : {
+                    "type" : "string",
+                    "minLength" : 1
+                  },
+                  "amount" : {
+                    "type" : "number",
+                    "exclusiveMinimum" : 0
+                  },
+                  "status" : {
+                    "type" : "string",
+                    "readOnly" : true,
+                    "enum" : [ "open", "approved", "paid" ],
+                    "default" : "open"
+                  }
+                }
+              },
+              "Policy" : {
+                "type" : "object",
+                "required" : [ "id", "title" ],
+                "properties" : {
+                  "id" : {
+                    "type" : "string",
+                    "readOnly" : true
+                  },
+                  "title" : {
+                    "type" : "string",
+                    "minLength" : 1
+                  }
+                }
+              }
+            },
+            "requestBodies" : {
+              "Expense" : {
+                "required" : true,
+                "content" : {
+                  "application/json" : {
+                    "schema" : {
+                      "$ref" : "#/components/schemas/Expense"
+                    }
+                  }
+                }
+              },
+              "Policy" : {
+                "required" : true,
+                "content" : {
+                  "application/json" : {
+                    "schema" : {
+                      "$ref" : "#/components/schemas/Policy"
+                    }
+                  }
+                }
+              }
+            },
+            "responses" : {
+              "Expense" : {
+                "description" : "OK",
+                "content" : {
+                  "application/json" : {
+                    "schema" : {
+                      "$ref" : "#/components/schemas/Expense"
+                    }
+                  }
+                }
+              },
+              "Expenses" : {
+                "description" : "OK",
+                "content" : {
+                  "application/json" : {
+                    "schema" : {
+                      "type" : "array",
+                      "items" : {
+                        "$ref" : "#/components/schemas/Expense"
+                      }
+                    }
+                  }
+                }
+              },
+              "Policy" : {
+                "description" : "OK",
+                "content" : {
+                  "application/json" : {
+                    "schema" : {
+                      "$ref" : "#/components/schemas/Policy"
+                    }
+                  }
+                }
+              },
+              "Policies" : {
+                "description" : "OK",
+                "content" : {
+                  "application/json" : {
+                    "schema" : {
+                      "type" : "array",
+                      "items" : {
+                        "$ref" : "#/components/schemas/Policy"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "properties" : [ "id", "title" ],
+        "parameters" : { },
+        "countsTotal" : false,
+        "versioning" : {
+          "answered" : false,
+          "expected" : false
+        },
+        "access" : {
+          "Create" : {
+            "open" : false,
+            "alternatives" : [ [ "LEAD" ] ]
+          },
+          "List" : {
+            "open" : true,
+            "alternatives" : [ ]
+          },
+          "Read" : {
+            "open" : true,
+            "alternatives" : [ [ "LEAD" ] ]
+          }
+        },
+        "delegates" : {
+          "driving" : "rest",
+          "usecase" : "crud",
+          "driven" : "sql"
+        },
+        "table" : "policies",
+        "columns" : {
+          "id" : "id",
+          "title" : "title"
+        },
+        "state" : null,
+        "actions" : { },
+        "receive" : { },
+        "send" : { },
+        "hooks" : { }
+      }
+    }
+  },
+  "problems" : [ ]
+}

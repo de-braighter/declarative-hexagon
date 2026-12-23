@@ -1,0 +1,11 @@
+{
+  "model" : {
+    "title" : "Tasks",
+    "ui" : null,
+    "documents" : null,
+    "parts" : { },
+    "channels" : { },
+    "resources" : { }
+  },
+  "problems" : [ "/tasks: in the contract, but not woven" ]
+}
