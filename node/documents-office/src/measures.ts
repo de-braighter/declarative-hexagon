@@ -23,6 +23,29 @@ const SMALLEST_HEADING_SCALE = 1.1;
 
 export const headingScaleOf = (level: number): number => HEADING_SCALES[level - 1] ?? SMALLEST_HEADING_SCALE;
 
+/** A header and a footer stand half way into their margin. */
+export const bandMarginOf = (margin: number): number => margin / 2;
+
+const HEX_COLOR = /^#?([0-9A-Fa-f]{6})$/;
+
+/**
+ * The colour as six hexadecimal digits. A file takes no other form, and Excel would store a name
+ * of a colour unread, so another form is refused here.
+ */
+export function hexColorOf(color: string): string {
+  const [, digits] = HEX_COLOR.exec(color) ?? [];
+  if (digits === undefined) {
+    throw new Error(`the colour "${color}" of the theme is not six hexadecimal digits, such as 1F3A5F`);
+  }
+  return digits;
+}
+
+/** The document with the colour of its theme in the one form that a file takes. */
+export const withHexColor = (document: DocumentModel): DocumentModel => ({
+  ...document,
+  theme: { ...document.theme, color: hexColorOf(document.theme.color) },
+});
+
 export const plainTextOf = (runs: readonly Run[]): string => runs.map((run) => run.text).join("");
 
 export const sumOf = (numbers: readonly number[]): number => numbers.reduce((sum, number) => sum + number, 0);

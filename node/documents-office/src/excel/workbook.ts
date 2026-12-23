@@ -2,7 +2,7 @@
 // computes, and one sheet per heading of level 1.
 import { type Block, BlockKind, type DocumentModel, PageSize } from "@de-braighter/hexagon-documents";
 import ExcelJS from "exceljs";
-import { MILLIMETRES_PER_INCH, type Renderer } from "../measures.ts";
+import { bandMarginOf, MILLIMETRES_PER_INCH, type Renderer, withHexColor } from "../measures.ts";
 import { columnWidthsOf } from "./columns.ts";
 import { drawBlock } from "./draw.ts";
 import { printedBandOf } from "./print-bands.ts";
@@ -11,8 +11,6 @@ import { sheetNamesOf, sheetsOf } from "./sheet-names.ts";
 
 /** The number by which Excel names the paper A4. */
 const PAPER_A4 = 9;
-/** A header and a footer stand half way into their margin. */
-const BAND_SHARE = 2;
 
 const inchesOf = (millimetres: number): number => millimetres / MILLIMETRES_PER_INCH;
 
@@ -41,8 +39,8 @@ function pageSetupOf({ page }: DocumentModel): Partial<ExcelJS.PageSetup> {
       bottom: inchesOf(bottom),
       left: inchesOf(left),
       right: inchesOf(right),
-      header: inchesOf(top) / BAND_SHARE,
-      footer: inchesOf(bottom) / BAND_SHARE,
+      header: inchesOf(bandMarginOf(top)),
+      footer: inchesOf(bandMarginOf(bottom)),
     },
   };
 }
@@ -63,13 +61,23 @@ function drawSheet(
     sheet.getColumn(index + 1).width = width;
   });
   const tables = blocks.filter((block) => block.kind === BlockKind.table).length;
-  const drawing: Drawing = { book, sheet, theme: document.theme, widths, tables, row: 1 };
+  const drawing: Drawing = {
+    book,
+    sheet,
+    theme: document.theme,
+    widths,
+    tables,
+    depth: 0,
+    breaks: new Set(),
+    row: 1,
+  };
   for (const block of blocks) {
     drawBlock(drawing, block, { from: 1, to: widths.length });
   }
 }
 
-export const renderXlsx: Renderer = async (document: DocumentModel) => {
+export const renderXlsx: Renderer = async (given: DocumentModel) => {
+  const document = withHexColor(given);
   const book = new ExcelJS.Workbook();
   book.title = document.title;
   // Excel computes every formula when it opens the file, so no stored result can be stale.

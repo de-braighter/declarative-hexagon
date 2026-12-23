@@ -23,12 +23,15 @@ const FIRST_RIGHT_DAY = Date.UTC(1900, 2, 1);
 /** Built-in format 14, which Excel shows in the reader's locale. */
 const DAY_FORMAT = "mm-dd-yy";
 
+/** A quotation mark ends the text of a format, so one of the currency is written outside of it. */
+const quotedText = (text: string): string => `"${text.replaceAll('"', '"\\""')}"`;
+
 function numberFormatOf(format: Format, theme: Theme): string {
   const formats: Record<Format, string> = {
     [Format.text]: "@",
     [Format.int]: "#,##0",
     [Format.number]: "#,##0.00",
-    [Format.money]: `"${theme.currency}" #,##0.00`,
+    [Format.money]: `${quotedText(theme.currency)} #,##0.00`,
     [Format.percent]: "0.0%",
     [Format.date]: DAY_FORMAT,
   };
@@ -95,15 +98,16 @@ function fontOfRun(drawing: Drawing, run: Run, look: FontLook): FontLook {
  * takes several.
  */
 export function putText(drawing: Drawing, runs: Run[], span: Span, look: TextLook = {}): void {
+  const size = look.font?.size ?? drawing.theme.size;
+  const pieces = piecesOf(drawing, runs, span, size);
+  for (const piece of pieces) {
+    putPiece(drawing, piece, span, look);
+  }
+}
+
+function putPiece(drawing: Drawing, runs: Run[], span: Span, look: TextLook): void {
   const font = look.font ?? {};
   const size = font.size ?? drawing.theme.size;
-  const pieces = piecesOf(drawing, runs, span, size);
-  if (pieces.length > 1) {
-    for (const piece of pieces) {
-      putText(drawing, piece, span, look);
-    }
-    return;
-  }
   if (span.to > span.from) {
     drawing.sheet.mergeCells(drawing.row, span.from, drawing.row, span.to);
   }

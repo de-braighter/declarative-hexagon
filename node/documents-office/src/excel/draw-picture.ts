@@ -3,6 +3,7 @@ import { Align, ImageType, type Picture } from "@de-braighter/hexagon-documents"
 import type ExcelJS from "exceljs";
 import { MILLIMETRES_PER_INCH, PIXELS_PER_INCH } from "../measures.ts";
 import type { Span } from "./columns.ts";
+import { HIGHEST_ROW } from "./limits.ts";
 import { type Drawing, raiseRow, widthOfSpan } from "./sheet.ts";
 
 /** Pixels per character of the width of a column. */
@@ -53,6 +54,14 @@ export function drawPicture(drawing: Drawing, picture: Picture, span: Span): voi
     ext: { width, height },
     editAs: "oneCell",
   });
-  raiseRow(drawing, height * POINTS_PER_PIXEL + ROOM_BELOW);
-  drawing.row += 1;
+  makeRoom(drawing, height * POINTS_PER_PIXEL + ROOM_BELOW);
+}
+
+/** A picture taller than Excel shows a row takes several rows, or it would cover what follows. */
+function makeRoom(drawing: Drawing, points: number): void {
+  const rows = Math.max(1, Math.ceil(points / HIGHEST_ROW));
+  for (let row = 0; row < rows; row += 1) {
+    raiseRow(drawing, points / rows);
+    drawing.row += 1;
+  }
 }

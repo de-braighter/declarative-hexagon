@@ -15,7 +15,11 @@ const LABEL_SIGN_WIDTH = 12;
 
 type Written = (Paragraph | WordTable)[];
 
+/** Word calls a table without a row damaged, so fields without an entry write nothing. */
 export function fieldsOf(fields: Fields, width: number, theme: Theme): Written {
+  if (fields.rows.length === 0) {
+    return [];
+  }
   const widest = Math.max(
     width * LEAST_LABEL_SHARE,
     ...fields.rows.map((row) => row.label.length * theme.size * LABEL_SIGN_WIDTH),
@@ -78,6 +82,9 @@ function totalRowOf(columns: Columns, totals: readonly (Cell | undefined)[]): Ta
 }
 
 export function tableOf(table: Table, width: number, theme: Theme): Written {
+  if (table.columns.length === 0) {
+    return [];
+  }
   const columns: Columns = { table, sizes: columnWidthsOf(table, width, theme), theme };
   const rows = [
     headRowOf(columns),

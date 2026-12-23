@@ -12,14 +12,18 @@ import { headingScaleOf } from "../measures.ts";
 import { putText } from "./cells.ts";
 import { type Span, spansOf } from "./columns.ts";
 import { drawPicture } from "./draw-picture.ts";
-import { drawFields, drawTable, opaque } from "./draw-table.ts";
-import type { Drawing } from "./sheet.ts";
+import { drawFields, drawTable } from "./draw-table.ts";
+import { type Drawing, opaqueColorOf } from "./sheet.ts";
 
 const POINT_MARK = "• ";
 
 function drawHeading(drawing: Drawing, heading: Heading, span: Span): void {
   const { color, size } = drawing.theme;
-  const font = { bold: true, color: opaque(color), size: Math.round(size * headingScaleOf(heading.level)) };
+  const font = {
+    bold: true,
+    color: opaqueColorOf(color),
+    size: Math.round(size * headingScaleOf(heading.level)),
+  };
   putText(drawing, heading.runs, span, heading.align ? { font, align: heading.align } : { font });
 }
 
@@ -56,6 +60,7 @@ function drawList(drawing: Drawing, list: List, span: Span): void {
 function drawRow(drawing: Drawing, row: Row, span: Span): void {
   const start = drawing.row;
   let end = start;
+  drawing.depth += 1;
   spansOf(row, span).forEach((inner, index) => {
     drawing.row = start;
     for (const child of row.cells[index]?.blocks ?? []) {
@@ -63,12 +68,16 @@ function drawRow(drawing: Drawing, row: Row, span: Span): void {
     }
     end = Math.max(end, drawing.row);
   });
+  drawing.depth -= 1;
   drawing.row = end;
 }
 
+/** A page ends after a row once only: Excel takes no second break at one row. */
 function breakPage(drawing: Drawing): void {
-  if (drawing.row > 1) {
-    drawing.sheet.getRow(drawing.row - 1).addPageBreak();
+  const last = drawing.row - 1;
+  if (last >= 1 && !drawing.breaks.has(last)) {
+    drawing.breaks.add(last);
+    drawing.sheet.getRow(last).addPageBreak();
   }
 }
 

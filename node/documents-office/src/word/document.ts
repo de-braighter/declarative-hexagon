@@ -17,8 +17,15 @@ import {
   PageOrientation,
   Paragraph,
 } from "docx";
-import { headingScaleOf, type Renderer, SMALL_COLOR, SMALL_SIZE } from "../measures.ts";
-import { type Draft, LIST_OF_NUMBERS, LIST_OF_POINTS, writtenBlock } from "./blocks.ts";
+import {
+  bandMarginOf,
+  headingScaleOf,
+  type Renderer,
+  SMALL_COLOR,
+  SMALL_SIZE,
+  withHexColor,
+} from "../measures.ts";
+import { type Draft, LIST_OF_NUMBERS, LIST_OF_POINTS, partsOfBlock } from "./blocks.ts";
 import type { Look } from "./text.ts";
 import { twipsOf } from "./units.ts";
 
@@ -34,8 +41,6 @@ const HEADING_SPACING = { before: 200, after: 120 };
 const LIST_INDENT = { left: 360, hanging: 260 };
 const POINT_MARK = "•";
 const NUMBER_MARK = "%1.";
-/** A header and a footer stand half way into their margin. */
-const BAND_SHARE = 2;
 
 const SMALL_LOOK: Look = { size: SMALL_SIZE * HALF_POINTS, color: SMALL_COLOR };
 
@@ -85,8 +90,8 @@ function pageOf(page: Page) {
       right: twipsOf(right),
       bottom: twipsOf(bottom),
       left: twipsOf(left),
-      header: twipsOf(top / BAND_SHARE),
-      footer: twipsOf(bottom / BAND_SHARE),
+      header: twipsOf(bandMarginOf(top)),
+      footer: twipsOf(bandMarginOf(bottom)),
     },
   };
 }
@@ -97,17 +102,16 @@ function innerWidthOf(page: Page): number {
   return (page.landscape ? long : short) - twipsOf(page.margin.left) - twipsOf(page.margin.right);
 }
 
-export const renderDocx: Renderer = async (document: DocumentModel) => {
+export const renderDocx: Renderer = async (given: DocumentModel) => {
+  const document = withHexColor(given);
   const { theme, page } = document;
   const width = innerWidthOf(page);
   const draft: Draft = { theme, lists: 0 };
-  // A band without a block still needs a paragraph, or Word calls the file damaged.
-  const bandOf = (blocks: readonly Block[]) => ({
-    children:
-      blocks.length > 0
-        ? blocks.flatMap((block) => writtenBlock(block, { width, small: SMALL_LOOK }, draft))
-        : [new Paragraph({ children: [] })],
-  });
+  // A band that writes nothing still needs a paragraph, or Word calls the file damaged.
+  const bandOf = (blocks: readonly Block[]) => {
+    const written = blocks.flatMap((block) => partsOfBlock(block, { width, small: SMALL_LOOK }, draft));
+    return { children: written.length > 0 ? written : [new Paragraph({ children: [] })] };
+  };
   const file = new Document({
     title: document.title,
     creator: CREATOR,
@@ -124,7 +128,7 @@ export const renderDocx: Renderer = async (document: DocumentModel) => {
           first: new Footer(bandOf(document.footer.first)),
           default: new Footer(bandOf(document.footer.rest)),
         },
-        children: document.blocks.flatMap((block) => writtenBlock(block, { width }, draft)),
+        children: document.blocks.flatMap((block) => partsOfBlock(block, { width }, draft)),
       },
     ],
   });

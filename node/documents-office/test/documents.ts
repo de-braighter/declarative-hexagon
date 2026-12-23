@@ -26,13 +26,26 @@ export function modelOfCase(name: string): DocumentModel {
   return build({ definition: input.definition, image }, input.data, theme);
 }
 
-const noImage = (path: string): never => {
-  throw new Error(`no image ${path}`);
-};
+const PNG_START = [0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a, 0, 0, 0, 13, 0x49, 0x48, 0x44, 0x52];
+const BYTES_OF_A_SIZE = 4;
+const REST_OF_HEAD = 9;
+
+/** The start of a PNG of a size in pixels, which is all that a renderer reads of a picture. */
+function pictureOf(width: number, height: number): Uint8Array {
+  const bytes = new Uint8Array(PNG_START.length + 2 * BYTES_OF_A_SIZE + REST_OF_HEAD);
+  bytes.set(PNG_START);
+  const view = new DataView(bytes.buffer);
+  view.setUint32(PNG_START.length, width);
+  view.setUint32(PNG_START.length + BYTES_OF_A_SIZE, height);
+  return bytes;
+}
+
+/** Every picture that a definition of a test names is 400 pixels wide and 1200 high. */
+const tallPicture = (path: string) => readImage(pictureOf(400, 1200), path);
 
 /** The model of a definition with the title T. */
 export const modelOf = (definition: object, data: Record<string, unknown> = {}): DocumentModel =>
-  build({ definition: { title: "T", ...definition }, image: noImage }, data);
+  build({ definition: { title: "T", ...definition }, image: tallPicture }, data);
 
 export async function workbookOf(file: Uint8Array): Promise<ExcelJS.Workbook> {
   const book = new ExcelJS.Workbook();
@@ -48,3 +61,13 @@ export async function partsOf(file: Uint8Array): Promise<Map<string, string>> {
   const texts = await Promise.all(names.map((name) => archive.files[name]?.async("string") ?? ""));
   return new Map(names.map((name, index) => [name, texts[index] ?? ""]));
 }
+
+/** A part of a file of Excel by its name in the archive, such as xl/styles.xml. */
+export async function excelPartOf(file: Uint8Array, name: string): Promise<string> {
+  const archive = await JSZip.loadAsync(file);
+  return (await archive.files[name]?.async("string")) ?? "";
+}
+
+/** The XML of the first sheet of a file of Excel. */
+export const sheetXmlOf = (file: Uint8Array): Promise<string> =>
+  excelPartOf(file, "xl/worksheets/sheet1.xml");

@@ -87,14 +87,22 @@ function listOf(block: List, place: Place, draft: Draft): Written {
 
 /** Blocks side by side are a table without lines; the gap between two is the right margin of a cell. */
 function rowOf(block: Row, place: Place, draft: Draft): Written {
+  if (block.cells.length === 0) {
+    return [];
+  }
   const gap = twipsOf(GAP);
   const last = block.cells.length - 1;
   const free = place.width - gap * last;
   const innerOf = (index: number): number => Math.floor(free * (block.cells[index]?.share ?? 0));
+  if (block.cells.some((_, index) => innerOf(index) <= 0)) {
+    throw new Error(
+      `${block.cells.length} blocks side by side leave no room for one of them in Word; give it a larger share or set fewer side by side`,
+    );
+  }
   const sizes = block.cells.map((_, index) => innerOf(index) + (index < last ? gap : 0));
   const cellOf = (cell: Row["cells"][number], index: number): TableCell => {
     const inner = cell.blocks.flatMap((child) =>
-      writtenBlock(child, { ...place, width: innerOf(index) }, draft),
+      partsOfBlock(child, { ...place, width: innerOf(index) }, draft),
     );
     return new TableCell({
       width: { size: sizes[index] ?? 0, type: WidthType.DXA },
@@ -119,7 +127,7 @@ function rowOf(block: Row, place: Place, draft: Draft): Written {
   return [table, gapOf(THIN_GAP)];
 }
 
-export function writtenBlock(block: Block, place: Place, draft: Draft): Written {
+export function partsOfBlock(block: Block, place: Place, draft: Draft): Written {
   switch (block.kind) {
     case BlockKind.heading:
       return headingOf(block);

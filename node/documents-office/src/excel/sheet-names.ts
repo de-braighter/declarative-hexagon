@@ -27,7 +27,7 @@ export function sheetsOf(blocks: readonly Block[]): Block[][] {
 }
 
 /** Whole characters only, so that no sign of two code units is cut in two. */
-function shortened(base: string, end: string): string {
+function shortNameOf(base: string, end: string): string {
   let kept = "";
   for (const sign of base) {
     if (kept.length + sign.length + end.length > LONGEST_NAME) {
@@ -46,7 +46,7 @@ function baseNameOf(blocks: readonly Block[], title: string): string {
 }
 
 function freeNameOf(base: string, used: ReadonlySet<string>, number: number): string {
-  const name = shortened(base, ` ${number}`);
+  const name = shortNameOf(base, ` ${number}`);
   return used.has(name.toLowerCase()) ? freeNameOf(base, used, number + 1) : name;
 }
 
@@ -55,7 +55,7 @@ export function sheetNamesOf(sheets: readonly Block[][], document: DocumentModel
   const used = new Set<string>([KEPT_NAME]);
   const nameOf = (blocks: readonly Block[]): string => {
     const base = baseNameOf(blocks, document.title);
-    const whole = shortened(base, "");
+    const whole = shortNameOf(base, "");
     const name = used.has(whole.toLowerCase()) ? freeNameOf(base, used, FIRST_NUMBER) : whole;
     used.add(name.toLowerCase());
     return name;

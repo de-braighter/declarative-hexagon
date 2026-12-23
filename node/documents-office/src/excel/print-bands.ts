@@ -21,16 +21,16 @@ const TOTAL_PAGES = "&N";
 type TextsBySide = Record<Align, string[]>;
 
 /** An ampersand starts a mark of Excel, so one of the text is doubled. */
-const escaped = (text: string): string => text.replaceAll("&", "&&");
+const bandTextOf = (text: string): string => text.replaceAll("&", "&&");
 
-function printedRun(run: Run): string {
+function bandTextOfRun(run: Run): string {
   if (run.page) {
     return run.page === PageMark.current ? CURRENT_PAGE : TOTAL_PAGES;
   }
-  return escaped(run.text);
+  return bandTextOf(run.text);
 }
 
-const printedRuns = (runs: readonly Run[]): string => runs.map(printedRun).join("");
+const bandTextOfRuns = (runs: readonly Run[]): string => runs.map(bandTextOfRun).join("");
 
 /** The first block of a row prints left, its last right, and any between in the centre. */
 function sideOfCell(index: number, count: number): Align {
@@ -44,13 +44,15 @@ function collect(block: Block, side: Align, texts: TextsBySide, theme: Theme): v
   switch (block.kind) {
     case BlockKind.heading:
     case BlockKind.paragraph:
-      texts[block.align ?? side].push(printedRuns(block.runs));
+      texts[block.align ?? side].push(bandTextOfRuns(block.runs));
       return;
     case BlockKind.list:
-      texts[side].push(...block.items.map(printedRuns));
+      texts[side].push(...block.items.map(bandTextOfRuns));
       return;
     case BlockKind.fields:
-      texts[side].push(...block.rows.map((row) => escaped(`${row.label}: ${shownTextOf(row.cell, theme)}`)));
+      texts[side].push(
+        ...block.rows.map((row) => bandTextOf(`${row.label}: ${shownTextOf(row.cell, theme)}`)),
+      );
       return;
     case BlockKind.row:
       block.cells.forEach((cell, index) => {
