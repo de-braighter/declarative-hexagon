@@ -43,6 +43,7 @@ public final class UiPages implements Pages {
           START + "ui.css", file("ui.css", "text/css"),
           START + "ui.js", file("ui.js", "text/javascript"),
           START + "fields.js", file("fields.js", "text/javascript"),
+          START + "person.json", PERSON,
           START + "app.json", new File("application/json", new ObjectMapper().writeValueAsBytes(view)));
     } catch (IOException e) {
       throw new UncheckedIOException(e);

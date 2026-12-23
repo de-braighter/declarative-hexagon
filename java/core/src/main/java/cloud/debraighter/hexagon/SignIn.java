@@ -9,6 +9,11 @@ import java.util.Set;
  */
 @FunctionalInterface
 public interface SignIn {
+  /** Where a page sends somebody to sign in, if the sign-in has a path for it. The query {@code back} is the way back. */
+  String IN = "/sign-in";
+  /** Where a page sends a POST to sign out. */
+  String OUT = "/sign-out";
+
   /**
    * What a sign-in gets to see of a request. The body stays out.
    *

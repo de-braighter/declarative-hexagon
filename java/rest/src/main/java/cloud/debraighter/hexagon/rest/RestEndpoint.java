@@ -124,7 +124,24 @@ public final class RestEndpoint {
     }
     // Relative, because the application may not know the address it is reached at.
     if (start) return new Answer(308, null, Map.of("Location", last(request.path()) + "/"), null);
+    if (file == Pages.PERSON) return whoAsks(request);
     return new Answer(200, file.contentType(), FILE_HEADERS, file.content());
+  }
+
+  /** Who asks, and what this person may do. A page offers only that. */
+  private Answer whoAsks(Request request) throws IOException {
+    Person person = signIn == null ? null : signIn.person(asked(request));
+    ObjectNode answer = JSON.createObjectNode().put("name", person == null ? null : person.name())
+        .put("signIn", signIn != null && signIn.paths().contains(SignIn.IN));
+    ObjectNode may = answer.putObject("may");
+    resources.forEach((path, woven) -> {
+      ObjectNode here = may.putObject(path);
+      var operations = here.putArray("operations");
+      var actions = here.putArray("actions");
+      woven.resource().operations().stream().filter(operation -> woven.resource().access(operation).allows(person))
+          .forEach(operation -> (operation.action ? actions : operations).add(operation.segment()));
+    });
+    return new Answer(200, "application/json", Map.of("Cache-Control", "no-store"), JSON.writeValueAsBytes(answer));
   }
 
   /** Turns the HTTP request into a call, sends it through the hexagon and answers with the result. */

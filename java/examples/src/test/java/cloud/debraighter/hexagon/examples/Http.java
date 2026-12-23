@@ -32,6 +32,13 @@ record Http(URI base) {
         response.headers());
   }
 
+  /** Whatever is there, as text. */
+  String text(String path, String... headers) throws IOException, InterruptedException {
+    var request = HttpRequest.newBuilder(base.resolve(path));
+    if (headers.length > 0) request.headers(headers);
+    return CLIENT.send(request.build(), BodyHandlers.ofString()).body();
+  }
+
   /** Reads the node again, so that numbers have the same type as in an answer. */
   static JsonNode normalize(JsonNode node) throws IOException {
     return JSON.readTree(node.toString());

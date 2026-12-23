@@ -176,7 +176,7 @@ class UiTest {
     assertEquals(200, page.statusCode());
     assertEquals("/ui/", page.uri().getPath());
     assertTrue(page.headers().firstValue("Content-Security-Policy").isPresent());
-    for (String name : List.of("ui.css", "ui.js", "fields.js", "app.json")) {
+    for (String name : List.of("ui.css", "ui.js", "fields.js", "app.json", "person.json")) {
       var file = client.send(HttpRequest.newBuilder(page.uri().resolve(name)).build(), BodyHandlers.ofString());
       assertEquals(200, file.statusCode(), name);
       assertFalse(file.body().isBlank(), name);

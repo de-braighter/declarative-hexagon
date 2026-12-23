@@ -20,8 +20,6 @@ import java.util.stream.Collectors;
  * reaches the application chooses who to be. So it serves this machine only, never people elsewhere.
  */
 public final class InventedPersons implements SignIn {
-  private static final String IN = "/sign-in";
-  private static final String OUT = "/sign-out";
   private static final String COOKIE = "invented-person";
   /** What a proxy adds. Behind one, the address of this machine no longer keeps strangers out. */
   private static final Set<String> PROXY = Set.of("forwarded", "via", "x-real-ip");

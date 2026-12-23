@@ -137,4 +137,22 @@ abstract class ExpensesSuite {
     assertEquals(413, send("Sam", "POST", "/expenses", large).status());
     assertEquals(403, send("Lea", "POST", "/expenses", large).status());
   }
+
+  /** The page offers only this. No role is named, neither the own ones nor those of others. */
+  @Test
+  void thePageHearsWhoAsksAndWhatThisPersonMayDo() throws Exception {
+    var lea = send("Lea", "GET", "/ui/person.json", "");
+    assertEquals("no-store", lea.headers().firstValue("Cache-Control").orElseThrow());
+    assertEquals("Lea", lea.body().path("name").asText());
+    assertEquals("{\"operations\":[\"list\",\"read\",\"delete\"],\"actions\":[\"approve\"]}",
+        lea.body().path("may").path("/expenses").toString());
+    var nobody = send("nobody", "GET", "/ui/person.json", "").body();
+    assertTrue(nobody.path("name").isNull());
+    assertEquals("{\"operations\":[],\"actions\":[]}", nobody.path("may").path("/expenses").toString());
+    assertEquals("[\"list\",\"read\"]", nobody.path("may").path("/policies").path("operations").toString());
+    for (String file : List.of("person.json", "app.json", "ui.js")) {
+      String text = http.text("/ui/" + file, as("Lea"));
+      assertTrue(List.of("STAFF", "LEAD", "FINANCE").stream().noneMatch(text::contains), file);
+    }
+  }
 }
