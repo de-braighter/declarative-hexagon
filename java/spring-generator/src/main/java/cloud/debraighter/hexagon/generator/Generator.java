@@ -47,6 +47,9 @@ public final class Generator {
     if (!slim) {
       declarations.resources().values().stream().filter(resource -> resource.versioning().answered()).forEach(resource ->
           declarations.problems().add(resource.path() + ": the readable code has no ETag and no If-Match"));
+      declarations.resources().values().stream()
+          .filter(resource -> resource.operations().stream().anyMatch(operation -> !resource.access(operation).open()))
+          .forEach(resource -> declarations.problems().add(resource.path() + ": the readable code does not check who may do what"));
     }
     List<String> problems = new ArrayList<>(declarations.problems());
     Map<String, String> files = new TreeMap<>();

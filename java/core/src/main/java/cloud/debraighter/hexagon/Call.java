@@ -22,6 +22,7 @@ public final class Call<I, O> {
   private ObjectNode arguments;
   private String expectedState;
   private Tags expected;
+  private Person person;
   private String revision;
   private final Map<String, JsonNode> approved = new LinkedHashMap<>();
   private ObjectNode managedResult;
@@ -68,6 +69,16 @@ public final class Call<I, O> {
 
   public Call<I, O> expectedState(String state) {
     this.expectedState = state;
+    return this;
+  }
+
+  /** Who acts. Null if nobody is signed in, and always null for a message. */
+  public Person person() {
+    return person;
+  }
+
+  public Call<I, O> person(Person person) {
+    this.person = person;
     return this;
   }
 

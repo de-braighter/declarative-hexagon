@@ -1,0 +1,7 @@
+# Invented persons, to try the application before there is a sign-in:
+# Start example/expenses/weave.yaml --persons example/expenses/persons.yaml
+Sam: [STAFF]
+Lea: [LEAD]
+Fay: [FINANCE]
+Kim: [FINANCE, LEAD]
+Guest: []

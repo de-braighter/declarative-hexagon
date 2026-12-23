@@ -39,7 +39,7 @@ public class ApprovalDelegate extends Part {
     boolean managed = !resource.managedOutputs().isEmpty();
     StoredSnapshot snapshot = managed ? ((StoredSnapshot.Reader) driven).snapshot(call.input()) : null;
     if (managed && snapshot == null) throw Problem.notFound(call.input());
-    ObjectNode item = managed ? snapshot.item() : existing(driven, call.input());
+    ObjectNode item = managed ? snapshot.item() : existing(driven, call, call.input());
     String state = item.path(resource.state()).asText();
     if (!transition.from().contains(state)) {
       throw Problem.conflict("'" + action + "' is not allowed in state '" + state + "'");
@@ -50,7 +50,7 @@ public class ApprovalDelegate extends Part {
       JsonNode value = call.arguments() == null ? null : call.arguments().get(input);
       if (value == null || value.isNull()) item.remove(property); else item.set(property, value);
     });
-    Call<ObjectNode, ObjectNode> update = Call.of(Operation.UPDATE, item).expectedState(state).expected(call.expected());
+    Call<ObjectNode, ObjectNode> update = Call.of(Operation.UPDATE, item).expectedState(state).expected(call.expected()).person(call.person());
     if (managed) {
       update.stored(snapshot);
       update.prepareManagedOutputs(resource.managedOutputs());

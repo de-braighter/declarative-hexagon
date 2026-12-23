@@ -60,7 +60,7 @@ public final class Server implements AutoCloseable {
         return;
       }
       RestEndpoint.Answer answer = endpoint.handle(new RestEndpoint.Request(
-          exchange.getRequestMethod(), uri.getPath(), uri.getRawQuery(), headers, exchange.getRequestBody().readAllBytes()));
+          exchange.getRequestMethod(), uri.getPath(), uri.getRawQuery(), headers, exchange.getRequestBody().readNBytes(RestEndpoint.MAX_BODY + 1)));
       answer.headers().forEach(exchange.getResponseHeaders()::set);
       if (answer.body() == null || exchange.getRequestMethod().equals("HEAD")) {
         exchange.sendResponseHeaders(answer.status(), -1);

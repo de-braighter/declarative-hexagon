@@ -19,6 +19,7 @@ import java.util.Collections;
  * @param parameters the query parameters of the list operation by name
  * @param countsTotal whether the contract declares the header X-Total-Count
  * @param versioning which operations ask for the latest state of an item
+ * @param access who may call which operation
  * @param delegates the names of the three parts
  * @param columns the column of every property
  * @param state the property that holds the state of an item, or null
@@ -40,6 +41,7 @@ public record Resource(
     Map<String, ObjectNode> parameters,
     boolean countsTotal,
     Versioning versioning,
+    Map<Operation<?, ?>, Access> access,
     Delegates delegates,
     String table,
     Map<String, String> columns,
@@ -99,7 +101,7 @@ public record Resource(
       String state, Map<String, Transition> actions, Map<String, String> receive,
       Map<Operation<?, ?>, String> send, Map<String, String> hookNames,
       Map<Hook.Point, Hook<?, ?>> hooks, QueryHook queryHook) {
-    this(path, name, http, operations, schema, properties, parameters, countsTotal, Versioning.NONE, delegates,
+    this(path, name, http, operations, schema, properties, parameters, countsTotal, Versioning.NONE, Map.of(), delegates,
         table, columns, state, actions, receive, send, hookNames, Map.of(), hooks, queryHook);
   }
 
@@ -120,6 +122,11 @@ public record Resource(
     return ruleBindings.values().stream().anyMatch(RuleBinding::usesStored);
   }
 
+  /** What the contract does not restrict is open. */
+  public Access access(Operation<?, ?> operation) {
+    return access.getOrDefault(operation, Access.EVERYBODY);
+  }
+
   /** Whether the store has to keep a revision of every item, for its rules or for the ETag. */
   public boolean tracksRevision() {
     return requiresRevision() || versioning.answered();
@@ -138,7 +145,7 @@ public record Resource(
   }
 
   Resource woven(Map<Hook.Point, Hook<?, ?>> hooks, QueryHook queryHook) {
-    return new Resource(path, name, http, operations, schema, properties, parameters, countsTotal, versioning, delegates,
+    return new Resource(path, name, http, operations, schema, properties, parameters, countsTotal, versioning, access, delegates,
         table, columns, state, actions, receive, send, hookNames, ruleBindings, hooks, queryHook);
   }
 

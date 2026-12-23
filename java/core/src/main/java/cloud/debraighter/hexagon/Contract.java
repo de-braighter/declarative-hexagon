@@ -2,6 +2,7 @@ package cloud.debraighter.hexagon;
 
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.node.ObjectNode;
+import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.HashMap;
 import java.util.LinkedHashMap;
@@ -23,6 +24,7 @@ final class Contract {
       Map<String, ObjectNode> parameters,
       boolean countsTotal,
       Resource.Versioning versioning,
+      Map<Operation<?, ?>, Access> access,
       Map<String, Resource.Input> inputs) {}
 
   /** An action on an item, for example /things/{id}/approve. */
@@ -50,6 +52,7 @@ final class Contract {
     Map<String, Map<String, ObjectNode>> parameters = new TreeMap<>();
     Map<String, Map<String, Resource.Input>> inputs = new TreeMap<>();
     Map<String, Map<Operation<?, ?>, Boolean>> expected = new TreeMap<>();
+    Map<String, Map<Operation<?, ?>, Access>> accesses = new TreeMap<>();
     document.path("paths").properties().forEach(path -> {
       Matcher action = ACTION.matcher(path.getKey());
       boolean onItem = path.getKey().matches(".+/\\{[^/{}]+}");
@@ -73,6 +76,7 @@ final class Contract {
               return;
             }
             operations.get(collection).add(operation);
+            accesses.computeIfAbsent(collection, key -> new HashMap<>()).put(operation, access(where, member.getValue()));
             if (operation == Operation.LIST) {
               parameters.put(collection, listParameters(where, member.getValue()));
             } else {
@@ -114,7 +118,7 @@ final class Contract {
         problems.add(path + ": If-Match needs an ETag, which reading one item has to declare as a header");
       }
       entries.put(path, new Entry(name, found, schema, properties, parameters.getOrDefault(path, Map.of()),
-          list.path("headers").has("X-Total-Count"), versioning, inputs.getOrDefault(path, Map.of())));
+          list.path("headers").has("X-Total-Count"), versioning, accesses.get(path), inputs.getOrDefault(path, Map.of())));
     });
     return entries;
   }
@@ -180,6 +184,47 @@ final class Contract {
       else checkParameter(where, parameter);
     }
     return found;
+  }
+
+  /** Who may call the operation. It inherits what the document says, and may say something else for itself. */
+  private Access access(String where, JsonNode operation) {
+    if (!operation.has("security")) return access(document.path("security"), "security");
+    return access(operation.path("security"), where);
+  }
+
+  private Access access(JsonNode security, String where) {
+    if (security.isEmpty()) return Access.EVERYBODY;
+    boolean open = false;
+    List<Set<String>> alternatives = new ArrayList<>();
+    for (JsonNode entry : security) {
+      if (entry.isEmpty()) open = true;
+      if (entry.size() > 1) problem(where + ": two sign-ins at once are not supported, found " + names(entry));
+      entry.properties().forEach(needed -> {
+        JsonNode scheme = resolve(document.path("components").path("securitySchemes").path(needed.getKey()));
+        Set<String> roles = new TreeSet<>();
+        needed.getValue().forEach(role -> roles.add(role.asText()));
+        if (scheme.isMissingNode()) {
+          problem(where + ": the contract declares no security scheme '" + needed.getKey() + "'");
+        } else if (!scheme.path("type").asText().equals("http")) {
+          problem(where + ": the security scheme '" + needed.getKey() + "' must be of type http, whose list may name roles");
+        } else if (!roles.isEmpty() && document.path("openapi").asText().startsWith("3.0")) {
+          problem(where + ": OpenAPI 3.0 allows no roles here, 3.1 does");
+        }
+        alternatives.add(roles);
+      });
+    }
+    return new Access(open, alternatives);
+  }
+
+  private static Set<String> names(JsonNode entry) {
+    Set<String> names = new TreeSet<>();
+    entry.fieldNames().forEachRemaining(names::add);
+    return names;
+  }
+
+  /** What many operations inherit is told once. */
+  private void problem(String text) {
+    if (!problems.contains(text)) problems.add(text);
   }
 
   private boolean answersTag(JsonNode operation, Operation<?, ?> kind) {
