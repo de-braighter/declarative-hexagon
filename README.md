@@ -12,6 +12,7 @@ The idea is explained in the [concept](docs/concept.md), with the [measured comp
 | :--- | :--- |
 | [`docs/concept.md`](docs/concept.md), [`docs/patterns.md`](docs/patterns.md) | The idea, the numbers, and the patterns beyond CRUD |
 | [`schema/weave.schema.json`](schema/weave.schema.json) | The form of the weave file as JSON Schema, for editors and for every language |
+| [`schema/migrations.schema.json`](schema/migrations.schema.json) | The form of the file that says what has happened to the data |
 | [`schema/openapi`](schema/openapi) | The schemas of OpenAPI 3.0 and 3.1, against which every contract is checked at the start |
 | [`java`](java) | The skeleton, one module per aspect, see [below](#take-only-what-you-need). [`RestDelegate`](java/rest/src/main/java/cloud/debraighter/hexagon/rest/RestDelegate.java) and [`MessageDelegate`](java/messages/src/main/java/cloud/debraighter/hexagon/messages/MessageDelegate.java) are adapters, [`CrudDelegate`](java/crud/src/main/java/cloud/debraighter/hexagon/crud/CrudDelegate.java) and [`ApprovalDelegate`](java/approval/src/main/java/cloud/debraighter/hexagon/approval/ApprovalDelegate.java) hold the use cases, [`SqlStoreDelegate`](java/sql/src/main/java/cloud/debraighter/hexagon/sql/SqlStoreDelegate.java) the store |
 | [`example/shop`](example/shop) | CRUD with search, hooks and a replaced part. [`Shop`](java/examples/src/main/java/cloud/debraighter/hexagon/shop/Shop.java) holds only what is different |
@@ -191,7 +192,7 @@ The address holds a key, and whoever has it can be any of these persons. So this
 
 ## Data that lasts
 
-An application keeps its data in memory until the place where it runs names a [database](docs/store.md): a file, or PostgreSQL. Nothing changes in the application.
+An application keeps its data in memory until the place where it runs names a [database](docs/store.md): a file, or PostgreSQL. Nothing changes in the application. When the contract changes, the tables follow, and [what only you can know](docs/store.md#when-the-contract-changes) stands in a file beside it.
 
 ```sh
 DATABASE_URL=jdbc:h2:file:./data Start example/tasks/weave.yaml

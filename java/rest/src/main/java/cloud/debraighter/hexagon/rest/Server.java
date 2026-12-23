@@ -14,6 +14,7 @@ import java.util.concurrent.Executors;
 
 /** Connects the woven resources to the HTTP server of the JDK. */
 public final class Server implements AutoCloseable {
+  private final Weaver.Application application;
   private final RestEndpoint endpoint;
   /** The host at which people reach the application, or null if only this machine does. */
   private final String host;
@@ -27,6 +28,7 @@ public final class Server implements AutoCloseable {
 
   /** The same with the files of the application, such as its pages. */
   public Server(int port, Weaver.Application application) throws IOException {
+    this.application = application;
     endpoint = new RestEndpoint(application);
     URI address = application.signIn() == null ? null : application.signIn().address();
     host = address == null ? null : address.getAuthority();
@@ -44,6 +46,7 @@ public final class Server implements AutoCloseable {
   public void close() {
     http.stop(0);
     executor.close();
+    application.close();
   }
 
   /**

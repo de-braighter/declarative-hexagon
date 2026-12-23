@@ -13,6 +13,7 @@ import cloud.debraighter.hexagon.QueryHook;
 import cloud.debraighter.hexagon.Registry;
 import cloud.debraighter.hexagon.Resource;
 import cloud.debraighter.hexagon.SearchParameters;
+import cloud.debraighter.hexagon.Storage;
 import cloud.debraighter.hexagon.StoredSnapshot;
 import cloud.debraighter.hexagon.Tags;
 import com.fasterxml.jackson.databind.JsonNode;
@@ -33,7 +34,7 @@ import javax.sql.DataSource;
 
 /**
  * The driven adapter for every resource, speaking SQL: one table, one column per property. It expects its
- * table to be there, see {@link Tables}.
+ * table to be there, see {@link Storage}.
  */
 public class SqlStoreDelegate extends Part implements StoredSnapshot.Reader {
   /** @param type the type of the contract */
@@ -59,18 +60,14 @@ public class SqlStoreDelegate extends Part implements StoredSnapshot.Reader {
 
   /** For a database that may belong to somebody else too: tables that are missing are made, and nothing is compared. */
   public static Aspect aspect(DataSource dataSource) {
-    return registry -> register(registry, dataSource)
-        .prepare(Registry.SQL, resources -> new Tables(dataSource, resources).makeMissing());
+    return aspect(dataSource, new MissingTables(dataSource));
   }
 
-  /** For a database of this application alone. What its tables hold must fit the contract. */
-  public static Aspect lasting(DataSource dataSource) {
-    return registry -> register(registry, dataSource)
-        .prepare(Registry.SQL, resources -> new Tables(dataSource, resources).makeOrCompare());
-  }
-
-  private static Registry register(Registry registry, DataSource dataSource) {
-    return registry.driven(Registry.SQL, resource -> new SqlStoreDelegate(resource, dataSource), SqlStoreDelegate::check);
+  /** @param storage what makes the tables that the stores expect */
+  public static Aspect aspect(DataSource dataSource, Storage storage) {
+    return registry -> registry
+        .driven(Registry.SQL, resource -> new SqlStoreDelegate(resource, dataSource), SqlStoreDelegate::check)
+        .storage(Registry.SQL, storage);
   }
 
   /** What this store cannot keep, found without a connection. */
@@ -255,9 +252,13 @@ public class SqlStoreDelegate extends Part implements StoredSnapshot.Reader {
   }
 
   private ObjectNode item(ResultSet row) throws SQLException {
+    return item(resource, row);
+  }
+
+  static ObjectNode item(Resource resource, ResultSet row) throws SQLException {
     ObjectNode item = JsonNodeFactory.instance.objectNode();
-    for (var entry : columns.entrySet()) {
-      Object value = row.getObject(entry.getValue().name().replace("\"", ""));
+    for (var entry : resource.columns().entrySet()) {
+      Object value = row.getObject(entry.getValue());
       switch (value) {
         case null -> {} // an absent property and a null column are the same thing
         case Boolean bool -> item.put(entry.getKey(), bool);

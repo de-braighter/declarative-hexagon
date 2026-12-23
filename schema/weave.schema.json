@@ -43,6 +43,11 @@
       "type": "string",
       "minLength": 1
     },
+    "migrations": {
+      "description": "Path of the file that says what has happened to the data when the contract changed, relative to this file.",
+      "type": "string",
+      "minLength": 1
+    },
     "pins": {
       "description": "Path of the trusted immutable rule-version fingerprints, relative to this file.",
       "type": "string",

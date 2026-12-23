@@ -1,0 +1,48 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/de-braighter/declarative-hexagon/schema/migrations.schema.json",
+  "title": "Migrations",
+  "description": "Says what has happened to the data where the contract alone does not. The entries run once, in this order, and stay in the file. An entry names tables and columns of the database, because a name of yesterday is not in the contract of today. The same in every language.",
+  "type": "object",
+  "additionalProperties": {
+    "type": "object",
+    "description": "One change, by a name of your choice. The verbs run in the order in which they are listed here.",
+    "additionalProperties": false,
+    "minProperties": 1,
+    "properties": {
+      "rename": {
+        "description": "The new name by the old one, for a table or for table.column. Two names may change places.",
+        "type": "object",
+        "propertyNames": { "$ref": "#/$defs/place" },
+        "additionalProperties": { "$ref": "#/$defs/name" }
+      },
+      "fill": {
+        "description": "The value for every row that has none, by table.column. Makes the column if there is none.",
+        "type": "object",
+        "propertyNames": { "$ref": "#/$defs/column" },
+        "additionalProperties": { "type": ["string", "number", "boolean"] }
+      },
+      "values": {
+        "description": "The new text by the old one, by table.column. Two texts may change places.",
+        "type": "object",
+        "propertyNames": { "$ref": "#/$defs/column" },
+        "additionalProperties": { "type": "object", "minProperties": 1, "additionalProperties": { "type": "string" } }
+      },
+      "drop": {
+        "description": "Tables, or table.column, whose data is deleted.",
+        "type": "array",
+        "items": { "$ref": "#/$defs/place" }
+      },
+      "keep": {
+        "description": "Tables, or table.column, that are no rename. Their data stays as it is, whether the contract knows them or not.",
+        "type": "array",
+        "items": { "$ref": "#/$defs/place" }
+      }
+    }
+  },
+  "$defs": {
+    "name": { "type": "string", "pattern": "^(?!__hexagon)[A-Za-z_][A-Za-z0-9_]*$" },
+    "place": { "type": "string", "pattern": "^(?!__hexagon)[A-Za-z_][A-Za-z0-9_]*(\\.(?!__hexagon)[A-Za-z_][A-Za-z0-9_]*)?$" },
+    "column": { "type": "string", "pattern": "^(?!__hexagon)[A-Za-z_][A-Za-z0-9_]*\\.(?!__hexagon)[A-Za-z_][A-Za-z0-9_]*$" }
+  }
+}

@@ -63,7 +63,13 @@ public final class Start {
   }
 
   static Server start(Path weaveFile, int port, Database database, Broker broker, SignIn signIn) throws IOException {
-    return new Server(port, Weaver.application(weaveFile, registry(database, broker).signIn(signIn)));
+    Weaver.Application application = Weaver.application(weaveFile, registry(database, broker).signIn(signIn));
+    try {
+      return new Server(port, application);
+    } catch (IOException | RuntimeException e) {
+      application.close();
+      throw e;
+    }
   }
 
   /** Says what is wrong with a weave file and its contracts. Opens no port and no database. */
@@ -90,6 +96,6 @@ public final class Start {
   static Registry registry(Database database, Broker broker) {
     return new Registry(
         RestDelegate.aspect(), MessageDelegate.aspect(broker), CrudDelegate.aspect(), ApprovalDelegate.aspect(),
-        database.aspect(), UiPages.aspect());
+        database.aspect(System.out::println), UiPages.aspect());
   }
 }

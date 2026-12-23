@@ -31,11 +31,22 @@ public final class Weaver {
    * @param resources the woven resources by path
    * @param files the files beside them by path, see {@link Pages}
    * @param signIn who knows the person behind a request, or null if the application has nobody who does
+   * @param storages what the application holds until it ends
    */
-  public record Application(Map<String, Woven> resources, Map<String, Pages.File> files, SignIn signIn) {
+  public record Application(Map<String, Woven> resources, Map<String, Pages.File> files, SignIn signIn, List<Storage> storages)
+      implements AutoCloseable {
+    public Application(Map<String, Woven> resources, Map<String, Pages.File> files, SignIn signIn) {
+      this(resources, files, signIn, List.of());
+    }
+
     /** An application without a sign-in. */
     public Application(Map<String, Woven> resources, Map<String, Pages.File> files) {
       this(resources, files, null);
+    }
+
+    @Override
+    public void close() {
+      storages.forEach(Storage::close);
     }
   }
 
@@ -66,16 +77,23 @@ public final class Weaver {
     List<Checked> checked = weaver.check();
     Map<String, Pages.File> files = weaver.files();
     weaver.checkSignIn(files);
+    weaver.checkStorages();
     weaver.throwProblems(weaveFile);
-    weaver.prepare();
-    weaver.throwProblems(weaveFile);
-    Map<String, Woven> woven = new TreeMap<>();
-    checked.forEach(resource -> {
-      Woven result = weaver.build(resource);
-      if (result != null) woven.put(resource.resource().path(), result);
-    });
-    weaver.throwProblems(weaveFile);
-    return new Application(woven, files, registry.signIn);
+    List<Storage> storages = new ArrayList<>();
+    try {
+      weaver.prepare(storages);
+      weaver.throwProblems(weaveFile);
+      Map<String, Woven> woven = new TreeMap<>();
+      checked.forEach(resource -> {
+        Woven result = weaver.build(resource);
+        if (result != null) woven.put(resource.resource().path(), result);
+      });
+      weaver.throwProblems(weaveFile);
+      return new Application(woven, files, registry.signIn, storages);
+    } catch (RuntimeException e) {
+      storages.forEach(Storage::close);
+      throw e;
+    }
   }
 
   /**
@@ -88,6 +106,7 @@ public final class Weaver {
     Weaver weaver = new Weaver(registry, Declarations.read(weaveFile));
     weaver.check();
     weaver.files();
+    weaver.checkStorages();
     weaver.throwProblems(weaveFile);
   }
 
@@ -108,11 +127,29 @@ public final class Weaver {
     }
   }
 
-  private void prepare() {
-    registry.preparations.forEach((name, preparation) -> {
-      List<Resource> own = declarations.resources().values().stream()
-          .filter(resource -> resource.delegates().driven().equals(name)).toList();
-      if (!own.isEmpty()) problems.addAll(preparation.apply(own));
+  private List<Resource> storedBy(String driven) {
+    return declarations.resources().values().stream()
+        .filter(resource -> resource.delegates().driven().equals(driven)).toList();
+  }
+
+  private void checkStorages() {
+    Path migrations = declarations.migrations();
+    if (migrations != null && registry.storages.keySet().stream().allMatch(driven -> storedBy(driven).isEmpty())) {
+      problems.add("migrations need a store that can run them");
+    }
+    // The names in a migration can be judged only if the contract is right.
+    if (!problems.isEmpty()) return;
+    registry.storages.forEach((driven, storage) -> {
+      if (!storedBy(driven).isEmpty()) problems.addAll(storage.check(migrations, storedBy(driven)));
+    });
+  }
+
+  /** @param open receives the storages that the application now holds */
+  private void prepare(List<Storage> open) {
+    registry.storages.forEach((driven, storage) -> {
+      if (storedBy(driven).isEmpty()) return;
+      open.add(storage);
+      problems.addAll(storage.prepare(declarations.migrations(), storedBy(driven)));
     });
   }
 

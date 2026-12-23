@@ -70,6 +70,17 @@ class CheckTest {
     assertTrue(found.stream().anyMatch(line -> line.contains("property 'tags' is not a string")));
   }
 
+  /** An application that is only a guest in its database leaves the tables to their owner. */
+  @Test
+  void aGuestRunsNoMigrations() throws IOException {
+    Files.copy(EXAMPLES.resolve("tasks/openapi.yaml"), directory.resolve("openapi.yaml"));
+    Files.writeString(directory.resolve("migrations.yaml"), "one: { drop: [notes] }");
+    Path file = Files.writeString(directory.resolve("weave.yaml"),
+        Files.readString(EXAMPLES.resolve("tasks/weave.yaml")) + "\nmigrations: migrations.yaml\n");
+    String message = assertThrows(IllegalArgumentException.class, () -> Weaver.check(file, registry())).getMessage();
+    assertTrue(message.contains("somebody else has to change the tables"), message);
+  }
+
   @Test
   void nothingIsBuiltWhenAnotherResourceHasAMistake() {
     // The library misses its hook at /loans, so not even the table for /books may be created.

@@ -1,11 +1,15 @@
 package cloud.debraighter.hexagon.start;
 
 import cloud.debraighter.hexagon.Aspect;
+import cloud.debraighter.hexagon.sql.OwnTables;
 import cloud.debraighter.hexagon.sql.SqlStoreDelegate;
 import com.zaxxer.hikari.HikariConfig;
 import com.zaxxer.hikari.HikariDataSource;
+import java.nio.file.Path;
 import java.util.List;
 import java.util.Map;
+import java.util.function.Consumer;
+import javax.sql.DataSource;
 import org.h2.jdbcx.JdbcDataSource;
 
 /**
@@ -26,6 +30,8 @@ public record Database(String address, String user, String password) {
   /** H2 writes with a delay otherwise, and what it has answered would be gone when the process is killed. */
   private static final String WRITE_AT_ONCE = ";WRITE_DELAY=0";
   private static final String KEEP_OPEN = ";DB_CLOSE_DELAY=-1";
+  /** Has to be said, because H2 remembers the other word in the file. */
+  private static final String CLOSE_WITH_CONNECTION = ";DB_CLOSE_DELAY=0";
 
   public Database {
     // No message repeats the address, because a password may be part of it.
@@ -66,20 +72,44 @@ public record Database(String address, String user, String password) {
     return !address.startsWith(MEMORY);
   }
 
-  Aspect aspect() {
+  /** @param says hears what is worth knowing about the data */
+  Aspect aspect(Consumer<String> says) {
     if (address.startsWith(POSTGRESQL)) {
-      HikariConfig pool = new HikariConfig();
-      pool.setJdbcUrl(address);
-      pool.setUsername(user);
-      pool.setPassword(password);
-      pool.setMinimumIdle(1);
-      return SqlStoreDelegate.lasting(new HikariDataSource(pool));
+      HikariConfig settings = new HikariConfig();
+      settings.setJdbcUrl(address);
+      settings.setUsername(user);
+      settings.setPassword(password);
+      settings.setMinimumIdle(1);
+      HikariDataSource pool = new HikariDataSource(settings);
+      return SqlStoreDelegate.aspect(pool, new OwnTables(pool, says) {
+        @Override
+        public void close() {
+          super.close();
+          pool.close();
+        }
+      });
     }
-    JdbcDataSource file = new JdbcDataSource();
-    file.setURL(address + (lasts() ? WRITE_AT_ONCE : "") + KEEP_OPEN);
-    if (user != null) file.setUser(user);
-    if (password != null) file.setPassword(password);
-    return lasts() ? SqlStoreDelegate.lasting(file) : SqlStoreDelegate.aspect(file);
+    if (!lasts()) {
+      DataSource memory = h2(address + KEEP_OPEN);
+      return SqlStoreDelegate.aspect(memory, new OwnTables(memory, says));
+    }
+    Path name = file(address.substring(FILE.length()));
+    return SqlStoreDelegate.aspect(h2(FILE + name + WRITE_AT_ONCE + KEEP_OPEN),
+        new FileStorage(name, path -> h2(FILE + path + WRITE_AT_ONCE + CLOSE_WITH_CONNECTION), says));
+  }
+
+  private DataSource h2(String address) {
+    JdbcDataSource database = new JdbcDataSource();
+    database.setURL(address);
+    if (user != null) database.setUser(user);
+    if (password != null) database.setPassword(password);
+    return database;
+  }
+
+  /** As H2 reads it: a path may start at the home of the user. */
+  private static Path file(String path) {
+    Path name = path.startsWith("~/") ? Path.of(System.getProperty("user.home"), path.substring(2)) : Path.of(path);
+    return name.toAbsolutePath().normalize();
   }
 
   /** Keeps the address and the password out of every log. */

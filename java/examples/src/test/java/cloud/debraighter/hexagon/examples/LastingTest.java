@@ -130,26 +130,6 @@ class LastingTest {
 
   @ParameterizedTest
   @MethodSource("databases")
-  void aDatabaseThatDoesNotFitIsRefused(String kind) throws Exception {
-    String address = address(kind);
-    try (Server server = start(CONTRACT, address)) {
-      create(new Http(server.uri()), Map.of("name", "Lamp"));
-    }
-    String changed = CONTRACT.replace("note: { type: string }", "remark: { type: string }")
-        .replace("note, -note", "remark, -remark").replace("size: { type: integer }", "size: { type: string }");
-    String message = assertThrows(IllegalArgumentException.class, () -> start(changed, address)).getMessage();
-    for (String part : List.of("The contract needs the column things.remark",
-        "The database has the column things.note, and the contract no longer knows it",
-        "The column things.size has the type integer, and the contract asks for string")) {
-      assertTrue(message.contains(part), message);
-    }
-    try (Server server = start(CONTRACT, address)) {
-      assertEquals(List.of("Lamp"), names(new Http(server.uri()), "sort=name"), "the refusal has changed nothing");
-    }
-  }
-
-  @ParameterizedTest
-  @MethodSource("databases")
   void aTableOfSomebodyElseIsRefused(String kind) throws Exception {
     String address = address(kind);
     try (var connection = DriverManager.getConnection(address); var statement = connection.createStatement()) {
