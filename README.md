@@ -289,7 +289,7 @@ set:
 
 The contract says enough to see how the parts fit before anybody implements it. Whoever is chosen has to keep the contract, whether or not it says so with `implements`.
 
-Who writes `implements` is checked before the start: the application has to offer at least the calls and messages of the contract, and may need at most the messages the contract needs or listens to. The check compares calls and addresses, not yet the schemas behind them.
+Who writes `implements` is checked before the start: the application has to offer at least the calls and messages of the contract, and may need at most the messages the contract needs or listens to. The fields are compared too: the application has to give every field the contract promises, in the same type, may not require more from a caller than the contract does, and a message of the contract has to carry what the application requires in it. Fields are compared by name, type and format, not yet by their limits such as an enum or a length.
 
 Everything is offered unless the weave file hides it:
 
