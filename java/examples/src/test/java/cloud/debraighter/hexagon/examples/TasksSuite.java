@@ -145,19 +145,26 @@ abstract class TasksSuite {
 
   /** Both have read the latest state and passed every check. Only the store can still tell them apart. */
   @ParameterizedTest
-  @ValueSource(strings = {"update", "delete", "finish"})
-  void onlyOneOfTwoWritesAtTheSameTimeSucceeds(String other) throws Exception {
+  @CsvSource({"update, TAG, TAG", "delete, TAG, TAG", "finish, TAG, TAG", "finish, *, TAG", "finish, TAG, *", "finish, *, *",
+      "delete, *, *", "update, *, *"})
+  void onlyOneOfTwoWritesAtTheSameTimeSucceeds(String other, String knows, String otherKnows) throws Exception {
     String task = task();
     String tag = tag(task);
     meeting = new CyclicBarrier(2);
     try {
-      var first = CompletableFuture.supplyAsync(() -> unchecked(task, "update", tag));
-      var second = CompletableFuture.supplyAsync(() -> unchecked(task, other, tag));
+      var first = CompletableFuture.supplyAsync(() -> unchecked(task, "update", knows.replace("TAG", tag)));
+      var second = CompletableFuture.supplyAsync(() -> unchecked(task, other, otherKnows.replace("TAG", tag)));
       List<Integer> answers = List.of(first.get(), second.get());
       assertEquals(1, answers.stream().filter(status -> status < 300).count(), answers::toString);
       // If the deletion was faster, there is nothing left to compare with.
       int refused = other.equals("delete") && second.get() < 300 ? 404 : 412;
       assertTrue(answers.contains(refused), answers::toString);
+      if (other.equals("finish")) {
+        // What has been confirmed is there, and nothing of the other.
+        var stored = http.send("GET", task, "").body();
+        assertEquals(first.get() < 300 ? "Second open" : "First done",
+            stored.path("title").asText() + " " + stored.path("status").asText());
+      }
     } finally {
       meeting = null;
     }
