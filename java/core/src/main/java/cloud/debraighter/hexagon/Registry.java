@@ -24,6 +24,7 @@ public class Registry {
   final Map<String, QueryHook> queryHooks = new HashMap<>();
   BiFunction<Resource, Part, Part> actions;
   Messaging messaging;
+  Pages pages;
 
   public Registry(Aspect... aspects) {
     for (Aspect aspect : aspects) with(aspect);
@@ -69,6 +70,12 @@ public class Registry {
   /** Needed as soon as the weave file uses receive or send. */
   public Registry messages(Messaging messaging) {
     this.messaging = messaging;
+    return this;
+  }
+
+  /** Files beside the resources. Without them the application has none. */
+  public Registry pages(Pages pages) {
+    this.pages = pages;
     return this;
   }
 

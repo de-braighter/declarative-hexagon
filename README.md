@@ -37,8 +37,8 @@ mvn compile exec:java -pl examples -am
 ```
 
 ```bash
-curl localhost:8080/customers -d '{"name": "Ada"}'
-curl localhost:8080/contracts -d '{"title": "Support", "months": 61}'   # rejected by the hook
+curl localhost:8080/customers --json '{"name": "Ada"}'
+curl localhost:8080/contracts --json '{"title": "Support", "months": 61}'   # rejected by the hook
 ```
 
 ## Add a resource

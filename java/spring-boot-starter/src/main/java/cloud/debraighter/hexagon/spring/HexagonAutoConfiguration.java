@@ -49,7 +49,9 @@ public class HexagonAutoConfiguration {
   @ConditionalOnMissingBean
   WovenResources wovenResources(
       @Value("${hexagon.weave:weave.yaml}") String weaveFile, ObjectProvider<Aspect> aspects) throws IOException {
-    return new WovenResources(Weaver.weave(Path.of(weaveFile), new Registry(aspects.orderedStream().toArray(Aspect[]::new))));
+    Weaver.Application application =
+        Weaver.application(Path.of(weaveFile), new Registry(aspects.orderedStream().toArray(Aspect[]::new)));
+    return new WovenResources(application.resources(), application.files());
   }
 
   @Configuration(proxyBeanMethods = false)
@@ -114,12 +116,16 @@ public class HexagonAutoConfiguration {
     /** Controllers of the application come first. */
     @Bean
     SimpleUrlHandlerMapping wovenMapping(WovenResources resources) {
-      RestEndpoint endpoint = new RestEndpoint(resources.byPath());
+      RestEndpoint endpoint = new RestEndpoint(new Weaver.Application(resources.byPath(), resources.files()));
       HttpRequestHandler handler = (request, response) -> answer(endpoint, request, response);
       Map<String, Object> mappings = new HashMap<>();
       resources.byPath().forEach((path, woven) -> {
         if (woven.adapter() == null) return;
         for (String below : new String[] {"", "/*", "/*/*"}) mappings.put(path + below, handler);
+      });
+      resources.files().keySet().forEach(path -> {
+        mappings.put(path, handler);
+        if (path.endsWith("/")) mappings.put(path.substring(0, path.length() - 1), handler);
       });
       return new SimpleUrlHandlerMapping(mappings, 10);
     }
@@ -128,8 +134,10 @@ public class HexagonAutoConfiguration {
         throws IOException {
       String path = UriUtils.decode(
           request.getRequestURI().substring(request.getContextPath().length()), StandardCharsets.UTF_8);
-      RestEndpoint.Answer answer = endpoint.handle(
-          request.getMethod(), path, request.getQueryString(), request.getInputStream().readAllBytes());
+      Map<String, String> headers = new HashMap<>();
+      request.getHeaderNames().asIterator().forEachRemaining(name -> headers.put(name.toLowerCase(), request.getHeader(name)));
+      RestEndpoint.Answer answer = endpoint.handle(new RestEndpoint.Request(
+          request.getMethod(), path, request.getQueryString(), headers, request.getInputStream().readAllBytes()));
       response.setStatus(answer.status());
       answer.headers().forEach(response::setHeader);
       if (answer.body() != null) {

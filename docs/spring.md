@@ -104,5 +104,6 @@ The shared tests check the generated behaviour during the build.
 - A name that the generated code needs itself, such as a schema called `Service`, gets a suffix: `ServiceItem`.
 - Readable code can replace the driven adapter of a resource, but not the driving adapter or the use cases. The slim application can replace all three.
 - Readable code reads requests as Spring does, the skeleton and the slim application follow JSON Schema. So readable code takes `null` for an optional property as not given and rejects it for a required one, even if the type allows null. It does not accept `14.0` as an integer. For query parameters, an empty value counts as not given, and `1` counts as `true`. It also rejects unknown query parameters where the skeleton ignores them, on a single item, and answers `HEAD` and `OPTIONS`.
+- The skeleton and the slim application refuse a change that a page of another origin sends. Readable code does not: there it is up to Spring Security, which the application adds together with the sign-in.
 - The slim application reads its declarations from files, not from inside a jar.
 - The tables are made for H2, and there are no transactions across several statements.

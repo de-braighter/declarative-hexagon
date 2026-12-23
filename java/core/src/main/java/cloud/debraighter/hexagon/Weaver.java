@@ -25,6 +25,14 @@ public final class Weaver {
    */
   public record Woven(Resource resource, Part adapter, Part useCases) {}
 
+  /**
+   * Everything a server needs.
+   *
+   * @param resources the woven resources by path
+   * @param files the files beside them by path, see {@link Pages}
+   */
+  public record Application(Map<String, Woven> resources, Map<String, Pages.File> files) {}
+
   private final Registry registry;
   private final Declarations declarations;
   private final List<String> problems;
@@ -43,8 +51,14 @@ public final class Weaver {
 
   /** Returns the woven resources by path. Throws if the files contain any mistake. */
   public static Map<String, Woven> weave(Path weaveFile, Registry registry) throws IOException {
+    return application(weaveFile, registry).resources();
+  }
+
+  /** Returns the woven resources and the files beside them. Throws if the files contain any mistake. */
+  public static Application application(Path weaveFile, Registry registry) throws IOException {
     Weaver weaver = new Weaver(registry, Declarations.read(weaveFile));
     List<Checked> checked = weaver.check();
+    Map<String, Pages.File> files = weaver.files();
     weaver.throwProblems(weaveFile);
     Map<String, Woven> woven = new TreeMap<>();
     checked.forEach(resource -> {
@@ -52,7 +66,7 @@ public final class Weaver {
       if (result != null) woven.put(resource.resource().path(), result);
     });
     weaver.throwProblems(weaveFile);
-    return woven;
+    return new Application(woven, files);
   }
 
   /**
@@ -63,6 +77,7 @@ public final class Weaver {
   public static void check(Path weaveFile, Registry registry) throws IOException {
     Weaver weaver = new Weaver(registry, Declarations.read(weaveFile));
     weaver.check();
+    weaver.files();
     weaver.throwProblems(weaveFile);
   }
 
@@ -74,6 +89,16 @@ public final class Weaver {
 
   private List<Checked> check() {
     return declarations.resources().values().stream().map(this::check).toList();
+  }
+
+  /** Pages are made of the declarations, so these have to be right first. */
+  private Map<String, Pages.File> files() {
+    if (registry.pages == null || !problems.isEmpty()) return Map.of();
+    Map<String, Pages.File> files = registry.pages.files(declarations.resources(), problems);
+    declarations.resources().values().stream().filter(Resource::http).map(Resource::path)
+        .filter(path -> files.keySet().stream().anyMatch(file -> file.equals(path) || file.startsWith(path + "/")))
+        .forEach(path -> problems.add(path + ": the application serves its pages under this path"));
+    return files;
   }
 
   private Checked check(Resource declared) {
