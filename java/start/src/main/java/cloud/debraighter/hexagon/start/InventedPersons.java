@@ -22,21 +22,27 @@ import java.util.stream.Collectors;
  * obviously comes from another machine is refused.
  */
 public final class InventedPersons implements SignIn {
-  /** Holds the key, and after a dot who was chosen. */
-  private static final String COOKIE = "invented";
   private static final int KEY_BYTES = 16;
+  private static final int NAME_BYTES = 4;
   /** What a proxy adds. Behind one, the address of this machine no longer keeps strangers out. */
   private static final Set<String> PROXY = Set.of("forwarded", "via", "x-real-ip");
 
   private final Map<String, Set<String>> roles;
   private final String key;
+  /** Holds the key, and after a dot who was chosen. Browsers share cookies between the ports of a machine, so each start has its own. */
+  private final String cookie;
 
   /** @param roles the roles of each person by name */
   public InventedPersons(Map<String, Set<String>> roles) {
     this.roles = new LinkedHashMap<>(roles);
-    byte[] bytes = new byte[KEY_BYTES];
+    key = random(KEY_BYTES);
+    cookie = "invented-" + random(NAME_BYTES);
+  }
+
+  private static String random(int length) {
+    byte[] bytes = new byte[length];
     new SecureRandom().nextBytes(bytes);
-    key = HexFormat.of().formatHex(bytes);
+    return HexFormat.of().formatHex(bytes);
   }
 
   /** Reads a YAML file with a line for each person, such as {@code Lea: [LEAD]}. */
@@ -52,9 +58,9 @@ public final class InventedPersons implements SignIn {
 
   /** What the cookie says after the key, or null if the key is missing or wrong. */
   private String chosen(Request request) {
-    String cookie = request.cookie(COOKIE);
-    if (cookie == null) return null;
-    String[] parts = Request.decode(cookie).split("\\.", 2);
+    String sent = request.cookie(cookie);
+    if (sent == null) return null;
+    String[] parts = Request.decode(sent).split("\\.", 2);
     return key.equals(parts[0]) ? parts.length == 2 ? parts[1] : "" : null;
   }
 
@@ -94,18 +100,23 @@ public final class InventedPersons implements SignIn {
     if (chosen(request) == null && !key.equals(request.parameter("key"))) {
       throw new Problem(403, "Open the address that the application has printed at its start. It holds the key");
     }
+    // The key leaves the address, so that it does not stay in the history of the browser.
+    if (!post && request.parameter("key") != null) {
+      String person = chosen(request);
+      return leave(303, IN + "?back=" + encode(request.back()), person == null ? key : key + "." + person);
+    }
     if (!post) return choice(request.back());
     String name = request.parameter("person");
     if (name == null || !roles.containsKey(name)) throw Problem.invalid("There is no such person");
     return leave(303, request.back(), key + "." + name);
   }
 
-  private static Answer leave(int status, String to, String value) {
+  private Answer leave(int status, String to, String value) {
     return new Answer(status, Map.of("Location", to, "Set-Cookie", cookieOf(value)), null);
   }
 
-  private static String cookieOf(String value) {
-    return COOKIE + "=" + encode(value) + "; Path=/; HttpOnly; SameSite=Lax";
+  private String cookieOf(String value) {
+    return cookie + "=" + encode(value) + "; Path=/; HttpOnly; SameSite=Lax";
   }
 
   private Answer choice(String back) {
@@ -113,7 +124,7 @@ public final class InventedPersons implements SignIn {
         "<form method=\"post\" action=\"%s?person=%s&amp;back=%s\"><button>%s</button> %s</form>\n".formatted(IN,
             encode(person.getKey()), encode(back), text(person.getKey()), text(String.join(", ", person.getValue()))))
         .collect(Collectors.joining());
-    return new Answer(200, Map.of("Cache-Control", "no-store", "Set-Cookie", cookieOf(key),
+    return new Answer(200, Map.of("Cache-Control", "no-store",
         "Content-Security-Policy", "default-src 'none'; form-action 'self'; base-uri 'none'; frame-ancestors 'none'"),
         """
         <!doctype html>

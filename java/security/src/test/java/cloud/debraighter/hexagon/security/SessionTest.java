@@ -67,6 +67,14 @@ class SessionTest {
   }
 
   @Test
+  void aNameIsKeptOnce() {
+    assertTrue(store.keep("state", "used"));
+    assertFalse(store.keep("state", "used"));
+    now = now.plus(Duration.ofHours(1));
+    assertTrue(store.keep("state", "used"));
+  }
+
+  @Test
   void thereIsALimit() {
     String first = store.keep("1");
     String second = store.keep("2");

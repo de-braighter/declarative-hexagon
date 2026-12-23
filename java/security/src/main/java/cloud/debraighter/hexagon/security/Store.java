@@ -38,13 +38,20 @@ final class Store<T> {
 
   /** Returns the secret. */
   synchronized String keep(T value) {
-    kept.values().removeIf(this::over);
-    if (kept.size() >= limit) kept.remove(kept.keySet().iterator().next());
     byte[] bytes = new byte[SECRET_BYTES];
     RANDOM.nextBytes(bytes);
     String secret = Base64.getUrlEncoder().withoutPadding().encodeToString(bytes);
-    kept.put(secret, new Kept<>(value, clock.instant().plus(life), clock.instant()));
+    keep(secret, value);
     return secret;
+  }
+
+  /** Under a name from elsewhere. False if there is something already. */
+  synchronized boolean keep(String name, T value) {
+    kept.values().removeIf(this::over);
+    if (kept.containsKey(name)) return false;
+    if (kept.size() >= limit) kept.remove(kept.keySet().iterator().next());
+    kept.put(name, new Kept<>(value, clock.instant().plus(life), clock.instant()));
+    return true;
   }
 
   synchronized T find(String secret) {

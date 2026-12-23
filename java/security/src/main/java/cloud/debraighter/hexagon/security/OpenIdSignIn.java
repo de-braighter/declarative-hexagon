@@ -57,6 +57,7 @@ public final class OpenIdSignIn implements SignIn {
   private static final Set<JWSAlgorithm> SIGNATURES = Set.of(JWSAlgorithm.RS256, JWSAlgorithm.RS384,
       JWSAlgorithm.RS512, JWSAlgorithm.PS256, JWSAlgorithm.PS384, JWSAlgorithm.PS512, JWSAlgorithm.ES256, JWSAlgorithm.ES384,
       JWSAlgorithm.ES512);
+  private static final int MAX_USED = 10_000;
   private static final int MAX_SESSIONS = 100_000;
   private static final Duration TO_SIGN_IN = Duration.ofMinutes(10);
   private static final Duration A_DAY_OF_WORK = Duration.ofHours(10);
@@ -88,6 +89,8 @@ public final class OpenIdSignIn implements SignIn {
   private final ClientAuthentication authentication;
   private final IDTokenValidator validator;
   private final Sealed started;
+  /** The states of the persons who have come back. The browser could send the same answer again. */
+  private final Store<Boolean> used;
   private final Store<Known> sessions;
   private final URI callback;
   private final String startCookie;
@@ -127,6 +130,7 @@ public final class OpenIdSignIn implements SignIn {
     authentication = methods == null || methods.contains(ClientAuthenticationMethod.CLIENT_SECRET_BASIC)
         ? new ClientSecretBasic(client, secret) : new ClientSecretPost(client, secret);
     started = new Sealed(clock, TO_SIGN_IN);
+    used = new Store<>(clock, TO_SIGN_IN, TO_SIGN_IN, MAX_USED);
     sessions = new Store<>(clock, A_DAY_OF_WORK, A_BREAK, MAX_SESSIONS);
     callback = provider.address().resolve(CALLBACK);
     // A browser takes a cookie with this prefix from this very host only, never from a neighbour.
@@ -193,6 +197,7 @@ public final class OpenIdSignIn implements SignIn {
       return failed(400, "The answer of the provider cannot be read.", e.getClass().getSimpleName());
     }
     if (code == null) return failed(400, "The answer of the provider cannot be read.", "no code");
+    if (!used.keep(mine.state().getValue(), true)) return failed(400, "This sign-in has been used already.", "used state");
     Known person;
     try {
       person = known(code, mine);

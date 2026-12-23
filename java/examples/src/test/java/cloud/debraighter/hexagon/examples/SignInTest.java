@@ -250,7 +250,7 @@ class SignInTest {
     String[] theirs = leaveForTheProvider();
     assertEquals(400, comeBack(mine[0], theirs[1]).statusCode());
     assertEquals(303, comeBack(theirs[0], theirs[1]).statusCode());
-    assertEquals(502, comeBack(theirs[0], theirs[1]).statusCode());
+    assertEquals(400, comeBack(theirs[0], theirs[1]).statusCode());
     assertEquals(400, comeBack(theirs[0] + "x", theirs[1]).statusCode());
     assertEquals(400, comeBack("other=1", theirs[1]).statusCode());
     assertEquals(400, send("GET", "/sign-in/callback").statusCode());

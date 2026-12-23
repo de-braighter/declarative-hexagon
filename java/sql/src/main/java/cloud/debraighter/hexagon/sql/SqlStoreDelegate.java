@@ -90,7 +90,7 @@ public class SqlStoreDelegate extends Part implements StoredSnapshot.Reader {
     call.checkApproval(resource.managedOutputs());
     boolean updated = write(call);
     if (!updated) refuse(call.expected(), call.input().path("id").asText());
-    if (!updated && (call.stored() != null || call.expectedState() != null)) {
+    if (!updated && find(call.input().path("id").asText()).isPresent()) {
       throw Problem.conflict("The stored item changed before the write");
     }
     call.output(updated ? call.input() : null);
@@ -215,9 +215,12 @@ public class SqlStoreDelegate extends Part implements StoredSnapshot.Reader {
       sql += " and " + REVISION + " is not distinct from ?";
       values.add(call.stored().revision());
     }
-    if (call.expectedState() != null) {
-      sql += " and " + column(resource.state()) + " = ?";
-      values.add(call.expectedState());
+    if (call.unchanged() != null) {
+      for (var property : call.unchanged().properties()) {
+        boolean empty = property.getValue().isNull();
+        sql += " and " + column(property.getKey()) + (empty ? " is null" : " = ?");
+        if (!empty) values.add(sqlValue(property.getValue()));
+      }
     }
     return execute(sql, values) > 0;
   }
