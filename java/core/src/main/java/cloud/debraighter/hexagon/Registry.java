@@ -25,6 +25,7 @@ public class Registry {
   BiFunction<Resource, Part, Part> actions;
   Messaging messaging;
   Pages pages;
+  DocumentCheck documents;
   SignIn signIn;
 
   public Registry(Aspect... aspects) {
@@ -78,6 +79,12 @@ public class Registry {
   /** Needed as soon as an operation of the contract asks for a person. */
   public Registry signIn(SignIn signIn) {
     this.signIn = signIn;
+    return this;
+  }
+
+  /** Who reads the documents that the weave file names. Without it the application declares none. */
+  public Registry documents(DocumentCheck documents) {
+    this.documents = documents;
     return this;
   }
 

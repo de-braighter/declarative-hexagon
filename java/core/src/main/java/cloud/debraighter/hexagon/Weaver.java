@@ -122,6 +122,7 @@ public final class Weaver {
     Weaver weaver = weaver(read, registries);
     if (weaver != null) {
       weaver.check();
+      weaver.documents();
       if (!weaver.files().isEmpty() && !read.name().isEmpty()) weaver.problems.add(NO_PAGES);
     }
     raise(read.file(), weaver == null ? read.declarations().problems() : weaver.problems);
@@ -222,6 +223,7 @@ public final class Weaver {
   private Application build(Path weaveFile) {
     List<Checked> checked = check();
     Map<String, Pages.File> files = files();
+    documents();
     checkSignIn(files);
     raise(weaveFile, problems);
     Map<String, Woven> woven = new TreeMap<>();
@@ -258,6 +260,12 @@ public final class Weaver {
 
   private List<Checked> check() {
     return declarations.resources().values().stream().map(this::check).toList();
+  }
+
+  /** A document shows an item of the contract, so the declarations have to be right first. */
+  private void documents() {
+    if (declarations.documents() != null && registry.documents == null) problems.add("documents needs the documents aspect in the registry");
+    if (registry.documents != null) registry.documents.check(declarations, problems);
   }
 
   /** Pages are made of the declarations, so these have to be right first. */

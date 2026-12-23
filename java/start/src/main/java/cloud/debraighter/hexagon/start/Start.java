@@ -13,6 +13,7 @@ import cloud.debraighter.hexagon.rest.Server;
 import cloud.debraighter.hexagon.security.OpenIdSignIn;
 import cloud.debraighter.hexagon.security.Provider;
 import cloud.debraighter.hexagon.sql.SqlStoreDelegate;
+import cloud.debraighter.hexagon.documents.DeclaredDocuments;
 import cloud.debraighter.hexagon.ui.UiPages;
 import java.io.IOException;
 import java.nio.file.Path;
@@ -94,6 +95,6 @@ public final class Start {
     dataSource.setURL("jdbc:h2:mem:" + database + ";DB_CLOSE_DELAY=-1");
     return new Registry(
         RestDelegate.aspect(), MessageDelegate.aspect(broker), CrudDelegate.aspect(), ApprovalDelegate.aspect(),
-        SqlStoreDelegate.aspect(dataSource));
+        SqlStoreDelegate.aspect(dataSource), new DeclaredDocuments().aspect());
   }
 }

@@ -121,6 +121,16 @@ sealed interface Expression {
     return value;
   }
 
+  /** The paths that an expression reads, in the order it names them. */
+  static List<String> paths(Expression expression) {
+    return switch (expression) {
+      case Path path -> List.of(path.path());
+      case Binary binary -> java.util.stream.Stream.concat(paths(binary.left()).stream(), paths(binary.right()).stream()).toList();
+      case Literal literal -> List.of();
+      case Call call -> call.arguments().stream().flatMap(argument -> paths(argument).stream()).toList();
+    };
+  }
+
   /** The rows of a list. A row that is no object stands under the name "value". */
   static List<Map<String, Object>> rows(Object value, String name) {
     if (!(value instanceof List<?> list)) throw new IllegalArgumentException("\"" + name + "\" is not a list");
