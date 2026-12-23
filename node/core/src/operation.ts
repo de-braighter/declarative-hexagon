@@ -2,7 +2,7 @@
 export interface Operation {
   /** As in a hook point, such as Create or Approve. */
   readonly name: string;
-  readonly method: string;
+  readonly method: HttpMethod;
   readonly isOnItem: boolean;
   /** The status of a successful answer. */
   readonly status: number;
@@ -21,7 +21,7 @@ const NO_CONTENT = 204;
 
 const crud = (
   name: string,
-  method: string,
+  method: HttpMethod,
   isOnItem: boolean,
   status: number,
   takesItem: boolean,
@@ -44,11 +44,12 @@ export const Operations = {
 
 const CRUD: readonly Operation[] = Object.values(Operations);
 
-const capitalized = (name: string): string => name.charAt(0).toUpperCase() + name.slice(1);
+/** The name with its first letter in capitals, such as Approve of approve. */
+export const withCapitalOf = (name: string): string => name.charAt(0).toUpperCase() + name.slice(1);
 
 /** An action on an existing item, such as approve; in a contract it is POST /things/{id}/approve. */
 export const actionNamed = (name: string): Operation => ({
-  name: capitalized(name),
+  name: withCapitalOf(name),
   method: HttpMethod.post,
   isOnItem: true,
   status: OK,
@@ -58,7 +59,7 @@ export const actionNamed = (name: string): Operation => ({
 
 /** The operation with this name as it appears in a hook point or the weave file, such as Create or approve. */
 export const operationNamed = (name: string): Operation =>
-  CRUD.find((operation) => operation.name === capitalized(name)) ?? actionNamed(name);
+  CRUD.find((operation) => operation.name === withCapitalOf(name)) ?? actionNamed(name);
 
 /** The CRUD operation of a method on the collection or on an item, if there is one. */
 export const crudOperationOf = (method: string, isOnItem: boolean): Operation | undefined =>

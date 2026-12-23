@@ -1,5 +1,5 @@
 import type { Access } from "./access.ts";
-import { type ContractReading, listText, resolvedIn } from "./contract-document.ts";
+import { type ContractReading, listText, targetOf } from "./contract-document.ts";
 import { answersTag, changesItem, type Input, propertiesOf, withComponents } from "./contract-operation.ts";
 import { isObject, isTrue, type Json, type JsonObject, memberOf, membersOf, textOf } from "./json.ts";
 import { type OperationSet, Operations, segmentOf } from "./operation.ts";
@@ -38,7 +38,8 @@ export interface CollectionFindings {
   readonly conditional: OperationSet;
 }
 
-const ON_ITEM_OF = (collection: string): RegExp =>
+/** The pattern of the path of one item of a collection, such as /things/{id}. */
+const itemPathOf = (collection: string): RegExp =>
   new RegExp(`^${collection.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}/\\{[^/{}]+\\}$`);
 
 /** The entry of a collection; undefined, and a problem, if its item schema does not do. */
@@ -61,7 +62,7 @@ export const entryOf = (
     return undefined;
   }
   const paths = memberOf(reading.document, "paths");
-  const list = resolvedIn(
+  const list = targetOf(
     reading,
     memberOf(memberOf(memberOf(memberOf(paths, path), "get"), "responses"), "200"),
   );
@@ -101,7 +102,7 @@ const versioningOf = (reading: ContractReading, path: string, found: CollectionF
 };
 
 const readOf = (reading: ContractReading, collection: string): Json | undefined => {
-  const onItem = ON_ITEM_OF(collection);
+  const onItem = itemPathOf(collection);
   const found = membersOf(memberOf(reading.document, "paths")).find(([path]) => onItem.test(path));
   return memberOf(found?.[1], "get");
 };

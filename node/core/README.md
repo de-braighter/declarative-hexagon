@@ -8,7 +8,7 @@ The rules stand behind a port, `CompileRules`. Without the package of the rules,
 
 ## Dependencies
 
-- `yaml` reads YAML, refuses a key twice at one place and follows aliases, as SnakeYAML does for Java.
+- `yaml` reads YAML. `yaml-scalar.ts` resolves its plain scalars as Jackson does for Java, by YAML 1.1, and `yaml-file.ts` reads a key twice and an alias as Java reads the file of each kind.
 - `ajv` checks the weave file against `schema/weave.schema.json` and a contract of OpenAPI 3.1 against its schema; `ajv-draft-04` checks OpenAPI 3.0, whose schema is of draft 4.
 
 ## What it leaves out

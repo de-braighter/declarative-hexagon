@@ -1,4 +1,4 @@
-import { type ContractReading, resolvedIn } from "./contract-document.ts";
+import { type ContractReading, targetOf } from "./contract-document.ts";
 import {
   elementsOf,
   isObject,
@@ -22,6 +22,10 @@ export interface Input {
   readonly isRequired: boolean;
 }
 
+/** Where a parameter of OpenAPI stands, as its member in says. */
+export const ParameterPlace = { query: "query", header: "header", path: "path", cookie: "cookie" } as const;
+export type ParameterPlace = (typeof ParameterPlace)[keyof typeof ParameterPlace];
+
 const QUERY_TYPES = new Set(["string", "integer", "number", "boolean"]);
 const SCHEMA_PREFIX = "#/components/schemas/";
 
@@ -30,7 +34,7 @@ export const propertiesOf = (reading: ContractReading, schema: Json | undefined)
   new Map(
     membersOf(memberOf(schema, "properties")).map(([name, property]) => [
       name,
-      resolvedIn(reading, property) ?? {},
+      targetOf(reading, property) ?? {},
     ]),
   );
 
@@ -46,7 +50,7 @@ export const inputOf = (
   where: string,
   body: Json | undefined,
 ): Input | undefined => {
-  const found = resolvedIn(
+  const found = targetOf(
     reading,
     memberOf(memberOf(memberOf(body, "content"), "application/json"), "schema"),
   );
@@ -72,13 +76,13 @@ export const listParametersOf = (
 ): ReadonlyMap<string, JsonObject> => {
   const parameters = new Map<string, JsonObject>();
   for (const reference of elementsOf(memberOf(operation, "parameters"))) {
-    const found = resolvedIn(reading, reference);
+    const found = targetOf(reading, reference);
     const parameter: JsonObject = { ...(isObject(found) ? found : {}) };
-    const schema = resolvedIn(reading, memberOf(parameter, "schema"));
+    const schema = targetOf(reading, memberOf(parameter, "schema"));
     const resolved: JsonObject = schema === undefined ? parameter : { ...parameter, schema };
     const name = textOf(memberOf(resolved, "name"));
     if (
-      textOf(memberOf(resolved, "in")) !== "query" ||
+      textOf(memberOf(resolved, "in")) !== ParameterPlace.query ||
       !QUERY_TYPES.has(textOf(memberOf(memberOf(resolved, "schema"), "type")))
     ) {
       reading.problems.push(
@@ -103,10 +107,10 @@ export const needsIfMatch = (
 ): boolean => {
   let isFound = false;
   for (const reference of elementsOf(memberOf(node, "parameters"))) {
-    const parameter = resolvedIn(reading, reference);
+    const parameter = targetOf(reading, reference);
     const isCondition =
       changesItem(operation) &&
-      textOf(memberOf(parameter, "in")) === "header" &&
+      textOf(memberOf(parameter, "in")) === ParameterPlace.header &&
       textOf(memberOf(parameter, "name")).toLowerCase() === "if-match";
     if (isCondition) {
       isFound = true;
@@ -138,7 +142,7 @@ export const checkPathParameter = (
   where: string,
   parameter: Json | undefined,
 ): void => {
-  if (textOf(memberOf(parameter, "in")) !== "path") {
+  if (textOf(memberOf(parameter, "in")) !== ParameterPlace.path) {
     reading.problems.push(`${where}: parameter '${textOf(memberOf(parameter, "name"))}' is not supported`);
   }
 };
@@ -149,7 +153,7 @@ export const answersTag = (
   node: Json | undefined,
   operation: Operation,
 ): boolean => {
-  const response = resolvedIn(reading, memberOf(memberOf(node, "responses"), String(operation.status)));
+  const response = targetOf(reading, memberOf(memberOf(node, "responses"), String(operation.status)));
   return membersOf(memberOf(response, "headers")).some(([name]) => name.toLowerCase() === "etag");
 };
 
@@ -162,14 +166,14 @@ export const schemaNamesOf = (
 ): readonly string[] => {
   const names: string[] = [];
   if (operation.name === Operations.create.name || operation.name === Operations.update.name) {
-    addName(reading, `${where} request`, resolvedIn(reading, memberOf(node, "requestBody")), false, names);
+    addName(reading, `${where} request`, targetOf(reading, memberOf(node, "requestBody")), false, names);
   }
   const response = memberOf(memberOf(node, "responses"), String(operation.status));
   if (response === undefined) {
     reading.problems.push(`${where}: the contract must declare response ${operation.status}`);
   } else if (operation.name !== Operations.delete.name) {
     const isList = operation.name === Operations.list.name;
-    addName(reading, `${where} response`, resolvedIn(reading, response), isList, names);
+    addName(reading, `${where} response`, targetOf(reading, response), isList, names);
   }
   return names;
 };

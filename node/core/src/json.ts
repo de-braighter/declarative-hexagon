@@ -22,8 +22,8 @@ export const membersOf = (value: Json | undefined): readonly (readonly [string, 
 export const elementsOf = (value: Json | undefined): readonly Json[] => (isList(value) ? value : []);
 
 /**
- * The text of a scalar, as Jackson's asText gives it: a number or a boolean as its text, and an empty text for
- * anything else. The Java build compares many members this way, so this build must too.
+ * The text of a scalar, as Jackson's asText gives it: a number or a boolean as its text, null as "null", and an
+ * empty text for anything else. The Java build compares many members this way, so this build must too.
  */
 export const textOf = (value: Json | undefined): string => {
   if (typeof value === "string") {
@@ -32,11 +32,14 @@ export const textOf = (value: Json | undefined): string => {
   if (typeof value === "number" || typeof value === "boolean") {
     return String(value);
   }
-  return "";
+  return value === null ? "null" : "";
 };
 
-/** Whether a member holds true, as Jackson's asBoolean reads it. */
-export const isTrue = (value: Json | undefined): boolean => value === true || value === "true";
+/** Whether a member holds true, as Jackson's asBoolean reads it: true, the text true, or a whole number but 0. */
+export const isTrue = (value: Json | undefined): boolean =>
+  value === true ||
+  (typeof value === "string" && value.trim() === "true") ||
+  (typeof value === "number" && Number.isInteger(value) && value !== 0);
 
 /** The number of members of an object or elements of a list, as Jackson's size counts them. */
 export const sizeOf = (value: Json | undefined): number => {

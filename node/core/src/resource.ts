@@ -2,7 +2,7 @@ import type { Access } from "./access.ts";
 import type { Versioning } from "./contract-entry.ts";
 import type { Input } from "./contract-operation.ts";
 import type { Json, JsonObject } from "./json.ts";
-import type { OperationSet } from "./operation.ts";
+import { type OperationSet, withCapitalOf } from "./operation.ts";
 import type { Transition } from "./weave-file.ts";
 
 /** The parts that every resource takes, unless the weave file names others. */
@@ -75,10 +75,8 @@ export const snakeCaseOf = (name: string): string =>
     .replaceAll("-", "_")
     .toLowerCase();
 
-const capitalized = (name: string): string => name.charAt(0).toUpperCase() + name.slice(1);
-
 /** The last segment of a path, such as things of /api/things. */
 export const lastSegmentOf = (path: string): string => path.slice(path.lastIndexOf("/") + 1);
 
 /** The name of an item that only messages describe, from its path. */
-export const itemNameOf = (path: string): string => capitalized(lastSegmentOf(path));
+export const itemNameOf = (path: string): string => withCapitalOf(lastSegmentOf(path));

@@ -13,7 +13,7 @@ const EMPTY: JsonObject = {};
  *
  * @param keepOwn whether references inside the file itself stay, because the reader follows them
  */
-export const inlined = (
+export const selfContainedOf = (
   file: string,
   value: Json,
   keepOwn: boolean,

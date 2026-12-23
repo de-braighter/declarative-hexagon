@@ -7,7 +7,7 @@ export interface ContractReading {
 }
 
 /** What a reference inside the document stands for; anything else stays as it is. */
-export const resolvedIn = (reading: ContractReading, value: Json | undefined): Json | undefined => {
+export const targetOf = (reading: ContractReading, value: Json | undefined): Json | undefined => {
   const reference = textOf(memberOf(value, "$ref"));
   return reference.startsWith("#/") ? valueAt(reading.document, reference.slice(1)) : value;
 };

@@ -1,0 +1,4 @@
+openapi: openapi.yaml
+resources:
+  /notes: &plain { table: notes }
+  /other: *plain

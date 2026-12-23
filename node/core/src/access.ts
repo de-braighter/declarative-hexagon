@@ -1,4 +1,4 @@
-import { type ContractReading, listText, reportOnce, resolvedIn } from "./contract-document.ts";
+import { type ContractReading, listText, reportOnce, targetOf } from "./contract-document.ts";
 import { isList, isObject, type Json, memberOf, membersOf, sizeOf, textOf } from "./json.ts";
 
 /** Who may call an operation, as security in the contract says. */
@@ -73,7 +73,7 @@ const reportNeedless = (
 
 const checkScheme = (reading: ContractReading, where: string, name: string, namesRoles: boolean): void => {
   const schemes = memberOf(memberOf(reading.document, "components"), "securitySchemes");
-  const scheme = resolvedIn(reading, memberOf(schemes, name));
+  const scheme = targetOf(reading, memberOf(schemes, name));
   if (scheme === undefined) {
     reportOnce(reading, `${where}: the contract declares no security scheme '${name}'`);
   } else if (textOf(memberOf(scheme, "type")) !== "http") {

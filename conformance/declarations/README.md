@@ -11,6 +11,7 @@ Every build must read a weave file and the contracts it names into the same mode
 - `refused` does not compare the words of the refusal: two YAML readers and two validators of JSON Schema word it differently.
 
 The examples come from `example/`, and the cases of mistakes from `fixtures/`, which borrow the contracts of `example/` where they can.
+Some fixtures hold how Java reads YAML, which every build must follow: scalars as YAML 1.1 reads them (`on` and `off` are booleans, `1_000` a number), and an alias in a weave file or an AsyncAPI contract as the name of its anchor, while one in an OpenAPI contract stands for what it names.
 
 ## What the cases leave out
 
@@ -18,6 +19,8 @@ The examples come from `example/`, and the cases of mistakes from `fixtures/`, w
 - The checks across parts: a file that would be its own part, a part without a weave file, and two parts that answer the same requests. They are made where the parts are woven.
 - Everything that needs a registry, such as a hook that is not registered.
 - Whether an entry of `hide` matches anything: that is checked where the parts are woven.
+- A contract that breaks the schema of OpenAPI in any other way than a field at the wrong place: two validators word such a mistake differently.
+- Four inputs where the Java build throws instead of naming a problem (#58); their cases follow the fix.
 
 ## Who reads them
 

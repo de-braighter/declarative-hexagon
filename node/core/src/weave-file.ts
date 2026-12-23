@@ -2,7 +2,7 @@ import type { ValidateFunction } from "ajv";
 import { Ajv2020 } from "ajv/dist/2020.js";
 import { elementsOf, isList, type Json, memberOf, membersOf, textOf } from "./json.ts";
 import { schemaOf } from "./openapi.ts";
-import { yamlOf } from "./yaml-file.ts";
+import { WEAVE, yamlOf } from "./yaml-file.ts";
 
 /** A weave file whose form its schema refuses. Nothing of it is read. */
 export class Refused extends Error {
@@ -80,7 +80,7 @@ const validatorOf = (): ValidateFunction => {
 
 /** Reads a weave file, or throws Refused or Unreadable. */
 export const weaveFileOf = (file: string): WeaveFile => {
-  const tree = yamlOf(file);
+  const tree = yamlOf(file, WEAVE);
   const validate = validatorOf();
   if (!validate(tree)) {
     const mistakes = (validate.errors ?? [])

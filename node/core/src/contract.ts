@@ -1,5 +1,5 @@
 import { type Access, accessOf } from "./access.ts";
-import { type ContractReading, resolvedIn } from "./contract-document.ts";
+import { type ContractReading, targetOf } from "./contract-document.ts";
 import { type CollectionFindings, type Entry, entryOf } from "./contract-entry.ts";
 import {
   answersTag,
@@ -86,7 +86,7 @@ const readPath = (
   const found = findings.get(collection) ?? emptyFindings();
   findings.set(collection, found);
   for (const parameter of elementsOf(memberOf(item, "parameters"))) {
-    checkPathParameter(reading, path, resolvedIn(reading, parameter));
+    checkPathParameter(reading, path, targetOf(reading, parameter));
   }
   if (memberOf(item, "$ref") !== undefined) {
     reading.problems.push(`${path}: $ref is not supported here`);
@@ -148,7 +148,7 @@ const readBody = (
 ): void => {
   const body = memberOf(node, "requestBody");
   if (operation.isAction && body !== undefined) {
-    const input: Input | undefined = inputOf(reading, where, resolvedIn(reading, body));
+    const input: Input | undefined = inputOf(reading, where, targetOf(reading, body));
     if (input !== undefined) {
       found.inputs.set(segmentOf(operation), input);
     }

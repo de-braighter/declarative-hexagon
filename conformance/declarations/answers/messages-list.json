@@ -1,0 +1,64 @@
+{
+  "model" : {
+    "title" : null,
+    "ui" : null,
+    "documents" : null,
+    "parts" : { },
+    "hide" : [ ],
+    "required" : { },
+    "channels" : {
+      "note.known" : {
+        "receive" : true,
+        "send" : false,
+        "payload" : {
+          "type" : "object",
+          "properties" : {
+            "id" : {
+              "type" : "string"
+            }
+          }
+        }
+      }
+    },
+    "resources" : {
+      "/notes" : {
+        "name" : "Notes",
+        "http" : false,
+        "operations" : [ "Create" ],
+        "schema" : {
+          "type" : "object",
+          "properties" : {
+            "id" : {
+              "type" : "string"
+            }
+          }
+        },
+        "properties" : [ "id" ],
+        "parameters" : { },
+        "countsTotal" : false,
+        "versioning" : {
+          "answered" : false,
+          "expected" : false
+        },
+        "access" : { },
+        "delegates" : {
+          "driving" : "rest",
+          "usecase" : "crud",
+          "driven" : "sql"
+        },
+        "table" : "notes",
+        "columns" : {
+          "id" : "id"
+        },
+        "state" : null,
+        "actions" : { },
+        "receive" : {
+          "note.known" : "create"
+        },
+        "send" : { },
+        "hooks" : { }
+      }
+    }
+  },
+  "problems" : [ ]
+}

@@ -5,7 +5,7 @@ import type { ErrorObject, ValidateFunction } from "ajv";
 import { Ajv2020 } from "ajv/dist/2020.js";
 import draft04 from "ajv-draft-04";
 import { type Json, memberOf, textOf } from "./json.ts";
-import { inlined } from "./references.ts";
+import { selfContainedOf } from "./references.ts";
 import { yamlOf } from "./yaml-file.ts";
 
 /** The folder of the schemas that every language shares. */
@@ -13,7 +13,7 @@ export const SCHEMA_FOLDER = join(dirname(fileURLToPath(import.meta.url)), "../.
 
 /** Reads a contract; what it borrows from another file is put in its place, and what cannot be followed is a problem. */
 export const contractOf = (file: string, problems: string[]): Json =>
-  inlined(file, yamlOf(file), true, yamlOf, problems);
+  selfContainedOf(file, yamlOf(file), true, yamlOf, problems);
 
 /** The keywords whose mistake means: a member at a place where OpenAPI does not know it. */
 const UNKNOWN_HERE = new Set(["unevaluatedProperties", "additionalProperties"]);

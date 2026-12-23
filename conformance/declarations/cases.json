@@ -189,6 +189,69 @@
         "weave": "conformance/declarations/fixtures/required-not-received/weave.yaml"
       },
       "answer": "answers/required-not-received.json"
+    },
+    {
+      "name": "bool-enum: off and on in a contract are booleans, as YAML 1.1 reads them",
+      "input": {
+        "weave": "conformance/declarations/fixtures/bool-enum/weave.yaml"
+      },
+      "answer": "answers/bool-enum.json"
+    },
+    {
+      "name": "bool-weave: off and on in a weave file are booleans, so its schema refuses them",
+      "input": {
+        "weave": "conformance/declarations/fixtures/bool-weave/weave.yaml"
+      },
+      "answer": "answers/bool-weave.json"
+    },
+    {
+      "name": "underscore-table: 1_000 is a number in YAML 1.1, so the schema refuses it as a table",
+      "input": {
+        "weave": "conformance/declarations/fixtures/underscore-table/weave.yaml"
+      },
+      "answer": "answers/underscore-table.json"
+    },
+    {
+      "name": "octal-table: 0o17 is no number in YAML 1.1, but a name that is not plain",
+      "input": {
+        "weave": "conformance/declarations/fixtures/octal-table/weave.yaml"
+      },
+      "answer": "answers/octal-table.json"
+    },
+    {
+      "name": "alias-weave: an alias in a weave file stands for the name of its anchor",
+      "input": {
+        "weave": "conformance/declarations/fixtures/alias-weave/weave.yaml"
+      },
+      "answer": "answers/alias-weave.json"
+    },
+    {
+      "name": "alias-asyncapi: an alias in an AsyncAPI contract stands for the name of its anchor",
+      "input": {
+        "weave": "conformance/declarations/fixtures/alias-asyncapi/weave.yaml"
+      },
+      "answer": "answers/alias-asyncapi.json"
+    },
+    {
+      "name": "readonly-one: readOnly: 1 counts as true",
+      "input": {
+        "weave": "conformance/declarations/fixtures/readonly-one/weave.yaml"
+      },
+      "answer": "answers/readonly-one.json"
+    },
+    {
+      "name": "null-enum: null among the states is written null",
+      "input": {
+        "weave": "conformance/declarations/fixtures/null-enum/weave.yaml"
+      },
+      "answer": "answers/null-enum.json"
+    },
+    {
+      "name": "messages-list: messages written as a list give their first message",
+      "input": {
+        "weave": "conformance/declarations/fixtures/messages-list/weave.yaml"
+      },
+      "answer": "answers/messages-list.json"
     }
   ]
 }

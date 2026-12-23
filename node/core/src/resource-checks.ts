@@ -20,7 +20,9 @@ export interface ResourceReading {
 }
 
 /** The changes that a message may bring, in their order. */
-export const CHANGES: readonly string[] = ["create", "update", "delete"];
+export const Change = { create: "create", update: "update", delete: "delete" } as const;
+export type Change = (typeof Change)[keyof typeof Change];
+export const CHANGES: readonly string[] = Object.values(Change);
 
 export const checkHooks = (reading: ResourceReading): void => {
   const { path, entry, parts, problems } = reading;
