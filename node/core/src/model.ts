@@ -1,0 +1,81 @@
+import { relative } from "node:path";
+import type { Access } from "./access.ts";
+import type { Channel } from "./channels.ts";
+import type { Declarations } from "./declarations.ts";
+import type { Json, JsonObject } from "./json.ts";
+import type { Action, Resource } from "./resource.ts";
+
+/**
+ * The declarations as JSON, in the form that conformance/declarations/ holds them, so that every build can be
+ * compared with the same answer.
+ *
+ * @param home the folder of the weave file, against which the paths of other files are written
+ */
+export const modelOf = (declarations: Declarations, home: string): JsonObject => ({
+  title: declarations.title ?? null,
+  ui: relativeOf(home, declarations.ui),
+  documents: relativeOf(home, declarations.documents),
+  parts: Object.fromEntries(
+    [...declarations.parts].map(([name, part]) => [
+      name,
+      { use: relativeOf(home, part.weaveFile), at: part.at ?? null },
+    ]),
+  ),
+  channels: sortedObjectOf(
+    new Map([...declarations.channels].map(([address, channel]) => [address, channelOf(channel)])),
+  ),
+  resources: sortedObjectOf(
+    new Map([...declarations.resources].map(([path, resource]) => [path, resourceOf(resource)])),
+  ),
+});
+
+const relativeOf = (home: string, file: string | undefined): string | null =>
+  file === undefined ? null : relative(home, file);
+
+const sortedObjectOf = (values: ReadonlyMap<string, Json>): JsonObject =>
+  Object.fromEntries([...values].sort(([first], [second]) => (first < second ? -1 : 1)));
+
+const sortedTexts = (values: Iterable<string>): readonly string[] => [...values].sort();
+
+const channelOf = (channel: Channel): JsonObject => ({
+  receive: channel.receive,
+  send: channel.send,
+  payload: channel.payload,
+});
+
+const resourceOf = (resource: Resource): JsonObject => ({
+  name: resource.name,
+  http: resource.http,
+  operations: sortedTexts(resource.operations.values().map((operation) => operation.name)),
+  schema: resource.schema,
+  properties: sortedTexts(resource.properties.keys()),
+  parameters: sortedObjectOf(resource.parameters),
+  countsTotal: resource.countsTotal,
+  versioning: { answered: resource.versioning.answered, expected: resource.versioning.expected },
+  access: sortedObjectOf(new Map([...resource.accesses].map(([name, access]) => [name, accessOf(access)]))),
+  delegates: {
+    driving: resource.parts.driving,
+    usecase: resource.parts.usecase,
+    driven: resource.parts.driven,
+  },
+  table: resource.table,
+  columns: sortedObjectOf(resource.columns),
+  state: resource.state ?? null,
+  actions: sortedObjectOf(new Map([...resource.actions].map(([name, action]) => [name, actionOf(action)]))),
+  receive: sortedObjectOf(resource.receive),
+  send: sortedObjectOf(resource.send),
+  hooks: sortedObjectOf(resource.hookNames),
+});
+
+const accessOf = (access: Access): JsonObject => ({
+  open: access.isOpen,
+  alternatives: access.alternatives.map((roles) => sortedTexts(roles)),
+});
+
+const actionOf = (action: Action): JsonObject => ({
+  from: sortedTexts(action.from),
+  to: action.to,
+  set: sortedObjectOf(action.set),
+  input:
+    action.input === undefined ? null : { required: action.input.isRequired, schema: action.input.schema },
+});
