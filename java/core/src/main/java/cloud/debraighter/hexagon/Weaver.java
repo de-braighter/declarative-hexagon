@@ -119,7 +119,7 @@ public final class Weaver {
     // Every part is checked before the first one is built, so a mistake in one leaves no other half started.
     Map<String, Registry> asked = new HashMap<>();
     Function<String, Registry> once = part -> asked.computeIfAbsent(part, registries);
-    check(read, once);
+    checked(read, once);
     Description description = description(read);
     Application built = build(read, once, Map.of());
     return new Application(built.resources(), built.files(), built.signIn(), built.parts(), description.hidden());
@@ -141,7 +141,8 @@ public final class Weaver {
     List<String> problems = new ArrayList<>();
     claims(read, problems);
     raise(weaveFile, problems);
-    check(read, registries);
+    Map<String, Registry> asked = new HashMap<>();
+    checked(read, part -> asked.computeIfAbsent(part, registries));
     description(read);
   }
 
@@ -176,6 +177,46 @@ public final class Weaver {
     }
     raise(read.file(), weaver == null ? read.declarations().problems() : weaver.problems);
     read.parts().values().forEach(part -> check(part, registries));
+  }
+
+  /** Checks every file, and says with a mistake which places nobody has filled. */
+  private static void checked(Read read, Function<String, Registry> registries) {
+    try {
+      check(read, registries);
+    } catch (IllegalArgumentException e) {
+      Set<String> open = new TreeSet<>();
+      open(read, registries, open);
+      if (open.isEmpty()) throw e;
+      throw new IllegalArgumentException(e.getMessage() + "\nStill open: " + String.join(", ", open)
+          + ". Somebody has to bring these before the application can run, see Weaver.describe.", e);
+    }
+  }
+
+  /**
+   * The places of {@link Description#open()} that the registries do not fill: no registry for the part, no
+   * adapter of the name the weave file asks for, or nobody who carries messages.
+   */
+  public static Set<String> open(Path weaveFile, Function<String, Registry> registries) throws IOException {
+    Read read = read(weaveFile, "", new ArrayDeque<>());
+    Set<String> open = new TreeSet<>();
+    open(read, registries, open);
+    return open;
+  }
+
+  private static void open(Read read, Function<String, Registry> registries, Set<String> open) {
+    Registry registry = registries.apply(read.name());
+    for (Resource resource : read.declarations().resources().values()) {
+      if (resource.http() && (registry == null || !registry.driving.containsKey(resource.delegates().driving()))) {
+        open.add(Description.HTTP);
+      }
+      if ((!resource.receive().isEmpty() || !resource.send().isEmpty()) && (registry == null || registry.messaging == null)) {
+        open.add(Description.BROKER);
+      }
+      if (registry == null || !registry.driven.containsKey(resource.delegates().driven())) {
+        open.add(read.name().isEmpty() ? Description.STORE : read.name() + "." + Description.STORE);
+      }
+    }
+    read.parts().values().forEach(part -> open(part, registries, open));
   }
 
   private static final String NO_PAGES = "the pages of a part are not served yet, so its registry must have none";
