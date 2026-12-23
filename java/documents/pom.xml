@@ -9,14 +9,14 @@
     <version>0.1.0-SNAPSHOT</version>
   </parent>
   <artifactId>hexagon-documents</artifactId>
-  <description>The neutral model of a document, built from a definition and an item. Needs nothing but Java.</description>
+  <description>The documents of an application: the neutral model of a document, built from a definition and an item, and the file that declares the documents of the resources.</description>
 
   <dependencies>
+    <!-- Only DeclaredDocuments needs it, to read the file and the contract. The model itself needs nothing but Java. -->
     <dependency>
-      <groupId>com.fasterxml.jackson.core</groupId>
-      <artifactId>jackson-databind</artifactId>
-      <version>2.22.4</version>
-      <scope>test</scope>
+      <groupId>cloud.debraighter</groupId>
+      <artifactId>hexagon-core</artifactId>
+      <version>${project.version}</version>
     </dependency>
     <dependency>
       <groupId>org.junit.jupiter</groupId>
