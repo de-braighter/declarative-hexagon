@@ -21,14 +21,16 @@ final class RuleExampleData {
   static final TypeReference<Map<String, Object>> FACTS = new TypeReference<>() {};
   static final Path FIXTURES = Path.of("src/test/resources/rule-examples");
   private static final Path EXAMPLES = Path.of("../../example");
+  static final Path RENEWAL = EXAMPLES.resolve("renewal");
 
   private RuleExampleData() {}
 
   static Map<String, Path> libraries(Path directory) throws IOException {
     Map<String, Path> libraries = new LinkedHashMap<>();
-    for (String name : List.of("rules", "credit", "renewal", "collections", "operations")) {
+    for (String name : List.of("rules", "credit", "collections", "operations")) {
       libraries.put(name, FIXTURES.resolve(name + ".yaml"));
     }
+    libraries.put("renewal", RENEWAL.resolve("rules.yaml"));
     libraries.put("versions", FIXTURES.resolve("term_versions.yaml"));
     var variants = JSON.readTree(FIXTURES.resolve("variants.json").toFile());
     for (var variant : variants.properties()) {
@@ -49,6 +51,6 @@ final class RuleExampleData {
     return Map.of("shop", EXAMPLES.resolve("shop/openapi.yaml"),
         "library", EXAMPLES.resolve("library/openapi.yaml"),
         "billing", FIXTURES.resolve("invoices.openapi.yaml"),
-        "renewal", FIXTURES.resolve("renewal.openapi.yaml"));
+        "openapi", RENEWAL.resolve("openapi.yaml"));
   }
 }

@@ -35,8 +35,7 @@ public final class RuleSource {
     validateNames(packageName, className);
     String helperPackage = packageName + ".rulekernel";
     Path folder = sourceRoot.resolve(packageName.replace('.', '/'));
-    String body = "public final class " + className + " {\n"
-        + "  private " + className + "() {}\n\n" + method(plan) + "}\n";
+    String body = body(plan, className);
     Map<Path, String> sources = new LinkedHashMap<>();
     sources.put(folder.resolve("rulekernel/Kernel.java"), helperSource(helperPackage, MARK));
     sources.put(folder.resolve(className + ".java"), Source.file(header, packageName, Map.of("Kernel", helperPackage), body));
@@ -70,6 +69,12 @@ public final class RuleSource {
       if (!source.contains(PACKAGE)) throw new IOException("Unexpected package in " + SOURCE);
       return header + source.replace(PACKAGE, "package " + packageName + ";");
     }
+  }
+
+  /** One independently callable rule class, used by both generators. */
+  static String body(Kernel.Plan plan, String className) {
+    return "public final class " + className + " {\n"
+        + "  private " + className + "() {}\n\n" + method(plan) + "}\n";
   }
 
   /** A direct Java method, with the same typed contracts used by the interpreter. */

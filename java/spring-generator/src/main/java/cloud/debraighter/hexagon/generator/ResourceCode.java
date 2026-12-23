@@ -130,14 +130,16 @@ final class ResourceCode {
   }
 
   String table() {
-    return "\ncreate table if not exists \"" + resource.table() + "\" (\n"
+    String table = "\"" + resource.table() + "\"";
+    return "\ncreate table if not exists " + table + " (\n"
         + fields.values().stream().map(field -> "  " + column(field.name()) + " " + switch (field.type()) {
           case "Long" -> "bigint";
           case "BigDecimal" -> "decfloat";
           case "Boolean" -> "boolean";
           default -> "varchar";
         } + (field.name().equals("id") ? " primary key" : "")).collect(joining(",\n"))
-        + "\n);";
+        + "\n);" + (resource.usesStoredRule()
+        ? "\nalter table " + table + " add column if not exists " + revisionColumn() + " varchar;" : "");
   }
 
   // The item
@@ -329,11 +331,18 @@ final class ResourceCode {
     }
     if (has(Operation.UPDATE)) {
       methods.append("\n  public ").append(type).append(" update(String id, ").append(type).append(" ").append(item).append(") {\n");
-      if (readsBeforeUpdate()) methods.append("    ").append(type).append(" existing = found(id, repository.find(id));\n");
+      if (resource.usesStoredRule()) {
+        methods.append("    var snapshot = repository.snapshot(id);\n")
+            .append("    ").append(type).append(" existing = snapshot.item();\n");
+      } else if (readsBeforeUpdate()) {
+        methods.append("    ").append(type).append(" existing = found(id, repository.find(id));\n");
+      }
       methods.append("    ").append(item).append(" = ").append(create(type, fields.values(), field ->
               field.name().equals("id") ? "id" : (field.readOnly() ? "existing" : item) + "." + field.name() + "()"))
           .append(";\n").append(hook("usecase", "before", Operation.UPDATE, item))
-          .append(changed(Operation.UPDATE, "found(id, repository.update(" + item + "))")).append("  }\n");
+          .append(changed(Operation.UPDATE, resource.usesStoredRule()
+              ? "repository.update(" + item + ", snapshot)" : "found(id, repository.update(" + item + "))"))
+          .append("  }\n");
     }
     if (has(Operation.DELETE)) {
       methods.append("\n  public ").append(type).append(" delete(String id) {\n")
@@ -433,23 +442,28 @@ final class ResourceCode {
       }
       methods.append(";\n  }\n");
     }
+    if (resource.usesStoredRule()) {
+      methods.append(snapshot(table));
+    }
     if (has(Operation.CREATE)) {
       methods.append("\n  ").append(type).append(" insert(").append(type).append(" ").append(item).append(") {\n")
           .append(hook("driven", "before", Operation.CREATE, item))
           .append("    jdbc.sql(\"\"\"\n        insert into ").append(table).append(" (")
-          .append(fields.keySet().stream().map(this::column).collect(joining(", "))).append(")\n        values (")
-          .append(fields.keySet().stream().map(name -> ":" + name).collect(joining(", "))).append(")\"\"\")\n")
-          .append(bound()).append("        .update();\n").append(hook("driven", "after", Operation.CREATE, item))
+          .append(fields.keySet().stream().map(this::column).collect(joining(", ")));
+      if (resource.usesStoredRule()) methods.append(", ").append(revisionColumn());
+      methods.append(")\n        values (")
+          .append(fields.keySet().stream().map(name -> ":" + name).collect(joining(", ")));
+      if (resource.usesStoredRule()) methods.append(", :").append(revisionParameter("new"));
+      methods.append(")\"\"\")\n").append(bound());
+      if (resource.usesStoredRule()) methods.append(bindRevision());
+      methods.append("        .update();\n").append(hook("driven", "after", Operation.CREATE, item))
           .append("    return ").append(item).append(";\n  }\n");
     }
-    if (updates()) {
-      methods.append("\n  /** Empty if there is no such item. */\n  Optional<").append(type).append("> update(").append(type).append(" ").append(item).append(") {\n")
-          .append(hook("driven", "before", Operation.UPDATE, item))
-          .append("    int updated = jdbc.sql(\"\"\"\n        update ").append(table).append("\n        set ")
-          .append(fields.keySet().stream().filter(name -> !name.equals("id")).map(name -> column(name) + " = :" + name).collect(joining(", ")))
-          .append("\n        where ").append(column("id")).append(" = :id\"\"\")\n").append(bound()).append("        .update();\n")
-          .append("    if (updated == 0) return Optional.empty();\n").append(hook("driven", "after", Operation.UPDATE, item))
-          .append("    return Optional.of(").append(item).append(");\n  }\n");
+    if (resource.usesStoredRule()) {
+      methods.append(update(table, true));
+    }
+    if (updates() && (!resource.usesStoredRule() || operations.stream().anyMatch(operation -> operation.action))) {
+      methods.append(update(table, false));
     }
     if (has(Operation.DELETE)) {
       methods.append("\n  void delete(String id) {\n").append(hook("driven", "before", Operation.DELETE, "id"))
@@ -457,11 +471,82 @@ final class ResourceCode {
           .append(" = :id\"\"\")\n        .param(\"id\", id)\n        .update();\n")
           .append(hook("driven", "after", Operation.DELETE, "id")).append("  }\n");
     }
-    if (methods.indexOf("::map)") >= 0) {
+    if (methods.indexOf("::map)") >= 0 || resource.usesStoredRule()) {
       methods.append("\n  private static ").append(type).append(" map(ResultSet row, int number) throws SQLException {\n    return ")
           .append(create(type, fields.values(), this::fromRow)).append(";\n  }\n");
     }
     return "@Repository\n" + classWith(type + "Repository", dependencies("JdbcClient", "jdbc"), methods);
+  }
+
+  /** Reads the item and private revision together, from the authoritative SQL row. */
+  private String snapshot(String table) {
+    String snapshotType = type + "Snapshot";
+    return "\n  record " + snapshotType + "(" + type + " item, String revision) {}\n"
+        + "\n  " + snapshotType + " snapshot(String id) {\n"
+        + "    return jdbc.sql(\"\"\"\n        select * from " + table + " where " + column("id")
+        + " = :id\"\"\")\n        .param(\"id\", id)\n"
+        + "        .query((row, number) -> new " + snapshotType + "(map(row, number), row.getString("
+        + Names.string(Resource.REVISION_COLUMN) + ")))\n        .optional()\n        .orElseThrow(() -> "
+        + (http ? "new ResponseStatusException(HttpStatus.NOT_FOUND, " : "new NoSuchElementException(")
+        + "\"No item with id \" + id));\n  }\n";
+  }
+
+  private String update(String table, boolean conditional) {
+    StringBuilder method = new StringBuilder("\n");
+    if (conditional) {
+      method.append("  ").append(type).append(" update(").append(type).append(" ").append(item)
+          .append(", ").append(type).append("Snapshot snapshot) {\n    ").append(type)
+          .append(" approved = ").append(item).append(";\n");
+    } else {
+      method.append("  /** Empty if there is no such item. */\n  Optional<").append(type).append("> update(")
+          .append(type).append(" ").append(item).append(") {\n");
+    }
+    method.append(hook("driven", "before", Operation.UPDATE, item));
+    if (conditional) {
+      String name = resource.hookNames().get("usecase.beforeUpdate");
+      method.append("    ").append(hookType(name)).append(".ensureApproved(approved, ").append(item).append(");\n");
+    }
+    method.append("    int updated = jdbc.sql(\"\"\"\n        update ").append(table).append("\n        set ")
+        .append(fields.keySet().stream().filter(name -> !name.equals("id"))
+            .map(name -> column(name) + " = :" + name).collect(joining(", ")));
+    if (resource.usesStoredRule()) {
+      method.append(fields.size() > 1 ? ", " : "").append(revisionColumn()).append(" = :").append(revisionParameter("new"));
+    }
+    method.append("\n        where ").append(column("id")).append(" = :id");
+    if (conditional) {
+      method.append(" and ").append(revisionColumn()).append(" is not distinct from :").append(revisionParameter("expected"));
+    }
+    method.append("\"\"\")\n").append(bound());
+    if (resource.usesStoredRule()) method.append(bindRevision());
+    if (conditional) {
+      method.append("        .param(").append(Names.string(revisionParameter("expected")))
+          .append(", snapshot.revision(), java.sql.Types.VARCHAR)\n");
+    }
+    method.append("        .update();\n");
+    if (conditional) {
+      method.append("    if (updated == 0) throw ")
+          .append(http ? "new ResponseStatusException(HttpStatus.CONFLICT, " : "new IllegalStateException(")
+          .append("\"The stored item changed after rule approval\");\n");
+    } else {
+      method.append("    if (updated == 0) return Optional.empty();\n");
+    }
+    method.append(hook("driven", "after", Operation.UPDATE, item));
+    return method.append("    return ").append(conditional ? item : "Optional.of(" + item + ")")
+        .append(";\n  }\n").toString();
+  }
+
+  private String revisionColumn() {
+    return "\"" + Resource.REVISION_COLUMN + "\"";
+  }
+
+  private String revisionParameter(String kind) {
+    String name = "__hexagon_" + kind + "_revision";
+    while (fields.containsKey(name)) name += "_";
+    return name;
+  }
+
+  private String bindRevision() {
+    return "        .param(" + Names.string(revisionParameter("new")) + ", UUID.randomUUID().toString())\n";
   }
 
   private String findAll() {
@@ -620,7 +705,8 @@ final class ResourceCode {
     if (name == null) return "";
     if (resource.ruleBindings().containsKey(name)) {
       placed.add(key);
-      return "    " + hookType(name) + ".check(" + variable + ");\n";
+      return "    " + hookType(name) + ".check(" + variable
+          + (resource.ruleBindings().get(name).usesStored() ? ", existing" : "") + ");\n";
     }
     boolean before = phase.equals("before");
     boolean carriesItem = operation == Operation.CREATE || operation == Operation.UPDATE;
@@ -636,7 +722,8 @@ final class ResourceCode {
   /** Neither one of the names in the code nor the item itself. */
   private String hookVariable(String name) {
     String variable = Names.variable(name, "Hook");
-    return variable.equals(item) || parameters.containsKey(variable) ? variable + "Hook" : variable;
+    return variable.equals(item) || parameters.containsKey(variable) || Set.of("snapshot", "approved").contains(variable)
+        ? variable + "Hook" : variable;
   }
 
   private void use(String key, String name, Kind kind) {

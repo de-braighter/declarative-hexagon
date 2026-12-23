@@ -13,6 +13,7 @@ import cloud.debraighter.hexagon.QueryHook;
 import cloud.debraighter.hexagon.Registry;
 import cloud.debraighter.hexagon.Resource;
 import cloud.debraighter.hexagon.SearchParameters;
+import cloud.debraighter.hexagon.StoredSnapshot;
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.node.JsonNodeFactory;
 import com.fasterxml.jackson.databind.node.ObjectNode;
@@ -26,20 +27,24 @@ import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
+import java.util.UUID;
 import javax.sql.DataSource;
 
 /** The driven adapter for every resource, speaking SQL: one table, one column per property. */
-public class SqlStoreDelegate extends Part {
+public class SqlStoreDelegate extends Part implements StoredSnapshot.Reader {
   private record Column(String name, String type) {}
 
+  private static final String REVISION = quote(Resource.REVISION_COLUMN);
   private final DataSource dataSource;
   private final String table;
+  private final boolean tracksRevision;
   private final Map<String, Column> columns = new LinkedHashMap<>();
 
   public SqlStoreDelegate(Resource resource, DataSource dataSource) {
     super(resource, Hook.Layer.DRIVEN);
     this.dataSource = dataSource;
     this.table = quote(resource.table());
+    this.tracksRevision = resource.usesStoredRule();
     resource.properties().forEach((property, schema) ->
         columns.put(property, new Column(
             quote(resource.columns().get(property)), sqlType(property, schema))));
@@ -63,7 +68,12 @@ public class SqlStoreDelegate extends Part {
 
   @Override
   protected void update(Call<ObjectNode, ObjectNode> call) {
-    call.output(update(call.input()) ? call.input() : null);
+    call.checkApproval();
+    boolean updated = update(call.input(), call.stored());
+    if (!updated && call.stored() != null) {
+      throw Problem.conflict("The stored item changed before the write");
+    }
+    call.output(updated ? call.input() : null);
   }
 
   @Override
@@ -132,18 +142,40 @@ public class SqlStoreDelegate extends Part {
     return query(sql, List.of(id), this::item).stream().findFirst();
   }
 
+  @Override
+  public StoredSnapshot snapshot(String id) {
+    if (!tracksRevision) throw new IllegalStateException("This store does not track revisions");
+    String sql = "select * from " + table + " where " + column("id") + " = ?";
+    return query(sql, List.of(id), row ->
+        new StoredSnapshot(item(row), row.getString(Resource.REVISION_COLUMN))).stream().findFirst().orElse(null);
+  }
+
   private void insert(ObjectNode item) {
     String names = columns.values().stream().map(Column::name).collect(joining(", "));
     String marks = columns.values().stream().map(c -> "?").collect(joining(", "));
-    execute("insert into " + table + " (" + names + ") values (" + marks + ")", values(item));
+    List<Object> values = values(item);
+    if (tracksRevision) {
+      names += ", " + REVISION;
+      marks += ", ?";
+      values.add(UUID.randomUUID().toString());
+    }
+    execute("insert into " + table + " (" + names + ") values (" + marks + ")", values);
   }
 
-  private boolean update(ObjectNode item) {
+  private boolean update(ObjectNode item, StoredSnapshot stored) {
     String assignments = columns.values().stream().map(c -> c.name() + " = ?").collect(joining(", "));
     List<Object> values = values(item);
+    if (tracksRevision) {
+      assignments += ", " + REVISION + " = ?";
+      values.add(UUID.randomUUID().toString());
+    }
     values.add(item.path("id").asText());
-    return execute(
-        "update " + table + " set " + assignments + " where " + column("id") + " = ?", values) > 0;
+    String sql = "update " + table + " set " + assignments + " where " + column("id") + " = ?";
+    if (stored != null) {
+      sql += " and " + REVISION + " is not distinct from ?";
+      values.add(stored.revision());
+    }
+    return execute(sql, values) > 0;
   }
 
   private boolean delete(String id) {
@@ -156,6 +188,9 @@ public class SqlStoreDelegate extends Part {
     execute(
         "create table if not exists " + table + " (" + definitions + ", primary key (" + column("id") + "))",
         List.of());
+    if (tracksRevision) {
+      execute("alter table " + table + " add column if not exists " + REVISION + " varchar", List.of());
+    }
   }
 
   private List<Object> values(ObjectNode row) {

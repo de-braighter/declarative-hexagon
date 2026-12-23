@@ -79,10 +79,61 @@ The schema subset includes the shapes and constraints used by the examples. Unsu
 
 ## Binding the rule to a write
 
-A current write hook binds required writable non-null scalar fields from the proposed item. Its rule returns a Boolean.
-The property must supply values within the rule's declared input contract, including any enumeration and value bounds.
-The binding identifies each source with `proposed.<property>`. The supported points are `usecase.beforeCreate` and `usecase.beforeUpdate`.
+A write hook selects a named rule with `rule` or a named composition with `composition`. The selected result must be Boolean.
+Each binding supplies exactly the declared argument names. The supported points are `usecase.beforeCreate` and `usecase.beforeUpdate`.
+
+| Source | Meaning |
+| --- | --- |
+| `proposed.<property>` | A required writable scalar field of the validated proposal. |
+| `stored.<property>` | A required readable scalar field from the existing row identified by the request. Only before-update with CRUD and SQL delegates may use this source. |
+| `context.<name>` | A fixed scalar fact declared in the top-level `context` map in Weave. |
+
+Each field must be non-null and supply values within the rule's declared input contract, including any enumeration and value bounds.
+Context values are checked against the contract at load time. They are fixed for each loaded release.
 Invalid rules or bindings stop the application or generation. Request schema errors return HTTP 400 before the rule runs.
+
+The [renewal Weave](../example/renewal/weave.yaml) registers existing agreements at their original limit and binds a composed activation decision to an update.
+The operation comes from Weave. The prior duration comes from storage. The proposed agreement supplies the remaining application facts.
+
+```yaml
+compositions: compositions.yaml
+context:
+  operation: Renew
+resources:
+  /contracts:
+    hooks:
+      usecase.beforeCreate: registerAgreement
+      usecase.beforeUpdate: activateRenewal
+    ruleBindings:
+      registerAgreement:
+        rule: registerTerm
+        inputs: {months: proposed.months}
+      activateRenewal:
+        composition: activation
+        inputs:
+          operation: context.operation
+          previousMonths: stored.months
+          months: proposed.months
+          score: proposed.score
+          overdueDays: proposed.overdueDays
+          years: proposed.years
+          listCents: proposed.listCents
+          costCents: proposed.costCents
+          signed: proposed.signed
+```
+
+The composed activation uses the term, credit, discount, price, margin and route rules. Acceptance and a signature permit the write.
+Review or decline returns HTTP 422. The demonstration supplies credit and pricing facts through the request contract.
+
+Before evaluating a stored-fact rule, SQL reads the authoritative row and a private revision together. A missing row returns HTTP 404.
+The conditional write checks that revision and assigns a new one. A competing write or a change to approved proposal inputs returns HTTP 409.
+Both Java paths preserve the same stored facts for that evaluation. Existing rows without a revision acquire one on their next approved write.
+The revision column is private to SQL. Each writer of that table must use the same protocol. A second Weave resource may not alias a revision-protected table.
+The snapshot read accesses storage directly. A revision-bound resource must not declare driven read hooks.
+Driven update hooks may transform unrelated fields. Changing an approved input after the rule ran stops the write with HTTP 409.
+
+The [HTTP tests](../java/spring-examples/src/test/java/cloud/debraighter/hexagon/examples/RenewalBindingTest.java) run the same example using standalone, Slim and Readable.
+They change the discount from 10 to 15 and 20 percent, then switch the context to amendment. They check migration, rejected writes and a competing database writer.
 
 ## Execution
 
@@ -106,8 +157,8 @@ It compiles with JDK 21 alone. Numeric results are reduced rational values. `Rat
 ## Compose complete rules
 
 A composition links each input of a rule to an external fact or to the result of another named rule. The expression language stays the same.
-The [renewal example](../java/spring-examples/src/test/resources/rule-examples/renewal.yaml) contains complete rules for term protection, credit, discount, price, margin and the final decision.
-The [composition document](../java/spring-examples/src/test/resources/rule-examples/renewal-compositions.yaml) names the desired result and the trusted facts needed from the caller.
+The [renewal example](../example/renewal/rules.yaml) contains complete rules for term protection, credit, discount, price, margin and the final decision.
+The [composition document](../example/renewal/compositions.yaml) names the desired result and the trusted facts needed from the caller.
 
 ```yaml
 offer:
@@ -119,7 +170,7 @@ renewal:
 ```
 
 The `boundQuote` rule receives the calculated discount, price and decision. The `instructions` rule uses the same decision for activation and approval.
-Both return records declared in the [renewal OpenAPI schema](../java/spring-examples/src/test/resources/rule-examples/renewal.openapi.yaml).
+Both return records declared in the [renewal OpenAPI schema](../example/renewal/openapi.yaml).
 The `combinedRenewal` rule receives these two results and returns one record with both.
 
 ```mermaid
@@ -141,9 +192,9 @@ flowchart LR
 Compile the library and link the compositions to it before execution.
 
 ```java
-var rules = RuleCompiler.compile(Path.of("renewal.yaml"),
-    Map.of("renewal", Path.of("renewal.openapi.yaml")));
-var compositions = RuleComposition.compile(Path.of("renewal-compositions.yaml"), rules);
+var rules = RuleCompiler.compile(Path.of("example/renewal/rules.yaml"),
+    Map.of("openapi", Path.of("example/renewal/openapi.yaml")));
+var compositions = RuleComposition.compile(Path.of("example/renewal/compositions.yaml"), rules);
 Object result = compositions.get("renewal").run(facts);
 
 CompositionSource.write(compositions.get("renewal"),
@@ -170,7 +221,8 @@ The [composition tests](../java/spring-examples/src/test/java/cloud/debraighter/
 
 The tests also tighten a constituent guard and attempt to supply a fabricated intermediate result. Both execution paths reject these inputs.
 
-The composition API executes decisions and generates independent Java code. Binding compositions to Weave hooks, stored-state inputs, policy version selection, persistence and delivery recovery remain separate work.
+The composition API executes decisions and generates independent Java code. A composition with a Boolean result can also be bound to a Weave write hook.
+Policy version selection, storing arbitrary rule outputs and delivery recovery remain separate work.
 An explicit JsonLogic provider is also outside this implementation.
 
 ## Check all three

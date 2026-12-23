@@ -1,3 +1,9 @@
+# Register an existing agreement under its original term limit.
+registerTerm:
+  inputs: {months: integer}
+  returns: boolean
+  result: months > 0 and months <= 60
+
 # Illustrative terms for an existing V1 contract without pauses.
 termAllowed:
   inputs: {operation: &operations [Amend, Renew], previousMonths: integer, months: integer}
@@ -69,7 +75,7 @@ renewal:
 # The external binding resolves named inputs from complete sibling rules.
 boundQuote:
   inputs: {discountPct: integer, netCents: integer, route: *routes}
-  returns: renewal#/components/schemas/Quote
+  returns: openapi#/components/schemas/Quote
   result: *offerFields
 
 activation:
@@ -84,15 +90,15 @@ reviewAmount:
 
 instructions:
   inputs: {route: *routes, activation: boolean, reviewAmount: integer}
-  returns: renewal#/components/schemas/Instructions
+  returns: openapi#/components/schemas/Instructions
   result: {decision: route, activate: activation, reviewCents: reviewAmount}
 
 # Both composed decisions become inputs of a further rule.
 combinedRenewal:
   inputs:
-    boundQuote: renewal#/components/schemas/Quote
-    instructions: renewal#/components/schemas/Instructions
-  returns: renewal#/components/schemas/Renewal
+    boundQuote: openapi#/components/schemas/Quote
+    instructions: openapi#/components/schemas/Instructions
+  returns: openapi#/components/schemas/Renewal
   result: {quote: boundQuote, instructions: instructions}
 
 # The optional prefix check supplies one trusted boolean.

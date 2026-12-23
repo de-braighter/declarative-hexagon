@@ -31,7 +31,7 @@ final class Names {
   /** The names of fields and local variables in the generated code. */
   private static final Set<String> TAKEN = Set.of("broker", "conditions", "existing", "from", "id", "items", "jdbc",
       "message", "number", "order", "page", "parameters", "repository", "row", "search", "sender", "service", "sql",
-      "total", "updated", "validator", "violations");
+      "total", "updated", "validator", "violations", "snapshot", "approved");
 
   /** A variable name, with a suffix if it is taken. */
   static String variable(String name, String suffix) {

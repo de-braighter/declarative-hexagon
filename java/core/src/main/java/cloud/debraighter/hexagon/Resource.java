@@ -50,6 +50,9 @@ public record Resource(
 
   public record Delegates(String driving, String usecase, String driven) {}
 
+  /** Reserved physical column used by SQL adapters for conditional writes. */
+  public static final String REVISION_COLUMN = "__hexagon_revision";
+
   /** From which states an action is allowed and to which state it leads. */
   public record Transition(List<String> from, String to) {}
 
@@ -75,6 +78,10 @@ public record Resource(
 
   public boolean readOnly(String property) {
     return properties.get(property).path("readOnly").asBoolean();
+  }
+
+  public boolean usesStoredRule() {
+    return ruleBindings.values().stream().anyMatch(RuleBinding::usesStored);
   }
 
   Resource woven(Map<Hook.Point, Hook<?, ?>> hooks, QueryHook queryHook) {

@@ -17,6 +17,7 @@ public abstract class Part {
   }
 
   public final <I, O> void handle(Call<I, O> call) {
+    prepare(call);
     resource.run(layer, Hook.Phase.BEFORE, call); // hook, does nothing by default
     call.operation().work.apply(this, call); // apply: the work of this part
     resource.run(layer, Hook.Phase.AFTER, call); // hook, does nothing by default
@@ -28,6 +29,9 @@ public abstract class Part {
     handle(call);
     return call.output();
   }
+
+  /** Supplies facts needed by a part's before hook. */
+  protected void prepare(Call<?, ?> call) {}
 
   protected void list(Call<Query, Page> call) {
     throw notOffered(call);
