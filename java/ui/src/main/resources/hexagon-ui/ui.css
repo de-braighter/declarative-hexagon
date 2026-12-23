@@ -171,6 +171,10 @@ input[type="checkbox"] {
   color: var(--bad);
   margin: 0;
 }
+.problem button {
+  display: block;
+  margin-top: 8px;
+}
 .problem:empty {
   display: none;
 }

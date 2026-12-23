@@ -22,11 +22,11 @@ record Http(URI base) {
     return send(method, path, body == null ? "" : body.toString());
   }
 
-  Answer send(String method, String path, String body) throws IOException, InterruptedException {
-    var response = CLIENT.send(
-        HttpRequest.newBuilder(base.resolve(path)).header("Content-Type", "application/json")
-            .method(method, BodyPublishers.ofString(body)).build(),
-        BodyHandlers.ofString());
+  Answer send(String method, String path, String body, String... headers) throws IOException, InterruptedException {
+    var request = HttpRequest.newBuilder(base.resolve(path)).header("Content-Type", "application/json")
+        .method(method, BodyPublishers.ofString(body));
+    if (headers.length > 0) request.headers(headers);
+    var response = CLIENT.send(request.build(), BodyHandlers.ofString());
     return new Answer(
         response.statusCode(), response.body().isEmpty() ? null : JSON.readTree(response.body()),
         response.headers());

@@ -1,0 +1,56 @@
+# The contract asks for protection against changes by several people at once, with standard means:
+# reading a task answers its ETag, and every change sends it back in the header If-Match.
+openapi: 3.1.0
+info: { title: Tasks, version: 1.0.0 }
+
+paths:
+  /tasks:
+    get: { responses: { "200": { $ref: "#/components/responses/Tasks" } } }
+    post:
+      requestBody: { $ref: "#/components/requestBodies/Task" }
+      responses: { "201": { $ref: "#/components/responses/Task" } }
+  /tasks/{id}:
+    parameters: [ { $ref: "#/components/parameters/id" } ]
+    get: { responses: { "200": { $ref: "#/components/responses/ReadTask" } } }
+    put:
+      parameters: [ { $ref: "#/components/parameters/ifMatch" } ]
+      requestBody: { $ref: "#/components/requestBodies/Task" }
+      responses: { "200": { $ref: "#/components/responses/Task" } }
+    delete:
+      parameters: [ { $ref: "#/components/parameters/ifMatch" } ]
+      responses: { "204": { description: Deleted } }
+  /tasks/{id}/finish:
+    parameters: [ { $ref: "#/components/parameters/id" } ]
+    post:
+      parameters: [ { $ref: "#/components/parameters/ifMatch" } ]
+      responses: { "200": { $ref: "#/components/responses/Task" } }
+
+components:
+  parameters:
+    id: { name: id, in: path, required: true, schema: { type: string } }
+    ifMatch: { name: If-Match, in: header, required: true, schema: { type: string } }
+
+  headers:
+    tag: { description: The version of the task, schema: { type: string } }
+
+  schemas:
+    Task:
+      type: object
+      required: [id, title, status]
+      properties:
+        id: { type: string, readOnly: true }
+        title: { type: string, minLength: 1 }
+        status: { type: string, readOnly: true, enum: [open, done], default: open }
+
+  requestBodies:
+    Task: { required: true, content: { application/json: { schema: { $ref: "#/components/schemas/Task" } } } }
+
+  responses:
+    Task: { description: OK, content: { application/json: { schema: { $ref: "#/components/schemas/Task" } } } }
+    ReadTask:
+      description: OK
+      headers: { ETag: { $ref: "#/components/headers/tag" } }
+      content: { application/json: { schema: { $ref: "#/components/schemas/Task" } } }
+    Tasks:
+      description: OK
+      content: { application/json: { schema: { type: array, items: { $ref: "#/components/schemas/Task" } } } }

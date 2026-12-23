@@ -126,6 +126,14 @@ class SpringDifferencesTest {
     assertTrue(error.getMessage().contains("the readable code has no pages"), error::getMessage);
   }
 
+  @Test
+  void theReadableCodeSaysThatItComparesNothing() throws Exception {
+    Files.copy(EXAMPLES.resolve("tasks/openapi.yaml"), directory.resolve("openapi.yaml"));
+    Files.copy(EXAMPLES.resolve("tasks/weave.yaml"), directory.resolve("weave.yaml"));
+    var error = assertThrows(IllegalArgumentException.class, this::generate);
+    assertTrue(error.getMessage().contains("/tasks: the readable code has no ETag and no If-Match"), error::getMessage);
+  }
+
   /** Whatever is generated keeps the contracts, so the two kinds can also talk to each other. */
   @Test
   void aReadableLibraryAndASlimDeskShareABroker() throws Exception {

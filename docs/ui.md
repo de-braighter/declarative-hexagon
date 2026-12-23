@@ -16,6 +16,8 @@ mvn compile exec:java -pl examples -am   # in java/, then open http://localhost:
 
 The page checks nothing itself. What the application refuses stands at the field it is about, whether the contract or a rule has refused it.
 
+If the contract declares `ETag` and `If-Match`, the page sends back the version that it has shown. When somebody else was faster, the input stays, and a button loads the latest state.
+
 ## What should be different
 
 The weave file names a second file with `ui: ui.yaml`. It follows the same idea: an empty entry means that everything is default, and only the difference is written.

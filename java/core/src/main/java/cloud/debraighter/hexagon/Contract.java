@@ -21,6 +21,7 @@ final class Contract {
       Map<String, ObjectNode> properties,
       Map<String, ObjectNode> parameters,
       boolean countsTotal,
+      Resource.Versioning versioning,
       Map<String, Resource.Input> inputs) {}
 
   /** An action on an item, for example /things/{id}/approve. */
@@ -47,6 +48,7 @@ final class Contract {
     Map<String, Set<String>> schemas = new TreeMap<>();
     Map<String, Map<String, ObjectNode>> parameters = new TreeMap<>();
     Map<String, Map<String, Resource.Input>> inputs = new TreeMap<>();
+    Map<String, Set<Operation<?, ?>>> conditional = new TreeMap<>();
     document.path("paths").properties().forEach(path -> {
       Matcher action = ACTION.matcher(path.getKey());
       boolean onItem = path.getKey().matches(".+/\\{[^/{}]+}");
@@ -73,7 +75,12 @@ final class Contract {
             if (operation == Operation.LIST) {
               parameters.put(collection, listParameters(where, member.getValue()));
             } else {
-              checkParameters(where, member.getValue());
+              if (ifMatch(where, operation, member.getValue())) {
+                conditional.computeIfAbsent(collection, key -> operations()).add(operation);
+              }
+            }
+            if (operation != Operation.READ && answersTag(member.getValue(), operation)) {
+              problems.add(where + ": only reading one item answers an ETag");
             }
             if (operation.action && member.getValue().has("requestBody")) {
               Resource.Input input = input(where, resolve(member.getValue().path("requestBody")));
@@ -101,8 +108,21 @@ final class Contract {
         return;
       }
       JsonNode list = resolve(document.path("paths").path(path).path("get").path("responses").path("200"));
+      Set<Operation<?, ?>> changes = operations();
+      found.stream().filter(Contract::changesItem).forEach(changes::add);
+      Set<Operation<?, ?>> protectedOnes = conditional.getOrDefault(path, Set.of());
+      Resource.Versioning versioning = new Resource.Versioning(
+          found.contains(Operation.READ) && answersTag(readOf(path), Operation.READ), !protectedOnes.isEmpty());
+      // One change without the condition is enough to overwrite what somebody else has done.
+      changes.removeAll(protectedOnes);
+      if (versioning.expected() && !changes.isEmpty()) {
+        problems.add(path + ": If-Match is missing for " + changes.stream().map(Operation::segment).toList() + ", other changes need it");
+      }
+      if (!versioning.answered() && versioning.expected()) {
+        problems.add(path + ": If-Match needs an ETag, which reading one item has to declare as a header");
+      }
       entries.put(path, new Entry(name, found, schema, properties, parameters.getOrDefault(path, Map.of()),
-          list.path("headers").has("X-Total-Count"), inputs.getOrDefault(path, Map.of())));
+          list.path("headers").has("X-Total-Count"), versioning, inputs.getOrDefault(path, Map.of())));
     });
     return entries;
   }
@@ -157,13 +177,51 @@ final class Contract {
     return parameters;
   }
 
-  /** Anything else than the id in the path would be ignored, so it is reported instead. */
-  private void checkParameters(String where, JsonNode node) {
+  private static boolean changesItem(Operation<?, ?> operation) {
+    return operation.onItem && operation != Operation.READ;
+  }
+
+  /** Whether the operation needs the header If-Match. */
+  private boolean ifMatch(String where, Operation<?, ?> operation, JsonNode node) {
+    boolean found = false;
     for (JsonNode reference : node.path("parameters")) {
       JsonNode parameter = resolve(reference);
-      if (!parameter.path("in").asText().equals("path")) {
-        problems.add(where + ": parameter '" + parameter.path("name").asText() + "' is not supported");
+      boolean condition = changesItem(operation) && parameter.path("in").asText().equals("header")
+          && parameter.path("name").asText().equalsIgnoreCase("If-Match");
+      if (!condition) {
+        checkParameter(where, parameter);
+        continue;
       }
+      found = true;
+      if (!parameter.path("required").asBoolean()) {
+        problems.add(where + ": If-Match must be required, or a change without it overwrites everything. A caller may send *");
+      }
+      if (parameter.path("schema").size() != 1 || !parameter.path("schema").path("type").asText().equals("string")) {
+        problems.add(where + ": the schema of If-Match must be { type: string }, because anything else has no effect");
+      }
+    }
+    return found;
+  }
+
+  private boolean answersTag(JsonNode operation, Operation<?, ?> kind) {
+    JsonNode response = resolve(operation.path("responses").path(String.valueOf(kind.status)));
+    return response.path("headers").properties().stream().anyMatch(header -> header.getKey().equalsIgnoreCase("ETag"));
+  }
+
+  private JsonNode readOf(String collection) {
+    return document.path("paths").properties().stream()
+        .filter(path -> path.getKey().matches(Pattern.quote(collection) + "/\\{[^/{}]+}"))
+        .map(path -> path.getValue().path("get")).findFirst().orElseThrow();
+  }
+
+  /** Anything else than the id in the path would be ignored, so it is reported instead. */
+  private void checkParameters(String where, JsonNode node) {
+    node.path("parameters").forEach(reference -> checkParameter(where, resolve(reference)));
+  }
+
+  private void checkParameter(String where, JsonNode parameter) {
+    if (!parameter.path("in").asText().equals("path")) {
+      problems.add(where + ": parameter '" + parameter.path("name").asText() + "' is not supported");
     }
   }
 
