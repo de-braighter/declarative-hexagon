@@ -92,6 +92,12 @@
       "items": { "type": "string", "minLength": 1 },
       "uniqueItems": true
     },
+    "set": {
+      "description": "What fills an open place of the application: the place, such as store, broker, http or library.store for the store of the part library, and the name of an offer in the catalogue. The offer has to keep the contract the place asks for. A place that is set is open no more, so a file further out cannot set it again.",
+      "type": "object",
+      "propertyNames": { "pattern": "^([a-z][a-z0-9-]*\\.)*(http|broker|store)$" },
+      "additionalProperties": { "type": "string", "minLength": 1 }
+    },
     "parts": {
       "description": "Other weave files that this application is made of, by a name of your choice. A part stays what it is and does not know that it is a part. Every part keeps its own store, all of them share the messages.",
       "type": "object",

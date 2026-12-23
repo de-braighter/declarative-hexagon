@@ -44,6 +44,7 @@ public final class Generator {
     }
     Declarations declarations = Declarations.read(weaveFile);
     if (!declarations.parts().isEmpty()) declarations.problems().add("parts: generate each part on its own, the generator writes one application");
+    if (!declarations.set().isEmpty()) declarations.problems().add("set: the generated code is configured by Spring, so it cannot keep this");
     if (!declarations.hide().isEmpty()) declarations.problems().add("hide: the generated code offers every call, so it cannot keep this");
     if (!slim && declarations.ui() != null) declarations.problems().add("ui: the readable code has no pages");
     if (!slim) {
