@@ -10,6 +10,8 @@ import cloud.debraighter.hexagon.messages.InMemoryBroker;
 import cloud.debraighter.hexagon.messages.MessageDelegate;
 import cloud.debraighter.hexagon.rest.RestDelegate;
 import cloud.debraighter.hexagon.rest.Server;
+import cloud.debraighter.hexagon.security.OpenIdSignIn;
+import cloud.debraighter.hexagon.security.Provider;
 import cloud.debraighter.hexagon.sql.SqlStoreDelegate;
 import cloud.debraighter.hexagon.ui.UiPages;
 import java.io.IOException;
@@ -36,15 +38,17 @@ public final class Start {
       System.exit(check(Path.of(args[1])) ? 0 : 1);
     }
     List<String> rest = new ArrayList<>(List.of(args).subList(1, args.length));
-    InventedPersons persons = null;
+    Provider provider = Provider.of(System.getenv());
+    SignIn signIn = provider == null ? null : new OpenIdSignIn(provider);
     int named = rest.indexOf("--persons");
     if (named >= 0) {
-      persons = InventedPersons.read(Path.of(rest.get(named + 1)));
+      if (signIn != null) throw new IllegalArgumentException("Either persons sign in at a provider, or they are invented");
+      signIn = InventedPersons.read(Path.of(rest.get(named + 1)));
       rest.subList(named, named + 2).clear();
       System.out.println("The persons are invented: whoever reaches this address can be any of them");
     }
     int port = rest.isEmpty() ? 8080 : Integer.parseInt(rest.getFirst());
-    System.out.println("Listening on " + start(Path.of(args[0]), port, "application", new InMemoryBroker(), persons).uri());
+    System.out.println("Listening on " + start(Path.of(args[0]), port, "application", new InMemoryBroker(), signIn).uri());
   }
 
   public static Server start(Path weaveFile, int port, String database, Broker broker) throws IOException {

@@ -83,7 +83,7 @@ public final class RestEndpoint {
 
   private Answer answer(Request request) throws IOException {
     try {
-      Origin.check(request, signIn != null);
+      Origin.check(request, signIn);
       if (signIn != null && signIn.paths().contains(request.path())) return signIn(request);
       Answer file = file(request);
       return file != null ? file : dispatch(request);

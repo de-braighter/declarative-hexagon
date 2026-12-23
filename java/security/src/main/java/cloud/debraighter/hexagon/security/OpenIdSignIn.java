@@ -1,0 +1,257 @@
+package cloud.debraighter.hexagon.security;
+
+import cloud.debraighter.hexagon.Person;
+import cloud.debraighter.hexagon.SignIn;
+import com.nimbusds.jose.JOSEException;
+import com.nimbusds.jose.JWSAlgorithm;
+import com.nimbusds.jose.jwk.source.JWKSourceBuilder;
+import com.nimbusds.jose.proc.BadJOSEException;
+import com.nimbusds.jose.proc.JWSVerificationKeySelector;
+import com.nimbusds.jose.proc.SecurityContext;
+import com.nimbusds.jose.util.DefaultResourceRetriever;
+import com.nimbusds.oauth2.sdk.AuthorizationCode;
+import com.nimbusds.oauth2.sdk.AuthorizationCodeGrant;
+import com.nimbusds.oauth2.sdk.GeneralException;
+import com.nimbusds.oauth2.sdk.ResponseType;
+import com.nimbusds.oauth2.sdk.Scope;
+import com.nimbusds.oauth2.sdk.TokenRequest;
+import com.nimbusds.oauth2.sdk.auth.ClientAuthentication;
+import com.nimbusds.oauth2.sdk.auth.ClientAuthenticationMethod;
+import com.nimbusds.oauth2.sdk.auth.ClientSecretBasic;
+import com.nimbusds.oauth2.sdk.auth.ClientSecretPost;
+import com.nimbusds.oauth2.sdk.auth.Secret;
+import com.nimbusds.oauth2.sdk.http.HTTPRequest;
+import com.nimbusds.oauth2.sdk.id.ClientID;
+import com.nimbusds.oauth2.sdk.id.Issuer;
+import com.nimbusds.oauth2.sdk.id.State;
+import com.nimbusds.oauth2.sdk.pkce.CodeChallengeMethod;
+import com.nimbusds.oauth2.sdk.pkce.CodeVerifier;
+import com.nimbusds.openid.connect.sdk.AuthenticationErrorResponse;
+import com.nimbusds.openid.connect.sdk.AuthenticationRequest;
+import com.nimbusds.openid.connect.sdk.AuthenticationResponse;
+import com.nimbusds.openid.connect.sdk.AuthenticationResponseParser;
+import com.nimbusds.openid.connect.sdk.LogoutRequest;
+import com.nimbusds.openid.connect.sdk.Nonce;
+import com.nimbusds.openid.connect.sdk.OIDCTokenResponse;
+import com.nimbusds.openid.connect.sdk.claims.IDTokenClaimsSet;
+import com.nimbusds.openid.connect.sdk.op.OIDCProviderMetadata;
+import com.nimbusds.openid.connect.sdk.validators.IDTokenValidator;
+import java.io.IOException;
+import java.net.URI;
+import java.time.Clock;
+import java.time.Duration;
+import java.util.HashSet;
+import java.util.List;
+import java.util.Map;
+import java.util.Set;
+
+/**
+ * Signs persons in at a provider of OpenID Connect, by the authorization code flow with PKCE. The browser
+ * only ever gets the number of a session, and no token.
+ */
+public final class OpenIdSignIn implements SignIn {
+  private static final String CALLBACK = IN + "/callback";
+  private static final int TIMEOUT = 5_000;
+  private static final int MAX_KEYS = 1 << 20;
+  /** Only signatures that the provider alone can make. With HS256 this application could make them too. */
+  private static final Set<JWSAlgorithm> SIGNATURES = Set.of(JWSAlgorithm.RS256, JWSAlgorithm.RS384,
+      JWSAlgorithm.RS512, JWSAlgorithm.PS256, JWSAlgorithm.PS384, JWSAlgorithm.PS512, JWSAlgorithm.ES256, JWSAlgorithm.ES384,
+      JWSAlgorithm.ES512);
+  private static final int MAX_STARTED = 10_000;
+  private static final int MAX_SESSIONS = 100_000;
+  private static final Duration TO_SIGN_IN = Duration.ofMinutes(10);
+  private static final Duration A_DAY_OF_WORK = Duration.ofHours(10);
+  private static final Duration A_BREAK = Duration.ofHours(1);
+
+  /** What the application remembers until the person comes back from the provider. */
+  private record Started(State state, Nonce nonce, CodeVerifier verifier, String back) {}
+
+  /** The person as the provider has described it at the sign-in. */
+  private record Known(String name, Set<String> roles) implements Person {
+    @Override
+    public boolean has(String role) {
+      return roles.contains(role);
+    }
+  }
+
+  private final Provider provider;
+  private final OIDCProviderMetadata metadata;
+  private final ClientAuthentication authentication;
+  private final IDTokenValidator validator;
+  private final Store<Started> started;
+  private final Store<Known> sessions;
+  private final URI callback;
+  private final String startCookie;
+  private final String sessionCookie;
+
+  /** Asks the provider how it works, so a wrong address is found at the start. */
+  public OpenIdSignIn(Provider provider) throws IOException {
+    this(provider, Clock.systemUTC());
+  }
+
+  OpenIdSignIn(Provider provider, Clock clock) throws IOException {
+    this.provider = provider;
+    try {
+      metadata = OIDCProviderMetadata.resolve(new Issuer(provider.issuer()), TIMEOUT, TIMEOUT);
+    } catch (GeneralException | IOException e) {
+      throw new IOException("The provider " + provider.issuer() + " does not answer as one of OpenID Connect: " + e.getMessage(), e);
+    }
+    Set<JWSAlgorithm> offered = new HashSet<>(SIGNATURES);
+    if (metadata.getIDTokenJWSAlgs() != null) offered.retainAll(metadata.getIDTokenJWSAlgs());
+    if (offered.isEmpty()) throw new IOException("The provider " + provider.issuer() + " offers no signature with a key of its own");
+    var keys = JWKSourceBuilder.<SecurityContext>create(
+        metadata.getJWKSetURI().toURL(), new DefaultResourceRetriever(TIMEOUT, TIMEOUT, MAX_KEYS)).build();
+    ClientID client = new ClientID(provider.client());
+    validator = new IDTokenValidator(metadata.getIssuer(), client, new JWSVerificationKeySelector<>(offered, keys), null);
+    List<ClientAuthenticationMethod> methods = metadata.getTokenEndpointAuthMethods();
+    Secret secret = new Secret(provider.secret());
+    authentication = methods == null || methods.contains(ClientAuthenticationMethod.CLIENT_SECRET_BASIC)
+        ? new ClientSecretBasic(client, secret) : new ClientSecretPost(client, secret);
+    started = new Store<>(clock, TO_SIGN_IN, TO_SIGN_IN, MAX_STARTED);
+    sessions = new Store<>(clock, A_DAY_OF_WORK, A_BREAK, MAX_SESSIONS);
+    callback = provider.address().resolve(CALLBACK);
+    // A browser takes a cookie with this prefix from this very host only, never from a neighbour.
+    String prefix = provider.encrypted() ? "__Host-" : "";
+    startCookie = prefix + "sign-in";
+    sessionCookie = prefix + "session";
+  }
+
+  @Override
+  public URI address() {
+    return provider.address();
+  }
+
+  @Override
+  public Set<String> paths() {
+    return Set.of(IN, CALLBACK, OUT);
+  }
+
+  @Override
+  public Person person(Request request) {
+    return sessions.find(request.cookie(sessionCookie));
+  }
+
+  @Override
+  public Answer answer(Request request) {
+    String method = request.path().equals(OUT) ? "POST" : "GET";
+    if (!request.method().equals(method)) return new Answer(405, Map.of("Allow", method), null);
+    return switch (request.path()) {
+      case IN -> start(request);
+      case CALLBACK -> finish(request);
+      default -> leave(request);
+    };
+  }
+
+  private Answer start(Request request) {
+    Started mine = new Started(new State(), new Nonce(), new CodeVerifier(), request.back());
+    URI there = new AuthenticationRequest.Builder(
+        ResponseType.CODE, new Scope("openid", "profile"), new ClientID(provider.client()), callback)
+        .endpointURI(metadata.getAuthorizationEndpointURI()).state(mine.state()).nonce(mine.nonce())
+        .codeChallenge(mine.verifier(), CodeChallengeMethod.S256).build().toURI();
+    return new Answer(303, Map.of("Location", there.toString(), "Cache-Control", "no-store",
+        "Set-Cookie", cookie(startCookie, started.keep(mine), "; Max-Age=" + TO_SIGN_IN.toSeconds())), null);
+  }
+
+  /** The person comes back with a code. It is worth something only together with what was remembered here. */
+  private Answer finish(Request request) {
+    Started mine = started.take(request.cookie(startCookie));
+    if (mine == null) return failed(400, "This sign-in has taken too long, or it was started elsewhere.", "unknown start");
+    AuthorizationCode code;
+    try {
+      AuthenticationResponse response = AuthenticationResponseParser.parse(URI.create(callback + "?" + request.query()));
+      if (!mine.state().equals(response.getState())) {
+        return failed(400, "This sign-in was started elsewhere.", "wrong state");
+      }
+      if (response.getIssuer() != null ? !response.getIssuer().equals(metadata.getIssuer())
+          : metadata.supportsAuthorizationResponseIssuerParam()) {
+        return failed(400, "This answer comes from another provider.", "wrong issuer");
+      }
+      if (response instanceof AuthenticationErrorResponse error) {
+        return failed(403, "The provider has not signed you in.", "the provider answered " + error.getErrorObject().getCode());
+      }
+      code = response.toSuccessResponse().getAuthorizationCode();
+    } catch (GeneralException | IllegalArgumentException e) {
+      return failed(400, "The answer of the provider cannot be read.", e.getClass().getSimpleName());
+    }
+    if (code == null) return failed(400, "The answer of the provider cannot be read.", "no code");
+    Known person;
+    try {
+      person = known(code, mine);
+    } catch (IOException | GeneralException | BadJOSEException | JOSEException e) {
+      return failed(502, "The provider could not confirm who you are.", e.getClass().getSimpleName());
+    }
+    if (person == null) return failed(502, "The provider could not confirm who you are.", "no token");
+    // A new session, so that nobody can have prepared the one that is used from here on.
+    sessions.take(request.cookie(sessionCookie));
+    return new Answer(303, Map.of("Location", mine.back(), "Cache-Control", "no-store",
+        "Set-Cookie", cookie(sessionCookie, sessions.keep(person), "")), null);
+  }
+
+  /** Changes the code for an ID token and checks it. Null if the provider refuses. */
+  private Known known(AuthorizationCode code, Started mine)
+      throws IOException, GeneralException, BadJOSEException, JOSEException {
+    HTTPRequest request = new TokenRequest.Builder(metadata.getTokenEndpointURI(), authentication,
+        new AuthorizationCodeGrant(code, callback, mine.verifier())).build().toHTTPRequest();
+    request.setConnectTimeout(TIMEOUT);
+    request.setReadTimeout(TIMEOUT);
+    var response = request.send();
+    if (!response.indicatesSuccess()) return null;
+    var token = OIDCTokenResponse.parse(response).getOIDCTokens().getIDToken();
+    if (token == null) return null;
+    IDTokenClaimsSet claims = validator.validate(token, mine.nonce());
+    return new Known(name(claims), roles(claims));
+  }
+
+  private static String name(IDTokenClaimsSet claims) {
+    for (String claim : List.of("name", "preferred_username")) {
+      if (claims.getClaim(claim) instanceof String name && !name.isBlank()) return name;
+    }
+    return claims.getSubject().getValue();
+  }
+
+  /** Goes down the path to the claim. Whoever has no roles there has none. */
+  private Set<String> roles(IDTokenClaimsSet claims) {
+    Object found = claims.getClaim(provider.roles());
+    if (found == null) {
+      found = claims.toJSONObject();
+      for (String step : provider.roles().split("\\.")) found = found instanceof Map<?, ?> inner ? inner.get(step) : null;
+    }
+    if (found instanceof String one) return Set.of(one);
+    Set<String> roles = new HashSet<>();
+    if (found instanceof List<?> many) many.forEach(role -> roles.add(String.valueOf(role)));
+    return Set.copyOf(roles);
+  }
+
+  /** Ends the session here and at the provider. Otherwise the next one at this browser would be the same person again. */
+  private Answer leave(Request request) {
+    sessions.take(request.cookie(sessionCookie));
+    URI end = metadata.getEndSessionEndpointURI();
+    String to = end == null ? "/ui/" : new LogoutRequest(
+        end, null, null, new ClientID(provider.client()), provider.address().resolve("/ui/"), null, null).toURI().toString();
+    return new Answer(204, Map.of("Location", to, "Cache-Control", "no-store",
+        "Set-Cookie", cookie(sessionCookie, "", "; Max-Age=0")), null);
+  }
+
+  /** Lax, because the way back from the provider is a link from another site. */
+  private String cookie(String name, String value, String more) {
+    return name + "=" + value + "; Path=/; HttpOnly; SameSite=Lax" + (provider.encrypted() ? "; Secure" : "") + more;
+  }
+
+  /** @param reason for the operator. It names no token, no code and no person */
+  private static Answer failed(int status, String text, String reason) {
+    System.err.println("A sign-in has failed: " + reason);
+    return new Answer(status, Map.of("Cache-Control", "no-store",
+        "Content-Security-Policy", "default-src 'none'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'"),
+        """
+        <!doctype html>
+        <html lang="en">
+        <meta charset="utf-8">
+        <meta name="viewport" content="width=device-width">
+        <title>Not signed in</title>
+        <h1>You are not signed in</h1>
+        <p>%s</p>
+        <p><a href="%s">Try again</a></p>
+        </html>
+        """.formatted(text, IN));
+  }
+}

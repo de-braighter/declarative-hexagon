@@ -126,6 +126,7 @@ Every aspect is a module of its own. It knows the core and no other aspect, so e
 | [`approval`](java/approval) | Use cases: actions that change the state of an item |
 | [`sql`](java/sql) | Driven adapter: an SQL store |
 | [`ui`](java/ui) | A page for every resource, made from the contract |
+| [`security`](java/security) | Persons who [sign in](docs/sign-in.md) at a provider of OpenID Connect. The only module that needs a library for it |
 | [`start`](java/start) | All of them together |
 
 ```java
@@ -184,7 +185,7 @@ To try it, invent some persons:
 Start example/expenses/weave.yaml --persons example/expenses/persons.yaml   # then open /sign-in
 ```
 
-Whoever reaches such an application can be any of them, so it serves this machine only and refuses what comes through a proxy. Under Spring Boot, [Spring Security](docs/spring.md#who-may-do-what) knows the persons. A message carries no person, and its receiver checks no role: whoever may write to a channel is trusted.
+Whoever reaches such an application can be any of them, so it serves this machine only and refuses what comes through a proxy. For real persons there is the module `security`: it [signs them in](docs/sign-in.md) at any provider of OpenID Connect. Under Spring Boot, [Spring Security](docs/spring.md#who-may-do-what) knows the persons. A message carries no person, and its receiver checks no role: whoever may write to a channel is trusted.
 
 ## Beyond CRUD
 
@@ -204,7 +205,7 @@ It reports one finding, the business rule: a loan of more than 28 days is valid 
 
 ## Limits
 
-The examples are meant to show the idea and are not a framework. Properties are strings, numbers or booleans. A person has a name and roles, and there is no way yet to sign in at a provider. A role decides about an operation, never about a single item: "only my own" is a rule of the application. Request bodies end at 1 MiB. Protection against concurrent changes is there where the contract declares `ETag` and `If-Match`. The data lives in memory. Messages go through a broker inside the process, so two applications talk to each other only when they run in the same process, as the tests do. A receiver that fails is recorded and not retried. Mistakes in the weave file and the parts of a contract that the examples cannot serve are reported at start, as far as the examples know them.
+The examples are meant to show the idea and are not a framework. Properties are strings, numbers or booleans. A role decides about an operation, never about a single item: "only my own" is a rule of the application. Request bodies end at 1 MiB. Protection against concurrent changes is there where the contract declares `ETag` and `If-Match`. The data lives in memory. Messages go through a broker inside the process, so two applications talk to each other only when they run in the same process, as the tests do. A receiver that fails is recorded and not retried. Mistakes in the weave file and the parts of a contract that the examples cannot serve are reported at start, as far as the examples know them.
 
 ## Contributing
 
