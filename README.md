@@ -245,7 +245,9 @@ hide:
 
 A hidden call answers like a path nobody has. An entry that hides nothing is a mistake, and so is hiding a message that a part needs and nobody inside sends. What a part hides stays hidden one level up.
 
-Not yet supported: a hidden message is left out of the description, but the broker still carries it to whoever listens. In a part, pages and a sign-in. The generator for Spring writes one application, so each part is generated on its own.
+A hidden message travels under a name of the application's own, such as `lending.inside.loan.approved`, after the folder of the weave file that hides it. So nobody outside hears it, and nobody outside can send it.
+
+Not yet supported in a part: pages and a sign-in. The generator for Spring writes one application, so each part is generated on its own.
 
 ## Limits
 

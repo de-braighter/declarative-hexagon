@@ -129,6 +129,32 @@ class DescriptionTest {
   }
 
   @Test
+  void aHiddenMessageStaysInside() throws Exception {
+    InMemoryBroker broker = new InMemoryBroker();
+    try (Server server = cloud.debraighter.hexagon.lending.Lending.start(0, EXAMPLES.resolve("lending/weave.yaml"),
+        UUID.randomUUID().toString(), broker)) {
+      Http http = new Http(server.uri());
+      String id = http.send("POST", "/library/loans", "{\"bookId\":\"book-1\",\"memberId\":\"member-1\",\"days\":14}").body().path("id").asText();
+      http.send("POST", "/library/loans/" + id + "/approve", "");
+
+      // The desk has heard it, and nobody outside has.
+      assertEquals("waiting", http.send("GET", "/desk/pickups/" + id, "").body().path("status").asText());
+      assertEquals(List.of(), broker.published("loan.approved"));
+      assertEquals(1, broker.published("lending.inside.loan.approved").size());
+
+      // Nobody outside can tell the desk that a loan was approved.
+      broker.publish("loan.approved", new com.fasterxml.jackson.databind.ObjectMapper().createObjectNode()
+          .put("id", "forged").put("bookId", "book-1").put("memberId", "member-1").put("days", 14).put("status", "active"));
+      assertEquals(404, http.send("GET", "/desk/pickups/forged", "").status());
+
+      // What is not hidden still goes out.
+      http.send("POST", "/desk/pickups/" + id + "/collect", "");
+      http.send("POST", "/desk/pickups/" + id + "/return", "");
+      assertEquals(1, broker.published("loan.returned").size());
+    }
+  }
+
+  @Test
   void whatIsHiddenInAPartStaysHiddenOneLevelUp() throws IOException {
     Path inner = Files.writeString(Files.createDirectory(directory.resolve("inner")).resolve("weave.yaml"),
         PARTS + "hide: [/library/members]\n");

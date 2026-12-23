@@ -67,6 +67,28 @@ public final class Weaver {
   }
 
   /**
+   * The addresses of hidden messages on the way, by the address in the contract. A hidden message travels
+   * under a name of the application's own, so nobody outside hears it and nobody outside can send it.
+   */
+  private Map<String, String> inside = Map.of();
+
+  private Map<String, Channels.Channel> channels() {
+    Map<String, Channels.Channel> channels = new HashMap<>();
+    declarations.channels().forEach((address, channel) -> channels.put(inside.getOrDefault(address, address), channel));
+    return channels;
+  }
+
+  /** The name under which the messages hidden by this file travel. */
+  private static Map<String, String> inside(Read read, Map<String, String> around) {
+    Map<String, String> inside = new HashMap<>(around);
+    Path directory = read.file().getParent();
+    String scope = directory == null || directory.getFileName() == null ? "application" : directory.getFileName().toString();
+    read.declarations().hide().stream().filter(entry -> !entry.startsWith("/") && !entry.contains(" "))
+        .forEach(address -> inside.put(address, scope + ".inside." + address));
+    return inside;
+  }
+
+  /**
    * A checked resource and what its parts are built with. A factory is null if nothing needs its part.
    */
   private record Checked(Resource resource, BiFunction<Resource, Part, Part> driving,
@@ -99,7 +121,7 @@ public final class Weaver {
     Function<String, Registry> once = part -> asked.computeIfAbsent(part, registries);
     check(read, once);
     Description description = description(read);
-    Application built = build(read, once);
+    Application built = build(read, once, Map.of());
     return new Application(built.resources(), built.files(), built.signIn(), built.parts(), description.hidden());
   }
 
@@ -221,14 +243,16 @@ public final class Weaver {
     return null;
   }
 
-  private static Application build(Read read, Function<String, Registry> registries) {
+  private static Application build(Read read, Function<String, Registry> registries, Map<String, String> around) {
+    Map<String, String> inside = inside(read, around);
     Weaver weaver = weaver(read, registries);
+    if (weaver != null) weaver.inside = inside;
     Application own = weaver == null ? new Application(Map.of(), Map.of()) : weaver.build(read.file());
     List<String> problems = new ArrayList<>(weaver == null ? read.declarations().problems() : List.of());
     Map<String, Woven> resources = new TreeMap<>(own.resources());
     Map<String, Application> parts = new TreeMap<>();
     read.parts().forEach((name, partRead) -> {
-      Application part = build(partRead, registries);
+      Application part = build(partRead, registries, inside);
       if (!part.files().isEmpty()) problems.add("parts." + name + ": " + NO_PAGES);
       if (part.signIn() != null) problems.add("parts." + name + ": a sign-in in a part is not supported yet");
       String at = read.declarations().parts().get(name).at();
@@ -342,7 +366,7 @@ public final class Weaver {
     try {
       if (!resource.send().isEmpty()) {
         // An event is a step after the use case: by then the change is stored.
-        Hook<Object, ObjectNode> send = registry.messaging.send(resource, declarations.channels(), resource.send());
+        Hook<Object, ObjectNode> send = registry.messaging.send(resource.on(inside), channels(), resource.on(inside).send());
         resource.send().keySet().forEach(operation -> hooks.merge(
             new Hook.Point(Hook.Layer.USECASE, Hook.Phase.AFTER, operation), send, Weaver::both));
       }
@@ -351,7 +375,7 @@ public final class Weaver {
           : checked.useCase() != null ? new UseCases(resource, checked.useCase().apply(resource, store), registry.actions.apply(resource, store))
           : registry.actions.apply(resource, store);
       if (!resource.receive().isEmpty()) {
-        registry.messaging.receive(resource, declarations.channels(), useCases);
+        registry.messaging.receive(resource.on(inside), channels(), useCases);
       }
       return new Woven(resource, checked.driving() == null ? null : checked.driving().apply(resource, useCases), useCases);
     } catch (IllegalArgumentException e) {

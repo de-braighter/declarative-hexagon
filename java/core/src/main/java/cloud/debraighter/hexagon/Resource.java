@@ -144,6 +144,17 @@ public record Resource(
     return Collections.unmodifiableSet(fields);
   }
 
+  /** The same resource for the carrier of the messages, with the addresses that are used on the way. */
+  Resource on(Map<String, String> addresses) {
+    if (addresses.isEmpty()) return this;
+    Map<String, String> receives = new java.util.LinkedHashMap<>();
+    receive.forEach((address, does) -> receives.put(addresses.getOrDefault(address, address), does));
+    Map<Operation<?, ?>, String> sends = new java.util.HashMap<>();
+    send.forEach((operation, address) -> sends.put(operation, addresses.getOrDefault(address, address)));
+    return new Resource(path, name, http, operations, schema, properties, parameters, countsTotal, versioning, access, delegates,
+        table, columns, state, actions, receives, sends, hookNames, ruleBindings, hooks, queryHook);
+  }
+
   Resource woven(Map<Hook.Point, Hook<?, ?>> hooks, QueryHook queryHook) {
     return new Resource(path, name, http, operations, schema, properties, parameters, countsTotal, versioning, access, delegates,
         table, columns, state, actions, receive, send, hookNames, ruleBindings, hooks, queryHook);
