@@ -45,6 +45,9 @@ public record Database(String address, String user, String password, String part
     if (List.of(MEMORY, FILE, POSTGRESQL).stream().noneMatch(address::startsWith)) {
       throw new IllegalArgumentException(ADDRESS + " must start with " + FILE + " or " + POSTGRESQL + ", or be the word memory");
     }
+    if (address.startsWith(POSTGRESQL) && address.split("\\?", 2)[0].contains("@")) {
+      throw new IllegalArgumentException(ADDRESS + " must not hold a user before the host. Name them in " + USER + " and " + PASSWORD);
+    }
     if (address.startsWith(FILE) && address.contains(";")) {
       throw new IllegalArgumentException(ADDRESS + " must be the path of a file only, without settings after a semicolon");
     }
@@ -86,14 +89,16 @@ public record Database(String address, String user, String password, String part
    * @param name such as library, or lending.library for a part of a part
    */
   Database part(String name) {
-    String beside = name.replace('.', '-');
-    return address.startsWith(POSTGRESQL) ? new Database(address, user, password, beside)
-        : new Database(address + "-" + beside, user, password);
+    return address.startsWith(POSTGRESQL) ? new Database(address, user, password, name)
+        : new Database(address + "-" + name, user, password);
   }
 
   /** The schema of the part, which is there afterwards. */
   private String schema() {
     try (Connection connection = DriverManager.getConnection(address, user, password)) {
+      if (connection.getSchema() == null) {
+        throw new IllegalArgumentException("The schema that " + ADDRESS + " names is not there. Make it first");
+      }
       String schema = connection.getSchema() + "-" + part;
       if (schema.getBytes(StandardCharsets.UTF_8).length > LONGEST_NAME) {
         throw new IllegalArgumentException("PostgreSQL has no room for the name of the schema " + schema);

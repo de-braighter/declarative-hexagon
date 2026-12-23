@@ -20,6 +20,8 @@ import java.util.List;
 import java.util.Map;
 import java.util.stream.Stream;
 import java.util.stream.StreamSupport;
+import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.condition.EnabledIfEnvironmentVariable;
 import org.junit.jupiter.api.io.TempDir;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.MethodSource;
@@ -152,6 +154,16 @@ class LastingTest {
       assertEquals(1, http.send("GET", "/desk/pickups", "").body().size());
     }
     if (kind.equals("file")) assertTrue(Files.exists(directory.resolve("data-desk.mv.db")));
+  }
+
+  /** Otherwise the parts of every application with a mistake here would meet in one schema. */
+  @Test
+  @EnabledIfEnvironmentVariable(named = Postgres.ADDRESS, matches = ".+")
+  void aSchemaThatIsNotThereIsNoPlaceForParts() {
+    String address = Postgres.schema() + "_missing";
+    String message = assertThrows(IllegalArgumentException.class,
+        () -> Lending.start(0, Path.of("../../example/lending/weave.yaml"), address, new InMemoryBroker())).getMessage();
+    assertTrue(message.contains("is not there"), message);
   }
 
   @ParameterizedTest
