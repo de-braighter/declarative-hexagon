@@ -21,8 +21,8 @@ public class CrudDelegate extends Part {
   public CrudDelegate(Resource resource, Part driven) {
     super(resource, Hook.Layer.USECASE);
     this.driven = driven;
-    if (resource.usesStoredRule() && !(driven instanceof StoredSnapshot.Reader)) {
-      throw new IllegalArgumentException(resource.path() + ": stored rules need a store that supports conditional updates");
+    if (resource.requiresRevision() && !(driven instanceof StoredSnapshot.Reader)) {
+      throw new IllegalArgumentException(resource.path() + ": stored rules and managed values need a store that supports conditional updates");
     }
   }
 
@@ -32,11 +32,15 @@ public class CrudDelegate extends Part {
 
   @Override
   protected void prepare(Call<?, ?> call) {
-    if (call.operation() == Operation.UPDATE && resource.usesStoredRule()) {
+    if (call.operation() == Operation.UPDATE && resource.requiresRevision()) {
       String id = ((ObjectNode) call.input()).path("id").asText();
       StoredSnapshot snapshot = ((StoredSnapshot.Reader) driven).snapshot(id);
       if (snapshot == null) throw Problem.notFound(id);
       call.stored(snapshot);
+    }
+    if (call.operation() == Operation.CREATE && !resource.managedOutputs().isEmpty()) {
+      assignId((ObjectNode) call.input());
+      call.rememberIdentity();
     }
   }
 
@@ -48,12 +52,17 @@ public class CrudDelegate extends Part {
   @Override
   protected void create(Call<ObjectNode, ObjectNode> call) {
     // A driving adapter may bring the id along, as a message does. Otherwise the item gets a new one.
-    if (!call.input().hasNonNull("id")) call.input().put("id", UUID.randomUUID().toString());
+    assignId(call.input());
     if (resource.state() != null) {
       // A new item starts in the state the contract declares as default.
       call.input().set(resource.state(), resource.properties().get(resource.state()).path("default"));
     }
+    call.prepareManagedOutputs(resource.managedOutputs());
     driven.handle(call);
+  }
+
+  private static void assignId(ObjectNode item) {
+    if (!item.hasNonNull("id")) item.put("id", UUID.randomUUID().toString());
   }
 
   @Override
@@ -70,6 +79,7 @@ public class CrudDelegate extends Part {
     resource.properties().forEach((name, schema) -> {
       if (schema.path("readOnly").asBoolean() && existing.has(name)) call.input().set(name, existing.get(name));
     });
+    call.prepareManagedOutputs(resource.managedOutputs());
     driven.handle(call);
     if (call.output() == null) throw Problem.notFound(id);
   }

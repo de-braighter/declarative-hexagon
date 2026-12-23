@@ -11,10 +11,17 @@ resources:
       usecase.beforeUpdate: activateRenewal
     ruleBindings:
       registerAgreement:
-        rule: registerTerm
-        inputs: {months: proposed.months}
+        rule: registerAgreementResult
+        inputs: {months: proposed.months, listCents: proposed.listCents, signed: proposed.signed}
+        allow: allowed
+        store:
+          agreedNetCents: netCents
+          priceCapCents: netCents
+          discountPct: discountPct
+          decision: decision
+          activated: activate
       activateRenewal:
-        composition: activation
+        composition: protectedRenewal
         inputs:
           operation: context.operation
           previousMonths: stored.months
@@ -25,3 +32,11 @@ resources:
           listCents: proposed.listCents
           costCents: proposed.costCents
           signed: proposed.signed
+          previousCapCents: stored.priceCapCents
+        allow: allowed
+        store:
+          agreedNetCents: assessment.quote.netCents
+          priceCapCents: assessment.quote.netCents
+          discountPct: assessment.quote.discountPct
+          decision: assessment.instructions.decision
+          activated: assessment.instructions.activate

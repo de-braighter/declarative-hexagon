@@ -24,14 +24,16 @@ final class Names {
   /** A type name, with a suffix if the generated code already needs the name for something else. */
   static String type(String name, String suffix) {
     String type = type(name);
-    return Source.knows(type) || type.equals("Page") || type.equals("MessageBroker") || type.equals("Kernel")
+    return Source.knows(type) || type.equals("Page") || type.equals("MessageBroker") || type.equals("Kernel") || type.equals("RuleOutput")
+        || type.equals("ExactValues")
+        || type.equals("DecisionArchive") || type.equals("JsonLogicProvider")
         || javaLang(type) ? type + suffix : type;
   }
 
   /** The names of fields and local variables in the generated code. */
   private static final Set<String> TAKEN = Set.of("broker", "conditions", "existing", "from", "id", "items", "jdbc",
       "message", "number", "order", "page", "parameters", "repository", "row", "search", "sender", "service", "sql",
-      "total", "updated", "validator", "violations", "snapshot", "approved");
+      "total", "updated", "validator", "violations", "snapshot", "approved", "checkApproval");
 
   /** A variable name, with a suffix if it is taken. */
   static String variable(String name, String suffix) {

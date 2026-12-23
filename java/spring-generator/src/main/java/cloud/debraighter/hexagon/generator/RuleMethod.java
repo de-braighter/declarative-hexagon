@@ -34,7 +34,11 @@ final class RuleMethod {
     });
     code.append("    Object result = ").append(expression(plan.body(), scope)).append(";\n");
     code.append(finish("result")).append("  }\n\n");
-    return code.append(batches()).toString();
+    return code.append(batches()).append(checkpointMethods())
+        .append("\n  public static String advanceEncoded(String checkpoint, String page) {\n")
+        .append("    return advance(checkpoint, ExactValues.decodeMap(page));\n  }\n")
+        .append("\n  public static String finishEncodedCheckpoint(String checkpoint) {\n")
+        .append("    return ExactValues.encode(finishCheckpoint(checkpoint));\n  }\n").toString();
   }
 
   private String finish(String value) {
@@ -49,15 +53,38 @@ final class RuleMethod {
     }
     Kernel.Expr body = plan.body();
     String source = body.args().get(0).token();
+    return code.append("    Object result = Kernel.batches(INPUTS, ").append(Names.string(source)).append(", ")
+        .append(expression(body.args().get(1), Map.of()))
+        .append(", pages, ").append(batchStep(source)).append(");\n")
+        .append(finish("result")).append("  }\n").toString();
+  }
+
+  private String checkpointMethods() {
+    StringBuilder code = new StringBuilder(
+        "\n  public static String advance(String checkpoint, Map<String, ?> page) {\n");
+    if (!plan.streamable()) {
+      return code.append("    throw new IllegalArgumentException(\"expected a streamable array fold\");\n  }\n")
+          .append("\n  public static Object finishCheckpoint(String checkpoint) {\n")
+          .append("    throw new IllegalArgumentException(\"expected a streamable array fold\");\n  }\n").toString();
+    }
+    Kernel.Expr body = plan.body();
+    String source = body.args().get(0).token();
+    String identity = Names.string(plan.identity());
+    return code.append("    return Kernel.advance(").append(identity).append(", INPUTS, ")
+        .append(Names.string(source)).append(", ").append(expression(body.args().get(1), Map.of()))
+        .append(", checkpoint, page, ").append(batchStep(source)).append(");\n  }\n")
+        .append("\n  public static Object finishCheckpoint(String checkpoint) {\n")
+        .append("    Object result = Kernel.checkpointValue(").append(identity).append(", checkpoint);\n")
+        .append(finish("result")).append("  }\n").toString();
+  }
+
+  private String batchStep(String source) {
     Map<String, String> local = new LinkedHashMap<>();
     plan.inputs().keySet().stream().filter(name -> !name.equals(source)).forEach(name ->
         local.put(name, "context.get(" + Names.string(name) + ")"));
     local.put("acc", "acc");
     local.put("item", "item");
-    return code.append("    Object result = Kernel.batches(INPUTS, ").append(Names.string(source)).append(", ")
-        .append(expression(body.args().get(1), Map.of()))
-        .append(", pages, (context, acc, item) -> ").append(expression(body.args().get(2), local)).append(");\n")
-        .append(finish("result")).append("  }\n").toString();
+    return "(context, acc, item) -> " + expression(plan.body().args().get(2), local);
   }
 
   private String variable(String name) {

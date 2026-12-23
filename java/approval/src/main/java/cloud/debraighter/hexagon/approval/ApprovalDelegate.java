@@ -7,6 +7,7 @@ import cloud.debraighter.hexagon.Operation;
 import cloud.debraighter.hexagon.Part;
 import cloud.debraighter.hexagon.Problem;
 import cloud.debraighter.hexagon.Resource;
+import cloud.debraighter.hexagon.StoredSnapshot;
 import com.fasterxml.jackson.databind.node.ObjectNode;
 
 /** The use cases for every action, such as approve: load the item, check its state, change it, save. */
@@ -16,6 +17,9 @@ public class ApprovalDelegate extends Part {
   public ApprovalDelegate(Resource resource, Part driven) {
     super(resource, Hook.Layer.USECASE);
     this.driven = driven;
+    if (!resource.managedOutputs().isEmpty() && !(driven instanceof StoredSnapshot.Reader)) {
+      throw new IllegalArgumentException(resource.path() + ": managed values need a store that supports conditional updates");
+    }
   }
 
   public static Aspect aspect() {
@@ -26,13 +30,22 @@ public class ApprovalDelegate extends Part {
   protected void act(Call<String, ObjectNode> call) {
     String action = call.operation().segment();
     Resource.Transition transition = resource.actions().get(action);
-    ObjectNode item = existing(driven, call.input());
+    boolean managed = !resource.managedOutputs().isEmpty();
+    StoredSnapshot snapshot = managed ? ((StoredSnapshot.Reader) driven).snapshot(call.input()) : null;
+    if (managed && snapshot == null) throw Problem.notFound(call.input());
+    ObjectNode item = managed ? snapshot.item() : existing(driven, call.input());
     String state = item.path(resource.state()).asText();
     if (!transition.from().contains(state)) {
       throw Problem.conflict("'" + action + "' is not allowed in state '" + state + "'");
     }
     item.put(resource.state(), transition.to());
-    if (driven.call(Operation.UPDATE, item) == null) throw Problem.notFound(call.input());
-    call.output(item);
+    Call<ObjectNode, ObjectNode> update = Call.of(Operation.UPDATE, item);
+    if (managed) {
+      update.stored(snapshot);
+      update.prepareManagedOutputs(resource.managedOutputs());
+    }
+    driven.handle(update);
+    if (update.output() == null) throw Problem.notFound(call.input());
+    call.output(managed ? update.output() : item);
   }
 }
