@@ -25,6 +25,8 @@ import org.junit.jupiter.api.TestFactory;
  */
 class ConformanceTest {
   private static final ObjectMapper JSON = new ObjectMapper();
+  private static final int CASES = 96;
+  private static final int CORE_CASES = 76;
 
   private static List<Map<String, Object>> cases() throws IOException {
     try (InputStream cases = ConformanceTest.class.getResourceAsStream("/portloom/cases.json")) {
@@ -72,5 +74,8 @@ class ConformanceTest {
     assertTrue(core.stream().anyMatch(testCase -> testCase.containsKey("model")));
     assertTrue(core.stream().anyMatch(testCase -> testCase.containsKey("error")));
     assertTrue(cases().stream().anyMatch(testCase -> testCase.containsKey("coreError")));
+    // The copy is whole: a case that is lost on the way would be a case that nothing answers.
+    assertEquals(CASES, cases().size());
+    assertEquals(CORE_CASES, core.size());
   }
 }

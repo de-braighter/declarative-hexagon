@@ -33,7 +33,7 @@ body:
 The form of a definition and the model belong to [portloom's `doc`](https://github.com/de-braighter/portloom/tree/main/doc), which describes both as JSON Schema.
 The model is a plain value of maps, lists, texts and numbers. A renderer for Word, Excel or PDF reads nothing else, in whatever language it is written.
 
-portloom holds [44 cases](../java/documents/src/test/resources/portloom/cases.json): a definition with its data, and the model or the refusal that portloom answers.
+portloom holds [96 cases](../java/documents/src/test/resources/portloom/cases.json): a definition with its data, and the model or the refusal that portloom answers.
 [`ConformanceTest`](../java/documents/src/test/java/cloud/debraighter/hexagon/documents/ConformanceTest.java) runs them all. This module answers each alike, value for value and message for message.
 The file is a copy of portloom's `doc/conformance/cases.json`. A new version of it is copied whole and never edited here.
 
@@ -48,6 +48,8 @@ An amount of the format `money` is shown with two decimals, rounded half up from
 ## Limits
 
 - No file is written yet, and the weave file knows no documents. The issue above names both as the next steps.
-- The text of a day follows the locale data of Java. A theme can name `group` and `decimal`, the signs of a number; without them these follow Java too.
-- Only the ISO form of a day is read, such as `2026-12-21`.
+- The text of a day and the grouping of a number follow the locale data of Java. A theme can name `group` and `decimal`, the signs of a number; without them these follow Java too. An independent comparison found that 9 of 55 locales group a four-digit amount in another way than portloom on Node.js does, such as `es` and `it`, so a document that both must write alike needs a locale that both know alike, such as `en`, `de` or `fr`.
+- A label that is a whole number, such as a year, must stand in a list of `{Label: expression}`, since portloom refuses it in a map.
+- The smallest number that a double holds, 5e-324, is written as 4.9e-324.
+- Only the ISO form of a day is read, such as `2026-12-21`. A time after it is left out, and a day that no calendar holds is refused.
 - A number of the item is read as a double, so more than 15 significant digits are not kept.

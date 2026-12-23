@@ -29,10 +29,19 @@ public final class Documents {
   private static final Pattern PLACED = Pattern.compile("^(body|header|footer)\\b");
   private static final Pattern FILLED = Pattern.compile("\\{([^}]*)\\}");
   private static final Pattern INLINE = Pattern.compile("\\{[^}]*\\}|\\*\\*|\\*");
-  private static final Pattern BAND_PART = Pattern.compile("(?:\\{[^}]*\\}|[^|{])+|\\|");
-  private static final Pattern HEADING = Pattern.compile("^(#{1,3}) (.+)$");
+  /** What a line may hold: every sign but those that end a line for the reference. */
+  private static final String IN_LINE = "[^\\n\\r\\u2028\\u2029]";
+  private static final Pattern HEADING = Pattern.compile("^(#{1,3}) (" + IN_LINE + "+)$");
+  private static final Pattern WHOLE_NUMBER = Pattern.compile("0|[1-9]\\d*");
+  private static final String CORE_SUM = "sum: the core computes no value, so the data must hold the total; name it in totals";
+  private static final List<String> TEXTS = List.of("group", "decimal", "font", "color", "locale", "currency", "total");
+  /** The font sizes in points that a page can still set. */
+  private static final double SMALLEST_SIZE = 4;
+  private static final double LARGEST_SIZE = 72;
+  /** Width and height in mm. */
+  private static final Map<String, double[]> PAPER = Map.of("A4", new double[] {210, 297}, "LETTER", new double[] {215.9, 279.4});
   private static final Pattern IMAGE = Pattern.compile("^!\\[([\\d.]*)\\]\\(([^)]+)\\)$");
-  private static final Pattern ITEM = Pattern.compile("^(-|\\d+\\.) (.+)$");
+  private static final Pattern ITEM = Pattern.compile("^(-|\\d+\\.) (" + IN_LINE + "+)$");
   private static final double MM_PER_INCH = 25.4;
   private static final double PIXELS_PER_INCH = 96;
   private static final int MOST_BAND_PARTS = 3;
@@ -59,18 +68,23 @@ public final class Documents {
     if (!(definition instanceof Map<?, ?> given)) throw new IllegalArgumentException("a document needs title and body");
     Map<String, Object> own = Values.object(given);
     only(own, concat(List.of("title", "theme", "data", "body"), LAYOUT), "document");
-    Object themeGiven = theme != null ? theme : own.getOrDefault("theme", Map.of());
+    Object themeGiven = theme != null ? theme : own.get("theme") != null ? own.get("theme") : Map.of();
     if (!(themeGiven instanceof Map<?, ?> themeMap)) throw new IllegalArgumentException("theme: expected a file or {key: value}");
     Map<String, Object> base = Values.object(themeMap);
     Map<String, Object> look = defaultTheme();
     only(base, concat(concat(List.copyOf(look.keySet()), SIGNS), LAYOUT), "theme");
-    for (String sign : SIGNS) {
-      if (base.get(sign) != null && !(base.get(sign) instanceof String)) throw new IllegalArgumentException("theme: " + sign + " must be a text");
+    for (String key : TEXTS) {
+      if (base.containsKey(key) && !(base.get(key) instanceof String)) throw new IllegalArgumentException("theme: " + key + " must be a text");
     }
+    if (base.containsKey("size") && !(base.get("size") instanceof Number size && size.doubleValue() >= SMALLEST_SIZE && size.doubleValue() <= LARGEST_SIZE)) {
+      throw new IllegalArgumentException("theme: size must be a number from " + Values.text(SMALLEST_SIZE) + " to " + Values.text(LARGEST_SIZE));
+    }
+    Values.locale(base.containsKey("locale") ? base.get("locale") : look.get("locale"));
     base.forEach((key, value) -> { if (!LAYOUT.contains(key)) look.put(key, value); });
+    refuseComputation(own, base);
     Scope root = new Scope(data != null ? data : own.get("data") instanceof Map<?, ?> inline ? Values.object(inline) : Map.of(), null);
     Context context = new Context(look, images, null);
-    String title = at("title", () -> filled(own.get("title") == null ? "" : String.valueOf(own.get("title")), root, context));
+    String title = at("title", () -> filled(own.get("title") == null ? "" : Values.text(own.get("title")), root, context));
     Scope banding = new Scope(Map.of("title", title), root);
     Map<String, Object> model = new LinkedHashMap<>();
     model.put("title", title);
@@ -110,13 +124,17 @@ public final class Documents {
     try {
       return build.get();
     } catch (IllegalArgumentException e) {
-      throw new IllegalArgumentException(PLACED.matcher(e.getMessage()).find() ? e.getMessage() : where + ": " + e.getMessage());
+      String message = e.getMessage() == null ? "" : e.getMessage();
+      throw new IllegalArgumentException(PLACED.matcher(message).find() ? message : where + ": " + message);
     }
   }
 
   private static Map<String, Object> page(Map<String, Object> theme, Map<String, Object> own) {
     Map<String, Object> page = new LinkedHashMap<>(Map.of("size", "A4", "landscape", false, "margin", 20.0));
-    for (Map<String, Object> source : List.of(theme, own)) if (source.get("page") instanceof Map<?, ?> given) page.putAll(Values.object(given));
+    for (Map<String, Object> source : List.of(theme, own)) {
+      if (source.get("page") != null && !(source.get("page") instanceof Map)) throw new IllegalArgumentException("expected {size, landscape, margin}");
+      if (source.get("page") instanceof Map<?, ?> given) page.putAll(Values.object(given));
+    }
     only(page, List.of("size", "landscape", "margin"), "page");
     if (!"A4".equals(page.get("size")) && !"LETTER".equals(page.get("size"))) {
       throw new IllegalArgumentException("size \"" + page.get("size") + "\" is unknown, allowed: A4, LETTER");
@@ -129,6 +147,9 @@ public final class Documents {
     double right = sides.size() > 1 ? ((Number) sides.get(1)).doubleValue() : top;
     double bottom = sides.size() > 2 ? ((Number) sides.get(2)).doubleValue() : top;
     double left = sides.size() > 2 ? ((Number) sides.get(3)).doubleValue() : right;
+    double[] paper = PAPER.get((String) page.get("size"));
+    boolean landscape = Boolean.TRUE.equals(page.get("landscape"));
+    if (left + right >= paper[landscape ? 1 : 0] || top + bottom >= paper[landscape ? 0 : 1]) throw new IllegalArgumentException("margin: the margins leave no room on the page");
     Map<String, Object> margin = new LinkedHashMap<>();
     margin.put("top", top);
     margin.put("right", right);
@@ -166,16 +187,7 @@ public final class Documents {
 
   private static List<Object> strip(Object given, Scope scope, Context context) {
     if ("".equals(given)) return List.of();
-    List<String> parts = new ArrayList<>();
-    if (given instanceof String line && !line.trim().contains("\n")) {
-      parts.add("");
-      // The bar inside {value | format} is no separator.
-      Matcher matcher = BAND_PART.matcher(line);
-      while (matcher.find()) {
-        if (matcher.group().equals("|")) parts.add("");
-        else parts.set(parts.size() - 1, matcher.group().trim());
-      }
-    }
+    List<String> parts = parts(given);
     if (parts.size() > MOST_BAND_PARTS) throw new IllegalArgumentException("at most three parts: left | center | right");
     if (parts.size() > 1) {
       List<String> aligns = parts.size() == 2 ? List.of("left", "right") : ALIGNS;
@@ -184,6 +196,106 @@ public final class Documents {
       return List.of(block("row", "cells", cells));
     }
     return unbroken(blocks(given, scope, context, context.band()), "header/footer");
+  }
+
+  /**
+   * The parts of "left | center | right". The bar inside {value | format} is no separator. A brace that never closes
+   * ends a piece, and the last piece of a part stands for it, as the reference's pattern reads the line.
+   */
+  private static List<String> parts(Object given) {
+    List<String> parts = new ArrayList<>();
+    if (!(given instanceof String line) || Values.trimmed(line).contains("\n")) return parts;
+    parts.add("");
+    StringBuilder piece = new StringBuilder();
+    Runnable close = () -> {
+      if (piece.length() > 0) parts.set(parts.size() - 1, Values.trimmed(piece.toString()));
+      piece.setLength(0);
+    };
+    for (int at = 0; at < line.length(); at++) {
+      char sign = line.charAt(at);
+      int end = sign == '{' ? line.indexOf('}', at) : -1;
+      if (sign == '|') {
+        close.run();
+        parts.add("");
+      } else if (sign != '{') {
+        piece.append(sign);
+      } else if (end < 0) {
+        close.run();
+      } else {
+        piece.append(line, at, end + 1);
+        at = end;
+      }
+    }
+    close.run();
+    return parts;
+  }
+
+  /**
+   * Refuses a definition that computes, without its data: a branch that this data does not reach is checked too, so a
+   * definition can be judged when it is stored. It names the place as the build does.
+   */
+  private static void refuseComputation(Map<String, Object> own, Map<String, Object> theme) {
+    at("title", () -> refuseInText(own.get("title") == null ? "" : own.get("title")));
+    for (String key : List.of("header", "footer")) {
+      Object given = (own.containsKey(key) ? own : theme).get(key);
+      at(key, () -> {
+        if (given instanceof Map<?, ?> map && (map.containsKey("first") || map.containsKey("rest"))) {
+          refuseInStrip(map.get("first") == null ? "" : map.get("first"), key);
+          refuseInStrip(map.get("rest") == null ? "" : map.get("rest"), key);
+        } else if (given != null) {
+          refuseInStrip(given, key);
+        }
+        return null;
+      });
+    }
+    refuseInBlocks(own.get("body"), "body");
+  }
+
+  private static Void refuseInText(Object template) {
+    Matcher matcher = FILLED.matcher(Values.text(template));
+    while (matcher.find()) Expression.read(matcher.group(1));
+    return null;
+  }
+
+  private static void refuseInValue(Object source) {
+    if (Values.text(source).contains("{")) refuseInText(source);
+    else Expression.read(Values.text(source));
+  }
+
+  private static void refuseInStrip(Object given, String key) {
+    if ("".equals(given)) return;
+    if (parts(given).size() > 1) refuseInText(given);
+    else refuseInBlocks(given, key);
+  }
+
+  private static void refuseInBlocks(Object body, String where) {
+    List<?> items = body instanceof List<?> list ? list : java.util.Collections.singletonList(body);
+    for (int i = 0; i < items.size(); i++) {
+      Object item = items.get(i);
+      String place = where + "[" + (i + 1) + "]";
+      at(place, () -> refuseInBlock(item, place));
+    }
+  }
+
+  private static Void refuseInBlock(Object given, String where) {
+    if (given instanceof String text) return refuseInText(text);
+    if (!(given instanceof Map<?, ?> map)) return null;
+    Map<String, Object> item = Values.object(map);
+    for (String key : List.of("each", "if")) if (item.containsKey(key)) Expression.read(Values.text(item.get(key)));
+    if (item.containsKey("text")) refuseInText(item.get("text"));
+    if (item.containsKey("body")) refuseInBlocks(item.get("body"), where + ".body");
+    if (item.get("row") instanceof List<?> cells) for (int i = 0; i < cells.size(); i++) refuseInBlocks(cells.get(i), where + ".row[" + (i + 1) + "]");
+    refuseInValues(item.get("fields"));
+    if (!item.containsKey("table")) return null;
+    Expression.read(Values.text(item.get("table")));
+    refuseInValues(item.get("columns"));
+    if (item.containsKey("sum") && !(item.get("sum") instanceof List<?> none && none.isEmpty())) throw new IllegalArgumentException(CORE_SUM);
+    if (item.get("totals") instanceof Map<?, ?> totals) totals.values().forEach(Documents::refuseInValue);
+    return null;
+  }
+
+  private static void refuseInValues(Object given) {
+    if (given instanceof Map || given instanceof List) for (Named value : named(given)) refuseInValue(value.source());
   }
 
   private static Map<String, Object> block(String kind, Object... members) {
@@ -254,27 +366,27 @@ public final class Documents {
     if (kind.equals("table")) allowed.addAll(List.of("columns", "sum", "totals"));
     if (kind.equals("row")) allowed.add("widths");
     only(item, allowed, "block");
-    if (item.get("each") != null) {
-      String each = String.valueOf(item.remove("each"));
+    if (item.containsKey("each")) {
+      String each = Values.text(item.remove("each"));
       List<Object> out = new ArrayList<>();
       for (Map<String, Object> row : Expression.rows(Expression.evaluate(Expression.read(each).expression(), scope), each)) {
         out.addAll(block(item, new Scope(row, scope), context, where));
       }
       return out;
     }
-    if (item.get("if") != null && !Values.holds(Expression.evaluate(Expression.read(String.valueOf(item.get("if"))).expression(), scope))) return List.of();
-    if (item.get("align") != null) {
+    if (item.containsKey("if") && !Values.holds(Expression.evaluate(Expression.read(Values.text(item.get("if"))).expression(), scope))) return List.of();
+    if (item.containsKey("align")) {
       Object align = item.remove("align");
       item.remove("if");
-      if (!ALIGNS.contains(align)) throw new IllegalArgumentException("align: left, center or right");
+      if (!(align instanceof String) || !ALIGNS.contains(align)) throw new IllegalArgumentException("align: left, center or right");
       return aligned(block(item, scope, context, where), (String) align);
     }
     return switch (kind) {
       case "row" -> List.of(row(item, scope, context, where));
-      case "text" -> text(String.valueOf(item.get("text")), scope, context);
+      case "text" -> text(Values.text(item.get("text")), scope, context);
       case "body" -> blocks(item.get("body"), scope, context, where + ".body");
       case "fields" -> List.of(fields(item.get("fields"), scope, context));
-      default -> List.of(table(item, scope, context));
+      default -> table(item, scope, context);
     };
   }
 
@@ -286,7 +398,8 @@ public final class Documents {
     if (widths.size() != cells.size() || widths.stream().anyMatch(width -> !(width instanceof Number number) || number.doubleValue() <= 0)) {
       throw new IllegalArgumentException("widths: " + cells.size() + " numbers above 0 are needed");
     }
-    double all = widths.stream().mapToDouble(width -> ((Number) width).doubleValue()).sum();
+    double all = 0; // added one by one, as the reference adds: a stream's sum corrects its rounding and differs in the last digit
+    for (Object width : widths) all += ((Number) width).doubleValue();
     List<Object> out = new ArrayList<>();
     for (int i = 0; i < cells.size(); i++) {
       out.add(rowCell(((Number) widths.get(i)).doubleValue() / all, unbroken(blocks(cells.get(i), scope, context, where + ".row[" + (i + 1) + "]"), "row")));
@@ -301,13 +414,24 @@ public final class Documents {
   private static List<Named> named(Object given) {
     List<Named> out = new ArrayList<>();
     if (given instanceof Map<?, ?> map) {
+      // The reference's language moves a key that is a whole number before the others, so it refuses such a label in a map.
+      for (Object label : map.keySet()) {
+        if (WHOLE_NUMBER.matcher(String.valueOf(label)).matches()) {
+          throw new IllegalArgumentException("the label \"" + label + "\" is a whole number, which a map does not keep in its place; write a list of {Label: expression}");
+        }
+      }
       map.forEach((label, source) -> out.add(new Named(String.valueOf(label), Values.text(source))));
     } else if (given instanceof List<?> list) {
       for (Object entry : list) {
+        if (entry instanceof Map<?, ?> one && one.size() == 1) {
+          Map.Entry<?, ?> labelled = one.entrySet().iterator().next();
+          out.add(new Named(String.valueOf(labelled.getKey()), Values.text(labelled.getValue())));
+          continue;
+        }
         String source = Values.text(entry);
-        String[] path = source.split("\\|", -1)[0].trim().split("\\.", -1);
+        String[] path = Values.trimmed(source.split("\\|", -1)[0]).split("\\.", -1);
         String name = path[path.length - 1];
-        out.add(new Named(name.isEmpty() ? name : name.substring(0, 1).toUpperCase() + name.substring(1), source));
+        out.add(new Named(name.isEmpty() ? name : name.substring(0, 1).toUpperCase(java.util.Locale.ROOT) + name.substring(1), source));
       }
     } else {
       throw new IllegalArgumentException("expected {Label: expression} or [path, …]");
@@ -332,10 +456,15 @@ public final class Documents {
     return block("fields", "rows", rows);
   }
 
-  private static Map<String, Object> table(Map<String, Object> item, Scope scope, Context context) {
-    String list = String.valueOf(item.get("table"));
+  /** The table as one block, or none: an empty list without columns names no column, and a table of none is no table. */
+  private static List<Object> table(Map<String, Object> item, Scope scope, Context context) {
+    String list = Values.text(item.get("table"));
     List<Map<String, Object>> data = Expression.rows(Expression.evaluate(Expression.read(list).expression(), scope), list);
-    List<Named> columns = named(item.containsKey("columns") && item.get("columns") != null ? item.get("columns") : data.isEmpty() ? List.of() : List.copyOf(data.get(0).keySet()));
+    List<String> keys = data.isEmpty() ? List.of() : List.copyOf(data.get(0).keySet());
+    if (item.get("columns") == null && keys.stream().anyMatch(key -> WHOLE_NUMBER.matcher(key).matches())) {
+      throw new IllegalArgumentException("table: a key of the rows is a whole number, which does not keep its place; name the columns");
+    }
+    List<Named> columns = named(item.get("columns") != null ? item.get("columns") : keys);
     for (Named column : columns) if (!column.source().contains("{")) Expression.read(column.source());
     List<List<Cell>> rows = new ArrayList<>();
     for (Map<String, Object> values : data) {
@@ -349,7 +478,7 @@ public final class Documents {
         rows.forEach(row -> { if (row.get(column).format().equals("int")) row.set(column, new Cell(row.get(column).value(), "number")); });
       }
     }
-    if (item.get("sum") != null) throw new IllegalArgumentException("sum: the core computes no value, so the data must hold the total; name it in totals");
+    if (item.containsKey("totals") && !(item.get("totals") instanceof Map)) throw new IllegalArgumentException("totals: expected {Column: expression}");
     List<Cell> totals = totals(item.get("totals"), columns, scope, context);
     List<Object> heads = new ArrayList<>();
     for (int i = 0; i < columns.size(); i++) {
@@ -368,7 +497,7 @@ public final class Documents {
     Map<String, Object> table = block("table", "columns", heads, "rows", rows.stream().map(row -> row.stream().map(Cell::json).toList()).toList());
     if (totals != null) table.put("totals", totals.stream().map(total -> total == null ? null : total.json()).toList());
     table.put("totalLabel", context.theme().get("total"));
-    return table;
+    return columns.isEmpty() ? List.of() : List.of(table);
   }
 
   /** The totals that the data holds, by the label of their column, read beside the table and not in a row. */
@@ -418,14 +547,14 @@ public final class Documents {
   private static void push(List<Object> runs, String text, String page, boolean[] look) {
     Map<String, Object> run = new LinkedHashMap<>();
     run.put("text", text);
+    if (page != null) run.put("page", page);
     if (look[0]) run.put("bold", true);
     if (look[1]) run.put("italic", true);
-    if (page != null) run.put("page", page);
     Map<String, Object> last = runs.isEmpty() ? null : (Map<String, Object>) runs.get(runs.size() - 1);
     boolean sameLook = last != null && page == null && !last.containsKey("page")
         && last.containsKey("bold") == look[0] && last.containsKey("italic") == look[1];
     if (sameLook) last.put("text", last.get("text") + text);
-    else if (!text.isEmpty() || page != null) runs.add(run);
+    else runs.add(run);
   }
 
   /** A small Markdown. Structure is read before the data is filled in, so data never becomes markup. */
@@ -437,7 +566,7 @@ public final class Documents {
       paragraph.clear();
     };
     for (String raw : source.split("\n", -1)) {
-      String line = raw.stripTrailing();
+      String line = Values.trimmedEnd(raw);
       Matcher heading = HEADING.matcher(line);
       Matcher image = IMAGE.matcher(line);
       Matcher item = ITEM.matcher(line);
@@ -446,8 +575,12 @@ public final class Documents {
         out.add(block("heading", "level", (double) heading.group(1).length(), "runs", runs(heading.group(2), scope, context)));
       } else if (image.matches()) {
         flush.run();
-        Map<String, Object> loaded = Images.read(context.images().apply(image.group(2)), image.group(2));
-        double mm = image.group(1).isEmpty() ? (double) loaded.get("width") * MM_PER_INCH / PIXELS_PER_INCH : Double.parseDouble(image.group(1));
+        String path = image.group(2);
+        byte[] bytes = context.images() == null ? null : context.images().apply(path);
+        if (bytes == null) throw new IllegalArgumentException("the image " + path + " is not given");
+        Map<String, Object> loaded = Images.read(bytes, path);
+        double mm = image.group(1).isEmpty() ? (double) loaded.get("width") * MM_PER_INCH / PIXELS_PER_INCH : width(image.group(1));
+        if (!(mm > 0)) throw new IllegalArgumentException("the width of the image " + path + " must be a number of mm above 0");
         out.add(block("image", "image", loaded, "mm", mm));
       } else if (line.equals("---")) {
         flush.run();
@@ -463,6 +596,15 @@ public final class Documents {
     }
     flush.run();
     return out;
+  }
+
+  /** The number that digits and points write, or no number. */
+  private static double width(String written) {
+    try {
+      return Double.parseDouble(written);
+    } catch (NumberFormatException e) {
+      return Double.NaN;
+    }
   }
 
   @SuppressWarnings("unchecked") // a list of the model is a map that this method has built

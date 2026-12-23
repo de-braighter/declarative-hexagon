@@ -25,7 +25,7 @@ final class Images {
 
   static Map<String, Object> read(byte[] bytes, String name) {
     ByteBuffer view = ByteBuffer.wrap(bytes);
-    if (bytes.length > PNG_HEADER && view.getInt(0) == PNG) return image("png", view.getInt(PNG_WIDTH_AT), view.getInt(PNG_HEIGHT_AT), bytes);
+    if (bytes.length > PNG_HEADER && view.getInt(0) == PNG) return image("png", view.getInt(PNG_WIDTH_AT) & 0xffffffffL, view.getInt(PNG_HEIGHT_AT) & 0xffffffffL, bytes);
     if (bytes.length > 4 && (view.getShort(0) & 0xffff) == JPEG) {
       for (int at = 2; at + SEGMENT_HEAD < bytes.length; at += 2 + (view.getShort(at + 2) & 0xffff)) {
         int marker = bytes[at + 1] & 0xff;
@@ -37,7 +37,7 @@ final class Images {
     throw new IllegalArgumentException(name + ": only PNG and JPEG");
   }
 
-  private static Map<String, Object> image(String type, int width, int height, byte[] bytes) {
+  private static Map<String, Object> image(String type, long width, long height, byte[] bytes) {
     Map<String, Object> image = new LinkedHashMap<>();
     image.put("type", type);
     image.put("width", (double) width);

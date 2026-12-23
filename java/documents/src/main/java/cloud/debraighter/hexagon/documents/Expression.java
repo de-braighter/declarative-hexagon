@@ -29,11 +29,18 @@ sealed interface Expression {
   List<String> FORMATS = List.of("text", "number", "int", "money", "percent", "date");
   Map<String, Integer> LEVELS = Map.of("==", 1, "!=", 1, "<", 1, ">", 1, "<=", 1, ">=", 1, "+", 2, "-", 2, "*", 3, "/", 3);
   int COMPARISON = 1;
-  Pattern TOKEN = Pattern.compile("'[^']*'|\\d+(?:\\.\\d+)?|[\\p{L}_][\\p{L}\\d_.]*|[<>=!]=|[-+*/()<>,|]|\\S");
+  /** The signs of an expression that a refusal of its depth still shows. */
+  int MOST_SHOWN = 40;
+  Pattern TOKEN = Pattern.compile("'[^']*'|\\d+(?:\\.\\d+)?|[\\p{L}_][\\p{L}\\d_.]*|[<>=!]=|[-+*/()<>,|]|[^" + Values.SPACE + "]");
 
   /** Reads "expression | format" of the core. What computes a value is refused. */
   static Formatted read(String source) {
-    Formatted formatted = new Parser(source).formatted();
+    Formatted formatted;
+    try {
+      formatted = new Parser(source).formatted();
+    } catch (StackOverflowError e) {
+      throw new IllegalArgumentException("expression \"" + (source.length() > MOST_SHOWN ? source.substring(0, MOST_SHOWN) + "…" : source) + "\": nested too deep");
+    }
     if (computes(formatted.expression())) {
       throw new IllegalArgumentException("expression \"" + source + "\": the core computes no value, so the data must hold it");
     }
@@ -67,13 +74,17 @@ sealed interface Expression {
     String operator = binary.operator();
     if (operator.equals("==")) return same(left, right);
     if (operator.equals("!=")) return !same(left, right);
-    int order = left instanceof String l && right instanceof String r
-        ? l.compareTo(r) : Double.compare(number(left, binary.left()), number(right, binary.right()));
+    if (left instanceof String l && right instanceof String r) return ordered(operator, l.compareTo(r), 0);
+    // Compared as numbers, not by Double.compare, which sets -0 below 0.
+    return ordered(operator, number(left, binary.left()), number(right, binary.right()));
+  }
+
+  private static boolean ordered(String operator, double left, double right) {
     return switch (operator) {
-      case "<" -> order < 0;
-      case ">" -> order > 0;
-      case "<=" -> order <= 0;
-      default -> order >= 0;
+      case "<" -> left < right;
+      case ">" -> left > right;
+      case "<=" -> left <= right;
+      default -> left >= right;
     };
   }
 
@@ -179,7 +190,7 @@ sealed interface Expression {
       }
       if (token.equals("-")) return new Binary("-", new Literal(0.0), primary());
       if (token.startsWith("'") && token.length() > 1) return new Literal(token.substring(1, token.length() - 1));
-      if (Character.isDigit(token.charAt(0))) return new Literal(Double.valueOf(token));
+      if (token.charAt(0) >= '0' && token.charAt(0) <= '9') return new Literal(Double.valueOf(token));
       if (!Character.isLetter(token.codePointAt(0)) && token.charAt(0) != '_') {
         next--;
         throw unexpected();
