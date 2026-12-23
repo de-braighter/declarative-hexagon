@@ -1,6 +1,7 @@
 package cloud.debraighter.hexagon;
 
 import java.util.HashMap;
+import java.util.List;
 import java.util.Map;
 import java.util.function.BiFunction;
 import java.util.function.Function;
@@ -15,6 +16,7 @@ public class Registry {
   final Map<String, BiFunction<Resource, Part, Part>> driving = new HashMap<>();
   final Map<String, BiFunction<Resource, Part, Part>> useCases = new HashMap<>();
   final Map<String, Function<Resource, Part>> driven = new HashMap<>();
+  final Map<String, Function<Resource, List<String>>> drivenChecks = new HashMap<>();
   /** A hook together with the types it was written for. */
   record TypedHook(Class<?> input, Class<?> output, Hook<?, ?> hook) {}
 
@@ -45,7 +47,13 @@ public class Registry {
   }
 
   public Registry driven(String name, Function<Resource, Part> factory) {
+    return driven(name, factory, resource -> List.of());
+  }
+
+  /** The check returns what the part cannot serve. It runs before any part is built. */
+  public Registry driven(String name, Function<Resource, Part> factory, Function<Resource, List<String>> check) {
     driven.put(name, factory);
+    drivenChecks.put(name, check);
     return this;
   }
 
