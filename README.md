@@ -13,6 +13,8 @@ The idea is explained in the [concept](docs/concept.md), with the [measured comp
 | [`docs/concept.md`](docs/concept.md), [`docs/patterns.md`](docs/patterns.md) | The idea, the numbers, and the patterns beyond CRUD |
 | [`schema/weave.schema.json`](schema/weave.schema.json) | The form of the weave file as JSON Schema, for editors and for every language |
 | [`schema/openapi`](schema/openapi) | The schemas of OpenAPI 3.0 and 3.1, against which every contract is checked at the start |
+| [`node`](node) | The Node.js build, growing module by module beside Java, with the same contracts and weave files |
+| [`conformance`](conformance) | The cases that the Java and the Node.js build both read, once |
 | [`java`](java) | The skeleton, one module per aspect, see [below](#take-only-what-you-need). [`RestDelegate`](java/rest/src/main/java/cloud/debraighter/hexagon/rest/RestDelegate.java) and [`MessageDelegate`](java/messages/src/main/java/cloud/debraighter/hexagon/messages/MessageDelegate.java) are adapters, [`CrudDelegate`](java/crud/src/main/java/cloud/debraighter/hexagon/crud/CrudDelegate.java) and [`ApprovalDelegate`](java/approval/src/main/java/cloud/debraighter/hexagon/approval/ApprovalDelegate.java) hold the use cases, [`SqlStoreDelegate`](java/sql/src/main/java/cloud/debraighter/hexagon/sql/SqlStoreDelegate.java) the store |
 | [`example/shop`](example/shop) | CRUD with search, hooks and a replaced part. [`Shop`](java/examples/src/main/java/cloud/debraighter/hexagon/shop/Shop.java) holds only what is different |
 | [`example/renewal`](example/renewal) | Contract renewal with composed rules, managed outputs and a conditional write |

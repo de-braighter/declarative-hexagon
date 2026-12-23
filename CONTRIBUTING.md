@@ -21,7 +21,12 @@ Security problems do not belong in an issue. See [SECURITY.md](SECURITY.md).
   mvn verify
   ```
 
-  You need Java 21 and Maven.
+  You need Java 21 and Maven. A test starts the Node.js build, so you need Node.js 24 as well. A change under `node/` runs its own checks too:
+
+  ```bash
+  cd node
+  npm ci && npm run check && npm test
+  ```
 - **Tests for new behaviour.** Where the contract describes the behaviour, the [test skeleton](java/examples/src/test/java/cloud/debraighter/hexagon/examples/ContractSuite.java) derives the tests. Only what the contract does not say needs a test of its own.
 - **Aspects that stay independent.** Each module can be used alone or together with the others. No aspect depends on another.
 - **Contracts without extensions.** OpenAPI and AsyncAPI files stay plain. What they cannot say belongs in the weave file.
