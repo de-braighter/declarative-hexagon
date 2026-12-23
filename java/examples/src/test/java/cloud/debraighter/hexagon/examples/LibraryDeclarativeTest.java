@@ -11,7 +11,7 @@ class LibraryDeclarativeTest extends LibrarySuite {
 
   @Override
   URI start(InMemoryBroker broker) throws Exception {
-    server = Library.start(0, weave(), "library-declarative", broker);
+    server = Library.start(0, weave(), database("library-declarative"), broker);
     return server.uri();
   }
 

@@ -17,6 +17,7 @@ public class Registry {
   final Map<String, BiFunction<Resource, Part, Part>> useCases = new HashMap<>();
   final Map<String, Function<Resource, Part>> driven = new HashMap<>();
   final Map<String, Function<Resource, List<String>>> drivenChecks = new HashMap<>();
+  final Map<String, Function<List<Resource>, List<String>>> preparations = new HashMap<>();
   /** A hook together with the types it was written for. */
   record TypedHook(Class<?> input, Class<?> output, Hook<?, ?> hook) {}
 
@@ -57,6 +58,16 @@ public class Registry {
   public Registry driven(String name, Function<Resource, Part> factory, Function<Resource, List<String>> check) {
     driven.put(name, factory);
     drivenChecks.put(name, check);
+    preparations.remove(name); // it belonged to the part that had this name before
+    return this;
+  }
+
+  /**
+   * What has to happen once for all resources of a driven part, after every check and before any part is
+   * built. It returns what stands in the way, and the application does not start then.
+   */
+  public Registry prepare(String driven, Function<List<Resource>, List<String>> preparation) {
+    preparations.put(driven, preparation);
     return this;
   }
 

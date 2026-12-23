@@ -189,6 +189,14 @@ Start example/expenses/weave.yaml --persons example/expenses/persons.yaml   # pr
 
 The address holds a key, and whoever has it can be any of these persons. So this is for trying only, on one machine. For real persons there is the module `security`: it [signs them in](docs/sign-in.md) at any provider of OpenID Connect. Under Spring Boot, [Spring Security](docs/spring.md#who-may-do-what) knows the persons. A message carries no person, and its receiver checks no role: whoever may write to a channel is trusted.
 
+## Data that lasts
+
+An application keeps its data in memory until the place where it runs names a [database](docs/store.md): a file, or PostgreSQL. Nothing changes in the application.
+
+```sh
+DATABASE_URL=jdbc:h2:file:./data Start example/tasks/weave.yaml
+```
+
 ## Beyond CRUD
 
 CRUD is only the first case. [Beyond CRUD](docs/patterns.md) describes the next two patterns: an action on an existing item, and events.
@@ -207,7 +215,7 @@ It reports one finding, the business rule: a loan of more than 28 days is valid 
 
 ## Limits
 
-The examples are meant to show the idea and are not a framework. Properties are strings, numbers or booleans. A role decides about an operation, never about a single item: "only my own" is a rule of the application. Request bodies end at 1 MiB. Protection against concurrent changes is there where the contract declares `ETag` and `If-Match`. The data lives in memory. Messages go through a broker inside the process, so two applications talk to each other only when they run in the same process, as the tests do. A receiver that fails is recorded and not retried. Mistakes in the weave file and the parts of a contract that the examples cannot serve are reported at start, as far as the examples know them.
+The examples are meant to show the idea and are not a framework. Properties are strings, numbers or booleans. A role decides about an operation, never about a single item: "only my own" is a rule of the application. Request bodies end at 1 MiB. Protection against concurrent changes is there where the contract declares `ETag` and `If-Match`. The data lives in memory unless the environment [names a database](docs/store.md). Messages go through a broker inside the process, so two applications talk to each other only when they run in the same process, as the tests do. A receiver that fails is recorded and not retried. Mistakes in the weave file and the parts of a contract that the examples cannot serve are reported at start, as far as the examples know them.
 
 ## Contributing
 

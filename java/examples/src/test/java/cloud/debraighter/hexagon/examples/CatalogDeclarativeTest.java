@@ -17,7 +17,7 @@ class CatalogDeclarativeTest extends ContractSuite {
 
   @Override
   URI start(InMemoryBroker broker) throws Exception {
-    server = Start.start(weave(), 0, "catalog-declarative", broker);
+    server = Start.start(weave(), 0, database("catalog-declarative"), broker);
     return server.uri();
   }
 

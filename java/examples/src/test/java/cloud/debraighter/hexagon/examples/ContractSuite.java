@@ -48,6 +48,11 @@ abstract class ContractSuite {
 
   abstract void stop();
 
+  /** The database with this name, in memory unless a test says otherwise. */
+  String database(String name) {
+    return name;
+  }
+
   @BeforeAll
   void startApplication() throws Exception {
     http = new Http(start(broker));

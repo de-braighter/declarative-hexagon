@@ -11,7 +11,7 @@ class ShopContractTest extends ShopSuite {
 
   @Override
   URI start(InMemoryBroker broker) throws Exception {
-    server = Shop.start(0, weave(), "contract");
+    server = Shop.start(0, weave(), database("contract"));
     return server.uri();
   }
 

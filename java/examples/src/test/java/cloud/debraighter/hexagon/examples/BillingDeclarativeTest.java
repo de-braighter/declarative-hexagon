@@ -17,7 +17,7 @@ class BillingDeclarativeTest extends ContractSuite {
 
   @Override
   URI start(InMemoryBroker broker) throws Exception {
-    server = Start.start(weave(), 0, "billing-declarative", broker);
+    server = Start.start(weave(), 0, database("billing-declarative"), broker);
     return server.uri();
   }
 

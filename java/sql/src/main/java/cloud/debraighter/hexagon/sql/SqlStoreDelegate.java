@@ -31,15 +31,17 @@ import java.util.Optional;
 import java.util.UUID;
 import javax.sql.DataSource;
 
-/** The driven adapter for every resource, speaking SQL: one table, one column per property. */
+/**
+ * The driven adapter for every resource, speaking SQL: one table, one column per property. It expects its
+ * table to be there, see {@link Tables}.
+ */
 public class SqlStoreDelegate extends Part implements StoredSnapshot.Reader {
+  /** @param type the type of the contract */
   private record Column(String name, String type) {}
 
-  /** The column type of every type of the contract that this store can keep. */
-  private static final Map<String, String> TYPES =
-      Map.of("string", "varchar", "integer", "bigint", "number", "decfloat", "boolean", "boolean");
   private static final String REVISION = quote(Resource.REVISION_COLUMN);
   private final DataSource dataSource;
+  private final Dialect dialect;
   private final String table;
   private final boolean tracksRevision;
   private final Map<String, Column> columns = new LinkedHashMap<>();
@@ -47,22 +49,34 @@ public class SqlStoreDelegate extends Part implements StoredSnapshot.Reader {
   public SqlStoreDelegate(Resource resource, DataSource dataSource) {
     super(resource, Hook.Layer.DRIVEN);
     this.dataSource = dataSource;
+    this.dialect = Dialect.of(dataSource);
     this.table = quote(resource.table());
     this.tracksRevision = resource.tracksRevision();
     resource.properties().forEach((property, schema) ->
         columns.put(property, new Column(
-            quote(resource.columns().get(property)), sqlType(property, schema))));
-    createTable();
+            quote(resource.columns().get(property)), Resource.type(schema))));
   }
 
+  /** For a database that may belong to somebody else too: tables that are missing are made, and nothing is compared. */
   public static Aspect aspect(DataSource dataSource) {
-    return registry -> registry.driven(Registry.SQL, resource -> new SqlStoreDelegate(resource, dataSource), SqlStoreDelegate::check);
+    return registry -> register(registry, dataSource)
+        .prepare(Registry.SQL, resources -> new Tables(dataSource, resources).makeMissing());
+  }
+
+  /** For a database of this application alone. What its tables hold must fit the contract. */
+  public static Aspect lasting(DataSource dataSource) {
+    return registry -> register(registry, dataSource)
+        .prepare(Registry.SQL, resources -> new Tables(dataSource, resources).makeOrCompare());
+  }
+
+  private static Registry register(Registry registry, DataSource dataSource) {
+    return registry.driven(Registry.SQL, resource -> new SqlStoreDelegate(resource, dataSource), SqlStoreDelegate::check);
   }
 
   /** What this store cannot keep, found without a connection. */
   private static List<String> check(Resource resource) {
     return resource.properties().entrySet().stream()
-        .filter(property -> !TYPES.containsKey(Resource.type(property.getValue())))
+        .filter(property -> !Dialect.TYPES.contains(Resource.type(property.getValue())))
         .map(property -> unsupported(property.getKey())).toList();
   }
 
@@ -143,10 +157,10 @@ public class SqlStoreDelegate extends Part implements StoredSnapshot.Reader {
     // Pages are only reliable if the order is unambiguous, so the id always has the last word.
     String order = " order by ";
     if (sort != null) {
-      order += column(SearchParameters.sortProperty(sort.asText()))
-          + (sort.asText().startsWith("-") ? " desc, " : ", ");
+      Column column = columns.get(SearchParameters.sortProperty(sort.asText()));
+      order += dialect.sorted(column.name(), column.type(), sort.asText().startsWith("-")) + ", ";
     }
-    order += column("id");
+    order += dialect.sorted(column("id"), "string", false);
     List<Object> pageValues = new ArrayList<>(values);
     String page = "";
     if (offset != null) {
@@ -166,7 +180,7 @@ public class SqlStoreDelegate extends Part implements StoredSnapshot.Reader {
     if (name.equals(SearchParameters.TEXT)) {
       List<String> searched = SearchParameters.searchable(resource.properties());
       conditions.add(
-          searched.stream().map(p -> "position(lower(?) in lower(" + column(p) + ")) > 0").collect(joining(" or ")),
+          searched.stream().map(p -> "position(" + dialect.lower("?") + " in " + dialect.lower(column(p)) + ") > 0").collect(joining(" or ")),
           searched.stream().map(p -> value.asText()).toArray());
     } else if (columns.containsKey(name)) {
       conditions.add(column(name) + " = ?", sqlValue(value));
@@ -223,19 +237,6 @@ public class SqlStoreDelegate extends Part implements StoredSnapshot.Reader {
       }
     }
     return execute(sql, values) > 0;
-  }
-
-  /** Convenient for an example. A real application would use migrations. */
-  private void createTable() {
-    String definitions = columns.values().stream().map(c -> c.name() + " " + c.type()).collect(joining(", "));
-    execute(
-        "create table if not exists " + table + " (" + definitions + ", primary key (" + column("id") + "))",
-        List.of());
-    if (tracksRevision) {
-      execute("alter table " + table + " add column if not exists " + REVISION + " varchar", List.of());
-      // Rows from before have no revision yet, and a caller could not name them.
-      execute("update " + table + " set " + REVISION + " = '0' where " + REVISION + " is null", List.of());
-    }
   }
 
   private List<Object> values(ObjectNode row) {
@@ -313,17 +314,11 @@ public class SqlStoreDelegate extends Part implements StoredSnapshot.Reader {
   }
 
   /** Names cannot be bound as parameters, so only plain identifiers are accepted. */
-  private static String quote(String name) {
+  static String quote(String name) {
     if (!name.matches("[A-Za-z_][A-Za-z0-9_]*")) {
       throw new IllegalArgumentException("'" + name + "' is not a valid table or column name");
     }
     return '"' + name + '"';
-  }
-
-  private static String sqlType(String property, ObjectNode schema) {
-    String type = TYPES.get(Resource.type(schema));
-    if (type == null) throw new IllegalArgumentException(unsupported(property));
-    return type;
   }
 
   private static String unsupported(String property) {

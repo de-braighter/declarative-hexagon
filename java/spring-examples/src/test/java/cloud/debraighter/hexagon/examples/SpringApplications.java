@@ -24,10 +24,14 @@ final class SpringApplications {
     return URI.create("http://localhost:" + application.getEnvironment().getProperty("local.server.port"));
   }
 
-  static ConfigurableApplicationContext slim(Class<?> application, Path weave, InMemoryBroker broker, String... more) {
+  static ConfigurableApplicationContext slim(Class<?> application, Path weave, InMemoryBroker broker) {
+    return slim(application, weave, broker, memory());
+  }
+
+  static ConfigurableApplicationContext slim(Class<?> application, Path weave, InMemoryBroker broker, String database, String... more) {
     return builder(application)
         .initializers(context -> ((GenericApplicationContext) context).registerBean(Broker.class, () -> broker))
-        .run(Stream.concat(Stream.of("--hexagon.weave=" + weave, "--server.port=0", database()), Stream.of(more)).toArray(String[]::new));
+        .run(Stream.concat(Stream.of("--hexagon.weave=" + weave, "--server.port=0", "--spring.datasource.url=" + database), Stream.of(more)).toArray(String[]::new));
   }
 
   /** @param brokerType the interface that was generated for the application, or null */
@@ -37,15 +41,16 @@ final class SpringApplications {
       builder.initializers(context -> register((GenericApplicationContext) context, brokerType, broker));
     }
     // The starter is on the classpath of these tests for the slim applications. This one does without.
-    return builder.run("--spring.autoconfigure.exclude=" + HexagonAutoConfiguration.class.getName(), "--server.port=0", database());
+    return builder.run("--spring.autoconfigure.exclude=" + HexagonAutoConfiguration.class.getName(), "--server.port=0", "--spring.datasource.url=" + memory());
   }
 
   private static SpringApplicationBuilder builder(Class<?> application) {
     return new SpringApplicationBuilder(application).logStartupInfo(false).properties("spring.main.banner-mode=off");
   }
 
-  private static String database() {
-    return "--spring.datasource.url=jdbc:h2:mem:" + UUID.randomUUID();
+  /** A new database in memory. */
+  static String memory() {
+    return "jdbc:h2:mem:" + UUID.randomUUID();
   }
 
   /** Every application has a broker interface of its own. This is the adapter an application would write for Kafka. */

@@ -67,6 +67,8 @@ public final class Weaver {
     Map<String, Pages.File> files = weaver.files();
     weaver.checkSignIn(files);
     weaver.throwProblems(weaveFile);
+    weaver.prepare();
+    weaver.throwProblems(weaveFile);
     Map<String, Woven> woven = new TreeMap<>();
     checked.forEach(resource -> {
       Woven result = weaver.build(resource);
@@ -104,6 +106,14 @@ public final class Weaver {
         problems.add(path + ": the path belongs to the sign-in");
       }
     }
+  }
+
+  private void prepare() {
+    registry.preparations.forEach((name, preparation) -> {
+      List<Resource> own = declarations.resources().values().stream()
+          .filter(resource -> resource.delegates().driven().equals(name)).toList();
+      if (!own.isEmpty()) problems.addAll(preparation.apply(own));
+    });
   }
 
   private void throwProblems(Path weaveFile) {
