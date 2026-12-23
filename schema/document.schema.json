@@ -1,0 +1,329 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/de-braighter/declarative-hexagon/schema/document.schema.json",
+  "title": "Document definition",
+  "description": "Format-neutral document definition. A builder interprets it with its data and theme into the neutral model of document-model.schema.json, which a renderer turns into Word, PDF and Excel.",
+  "type": "object",
+  "required": [
+    "title",
+    "body"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "title": {
+      "$ref": "#/$defs/Template"
+    },
+    "theme": {
+      "description": "A theme file beside the document, or the theme itself.",
+      "oneOf": [
+        {
+          "type": "string"
+        },
+        {
+          "$ref": "#/$defs/Theme"
+        }
+      ]
+    },
+    "data": {
+      "description": "A YAML or JSON file beside the document, or the data itself.",
+      "type": [
+        "string",
+        "object"
+      ]
+    },
+    "page": {
+      "$ref": "#/$defs/Page"
+    },
+    "header": {
+      "$ref": "#/$defs/Band"
+    },
+    "footer": {
+      "$ref": "#/$defs/Band"
+    },
+    "body": {
+      "$ref": "#/$defs/Blocks"
+    }
+  },
+  "$defs": {
+    "Expression": {
+      "type": [
+        "string",
+        "number"
+      ],
+      "description": "The core: a path, a number or a 'string', and comparisons of them. A closing '| format' takes text, number, int, money, percent or date. Beyond the core, where the host does not compute the values: + - * /, sum(list, expression), count(list) and round(value, digits)."
+    },
+    "Template": {
+      "type": "string",
+      "description": "Text with {expression | format} placeholders."
+    },
+    "Text": {
+      "type": "string",
+      "description": "A Markdown subset: # to ###, paragraphs, lists, **bold**, *italic*, ![width in mm](image) and --- for a page break. Data never becomes markup."
+    },
+    "Labelled": {
+      "description": "{Label: expression}, or a list whose entries are paths, with labels from their names, or {Label: expression} each. A label that is a whole number, such as a year, needs the list.",
+      "oneOf": [
+        {
+          "type": "object",
+          "minProperties": 1,
+          "additionalProperties": {
+            "$ref": "#/$defs/Expression"
+          }
+        },
+        {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "oneOf": [
+              {
+                "$ref": "#/$defs/Expression"
+              },
+              {
+                "type": "object",
+                "minProperties": 1,
+                "maxProperties": 1,
+                "additionalProperties": {
+                  "$ref": "#/$defs/Expression"
+                }
+              }
+            ]
+          }
+        }
+      ]
+    },
+    "Blocks": {
+      "oneOf": [
+        {
+          "$ref": "#/$defs/Block"
+        },
+        {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/Block"
+          }
+        }
+      ]
+    },
+    "Block": {
+      "oneOf": [
+        {
+          "$ref": "#/$defs/Text"
+        },
+        {
+          "type": "object",
+          "unevaluatedProperties": false,
+          "properties": {
+            "if": {
+              "$ref": "#/$defs/Expression"
+            },
+            "each": {
+              "$ref": "#/$defs/Expression"
+            },
+            "align": {
+              "enum": [
+                "left",
+                "center",
+                "right"
+              ]
+            }
+          },
+          "oneOf": [
+            {
+              "required": [
+                "text"
+              ],
+              "properties": {
+                "text": {
+                  "$ref": "#/$defs/Text"
+                }
+              }
+            },
+            {
+              "required": [
+                "fields"
+              ],
+              "properties": {
+                "fields": {
+                  "$ref": "#/$defs/Labelled"
+                }
+              }
+            },
+            {
+              "required": [
+                "table"
+              ],
+              "properties": {
+                "table": {
+                  "$ref": "#/$defs/Expression"
+                },
+                "columns": {
+                  "$ref": "#/$defs/Labelled"
+                },
+                "sum": {
+                  "description": "Labels of the columns to total. Not part of the core: a host that computes the values names them in totals.",
+                  "oneOf": [
+                    {
+                      "type": "string"
+                    },
+                    {
+                      "type": "array",
+                      "items": {
+                        "type": "string"
+                      }
+                    }
+                  ]
+                },
+                "totals": {
+                  "description": "Totals that the data holds, by the label of their column: {Amount: total | money}. Read beside the table, not in a row.",
+                  "type": "object",
+                  "additionalProperties": {
+                    "$ref": "#/$defs/Expression"
+                  }
+                }
+              }
+            },
+            {
+              "required": [
+                "row"
+              ],
+              "properties": {
+                "row": {
+                  "description": "Cells side by side, each a block or a list of blocks.",
+                  "type": "array",
+                  "minItems": 1,
+                  "items": {
+                    "$ref": "#/$defs/Blocks"
+                  }
+                },
+                "widths": {
+                  "type": "array",
+                  "items": {
+                    "type": "number",
+                    "exclusiveMinimum": 0
+                  }
+                }
+              }
+            },
+            {
+              "required": [
+                "body"
+              ],
+              "properties": {
+                "body": {
+                  "$ref": "#/$defs/Blocks"
+                }
+              }
+            }
+          ]
+        }
+      ]
+    },
+    "Band": {
+      "description": "'left | center | right', blocks, or {first, rest} for a first page of its own. {page} and {pages} exist only here.",
+      "anyOf": [
+        {
+          "$ref": "#/$defs/Blocks"
+        },
+        {
+          "type": "object",
+          "minProperties": 1,
+          "additionalProperties": false,
+          "properties": {
+            "first": {
+              "$ref": "#/$defs/Blocks"
+            },
+            "rest": {
+              "$ref": "#/$defs/Blocks"
+            }
+          }
+        }
+      ]
+    },
+    "Page": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "size": {
+          "enum": [
+            "A4",
+            "LETTER"
+          ]
+        },
+        "landscape": {
+          "type": "boolean"
+        },
+        "margin": {
+          "description": "Millimetres: one number, [top/bottom, left/right] or [top, right, bottom, left].",
+          "oneOf": [
+            {
+              "type": "number",
+              "minimum": 0
+            },
+            {
+              "type": "array",
+              "items": {
+                "type": "number",
+                "minimum": 0
+              },
+              "oneOf": [
+                {
+                  "minItems": 1,
+                  "maxItems": 2
+                },
+                {
+                  "minItems": 4,
+                  "maxItems": 4
+                }
+              ]
+            }
+          ]
+        }
+      }
+    },
+    "Theme": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "font": {
+          "type": "string"
+        },
+        "size": {
+          "type": "number",
+          "minimum": 4,
+          "maximum": 72
+        },
+        "color": {
+          "type": "string",
+          "pattern": "^[0-9A-Fa-f]{6}$"
+        },
+        "locale": {
+          "type": "string"
+        },
+        "currency": {
+          "type": "string"
+        },
+        "total": {
+          "type": "string",
+          "description": "The label of a table's total row."
+        },
+        "group": {
+          "type": "string",
+          "description": "The sign between thousands, such as ’. Default: that of the locale in the runtime that builds the document, so two runtimes may differ."
+        },
+        "decimal": {
+          "type": "string",
+          "description": "The sign before decimals. Default: that of the locale in the runtime that builds the document."
+        },
+        "page": {
+          "$ref": "#/$defs/Page"
+        },
+        "header": {
+          "$ref": "#/$defs/Band"
+        },
+        "footer": {
+          "$ref": "#/$defs/Band"
+        }
+      }
+    }
+  }
+}

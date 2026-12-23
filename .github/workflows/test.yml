@@ -26,3 +26,22 @@ jobs:
           cache: maven
       - run: mvn --batch-mode verify
         working-directory: java
+
+  # The modules for Node.js. Java reads the cases that these tests keep, so both jobs judge one file.
+  node:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    defaults:
+      run:
+        working-directory: node/documents
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: node/documents/package-lock.json
+      - run: npm ci
+      - run: npm run typecheck
+      - run: npm test
+      - run: npm run build

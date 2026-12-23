@@ -1,0 +1,34 @@
+{
+  "name": "@de-braighter/hexagon-documents",
+  "version": "0.1.0",
+  "license": "Apache-2.0",
+  "private": true,
+  "type": "module",
+  "description": "Builds the model of a document from a definition and an item, and judges a definition before any item is there. No dependency at run time.",
+  "engines": {
+    "node": ">=22.18.0"
+  },
+  "main": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": "./dist/index.js"
+  },
+  "files": [
+    "dist"
+  ],
+  "scripts": {
+    "build": "tsc -p tsconfig.json",
+    "typecheck": "tsc -p tsconfig.json --noEmit && tsc -p tsconfig.test.json --noEmit",
+    "test": "node --test \"test/*.test.ts\"",
+    "cases": "node test/cases.ts --write"
+  },
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/de-braighter/declarative-hexagon.git",
+    "directory": "node/documents"
+  },
+  "devDependencies": {
+    "@types/node": "^22.19.0",
+    "typescript": "^5.9.3"
+  }
+}

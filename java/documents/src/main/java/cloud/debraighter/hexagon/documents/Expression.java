@@ -8,7 +8,7 @@ import java.util.regex.Pattern;
 
 /**
  * An expression of a definition: a path into the data, a number or a 'string', and comparisons of them, with a
- * closing "| format". This is the core of portloom's language. Arithmetic and functions are read, so that their
+ * closing "| format". This is the core of the language of a definition. Arithmetic and functions are read, so that their
  * refusal names them, but never computed: a rule computes a value, and the document shows it.
  */
 sealed interface Expression {
@@ -139,7 +139,7 @@ sealed interface Expression {
     return rows;
   }
 
-  /** The grammar of portloom's whole language, so that a document that computes is refused as that, not as a typing mistake. */
+  /** The grammar of the whole language, which the builder for Node.js also computes, so that a document that computes is refused as that, not as a typing mistake. */
   final class Parser {
     private final String source;
     private final List<String> tokens = new ArrayList<>();
