@@ -30,8 +30,17 @@ final class Contract {
   /** An action on an item, for example /things/{id}/approve. */
   private static final Pattern ACTION = Pattern.compile("(.+)/\\{[^/{}]+}/([a-z][A-Za-z0-9]*)");
 
-  /** OpenAPI ignores it elsewhere, and the author would believe that it protects something. */
-  private static final String MISPLACED = "security has no effect here, only in an operation or at the top of the contract";
+  /** The fields that OpenAPI knows, by where they stand. Any other is ignored by every tool, and its author believes in it. */
+  private static final Map<String, Set<String>> FIELDS = Map.of(
+      "contract", Set.of("openapi", "$self", "info", "jsonSchemaDialect", "servers", "paths", "webhooks", "components",
+          "security", "tags", "externalDocs"),
+      "info", Set.of("title", "summary", "description", "termsOfService", "contact", "license", "version"),
+      "components", Set.of("schemas", "responses", "parameters", "examples", "requestBodies", "headers", "securitySchemes",
+          "links", "callbacks", "pathItems", "mediaTypes"),
+      "path", Set.of("$ref", "summary", "description", "get", "put", "post", "delete", "options", "head", "patch", "trace",
+          "query", "additionalOperations", "servers", "parameters"),
+      "operation", Set.of("tags", "summary", "description", "externalDocs", "operationId", "parameters", "requestBody",
+          "responses", "callbacks", "deprecated", "security", "servers"));
 
   private static final Set<String> METHODS =
       Set.of("get", "put", "post", "delete", "options", "head", "patch", "trace");
@@ -56,7 +65,9 @@ final class Contract {
     Map<String, Map<String, Resource.Input>> inputs = new TreeMap<>();
     Map<String, Map<Operation<?, ?>, Access>> accesses = new TreeMap<>();
     Map<String, Set<Operation<?, ?>>> conditional = new TreeMap<>();
-    if (document.path("components").has("security")) problems.add("components: " + MISPLACED);
+    checkFields("openapi", "contract", document);
+    checkFields("info", "info", document.path("info"));
+    checkFields("components", "components", document.path("components"));
     document.path("paths").properties().forEach(path -> {
       Matcher action = ACTION.matcher(path.getKey());
       boolean onItem = path.getKey().matches(".+/\\{[^/{}]+}");
@@ -69,7 +80,7 @@ final class Contract {
       operations.computeIfAbsent(collection, key -> operations());
       schemas.computeIfAbsent(collection, key -> new TreeSet<>());
       checkParameters(path.getKey(), path.getValue());
-      if (path.getValue().has("security")) problems.add(path.getKey() + ": " + MISPLACED);
+      checkFields(path.getKey(), "path", path.getValue());
       path.getValue().properties().stream()
           .filter(member -> METHODS.contains(member.getKey()))
           .forEach(member -> {
@@ -81,7 +92,11 @@ final class Contract {
               return;
             }
             operations.get(collection).add(operation);
-            accesses.computeIfAbsent(collection, key -> new HashMap<>()).put(operation, access(where, member.getValue()));
+            checkFields(where, "operation", member.getValue());
+            Access access = access(where, member.getValue());
+            if (accesses.computeIfAbsent(collection, key -> new HashMap<>()).put(operation, access) != null) {
+              problems.add(where + ": another path of the contract is the same operation");
+            }
             if (operation == Operation.LIST) {
               parameters.put(collection, listParameters(where, member.getValue()));
             } else {
@@ -216,7 +231,15 @@ final class Contract {
     return access(operation.path("security"), where);
   }
 
+  /** Only a real [] or {} opens an operation. What cannot be read lets nobody in, and is reported. */
   private Access access(JsonNode security, String where) {
+    if (security.isMissingNode()) return Access.EVERYBODY;
+    boolean readable = security.isArray();
+    for (JsonNode entry : security) readable &= entry.isObject() && entry.properties().stream().allMatch(e -> isTexts(e.getValue()));
+    if (!readable) {
+      problem(where + ": security must be a list of entries like { signIn: [ROLE] }");
+      return Access.NOBODY;
+    }
     if (security.isEmpty()) return Access.EVERYBODY;
     boolean open = false;
     List<Set<String>> alternatives = new ArrayList<>();
@@ -224,16 +247,9 @@ final class Contract {
       if (entry.isEmpty()) open = true;
       if (entry.size() > 1) problem(where + ": two sign-ins at once are not supported, found " + names(entry));
       entry.properties().forEach(needed -> {
-        JsonNode scheme = resolve(document.path("components").path("securitySchemes").path(needed.getKey()));
         Set<String> roles = new TreeSet<>();
         needed.getValue().forEach(role -> roles.add(role.asText()));
-        if (scheme.isMissingNode()) {
-          problem(where + ": the contract declares no security scheme '" + needed.getKey() + "'");
-        } else if (!scheme.path("type").asText().equals("http")) {
-          problem(where + ": the security scheme '" + needed.getKey() + "' must be of type http, whose list may name roles");
-        } else if (!roles.isEmpty() && document.path("openapi").asText().startsWith("3.0")) {
-          problem(where + ": OpenAPI 3.0 allows no roles here, 3.1 does");
-        }
+        checkScheme(where, needed.getKey(), !roles.isEmpty());
         alternatives.add(roles);
       });
     }
@@ -244,10 +260,35 @@ final class Contract {
     return new Access(open, alternatives);
   }
 
+  private static boolean isTexts(JsonNode list) {
+    boolean texts = list.isArray();
+    for (JsonNode one : list) texts &= one.isTextual();
+    return texts;
+  }
+
+  private void checkScheme(String where, String name, boolean namesRoles) {
+    JsonNode scheme = resolve(document.path("components").path("securitySchemes").path(name));
+    if (scheme.isMissingNode()) {
+      problem(where + ": the contract declares no security scheme '" + name + "'");
+    } else if (!scheme.path("type").asText().equals("http")) {
+      problem(where + ": the security scheme '" + name + "' must be of type http, whose list may name roles");
+    } else if (namesRoles && document.path("openapi").asText().startsWith("3.0")) {
+      problem(where + ": OpenAPI 3.0 allows no roles here, 3.1 does");
+    }
+  }
+
   private static Set<String> names(JsonNode entry) {
     Set<String> names = new TreeSet<>();
     entry.fieldNames().forEachRemaining(names::add);
     return names;
+  }
+
+  private void checkFields(String where, String kind, JsonNode node) {
+    node.fieldNames().forEachRemaining(name -> {
+      if (!FIELDS.get(kind).contains(name) && !name.startsWith("x-")) {
+        problems.add(where + ": '" + name + "' has no effect here, because OpenAPI does not know it at this place");
+      }
+    });
   }
 
   /** What many operations inherit is told once. */
