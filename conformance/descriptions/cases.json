@@ -1,0 +1,173 @@
+{
+  "javaCommit": "6ce96b9",
+  "cases": [
+    {
+      "name": "pickup-point: a contract only, which leaves nothing open",
+      "input": {
+        "weave": "example/pickup-point/weave.yaml"
+      },
+      "answer": "answers/pickup-point.json"
+    },
+    {
+      "name": "desk: the example",
+      "input": {
+        "weave": "example/desk/weave.yaml"
+      },
+      "answer": "answers/desk.json"
+    },
+    {
+      "name": "expenses: the example",
+      "input": {
+        "weave": "example/expenses/weave.yaml"
+      },
+      "answer": "answers/expenses.json"
+    },
+    {
+      "name": "invoices: the example",
+      "input": {
+        "weave": "example/invoices/weave.yaml"
+      },
+      "answer": "answers/invoices.json"
+    },
+    {
+      "name": "lending: the example",
+      "input": {
+        "weave": "example/lending/weave.yaml"
+      },
+      "answer": "answers/lending.json"
+    },
+    {
+      "name": "lending-local: the example",
+      "input": {
+        "weave": "example/lending-local/weave.yaml"
+      },
+      "answer": "answers/lending-local.json"
+    },
+    {
+      "name": "library: the example",
+      "input": {
+        "weave": "example/library/weave.yaml"
+      },
+      "answer": "answers/library.json"
+    },
+    {
+      "name": "tasks: the example",
+      "input": {
+        "weave": "example/tasks/weave.yaml"
+      },
+      "answer": "answers/tasks.json"
+    },
+    {
+      "name": "part-of-itself: a weave file that is its own part",
+      "input": {
+        "weave": "conformance/descriptions/fixtures/part-of-itself/weave.yaml"
+      },
+      "answer": "answers/part-of-itself.json"
+    },
+    {
+      "name": "part-missing: a part without a weave file",
+      "input": {
+        "weave": "conformance/descriptions/fixtures/part-missing/weave.yaml"
+      },
+      "answer": "answers/part-missing.json"
+    },
+    {
+      "name": "parts-same-place: two parts offer the same paths",
+      "input": {
+        "weave": "conformance/descriptions/fixtures/parts-same-place/weave.yaml"
+      },
+      "answer": "answers/parts-same-place.json"
+    },
+    {
+      "name": "part-below-another: a part below the place of another",
+      "input": {
+        "weave": "conformance/descriptions/fixtures/part-below-another/weave.yaml"
+      },
+      "answer": "answers/part-below-another.json"
+    },
+    {
+      "name": "part-with-problem: the problems of a part are raised for its file",
+      "input": {
+        "weave": "conformance/descriptions/fixtures/part-with-problem/weave.yaml"
+      },
+      "answer": "answers/part-with-problem.json"
+    },
+    {
+      "name": "hide-matches-nothing: entries of hide that match nothing",
+      "input": {
+        "weave": "conformance/descriptions/fixtures/hide-matches-nothing/weave.yaml"
+      },
+      "answer": "answers/hide-matches-nothing.json"
+    },
+    {
+      "name": "hide-members: hidden calls are not offered",
+      "input": {
+        "weave": "conformance/descriptions/fixtures/hide-members/weave.yaml"
+      },
+      "answer": "answers/hide-members.json"
+    },
+    {
+      "name": "hide-in-part: what a part hides stays hidden one level up",
+      "input": {
+        "weave": "conformance/descriptions/fixtures/hide-in-part/weave.yaml"
+      },
+      "answer": "answers/hide-in-part.json"
+    },
+    {
+      "name": "set-unknown-place: a place that is not open cannot be set",
+      "input": {
+        "weave": "conformance/descriptions/fixtures/set-unknown-place/weave.yaml"
+      },
+      "answer": "answers/set-unknown-place.json"
+    },
+    {
+      "name": "nested-parts: stores carry the names of every part around them",
+      "input": {
+        "weave": "conformance/descriptions/fixtures/nested-parts/weave.yaml"
+      },
+      "answer": "answers/nested-parts.json"
+    },
+    {
+      "name": "hide-needed: a message somebody needs cannot be hidden",
+      "input": {
+        "weave": "conformance/descriptions/fixtures/hide-needed/weave.yaml"
+      },
+      "answer": "answers/hide-needed.json"
+    },
+    {
+      "name": "hide-makes-required: hiding the call makes the message required",
+      "input": {
+        "weave": "conformance/descriptions/fixtures/hide-makes-required/weave.yaml"
+      },
+      "answer": "answers/hide-makes-required.json"
+    },
+    {
+      "name": "required-explicit: the weave file has the last word on what is required",
+      "input": {
+        "weave": "conformance/descriptions/fixtures/required-explicit/weave.yaml"
+      },
+      "answer": "answers/required-explicit.json"
+    },
+    {
+      "name": "implements-broken: what an application leaves out of the contract it implements",
+      "input": {
+        "weave": "conformance/descriptions/fixtures/implements-broken/weave.yaml"
+      },
+      "answer": "answers/implements-broken.json"
+    },
+    {
+      "name": "implements-missing: a contract that is not there",
+      "input": {
+        "weave": "conformance/descriptions/fixtures/implements-missing/weave.yaml"
+      },
+      "answer": "answers/implements-missing.json"
+    },
+    {
+      "name": "contract-with-set: a contract has no place to fill",
+      "input": {
+        "weave": "conformance/descriptions/fixtures/contract-with-set/weave.yaml"
+      },
+      "answer": "answers/contract-with-set.json"
+    }
+  ]
+}

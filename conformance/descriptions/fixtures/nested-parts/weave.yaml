@@ -1,0 +1,3 @@
+# The lending application as a part of another, so its stores carry both names.
+parts:
+  lending: { use: ../../../../example/lending/weave.yaml, at: /lending }

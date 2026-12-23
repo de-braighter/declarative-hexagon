@@ -1,0 +1,5 @@
+# The library and the desk, with the members of the library hidden.
+parts:
+  library: { use: ../../../../example/library/weave.yaml, at: /library }
+  desk: { use: ../../../../example/desk/weave.yaml, at: /desk }
+hide: [/library/members, "DELETE /library/books/{id}"]

@@ -66,6 +66,12 @@ export interface WeaveFile {
   readonly parts: ReadonlyMap<string, Use>;
   /** What the application does not offer to the outside: a path, a call or the address of a message. */
   readonly hide: readonly string[];
+  /** What fills an open place, such as library.store, by the name of an offer in the catalogue. */
+  readonly set: ReadonlyMap<string, string>;
+  /** Whether the file is a contract only, with an outside and no inside. */
+  readonly isContract: boolean;
+  /** The weave files of the contracts this application says it implements, as written. */
+  readonly implements: readonly string[];
 }
 
 let validator: ValidateFunction | undefined;
@@ -103,6 +109,9 @@ export const weaveFileOf = (file: string): WeaveFile => {
       membersOf(memberOf(tree, "resources")).map(([path, special]) => [path, specialOf(special)]),
     ),
     hide: elementsOf(memberOf(tree, "hide")).map((entry) => textOf(entry)),
+    set: textsOf(memberOf(tree, "set")),
+    isContract: memberOf(tree, "contract") === true,
+    implements: textsOfList(memberOf(tree, "implements")),
     parts: new Map(membersOf(memberOf(tree, "parts")).map(([name, part]) => [name, useOf(part)])),
   };
 };
@@ -120,6 +129,14 @@ const delegatesOf = (value: Json | undefined): Delegates => ({
   ...optionalText(value, "usecase"),
   ...optionalText(value, "driven"),
 });
+
+/** A single text stands for a list of one, as the Java build reads it. */
+const textsOfList = (value: Json | undefined): readonly string[] => {
+  if (value === undefined || value === null) {
+    return [];
+  }
+  return isList(value) ? value.map((one) => textOf(one)) : [textOf(value)];
+};
 
 const textsOf = (value: Json | undefined): ReadonlyMap<string, string> =>
   new Map(membersOf(value).map(([name, text]) => [name, textOf(text)]));

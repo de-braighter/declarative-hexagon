@@ -3,9 +3,21 @@ export type { Channel } from "./channels.ts";
 export type { Entry, Versioning } from "./contract-entry.ts";
 export type { Input } from "./contract-operation.ts";
 export { type Declarations, declarationsOf, type Mount } from "./declarations.ts";
+export { describe } from "./describe.ts";
+export {
+  breaksOf,
+  callOf,
+  type Description,
+  isRequired,
+  type Need,
+  OpenPlace,
+  optionalOf,
+  requiredOf,
+} from "./description.ts";
 export type { Json, JsonObject } from "./json.ts";
 export { modelOf } from "./model.ts";
 export { type Operation, OperationSet, Operations, operationNamed, segmentOf } from "./operation.ts";
+export { Raised } from "./raised.ts";
 export {
   type Action,
   DefaultPart,
