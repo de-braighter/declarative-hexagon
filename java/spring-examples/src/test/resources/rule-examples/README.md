@@ -29,4 +29,5 @@ The composition test uses the existing 720 renewal inputs and declared expected 
 The [renewal example](../../../../../../example/renewal) holds the shared rules, named compositions and OpenAPI return contracts.
 The combined renewal uses the offer and instructions as inputs. The graph shares the calculation of the route, prices and credit check.
 The protected renewal reuses the combined result and an independently calculated price-cap check.
-The generated composition test checks all seven consumers, independent Java compilation, repeated requests, changed guards and rejected graph configurations.
+The manual-review composition extends the protected renewal with a supplied Boolean decision input.
+The generated composition test checks all eight consumers, independent Java compilation, repeated requests, changed guards and rejected graph configurations.

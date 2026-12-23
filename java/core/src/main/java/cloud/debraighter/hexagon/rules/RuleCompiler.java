@@ -34,9 +34,11 @@ public final class RuleCompiler {
 
   /** The schema names match the prefix of references such as shop#/components/schemas/Article. */
   public static Map<String, Plan> compile(Path rules, Map<String, Path> schemas) throws IOException {
-    Map<String, Object> source = RuleYaml.read(rules);
+    return compile(RuleYaml.read(rules), new RuleTypes(schemas));
+  }
+
+  static Map<String, Plan> compile(Map<String, Object> source, RuleTypes types) {
     require(!source.isEmpty(), "expected named rules");
-    RuleTypes types = new RuleTypes(schemas);
     Map<String, Plan> plans = new LinkedHashMap<>();
     source.forEach((name, value) -> {
       try {

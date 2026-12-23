@@ -1,0 +1,17 @@
+priceTotal:
+  inputs:
+    articles: openapi#/components/schemas/Articles
+  returns: number
+  fold: articles
+  seed: 0
+  step: acc + item.price
+  finish: round(acc, 2, HALF_UP)
+
+priceThirds:
+  inputs:
+    articles: openapi#/components/schemas/Articles
+    divisor: integer
+  returns: number
+  fold: articles
+  seed: 0
+  step: acc + item.price / divisor

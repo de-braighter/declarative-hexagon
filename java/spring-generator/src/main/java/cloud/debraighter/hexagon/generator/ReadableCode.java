@@ -3,7 +3,10 @@ package cloud.debraighter.hexagon.generator;
 import cloud.debraighter.hexagon.Declarations;
 import cloud.debraighter.hexagon.Registry;
 import cloud.debraighter.hexagon.Resource;
+import cloud.debraighter.hexagon.RuleBinding;
+import cloud.debraighter.hexagon.rules.ExactValues;
 import java.io.IOException;
+import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
@@ -17,13 +20,15 @@ final class ReadableCode {
   private final String application;
   private final String header;
   private final List<String> problems;
+  private final Path project;
 
-  ReadableCode(Declarations declarations, String packageName, String application, String header, List<String> problems) {
+  ReadableCode(Declarations declarations, String packageName, String application, String header, List<String> problems, Path project) {
     this.declarations = declarations;
     this.packageName = packageName;
     this.application = application;
     this.header = header;
     this.problems = problems;
+    this.project = project;
   }
 
   /** Adds the files by their path below the package of the application. */
@@ -36,10 +41,17 @@ final class ReadableCode {
     boolean hasRules = declarations.resources().values().stream().anyMatch(resource -> !resource.ruleBindings().isEmpty());
     boolean hasProjections = declarations.resources().values().stream().flatMap(resource -> resource.ruleBindings().values().stream())
         .anyMatch(binding -> binding.hasOutputs() || binding.allow() != null && !binding.allow().equals("$"));
+    boolean hasJsonLogic = declarations.resources().values().stream().flatMap(resource -> resource.ruleBindings().values().stream())
+        .anyMatch(RuleBinding::usesJsonLogic);
+    var archived = declarations.resources().values().stream().flatMap(resource -> resource.ruleBindings().values().stream())
+        .filter(binding -> binding.archive() != null).toList();
     if (hasRules) {
       String rulePackage = packageName + ".rulekernel";
       sharedTypes.put("Kernel", rulePackage);
+      sharedTypes.put("ExactValues", rulePackage);
       if (hasProjections) sharedTypes.put("RuleOutput", rulePackage);
+      if (hasJsonLogic) sharedTypes.put("JsonLogicProvider", rulePackage);
+      if (!archived.isEmpty()) sharedTypes.put("DecisionArchive", rulePackage);
       Map<String, String> ruleClasses = new TreeMap<>(String.CASE_INSENSITIVE_ORDER);
       declarations.resources().values().forEach(resource -> resource.ruleBindings().values().forEach(binding ->
           RuleCode.sharedClasses(binding).forEach((name, body) -> {
@@ -62,7 +74,7 @@ final class ReadableCode {
           problems.add(resource.path() + ": the readable code can replace the driven adapter only, not '" + part + "'. Use hooks or the slim application");
         }
       }
-      ResourceCode code = new ResourceCode(resource, declarations.channels(), http, problems);
+      ResourceCode code = new ResourceCode(resource, declarations.channels(), http, problems, project);
       Map<String, String> types = code.write();
       String folder = resource.path().substring(resource.path().lastIndexOf('/') + 1).toLowerCase().replaceAll("[^a-z0-9]", "");
       if (!Names.valid(folder)) problems.add(resource.path() + ": '" + folder + "' cannot be the name of a package in Java");
@@ -98,9 +110,29 @@ final class ReadableCode {
         RuleSource.helperSource(packageName + ".rulekernel", "// " + header + "\n")) != null) {
       problems.add("The rule kernel shares a generated class name");
     }
+    if (hasRules && files.putIfAbsent("rulekernel/ExactValues.java",
+        RuleSource.helperSource("ExactValues", packageName + ".rulekernel", "// " + header + "\n")) != null) {
+      problems.add("The exact values helper shares a generated class name");
+    }
     if (hasProjections && files.putIfAbsent("rulekernel/RuleOutput.java",
         RuleSource.helperSource("RuleOutput", packageName + ".rulekernel", "// " + header + "\n")) != null) {
       problems.add("The output binding shares a generated class name");
+    }
+    if (hasJsonLogic && files.putIfAbsent("rulekernel/JsonLogicProvider.java",
+        RuleSource.helperSource("JsonLogicProvider", packageName + ".rulekernel", "// " + header + "\n")) != null) {
+      problems.add("The JsonLogic provider shares a generated class name");
+    }
+    if (!archived.isEmpty()) {
+      if (files.putIfAbsent("rulekernel/DecisionArchive.java",
+          RuleSource.helperSource("DecisionArchive", packageName + ".rulekernel", "// " + header + "\n")) != null) {
+        problems.add("The decision archive shares a generated class name");
+      }
+      for (var binding : archived) {
+        String name = "rulekernel/" + RuleCode.archiveResource(binding);
+        String contents = "// " + header + "\n" + ExactValues.encode(binding.versioned().documents());
+        String previous = files.putIfAbsent(name, contents);
+        if (previous != null && !previous.equals(contents)) problems.add("Conflicting release archive resource " + name);
+      }
     }
   }
 }

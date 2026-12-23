@@ -31,6 +31,23 @@ record Project(Declarations declarations, boolean slim, String packageName, Stri
     } else {
       dependency(dependencies, "org.springframework.boot", "spring-boot-starter-validation", null, null);
       dependency(dependencies, "org.springframework.boot", "spring-boot-starter-jackson", null, null);
+      if (declarations.resources().values().stream().flatMap(r -> r.ruleBindings().values().stream())
+          .anyMatch(binding -> binding.usesJsonLogic())) {
+        dependencies.append("""
+                <dependency>
+                  <groupId>io.github.jamsesso</groupId>
+                  <artifactId>json-logic-java</artifactId>
+                  <version>1.1.0</version>
+                  <exclusions>
+                    <exclusion>
+                      <groupId>com.google.code.gson</groupId>
+                      <artifactId>gson</artifactId>
+                    </exclusion>
+                  </exclusions>
+                </dependency>
+            """);
+        dependency(dependencies, "com.google.code.gson", "gson", "2.14.0", null);
+      }
     }
     int dot = packageName.lastIndexOf('.');
     return """
