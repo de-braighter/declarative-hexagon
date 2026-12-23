@@ -6,7 +6,9 @@ import java.io.InputStream;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.util.LinkedHashMap;
 import java.util.Map;
+import java.util.Set;
 import java.util.stream.Collectors;
 
 /** Generates a named, independently callable rule from the shared compiler's plan. */
@@ -22,20 +24,33 @@ public final class RuleSource {
    * The generated rule exposes run(Map&lt;String, ?&gt;) and has no Hexagon artifact dependency.
    */
   public static void write(Kernel.Plan plan, String packageName, String className, Path sourceRoot) throws IOException {
-    for (String part : packageName.split("\\.", -1)) {
-      if (!Names.valid(part)) throw new IllegalArgumentException("Invalid package: " + packageName);
+    for (var source : sources(plan, packageName, className, sourceRoot, MARK).entrySet()) {
+      writeGenerated(source.getKey(), source.getValue());
     }
-    if (!Names.valid(className) || Source.knows(className) || className.equals("Kernel")
-        || className.equals("Object") || className.equals("String")) {
-      throw new IllegalArgumentException("Invalid generated rule class: " + className);
-    }
+  }
+
+  /** Prepares the same rule sources for standalone generation and for a composition. */
+  static Map<Path, String> sources(Kernel.Plan plan, String packageName, String className, Path sourceRoot, String header)
+      throws IOException {
+    validateNames(packageName, className);
     String helperPackage = packageName + ".rulekernel";
     Path folder = sourceRoot.resolve(packageName.replace('.', '/'));
     String body = "public final class " + className + " {\n"
         + "  private " + className + "() {}\n\n" + method(plan) + "}\n";
-    String rule = Source.file(MARK, packageName, Map.of("Kernel", helperPackage), body);
-    writeGenerated(folder.resolve("rulekernel/Kernel.java"), helperSource(helperPackage, MARK));
-    writeGenerated(folder.resolve(className + ".java"), rule);
+    Map<Path, String> sources = new LinkedHashMap<>();
+    sources.put(folder.resolve("rulekernel/Kernel.java"), helperSource(helperPackage, MARK));
+    sources.put(folder.resolve(className + ".java"), Source.file(header, packageName, Map.of("Kernel", helperPackage), body));
+    return sources;
+  }
+
+  static void validateNames(String packageName, String className) {
+    for (String part : packageName.split("\\.", -1)) {
+      if (!Names.valid(part)) throw new IllegalArgumentException("Invalid package: " + packageName);
+    }
+    if (!Names.valid(className) || Source.knows(className)
+        || Set.of("Kernel", "Object", "String", "var", "yield", "record", "sealed", "permits").contains(className)) {
+      throw new IllegalArgumentException("Invalid generated rule class: " + className);
+    }
   }
 
   private static void writeGenerated(Path path, String source) throws IOException {
