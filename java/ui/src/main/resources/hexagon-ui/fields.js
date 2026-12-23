@@ -21,8 +21,11 @@ export class Refused extends Error {
   }
 }
 
-const send = async (method, path, body) => {
-  const headers = body === undefined ? {} : { "Content-Type": "application/json" };
+const send = async (method, path, body, tag) => {
+  const headers = {
+    ...(body !== undefined && { "Content-Type": "application/json" }),
+    ...(tag && { "If-Match": tag }),
+  };
   let answer;
   try {
     answer = await fetch(`..${path}`, { method, headers, body: body === undefined ? undefined : JSON.stringify(body) });
@@ -33,9 +36,15 @@ const send = async (method, path, body) => {
   const problem = await answer.json().catch(() => ({}));
   throw new Refused(problem.detail ?? `The application answered ${answer.status}`, problem.errors, answer.status);
 };
-export const call = async (method, path, body) => {
-  const answer = await send(method, path, body);
+/** @param tag the state of the item that the request is meant for, if the application asks for it */
+export const call = async (method, path, body, tag) => {
+  const answer = await send(method, path, body, tag);
   return answer.status === 204 ? undefined : answer.json();
+};
+/** An item, and the tag of its state. */
+export const tagged = async (path) => {
+  const answer = await send("GET", path);
+  return [await answer.json(), answer.headers.get("ETag")];
 };
 
 /** One part of a list, and whether there is more after it. */
@@ -192,13 +201,20 @@ const valueOf = (field, control) => {
   return number;
 };
 
+/** What was refused. If the item has changed meanwhile, there is a way to its latest state. */
+export const complaint = (refused, renew) => [
+  refused.message,
+  refused.status === 412 && renew && element("button", { type: "button", onclick: renew }, "Load the latest state"),
+];
+
 let count = 0;
 
 /**
  * A form that asks the application and shows what it refuses at the field. The browser checks nothing by
  * itself, so there is one source for every message.
+ * @param renew what to do for the latest state of the item
  */
-export const formOf = async ({ app, fields, values = {}, verb, submit, search = false, tools = [] }) => {
+export const formOf = async ({ app, fields, values = {}, verb, submit, renew, search = false, tools = [] }) => {
   const parts = await Promise.all(
     fields.filter(isPlain).map(async (field) => {
       const id = `field-${(count += 1)}`;
@@ -241,10 +257,11 @@ export const formOf = async ({ app, fields, values = {}, verb, submit, search = 
       if (mine.length) control.setAttribute("aria-invalid", "true");
       else control.removeAttribute("aria-invalid");
     });
-    general.textContent =
+    const message =
       refused.errors.length === 0
-        ? refused.message
-        : elsewhere.map((error) => `${error.property}: ${error.message}`).join(". ");
+        ? complaint(refused, renew)
+        : [elsewhere.map((error) => `${error.property}: ${error.message}`).join(". ")];
+    general.replaceChildren(...message.filter(Boolean));
     parts.find(({ control }) => control.hasAttribute("aria-invalid"))?.control.focus();
   };
   let busy = false;

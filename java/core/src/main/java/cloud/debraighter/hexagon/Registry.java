@@ -48,7 +48,8 @@ public class Registry {
   }
 
   public Registry driven(String name, Function<Resource, Part> factory) {
-    return driven(name, factory, resource -> List.of());
+    return driven(name, factory, resource -> resource.versioning().answered()
+        ? List.of("an ETag needs a driven adapter that keeps revisions, and '" + name + "' does not say that it does") : List.of());
   }
 
   /** The check returns what the part cannot serve. It runs before any part is built. */

@@ -18,6 +18,7 @@ import java.util.Collections;
  * @param properties the properties of the item schema by name
  * @param parameters the query parameters of the list operation by name
  * @param countsTotal whether the contract declares the header X-Total-Count
+ * @param versioning which operations ask for the latest state of an item
  * @param delegates the names of the three parts
  * @param columns the column of every property
  * @param state the property that holds the state of an item, or null
@@ -38,6 +39,7 @@ public record Resource(
     Map<String, ObjectNode> properties,
     Map<String, ObjectNode> parameters,
     boolean countsTotal,
+    Versioning versioning,
     Delegates delegates,
     String table,
     Map<String, String> columns,
@@ -49,6 +51,16 @@ public record Resource(
     Map<String, RuleBinding> ruleBindings,
     Map<Hook.Point, Hook<?, ?>> hooks,
     QueryHook queryHook) {
+
+  /**
+   * The protection against changes by several callers at once, as the contract declares it.
+   *
+   * @param answered whether reading an item answers an ETag
+   * @param expected the operations that take the header If-Match, and whether they need it
+   */
+  public record Versioning(boolean answered, Map<Operation<?, ?>, Boolean> expected) {
+    public static final Versioning NONE = new Versioning(false, Map.of());
+  }
 
   public record Delegates(String driving, String usecase, String driven) {}
 
@@ -87,7 +99,7 @@ public record Resource(
       String state, Map<String, Transition> actions, Map<String, String> receive,
       Map<Operation<?, ?>, String> send, Map<String, String> hookNames,
       Map<Hook.Point, Hook<?, ?>> hooks, QueryHook queryHook) {
-    this(path, name, http, operations, schema, properties, parameters, countsTotal, delegates,
+    this(path, name, http, operations, schema, properties, parameters, countsTotal, Versioning.NONE, delegates,
         table, columns, state, actions, receive, send, hookNames, Map.of(), hooks, queryHook);
   }
 
@@ -108,6 +120,11 @@ public record Resource(
     return ruleBindings.values().stream().anyMatch(RuleBinding::usesStored);
   }
 
+  /** Whether the store has to keep a revision of every item, for its rules or for the ETag. */
+  public boolean tracksRevision() {
+    return requiresRevision() || versioning.answered();
+  }
+
   /** Every write to this resource participates in the same row revision protocol. */
   public boolean requiresRevision() {
     return usesStoredRule() || ruleBindings.values().stream().anyMatch(RuleBinding::hasOutputs);
@@ -121,7 +138,7 @@ public record Resource(
   }
 
   Resource woven(Map<Hook.Point, Hook<?, ?>> hooks, QueryHook queryHook) {
-    return new Resource(path, name, http, operations, schema, properties, parameters, countsTotal, delegates,
+    return new Resource(path, name, http, operations, schema, properties, parameters, countsTotal, versioning, delegates,
         table, columns, state, actions, receive, send, hookNames, ruleBindings, hooks, queryHook);
   }
 

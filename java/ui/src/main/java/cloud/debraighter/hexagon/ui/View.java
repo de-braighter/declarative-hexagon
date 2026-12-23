@@ -66,6 +66,10 @@ final class View {
     ArrayNode operations = page.putArray("operations");
     resource.operations().stream().filter(operation -> !operation.action).forEach(o -> operations.add(o.segment()));
 
+    // These operations say which state of the item they are meant for.
+    ArrayNode conditional = page.putArray("conditional");
+    resource.versioning().expected().keySet().stream().map(Operation::segment).sorted().forEach(conditional::add);
+
     Map<String, ObjectNode> properties = resource.properties();
     page.set("fields", fields(where, properties, resource.schema(), own.path("fields"), "id"));
     ArrayNode list = page.putArray("list");

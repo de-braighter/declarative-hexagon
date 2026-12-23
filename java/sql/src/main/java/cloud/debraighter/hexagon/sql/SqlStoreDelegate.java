@@ -14,6 +14,7 @@ import cloud.debraighter.hexagon.Registry;
 import cloud.debraighter.hexagon.Resource;
 import cloud.debraighter.hexagon.SearchParameters;
 import cloud.debraighter.hexagon.StoredSnapshot;
+import cloud.debraighter.hexagon.Tags;
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.node.JsonNodeFactory;
 import com.fasterxml.jackson.databind.node.ObjectNode;
@@ -47,7 +48,7 @@ public class SqlStoreDelegate extends Part implements StoredSnapshot.Reader {
     super(resource, Hook.Layer.DRIVEN);
     this.dataSource = dataSource;
     this.table = quote(resource.table());
-    this.tracksRevision = resource.requiresRevision();
+    this.tracksRevision = resource.tracksRevision();
     resource.properties().forEach((property, schema) ->
         columns.put(property, new Column(
             quote(resource.columns().get(property)), sqlType(property, schema))));
@@ -74,13 +75,21 @@ public class SqlStoreDelegate extends Part implements StoredSnapshot.Reader {
 
   @Override
   protected void read(Call<String, ObjectNode> call) {
-    call.output(find(call.input()).orElse(null));
+    if (!tracksRevision) {
+      call.output(find(call.input()).orElse(null));
+      return;
+    }
+    StoredSnapshot found = snapshot(call.input());
+    if (found == null) return;
+    call.output(found.item());
+    call.revision(found.revision());
   }
 
   @Override
   protected void update(Call<ObjectNode, ObjectNode> call) {
     call.checkApproval(resource.managedOutputs());
-    boolean updated = update(call.input(), call.stored(), call.expectedState());
+    boolean updated = write(call);
+    if (!updated) refuse(call.expected(), call.input().path("id").asText());
     if (!updated && (call.stored() != null || call.expectedState() != null)) {
       throw Problem.conflict("The stored item changed before the write");
     }
@@ -89,7 +98,25 @@ public class SqlStoreDelegate extends Part implements StoredSnapshot.Reader {
 
   @Override
   protected void delete(Call<String, ObjectNode> call) {
-    delete(call.input());
+    List<Object> values = new ArrayList<>(List.of(call.input()));
+    String sql = "delete from " + table + " where " + column("id") + " = ?" + revisionIn(call.expected(), values);
+    if (execute(sql, values) == 0) refuse(call.expected(), call.input());
+  }
+
+  /** The condition that the row still has a revision the caller knows. */
+  private static String revisionIn(Tags expected, List<Object> values) {
+    if (expected == null || expected.any()) return "";
+    if (expected.revisions().isEmpty()) return " and false";
+    values.addAll(expected.revisions());
+    return " and " + REVISION + " in (" + expected.revisions().stream().map(revision -> "?").collect(joining(", ")) + ")";
+  }
+
+  /** Nothing was written. This finds out why, and does not decide anything any more. */
+  private void refuse(Tags expected, String id) {
+    if (expected == null) return;
+    StoredSnapshot now = snapshot(id);
+    if (now == null) throw Problem.notFound(id);
+    if (!expected.accept(now.revision())) throw Problem.changed();
   }
 
   @Override
@@ -173,7 +200,8 @@ public class SqlStoreDelegate extends Part implements StoredSnapshot.Reader {
     execute("insert into " + table + " (" + names + ") values (" + marks + ")", values);
   }
 
-  private boolean update(ObjectNode item, StoredSnapshot stored, String expectedState) {
+  private boolean write(Call<ObjectNode, ObjectNode> call) {
+    ObjectNode item = call.input();
     String assignments = columns.values().stream().map(c -> c.name() + " = ?").collect(joining(", "));
     List<Object> values = values(item);
     if (tracksRevision) {
@@ -182,19 +210,16 @@ public class SqlStoreDelegate extends Part implements StoredSnapshot.Reader {
     }
     values.add(item.path("id").asText());
     String sql = "update " + table + " set " + assignments + " where " + column("id") + " = ?";
-    if (stored != null) {
+    sql += revisionIn(call.expected(), values);
+    if (call.stored() != null) {
       sql += " and " + REVISION + " is not distinct from ?";
-      values.add(stored.revision());
+      values.add(call.stored().revision());
     }
-    if (expectedState != null) {
+    if (call.expectedState() != null) {
       sql += " and " + column(resource.state()) + " = ?";
-      values.add(expectedState);
+      values.add(call.expectedState());
     }
     return execute(sql, values) > 0;
-  }
-
-  private boolean delete(String id) {
-    return execute("delete from " + table + " where " + column("id") + " = ?", List.of(id)) > 0;
   }
 
   /** Convenient for an example. A real application would use migrations. */
@@ -205,6 +230,8 @@ public class SqlStoreDelegate extends Part implements StoredSnapshot.Reader {
         List.of());
     if (tracksRevision) {
       execute("alter table " + table + " add column if not exists " + REVISION + " varchar", List.of());
+      // Rows from before have no revision yet, and a caller could not name them.
+      execute("update " + table + " set " + REVISION + " = '0' where " + REVISION + " is null", List.of());
     }
   }
 

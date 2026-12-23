@@ -69,11 +69,13 @@ public class RestDelegate extends Part {
   protected void update(Call<ObjectNode, ObjectNode> call) {
     String id = call.input().path("id").asText();
     call.input(item(call.input()).put("id", id));
+    checkCondition(call);
     useCase.handle(call);
   }
 
   @Override
   protected void delete(Call<String, ObjectNode> call) {
+    checkCondition(call);
     useCase.handle(call);
   }
 
@@ -81,7 +83,15 @@ public class RestDelegate extends Part {
   protected void act(Call<String, ObjectNode> call) {
     JsonSchema schema = inputSchemas.get(call.operation().segment());
     if (schema != null && call.arguments() != null) check(schema, call.arguments());
+    checkCondition(call);
     useCase.handle(call);
+  }
+
+  /** Without the header, the caller could overwrite a change without having seen it. */
+  private void checkCondition(Call<?, ?> call) {
+    if (call.expected() == null && resource.versioning().expected().getOrDefault(call.operation(), false)) {
+      throw new Problem(428, "Read the item first, and send its ETag in the header If-Match");
+    }
   }
 
   /** Everything the contract says about query parameters: names, types, limits and defaults. */

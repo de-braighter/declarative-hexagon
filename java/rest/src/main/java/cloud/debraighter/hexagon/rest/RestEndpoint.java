@@ -7,6 +7,7 @@ import cloud.debraighter.hexagon.Pages;
 import cloud.debraighter.hexagon.Part;
 import cloud.debraighter.hexagon.Problem;
 import cloud.debraighter.hexagon.Query;
+import cloud.debraighter.hexagon.Tags;
 import cloud.debraighter.hexagon.Resource;
 import cloud.debraighter.hexagon.Weaver;
 import com.fasterxml.jackson.core.JsonGenerator;
@@ -77,7 +78,7 @@ public final class RestEndpoint {
       Origin.check(request);
       if (request.body().length > 0) checkMediaType(request.header("Content-Type"));
       Answer file = file(request);
-      return file != null ? file : dispatch(request.method(), request.path(), request.query(), request.body());
+      return file != null ? file : dispatch(request);
     } catch (Problem problem) {
       return problem(problem.status, problem.getMessage(), problem.errors, Map.of());
     } catch (RuntimeException e) {
@@ -106,7 +107,9 @@ public final class RestEndpoint {
   }
 
   /** Turns the HTTP request into a call, sends it through the hexagon and answers with the result. */
-  private Answer dispatch(String requested, String path, String query, byte[] body) throws IOException {
+  private Answer dispatch(Request request) throws IOException {
+    String path = request.path();
+    byte[] body = request.body();
     String id = null;
     String action = null;
     Weaver.Woven woven = resources.get(path);
@@ -125,22 +128,23 @@ public final class RestEndpoint {
       throw new Problem(404, "No resource at " + path);
     }
 
-    String method = requested.toLowerCase();
+    String method = request.method().toLowerCase();
     boolean onItem = id != null;
     var available = woven.resource().operations().stream()
         .filter(o -> segment == null ? !o.action && o.onItem == onItem : o.action && o.segment().equals(segment))
         .toList();
     var operation = available.stream().filter(o -> o.method.equals(method)).findFirst();
     if (operation.isEmpty()) {
-      return problem(405, "The contract does not offer " + requested + " " + path, List.of(),
+      return problem(405, "The contract does not offer " + request.method() + " " + path, List.of(),
           Map.of("Allow", available.stream().map(o -> o.method.toUpperCase()).collect(Collectors.joining(", "))));
     }
     Part adapter = woven.adapter();
     Operation<?, ?> chosen = operation.get();
+    Tags expected = woven.resource().versioning().expected().containsKey(chosen) ? Tags.read(request.header("If-Match")) : null;
     JsonNode answer = null;
     Map<String, String> headers = Map.of();
     if (chosen == Operation.LIST) {
-      Page page = adapter.call(Operation.LIST, new Query(query(query)));
+      Page page = adapter.call(Operation.LIST, new Query(query(request.query())));
       if (woven.resource().countsTotal()) {
         headers = Map.of("X-Total-Count", String.valueOf(page.total()));
       }
@@ -148,13 +152,21 @@ public final class RestEndpoint {
     } else if (chosen == Operation.CREATE) {
       answer = adapter.call(Operation.CREATE, object(body));
     } else if (chosen == Operation.READ) {
-      answer = adapter.call(Operation.READ, id);
+      Call<String, ObjectNode> call = Call.of(Operation.READ, id);
+      adapter.handle(call);
+      answer = call.output();
+      if (woven.resource().versioning().answered() && call.revision() != null) {
+        headers = Map.of("ETag", Tags.of(call.revision()));
+      }
     } else if (chosen == Operation.UPDATE) {
-      answer = adapter.call(Operation.UPDATE, object(body).put("id", id));
+      // The answer has no ETag: RFC 9110 does not allow one here, because the application may have changed the item.
+      Call<ObjectNode, ObjectNode> call = Call.of(Operation.UPDATE, object(body).put("id", id));
+      adapter.handle(call.expected(expected));
+      answer = call.output();
     } else if (chosen == Operation.DELETE) {
-      adapter.call(Operation.DELETE, id);
+      adapter.handle(Call.of(Operation.DELETE, id).expected(expected));
     } else {
-      Call<String, ObjectNode> call = Call.of(Operation.action(segment), id);
+      Call<String, ObjectNode> call = Call.of(Operation.action(segment), id).expected(expected);
       Resource.Input input = woven.resource().actions().get(segment).input();
       if (input != null && (input.required() || body.length > 0)) call.arguments(object(body));
       adapter.handle(call);

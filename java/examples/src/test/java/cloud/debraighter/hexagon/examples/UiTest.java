@@ -67,6 +67,13 @@ class UiTest {
   }
 
   @Test
+  void thePageKnowsWhichOperationsNeedTheLatestState() throws Exception {
+    JsonNode tasks = view(Path.of("../../example/tasks/weave.yaml")).path("pages").path(0);
+    assertEquals("[\"delete\",\"finish\",\"update\"]", tasks.path("conditional").toString());
+    assertEquals("[]", view(SHOP.resolve("weave.yaml")).path("pages").path(0).path("conditional").toString());
+  }
+
+  @Test
   void theFileSaysOnlyWhatIsDifferent() throws Exception {
     JsonNode view = view(shop("""
         title: Corner shop

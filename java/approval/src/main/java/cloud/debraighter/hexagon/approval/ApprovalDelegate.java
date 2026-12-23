@@ -28,6 +28,11 @@ public class ApprovalDelegate extends Part {
   }
 
   @Override
+  protected void prepare(Call<?, ?> call) {
+    latest(driven, call, (String) call.input());
+  }
+
+  @Override
   protected void act(Call<String, ObjectNode> call) {
     String action = call.operation().segment();
     Resource.Transition transition = resource.actions().get(action);
@@ -45,7 +50,7 @@ public class ApprovalDelegate extends Part {
       JsonNode value = call.arguments() == null ? null : call.arguments().get(input);
       if (value == null || value.isNull()) item.remove(property); else item.set(property, value);
     });
-    Call<ObjectNode, ObjectNode> update = Call.of(Operation.UPDATE, item).expectedState(state);
+    Call<ObjectNode, ObjectNode> update = Call.of(Operation.UPDATE, item).expectedState(state).expected(call.expected());
     if (managed) {
       update.stored(snapshot);
       update.prepareManagedOutputs(resource.managedOutputs());

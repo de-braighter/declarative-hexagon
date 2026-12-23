@@ -69,6 +69,17 @@ public abstract class Part {
     return item;
   }
 
+  /**
+   * Ends the call if the caller knows only an old version of the item. This comes before the state and
+   * the rules, so that the caller hears the real reason. The store compares once more while it writes.
+   */
+  protected static void latest(Part driven, Call<?, ?> call, String id) {
+    if (call.expected() == null) return;
+    StoredSnapshot snapshot = ((StoredSnapshot.Reader) driven).snapshot(id);
+    if (snapshot == null) throw Problem.notFound(id);
+    if (!call.expected().accept(snapshot.revision())) throw Problem.changed();
+  }
+
   private RuntimeException notOffered(Call<?, ?> call) {
     return new UnsupportedOperationException(getClass().getSimpleName() + " does not offer " + call.operation());
   }

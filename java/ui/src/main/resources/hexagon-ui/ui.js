@@ -1,5 +1,17 @@
 // Draws the pages: a list, a new item, and one item with its actions. The view in app.json says what there is.
-import { Refused, call, element, formOf, has, isNumber, isPlain, listed, textsOf } from "./fields.js";
+import {
+  Refused,
+  call,
+  complaint,
+  element,
+  formOf,
+  has,
+  isNumber,
+  isPlain,
+  listed,
+  tagged,
+  textsOf,
+} from "./fields.js";
 
 const app = await (await fetch("app.json")).json();
 const [title, menu, main, notice] = ["title", "pages", "page", "notice"].map((id) => document.getElementById(id));
@@ -130,6 +142,10 @@ const ask = async (question, fields, verb, submit) => {
       app,
       fields,
       verb,
+      renew: () => {
+        dialog.close();
+        draw();
+      },
       tools: [element("button", { type: "button", onclick: () => dialog.close() }, "Cancel")],
       submit: async (values) => {
         await submit(values);
@@ -144,11 +160,14 @@ const ask = async (question, fields, verb, submit) => {
 
 const drawItem = async (page, id) => {
   const path = `${page.path}/${encodeURIComponent(id)}`,
-    item = await call("GET", path),
+    [item, tag] = await tagged(path),
     text = textsOf(app);
+  /** The application compares the tag, so nobody overwrites what they have not seen. */
+  const change = (operation, method, address, values) =>
+    call(method, address, values, page.conditional.includes(operation) ? tag : undefined);
   const problem = element("p", { class: "problem", role: "alert" });
   const act = async (action, values) => {
-    await call("POST", `${path}/${action.name}`, values);
+    await change(action.name, "POST", `${path}/${action.name}`, values);
     say(`${action.label}: done`);
   };
   const start = async (action) => {
@@ -159,12 +178,12 @@ const drawItem = async (page, id) => {
       return await draw();
     } catch (error) {
       if (!(error instanceof Refused)) throw error;
-      problem.textContent = error.message;
+      problem.replaceChildren(...complaint(error, draw).filter(Boolean));
     }
   };
   const remove = () =>
     ask(`Delete this ${page.item.toLowerCase()}?`, [], "Delete", async () => {
-      await call("DELETE", path);
+      await change("delete", "DELETE", path);
       say("Deleted");
       history.replaceState(null, "", addressOf(page));
     });
@@ -189,8 +208,9 @@ const drawItem = async (page, id) => {
         fields: editable,
         values: item,
         verb: "Save",
+        renew: draw,
         submit: async (values) => {
-          await call("PUT", path, values);
+          await change("update", "PUT", path, values);
           say("Saved");
           await draw();
         },

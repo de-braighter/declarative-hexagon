@@ -21,6 +21,8 @@ public final class Call<I, O> {
   private StoredSnapshot stored;
   private ObjectNode arguments;
   private String expectedState;
+  private Tags expected;
+  private String revision;
   private final Map<String, JsonNode> approved = new LinkedHashMap<>();
   private ObjectNode managedResult;
 
@@ -67,6 +69,25 @@ public final class Call<I, O> {
   public Call<I, O> expectedState(String state) {
     this.expectedState = state;
     return this;
+  }
+
+  /** The versions of the item that the caller accepts, or null. A store writes only if it still holds one of them. */
+  public Tags expected() {
+    return expected;
+  }
+
+  public Call<I, O> expected(Tags tags) {
+    this.expected = tags;
+    return this;
+  }
+
+  /** The revision of the item that was read, if the store keeps one. */
+  public String revision() {
+    return revision;
+  }
+
+  public void revision(String revision) {
+    this.revision = revision;
   }
 
   /** The private stored facts and write precondition for this update, if needed. */

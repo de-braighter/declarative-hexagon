@@ -32,6 +32,8 @@ public class CrudDelegate extends Part {
 
   @Override
   protected void prepare(Call<?, ?> call) {
+    if (call.operation() == Operation.UPDATE) latest(driven, call, ((ObjectNode) call.input()).path("id").asText());
+    if (call.operation() == Operation.DELETE) latest(driven, call, (String) call.input());
     if (call.operation() == Operation.UPDATE && resource.requiresRevision()) {
       String id = ((ObjectNode) call.input()).path("id").asText();
       StoredSnapshot snapshot = ((StoredSnapshot.Reader) driven).snapshot(id);

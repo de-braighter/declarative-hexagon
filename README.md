@@ -19,6 +19,7 @@ The idea is explained in the [concept](docs/concept.md), with the [measured comp
 | [`example/chunks`](example/chunks) | Restartable exact array folds over a stable paged source |
 | [`example/library`](example/library), [`example/desk`](example/desk) | Actions with states, and messages between two applications |
 | [`example/masterdata`](example/masterdata) | A catalog and three systems that keep a copy, without a line of code |
+| [`example/tasks`](example/tasks) | Protection against changes by several people at once, without a line of code |
 | [`java/.../conventional`](java/examples/src/main/java/cloud/debraighter/conventional) | Library, desk and master data once more, written the usual way, for the comparison |
 | [`site`](site) | The website, one page without a build step, published from `main` |
 | [`docs/spring.md`](docs/spring.md) | The same declarations as a Spring Boot application, as readable code or on top of a starter |
@@ -144,6 +145,19 @@ With the module `ui`, every application has a page at `/ui/`: lists with search 
 
 From the same declarations comes a Spring Boot application, in two forms: as **readable code** with a controller, a service and a repository for each resource and no dependency on this project, or as a **slim application** on top of a starter that sets up the aspects on the classpath. The same tests run against both. See [Spring Boot](docs/spring.md).
 
+## Changes by several people
+
+Two people open the same item, and the second one saves over the change of the first without knowing. The standard answer of HTTP is a tag for each version, and the contract only has to declare it:
+
+```yaml
+get:                      # answers the tag of the version
+  responses: { "200": { headers: { ETag: { schema: { type: string } } }, … } }
+put:                      # needs the tag that was read
+  parameters: [ { name: If-Match, in: header, required: true, schema: { type: string } } ]
+```
+
+That is all. The store keeps a version for each item, and compares it in the same statement that writes. Whoever knows only an old version gets 412, and 428 if the header is missing. Deletions and actions take the header too. The page sends it by itself and offers to load the latest state. [`example/tasks`](example/tasks) shows it, without any code. The readable Spring code does not have it yet, and the generator says so.
+
 ## Beyond CRUD
 
 CRUD is only the first case. [Beyond CRUD](docs/patterns.md) describes the next two patterns: an action on an existing item, and events.
@@ -162,7 +176,7 @@ It reports one finding, the business rule: a loan of more than 28 days is valid 
 
 ## Limits
 
-The examples are meant to show the idea and are not a framework. Properties are strings, numbers or booleans. There is no authentication and no protection against concurrent changes. The data lives in memory. Messages go through a broker inside the process, so two applications talk to each other only when they run in the same process, as the tests do. A receiver that fails is recorded and not retried. Mistakes in the weave file and the parts of a contract that the examples cannot serve are reported at start, as far as the examples know them.
+The examples are meant to show the idea and are not a framework. Properties are strings, numbers or booleans. There is no authentication. Protection against concurrent changes is there where the contract declares `ETag` and `If-Match`. The data lives in memory. Messages go through a broker inside the process, so two applications talk to each other only when they run in the same process, as the tests do. A receiver that fails is recorded and not retried. Mistakes in the weave file and the parts of a contract that the examples cannot serve are reported at start, as far as the examples know them.
 
 ## Contributing
 
