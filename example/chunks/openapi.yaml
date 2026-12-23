@@ -1,0 +1,32 @@
+openapi: 3.1.0
+info: { title: Chunked price summary, version: 1.0.0 }
+paths:
+  /summaries/{id}:
+    parameters:
+      - { name: id, in: path, required: true, schema: { type: string } }
+    get:
+      responses:
+        "200": { $ref: "#/components/responses/Summary" }
+components:
+  responses:
+    Summary:
+      description: Completed price summary
+      content:
+        application/json:
+          schema: { $ref: "#/components/schemas/Summary" }
+  schemas:
+    Summary:
+      type: object
+      required: [id, total]
+      properties:
+        id: {type: string, readOnly: true}
+        total: {type: number, readOnly: true}
+    Article:
+      type: object
+      required: [id, price]
+      properties:
+        id: {type: string}
+        price: {type: number, minimum: 0}
+    Articles:
+      type: array
+      items: { $ref: "#/components/schemas/Article" }

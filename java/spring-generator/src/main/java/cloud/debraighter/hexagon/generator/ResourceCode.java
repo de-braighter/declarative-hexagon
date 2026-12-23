@@ -7,8 +7,10 @@ import cloud.debraighter.hexagon.Hook;
 import cloud.debraighter.hexagon.Operation;
 import cloud.debraighter.hexagon.Registry;
 import cloud.debraighter.hexagon.Resource;
+import cloud.debraighter.hexagon.RuleBinding;
 import cloud.debraighter.hexagon.SearchParameters;
 import com.fasterxml.jackson.databind.JsonNode;
+import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.LinkedHashMap;
 import java.util.LinkedHashSet;
@@ -29,6 +31,7 @@ final class ResourceCode {
   private final Map<String, Channels.Channel> channels;
   private final boolean http;
   private final List<String> problems;
+  private final Path project;
 
   private final String type;
   private final String item;
@@ -44,11 +47,12 @@ final class ResourceCode {
   private final Map<String, Kind> hooks = new TreeMap<>();
   private final Set<String> placed = new TreeSet<>();
 
-  ResourceCode(Resource resource, Map<String, Channels.Channel> channels, boolean http, List<String> problems) {
+  ResourceCode(Resource resource, Map<String, Channels.Channel> channels, boolean http, List<String> problems, Path project) {
     this.resource = resource;
     this.channels = channels;
     this.http = http;
     this.problems = problems;
+    this.project = project;
     this.type = Names.type(resource.name(), "Item");
     this.item = Names.variable(resource.name(), "Item");
     if (!Names.valid(type)) problems.add(resource.path() + ": the schema '" + resource.name() + "' has no name in Java");
@@ -56,7 +60,7 @@ final class ResourceCode {
     Set<String> required = new TreeSet<>();
     resource.schema().path("required").forEach(name -> required.add(name.asText()));
     resource.properties().forEach((name, schema) -> fields.put(name, Field.of(
-        resource.path(), name, schema, required.contains(name), type + Names.type(name), problems)));
+        resource.path(), name, schema, required.contains(name), Names.type(type + Names.type(name), "Value"), problems)));
     resource.parameters().forEach((name, parameter) -> {
       JsonNode schema = parameter.path("schema");
       Field property = fields.get(name);
@@ -153,7 +157,7 @@ final class ResourceCode {
     });
     resource.ruleBindings().forEach((name, binding) -> {
       if (!Names.valid(hookType(name))) problems.add(resource.path() + ": the hook '" + name + "' has no name in Java");
-      add(hookType(name), RuleCode.write(hookType(name), type, binding, fields, http));
+      add(hookType(name), RuleCode.write(hookType(name), type, binding, fields, resource.managedOutputs(), http, project));
     });
     for (String key : resource.hookNames().keySet()) {
       if (!placed.contains(key)) problems.add(resource.path() + ": the readable code has no place for the hook " + key);
@@ -174,7 +178,7 @@ final class ResourceCode {
           case "Boolean" -> "boolean";
           default -> "varchar";
         } + (field.name().equals("id") ? " primary key" : "")).collect(joining(",\n"))
-        + "\n);" + (resource.usesStoredRule()
+        + "\n);" + (resource.requiresRevision()
         ? "\nalter table " + table + " add column if not exists " + revisionColumn() + " varchar;" : "");
   }
 
@@ -184,7 +188,9 @@ final class ResourceCode {
     StringBuilder body = new StringBuilder("public record " + type + "(\n");
     body.append(fields.values().stream()
         // What is read-only is set by the service, so a request does not need it.
-        .map(field -> "    " + component(field, field.required() && !field.readOnly())).collect(joining(",\n")));
+        .map(field -> "    " + (resource.managedOutputs().contains(field.name())
+            ? "@JsonProperty(access = JsonProperty.Access.READ_ONLY) " : "")
+            + component(field, field.required() && !field.readOnly())).collect(joining(",\n")));
     if (resource.actions().values().stream().allMatch(action -> !action.set().isEmpty())) return body + ") {}\n";
     Field state = fields.get(resource.state());
     return body + ") {\n\n  public " + type + " with" + Names.type(state.name()) + "(" + state.type() + " " + state.name() + ") {\n"
@@ -366,12 +372,15 @@ final class ResourceCode {
           .append(item).append(" = ").append(create(type, fields.values(), field ->
               field.name().equals("id") ? "id" : field.name().equals(resource.state()) ? initialState(field)
                   : field.readOnly() ? "null" : item + "." + field.name() + "()"))
-          .append(";\n").append(hook("usecase", "before", Operation.CREATE, item))
-          .append(changed(Operation.CREATE, "repository.insert(" + item + ")")).append("  }\n");
+          .append(";\n").append(hook("usecase", "before", Operation.CREATE, item));
+      if (managesOutputs() && handwrittenBefore(Operation.CREATE)) {
+        methods.append(restoreManaged("id", null));
+      }
+      methods.append(changed(Operation.CREATE, "repository.insert(" + item + ")")).append("  }\n");
     }
     if (has(Operation.UPDATE)) {
       methods.append("\n  public ").append(type).append(" update(String id, ").append(type).append(" ").append(item).append(") {\n");
-      if (resource.usesStoredRule()) {
+      if (resource.requiresRevision()) {
         methods.append("    var snapshot = repository.snapshot(id);\n")
             .append("    ").append(type).append(" existing = snapshot.item();\n");
       } else if (readsBeforeUpdate()) {
@@ -379,10 +388,14 @@ final class ResourceCode {
       }
       methods.append("    ").append(item).append(" = ").append(create(type, fields.values(), field ->
               field.name().equals("id") ? "id" : (field.readOnly() ? "existing" : item) + "." + field.name() + "()"))
-          .append(";\n").append(hook("usecase", "before", Operation.UPDATE, item))
-          .append(changed(Operation.UPDATE, resource.usesStoredRule()
-              ? "repository.update(" + item + ", snapshot)" : "found(id, repository.update(" + item + "))"))
-          .append("  }\n");
+          .append(";\n").append(hook("usecase", "before", Operation.UPDATE, item));
+      if (managesOutputs() && handwrittenBefore(Operation.UPDATE)) {
+        methods.append(restoreManaged("id", "existing"));
+      }
+      String write = resource.requiresRevision()
+          ? "repository.update(" + item + ", snapshot" + (managesOutputs() ? ", " + approvalReference(Operation.UPDATE) : "") + ")"
+          : "found(id, repository.update(" + item + "))";
+      methods.append(changed(Operation.UPDATE, write)).append("  }\n");
     }
     if (has(Operation.DELETE)) {
       methods.append("\n  public ").append(type).append(" delete(String id) {\n")
@@ -418,15 +431,50 @@ final class ResourceCode {
           if (input == null) return item + "." + field.name() + "()";
           return (transition.input().required() ? "" : input() + " == null ? null : ") + input() + "." + input + "()";
         });
+    // The revision of a managed item covers its state, so one condition is enough.
+    String write = managesOutputs()
+        ? "repository.update(" + changed + ", snapshot, " + type + "Repository::ensureManaged)"
+        : "repository.update(" + changed + ", " + current + ")";
+    String load = managesOutputs()
+        ? "    var snapshot = repository.snapshot(id);\n    " + type + " " + item + " = snapshot.item();\n"
+        : "    " + type + " " + item + " = found(id, repository.find(id));\n";
     return "\n  public " + type + " " + method(action) + "(String id"
         + (takesInput(action) ? ", " + inputType(action.segment()) + " " + input() : "") + ") {\n"
         + hook("usecase", "before", action, "id")
-        + "    " + type + " " + item + " = found(id, repository.find(id));\n"
+        + load
         + "    if (" + allowed + ") {\n      throw "
         + (http ? "new ResponseStatusException(HttpStatus.CONFLICT, " : "new IllegalStateException(")
         + "\"'" + action.segment() + "' is not allowed in state '\" + " + current + ".text() + \"'\");\n    }\n"
-        + changed(action, "repository.update(" + changed + ", " + current + ")")
+        + changed(action, write)
         + "  }\n";
+  }
+
+  private boolean managesOutputs() {
+    return !resource.managedOutputs().isEmpty();
+  }
+
+  private RuleBinding binding(Operation<?, ?> operation) {
+    String name = resource.hookNames().get("usecase.before" + operation);
+    return name == null ? null : resource.ruleBindings().get(name);
+  }
+
+  private boolean handwrittenBefore(Operation<?, ?> operation) {
+    return resource.hookNames().containsKey("usecase.before" + operation) && binding(operation) == null;
+  }
+
+  private String approvalReference(Operation<?, ?> operation) {
+    return approvalMethod(operation, "::");
+  }
+
+  private String approvalMethod(Operation<?, ?> operation, String separator) {
+    return binding(operation) == null ? type + "Repository" + separator + "ensureManaged"
+        : hookType(resource.hookNames().get("usecase.before" + operation)) + separator + "ensureApproved";
+  }
+
+  private String restoreManaged(String id, String existing) {
+    return "    " + item + " = " + create(type, fields.values(), field ->
+        field.name().equals("id") ? id : resource.managedOutputs().contains(field.name())
+            ? existing == null ? "null" : existing + "." + field.name() + "()" : item + "." + field.name() + "()") + ";\n";
   }
 
   private String initialState(Field state) {
@@ -490,36 +538,46 @@ final class ResourceCode {
       }
       methods.append(";\n  }\n");
     }
-    if (resource.usesStoredRule()) {
+    if (resource.requiresRevision()) {
       methods.append(snapshot(table));
     }
     if (has(Operation.CREATE)) {
-      methods.append("\n  ").append(type).append(" insert(").append(type).append(" ").append(item).append(") {\n")
-          .append(hook("driven", "before", Operation.CREATE, item))
-          .append("    jdbc.sql(\"\"\"\n        insert into ").append(table).append(" (")
+      methods.append("\n  ").append(type).append(" insert(").append(type).append(" ").append(item).append(") {\n");
+      if (managesOutputs()) methods.append("    ").append(type).append(" approved = ").append(item).append(";\n");
+      methods.append(hook("driven", "before", Operation.CREATE, item));
+      if (managesOutputs()) {
+        methods.append("    ").append(approvalMethod(Operation.CREATE, ".")).append("(approved, ").append(item).append(");\n");
+      }
+      methods.append("    jdbc.sql(\"\"\"\n        insert into ").append(table).append(" (")
           .append(fields.keySet().stream().map(this::column).collect(joining(", ")));
-      if (resource.usesStoredRule()) methods.append(", ").append(revisionColumn());
+      if (resource.requiresRevision()) methods.append(", ").append(revisionColumn());
       methods.append(")\n        values (")
           .append(fields.keySet().stream().map(name -> ":" + name).collect(joining(", ")));
-      if (resource.usesStoredRule()) methods.append(", :").append(revisionParameter("new"));
+      if (resource.requiresRevision()) methods.append(", :").append(revisionParameter("new"));
       methods.append(")\"\"\")\n").append(bound());
-      if (resource.usesStoredRule()) methods.append(bindRevision());
+      if (resource.requiresRevision()) methods.append(bindRevision());
       methods.append("        .update();\n").append(hook("driven", "after", Operation.CREATE, item))
           .append("    return ").append(item).append(";\n  }\n");
     }
-    if (resource.usesStoredRule()) {
+    if (resource.requiresRevision() && (has(Operation.UPDATE) || managesOutputs() && hasActions())) {
       methods.append(update(table, Condition.REVISION));
     } else if (has(Operation.UPDATE)) {
       methods.append(update(table, Condition.NONE));
     }
-    if (hasActions()) methods.append(update(table, Condition.STATE));
+    if (hasActions() && !managesOutputs()) methods.append(update(table, Condition.STATE));
+    if (managesOutputs() && (hasActions() || has(Operation.CREATE) && binding(Operation.CREATE) == null
+        || has(Operation.UPDATE) && binding(Operation.UPDATE) == null)) {
+      Set<String> protectedFields = new LinkedHashSet<>(resource.managedOutputs());
+      protectedFields.add("id");
+      methods.append(RuleCode.approval("ensureManaged", type, protectedFields, fields, http));
+    }
     if (has(Operation.DELETE)) {
       methods.append("\n  void delete(String id) {\n").append(hook("driven", "before", Operation.DELETE, "id"))
           .append("    jdbc.sql(\"\"\"\n        delete from ").append(table).append(" where ").append(column("id"))
           .append(" = :id\"\"\")\n        .param(\"id\", id)\n        .update();\n")
           .append(hook("driven", "after", Operation.DELETE, "id")).append("  }\n");
     }
-    if (methods.indexOf("::map)") >= 0 || resource.usesStoredRule()) {
+    if (methods.indexOf("::map)") >= 0 || resource.requiresRevision()) {
       methods.append("\n  private static ").append(type).append(" map(ResultSet row, int number) throws SQLException {\n    return ")
           .append(create(type, fields.values(), this::fromRow)).append(";\n  }\n");
     }
@@ -551,7 +609,14 @@ final class ResourceCode {
     StringBuilder method = new StringBuilder("\n");
     if (conditional) {
       method.append("  ").append(type).append(" update(").append(type).append(" ").append(item)
-          .append(", ").append(type).append("Snapshot snapshot) {\n    ").append(type)
+          .append(", ").append(type).append("Snapshot snapshot");
+      if (managesOutputs()) {
+        method.append(", BiConsumer<").append(type).append(", ").append(type).append("> checkApproval");
+      }
+      method.append(") {\n")
+          .append("    if (!Objects.equals(snapshot.item().id(), ").append(item).append(".id())) throw ")
+          .append(http ? "new ResponseStatusException(HttpStatus.CONFLICT, " : "new IllegalStateException(")
+          .append("\"The proposal changed identity after the snapshot\");\n    ").append(type)
           .append(" approved = ").append(item).append(";\n");
     } else if (condition == Condition.STATE) {
       method.append("  ").append(type).append(" update(").append(type).append(" ").append(item).append(", ")
@@ -562,13 +627,13 @@ final class ResourceCode {
     }
     method.append(hook("driven", "before", Operation.UPDATE, item));
     if (conditional) {
-      String name = resource.hookNames().get("usecase.beforeUpdate");
-      method.append("    ").append(hookType(name)).append(".ensureApproved(approved, ").append(item).append(");\n");
+      String check = managesOutputs() ? "checkApproval.accept" : approvalMethod(Operation.UPDATE, ".");
+      method.append("    ").append(check).append("(approved, ").append(item).append(");\n");
     }
     method.append("    int updated = jdbc.sql(\"\"\"\n        update ").append(table).append("\n        set ")
         .append(fields.keySet().stream().filter(name -> !name.equals("id"))
             .map(name -> column(name) + " = :" + name).collect(joining(", ")));
-    if (resource.usesStoredRule()) {
+    if (resource.requiresRevision()) {
       method.append(fields.size() > 1 ? ", " : "").append(revisionColumn()).append(" = :").append(revisionParameter("new"));
     }
     method.append("\n        where ").append(column("id")).append(" = :id");
@@ -579,7 +644,7 @@ final class ResourceCode {
       method.append(" and ").append(column(resource.state())).append(" = :").append(reservedParameter("expected_state"));
     }
     method.append("\"\"\")\n").append(bound());
-    if (resource.usesStoredRule()) method.append(bindRevision());
+    if (resource.requiresRevision()) method.append(bindRevision());
     if (conditional) {
       method.append("        .param(").append(Names.string(revisionParameter("expected")))
           .append(", snapshot.revision(), java.sql.Types.VARCHAR)\n");
@@ -688,14 +753,15 @@ final class ResourceCode {
   }
 
   private static String text(Field field, String value) {
-    return field.required() ? value + ".text()" : value + " == null ? null : " + value + ".text()";
+    return field.required() && !field.readOnly() ? value + ".text()" : value + " == null ? null : " + value + ".text()";
   }
 
   private String fromRow(Field field) {
     String column = Names.string(resource.columns().get(field.name()));
     if (field.enumeration()) {
       String value = "row.getString(" + column + ")";
-      return field.required() ? field.type() + ".of(" + value + ")" : value + " == null ? null : " + field.type() + ".of(" + value + ")";
+      return field.required() && !field.readOnly() ? field.type() + ".of(" + value + ")"
+          : value + " == null ? null : " + field.type() + ".of(" + value + ")";
     }
     return switch (field.type()) {
       case "Long", "Boolean" -> "row.getObject(" + column + ", " + field.type() + ".class)";
@@ -774,8 +840,9 @@ final class ResourceCode {
     if (name == null) return "";
     if (resource.ruleBindings().containsKey(name)) {
       placed.add(key);
-      return "    " + hookType(name) + ".check(" + variable
-          + (resource.ruleBindings().get(name).usesStored() ? ", existing" : "") + ");\n";
+      RuleBinding binding = resource.ruleBindings().get(name);
+      return "    " + (binding.hasOutputs() ? variable + " = " : "") + hookType(name) + ".check(" + variable
+          + (binding.usesStored() ? ", existing" : "") + ");\n";
     }
     boolean before = phase.equals("before");
     boolean carriesItem = operation == Operation.CREATE || operation == Operation.UPDATE;

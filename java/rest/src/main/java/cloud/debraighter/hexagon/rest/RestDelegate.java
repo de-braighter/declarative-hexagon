@@ -22,6 +22,7 @@ import java.math.BigDecimal;
 import java.util.Comparator;
 import java.util.HashMap;
 import java.util.Map;
+import java.util.Set;
 import java.util.stream.Collectors;
 
 /** The driving adapter for every resource, speaking REST: check the call against the contract and hand it on. */
@@ -34,11 +35,11 @@ public class RestDelegate extends Part {
   public RestDelegate(Resource resource, Part useCase) {
     super(resource, Hook.Layer.DRIVING);
     this.useCase = useCase;
-    this.requestSchema = requestSchema(resource.schema(), resource.properties());
+    this.requestSchema = requestSchema(resource.schema(), resource.properties(), resource.managedOutputs());
     this.parameterSchema = parameterSchema(resource);
     resource.actions().forEach((action, transition) -> {
       Resource.Input input = transition.input();
-      if (input != null) inputSchemas.put(action, requestSchema(input.schema(), input.properties()));
+      if (input != null) inputSchemas.put(action, requestSchema(input.schema(), input.properties(), Set.of()));
     });
   }
 
@@ -154,7 +155,7 @@ public class RestDelegate extends Part {
   }
 
   /** The schema of an item or of an input as it applies to requests. */
-  private static JsonSchema requestSchema(ObjectNode declared, Map<String, ObjectNode> known) {
+  private static JsonSchema requestSchema(ObjectNode declared, Map<String, ObjectNode> known, Set<String> managed) {
     ObjectNode schema = declared.deepCopy();
     schema.put("type", "object");
     // OpenAPI: a required read-only property is required in responses only.
@@ -165,7 +166,9 @@ public class RestDelegate extends Part {
     });
     schema.set("required", required);
     ObjectNode properties = schema.putObject("properties");
-    known.forEach((name, property) -> properties.set(name, within64Bits(property)));
+    // Managed rule values are ignored as request inputs and validated when the rule produces them.
+    known.forEach((name, property) ->
+        properties.set(name, managed.contains(name) ? schema.objectNode() : within64Bits(property)));
     // Rejecting unknown fields is better than losing them silently.
     if (!schema.has("additionalProperties")) schema.put("additionalProperties", false);
     return compile(schema);

@@ -31,7 +31,7 @@ final class RuleExampleData {
       libraries.put(name, FIXTURES.resolve(name + ".yaml"));
     }
     libraries.put("renewal", RENEWAL.resolve("rules.yaml"));
-    libraries.put("versions", FIXTURES.resolve("term_versions.yaml"));
+    libraries.put("versions", EXAMPLES.resolve("versioned-renewal/rules.yaml"));
     var variants = JSON.readTree(FIXTURES.resolve("variants.json").toFile());
     for (var variant : variants.properties()) {
       String text = Files.readString(libraries.get(variant.getValue().required("base").asText()))

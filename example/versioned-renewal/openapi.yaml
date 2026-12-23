@@ -1,0 +1,50 @@
+openapi: 3.1.0
+info: {title: Versioned contract renewal, version: "1"}
+paths:
+  /contracts:
+    post:
+      requestBody: {$ref: "#/components/requestBodies/Contract"}
+      responses:
+        "201": {$ref: "#/components/responses/Contract"}
+        "400": {description: Invalid agreement}
+        "422": {description: Agreement not allowed}
+  /contracts/{id}:
+    parameters: [{name: id, in: path, required: true, schema: {type: string}}]
+    get:
+      responses:
+        "200": {$ref: "#/components/responses/Contract"}
+        "404": {description: Agreement does not exist}
+    put:
+      requestBody: {$ref: "#/components/requestBodies/Contract"}
+      responses:
+        "200": {$ref: "#/components/responses/Contract"}
+        "400": {description: Invalid agreement}
+        "404": {description: Agreement does not exist}
+        "409": {description: Agreement changed during evaluation}
+        "422": {description: Agreement not allowed}
+components:
+  requestBodies:
+    Contract:
+      required: true
+      content:
+        application/json:
+          schema: {$ref: "#/components/schemas/Contract"}
+  responses:
+    Contract:
+      description: The saved agreement and its policy evidence identifiers
+      content:
+        application/json:
+          schema: {$ref: "#/components/schemas/Contract"}
+  schemas:
+    Contract:
+      type: object
+      additionalProperties: false
+      required: [id, title, months, pause, agreedVersion, lastRelease, lastEvidence]
+      properties:
+        id: {type: string, readOnly: true}
+        title: {type: string, minLength: 1}
+        months: {type: integer, minimum: 1}
+        pause: {type: integer, minimum: 0}
+        agreedVersion: {type: string, enum: [V1, V2, V3], readOnly: true}
+        lastRelease: {type: string, minLength: 64, maxLength: 64, readOnly: true}
+        lastEvidence: {type: string, minLength: 64, maxLength: 64, readOnly: true}

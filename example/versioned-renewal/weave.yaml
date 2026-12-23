@@ -1,0 +1,42 @@
+# yaml-language-server: $schema=../../schema/weave.schema.json
+openapi: openapi.yaml
+rules: rules.yaml
+pins: pins.json
+archive: archive
+context:
+  day: 99
+  operation: Renew
+  protection: Term
+resources:
+  /contracts:
+    hooks:
+      usecase.beforeCreate: newTerm
+      usecase.beforeUpdate: reviseTerm
+    ruleBindings:
+      newTerm:
+        selector: newAgreement
+        inputs:
+          day: context.day
+          months: proposed.months
+          pause: proposed.pause
+        allow: allowed
+        store:
+          agreedVersion: version
+          lastRelease: release
+          lastEvidence: evidence
+      reviseTerm:
+        selector: existingAgreement
+        inputs:
+          day: context.day
+          operation: context.operation
+          protection: context.protection
+          agreedVersion: stored.agreedVersion
+          previousMonths: stored.months
+          previousPause: stored.pause
+          months: proposed.months
+          pause: proposed.pause
+        allow: allowed
+        store:
+          agreedVersion: version
+          lastRelease: release
+          lastEvidence: evidence
