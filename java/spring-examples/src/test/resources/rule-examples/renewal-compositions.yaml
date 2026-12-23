@@ -1,0 +1,18 @@
+offer:
+  root: boundQuote
+  inputs: &assessment [operation, previousMonths, months, score, overdueDays, years, listCents, costCents]
+decision:
+  root: route
+  inputs: *assessment
+activation:
+  root: activation
+  inputs: &signedAssessment [operation, previousMonths, months, score, overdueDays, years, listCents, costCents, signed]
+review:
+  root: reviewAmount
+  inputs: *assessment
+instructions:
+  root: instructions
+  inputs: *signedAssessment
+renewal:
+  root: combinedRenewal
+  inputs: *signedAssessment

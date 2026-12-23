@@ -69,6 +69,7 @@ renewal:
 # The external binding resolves named inputs from complete sibling rules.
 boundQuote:
   inputs: {discountPct: integer, netCents: integer, route: *routes}
+  returns: renewal#/components/schemas/Quote
   result: *offerFields
 
 activation:
@@ -83,7 +84,16 @@ reviewAmount:
 
 instructions:
   inputs: {route: *routes, activation: boolean, reviewAmount: integer}
+  returns: renewal#/components/schemas/Instructions
   result: {decision: route, activate: activation, reviewCents: reviewAmount}
+
+# Both composed decisions become inputs of a further rule.
+combinedRenewal:
+  inputs:
+    boundQuote: renewal#/components/schemas/Quote
+    instructions: renewal#/components/schemas/Instructions
+  returns: renewal#/components/schemas/Renewal
+  result: {quote: boundQuote, instructions: instructions}
 
 # The optional prefix check supplies one trusted boolean.
 exceptionRoute:

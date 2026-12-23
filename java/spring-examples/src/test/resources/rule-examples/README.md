@@ -24,3 +24,8 @@ The test uses that encoding to compare exact values across separate Java class l
 
 `operations.yaml` adds independent checks for rational arithmetic, bounds, rounding, lazy evaluation and strict domain and return contracts.
 The test also replays all 92 ordered partitions of the collection data and checks empty pages.
+
+The composition test uses the existing 720 renewal inputs and declared expected quotes.
+`renewal-compositions.yaml` selects named roots with their external facts. `renewal.openapi.yaml` declares the return contracts for two composed records.
+The combined renewal uses the offer and instructions as inputs. The graph shares the calculation of the route, prices and credit check.
+The generated composition test checks all six consumers, independent Java compilation, repeated requests, changed guards and rejected graph configurations.

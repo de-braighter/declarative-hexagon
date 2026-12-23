@@ -103,8 +103,75 @@ RuleSource.write(rules.get("limitDuration"), "example.rules", "DurationRule", Pa
 The generated class exposes `run(Map<String, ?>)` and, for an eligible collection fold, `batches(Iterable<? extends Map<String, ?>>)`.
 It compiles with JDK 21 alone. Numeric results are reduced rational values. `Rational.decimalExact()` converts a terminating result to BigDecimal.
 
-The language computes values and verdicts. Stored-state bindings, rule version selection, composition of complete rules, persistence and delivery recovery remain host responsibilities.
-The broader hook integration and an explicit JsonLogic provider remain future slices.
+## Compose complete rules
+
+A composition links each input of a rule to an external fact or to the result of another named rule. The expression language stays the same.
+The [renewal example](../java/spring-examples/src/test/resources/rule-examples/renewal.yaml) contains complete rules for term protection, credit, discount, price, margin and the final decision.
+The [composition document](../java/spring-examples/src/test/resources/rule-examples/renewal-compositions.yaml) names the desired result and the trusted facts needed from the caller.
+
+```yaml
+offer:
+  root: boundQuote
+  inputs: [operation, previousMonths, months, score, overdueDays, years, listCents, costCents]
+renewal:
+  root: combinedRenewal
+  inputs: [operation, previousMonths, months, score, overdueDays, years, listCents, costCents, signed]
+```
+
+The `boundQuote` rule receives the calculated discount, price and decision. The `instructions` rule uses the same decision for activation and approval.
+Both return records declared in the [renewal OpenAPI schema](../java/spring-examples/src/test/resources/rule-examples/renewal.openapi.yaml).
+The `combinedRenewal` rule receives these two results and returns one record with both.
+
+```mermaid
+flowchart LR
+    termAllowed --> route
+    creditOK --> discountPct --> netCents --> marginPct --> route
+    creditOK --> route
+    discountPct --> boundQuote
+    netCents --> boundQuote
+    route --> boundQuote
+    route --> activation --> instructions
+    route --> reviewAmount --> instructions
+    route --> instructions
+    netCents --> reviewAmount
+    boundQuote --> combinedRenewal
+    instructions --> combinedRenewal
+```
+
+Compile the library and link the compositions to it before execution.
+
+```java
+var rules = RuleCompiler.compile(Path.of("renewal.yaml"),
+    Map.of("renewal", Path.of("renewal.openapi.yaml")));
+var compositions = RuleComposition.compile(Path.of("renewal-compositions.yaml"), rules);
+Object result = compositions.get("renewal").run(facts);
+
+CompositionSource.write(compositions.get("renewal"),
+    "example.renewal", "RenewalDecision", Path.of("src/generated/java"));
+```
+
+`RuleComposition` is in `cloud.debraighter.hexagon.rules`. `CompositionSource` is in `cloud.debraighter.hexagon.generator`.
+The generated class exposes `run(Map<String, ?>)`. It invokes the independently generated rule classes directly.
+
+Every internal dependency must declare its return contract. The input contract of its consumer must match that declaration exactly, including constraints.
+The linker rejects missing, ambiguous, circular and unused inputs. External fact names and rule names occupy a single namespace within each composition.
+The caller supplies exactly the declared external facts. The linker provides intermediate results and executes each reachable rule once per request.
+Every rule performs its input, guard and result checks. A new request recalculates all values.
+Several composed results in the same generated package share their rule classes. Different rule releases use separate packages or source roots.
+
+For the same renewal application, a change in the discount rule affects both offer and instructions.
+The [composition tests](../java/spring-examples/src/test/java/cloud/debraighter/hexagon/examples/RuleCompositionTest.java) exercise 720 scenarios across three discount policies.
+
+| Discount | Net amount | Margin | Decision |
+| ---: | ---: | ---: | --- |
+| 10% | 90.00 | 16.67% | Accept |
+| 15% | 85.00 | 11.76% | Review |
+| 20% | 80.00 | 6.25% | Decline |
+
+The tests also tighten a constituent guard and attempt to supply a fabricated intermediate result. Both execution paths reject these inputs.
+
+The composition API executes decisions and generates independent Java code. Binding compositions to Weave hooks, stored-state inputs, policy version selection, persistence and delivery recovery remain separate work.
+An explicit JsonLogic provider is also outside this implementation.
 
 ## Check all three
 

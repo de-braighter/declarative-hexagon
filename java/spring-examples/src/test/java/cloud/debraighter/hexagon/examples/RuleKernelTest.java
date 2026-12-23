@@ -3,61 +3,32 @@ package cloud.debraighter.hexagon.examples;
 import cloud.debraighter.hexagon.generator.RuleSource;
 import cloud.debraighter.hexagon.rules.Kernel;
 import cloud.debraighter.hexagon.rules.RuleCompiler;
-import com.fasterxml.jackson.core.type.TypeReference;
-import com.fasterxml.jackson.databind.DeserializationFeature;
 import com.fasterxml.jackson.databind.JsonNode;
-import com.fasterxml.jackson.databind.ObjectMapper;
-import java.io.StringWriter;
 import java.lang.reflect.InvocationTargetException;
 import java.math.BigDecimal;
 import java.math.RoundingMode;
-import java.net.URLClassLoader;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
-import java.util.stream.Stream;
-import javax.tools.ToolProvider;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
 
 import static org.junit.jupiter.api.Assertions.*;
+import static cloud.debraighter.hexagon.examples.GeneratedRules.*;
+import static cloud.debraighter.hexagon.examples.RuleExampleData.*;
 
 /** Replays the exploration in the interpreter and in separately compiled, generated Java. */
 class RuleKernelTest {
-  private static final ObjectMapper JSON = new ObjectMapper()
-      .enable(DeserializationFeature.USE_BIG_DECIMAL_FOR_FLOATS)
-      .enable(DeserializationFeature.USE_BIG_INTEGER_FOR_INTS);
-  private static final TypeReference<Map<String, Object>> FACTS = new TypeReference<>() {};
-  private static final Path FIXTURES = Path.of("src/test/resources/rule-examples");
-  private static final Path EXAMPLES = Path.of("../../example");
   private static final String PACKAGE = "generated.rules";
   @TempDir Path directory;
 
   @Test
   void explorationAndGeneratedRulesHaveTheSameSemantics() throws Exception {
-    Map<String, Path> libraries = new LinkedHashMap<>();
-    for (String name : List.of("rules", "credit", "renewal", "collections", "operations")) {
-      libraries.put(name, FIXTURES.resolve(name + ".yaml"));
-    }
-    libraries.put("versions", FIXTURES.resolve("term_versions.yaml"));
-    var variants = JSON.readTree(FIXTURES.resolve("variants.json").toFile());
-    for (var variant : variants.properties()) {
-      String text = Files.readString(libraries.get(variant.getValue().required("base").asText()))
-          .replace("\r\n", "\n");
-      for (var change : variant.getValue().required("changes")) {
-        String find = change.required("find").asText();
-        assertTrue(text.contains(find), variant.getKey());
-        assertEquals(text.indexOf(find), text.lastIndexOf(find), variant.getKey());
-        text = text.replace(find, change.required("replace").asText());
-      }
-      libraries.put(variant.getKey(), Files.writeString(directory.resolve(variant.getKey() + ".yaml"), text));
-    }
-    Map<String, Path> schemas = Map.of("shop", EXAMPLES.resolve("shop/openapi.yaml"),
-        "library", EXAMPLES.resolve("library/openapi.yaml"),
-        "billing", FIXTURES.resolve("invoices.openapi.yaml"));
+    Map<String, Path> libraries = libraries(directory);
+    Map<String, Path> schemas = schemas();
 
     Map<String, Kernel.Plan> plans = new LinkedHashMap<>();
     Path sources = directory.resolve("sources");
@@ -69,7 +40,7 @@ class RuleKernelTest {
       }
     }
 
-    try (var generated = compile(sources)) {
+    try (var generated = compile(sources, directory)) {
       Map<String, Class<?>> classes = new LinkedHashMap<>();
       for (String name : plans.keySet()) classes.put(name, generated.loadClass(PACKAGE + "." + name));
       assertSame(ClassLoader.getPlatformClassLoader(), generated.getParent());
@@ -238,42 +209,10 @@ class RuleKernelTest {
     }
   }
 
-  private URLClassLoader compile(Path sources) throws Exception {
-    Path output = Files.createDirectory(directory.resolve("classes"));
-    Path empty = Files.createDirectory(directory.resolve("empty-classpath"));
-    var compiler = ToolProvider.getSystemJavaCompiler();
-    StringWriter errors = new StringWriter();
-    try (Stream<Path> files = Files.walk(sources); var manager = compiler.getStandardFileManager(null, null, null)) {
-      var units = manager.getJavaFileObjectsFromPaths(files.filter(path -> path.toString().endsWith(".java")).toList());
-      var options = List.of("--release", "21", "-classpath", empty.toString(), "-d", output.toString(), "-proc:none");
-      assertTrue(compiler.getTask(errors, manager, null, options, null, units).call(), errors::toString);
-    }
-    return new URLClassLoader(new java.net.URL[]{output.toUri().toURL()}, ClassLoader.getPlatformClassLoader());
-  }
-
-  private static Object number(String text) {
-    return Map.of("$number", Kernel.number(text).toString());
-  }
-
   private static void check(Kernel.Plan plan, Class<?> generated, Map<String, ?> facts,
                             Object expected, String label) throws Exception {
     assertEquals(expected, canonical(plan.run(facts)), "runtime: " + label);
     assertEquals(expected, canonical(invoke(generated, facts)), "generated: " + label);
   }
 
-  private static Object invoke(Class<?> generated, Map<String, ?> facts) throws Exception {
-    return generated.getMethod("run", Map.class).invoke(null, facts);
-  }
-
-  private static Object canonical(Object value) {
-    if (value == null || value instanceof Boolean || value instanceof String) return value;
-    if (value.getClass().getName().endsWith(".Kernel$Rational")) return Map.of("$number", value.toString());
-    if (value instanceof List<?> list) return list.stream().map(RuleKernelTest::canonical).toList();
-    if (value instanceof Map<?, ?> map) {
-      Map<Object, Object> result = new LinkedHashMap<>();
-      map.forEach((name, item) -> result.put(name, canonical(item)));
-      return result;
-    }
-    throw new AssertionError("Unexpected rule value " + value.getClass());
-  }
 }
