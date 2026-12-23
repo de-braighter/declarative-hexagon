@@ -38,8 +38,10 @@ public final class Weaver {
    * @param files the files beside them by path, see {@link Pages}
    * @param signIn who knows the person behind a request, or null if the application has nobody who does
    * @param parts the applications this one is made of, by the path under which each of them is reached
+   * @param hidden the calls that exist inside and are not offered to the outside, such as GET /library/members
    */
-  public record Application(Map<String, Woven> resources, Map<String, Pages.File> files, SignIn signIn, Map<String, Application> parts) {
+  public record Application(Map<String, Woven> resources, Map<String, Pages.File> files, SignIn signIn, Map<String, Application> parts,
+      Set<String> hidden) {
     /** An application without a sign-in. */
     public Application(Map<String, Woven> resources, Map<String, Pages.File> files) {
       this(resources, files, null);
@@ -47,7 +49,7 @@ public final class Weaver {
 
     /** An application that is not made of others. */
     public Application(Map<String, Woven> resources, Map<String, Pages.File> files, SignIn signIn) {
-      this(resources, files, signIn, Map.of());
+      this(resources, files, signIn, Map.of(), Set.of());
     }
   }
 
@@ -62,6 +64,28 @@ public final class Weaver {
     this.registry = registry;
     this.declarations = declarations;
     this.problems = new ArrayList<>(declarations.problems());
+  }
+
+  /**
+   * The addresses of hidden messages on the way, by the address in the contract. A hidden message travels
+   * under a name of the application's own, so nobody outside hears it and nobody outside can send it.
+   */
+  private Map<String, String> inside = Map.of();
+
+  private Map<String, Channels.Channel> channels() {
+    Map<String, Channels.Channel> channels = new HashMap<>();
+    declarations.channels().forEach((address, channel) -> channels.put(inside.getOrDefault(address, address), channel));
+    return channels;
+  }
+
+  /** The name under which the messages hidden by this file travel. */
+  private static Map<String, String> inside(Read read, Map<String, String> around) {
+    Map<String, String> inside = new HashMap<>(around);
+    Path directory = read.file().getParent();
+    String scope = directory == null || directory.getFileName() == null ? "application" : directory.getFileName().toString();
+    read.declarations().hide().stream().filter(entry -> !entry.startsWith("/") && !entry.contains(" "))
+        .forEach(address -> inside.put(address, scope + ".inside." + address));
+    return inside;
   }
 
   /**
@@ -96,7 +120,9 @@ public final class Weaver {
     Map<String, Registry> asked = new HashMap<>();
     Function<String, Registry> once = part -> asked.computeIfAbsent(part, registries);
     check(read, once);
-    return build(read, once);
+    Description description = description(read);
+    Application built = build(read, once, Map.of());
+    return new Application(built.resources(), built.files(), built.signIn(), built.parts(), description.hidden());
   }
 
   /**
@@ -116,6 +142,29 @@ public final class Weaver {
     claims(read, problems);
     raise(weaveFile, problems);
     check(read, registries);
+    description(read);
+  }
+
+  /**
+   * What the application says about itself to the outside: the calls and messages it offers and the messages
+   * it needs. It takes no registry, because the files say it all. Throws if the files contain any mistake.
+   */
+  public static Description describe(Path weaveFile) throws IOException {
+    Read read = read(weaveFile, "", new ArrayDeque<>());
+    List<String> problems = new ArrayList<>();
+    claims(read, problems);
+    raise(weaveFile, problems);
+    return description(read);
+  }
+
+  private static Description description(Read read) {
+    raise(read.file(), read.declarations().problems());
+    Map<String, Description> parts = new LinkedHashMap<>();
+    read.parts().forEach((name, part) -> parts.put(name, description(part)));
+    List<String> problems = new ArrayList<>();
+    Description description = Description.of(read.declarations(), parts, problems);
+    raise(read.file(), problems);
+    return description;
   }
 
   private static void check(Read read, Function<String, Registry> registries) {
@@ -194,14 +243,16 @@ public final class Weaver {
     return null;
   }
 
-  private static Application build(Read read, Function<String, Registry> registries) {
+  private static Application build(Read read, Function<String, Registry> registries, Map<String, String> around) {
+    Map<String, String> inside = inside(read, around);
     Weaver weaver = weaver(read, registries);
+    if (weaver != null) weaver.inside = inside;
     Application own = weaver == null ? new Application(Map.of(), Map.of()) : weaver.build(read.file());
     List<String> problems = new ArrayList<>(weaver == null ? read.declarations().problems() : List.of());
     Map<String, Woven> resources = new TreeMap<>(own.resources());
     Map<String, Application> parts = new TreeMap<>();
     read.parts().forEach((name, partRead) -> {
-      Application part = build(partRead, registries);
+      Application part = build(partRead, registries, inside);
       if (!part.files().isEmpty()) problems.add("parts." + name + ": " + NO_PAGES);
       if (part.signIn() != null) problems.add("parts." + name + ": a sign-in in a part is not supported yet");
       String at = read.declarations().parts().get(name).at();
@@ -217,7 +268,7 @@ public final class Weaver {
     parts.keySet().forEach(at -> beside.stream().filter(path -> path.equals(at) || path.startsWith(at + "/"))
         .forEach(path -> problems.add(at + ": the application serves " + path + " itself, so no part can have this place")));
     raise(read.file(), problems);
-    return new Application(resources, own.files(), own.signIn(), parts);
+    return new Application(resources, own.files(), own.signIn(), parts, Set.of());
   }
 
   private Application build(Path weaveFile) {
@@ -315,7 +366,7 @@ public final class Weaver {
     try {
       if (!resource.send().isEmpty()) {
         // An event is a step after the use case: by then the change is stored.
-        Hook<Object, ObjectNode> send = registry.messaging.send(resource, declarations.channels(), resource.send());
+        Hook<Object, ObjectNode> send = registry.messaging.send(resource.on(inside), channels(), resource.on(inside).send());
         resource.send().keySet().forEach(operation -> hooks.merge(
             new Hook.Point(Hook.Layer.USECASE, Hook.Phase.AFTER, operation), send, Weaver::both));
       }
@@ -324,7 +375,7 @@ public final class Weaver {
           : checked.useCase() != null ? new UseCases(resource, checked.useCase().apply(resource, store), registry.actions.apply(resource, store))
           : registry.actions.apply(resource, store);
       if (!resource.receive().isEmpty()) {
-        registry.messaging.receive(resource, declarations.channels(), useCases);
+        registry.messaging.receive(resource.on(inside), channels(), useCases);
       }
       return new Woven(resource, checked.driving() == null ? null : checked.driving().apply(resource, useCases), useCases);
     } catch (IllegalArgumentException e) {

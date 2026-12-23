@@ -8153,8 +8153,6 @@
   "name": "example-invoice",
   "definition": {
    "title": "Invoice {number}",
-   "theme": "company.theme.yaml",
-   "data": "invoice.data.yaml",
    "body": [
     {
      "row": [

@@ -8,8 +8,9 @@
     "node": ">=24"
   },
   "workspaces": [
-    "start",
-    "core"
+    "core",
+    "documents",
+    "start"
   ],
   "scripts": {
     "check": "tsc -p . && biome check .",

@@ -71,12 +71,38 @@ The registry needs the aspect: `new DeclaredDocuments().aspect()`. [`Start`](../
 
 ## One form, shared
 
-The form of a definition and the model belong to [portloom's `doc`](https://github.com/de-braighter/portloom/tree/main/doc), which describes both as JSON Schema.
+The form of a definition and the form of the model are described once, as JSON Schema: [`schema/document.schema.json`](../schema/document.schema.json) and [`schema/document-model.schema.json`](../schema/document-model.schema.json).
+Both came from portloom's `doc`, which is being retired, and belong to this repository since the module for Node.js.
 The model is a plain value of maps, lists, texts and numbers. A renderer for Word, Excel or PDF reads nothing else, in whatever language it is written.
 
-portloom holds [96 cases](../java/documents/src/test/resources/portloom/cases.json): a definition with its data, and the model or the refusal that portloom answers.
+[`conformance/documents`](../conformance/documents) holds 96 cases: a definition with its data, and the model or the refusal that every implementation must answer.
 [`ConformanceTest`](../java/documents/src/test/java/cloud/debraighter/hexagon/documents/ConformanceTest.java) runs them all. This module answers each alike, value for value and message for message.
-The file is a copy of portloom's `doc/conformance/cases.json`. A new version of it is copied whole and never edited here.
+The cases lie there once. [`node/documents`](../node/documents) writes them and Java reads the same file, so neither holds a copy.
+
+## In Node.js
+
+[`node/documents`](../node/documents) is the same builder in TypeScript, without a dependency at run time, so a page can build a model too.
+It reads no weave file yet: a host hands it the definition and the shape of the data.
+
+```ts
+import { build, check, Expressions, jsonOf, readShape } from "@de-braighter/hexagon-documents";
+
+const shape = readShape({ number: "text", total: "number?", lines: [{ text: "text", amount: "number" }] });
+check({ definition, image }, shape);
+const model = jsonOf(build({ definition, image }, item, undefined, { expressions: Expressions.core, shape }));
+```
+
+`check` judges a definition before any item is there, as the start does in Java. It takes the shape of the data in place of a contract:
+a value by its kind (`text`, `number`, `boolean`, `day`), with `?` where the data may hold none, an object by its members, a list as `[row]`, and `any` where nothing is known.
+
+- A path that the shape does not hold is refused, also in a block that some data does not reach.
+- A value that may be none is refused where a number or a text is needed, such as in `total > 100`. A block that shows only `if: total` may use it so.
+- A definition is then built three times on trial, as in Java, from data made of the shape.
+
+A build that knows the shape reads a value that the item leaves out as no value. Without a shape, a path that the item lacks is refused, since it may be a typing mistake.
+
+[43 cases](../conformance/documents/check-cases.json) say what `check` refuses. The Java module does not read them yet: it judges against the contract, with words of its own, and it does not refuse a value that may be none in a comparison before the trial does.
+The builder for Node.js also knows the definitions that compute, which portloom's own runtime took. A host of this project builds with the core.
 
 ## A document computes nothing
 
@@ -91,8 +117,8 @@ An amount of the format `money` is shown with two decimals, rounded half up from
 - The Spring starter registers no documents yet, so a Spring application whose weave file names documents is refused at its start.
 - No file is written yet and no route answers a document: the application holds the model, and a renderer is the next step of the issue above.
 - The standard store holds texts, numbers and truth values only, so a resource of it has no list for a table. The check reads lists of a contract all the same, for a resource that another driven adapter holds.
-- The text of a day and the grouping of a number follow the locale data of Java. A theme can name `group` and `decimal`, the signs of a number; without them these follow Java too. An independent comparison found that 9 of 55 locales group a four-digit amount in another way than portloom on Node.js does, such as `es` and `it`, so a document that both must write alike needs a locale that both know alike, such as `en`, `de` or `fr`.
-- A label that is a whole number, such as a year, must stand in a list of `{Label: expression}`, since portloom refuses it in a map.
+- The text of a day and the grouping of a number follow the locale data of Java. A theme can name `group` and `decimal`, the signs of a number; without them these follow Java too. An independent comparison found that 9 of 55 locales group a four-digit amount in another way than Node.js does, such as `es` and `it`, so a document that both must write alike needs a locale that both know alike, such as `en`, `de` or `fr`.
+- A label that is a whole number, such as a year, must stand in a list of `{Label: expression}`, since a map of JavaScript does not keep such a label in its place.
 - The smallest number that a double holds, 5e-324, is written as 4.9e-324.
 - Only the ISO form of a day is read, such as `2026-12-21`. A time after it is left out, and a day that no calendar holds is refused.
 - A number of the item is read as a double, so more than 15 significant digits are not kept.

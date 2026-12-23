@@ -28,7 +28,7 @@ The idea is explained in the [concept](docs/concept.md), with the [measured comp
 | [`example/invoices`](example/invoices) | Documents of the items, checked against the contract at the start, without a line of code |
 | [`java/.../conventional`](java/examples/src/main/java/cloud/debraighter/conventional) | Library, desk and master data once more, written the usual way, for the comparison |
 | [`site`](site) | The website, one page without a build step, published from `main` |
-| [`docs/documents.md`](docs/documents.md) | The model of a document from a definition and an item, in a form shared with portloom |
+| [`docs/documents.md`](docs/documents.md) | The model of a document from a definition and an item, in Java and in Node.js, by one form and shared cases |
 | [`docs/spring.md`](docs/spring.md) | The same declarations as a Spring Boot application, as readable code or on top of a starter |
 | [`ContractSuite`](java/examples/src/test/java/cloud/debraighter/hexagon/examples/ContractSuite.java) | The test skeleton: derives the tests from the contracts and runs against every build |
 
@@ -229,6 +229,26 @@ A part stays what it is and does not know that it is a part. It keeps its contra
 ```sh
 cd java && mvn compile exec:java -pl examples -am -Dexec.mainClass=cloud.debraighter.hexagon.lending.Lending
 ```
+
+An application says what it offers and what it needs. `Weaver.describe(weaveFile)` reads it from the files alone:
+
+- the calls it answers and the messages it sends,
+- the messages somebody outside must send, and those it only listens to. A received message is required exactly when what it does cannot be done by a call the application offers. The desk needs `loan.approved`, because a pickup comes into being in no other way. The library can do without `desk.book-returned`, because a loan can be returned with a call as well. `required: { loan.approved: false }` on the resource says otherwise.
+- A message that one part sends and another receives is connected inside, so nobody outside has to bring it.
+- what somebody has to bring before it can run: `http` for the calls, `broker` for the messages and a `store`. All parts share `http` and the broker, and every part keeps a store of its own, so the lending example is open for `broker`, `http`, `library.store` and `desk.store`. For now this only says so: the registry still fills these places in code.
+
+Everything is offered unless the weave file hides it:
+
+```yaml
+hide:
+  - loan.approved                        # the address of a message
+  - /library/members                     # a path, with every call at and below it
+  - POST /library/loans/{id}/reject      # one call
+```
+
+A hidden call answers like a path nobody has. An entry that hides nothing is a mistake, and so is hiding a message that a part needs and nobody inside sends. What a part hides stays hidden one level up.
+
+A hidden message travels under a name of the application's own, such as `lending.inside.loan.approved`, after the folder of the weave file that hides it. So nobody outside hears it, and nobody outside can send it.
 
 Not yet supported in a part: pages and a sign-in. The generator for Spring writes one application, so each part is generated on its own.
 
