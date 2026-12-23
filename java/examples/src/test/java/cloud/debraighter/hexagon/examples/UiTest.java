@@ -67,6 +67,13 @@ class UiTest {
   }
 
   @Test
+  void thePageKnowsWhetherAChangeNeedsTheLatestState() throws Exception {
+    JsonNode tasks = view(Path.of("../../example/tasks/weave.yaml")).path("pages").path(0);
+    assertEquals("true", tasks.path("versioned").toString());
+    assertEquals("false", view(SHOP.resolve("weave.yaml")).path("pages").path(0).path("versioned").toString());
+  }
+
+  @Test
   void theFileSaysOnlyWhatIsDifferent() throws Exception {
     JsonNode view = view(shop("""
         title: Corner shop
@@ -169,7 +176,7 @@ class UiTest {
     assertEquals(200, page.statusCode());
     assertEquals("/ui/", page.uri().getPath());
     assertTrue(page.headers().firstValue("Content-Security-Policy").isPresent());
-    for (String name : List.of("ui.css", "ui.js", "fields.js", "app.json")) {
+    for (String name : List.of("ui.css", "ui.js", "fields.js", "app.json", "person.json")) {
       var file = client.send(HttpRequest.newBuilder(page.uri().resolve(name)).build(), BodyHandlers.ofString());
       assertEquals(200, file.statusCode(), name);
       assertFalse(file.body().isBlank(), name);

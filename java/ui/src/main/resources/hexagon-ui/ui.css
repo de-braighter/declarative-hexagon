@@ -34,6 +34,12 @@ nav {
   flex-wrap: wrap;
   gap: 4px 16px;
 }
+#person {
+  display: flex;
+  gap: 12px;
+  align-items: center;
+  margin-left: auto;
+}
 a {
   color: var(--accent);
 }
@@ -170,6 +176,11 @@ input[type="checkbox"] {
 .problem {
   color: var(--bad);
   margin: 0;
+}
+.problem :is(button, .button) {
+  display: block;
+  width: fit-content;
+  margin-top: 8px;
 }
 .problem:empty {
   display: none;

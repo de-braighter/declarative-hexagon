@@ -2,7 +2,9 @@ package cloud.debraighter.hexagon;
 
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.node.ObjectNode;
+import java.util.ArrayList;
 import java.util.Comparator;
+import java.util.HashMap;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
@@ -21,6 +23,8 @@ final class Contract {
       Map<String, ObjectNode> properties,
       Map<String, ObjectNode> parameters,
       boolean countsTotal,
+      Resource.Versioning versioning,
+      Map<Operation<?, ?>, Access> access,
       Map<String, Resource.Input> inputs) {}
 
   /** An action on an item, for example /things/{id}/approve. */
@@ -47,6 +51,8 @@ final class Contract {
     Map<String, Set<String>> schemas = new TreeMap<>();
     Map<String, Map<String, ObjectNode>> parameters = new TreeMap<>();
     Map<String, Map<String, Resource.Input>> inputs = new TreeMap<>();
+    Map<String, Map<Operation<?, ?>, Access>> accesses = new TreeMap<>();
+    Map<String, Set<Operation<?, ?>>> conditional = new TreeMap<>();
     document.path("paths").properties().forEach(path -> {
       Matcher action = ACTION.matcher(path.getKey());
       boolean onItem = path.getKey().matches(".+/\\{[^/{}]+}");
@@ -59,6 +65,7 @@ final class Contract {
       operations.computeIfAbsent(collection, key -> operations());
       schemas.computeIfAbsent(collection, key -> new TreeSet<>());
       checkParameters(path.getKey(), path.getValue());
+      if (path.getValue().has("$ref")) problems.add(path.getKey() + ": $ref is not supported here");
       path.getValue().properties().stream()
           .filter(member -> METHODS.contains(member.getKey()))
           .forEach(member -> {
@@ -70,10 +77,19 @@ final class Contract {
               return;
             }
             operations.get(collection).add(operation);
+            Access access = access(where, member.getValue());
+            if (accesses.computeIfAbsent(collection, key -> new HashMap<>()).put(operation, access) != null) {
+              problems.add(where + ": another path of the contract is the same operation");
+            }
             if (operation == Operation.LIST) {
               parameters.put(collection, listParameters(where, member.getValue()));
             } else {
-              checkParameters(where, member.getValue());
+              if (ifMatch(where, operation, member.getValue())) {
+                conditional.computeIfAbsent(collection, key -> operations()).add(operation);
+              }
+            }
+            if (operation != Operation.READ && answersTag(member.getValue(), operation)) {
+              problems.add(where + ": only reading one item answers an ETag");
             }
             if (operation.action && member.getValue().has("requestBody")) {
               Resource.Input input = input(where, resolve(member.getValue().path("requestBody")));
@@ -101,8 +117,21 @@ final class Contract {
         return;
       }
       JsonNode list = resolve(document.path("paths").path(path).path("get").path("responses").path("200"));
+      Set<Operation<?, ?>> changes = operations();
+      found.stream().filter(Contract::changesItem).forEach(changes::add);
+      Set<Operation<?, ?>> protectedOnes = conditional.getOrDefault(path, Set.of());
+      Resource.Versioning versioning = new Resource.Versioning(
+          found.contains(Operation.READ) && answersTag(readOf(path), Operation.READ), !protectedOnes.isEmpty());
+      // One change without the condition is enough to overwrite what somebody else has done.
+      changes.removeAll(protectedOnes);
+      if (versioning.expected() && !changes.isEmpty()) {
+        problems.add(path + ": If-Match is missing for " + changes.stream().map(Operation::segment).toList() + ", other changes need it");
+      }
+      if (!versioning.answered() && versioning.expected()) {
+        problems.add(path + ": If-Match needs an ETag, which reading one item has to declare as a header");
+      }
       entries.put(path, new Entry(name, found, schema, properties, parameters.getOrDefault(path, Map.of()),
-          list.path("headers").has("X-Total-Count"), inputs.getOrDefault(path, Map.of())));
+          list.path("headers").has("X-Total-Count"), versioning, accesses.get(path), inputs.getOrDefault(path, Map.of())));
     });
     return entries;
   }
@@ -157,13 +186,114 @@ final class Contract {
     return parameters;
   }
 
-  /** Anything else than the id in the path would be ignored, so it is reported instead. */
-  private void checkParameters(String where, JsonNode node) {
+  private static boolean changesItem(Operation<?, ?> operation) {
+    return operation.onItem && operation != Operation.READ;
+  }
+
+  /** Whether the operation needs the header If-Match. */
+  private boolean ifMatch(String where, Operation<?, ?> operation, JsonNode node) {
+    boolean found = false;
     for (JsonNode reference : node.path("parameters")) {
       JsonNode parameter = resolve(reference);
-      if (!parameter.path("in").asText().equals("path")) {
-        problems.add(where + ": parameter '" + parameter.path("name").asText() + "' is not supported");
+      boolean condition = changesItem(operation) && parameter.path("in").asText().equals("header")
+          && parameter.path("name").asText().equalsIgnoreCase("If-Match");
+      if (!condition) {
+        checkParameter(where, parameter);
+        continue;
       }
+      found = true;
+      if (!parameter.path("required").asBoolean()) {
+        problems.add(where + ": If-Match must be required, or a change without it overwrites everything. A caller may send *");
+      }
+      if (parameter.path("schema").size() != 1 || !parameter.path("schema").path("type").asText().equals("string")) {
+        problems.add(where + ": the schema of If-Match must be { type: string }, because anything else has no effect");
+      }
+    }
+    return found;
+  }
+
+  /** Who may call the operation. It inherits what the document says, and may say something else for itself. */
+  private Access access(String where, JsonNode operation) {
+    if (!operation.has("security")) return access(document.path("security"), "security");
+    return access(operation.path("security"), where);
+  }
+
+  /** Only a real [] or {} opens an operation. What cannot be read lets nobody in, and is reported. */
+  private Access access(JsonNode security, String where) {
+    if (security.isMissingNode()) return Access.EVERYBODY;
+    boolean readable = security.isArray();
+    for (JsonNode entry : security) readable &= entry.isObject() && entry.properties().stream().allMatch(e -> isTexts(e.getValue()));
+    if (!readable) {
+      problem(where + ": security must be a list of entries like { signIn: [ROLE] }");
+      return Access.NOBODY;
+    }
+    if (security.isEmpty()) return Access.EVERYBODY;
+    boolean open = false;
+    List<Set<String>> alternatives = new ArrayList<>();
+    for (JsonNode entry : security) {
+      if (entry.isEmpty()) open = true;
+      if (entry.size() > 1) problem(where + ": two sign-ins at once are not supported, found " + names(entry));
+      entry.properties().forEach(needed -> {
+        Set<String> roles = new TreeSet<>();
+        needed.getValue().forEach(role -> roles.add(role.asText()));
+        checkScheme(where, needed.getKey(), !roles.isEmpty());
+        alternatives.add(roles);
+      });
+    }
+    for (Set<String> needed : alternatives) {
+      alternatives.stream().filter(more -> more != needed && more.containsAll(needed)).forEach(more -> problem(where + ": "
+          + more + " has no effect, because " + (needed.isEmpty() ? "every signed-in person" : needed) + " is enough"));
+    }
+    return new Access(open, alternatives);
+  }
+
+  private static boolean isTexts(JsonNode list) {
+    boolean texts = list.isArray();
+    for (JsonNode one : list) texts &= one.isTextual();
+    return texts;
+  }
+
+  private void checkScheme(String where, String name, boolean namesRoles) {
+    JsonNode scheme = resolve(document.path("components").path("securitySchemes").path(name));
+    if (scheme.isMissingNode()) {
+      problem(where + ": the contract declares no security scheme '" + name + "'");
+    } else if (!scheme.path("type").asText().equals("http")) {
+      problem(where + ": the security scheme '" + name + "' must be of type http, whose list may name roles");
+    } else if (namesRoles && document.path("openapi").asText().startsWith("3.0")) {
+      problem(where + ": OpenAPI 3.0 allows no roles here, 3.1 does");
+    }
+  }
+
+  private static Set<String> names(JsonNode entry) {
+    Set<String> names = new TreeSet<>();
+    entry.fieldNames().forEachRemaining(names::add);
+    return names;
+  }
+
+  /** What many operations inherit is told once. */
+  private void problem(String text) {
+    if (!problems.contains(text)) problems.add(text);
+  }
+
+  private boolean answersTag(JsonNode operation, Operation<?, ?> kind) {
+    JsonNode response = resolve(operation.path("responses").path(String.valueOf(kind.status)));
+    return response.path("headers").properties().stream().anyMatch(header -> header.getKey().equalsIgnoreCase("ETag"));
+  }
+
+  private JsonNode readOf(String collection) {
+    return document.path("paths").properties().stream()
+        .filter(path -> path.getKey().matches(Pattern.quote(collection) + "/\\{[^/{}]+}"))
+        .map(path -> path.getValue().path("get")).findFirst().orElseThrow();
+  }
+
+  /** Anything else than the id in the path would be ignored, so it is reported instead. */
+  private void checkParameters(String where, JsonNode node) {
+    node.path("parameters").forEach(reference -> checkParameter(where, resolve(reference)));
+  }
+
+  private void checkParameter(String where, JsonNode parameter) {
+    if (!parameter.path("in").asText().equals("path")) {
+      problems.add(where + ": parameter '" + parameter.path("name").asText() + "' is not supported");
     }
   }
 

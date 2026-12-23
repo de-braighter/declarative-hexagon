@@ -62,11 +62,26 @@ public abstract class Part {
     throw notOffered(call);
   }
 
-  /** The item with this id. Ends the call if there is none. */
-  protected static ObjectNode existing(Part driven, String id) {
-    ObjectNode item = driven.call(Operation.READ, id);
-    if (item == null) throw Problem.notFound(id);
-    return item;
+  /** The item with this id, read for the person of the call. Ends the call if there is none. */
+  protected static ObjectNode existing(Part driven, Call<?, ?> call, String id) {
+    Call<String, ObjectNode> read = Call.of(Operation.READ, id).person(call.person());
+    driven.handle(read);
+    if (read.output() == null) throw Problem.notFound(id);
+    return read.output();
+  }
+
+  /**
+   * Ends the call if the caller knows only an old version of the item. This comes before the state and
+   * the rules, so that the caller hears the real reason. From here on the call stands for this one version,
+   * also if the caller accepts any: what is read next and what is written then belong together, and the
+   * store compares once more while it writes.
+   */
+  protected static void latest(Part driven, Call<?, ?> call, String id) {
+    if (call.expected() == null) return;
+    StoredSnapshot snapshot = ((StoredSnapshot.Reader) driven).snapshot(id);
+    if (snapshot == null) throw Problem.notFound(id);
+    if (!call.expected().accept(snapshot.revision())) throw Problem.changed();
+    call.expected(Tags.only(snapshot.revision()));
   }
 
   private RuntimeException notOffered(Call<?, ?> call) {

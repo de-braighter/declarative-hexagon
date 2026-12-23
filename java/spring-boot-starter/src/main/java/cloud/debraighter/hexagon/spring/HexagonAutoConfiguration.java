@@ -1,6 +1,7 @@
 package cloud.debraighter.hexagon.spring;
 
 import cloud.debraighter.hexagon.Aspect;
+import cloud.debraighter.hexagon.Person;
 import cloud.debraighter.hexagon.Registry;
 import cloud.debraighter.hexagon.Weaver;
 import cloud.debraighter.hexagon.approval.ApprovalDelegate;
@@ -17,6 +18,7 @@ import jakarta.servlet.http.HttpServletResponse;
 import java.io.IOException;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Path;
+import java.security.Principal;
 import java.util.HashMap;
 import java.util.Map;
 import javax.sql.DataSource;
@@ -25,6 +27,7 @@ import org.springframework.beans.factory.ObjectProvider;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.boot.autoconfigure.AutoConfiguration;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnBean;
+import org.springframework.boot.autoconfigure.condition.ConditionalOnBooleanProperty;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnClass;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnMissingBean;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnWebApplication;
@@ -33,6 +36,8 @@ import org.springframework.context.annotation.Configuration;
 import org.springframework.core.Ordered;
 import org.springframework.core.annotation.Order;
 import org.springframework.web.HttpRequestHandler;
+import org.springframework.web.context.request.RequestContextHolder;
+import org.springframework.web.context.request.ServletRequestAttributes;
 import org.springframework.web.servlet.handler.SimpleUrlHandlerMapping;
 import org.springframework.web.util.UriUtils;
 
@@ -52,7 +57,7 @@ public class HexagonAutoConfiguration {
       @Value("${hexagon.weave:weave.yaml}") String weaveFile, ObjectProvider<Aspect> aspects) throws IOException {
     Weaver.Application application =
         Weaver.application(Path.of(weaveFile), new Registry(aspects.orderedStream().toArray(Aspect[]::new)));
-    return new WovenResources(application.resources(), application.files());
+    return new WovenResources(application.resources(), application.files(), application.signIn());
   }
 
   @Configuration(proxyBeanMethods = false)
@@ -124,10 +129,38 @@ public class HexagonAutoConfiguration {
       return RestDelegate.aspect();
     }
 
+    /**
+     * The security of the application decides who somebody is, for example Spring Security. The property
+     * confirms that it does, because without it nobody would ever be signed in.
+     */
+    @Bean
+    @Order(DEFAULTS)
+    @ConditionalOnBooleanProperty("hexagon.person-from-servlet")
+    Aspect signInAspect() {
+      return registry -> registry.signIn(request -> person(
+          ((ServletRequestAttributes) RequestContextHolder.currentRequestAttributes()).getRequest()));
+    }
+
+    private static Person person(HttpServletRequest request) {
+      Principal principal = request.getUserPrincipal();
+      if (principal == null) return null;
+      return new Person() {
+        @Override
+        public String name() {
+          return principal.getName();
+        }
+
+        @Override
+        public boolean has(String role) {
+          return request.isUserInRole(role);
+        }
+      };
+    }
+
     /** Controllers of the application come first. */
     @Bean
     SimpleUrlHandlerMapping wovenMapping(WovenResources resources) {
-      RestEndpoint endpoint = new RestEndpoint(new Weaver.Application(resources.byPath(), resources.files()));
+      RestEndpoint endpoint = new RestEndpoint(new Weaver.Application(resources.byPath(), resources.files(), resources.signIn()));
       HttpRequestHandler handler = (request, response) -> answer(endpoint, request, response);
       Map<String, Object> mappings = new HashMap<>();
       resources.byPath().forEach((path, woven) -> {
@@ -148,7 +181,7 @@ public class HexagonAutoConfiguration {
       Map<String, String> headers = new HashMap<>();
       request.getHeaderNames().asIterator().forEachRemaining(name -> headers.put(name.toLowerCase(), request.getHeader(name)));
       RestEndpoint.Answer answer = endpoint.handle(new RestEndpoint.Request(
-          request.getMethod(), path, request.getQueryString(), headers, request.getInputStream().readAllBytes()));
+          request.getMethod(), path, request.getQueryString(), headers, request.getInputStream().readNBytes(RestEndpoint.MAX_BODY + 1)));
       response.setStatus(answer.status());
       answer.headers().forEach(response::setHeader);
       if (answer.body() != null) {

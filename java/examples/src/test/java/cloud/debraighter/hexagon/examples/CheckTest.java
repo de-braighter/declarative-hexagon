@@ -43,7 +43,7 @@ class CheckTest {
   }
 
   @ParameterizedTest
-  @ValueSource(strings = {"desk", "masterdata/catalog", "masterdata/billing", "masterdata/sales", "masterdata/warehouse"})
+  @ValueSource(strings = {"desk", "tasks", "expenses", "masterdata/catalog", "masterdata/billing", "masterdata/sales", "masterdata/warehouse"})
   void aCorrectApplicationPasses(String example) {
     assertDoesNotThrow(() -> Weaver.check(EXAMPLES.resolve(example + "/weave.yaml"), registry()));
   }

@@ -9,6 +9,7 @@ import java.lang.reflect.Proxy;
 import java.net.URI;
 import java.nio.file.Path;
 import java.util.UUID;
+import java.util.stream.Stream;
 import java.util.function.Consumer;
 import org.springframework.boot.builder.SpringApplicationBuilder;
 import org.springframework.context.ConfigurableApplicationContext;
@@ -23,10 +24,10 @@ final class SpringApplications {
     return URI.create("http://localhost:" + application.getEnvironment().getProperty("local.server.port"));
   }
 
-  static ConfigurableApplicationContext slim(Class<?> application, Path weave, InMemoryBroker broker) {
+  static ConfigurableApplicationContext slim(Class<?> application, Path weave, InMemoryBroker broker, String... more) {
     return builder(application)
         .initializers(context -> ((GenericApplicationContext) context).registerBean(Broker.class, () -> broker))
-        .run("--hexagon.weave=" + weave, "--server.port=0", database());
+        .run(Stream.concat(Stream.of("--hexagon.weave=" + weave, "--server.port=0", database()), Stream.of(more)).toArray(String[]::new));
   }
 
   /** @param brokerType the interface that was generated for the application, or null */

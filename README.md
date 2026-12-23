@@ -12,6 +12,7 @@ The idea is explained in the [concept](docs/concept.md), with the [measured comp
 | :--- | :--- |
 | [`docs/concept.md`](docs/concept.md), [`docs/patterns.md`](docs/patterns.md) | The idea, the numbers, and the patterns beyond CRUD |
 | [`schema/weave.schema.json`](schema/weave.schema.json) | The form of the weave file as JSON Schema, for editors and for every language |
+| [`schema/openapi`](schema/openapi) | The schemas of OpenAPI 3.0 and 3.1, against which every contract is checked at the start |
 | [`java`](java) | The skeleton, one module per aspect, see [below](#take-only-what-you-need). [`RestDelegate`](java/rest/src/main/java/cloud/debraighter/hexagon/rest/RestDelegate.java) and [`MessageDelegate`](java/messages/src/main/java/cloud/debraighter/hexagon/messages/MessageDelegate.java) are adapters, [`CrudDelegate`](java/crud/src/main/java/cloud/debraighter/hexagon/crud/CrudDelegate.java) and [`ApprovalDelegate`](java/approval/src/main/java/cloud/debraighter/hexagon/approval/ApprovalDelegate.java) hold the use cases, [`SqlStoreDelegate`](java/sql/src/main/java/cloud/debraighter/hexagon/sql/SqlStoreDelegate.java) the store |
 | [`example/shop`](example/shop) | CRUD with search, hooks and a replaced part. [`Shop`](java/examples/src/main/java/cloud/debraighter/hexagon/shop/Shop.java) holds only what is different |
 | [`example/renewal`](example/renewal) | Contract renewal with composed rules, managed outputs and a conditional write |
@@ -19,6 +20,8 @@ The idea is explained in the [concept](docs/concept.md), with the [measured comp
 | [`example/chunks`](example/chunks) | Restartable exact array folds over a stable paged source |
 | [`example/library`](example/library), [`example/desk`](example/desk) | Actions with states, and messages between two applications |
 | [`example/masterdata`](example/masterdata) | A catalog and three systems that keep a copy, without a line of code |
+| [`example/tasks`](example/tasks) | Protection against changes by several people at once, without a line of code |
+| [`example/expenses`](example/expenses) | Three roles, and who may do what |
 | [`java/.../conventional`](java/examples/src/main/java/cloud/debraighter/conventional) | Library, desk and master data once more, written the usual way, for the comparison |
 | [`site`](site) | The website, one page without a build step, published from `main` |
 | [`docs/documents.md`](docs/documents.md) | The model of a document from a definition and an item, in a form shared with portloom |
@@ -125,6 +128,7 @@ Every aspect is a module of its own. It knows the core and no other aspect, so e
 | [`approval`](java/approval) | Use cases: actions that change the state of an item |
 | [`sql`](java/sql) | Driven adapter: an SQL store |
 | [`ui`](java/ui) | A page for every resource, made from the contract |
+| [`security`](java/security) | Persons who [sign in](docs/sign-in.md) at a provider of OpenID Connect. The only module that needs a library for it |
 | [`start`](java/start) | All of them together |
 
 ```java
@@ -145,6 +149,46 @@ With the module `ui`, every application has a page at `/ui/`: lists with search 
 
 From the same declarations comes a Spring Boot application, in two forms: as **readable code** with a controller, a service and a repository for each resource and no dependency on this project, or as a **slim application** on top of a starter that sets up the aspects on the classpath. The same tests run against both. See [Spring Boot](docs/spring.md).
 
+## Changes by several people
+
+Two people open the same item, and the second one saves over the change of the first without knowing. The standard answer of HTTP is a tag for each version, and the contract only has to declare it:
+
+```yaml
+get:                      # answers the tag of the version
+  responses: { "200": { headers: { ETag: { schema: { type: string } } }, … } }
+put:                      # needs the tag that was read
+  parameters: [ { name: If-Match, in: header, required: true, schema: { type: string } } ]
+```
+
+That is all. The store keeps a version for each item, and compares it in the same statement that writes. Whoever knows only an old version gets 412, and 428 if the header is missing. Deletions and actions take the header too: if one change of a resource needs it, all of them do, and a caller who really does not care sends `If-Match: *`. The page sends it by itself and offers to load the latest state. [`example/tasks`](example/tasks) shows it, without any code. The readable Spring code does not have it yet, and the generator says so.
+
+## Who may do what
+
+OpenAPI has a place for that too. Since version 3.1 the list in `security` may name roles:
+
+```yaml
+security: [ { signIn: [] } ]                                  # as a rule: any person who is signed in
+paths:
+  /expenses/{id}/approve:
+    post: { security: [ { signIn: [LEAD] } ], … }             # this role
+  /expenses/{id}/pay:
+    post: { security: [ { signIn: [FINANCE, LEAD] } ], … }    # both roles
+  /expenses:
+    get: { security: [ { signIn: [STAFF] }, { signIn: [LEAD] } ], … }   # one of them
+  /policies:
+    get: { security: [], … }                                  # everybody
+```
+
+The application checks it before it looks at the body or the item, and answers 401 or 403. Every hook can ask the call who acts: `call.person()`. A contract that asks for persons does not start without a sign-in, and `security` at a place where OpenAPI ignores it is reported.
+
+To try it, invent some persons:
+
+```sh
+Start example/expenses/weave.yaml --persons example/expenses/persons.yaml   # prints the address to open
+```
+
+The address holds a key, and whoever has it can be any of these persons. So this is for trying only, on one machine. For real persons there is the module `security`: it [signs them in](docs/sign-in.md) at any provider of OpenID Connect. Under Spring Boot, [Spring Security](docs/spring.md#who-may-do-what) knows the persons. A message carries no person, and its receiver checks no role: whoever may write to a channel is trusted.
+
 ## Beyond CRUD
 
 CRUD is only the first case. [Beyond CRUD](docs/patterns.md) describes the next two patterns: an action on an existing item, and events.
@@ -163,7 +207,7 @@ It reports one finding, the business rule: a loan of more than 28 days is valid 
 
 ## Limits
 
-The examples are meant to show the idea and are not a framework. Properties are strings, numbers or booleans. There is no authentication and no protection against concurrent changes. The data lives in memory. Messages go through a broker inside the process, so two applications talk to each other only when they run in the same process, as the tests do. A receiver that fails is recorded and not retried. Mistakes in the weave file and the parts of a contract that the examples cannot serve are reported at start, as far as the examples know them.
+The examples are meant to show the idea and are not a framework. Properties are strings, numbers or booleans. A role decides about an operation, never about a single item: "only my own" is a rule of the application. Request bodies end at 1 MiB. Protection against concurrent changes is there where the contract declares `ETag` and `If-Match`. The data lives in memory. Messages go through a broker inside the process, so two applications talk to each other only when they run in the same process, as the tests do. A receiver that fails is recorded and not retried. Mistakes in the weave file and the parts of a contract that the examples cannot serve are reported at start, as far as the examples know them.
 
 ## Contributing
 

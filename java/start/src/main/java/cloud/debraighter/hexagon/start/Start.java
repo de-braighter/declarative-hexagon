@@ -1,6 +1,7 @@
 package cloud.debraighter.hexagon.start;
 
 import cloud.debraighter.hexagon.Registry;
+import cloud.debraighter.hexagon.SignIn;
 import cloud.debraighter.hexagon.Weaver;
 import cloud.debraighter.hexagon.approval.ApprovalDelegate;
 import cloud.debraighter.hexagon.crud.CrudDelegate;
@@ -9,10 +10,14 @@ import cloud.debraighter.hexagon.messages.InMemoryBroker;
 import cloud.debraighter.hexagon.messages.MessageDelegate;
 import cloud.debraighter.hexagon.rest.RestDelegate;
 import cloud.debraighter.hexagon.rest.Server;
+import cloud.debraighter.hexagon.security.OpenIdSignIn;
+import cloud.debraighter.hexagon.security.Provider;
 import cloud.debraighter.hexagon.sql.SqlStoreDelegate;
 import cloud.debraighter.hexagon.ui.UiPages;
 import java.io.IOException;
 import java.nio.file.Path;
+import java.util.ArrayList;
+import java.util.List;
 import org.h2.jdbcx.JdbcDataSource;
 
 /**
@@ -22,22 +27,38 @@ import org.h2.jdbcx.JdbcDataSource;
 public final class Start {
   private Start() {}
 
-  /** Usage: Start weave.yaml [port], or Start --check weave.yaml */
+  /** Usage: Start weave.yaml [port] [--persons persons.yaml], or Start --check weave.yaml */
   public static void main(String[] args) throws IOException {
     boolean checkOnly = args.length > 0 && args[0].equals("--check");
     if (args.length < (checkOnly ? 2 : 1)) {
-      System.err.println("Usage: Start weave.yaml [port], or Start --check weave.yaml");
+      System.err.println("Usage: Start weave.yaml [port] [--persons persons.yaml], or Start --check weave.yaml");
       return;
     }
     if (checkOnly) {
       System.exit(check(Path.of(args[1])) ? 0 : 1);
     }
-    int port = args.length > 1 ? Integer.parseInt(args[1]) : 8080;
-    System.out.println("Listening on " + start(Path.of(args[0]), port, "application", new InMemoryBroker()).uri());
+    List<String> rest = new ArrayList<>(List.of(args).subList(1, args.length));
+    Provider provider = Provider.of(System.getenv());
+    SignIn signIn = provider == null ? null : new OpenIdSignIn(provider);
+    int named = rest.indexOf("--persons");
+    if (named >= 0) {
+      if (signIn != null) throw new IllegalArgumentException("Either persons sign in at a provider, or they are invented");
+      signIn = InventedPersons.read(Path.of(rest.get(named + 1)));
+      rest.subList(named, named + 2).clear();
+      System.out.println("The persons are invented: whoever knows the key can be any of them");
+    }
+    int port = rest.isEmpty() ? 8080 : Integer.parseInt(rest.getFirst());
+    System.out.println("Listening on " + start(Path.of(args[0]), port, "application", new InMemoryBroker(), signIn).uri()
+        + (signIn instanceof InventedPersons persons ? persons.start() : ""));
   }
 
   public static Server start(Path weaveFile, int port, String database, Broker broker) throws IOException {
-    return new Server(port, Weaver.application(weaveFile, registry(database, broker)));
+    return start(weaveFile, port, database, broker, null);
+  }
+
+  /** @param signIn for a contract that asks for persons, or null */
+  public static Server start(Path weaveFile, int port, String database, Broker broker, SignIn signIn) throws IOException {
+    return new Server(port, Weaver.application(weaveFile, registry(database, broker).signIn(signIn)));
   }
 
   /** Says what is wrong with a weave file and its contracts. Opens no port and no database. */

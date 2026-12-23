@@ -28,24 +28,32 @@ public class ApprovalDelegate extends Part {
   }
 
   @Override
+  protected void prepare(Call<?, ?> call) {
+    latest(driven, call, (String) call.input());
+  }
+
+  @Override
   protected void act(Call<String, ObjectNode> call) {
     String action = call.operation().segment();
     Resource.Transition transition = resource.actions().get(action);
     boolean managed = !resource.managedOutputs().isEmpty();
     StoredSnapshot snapshot = managed ? ((StoredSnapshot.Reader) driven).snapshot(call.input()) : null;
     if (managed && snapshot == null) throw Problem.notFound(call.input());
-    ObjectNode item = managed ? snapshot.item() : existing(driven, call.input());
+    ObjectNode item = managed ? snapshot.item() : existing(driven, call, call.input());
     String state = item.path(resource.state()).asText();
     if (!transition.from().contains(state)) {
       throw Problem.conflict("'" + action + "' is not allowed in state '" + state + "'");
     }
+    ObjectNode found = item.objectNode();
+    resource.properties().keySet().forEach(name -> found.set(name, item.get(name))); // null if there is none
     item.put(resource.state(), transition.to());
     // What is not given is empty afterwards. An older value would look as if it belonged to this action.
     transition.set().forEach((property, input) -> {
       JsonNode value = call.arguments() == null ? null : call.arguments().get(input);
       if (value == null || value.isNull()) item.remove(property); else item.set(property, value);
     });
-    Call<ObjectNode, ObjectNode> update = Call.of(Operation.UPDATE, item).expectedState(state);
+    Call<ObjectNode, ObjectNode> update = Call.of(Operation.UPDATE, item).unchanged(found).expected(call.expected())
+        .person(call.person());
     if (managed) {
       update.stored(snapshot);
       update.prepareManagedOutputs(resource.managedOutputs());

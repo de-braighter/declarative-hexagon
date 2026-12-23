@@ -84,7 +84,25 @@ class LoanRules implements Aspect {
 }
 ```
 
-It adds hooks and parts, and it replaces a default when it uses the same name, such as `sql`. A bean of type `Broker` connects the messages to a real broker. A bean of type `WovenResources` is there to call the use cases from your own code.
+It adds hooks and parts, and it replaces a default when it uses the same name, such as `sql`. A bean of type `Broker` connects the messages to a real broker. A bean of type `WovenResources` is there to call the use cases from your own code. Such a call passes no check of roles.
+
+### Who may do what
+
+If the contract [asks for roles](../README.md#who-may-do-what), the security of your application says who somebody is. The starter asks the servlet request for the name and the roles, so Spring Security works without an adapter. The property `hexagon.person-from-servlet: true` confirms that there is something behind it; without it, the application does not start.
+
+```java
+@Bean
+SecurityFilterChain security(HttpSecurity http) throws Exception {
+  return http
+      .oauth2Login(withDefaults())
+      .authorizeHttpRequests(requests -> requests.anyRequest().permitAll())   // the contract decides
+      .csrf(csrf -> csrf.ignoringRequestMatchers("/expenses/**", "/policies/**"))
+      .build();
+}
+```
+
+- The role `LEAD` of the contract is the authority `ROLE_LEAD` in Spring Security.
+- The starter itself refuses changes that come from another origin, or with a cookie and no origin. Spring's CSRF filter would ask for a token that the page does not send.
 
 ## The same tests
 

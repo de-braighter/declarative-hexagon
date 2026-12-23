@@ -1,8 +1,31 @@
 // Draws the pages: a list, a new item, and one item with its actions. The view in app.json says what there is.
-import { Refused, call, element, formOf, has, isNumber, isPlain, listed, textsOf } from "./fields.js";
+import {
+  Refused,
+  call,
+  complaint,
+  element,
+  formOf,
+  has,
+  isNumber,
+  isPlain,
+  listed,
+  signIn,
+  tagged,
+  textsOf,
+  who,
+} from "./fields.js";
 
 const app = await (await fetch("app.json")).json();
-const [title, menu, main, notice] = ["title", "pages", "page", "notice"].map((id) => document.getElementById(id));
+// What this person may not do is not offered.
+for (const page of app.pages) {
+  const may = who.may?.[page.path] ?? { operations: [], actions: [] };
+  page.operations = page.operations.filter((operation) => may.operations.includes(operation));
+  page.actions = page.actions.filter(({ name }) => may.actions.includes(name));
+}
+const shownPages = app.pages.filter((page) => ["list", "create", "read"].some((operation) => has(page, operation)));
+const [title, menu, person, main, notice] = ["title", "pages", "person", "page", "notice"].map((id) =>
+  document.getElementById(id),
+);
 /** No id looks like this in an address, because a plus sign in an id is written as %2B. */
 const NEW = "+";
 const addressOf = (page, id) =>
@@ -45,7 +68,7 @@ const drawList = async (page, query) => {
     part = await listed(page, asked, offset);
   } catch (error) {
     if (!(error instanceof Refused)) throw error;
-    return [top(page.title, tools), search, element("p", { class: "problem", role: "alert" }, error.message)];
+    return [top(page.title, tools), search, element("p", { class: "problem", role: "alert" }, complaint(error))];
   }
   const cell = async (item, field, first) => {
     const content = await text(field, item[field.name]);
@@ -130,6 +153,10 @@ const ask = async (question, fields, verb, submit) => {
       app,
       fields,
       verb,
+      renew: () => {
+        dialog.close();
+        draw();
+      },
       tools: [element("button", { type: "button", onclick: () => dialog.close() }, "Cancel")],
       submit: async (values) => {
         await submit(values);
@@ -144,11 +171,13 @@ const ask = async (question, fields, verb, submit) => {
 
 const drawItem = async (page, id) => {
   const path = `${page.path}/${encodeURIComponent(id)}`,
-    item = await call("GET", path),
+    [item, tag] = await tagged(path),
     text = textsOf(app);
+  /** The application compares the tag, so nobody overwrites what they have not seen. */
+  const change = (method, address, values) => call(method, address, values, page.versioned ? tag : undefined);
   const problem = element("p", { class: "problem", role: "alert" });
   const act = async (action, values) => {
-    await call("POST", `${path}/${action.name}`, values);
+    await change("POST", `${path}/${action.name}`, values);
     say(`${action.label}: done`);
   };
   const start = async (action) => {
@@ -159,12 +188,12 @@ const drawItem = async (page, id) => {
       return await draw();
     } catch (error) {
       if (!(error instanceof Refused)) throw error;
-      problem.textContent = error.message;
+      problem.replaceChildren(...complaint(error, draw).filter(Boolean));
     }
   };
   const remove = () =>
     ask(`Delete this ${page.item.toLowerCase()}?`, [], "Delete", async () => {
-      await call("DELETE", path);
+      await change("DELETE", path);
       say("Deleted");
       history.replaceState(null, "", addressOf(page));
     });
@@ -189,8 +218,9 @@ const drawItem = async (page, id) => {
         fields: editable,
         values: item,
         verb: "Save",
+        renew: draw,
         submit: async (values) => {
-          await call("PUT", path, values);
+          await change("PUT", path, values);
           say("Saved");
           await draw();
         },
@@ -205,6 +235,19 @@ const drawItem = async (page, id) => {
   ];
 };
 
+/** Sent as a request of this page, because a link could be followed from anywhere. */
+const signOut = async () => {
+  const answer = await fetch("../sign-out", { method: "POST" });
+  location.assign(answer.headers.get("Location") ?? location.pathname);
+};
+const drawPerson = () =>
+  who.name
+    ? [element("span", {}, who.name), who.signIn && element("button", { onclick: signOut }, "Sign out")]
+    : [signIn()];
+
+const notForThisPerson = () =>
+  who.name ? new Refused(`There is nothing here for ${who.name}`) : new Refused("Sign in first", [], 401);
+
 const pageAt = (address) =>
   app.pages
     .filter((page) => address === page.path || address.startsWith(`${page.path}/`))
@@ -214,15 +257,17 @@ let drawing = 0;
 async function draw() {
   const mine = (drawing += 1),
     [address, query] = location.hash.slice(1).split("?");
-  const page = pageAt(address) ?? app.pages[0],
+  const page = pageAt(address) ?? shownPages[0] ?? app.pages[0],
     rest = address.slice(page.path.length + 1);
+  person.replaceChildren(...drawPerson().filter(Boolean));
   menu.replaceChildren(
-    ...app.pages.map((one) =>
+    ...shownPages.map((one) =>
       element("a", { href: addressOf(one), "aria-current": one === page && "page" }, one.title),
     ),
   );
   let drawn;
   try {
+    if (!shownPages.includes(page) || (rest === NEW && !has(page, "create"))) throw notForThisPerson();
     drawn = await (rest === NEW
       ? drawNew(page)
       : rest
@@ -233,8 +278,8 @@ async function draw() {
   } catch (error) {
     if (!(error instanceof Refused)) throw error;
     drawn = [
-      top(page.title, element("a", { href: addressOf(page) }, "Back")),
-      element("p", { class: "problem", role: "alert" }, error.message),
+      top(page.title, shownPages.includes(page) && element("a", { href: addressOf(page) }, "Back")),
+      element("p", { class: "problem", role: "alert" }, complaint(error)),
     ];
   }
   if (mine !== drawing) return; // the person has gone on in the meantime

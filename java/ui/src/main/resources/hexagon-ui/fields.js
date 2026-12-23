@@ -12,6 +12,17 @@ export const element = (tag, attributes = {}, ...children) => {
   return made;
 };
 
+/** Who uses this page, and what this person may do. The application checks it again with every request. */
+export const who = await (await fetch("person.json")).json();
+/** Leads to the sign-in and back to where the person is now. */
+export const signIn = () =>
+  who.signIn &&
+  element(
+    "a",
+    { class: "button", href: `../sign-in?back=${encodeURIComponent(location.pathname + location.hash)}` },
+    "Sign in",
+  );
+
 /** A request that was refused. The errors name single properties. */
 export class Refused extends Error {
   constructor(message, errors = [], status = 0) {
@@ -21,8 +32,11 @@ export class Refused extends Error {
   }
 }
 
-const send = async (method, path, body) => {
-  const headers = body === undefined ? {} : { "Content-Type": "application/json" };
+const send = async (method, path, body, tag) => {
+  const headers = {
+    ...(body !== undefined && { "Content-Type": "application/json" }),
+    ...(tag && { "If-Match": tag }),
+  };
   let answer;
   try {
     answer = await fetch(`..${path}`, { method, headers, body: body === undefined ? undefined : JSON.stringify(body) });
@@ -33,9 +47,15 @@ const send = async (method, path, body) => {
   const problem = await answer.json().catch(() => ({}));
   throw new Refused(problem.detail ?? `The application answered ${answer.status}`, problem.errors, answer.status);
 };
-export const call = async (method, path, body) => {
-  const answer = await send(method, path, body);
+/** @param tag the state of the item that the request is meant for, if the application asks for it */
+export const call = async (method, path, body, tag) => {
+  const answer = await send(method, path, body, tag);
   return answer.status === 204 ? undefined : answer.json();
+};
+/** An item, and the tag of its state. */
+export const tagged = async (path) => {
+  const answer = await send("GET", path);
+  return [await answer.json(), answer.headers.get("ETag")];
 };
 
 /** One part of a list, and whether there is more after it. */
@@ -69,6 +89,7 @@ const nameOf = async (app, field, id) => {
   const other = app.pages.find((page) => page.path === field.from);
   try {
     if (has(other, "read")) return (await call("GET", `${other.path}/${encodeURIComponent(id)}`))[field.show] ?? id;
+    if (!has(other, "list")) return id;
     for (let part = await listed(other); ; part = await listed(other, {}, part.end)) {
       const found = part.items.find((item) => item.id === id);
       if (found || !part.more) return found?.[field.show] ?? id;
@@ -148,7 +169,15 @@ const TYPES = { date: "date", email: "email" };
 /** @param open whether nothing chosen is an answer too, as in a search */
 const controlOf = async (app, field, attributes, value, open) => {
   const { schema } = field;
-  if (field.from) return chooser(app, field, attributes, value, open);
+  // Who may not see the other list types the id instead.
+  if (
+    field.from &&
+    has(
+      app.pages.find((page) => page.path === field.from),
+      "list",
+    )
+  )
+    return chooser(app, field, attributes, value, open);
   const choices =
     schema.enum?.filter((one) => one !== null).map((one) => [one, String(one)]) ??
     (schema.type === "boolean" && open
@@ -192,13 +221,21 @@ const valueOf = (field, control) => {
   return number;
 };
 
+/** What was refused, and the way on: to the sign-in, or to the latest state of an item that has changed. */
+export const complaint = (refused, renew) => [
+  refused.message,
+  refused.status === 412 && renew && element("button", { type: "button", onclick: renew }, "Load the latest state"),
+  refused.status === 401 && signIn(),
+];
+
 let count = 0;
 
 /**
  * A form that asks the application and shows what it refuses at the field. The browser checks nothing by
  * itself, so there is one source for every message.
+ * @param renew what to do for the latest state of the item
  */
-export const formOf = async ({ app, fields, values = {}, verb, submit, search = false, tools = [] }) => {
+export const formOf = async ({ app, fields, values = {}, verb, submit, renew, search = false, tools = [] }) => {
   const parts = await Promise.all(
     fields.filter(isPlain).map(async (field) => {
       const id = `field-${(count += 1)}`;
@@ -241,10 +278,11 @@ export const formOf = async ({ app, fields, values = {}, verb, submit, search = 
       if (mine.length) control.setAttribute("aria-invalid", "true");
       else control.removeAttribute("aria-invalid");
     });
-    general.textContent =
+    const message =
       refused.errors.length === 0
-        ? refused.message
-        : elsewhere.map((error) => `${error.property}: ${error.message}`).join(". ");
+        ? complaint(refused, renew)
+        : [elsewhere.map((error) => `${error.property}: ${error.message}`).join(". ")];
+    general.replaceChildren(...message.filter(Boolean));
     parts.find(({ control }) => control.hasAttribute("aria-invalid"))?.control.focus();
   };
   let busy = false;

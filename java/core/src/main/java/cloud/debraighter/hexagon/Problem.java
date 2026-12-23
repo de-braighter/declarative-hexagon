@@ -39,6 +39,11 @@ public class Problem extends RuntimeException {
     return new Problem(409, message);
   }
 
+  /** The caller has decided on a version of the item that is no longer the latest. */
+  public static Problem changed() {
+    return new Problem(412, "The item has changed since it was read");
+  }
+
   /** The request is well formed, but a business rule forbids it. */
   public static Problem ruleViolated(String message) {
     return new Problem(422, message);

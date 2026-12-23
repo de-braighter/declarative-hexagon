@@ -16,6 +16,10 @@ mvn compile exec:java -pl examples -am   # in java/, then open http://localhost:
 
 The page checks nothing itself. What the application refuses stands at the field it is about, whether the contract or a rule has refused it.
 
+If the contract [asks for roles](../README.md#who-may-do-what), the page offers a person only what this person may do. It hears that from the application, without the names of the roles, and the application decides again with every request. Whoever is not signed in finds the way to the sign-in, and back to the same place. When a sign-in ends in the middle of a form, the input stays.
+
+If the contract declares `ETag` and `If-Match`, the page sends back the version that it has shown. When somebody else was faster, the input stays, and a button loads the latest state.
+
 ## What should be different
 
 The weave file names a second file with `ui: ui.yaml`. It follows the same idea: an empty entry means that everything is default, and only the difference is written.
@@ -49,7 +53,7 @@ The browser gets a view that is made for it, not the files. Tables, columns, hoo
 
 ## Limits
 
-- There is no sign-in yet. Whoever reaches the page can do what the contract offers, as with the interface itself.
+- The page itself is public: it holds the words of the contract, but no data. Nobody should find a secret in a field name.
 - The page speaks English. The words of fields, actions and titles can be in any language.
 - It has fields for text, numbers, yes or no, dates and choices. A list or an object inside an item is shown, but cannot be entered.
 - Whole numbers beyond 2^53 are refused in a form, since a browser cannot keep them exactly.

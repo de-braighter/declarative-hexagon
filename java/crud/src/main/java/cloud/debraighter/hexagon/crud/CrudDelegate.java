@@ -32,6 +32,8 @@ public class CrudDelegate extends Part {
 
   @Override
   protected void prepare(Call<?, ?> call) {
+    if (call.operation() == Operation.UPDATE) latest(driven, call, ((ObjectNode) call.input()).path("id").asText());
+    if (call.operation() == Operation.DELETE) latest(driven, call, (String) call.input());
     if (call.operation() == Operation.UPDATE && resource.requiresRevision()) {
       String id = ((ObjectNode) call.input()).path("id").asText();
       StoredSnapshot snapshot = ((StoredSnapshot.Reader) driven).snapshot(id);
@@ -74,11 +76,16 @@ public class CrudDelegate extends Part {
   @Override
   protected void update(Call<ObjectNode, ObjectNode> call) {
     String id = call.input().path("id").asText();
-    ObjectNode existing = call.stored() == null ? existing(driven, id) : call.stored().item();
+    ObjectNode existing = call.stored() == null ? existing(driven, call, id) : call.stored().item();
     // What is read-only, such as the state, is not replaced by an update: it keeps its value.
+    // Because the old value is written back, what an action has done in between would get lost.
+    ObjectNode kept = existing.objectNode();
     resource.properties().forEach((name, schema) -> {
-      if (schema.path("readOnly").asBoolean() && existing.has(name)) call.input().set(name, existing.get(name));
+      if (!schema.path("readOnly").asBoolean()) return;
+      if (existing.has(name)) call.input().set(name, existing.get(name));
+      kept.set(name, existing.get(name)); // null if there is none
     });
+    call.unchanged(kept);
     call.prepareManagedOutputs(resource.managedOutputs());
     driven.handle(call);
     if (call.output() == null) throw Problem.notFound(id);
@@ -86,7 +93,7 @@ public class CrudDelegate extends Part {
 
   @Override
   protected void delete(Call<String, ObjectNode> call) {
-    ObjectNode existing = existing(driven, call.input());
+    ObjectNode existing = existing(driven, call, call.input());
     driven.handle(call);
     call.output(existing); // so that a hook after the delete sees what is gone
   }

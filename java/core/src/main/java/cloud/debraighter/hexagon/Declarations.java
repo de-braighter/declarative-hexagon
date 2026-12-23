@@ -84,7 +84,9 @@ public record Declarations(Map<String, Resource> resources, Map<String, Channels
     }
     WeaveFile file = YAML.treeToValue(tree, WeaveFile.class);
     List<String> problems = new ArrayList<>();
-    JsonNode openapi = file.openapi() == null ? null : YAML.readTree(weaveFile.resolveSibling(file.openapi()).toFile());
+    Path contractFile = file.openapi() == null ? null : weaveFile.resolveSibling(file.openapi());
+    JsonNode openapi = contractFile == null ? null : OpenApi.read(contractFile, STRICT_YAML);
+    if (openapi != null) problems.addAll(OpenApi.mistakes(openapi));
     Map<String, Contract.Entry> contract = openapi == null ? Map.of() : Contract.read(openapi, problems);
     Map<String, Channels.Channel> channels = file.asyncapi() == null ? Map.of()
         : Channels.read(weaveFile.resolveSibling(file.asyncapi()), problems);
@@ -119,7 +121,7 @@ public record Declarations(Map<String, Resource> resources, Map<String, Channels
 
   /** Every writer sharing a revision-protected table needs the same storage protocol. */
   private void checkStoredRuleTables() {
-    resources.values().stream().filter(Resource::requiresRevision).map(Resource::table).distinct().forEach(table -> {
+    resources.values().stream().filter(Resource::tracksRevision).map(Resource::table).distinct().forEach(table -> {
       List<String> paths = resources.values().stream()
           .filter(resource -> resource.delegates().driven().equals(Registry.SQL) && resource.table().equals(table))
           .map(Resource::path).toList();
@@ -147,7 +149,7 @@ public record Declarations(Map<String, Resource> resources, Map<String, Channels
       if (property.getValue() instanceof ObjectNode known) properties.put(property.getKey(), known);
     });
     String name = path.substring(path.lastIndexOf('/') + 1);
-    return new Contract.Entry(Character.toUpperCase(name.charAt(0)) + name.substring(1), operations, schema, properties, Map.of(), false, Map.of());
+    return new Contract.Entry(Character.toUpperCase(name.charAt(0)) + name.substring(1), operations, schema, properties, Map.of(), false, Resource.Versioning.NONE, Map.of(), Map.of());
   }
 
   private Resource resource(
@@ -181,6 +183,10 @@ public record Declarations(Map<String, Resource> resources, Map<String, Channels
     }
     checkActions(path, http, entry, special);
     checkReceive(path, entry, special);
+    // Parts of the application's own might drop the condition without a word.
+    if (entry.versioning().expected() && !(delegates.driving().equals(Registry.REST) && delegates.usecase().equals(Registry.CRUD))) {
+      problems.add(path + ": If-Match needs the driving adapter '" + Registry.REST + "' and the use case '" + Registry.CRUD + "'");
+    }
     Map<String, Resource.Transition> actions = new LinkedHashMap<>();
     special.actions().forEach((action, transition) -> {
       Resource.Input input = entry.inputs().get(action);
@@ -206,13 +212,13 @@ public record Declarations(Map<String, Resource> resources, Map<String, Channels
         columns.put(property, special.columns().getOrDefault(property, snakeCase(property))));
     String table = first(special.table(), snakeCase(path.substring(path.lastIndexOf('/') + 1)));
     if (sql) checkNames(path, table, columns);
-    if (ruleBindings.values().stream().anyMatch(binding -> binding.usesStored() || binding.hasOutputs())
+    if ((entry.versioning().answered() || ruleBindings.values().stream().anyMatch(binding -> binding.usesStored() || binding.hasOutputs()))
         && columns.values().stream().anyMatch(Resource.REVISION_COLUMN::equalsIgnoreCase)) {
-      problems.add(path + ": column '" + Resource.REVISION_COLUMN + "' is reserved for revision-protected rules");
+      problems.add(path + ": column '" + Resource.REVISION_COLUMN + "' is reserved for the revision of an item");
     }
     return new Resource(
         path, entry.name(), http, entry.operations(), entry.schema(), entry.properties(), entry.parameters(),
-        entry.countsTotal(), delegates, table, columns, special.state(), actions, special.receive(),
+        entry.countsTotal(), entry.versioning(), entry.access(), delegates, table, columns, special.state(), actions, special.receive(),
         send(path, entry, special), special.hooks(), ruleBindings, Map.of(), null);
   }
 

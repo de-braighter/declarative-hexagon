@@ -15,6 +15,8 @@ import java.util.concurrent.Executors;
 /** Connects the woven resources to the HTTP server of the JDK. */
 public final class Server implements AutoCloseable {
   private final RestEndpoint endpoint;
+  /** The host at which people reach the application, or null if only this machine does. */
+  private final String host;
   private final HttpServer http;
   private final ExecutorService executor = Executors.newVirtualThreadPerTaskExecutor();
 
@@ -26,6 +28,8 @@ public final class Server implements AutoCloseable {
   /** The same with the files of the application, such as its pages. */
   public Server(int port, Weaver.Application application) throws IOException {
     endpoint = new RestEndpoint(application);
+    URI address = application.signIn() == null ? null : application.signIn().address();
+    host = address == null ? null : address.getAuthority();
     http = HttpServer.create(new InetSocketAddress(InetAddress.getLoopbackAddress(), port), 0);
     http.setExecutor(executor);
     http.createContext("/", this::exchange);
@@ -44,10 +48,11 @@ public final class Server implements AutoCloseable {
 
   /**
    * This server is for this machine. A web site can give its own name the address of this machine, and
-   * would then count as the same origin. So only the names of this machine are accepted.
+   * would then count as the same origin. So only the names of this machine are accepted, or the one public address.
    */
-  private static boolean local(String host) {
-    return host != null && host.matches("(?i)(localhost|127\\.0\\.0\\.1|\\[::1])(:\\d+)?");
+  private boolean known(String named) {
+    return named != null && (host != null ? named.equalsIgnoreCase(host)
+        : named.matches("(?i)(localhost|127\\.0\\.0\\.1|\\[::1])(:\\d+)?"));
   }
 
   private void exchange(HttpExchange exchange) throws IOException {
@@ -55,12 +60,12 @@ public final class Server implements AutoCloseable {
       URI uri = exchange.getRequestURI();
       Map<String, String> headers = new HashMap<>();
       exchange.getRequestHeaders().forEach((name, values) -> headers.put(name.toLowerCase(), values.getFirst()));
-      if (!local(headers.get("host"))) {
+      if (!known(headers.get("host"))) {
         exchange.sendResponseHeaders(421, -1);
         return;
       }
       RestEndpoint.Answer answer = endpoint.handle(new RestEndpoint.Request(
-          exchange.getRequestMethod(), uri.getPath(), uri.getRawQuery(), headers, exchange.getRequestBody().readAllBytes()));
+          exchange.getRequestMethod(), uri.getPath(), uri.getRawQuery(), headers, exchange.getRequestBody().readNBytes(RestEndpoint.MAX_BODY + 1)));
       answer.headers().forEach(exchange.getResponseHeaders()::set);
       if (answer.body() == null || exchange.getRequestMethod().equals("HEAD")) {
         exchange.sendResponseHeaders(answer.status(), -1);

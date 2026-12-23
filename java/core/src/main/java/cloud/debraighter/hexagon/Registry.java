@@ -25,6 +25,7 @@ public class Registry {
   BiFunction<Resource, Part, Part> actions;
   Messaging messaging;
   Pages pages;
+  SignIn signIn;
 
   public Registry(Aspect... aspects) {
     for (Aspect aspect : aspects) with(aspect);
@@ -48,7 +49,8 @@ public class Registry {
   }
 
   public Registry driven(String name, Function<Resource, Part> factory) {
-    return driven(name, factory, resource -> List.of());
+    return driven(name, factory, resource -> resource.versioning().answered()
+        ? List.of("an ETag needs a driven adapter that keeps revisions, and '" + name + "' does not say that it does") : List.of());
   }
 
   /** The check returns what the part cannot serve. It runs before any part is built. */
@@ -70,6 +72,12 @@ public class Registry {
   /** Needed as soon as the weave file uses receive or send. */
   public Registry messages(Messaging messaging) {
     this.messaging = messaging;
+    return this;
+  }
+
+  /** Needed as soon as an operation of the contract asks for a person. */
+  public Registry signIn(SignIn signIn) {
+    this.signIn = signIn;
     return this;
   }
 
