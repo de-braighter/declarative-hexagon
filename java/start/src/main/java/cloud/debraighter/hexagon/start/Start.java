@@ -36,7 +36,7 @@ public final class Start {
   }
 
   public static Server start(Path weaveFile, int port, String database, Broker broker) throws IOException {
-    return new Server(port, Weaver.weave(weaveFile, registry(database, broker)));
+    return new Server(port, Weaver.application(weaveFile, registry(database, broker)));
   }
 
   /** Says what is wrong with a weave file and its contracts. Opens no port and no database. */

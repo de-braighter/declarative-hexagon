@@ -3,6 +3,7 @@ package cloud.debraighter.hexagon.rest;
 import cloud.debraighter.hexagon.Call;
 import cloud.debraighter.hexagon.Operation;
 import cloud.debraighter.hexagon.Page;
+import cloud.debraighter.hexagon.Pages;
 import cloud.debraighter.hexagon.Part;
 import cloud.debraighter.hexagon.Problem;
 import cloud.debraighter.hexagon.Query;
@@ -27,32 +28,81 @@ public final class RestEndpoint {
   /** @param body null if there is none */
   public record Answer(int status, String contentType, Map<String, String> headers, byte[] body) {}
 
+  /**
+   * @param method in capital letters
+   * @param path the decoded path
+   * @param query the query string as it was sent, or null
+   * @param headers the first value of a header by its name in small letters
+   */
+  public record Request(String method, String path, String query, Map<String, String> headers, byte[] body) {
+    String header(String name) {
+      return headers.get(name.toLowerCase());
+    }
+  }
+
+  /** The page may load and reach nothing but its own application, and no other page may frame it. */
+  private static final Map<String, String> FILE_HEADERS = Map.of(
+      "Content-Security-Policy", "default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; "
+          + "connect-src 'self'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'",
+      "Cache-Control", "no-cache");
+
   private static final ObjectMapper JSON = new ObjectMapper()
       .enable(DeserializationFeature.FAIL_ON_TRAILING_TOKENS)
       .enable(DeserializationFeature.USE_BIG_DECIMAL_FOR_FLOATS)
       .enable(JsonGenerator.Feature.WRITE_BIGDECIMAL_AS_PLAIN);
 
   private final Map<String, Weaver.Woven> resources;
+  private final Map<String, Pages.File> files;
 
   public RestEndpoint(Map<String, Weaver.Woven> resources) {
-    this.resources = new HashMap<>(resources);
+    this(new Weaver.Application(resources, Map.of()));
+  }
+
+  public RestEndpoint(Weaver.Application application) {
+    this.resources = new HashMap<>(application.resources());
+    this.files = application.files();
     // A resource that lives on messages only is not there for HTTP.
     this.resources.values().removeIf(woven -> woven.adapter() == null);
   }
 
-  /**
-   * @param path the decoded path
-   * @param query the query string as it was sent, or null
-   */
-  public Answer handle(String method, String path, String query, byte[] body) throws IOException {
+  public Answer handle(Request request) throws IOException {
+    Answer answer = answer(request);
+    Map<String, String> headers = new HashMap<>(answer.headers());
+    headers.put("X-Content-Type-Options", "nosniff");
+    return new Answer(answer.status(), answer.contentType(), headers, answer.body());
+  }
+
+  private Answer answer(Request request) throws IOException {
     try {
-      return dispatch(method, path, query, body);
+      Origin.check(request);
+      if (request.body().length > 0) checkMediaType(request.header("Content-Type"));
+      Answer file = file(request);
+      return file != null ? file : dispatch(request.method(), request.path(), request.query(), request.body());
     } catch (Problem problem) {
       return problem(problem.status, problem.getMessage(), problem.errors, Map.of());
     } catch (RuntimeException e) {
       e.printStackTrace(); // the details are for the operator, not for the caller
       return problem(500, "Internal error", List.of(), Map.of());
     }
+  }
+
+  private static void checkMediaType(String type) {
+    if (type == null || !type.split(";")[0].strip().equalsIgnoreCase("application/json")) {
+      throw new Problem(415, "The contract takes application/json");
+    }
+  }
+
+  /** The file at this path, or null. */
+  private Answer file(Request request) throws IOException {
+    Pages.File file = files.get(request.path());
+    boolean start = file == null && files.containsKey(request.path() + "/");
+    if (file == null && !start) return null;
+    if (!request.method().equals("GET") && !request.method().equals("HEAD")) {
+      return problem(405, "This is a page", List.of(), Map.of("Allow", "GET, HEAD"));
+    }
+    // Relative, because the application may not know the address it is reached at.
+    if (start) return new Answer(308, null, Map.of("Location", last(request.path()) + "/"), null);
+    return new Answer(200, file.contentType(), FILE_HEADERS, file.content());
   }
 
   /** Turns the HTTP request into a call, sends it through the hexagon and answers with the result. */
