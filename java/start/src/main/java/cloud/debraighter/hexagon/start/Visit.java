@@ -87,10 +87,9 @@ final class Visit {
     return null;
   }
 
-  /** What a person sees of an item now, if there is a way to see it. */
+  /** What a person sees of an item now, if there is a way to see it. Whoever has seen it before remembers that. */
   private void look(Resource resource, String as, String item) throws IOException {
     List<String> who = Arrays.asList(as, item);
-    seen.remove(who);
     if (!resource.operations().contains(Operation.READ)) return;
     Answer answer = send(as, Operation.READ, resource.path() + "/" + ids.get(item), null, Map.of(), null);
     if (answer.status() == Operation.READ.status) {
