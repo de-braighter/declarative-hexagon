@@ -25,10 +25,16 @@ public class OwnTables implements Storage {
 
   private final DataSource dataSource;
   private final Consumer<String> says;
-  /** Holds the lock of a running instance. It ends with the process, however that ends. */
+  /** Holds the locks of this start, and then that of a running instance. */
   private Connection running;
+  private boolean prepared;
+  /** What the database has recorded when this application started. */
+  private Made made;
 
-  /** @param says hears what is worth knowing and does not stand in the way */
+  /**
+   * @param dataSource opens connections that nobody else gets later, because the locks belong to them
+   * @param says hears what is worth knowing and does not stand in the way
+   */
   public OwnTables(DataSource dataSource, Consumer<String> says) {
     this.dataSource = dataSource;
     this.says = says;
@@ -73,11 +79,7 @@ public class OwnTables implements Storage {
       longNames(sql.dialect(), resources, problems);
       if (problems.isEmpty() && shared) sql.execute("select pg_advisory_lock(" + START + ")");
       if (problems.isEmpty()) follow(sql, shared, migrations, resources, problems);
-      if (problems.isEmpty() && shared) {
-        sql.execute("select pg_advisory_lock_shared(" + RUNNING + ")");
-        sql.execute("select pg_advisory_unlock(" + START + ")");
-      }
-      if (!problems.isEmpty() || !shared) close();
+      if (!problems.isEmpty()) close();
       return problems;
     } catch (SQLException | RuntimeException e) {
       close();
@@ -87,24 +89,51 @@ public class OwnTables implements Storage {
 
   private void follow(Sql sql, boolean shared, Path migrations, List<Resource> resources, List<String> problems) throws SQLException {
     running.setAutoCommit(false);
+    prepared = true;
+    Made.makeRecord(sql);
+    made = Made.read(sql);
+    List<Migrations.Entry> entries = new Migrations(migrations).entries();
+    if (Change.settled(made, entries, resources)) return;
+    if (shared && !sql.yes("select pg_try_advisory_xact_lock(" + RUNNING + ")")) {
+      problems.add("The contract asks something else of the data, and another instance of the application still runs. Stop it first");
+    } else {
+      new Change(sql, made, resources, problems, says).run(entries);
+      if (problems.isEmpty()) made = Made.read(sql);
+    }
+  }
+
+  @Override
+  public void commit() {
     try {
-      Made.makeRecord(sql);
-      Made made = Made.read(sql);
-      List<Migrations.Entry> entries = new Migrations(migrations).entries();
-      if (!Change.settled(made, entries, resources)) {
-        if (shared && !sql.yes("select pg_try_advisory_xact_lock(" + RUNNING + ")")) {
-          problems.add("The contract asks for other tables, and another instance of the application still runs. Stop it first");
-        } else {
-          new Change(sql, made, resources, problems, says).run(entries);
-        }
-      }
-      if (problems.isEmpty()) running.commit();
-      else running.rollback();
-    } catch (SQLException | RuntimeException e) {
-      running.rollback();
-      throw e;
-    } finally {
+      running.commit();
       running.setAutoCommit(true);
+      prepared = false;
+      Sql sql = Sql.on(running);
+      if (sql.dialect() == Dialect.POSTGRESQL) {
+        sql.execute("select pg_advisory_lock_shared(" + RUNNING + ")");
+        sql.execute("select pg_advisory_unlock(" + START + ")");
+      } else {
+        close();
+      }
+    } catch (SQLException e) {
+      close();
+      throw failed(e);
+    }
+  }
+
+  /**
+   * Lets a new connection to PostgreSQL work with the tables. As long as it is open, nobody changes them. While
+   * there was none, somebody may have, and then this application knows the tables no longer.
+   */
+  public Connection join(Connection connection) throws SQLException {
+    try {
+      Sql sql = Sql.on(connection);
+      sql.execute("select pg_advisory_lock_shared(" + RUNNING + ")");
+      if (Made.read(sql).equals(made)) return connection;
+      throw new SQLException("The database has been changed for another version of the application. Start this one again");
+    } catch (SQLException | RuntimeException e) {
+      connection.close();
+      throw e;
     }
   }
 
@@ -126,10 +155,9 @@ public class OwnTables implements Storage {
     if (running == null) return;
     try (Connection ending = running) {
       running = null;
-      Sql sql = Sql.on(ending);
-      if (sql.dialect() == Dialect.POSTGRESQL) sql.execute("select pg_advisory_unlock_all()"); // the pool keeps the connection
+      if (prepared) ending.rollback();
     } catch (SQLException e) {
-      says.accept("The lock of the database is not given back: " + e.getMessage());
+      says.accept("The connection to the database did not end well: " + e.getMessage());
     }
   }
 }

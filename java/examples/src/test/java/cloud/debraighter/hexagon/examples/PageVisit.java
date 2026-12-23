@@ -196,9 +196,8 @@ final class PageVisit implements Scenarios.Way {
       Tab tab = item(step);
       if (isAboutPerson(step)) {
         expect(save == null, "the page offers to change it");
-        return;
       }
-      if (save == null && step.refused() == 404) return;
+      if (save == null && isWithheld(step, tab)) return;
       expect(save != null, "the page does not offer to change it" + reasons(tab, "main"));
       if (!fill(tab, "main", page(step.at()).get("fields"), step)) return;
       send(tab, save);
@@ -213,9 +212,8 @@ final class PageVisit implements Scenarios.Way {
       Tab tab = item(step);
       if (isAboutPerson(step)) {
         expect(button == null, "the page offers " + label);
-        return;
       }
-      if (button == null && List.of(404, 409).contains(step.refused())) return;
+      if (button == null && isWithheld(step, tab)) return;
       expect(button != null, "the page does not offer " + label + reasons(tab, "main"));
       JsonNode fields = step.operation() == Operation.DELETE ? JSON.createArrayNode()
           : named(page(step.at()).get("actions"), step.operation().segment()).get("fields");
@@ -249,6 +247,10 @@ final class PageVisit implements Scenarios.Way {
         tab.value("document.title = ''");
         tab.find("form.search", "button", "Search").click();
         shown(tab);
+      }
+      if (step.then() == null) {
+        expect(reasons(tab, "main").isEmpty(), "the page shows no list" + reasons(tab, "main"));
+        return;
       }
       List<String> expected = new ArrayList<>();
       step.then().forEach(name -> expected.add(name.asText()));
@@ -311,6 +313,12 @@ final class PageVisit implements Scenarios.Way {
 
     private static boolean isAboutPerson(Step step) {
       return step.refused() == 401 || step.refused() == 403;
+    }
+
+    /** Whether the page is right not to offer it. An item that is gone is another reason than the person or the state. */
+    private boolean isWithheld(Step step, Tab tab) {
+      int seen = tab.value("fetch(" + quoted(step.at() + "/" + ids.get(step.item())) + ").then(answer => answer.status)").asInt();
+      return step.refused() == 404 ? seen == 404 : step.refused() == 409 ? seen == 200 : isAboutPerson(step) && seen != 404;
     }
 
     private static String reasons(Tab tab, String part) {

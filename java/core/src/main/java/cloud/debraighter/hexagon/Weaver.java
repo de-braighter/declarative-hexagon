@@ -129,7 +129,10 @@ public final class Weaver {
     Description description = description(read);
     List<Storage> storages = new ArrayList<>();
     try {
-      Application built = build(read, once, Map.of(), storages);
+      prepare(read, once, storages, problems);
+      raise(weaveFile, problems);
+      storages.forEach(Storage::commit);
+      Application built = build(read, once, Map.of());
       return new Application(built.resources(), built.files(), built.signIn(), built.parts(), description.hidden(), storages);
     } catch (RuntimeException e) {
       storages.forEach(Storage::close);
@@ -256,17 +259,16 @@ public final class Weaver {
     return null;
   }
 
-  private static Application build(Read read, Function<String, Registry> registries, Map<String, String> around,
-      List<Storage> storages) {
+  private static Application build(Read read, Function<String, Registry> registries, Map<String, String> around) {
     Map<String, String> inside = inside(read, around);
     Weaver weaver = weaver(read, registries);
     if (weaver != null) weaver.inside = inside;
-    Application own = weaver == null ? new Application(Map.of(), Map.of()) : weaver.build(read.file(), storages);
+    Application own = weaver == null ? new Application(Map.of(), Map.of()) : weaver.build(read.file());
     List<String> problems = new ArrayList<>(weaver == null ? read.declarations().problems() : List.of());
     Map<String, Woven> resources = new TreeMap<>(own.resources());
     Map<String, Application> parts = new TreeMap<>();
     read.parts().forEach((name, partRead) -> {
-      Application part = build(partRead, registries, inside, storages);
+      Application part = build(partRead, registries, inside);
       if (!part.files().isEmpty()) problems.add("parts." + name + ": " + NO_PAGES);
       if (part.signIn() != null) problems.add("parts." + name + ": a sign-in in a part is not supported yet");
       String at = read.declarations().parts().get(name).at();
@@ -285,13 +287,11 @@ public final class Weaver {
     return new Application(resources, own.files(), own.signIn(), parts, Set.of(), List.of());
   }
 
-  private Application build(Path weaveFile, List<Storage> storages) {
+  private Application build(Path weaveFile) {
     List<Checked> checked = check();
     Map<String, Pages.File> files = files();
     documents();
     checkSignIn(files);
-    raise(weaveFile, problems);
-    prepare(storages);
     raise(weaveFile, problems);
     Map<String, Woven> woven = new TreeMap<>();
     checked.forEach(resource -> {
@@ -342,13 +342,22 @@ public final class Weaver {
     });
   }
 
-  /** @param open receives the storages that the application now holds */
-  private void prepare(List<Storage> open) {
-    registry.storages.forEach((driven, storage) -> {
-      if (storedBy(driven).isEmpty()) return;
-      open.add(storage);
-      problems.addAll(storage.prepare(declarations.migrations(), storedBy(driven)));
-    });
+  /**
+   * Every part is prepared before the first one is changed, so all questions come at once.
+   *
+   * @param open receives the storages that the application now holds
+   */
+  private static void prepare(Read read, Function<String, Registry> registries, List<Storage> open, List<String> problems) {
+    Weaver weaver = weaver(read, registries);
+    if (weaver != null) {
+      String where = read.name().isEmpty() ? "" : "in part " + read.name() + ": ";
+      weaver.registry.storages.forEach((driven, storage) -> {
+        if (weaver.storedBy(driven).isEmpty()) return;
+        open.add(storage);
+        storage.prepare(read.declarations().migrations(), weaver.storedBy(driven)).forEach(problem -> problems.add(where + problem));
+      });
+    }
+    read.parts().values().forEach(part -> prepare(part, registries, open, problems));
   }
 
   private List<Checked> check() {

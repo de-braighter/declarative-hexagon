@@ -65,6 +65,10 @@ Afterwards every item is read once and compared with the contract. Items that la
 
 A migration happens completely or not at all, also when the process is killed in the middle of it. PostgreSQL does it in one transaction. For a file, the application changes a copy, which then takes the place of the file; so there must be room for both. While another instance runs, nothing is changed, and the start says so: stop all instances first, then start the new version.
 
+If one part of an application has an open question, all parts stay as they are. Then one part changes after the other: when the process is killed between two of them, the next start of the same version does the rest.
+
+An instance may lose its connections to PostgreSQL, and the data may change before it has new ones. It then answers no more calls about this data, and has to be started again. The instances find each other by locks of their sessions, so a pooler between them and the database must not share sessions, as PgBouncer does in its transaction mode.
+
 There is no verb for a value that has to be computed from others, or for a change of the type. Add a property with a new name, let the application fill it, and give up the old one later.
 
 ## Limits

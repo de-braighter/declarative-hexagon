@@ -55,6 +55,13 @@ record Sql(Connection connection, Dialect dialect) {
     return names;
   }
 
+  /** The column of the primary key. */
+  String key(String table) throws SQLException {
+    try (var rows = connection.getMetaData().getPrimaryKeys(null, connection.getSchema(), table)) {
+      return rows.next() ? rows.getString("COLUMN_NAME") : "";
+    }
+  }
+
   /** @param columns the type of the contract by column */
   void makeTable(String table, Map<String, String> columns, String id) throws SQLException {
     String definitions = columns.entrySet().stream()

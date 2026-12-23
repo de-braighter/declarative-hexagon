@@ -1,6 +1,7 @@
 package cloud.debraighter.hexagon.examples;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import cloud.debraighter.hexagon.library.Library;
 import cloud.debraighter.hexagon.messages.InMemoryBroker;
@@ -59,9 +60,32 @@ class PageScenariosTest {
         """), "tasks");
   }
 
+  /** Nothing is offered for an item that is gone, and that says nothing about the person or the state. */
+  @ParameterizedTest
+  @ValueSource(ints = {403, 409})
+  void anItemThatIsGoneIsNoOtherRefusal(int refused, @TempDir Path directory) throws IOException {
+    Files.copy(EXAMPLES.resolve("expenses/persons.yaml"), directory.resolve("persons.yaml"));
+    Path scenarios = Files.writeString(directory.resolve("scenarios.yaml"), """
+        persons: persons.yaml
+        scenarios:
+          gone:
+            - { as: Sam, do: create, at: /expenses, with: { title: Train, amount: 1 }, name: train }
+            - { as: Lea, do: approve, item: train }
+            - { as: Sam, do: list, at: /expenses }
+            - { as: Sam, do: create, at: /expenses, with: { title: Bus, amount: 1 }, name: bus }
+            - { as: Sam, do: delete, item: bus }
+            - { as: Lea, do: approve, item: bus, refused: REFUSED }
+        """.replace("REFUSED", "" + refused));
+    String failure = results(scenarios, "expenses").getFirst().failure();
+    assertTrue(failure != null && failure.startsWith("step 6"), failure);
+  }
+
   private static void run(Path scenarios, String example) throws IOException {
-    List<Scenarios.Result> results = Scenarios.read(scenarios).run(
+    assertEquals(List.of(), results(scenarios, example).stream().filter(result -> result.failure() != null).toList());
+  }
+
+  private static List<Scenarios.Result> results(Path scenarios, String example) throws IOException {
+    return Scenarios.read(scenarios).run(
         EXAMPLES.resolve(example + "/weave.yaml"), name -> Library.code(Start.registry(name, new InMemoryBroker())), new PageVisit(browser));
-    assertEquals(List.of(), results.stream().filter(result -> result.failure() != null).toList());
   }
 }

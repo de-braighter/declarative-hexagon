@@ -103,6 +103,15 @@ class ScenariosTest {
     assertTrue(failure.startsWith("step 5 (") && failure.contains("must list [a, b], and lists [b, a]"), failure);
   }
 
+  /** The form still holds the title, so what is wrong is that the item is gone. */
+  @Test
+  void whoHasSeenAnItemRemembersItWhenItIsGone() throws IOException {
+    assertEquals(null, failure(EXPENSES,
+        "{ as: Sam, do: create, at: /expenses, with: { title: Train, amount: 12.5 }, name: train }",
+        "{ as: Sam, do: delete, item: train }",
+        "{ as: Sam, do: update, item: train, with: { amount: 13 }, refused: 404 }"));
+  }
+
   /** As on a page: whoever leaves a form empty still sends it, and the contract decides. */
   @Test
   void anActionWithoutInputSendsAnEmptyForm() throws IOException {

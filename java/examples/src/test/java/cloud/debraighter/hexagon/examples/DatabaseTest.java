@@ -24,6 +24,7 @@ class DatabaseTest {
   @CsvSource(delimiter = '|', textBlock = """
       jdbc:mysql://host/geheim            | false | must start with jdbc:h2:file:
       postgres://me:geheim@host/data      | false | must start with jdbc:h2:file:
+      jdbc:postgresql://me:geheim@host/d  | false | must not hold a user
       jdbc:h2:file:./geheim;WRITE_DELAY=9 | false | without settings
                                           | false | DATABASE_URL is missing
                                           | true  | nothing says where their data goes
