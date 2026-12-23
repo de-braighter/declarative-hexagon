@@ -23,8 +23,6 @@ import java.util.stream.Collectors;
  * obviously comes from another machine is refused.
  */
 public final class InventedPersons implements SignIn {
-  private static final String IN = "/sign-in";
-  private static final String OUT = "/sign-out";
   private static final int KEY_BYTES = 16;
   private static final int NAME_BYTES = 4;
   /** What a proxy adds. Behind one, the address of this machine no longer keeps strangers out. */
