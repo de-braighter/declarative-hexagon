@@ -3,12 +3,14 @@ package cloud.debraighter.hexagon.crud;
 import cloud.debraighter.hexagon.Aspect;
 import cloud.debraighter.hexagon.Call;
 import cloud.debraighter.hexagon.Hook;
+import cloud.debraighter.hexagon.Operation;
 import cloud.debraighter.hexagon.Page;
 import cloud.debraighter.hexagon.Part;
 import cloud.debraighter.hexagon.Problem;
 import cloud.debraighter.hexagon.Query;
 import cloud.debraighter.hexagon.Registry;
 import cloud.debraighter.hexagon.Resource;
+import cloud.debraighter.hexagon.StoredSnapshot;
 import com.fasterxml.jackson.databind.node.ObjectNode;
 import java.util.UUID;
 
@@ -19,10 +21,23 @@ public class CrudDelegate extends Part {
   public CrudDelegate(Resource resource, Part driven) {
     super(resource, Hook.Layer.USECASE);
     this.driven = driven;
+    if (resource.usesStoredRule() && !(driven instanceof StoredSnapshot.Reader)) {
+      throw new IllegalArgumentException(resource.path() + ": stored rules need a store that supports conditional updates");
+    }
   }
 
   public static Aspect aspect() {
     return registry -> registry.useCase(Registry.CRUD, CrudDelegate::new);
+  }
+
+  @Override
+  protected void prepare(Call<?, ?> call) {
+    if (call.operation() == Operation.UPDATE && resource.usesStoredRule()) {
+      String id = ((ObjectNode) call.input()).path("id").asText();
+      StoredSnapshot snapshot = ((StoredSnapshot.Reader) driven).snapshot(id);
+      if (snapshot == null) throw Problem.notFound(id);
+      call.stored(snapshot);
+    }
   }
 
   @Override
@@ -50,7 +65,7 @@ public class CrudDelegate extends Part {
   @Override
   protected void update(Call<ObjectNode, ObjectNode> call) {
     String id = call.input().path("id").asText();
-    ObjectNode existing = existing(driven, id);
+    ObjectNode existing = call.stored() == null ? existing(driven, id) : call.stored().item();
     // What is read-only, such as the state, is not replaced by an update: it keeps its value.
     resource.properties().forEach((name, schema) -> {
       if (schema.path("readOnly").asBoolean() && existing.has(name)) call.input().set(name, existing.get(name));

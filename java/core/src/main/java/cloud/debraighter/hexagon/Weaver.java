@@ -70,8 +70,7 @@ public final class Weaver {
     Map<Hook.Point, Hook<?, ?>> hooks = hooks(declared);
     String query = declared.hookNames().get(Hook.Point.QUERY);
     QueryHook queryHook = query == null ? null : find(path, "query hook", registry.queryHooks, query);
-    if (problems.size() > before
-        || declarations.problems().stream().anyMatch(problem -> problem.startsWith(path + ":"))) return null;
+    if (problems.size() > before || !declarations.problems().isEmpty()) return null;
 
     Resource resource = declared.woven(hooks, queryHook);
     try {
@@ -105,7 +104,13 @@ public final class Weaver {
         if (registry.hooks.containsKey(name)) {
           problems.add(resource.path() + ": hook '" + name + "' has a rule binding and a registered hook");
         } else {
-          Hook<ObjectNode, ObjectNode> check = call -> rule.apply(call.input());
+          Hook<ObjectNode, ObjectNode> check = call -> {
+            if (rule.usesStored() && call.stored() == null) {
+              throw new IllegalStateException("The stored facts needed by rule '" + rule.name() + "' were not supplied");
+            }
+            rule.apply(call.input(), call.stored() == null ? null : call.stored().item());
+            if (rule.usesStored()) call.approve(rule);
+          };
           hooks.put(point, check);
         }
         return;

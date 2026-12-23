@@ -35,7 +35,8 @@ import java.util.stream.Stream;
  */
 public record Declarations(Map<String, Resource> resources, Map<String, Channels.Channel> channels, List<String> problems) {
   /** The weave file. */
-  record WeaveFile(String openapi, String asyncapi, String rules, Resource.Delegates delegates, Map<String, Special> resources) {}
+  record WeaveFile(String openapi, String asyncapi, String rules, String compositions,
+      Map<String, JsonNode> context, Resource.Delegates delegates, Map<String, Special> resources) {}
 
   /** What is different about one resource. Everything is optional. */
   record Special(
@@ -64,9 +65,11 @@ public record Declarations(Map<String, Resource> resources, Map<String, Channels
   private static final Special NOTHING = new Special(null, null, null, null, null, null, null, null, null, null, null);
   private static final List<String> CHANGES = List.of("create", "update", "delete");
   private static final ObjectMapper YAML =
-      YAMLMapper.builder().enable(DeserializationFeature.ACCEPT_SINGLE_VALUE_AS_ARRAY).build();
+      YAMLMapper.builder().enable(DeserializationFeature.ACCEPT_SINGLE_VALUE_AS_ARRAY)
+          .enable(DeserializationFeature.USE_BIG_DECIMAL_FOR_FLOATS).build();
   private static final ObjectMapper STRICT_YAML =
-      YAMLMapper.builder().enable(StreamReadFeature.STRICT_DUPLICATE_DETECTION).build();
+      YAMLMapper.builder().enable(StreamReadFeature.STRICT_DUPLICATE_DETECTION)
+          .enable(DeserializationFeature.USE_BIG_DECIMAL_FOR_FLOATS).build();
 
   /** Mistakes in how the files fit together are collected as problems. A malformed weave file is thrown at once. */
   public static Declarations read(Path weaveFile) throws IOException {
@@ -83,8 +86,10 @@ public record Declarations(Map<String, Resource> resources, Map<String, Channels
         : Channels.read(weaveFile.resolveSibling(file.asyncapi()), problems);
     Map<String, Path> ruleSchemas = file.openapi() == null ? Map.of()
         : Map.of("openapi", weaveFile.resolveSibling(file.openapi()));
-    Rules rules = file.rules() == null ? Rules.empty()
-        : Rules.compile(weaveFile.resolveSibling(file.rules()), ruleSchemas);
+    Rules rules = Rules.compile(
+        file.rules() == null ? null : weaveFile.resolveSibling(file.rules()),
+        file.compositions() == null ? null : weaveFile.resolveSibling(file.compositions()),
+        ruleSchemas, file.context());
     Declarations declarations = new Declarations(new TreeMap<>(), channels, problems);
 
     Set<String> paths = new TreeSet<>(contract.keySet());
@@ -100,7 +105,18 @@ public record Declarations(Map<String, Resource> resources, Map<String, Channels
         declarations.resources().put(path, declarations.resource(path, file.openapi() != null, entry, file.delegates(), special, rules));
       }
     }
+    declarations.checkStoredRuleTables();
     return declarations;
+  }
+
+  /** Every writer sharing a revision-protected table needs the same storage protocol. */
+  private void checkStoredRuleTables() {
+    resources.values().stream().filter(Resource::usesStoredRule).map(Resource::table).distinct().forEach(table -> {
+      List<String> paths = resources.values().stream()
+          .filter(resource -> resource.delegates().driven().equals(Registry.SQL) && resource.table().equals(table))
+          .map(Resource::path).toList();
+      if (paths.size() > 1) problems.add("Revision-protected table '" + table + "' is woven by " + paths);
+    });
   }
 
   /**
@@ -160,7 +176,7 @@ public record Declarations(Map<String, Resource> resources, Map<String, Channels
 
     Map<String, RuleBinding> ruleBindings = Map.of();
     try {
-      ruleBindings = rules.bind(entry, special.hooks(), special.ruleBindings());
+      ruleBindings = rules.bind(entry, delegates, special.hooks(), special.ruleBindings());
     } catch (IllegalArgumentException error) {
       problems.add(path + ": " + error.getMessage());
     }
@@ -170,6 +186,10 @@ public record Declarations(Map<String, Resource> resources, Map<String, Channels
         columns.put(property, special.columns().getOrDefault(property, snakeCase(property))));
     String table = first(special.table(), snakeCase(path.substring(path.lastIndexOf('/') + 1)));
     if (sql) checkNames(path, table, columns);
+    if (ruleBindings.values().stream().anyMatch(RuleBinding::usesStored)
+        && columns.values().stream().anyMatch(Resource.REVISION_COLUMN::equalsIgnoreCase)) {
+      problems.add(path + ": column '" + Resource.REVISION_COLUMN + "' is reserved for stored rule inputs");
+    }
     return new Resource(
         path, entry.name(), http, entry.operations(), entry.schema(), entry.properties(), entry.parameters(),
         entry.countsTotal(), delegates, table, columns, special.state(), special.actions(), special.receive(),

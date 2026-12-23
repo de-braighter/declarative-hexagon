@@ -12,7 +12,7 @@ final class Source {
   static {
     know("java.math", "BigDecimal");
     know("java.sql", "ResultSet", "SQLException");
-    know("java.util", "ArrayList", "HashMap", "LinkedHashMap", "List", "Map", "NoSuchElementException", "Optional", "Set", "UUID", "Arrays");
+    know("java.util", "ArrayList", "HashMap", "LinkedHashMap", "List", "Map", "NoSuchElementException", "Objects", "Optional", "Set", "UUID", "Arrays");
     know("java.util.concurrent", "ConcurrentHashMap", "CopyOnWriteArrayList");
     know("java.util.function", "Consumer");
     know("java.util.stream", "Collectors");

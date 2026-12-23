@@ -1,0 +1,27 @@
+# yaml-language-server: $schema=../../schema/weave.schema.json
+openapi: openapi.yaml
+rules: rules.yaml
+compositions: compositions.yaml
+context:
+  operation: Renew
+resources:
+  /contracts:
+    hooks:
+      usecase.beforeCreate: registerAgreement
+      usecase.beforeUpdate: activateRenewal
+    ruleBindings:
+      registerAgreement:
+        rule: registerTerm
+        inputs: {months: proposed.months}
+      activateRenewal:
+        composition: activation
+        inputs:
+          operation: context.operation
+          previousMonths: stored.months
+          months: proposed.months
+          score: proposed.score
+          overdueDays: proposed.overdueDays
+          years: proposed.years
+          listCents: proposed.listCents
+          costCents: proposed.costCents
+          signed: proposed.signed

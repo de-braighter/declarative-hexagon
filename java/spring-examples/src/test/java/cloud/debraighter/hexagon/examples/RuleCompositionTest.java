@@ -23,7 +23,7 @@ import static org.junit.jupiter.api.Assertions.*;
 
 /** Whole-rule composition preserves guards and shares each dependency within one request. */
 class RuleCompositionTest {
-  private static final Path DOCUMENT = FIXTURES.resolve("renewal-compositions.yaml");
+  private static final Path DOCUMENT = RENEWAL.resolve("compositions.yaml");
   private static final List<String> POLICIES = List.of("renewal", "renewal15", "renewal20");
   private static final Map<String, Object> EXAMPLE = Map.of("operation", "Renew", "previousMonths", 60,
       "months", 48, "score", 70, "overdueDays", 30, "years", 5, "listCents", 10000, "costCents", 7500);
@@ -185,7 +185,7 @@ class RuleCompositionTest {
 
   @Test
   void invalidCompositionGraphsFailBeforeAnyDecision() throws Exception {
-    String text = Files.readString(FIXTURES.resolve("renewal.yaml"));
+    String text = Files.readString(RENEWAL.resolve("rules.yaml"));
     for (var mutant : List.of(
         List.of("creditOK:\n", "renamedCredit:\n", "unknown"),
         List.of("{creditOK: boolean, years:", "{creditOK: boolean, route: [Accept, Review, Decline], years:", "cycle"),
@@ -197,7 +197,7 @@ class RuleCompositionTest {
           () -> RuleComposition.link(library, "route", EXAMPLE.keySet()));
       assertTrue(error.getMessage().contains(mutant.get(2)), error::getMessage);
     }
-    var library = RuleCompiler.compile(FIXTURES.resolve("renewal.yaml"), schemas());
+    var library = RuleCompiler.compile(RENEWAL.resolve("rules.yaml"), schemas());
     var ambiguous = new java.util.HashSet<>(EXAMPLE.keySet());
     ambiguous.add("creditOK");
     var error = assertThrows(IllegalArgumentException.class, () -> RuleComposition.link(library, "route", ambiguous));
@@ -233,7 +233,7 @@ class RuleCompositionTest {
 
   @Test
   void generatedCompositionsShareOneReleaseWithoutOverwritingHandwrittenCode() throws Exception {
-    var original = RuleCompiler.compile(FIXTURES.resolve("renewal.yaml"), schemas());
+    var original = RuleCompiler.compile(RENEWAL.resolve("rules.yaml"), schemas());
     var paths = libraries(directory);
     var changed = RuleCompiler.compile(paths.get("renewal15"), schemas());
     var graph = RuleComposition.compile(DOCUMENT, original);

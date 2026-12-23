@@ -38,8 +38,7 @@ public final class CompositionSource {
       }
     }
     Path folder = sourceRoot.resolve(packageName.replace('.', '/'));
-    String body = "public final class " + className + " {\n"
-        + "  private " + className + "() {}\n\n" + method(composition) + "}\n";
+    String body = body(composition, className);
     add(sources, folder.resolve(className + ".java"),
         Source.file(MARK, packageName, Map.of("Kernel", packageName + ".rulekernel"), body));
 
@@ -52,7 +51,7 @@ public final class CompositionSource {
     }
   }
 
-  private static String ruleClass(String name) {
+  static String ruleClass(String name) {
     return RULE_PREFIX + name;
   }
 
@@ -103,6 +102,11 @@ public final class CompositionSource {
     } finally {
       Files.deleteIfExists(temporary);
     }
+  }
+
+  static String body(RuleComposition composition, String className) {
+    return "public final class " + className + " {\n"
+        + "  private " + className + "() {}\n\n" + method(composition) + "}\n";
   }
 
   private static String method(RuleComposition composition) {

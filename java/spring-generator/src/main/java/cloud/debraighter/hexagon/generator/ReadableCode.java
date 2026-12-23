@@ -34,7 +34,21 @@ final class ReadableCode {
     shared.put(application, Generator.application(application));
     Map<String, String> sharedTypes = new TreeMap<>(Map.of("Page", packageName, "MessageBroker", packageName));
     boolean hasRules = declarations.resources().values().stream().anyMatch(resource -> !resource.ruleBindings().isEmpty());
-    if (hasRules) sharedTypes.put("Kernel", packageName + ".rulekernel");
+    if (hasRules) {
+      String rulePackage = packageName + ".rulekernel";
+      sharedTypes.put("Kernel", rulePackage);
+      Map<String, String> ruleClasses = new TreeMap<>(String.CASE_INSENSITIVE_ORDER);
+      declarations.resources().values().forEach(resource -> resource.ruleBindings().values().forEach(binding ->
+          RuleCode.sharedClasses(binding).forEach((name, body) -> {
+            String previous = ruleClasses.putIfAbsent(name, body);
+            if (previous != null && !previous.equals(body)) {
+              problems.add("Conflicting generated rule class '" + name + "'");
+            }
+          })));
+      ruleClasses.forEach((name, body) -> sharedTypes.put(name, rulePackage));
+      ruleClasses.forEach((name, body) -> files.put("rulekernel/" + name + ".java",
+          Source.file("// " + header + "\n", rulePackage, sharedTypes, body)));
+    }
     Map<String, String> enums = new TreeMap<>();
     StringBuilder tables = new StringBuilder();
     boolean lists = false;

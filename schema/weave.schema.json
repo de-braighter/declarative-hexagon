@@ -12,6 +12,9 @@
     { "required": ["asyncapi"] }
   ],
   "additionalProperties": false,
+  "dependentRequired": {
+    "compositions": ["rules"]
+  },
   "properties": {
     "openapi": {
       "description": "Path of the OpenAPI contract, relative to this file. Not needed if the application only receives and sends messages.",
@@ -27,6 +30,21 @@
       "description": "Path of the business rule library, relative to this file.",
       "type": "string",
       "minLength": 1
+    },
+    "compositions": {
+      "description": "Path of the named rule compositions, relative to this file.",
+      "type": "string",
+      "minLength": 1
+    },
+    "context": {
+      "description": "Fixed scalar facts supplied by the server configuration.",
+      "type": "object",
+      "propertyNames": {
+        "pattern": "^[^.]+$"
+      },
+      "additionalProperties": {
+        "type": ["string", "number", "boolean"]
+      }
     },
     "delegates": {
       "description": "One delegate per part. They apply to every resource unless it says otherwise.",
@@ -153,23 +171,31 @@
           }
         },
         "ruleBindings": {
-          "description": "Bindings of named hooks to business rules.",
+          "description": "Bindings of named hooks to business rules or compositions.",
           "type": "object",
           "additionalProperties": {
             "type": "object",
-            "required": ["rule", "inputs"],
+            "required": ["inputs"],
+            "oneOf": [
+              { "required": ["rule"] },
+              { "required": ["composition"] }
+            ],
             "additionalProperties": false,
             "properties": {
               "rule": {
                 "type": "string",
                 "minLength": 1
               },
+              "composition": {
+                "type": "string",
+                "minLength": 1
+              },
               "inputs": {
-                "description": "Rule argument to proposed property.",
+                "description": "Rule input to proposed property, stored property or fixed context fact.",
                 "type": "object",
                 "additionalProperties": {
                   "type": "string",
-                  "pattern": "^proposed\\.[^.]+$"
+                  "pattern": "^(proposed|stored|context)\\.[^.]+$"
                 }
               }
             }

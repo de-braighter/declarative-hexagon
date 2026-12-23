@@ -1,0 +1,78 @@
+openapi: 3.1.0
+info: {title: Contract renewal decision, version: "1"}
+paths:
+  /contracts:
+    post:
+      summary: Register an existing agreement
+      requestBody: { $ref: "#/components/requestBodies/Contract" }
+      responses:
+        "201": { $ref: "#/components/responses/Contract" }
+        "400": { description: Invalid application }
+        "422": { description: Agreement outside the original term limit }
+  /contracts/{id}:
+    parameters:
+      - { name: id, in: path, required: true, schema: { type: string } }
+    get:
+      responses:
+        "200": { $ref: "#/components/responses/Contract" }
+        "404": { description: Agreement does not exist }
+    put:
+      summary: Renew an existing signed agreement
+      requestBody: { $ref: "#/components/requestBodies/Contract" }
+      responses:
+        "200": { $ref: "#/components/responses/Contract" }
+        "400": { description: Invalid application }
+        "404": { description: Agreement does not exist }
+        "409": { description: Agreement changed during evaluation }
+        "422": { description: Renewal cannot be activated }
+components:
+  requestBodies:
+    Contract:
+      required: true
+      content:
+        application/json:
+          schema: { $ref: "#/components/schemas/Contract" }
+  responses:
+    Contract:
+      description: The stored agreement
+      content:
+        application/json:
+          schema: { $ref: "#/components/schemas/Contract" }
+  schemas:
+    Contract:
+      type: object
+      additionalProperties: false
+      required: [id, title, months, score, overdueDays, years, listCents, costCents, signed]
+      properties:
+        id: { type: string, readOnly: true }
+        title: { type: string, minLength: 1 }
+        months: { type: integer, minimum: 1 }
+        score: { type: integer, minimum: 0, maximum: 100 }
+        overdueDays: { type: integer, minimum: 0 }
+        years: { type: integer, minimum: 0 }
+        listCents: { type: integer, minimum: 1 }
+        costCents: { type: integer, minimum: 0 }
+        signed: { type: boolean }
+    Quote:
+      type: object
+      additionalProperties: false
+      required: [discountPct, netCents, decision]
+      properties:
+        discountPct: {type: integer}
+        netCents: {type: integer}
+        decision: {type: string, enum: &routes [Accept, Review, Decline]}
+    Instructions:
+      type: object
+      additionalProperties: false
+      required: [decision, activate, reviewCents]
+      properties:
+        decision: {type: string, enum: *routes}
+        activate: {type: boolean}
+        reviewCents: {type: integer}
+    Renewal:
+      type: object
+      additionalProperties: false
+      required: [quote, instructions]
+      properties:
+        quote: {$ref: "#/components/schemas/Quote"}
+        instructions: {$ref: "#/components/schemas/Instructions"}
