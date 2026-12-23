@@ -9,6 +9,8 @@ import java.util.List;
 import java.util.Map;
 import java.util.TreeMap;
 import java.util.TreeSet;
+import java.util.function.BiFunction;
+import java.util.function.Function;
 
 /**
  * Weaves the declarations and the registered code into running parts. Every mistake in the files is
@@ -33,22 +35,48 @@ public final class Weaver {
     this.problems = new ArrayList<>(declarations.problems());
   }
 
+  /**
+   * A checked resource and what its parts are built with. A factory is null if nothing needs its part.
+   */
+  private record Checked(Resource resource, BiFunction<Resource, Part, Part> driving,
+      BiFunction<Resource, Part, Part> useCase, Function<Resource, Part> driven) {}
+
   /** Returns the woven resources by path. Throws if the files contain any mistake. */
   public static Map<String, Woven> weave(Path weaveFile, Registry registry) throws IOException {
     Weaver weaver = new Weaver(registry, Declarations.read(weaveFile));
+    List<Checked> checked = weaver.check();
+    weaver.throwProblems(weaveFile);
     Map<String, Woven> woven = new TreeMap<>();
-    weaver.declarations.resources().forEach((path, resource) -> {
-      Woven result = weaver.weave(resource);
-      if (result != null) woven.put(path, result);
+    checked.forEach(resource -> {
+      Woven result = weaver.build(resource);
+      if (result != null) woven.put(resource.resource().path(), result);
     });
-    if (!weaver.problems.isEmpty()) {
-      throw new IllegalArgumentException(weaveFile + ":\n- " + String.join("\n- ", weaver.problems));
-    }
+    weaver.throwProblems(weaveFile);
     return woven;
   }
 
-  private Woven weave(Resource declared) {
-    int before = problems.size();
+  /**
+   * Finds the mistakes without building a part, so no store is touched and nobody receives a
+   * message. Only what a part of the application's own refuses in its constructor stays unseen.
+   * Throws if the files contain any mistake.
+   */
+  public static void check(Path weaveFile, Registry registry) throws IOException {
+    Weaver weaver = new Weaver(registry, Declarations.read(weaveFile));
+    weaver.check();
+    weaver.throwProblems(weaveFile);
+  }
+
+  private void throwProblems(Path weaveFile) {
+    if (!problems.isEmpty()) {
+      throw new IllegalArgumentException(weaveFile + ":\n- " + String.join("\n- ", problems));
+    }
+  }
+
+  private List<Checked> check() {
+    return declarations.resources().values().stream().map(this::check).toList();
+  }
+
+  private Checked check(Resource declared) {
     String path = declared.path();
     Resource.Delegates names = declared.delegates();
     boolean ownUseCases = !names.usecase().equals(Registry.CRUD);
@@ -70,9 +98,17 @@ public final class Weaver {
     Map<Hook.Point, Hook<?, ?>> hooks = hooks(declared);
     String query = declared.hookNames().get(Hook.Point.QUERY);
     QueryHook queryHook = query == null ? null : find(path, "query hook", registry.queryHooks, query);
-    if (problems.size() > before || !declarations.problems().isEmpty()) return null;
+    if (driven != null) {
+      registry.drivenChecks.getOrDefault(names.driven(), resource -> List.of()).apply(declared)
+          .forEach(problem -> problems.add(path + ": " + problem));
+    }
+    return new Checked(declared.woven(hooks, queryHook), driving, useCase, driven);
+  }
 
-    Resource resource = declared.woven(hooks, queryHook);
+  private Woven build(Checked checked) {
+    Resource resource = checked.resource();
+    Map<Hook.Point, Hook<?, ?>> hooks = resource.hooks();
+    boolean ownUseCases = !resource.delegates().usecase().equals(Registry.CRUD);
     try {
       if (!resource.send().isEmpty()) {
         // An event is a step after the use case: by then the change is stored.
@@ -80,16 +116,16 @@ public final class Weaver {
         resource.send().keySet().forEach(operation -> hooks.merge(
             new Hook.Point(Hook.Layer.USECASE, Hook.Phase.AFTER, operation), send, Weaver::both));
       }
-      Part store = driven == null ? null : driven.apply(resource);
-      Part useCases = ownUseCases || !hasActions ? useCase.apply(resource, store)
-          : hasCrud ? new UseCases(resource, useCase.apply(resource, store), registry.actions.apply(resource, store))
+      Part store = checked.driven() == null ? null : checked.driven().apply(resource);
+      Part useCases = ownUseCases || resource.actions().isEmpty() ? checked.useCase().apply(resource, store)
+          : checked.useCase() != null ? new UseCases(resource, checked.useCase().apply(resource, store), registry.actions.apply(resource, store))
           : registry.actions.apply(resource, store);
       if (!resource.receive().isEmpty()) {
         registry.messaging.receive(resource, declarations.channels(), useCases);
       }
-      return new Woven(resource, driving == null ? null : driving.apply(resource, useCases), useCases);
+      return new Woven(resource, checked.driving() == null ? null : checked.driving().apply(resource, useCases), useCases);
     } catch (IllegalArgumentException e) {
-      problems.add(path + ": " + e.getMessage());
+      problems.add(resource.path() + ": " + e.getMessage());
       return null;
     }
   }

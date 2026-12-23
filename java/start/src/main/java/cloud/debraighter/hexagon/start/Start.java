@@ -21,11 +21,15 @@ import org.h2.jdbcx.JdbcDataSource;
 public final class Start {
   private Start() {}
 
-  /** Usage: Start weave.yaml [port] */
+  /** Usage: Start weave.yaml [port], or Start --check weave.yaml */
   public static void main(String[] args) throws IOException {
-    if (args.length == 0) {
-      System.err.println("Usage: Start weave.yaml [port]");
+    boolean checkOnly = args.length > 0 && args[0].equals("--check");
+    if (args.length < (checkOnly ? 2 : 1)) {
+      System.err.println("Usage: Start weave.yaml [port], or Start --check weave.yaml");
       return;
+    }
+    if (checkOnly) {
+      System.exit(check(Path.of(args[1])) ? 0 : 1);
     }
     int port = args.length > 1 ? Integer.parseInt(args[1]) : 8080;
     System.out.println("Listening on " + start(Path.of(args[0]), port, "application", new InMemoryBroker()).uri());
@@ -33,6 +37,18 @@ public final class Start {
 
   public static Server start(Path weaveFile, int port, String database, Broker broker) throws IOException {
     return new Server(port, Weaver.weave(weaveFile, registry(database, broker)));
+  }
+
+  /** Says what is wrong with a weave file and its contracts. Opens no port and no database. */
+  static boolean check(Path weaveFile) {
+    try {
+      Weaver.check(weaveFile, registry("check", new InMemoryBroker()));
+      System.out.println(weaveFile + ": no mistakes found");
+      return true;
+    } catch (IllegalArgumentException | IOException e) {
+      System.err.println(e.getMessage());
+      return false;
+    }
   }
 
   /** Every aspect, with a database in memory. An application adds its own code to it. */

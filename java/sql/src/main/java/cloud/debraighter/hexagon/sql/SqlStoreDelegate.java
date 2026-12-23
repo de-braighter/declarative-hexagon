@@ -34,6 +34,9 @@ import javax.sql.DataSource;
 public class SqlStoreDelegate extends Part implements StoredSnapshot.Reader {
   private record Column(String name, String type) {}
 
+  /** The column type of every type of the contract that this store can keep. */
+  private static final Map<String, String> TYPES =
+      Map.of("string", "varchar", "integer", "bigint", "number", "decfloat", "boolean", "boolean");
   private static final String REVISION = quote(Resource.REVISION_COLUMN);
   private final DataSource dataSource;
   private final String table;
@@ -52,7 +55,14 @@ public class SqlStoreDelegate extends Part implements StoredSnapshot.Reader {
   }
 
   public static Aspect aspect(DataSource dataSource) {
-    return registry -> registry.driven(Registry.SQL, resource -> new SqlStoreDelegate(resource, dataSource));
+    return registry -> registry.driven(Registry.SQL, resource -> new SqlStoreDelegate(resource, dataSource), SqlStoreDelegate::check);
+  }
+
+  /** What this store cannot keep, found without a connection. */
+  private static List<String> check(Resource resource) {
+    return resource.properties().entrySet().stream()
+        .filter(property -> !TYPES.containsKey(Resource.type(property.getValue())))
+        .map(property -> unsupported(property.getKey())).toList();
   }
 
   @Override
@@ -276,13 +286,12 @@ public class SqlStoreDelegate extends Part implements StoredSnapshot.Reader {
   }
 
   private static String sqlType(String property, ObjectNode schema) {
-    return switch (Resource.type(schema)) {
-      case "string" -> "varchar";
-      case "integer" -> "bigint";
-      case "number" -> "decfloat";
-      case "boolean" -> "boolean";
-      default -> throw new IllegalArgumentException(
-          "property '" + property + "' is not a string, integer, number or boolean");
-    };
+    String type = TYPES.get(Resource.type(schema));
+    if (type == null) throw new IllegalArgumentException(unsupported(property));
+    return type;
+  }
+
+  private static String unsupported(String property) {
+    return "property '" + property + "' is not a string, integer, number or boolean";
   }
 }
