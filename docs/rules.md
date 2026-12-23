@@ -50,6 +50,27 @@ The body is a scalar expression, a record of expressions, or a fold with an opti
 | `templates` | A unary expression with parameter `x`. It may use the built-in operations. |
 | `fold`, `seed`, `step`, `finish` | Advance an accumulator over an integer count or an ordered array. |
 
+### Grammar
+
+From the loosest to the tightest binding:
+
+| Form | Notes |
+| --- | --- |
+| `a if test else b` | Right-associative. The test is a disjunction. |
+| `a or b`, then `a and b` | Left-associative |
+| `not a` | |
+| `a < b`, `<=`, `>`, `>=`, `==`, `!=` | One comparison between two sums. Comparisons do not chain. |
+| `a + b`, `a - b`, then `a * b`, `a / b` | Left-associative |
+| `-a`, `+a` | Looser than a power, so `-2 ** 2` is -4 |
+| `a ** b` | Right-associative. The exponent may carry a sign, as in `2 ** -1`. |
+| `a.name` | A field of a record, repeated |
+| literal, name, call, `( expression )` | |
+
+A number literal is digits with an optional point and digits after it. It has no sign and no exponent; a fact may have both.
+A text literal stands in single or double quotes. It knows the escapes `\\ \' \" \n \r \t \b \f \a \v`, `\xHH`, `\uHHHH` and `\UHHHHHHHH`, and no line break.
+White space is what Java's `Character.isWhitespace` admits. Every YAML scalar is read as text, so `seed: 0` is the expression `0`.
+A number with more than 1,000 digits before or after its decimal point is invalid, so `1E+1000` is refused.
+
 Numbers remain exact until an explicit rounding call. An integer contract requires an integral value. The rule kernel uses arbitrary precision rationals.
 The existing HTTP adapters still apply their own data representation and structural validation.
 

@@ -1,4 +1,16 @@
-# Executable rule examples
+# Shared cases of the rules
+
+Both builds of the rule kernel read this folder: Java's [`RuleKernelTest`](../../java/spring-examples/src/test/java/cloud/debraighter/hexagon/examples/RuleKernelTest.java), and the Node.js test of `node/rules` once it lands. [LAWS.md](LAWS.md) states the laws both builds keep, how generated cases are made, and when a run fails.
+
+| File | One line holds |
+| --- | --- |
+| `cases.jsonl` | `library`, `rule`, `label`, `facts` and the `expected` value of the exploration |
+| `checks.jsonl` | the same, or `invalid: evaluate` in place of `expected`, for arithmetic, bounds, rounding, contracts and limits |
+| `invalid.jsonl` | a rule `document` as text, its `label`, and `invalid: compile` |
+
+The cases were taken from the Java build at commit `fdb2adc`. A value is written as in `cases.jsonl`. `invalid` names the stage where a rule fails: `compile` when its document is read, `evaluate` when it runs on its facts. Java names the reason by a message only, so the stage is compared.
+
+## The exploration
 
 These rule documents come from the YAML language exploration. They exercise the same syntax without translation into Java-specific rule declarations.
 The test generates each named rule as Java and compares it with the interpreter on the same input.
@@ -22,11 +34,11 @@ The fixture is differential evidence for this language implementation. It does n
 Expected numbers are encoded as `{"$number":"numerator/denominator"}` or their integral equivalent. Facts remain JSON values.
 The test uses that encoding to compare exact values across separate Java class loaders.
 
-`operations.yaml` adds independent checks for rational arithmetic, bounds, rounding, lazy evaluation and strict domain and return contracts.
+`operations.yaml` adds independent checks for rational arithmetic, bounds, rounding, lazy evaluation and strict domain and return contracts. Their facts and answers are the lines of `checks.jsonl`.
 The test also replays all 92 ordered partitions of the collection data and checks empty pages.
 
 The composition test uses the existing 720 renewal inputs and declared expected quotes.
-The [renewal example](../../../../../../example/renewal) holds the shared rules, named compositions and OpenAPI return contracts.
+The [renewal example](../../example/renewal) holds the shared rules, named compositions and OpenAPI return contracts.
 The combined renewal uses the offer and instructions as inputs. The graph shares the calculation of the route, prices and credit check.
 The protected renewal reuses the combined result and an independently calculated price-cap check.
 The manual-review composition extends the protected renewal with a supplied Boolean decision input.
