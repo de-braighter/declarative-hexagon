@@ -89,7 +89,7 @@ public class RestDelegate extends Part {
 
   /** Without the header, the caller could overwrite a change without having seen it. */
   private void checkCondition(Call<?, ?> call) {
-    if (call.expected() == null && resource.versioning().expected().getOrDefault(call.operation(), false)) {
+    if (call.expected() == null && resource.versioning().expected()) {
       throw new Problem(428, "Read the item first, and send its ETag in the header If-Match");
     }
   }

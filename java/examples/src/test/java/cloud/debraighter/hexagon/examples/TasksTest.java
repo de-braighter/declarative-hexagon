@@ -68,6 +68,7 @@ class TasksTest extends TasksSuite {
   @CsvSource(delimiter = '|', value = {
       "headers: { ETag: { $ref: \"#/components/headers/tag\" } } | headers: {} | If-Match needs an ETag",
       "Task: { description: OK, | Task: { description: OK, headers: { ETag: {} }, | only reading one item answers an ETag",
+      "If-Match, in: header, required: true | If-Match, in: header | If-Match must be required",
       "name: If-Match | name: If-None-Match | parameter 'If-None-Match' is not supported",
       "title: { type: string, minLength: 1 } | __hexagon_revision: { type: string } | column '__hexagon_revision' is reserved"})
   void aMistakeInTheContractIsReported(String correct, String wrong, String message, @TempDir Path directory) throws Exception {
@@ -77,6 +78,20 @@ class TasksTest extends TasksSuite {
     Path weave = Files.copy(TASKS.resolve("weave.yaml"), directory.resolve("weave.yaml"));
     var error = assertThrows(IllegalArgumentException.class, () -> Weaver.check(weave, registry(database())));
     assertTrue(error.getMessage().contains(message), error::getMessage);
+  }
+
+  /** One change without the condition is enough to overwrite what somebody else has done. */
+  @Test
+  void aForgottenConditionIsReported(@TempDir Path directory) throws Exception {
+    String contract = Files.readString(TASKS.resolve("openapi.yaml"));
+    int finish = contract.indexOf("/tasks/{id}/finish:");
+    String condition = "      parameters: [ { $ref: \"#/components/parameters/ifMatch\" } ]\n";
+    assertTrue(finish > 0 && contract.indexOf(condition, finish) > 0);
+    Files.writeString(directory.resolve("openapi.yaml"),
+        contract.substring(0, finish) + contract.substring(finish).replace(condition, ""));
+    Path weave = Files.copy(TASKS.resolve("weave.yaml"), directory.resolve("weave.yaml"));
+    var error = assertThrows(IllegalArgumentException.class, () -> Weaver.check(weave, registry(database())));
+    assertTrue(error.getMessage().contains("/tasks: If-Match is missing for [finish]"), error::getMessage);
   }
 
   /** Parts of the application's own have to say that they compare, or the application does not start. */

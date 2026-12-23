@@ -163,11 +163,10 @@ const drawItem = async (page, id) => {
     [item, tag] = await tagged(path),
     text = textsOf(app);
   /** The application compares the tag, so nobody overwrites what they have not seen. */
-  const change = (operation, method, address, values) =>
-    call(method, address, values, page.conditional.includes(operation) ? tag : undefined);
+  const change = (method, address, values) => call(method, address, values, page.versioned ? tag : undefined);
   const problem = element("p", { class: "problem", role: "alert" });
   const act = async (action, values) => {
-    await change(action.name, "POST", `${path}/${action.name}`, values);
+    await change("POST", `${path}/${action.name}`, values);
     say(`${action.label}: done`);
   };
   const start = async (action) => {
@@ -183,7 +182,7 @@ const drawItem = async (page, id) => {
   };
   const remove = () =>
     ask(`Delete this ${page.item.toLowerCase()}?`, [], "Delete", async () => {
-      await change("delete", "DELETE", path);
+      await change("DELETE", path);
       say("Deleted");
       history.replaceState(null, "", addressOf(page));
     });
@@ -210,7 +209,7 @@ const drawItem = async (page, id) => {
         verb: "Save",
         renew: draw,
         submit: async (values) => {
-          await change("update", "PUT", path, values);
+          await change("PUT", path, values);
           say("Saved");
           await draw();
         },

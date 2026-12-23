@@ -3,7 +3,6 @@ package cloud.debraighter.hexagon;
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.node.ObjectNode;
 import java.util.Comparator;
-import java.util.HashMap;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
@@ -49,7 +48,7 @@ final class Contract {
     Map<String, Set<String>> schemas = new TreeMap<>();
     Map<String, Map<String, ObjectNode>> parameters = new TreeMap<>();
     Map<String, Map<String, Resource.Input>> inputs = new TreeMap<>();
-    Map<String, Map<Operation<?, ?>, Boolean>> expected = new TreeMap<>();
+    Map<String, Set<Operation<?, ?>>> conditional = new TreeMap<>();
     document.path("paths").properties().forEach(path -> {
       Matcher action = ACTION.matcher(path.getKey());
       boolean onItem = path.getKey().matches(".+/\\{[^/{}]+}");
@@ -76,8 +75,9 @@ final class Contract {
             if (operation == Operation.LIST) {
               parameters.put(collection, listParameters(where, member.getValue()));
             } else {
-              Boolean ifMatch = ifMatch(where, operation, member.getValue());
-              if (ifMatch != null) expected.computeIfAbsent(collection, key -> new HashMap<>()).put(operation, ifMatch);
+              if (ifMatch(where, operation, member.getValue())) {
+                conditional.computeIfAbsent(collection, key -> operations()).add(operation);
+              }
             }
             if (operation != Operation.READ && answersTag(member.getValue(), operation)) {
               problems.add(where + ": only reading one item answers an ETag");
@@ -108,9 +108,17 @@ final class Contract {
         return;
       }
       JsonNode list = resolve(document.path("paths").path(path).path("get").path("responses").path("200"));
+      Set<Operation<?, ?>> changes = operations();
+      found.stream().filter(Contract::changesItem).forEach(changes::add);
+      Set<Operation<?, ?>> protectedOnes = conditional.getOrDefault(path, Set.of());
       Resource.Versioning versioning = new Resource.Versioning(
-          found.contains(Operation.READ) && answersTag(readOf(path), Operation.READ), expected.getOrDefault(path, Map.of()));
-      if (!versioning.answered() && !versioning.expected().isEmpty()) {
+          found.contains(Operation.READ) && answersTag(readOf(path), Operation.READ), !protectedOnes.isEmpty());
+      // One change without the condition is enough to overwrite what somebody else has done.
+      changes.removeAll(protectedOnes);
+      if (versioning.expected() && !changes.isEmpty()) {
+        problems.add(path + ": If-Match is missing for " + changes.stream().map(Operation::segment).toList() + ", other changes need it");
+      }
+      if (!versioning.answered() && versioning.expected()) {
         problems.add(path + ": If-Match needs an ETag, which reading one item has to declare as a header");
       }
       entries.put(path, new Entry(name, found, schema, properties, parameters.getOrDefault(path, Map.of()),
@@ -169,15 +177,25 @@ final class Contract {
     return parameters;
   }
 
-  /** Whether the operation takes the header If-Match: null if not, true if it is required. */
-  private Boolean ifMatch(String where, Operation<?, ?> operation, JsonNode node) {
-    Boolean found = null;
+  private static boolean changesItem(Operation<?, ?> operation) {
+    return operation.onItem && operation != Operation.READ;
+  }
+
+  /** Whether the operation needs the header If-Match. */
+  private boolean ifMatch(String where, Operation<?, ?> operation, JsonNode node) {
+    boolean found = false;
     for (JsonNode reference : node.path("parameters")) {
       JsonNode parameter = resolve(reference);
-      boolean condition = operation.onItem && operation != Operation.READ && parameter.path("in").asText().equals("header")
+      boolean condition = changesItem(operation) && parameter.path("in").asText().equals("header")
           && parameter.path("name").asText().equalsIgnoreCase("If-Match");
-      if (condition) found = parameter.path("required").asBoolean();
-      else checkParameter(where, parameter);
+      if (!condition) {
+        checkParameter(where, parameter);
+        continue;
+      }
+      found = true;
+      if (!parameter.path("required").asBoolean()) {
+        problems.add(where + ": If-Match must be required, or a change without it overwrites everything. A caller may send *");
+      }
     }
     return found;
   }

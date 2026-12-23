@@ -156,7 +156,7 @@ put:                      # needs the tag that was read
   parameters: [ { name: If-Match, in: header, required: true, schema: { type: string } } ]
 ```
 
-That is all. The store keeps a version for each item, and compares it in the same statement that writes. Whoever knows only an old version gets 412, and 428 if the header is missing. Deletions and actions take the header too. The page sends it by itself and offers to load the latest state. [`example/tasks`](example/tasks) shows it, without any code. The readable Spring code does not have it yet, and the generator says so.
+That is all. The store keeps a version for each item, and compares it in the same statement that writes. Whoever knows only an old version gets 412, and 428 if the header is missing. Deletions and actions take the header too: if one change of a resource needs it, all of them do, and a caller who really does not care sends `If-Match: *`. The page sends it by itself and offers to load the latest state. [`example/tasks`](example/tasks) shows it, without any code. The readable Spring code does not have it yet, and the generator says so.
 
 ## Beyond CRUD
 

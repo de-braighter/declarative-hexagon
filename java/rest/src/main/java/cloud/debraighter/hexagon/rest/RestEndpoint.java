@@ -140,7 +140,7 @@ public final class RestEndpoint {
     }
     Part adapter = woven.adapter();
     Operation<?, ?> chosen = operation.get();
-    Tags expected = woven.resource().versioning().expected().containsKey(chosen) ? Tags.read(request.header("If-Match")) : null;
+    Tags expected = woven.resource().versioning().expected() ? Tags.read(request.header("If-Match")) : null;
     JsonNode answer = null;
     Map<String, String> headers = Map.of();
     if (chosen == Operation.LIST) {

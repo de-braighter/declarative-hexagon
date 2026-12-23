@@ -182,7 +182,7 @@ public record Declarations(Map<String, Resource> resources, Map<String, Channels
     checkActions(path, http, entry, special);
     checkReceive(path, entry, special);
     // Parts of the application's own might drop the condition without a word.
-    if (!entry.versioning().expected().isEmpty() && !(delegates.driving().equals(Registry.REST) && delegates.usecase().equals(Registry.CRUD))) {
+    if (entry.versioning().expected() && !(delegates.driving().equals(Registry.REST) && delegates.usecase().equals(Registry.CRUD))) {
       problems.add(path + ": If-Match needs the driving adapter '" + Registry.REST + "' and the use case '" + Registry.CRUD + "'");
     }
     Map<String, Resource.Transition> actions = new LinkedHashMap<>();
