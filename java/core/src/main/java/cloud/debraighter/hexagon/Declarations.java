@@ -84,7 +84,9 @@ public record Declarations(Map<String, Resource> resources, Map<String, Channels
     }
     WeaveFile file = YAML.treeToValue(tree, WeaveFile.class);
     List<String> problems = new ArrayList<>();
-    JsonNode openapi = file.openapi() == null ? null : YAML.readTree(weaveFile.resolveSibling(file.openapi()).toFile());
+    Path contractFile = file.openapi() == null ? null : weaveFile.resolveSibling(file.openapi());
+    JsonNode openapi = contractFile == null ? null : OpenApi.read(contractFile, STRICT_YAML);
+    if (openapi != null) problems.addAll(OpenApi.mistakes(openapi));
     Map<String, Contract.Entry> contract = openapi == null ? Map.of() : Contract.read(openapi, problems);
     Map<String, Channels.Channel> channels = file.asyncapi() == null ? Map.of()
         : Channels.read(weaveFile.resolveSibling(file.asyncapi()), problems);
@@ -147,7 +149,7 @@ public record Declarations(Map<String, Resource> resources, Map<String, Channels
       if (property.getValue() instanceof ObjectNode known) properties.put(property.getKey(), known);
     });
     String name = path.substring(path.lastIndexOf('/') + 1);
-    return new Contract.Entry(Character.toUpperCase(name.charAt(0)) + name.substring(1), operations, schema, properties, Map.of(), false, Resource.Versioning.NONE, Map.of());
+    return new Contract.Entry(Character.toUpperCase(name.charAt(0)) + name.substring(1), operations, schema, properties, Map.of(), false, Resource.Versioning.NONE, Map.of(), Map.of());
   }
 
   private Resource resource(
@@ -216,7 +218,7 @@ public record Declarations(Map<String, Resource> resources, Map<String, Channels
     }
     return new Resource(
         path, entry.name(), http, entry.operations(), entry.schema(), entry.properties(), entry.parameters(),
-        entry.countsTotal(), entry.versioning(), delegates, table, columns, special.state(), actions, special.receive(),
+        entry.countsTotal(), entry.versioning(), entry.access(), delegates, table, columns, special.state(), actions, special.receive(),
         send(path, entry, special), special.hooks(), ruleBindings, Map.of(), null);
   }
 

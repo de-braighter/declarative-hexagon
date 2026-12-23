@@ -126,12 +126,14 @@ class SpringDifferencesTest {
     assertTrue(error.getMessage().contains("the readable code has no pages"), error::getMessage);
   }
 
-  @Test
-  void theReadableCodeSaysThatItComparesNothing() throws Exception {
-    Files.copy(EXAMPLES.resolve("tasks/openapi.yaml"), directory.resolve("openapi.yaml"));
-    Files.copy(EXAMPLES.resolve("tasks/weave.yaml"), directory.resolve("weave.yaml"));
+  @ParameterizedTest
+  @CsvSource({"tasks, /tasks: the readable code has no ETag and no If-Match",
+      "expenses, /expenses: the readable code does not check who may do what"})
+  void theReadableCodeSaysWhatItLeavesOut(String example, String message) throws Exception {
+    Files.copy(EXAMPLES.resolve(example + "/openapi.yaml"), directory.resolve("openapi.yaml"));
+    Files.copy(EXAMPLES.resolve(example + "/weave.yaml"), directory.resolve("weave.yaml"));
     var error = assertThrows(IllegalArgumentException.class, this::generate);
-    assertTrue(error.getMessage().contains("/tasks: the readable code has no ETag and no If-Match"), error::getMessage);
+    assertTrue(error.getMessage().contains(message), error::getMessage);
   }
 
   /** Whatever is generated keeps the contracts, so the two kinds can also talk to each other. */

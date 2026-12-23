@@ -76,7 +76,7 @@ public class CrudDelegate extends Part {
   @Override
   protected void update(Call<ObjectNode, ObjectNode> call) {
     String id = call.input().path("id").asText();
-    ObjectNode existing = call.stored() == null ? existing(driven, id) : call.stored().item();
+    ObjectNode existing = call.stored() == null ? existing(driven, call, id) : call.stored().item();
     // What is read-only, such as the state, is not replaced by an update: it keeps its value.
     // Because the old value is written back, what an action has done in between would get lost.
     ObjectNode kept = existing.objectNode();
@@ -93,7 +93,7 @@ public class CrudDelegate extends Part {
 
   @Override
   protected void delete(Call<String, ObjectNode> call) {
-    ObjectNode existing = existing(driven, call.input());
+    ObjectNode existing = existing(driven, call, call.input());
     driven.handle(call);
     call.output(existing); // so that a hook after the delete sees what is gone
   }

@@ -2,13 +2,16 @@ package cloud.debraighter.hexagon.rest;
 
 import cloud.debraighter.hexagon.Call;
 import cloud.debraighter.hexagon.Operation;
+import cloud.debraighter.hexagon.Access;
 import cloud.debraighter.hexagon.Page;
 import cloud.debraighter.hexagon.Pages;
 import cloud.debraighter.hexagon.Part;
+import cloud.debraighter.hexagon.Person;
 import cloud.debraighter.hexagon.Problem;
 import cloud.debraighter.hexagon.Query;
-import cloud.debraighter.hexagon.Tags;
 import cloud.debraighter.hexagon.Resource;
+import cloud.debraighter.hexagon.SignIn;
+import cloud.debraighter.hexagon.Tags;
 import cloud.debraighter.hexagon.Weaver;
 import com.fasterxml.jackson.core.JsonGenerator;
 import com.fasterxml.jackson.core.JsonProcessingException;
@@ -41,6 +44,9 @@ public final class RestEndpoint {
     }
   }
 
+  /** More than an item of simple values ever needs. */
+  public static final int MAX_BODY = 1 << 20;
+
   /** The page may load and reach nothing but its own application, and no other page may frame it. */
   private static final Map<String, String> FILE_HEADERS = Map.of(
       "Content-Security-Policy", "default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; "
@@ -54,6 +60,7 @@ public final class RestEndpoint {
 
   private final Map<String, Weaver.Woven> resources;
   private final Map<String, Pages.File> files;
+  private final SignIn signIn;
 
   public RestEndpoint(Map<String, Weaver.Woven> resources) {
     this(new Weaver.Application(resources, Map.of()));
@@ -62,6 +69,7 @@ public final class RestEndpoint {
   public RestEndpoint(Weaver.Application application) {
     this.resources = new HashMap<>(application.resources());
     this.files = application.files();
+    this.signIn = application.signIn();
     // A resource that lives on messages only is not there for HTTP.
     this.resources.values().removeIf(woven -> woven.adapter() == null);
   }
@@ -75,8 +83,8 @@ public final class RestEndpoint {
 
   private Answer answer(Request request) throws IOException {
     try {
-      Origin.check(request);
-      if (request.body().length > 0) checkMediaType(request.header("Content-Type"));
+      Origin.check(request, signIn != null);
+      if (signIn != null && signIn.paths().contains(request.path())) return signIn(request);
       Answer file = file(request);
       return file != null ? file : dispatch(request);
     } catch (Problem problem) {
@@ -87,7 +95,20 @@ public final class RestEndpoint {
     }
   }
 
-  private static void checkMediaType(String type) {
+  private static SignIn.Request asked(Request request) {
+    return new SignIn.Request(request.method(), request.path(), request.query(), request.headers());
+  }
+
+  private Answer signIn(Request request) {
+    SignIn.Answer answer = signIn.answer(asked(request));
+    return new Answer(answer.status(), "text/html; charset=utf-8", answer.headers(),
+        answer.html() == null ? null : answer.html().getBytes(StandardCharsets.UTF_8));
+  }
+
+  /** @param body as far as a server reads it, so one byte too many is enough */
+  private static void checkBody(byte[] body, String type) {
+    if (body.length == 0) return;
+    if (body.length > MAX_BODY) throw new Problem(413, "The request body is too large");
     if (type == null || !type.split(";")[0].strip().equalsIgnoreCase("application/json")) {
       throw new Problem(415, "The contract takes application/json");
     }
@@ -140,39 +161,50 @@ public final class RestEndpoint {
     }
     Part adapter = woven.adapter();
     Operation<?, ?> chosen = operation.get();
+    // First who, then what: nobody hears anything about an item or a body that is not theirs to change.
+    Access access = woven.resource().access(chosen);
+    Person person = signIn == null ? null : signIn.person(asked(request));
+    if (!access.allows(person)) {
+      return person == null
+          ? problem(401, "Sign in first", List.of(), Map.of("WWW-Authenticate", "Session"))
+          : problem(403, "This needs a role that " + person.name() + " does not have", List.of(), Map.of());
+    }
+    checkBody(body, request.header("Content-Type"));
     Tags expected = woven.resource().versioning().expected() ? Tags.read(request.header("If-Match")) : null;
     JsonNode answer = null;
-    Map<String, String> headers = Map.of();
+    Map<String, String> headers = new HashMap<>();
+    if (!access.open()) headers.put("Cache-Control", "no-store"); // the next person at this browser may be another one
     if (chosen == Operation.LIST) {
-      Page page = adapter.call(Operation.LIST, new Query(query(request.query())));
+      Page page = handled(adapter, Call.of(Operation.LIST, new Query(query(request.query()))).person(person));
       if (woven.resource().countsTotal()) {
-        headers = Map.of("X-Total-Count", String.valueOf(page.total()));
+        headers.put("X-Total-Count", String.valueOf(page.total()));
       }
       answer = JSON.createArrayNode().addAll(page.items());
     } else if (chosen == Operation.CREATE) {
-      answer = adapter.call(Operation.CREATE, object(body));
+      answer = handled(adapter, Call.of(Operation.CREATE, object(body)).person(person));
     } else if (chosen == Operation.READ) {
-      Call<String, ObjectNode> call = Call.of(Operation.READ, id);
-      adapter.handle(call);
-      answer = call.output();
+      Call<String, ObjectNode> call = Call.of(Operation.READ, id).person(person);
+      answer = handled(adapter, call);
       if (woven.resource().versioning().answered() && call.revision() != null) {
-        headers = Map.of("ETag", Tags.of(call.revision()));
+        headers.put("ETag", Tags.of(call.revision()));
       }
     } else if (chosen == Operation.UPDATE) {
       // The answer has no ETag: RFC 9110 does not allow one here, because the application may have changed the item.
-      Call<ObjectNode, ObjectNode> call = Call.of(Operation.UPDATE, object(body).put("id", id));
-      adapter.handle(call.expected(expected));
-      answer = call.output();
+      answer = handled(adapter, Call.of(Operation.UPDATE, object(body).put("id", id)).expected(expected).person(person));
     } else if (chosen == Operation.DELETE) {
-      adapter.handle(Call.of(Operation.DELETE, id).expected(expected));
+      adapter.handle(Call.of(Operation.DELETE, id).expected(expected).person(person));
     } else {
-      Call<String, ObjectNode> call = Call.of(Operation.action(segment), id).expected(expected);
+      Call<String, ObjectNode> call = Call.of(Operation.action(segment), id).expected(expected).person(person);
       Resource.Input input = woven.resource().actions().get(segment).input();
       if (input != null && (input.required() || body.length > 0)) call.arguments(object(body));
-      adapter.handle(call);
-      answer = call.output();
+      answer = handled(adapter, call);
     }
     return new Answer(chosen.status, "application/json", headers, answer == null ? null : JSON.writeValueAsBytes(answer));
+  }
+
+  private static <I, O> O handled(Part adapter, Call<I, O> call) {
+    adapter.handle(call);
+    return call.output();
   }
 
   private static ObjectNode query(String raw) {

@@ -25,6 +25,7 @@ public class Registry {
   BiFunction<Resource, Part, Part> actions;
   Messaging messaging;
   Pages pages;
+  SignIn signIn;
 
   public Registry(Aspect... aspects) {
     for (Aspect aspect : aspects) with(aspect);
@@ -71,6 +72,12 @@ public class Registry {
   /** Needed as soon as the weave file uses receive or send. */
   public Registry messages(Messaging messaging) {
     this.messaging = messaging;
+    return this;
+  }
+
+  /** Needed as soon as an operation of the contract asks for a person. */
+  public Registry signIn(SignIn signIn) {
+    this.signIn = signIn;
     return this;
   }
 

@@ -30,8 +30,14 @@ public final class Weaver {
    *
    * @param resources the woven resources by path
    * @param files the files beside them by path, see {@link Pages}
+   * @param signIn who knows the person behind a request, or null if the application has nobody who does
    */
-  public record Application(Map<String, Woven> resources, Map<String, Pages.File> files) {}
+  public record Application(Map<String, Woven> resources, Map<String, Pages.File> files, SignIn signIn) {
+    /** An application without a sign-in. */
+    public Application(Map<String, Woven> resources, Map<String, Pages.File> files) {
+      this(resources, files, null);
+    }
+  }
 
   private final Registry registry;
   private final Declarations declarations;
@@ -59,6 +65,7 @@ public final class Weaver {
     Weaver weaver = new Weaver(registry, Declarations.read(weaveFile));
     List<Checked> checked = weaver.check();
     Map<String, Pages.File> files = weaver.files();
+    weaver.checkSignIn(files);
     weaver.throwProblems(weaveFile);
     Map<String, Woven> woven = new TreeMap<>();
     checked.forEach(resource -> {
@@ -66,12 +73,13 @@ public final class Weaver {
       if (result != null) woven.put(resource.resource().path(), result);
     });
     weaver.throwProblems(weaveFile);
-    return new Application(woven, files);
+    return new Application(woven, files, registry.signIn);
   }
 
   /**
    * Finds the mistakes without building a part, so no store is touched and nobody receives a
-   * message. Only what a part of the application's own refuses in its constructor stays unseen.
+   * message. Only what a part of the application's own refuses in its constructor stays unseen, and
+   * whether there is a sign-in, because that belongs to the place where the application runs.
    * Throws if the files contain any mistake.
    */
   public static void check(Path weaveFile, Registry registry) throws IOException {
@@ -79,6 +87,23 @@ public final class Weaver {
     weaver.check();
     weaver.files();
     weaver.throwProblems(weaveFile);
+  }
+
+  /** An application that asks for a person must not start without anybody who knows one. */
+  private void checkSignIn(Map<String, Pages.File> files) {
+    for (Resource resource : declarations.resources().values()) {
+      List<Operation<?, ?>> closed = resource.operations().stream().filter(o -> !resource.access(o).open()).toList();
+      if (registry.signIn == null && !closed.isEmpty()) {
+        problems.add(resource.path() + ": the contract asks for a person, but the application has no sign-in, see " + closed);
+      }
+    }
+    if (registry.signIn == null) return;
+    for (String path : registry.signIn.paths()) {
+      if (files.containsKey(path) || declarations.resources().values().stream().filter(Resource::http)
+          .anyMatch(resource -> path.equals(resource.path()) || path.startsWith(resource.path() + "/"))) {
+        problems.add(path + ": the path belongs to the sign-in");
+      }
+    }
   }
 
   private void throwProblems(Path weaveFile) {

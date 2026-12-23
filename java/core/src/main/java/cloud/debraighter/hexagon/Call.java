@@ -22,6 +22,7 @@ public final class Call<I, O> {
   private ObjectNode arguments;
   private ObjectNode unchanged;
   private Tags expected;
+  private Person person;
   private String revision;
   private final Map<String, JsonNode> approved = new LinkedHashMap<>();
   private ObjectNode managedResult;
@@ -69,6 +70,16 @@ public final class Call<I, O> {
   /** @param properties as they were read. One without a value has to be null */
   public Call<I, O> unchanged(ObjectNode properties) {
     this.unchanged = properties;
+    return this;
+  }
+
+  /** Who acts. Null if nobody is signed in, and always null for a message. */
+  public Person person() {
+    return person;
+  }
+
+  public Call<I, O> person(Person person) {
+    this.person = person;
     return this;
   }
 

@@ -51,7 +51,7 @@ The browser gets a view that is made for it, not the files. Tables, columns, hoo
 
 ## Limits
 
-- There is no sign-in yet. Whoever reaches the page can do what the contract offers, as with the interface itself.
+- The page itself is public, and shows every action to everybody. What the contract asks a role for, the application refuses to everybody else.
 - The page speaks English. The words of fields, actions and titles can be in any language.
 - It has fields for text, numbers, yes or no, dates and choices. A list or an object inside an item is shown, but cannot be entered.
 - Whole numbers beyond 2^53 are refused in a form, since a browser cannot keep them exactly.
