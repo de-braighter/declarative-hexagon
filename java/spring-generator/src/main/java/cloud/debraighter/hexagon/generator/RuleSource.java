@@ -13,7 +13,7 @@ import java.util.stream.Collectors;
 
 /** Generates a named, independently callable rule from the shared compiler's plan. */
 public final class RuleSource {
-  private static final String SOURCE = "/cloud/debraighter/hexagon/rules/Kernel.java";
+  private static final String SOURCE = "/cloud/debraighter/hexagon/rules/";
   private static final String PACKAGE = "package cloud.debraighter.hexagon.rules;";
   private static final String MARK = "// Generated from rule plan. Do not edit.\n";
 
@@ -63,10 +63,15 @@ public final class RuleSource {
   }
 
   static String helperSource(String packageName, String header) throws IOException {
-    try (InputStream input = Kernel.class.getResourceAsStream(SOURCE)) {
-      if (input == null) throw new IOException("Missing portable kernel source " + SOURCE);
+    return helperSource("Kernel", packageName, header);
+  }
+
+  static String helperSource(String helper, String packageName, String header) throws IOException {
+    String path = SOURCE + helper + ".java";
+    try (InputStream input = Kernel.class.getResourceAsStream(path)) {
+      if (input == null) throw new IOException("Missing portable rule source " + path);
       String source = new String(input.readAllBytes(), StandardCharsets.UTF_8);
-      if (!source.contains(PACKAGE)) throw new IOException("Unexpected package in " + SOURCE);
+      if (!source.contains(PACKAGE)) throw new IOException("Unexpected package in " + path);
       return header + source.replace(PACKAGE, "package " + packageName + ";");
     }
   }

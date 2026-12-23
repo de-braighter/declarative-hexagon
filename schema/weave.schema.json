@@ -197,6 +197,22 @@
                   "type": "string",
                   "pattern": "^(proposed|stored|context)\\.[^.]+$"
                 }
+              },
+              "allow": {
+                "description": "Boolean result path that permits the write. Use $ for the root.",
+                "type": "string",
+                "pattern": "^[^.]+(\\.[^.]+)*$"
+              },
+              "store": {
+                "description": "Read-only property to required scalar result path. Use $ for the root.",
+                "type": "object",
+                "propertyNames": {
+                  "minLength": 1
+                },
+                "additionalProperties": {
+                  "type": "string",
+                  "pattern": "^[^.]+(\\.[^.]+)*$"
+                }
               }
             }
           }

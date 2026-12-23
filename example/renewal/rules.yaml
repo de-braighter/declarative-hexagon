@@ -2,7 +2,19 @@
 registerTerm:
   inputs: {months: integer}
   returns: boolean
-  result: months > 0 and months <= 60
+  result: &originalTerm months > 0 and months <= 60
+
+registerAgreementResult:
+  inputs: {months: integer, listCents: integer, signed: boolean}
+  returns: openapi#/components/schemas/Registration
+  derive:
+    - allowed: *originalTerm
+  result:
+    allowed: allowed
+    netCents: listCents
+    discountPct: 0
+    decision: "'Accept' if allowed else 'Decline'"
+    activate: signed
 
 # Illustrative terms for an existing V1 contract without pauses.
 termAllowed:
@@ -100,6 +112,24 @@ combinedRenewal:
     instructions: openapi#/components/schemas/Instructions
   returns: openapi#/components/schemas/Renewal
   result: {quote: boundQuote, instructions: instructions}
+
+# The next renewal must stay within the agreed price cap from storage.
+priceAllowed:
+  inputs: {previousCapCents: integer, netCents: integer}
+  guard: previousCapCents > 0
+  returns: boolean
+  result: netCents <= previousCapCents
+
+protectedRenewal:
+  inputs:
+    combinedRenewal: openapi#/components/schemas/Renewal
+    priceAllowed: boolean
+    previousCapCents: integer
+  returns: openapi#/components/schemas/ProtectedRenewal
+  result:
+    assessment: combinedRenewal
+    allowed: combinedRenewal.instructions.activate and priceAllowed
+    previousCapCents: previousCapCents
 
 # The optional prefix check supplies one trusted boolean.
 exceptionRoute:

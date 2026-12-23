@@ -145,7 +145,10 @@ public class RestDelegate extends Part {
     });
     schema.set("required", required);
     ObjectNode properties = schema.putObject("properties");
-    resource.properties().forEach((name, property) -> properties.set(name, within64Bits(property)));
+    var managed = resource.managedOutputs();
+    // Managed rule values are ignored as request inputs and validated when the rule produces them.
+    resource.properties().forEach((name, property) ->
+        properties.set(name, managed.contains(name) ? schema.objectNode() : within64Bits(property)));
     // Rejecting unknown fields is better than losing them silently.
     if (!schema.has("additionalProperties")) schema.put("additionalProperties", false);
     return compile(schema);

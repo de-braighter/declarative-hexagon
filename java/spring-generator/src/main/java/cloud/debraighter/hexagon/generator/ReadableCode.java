@@ -34,9 +34,12 @@ final class ReadableCode {
     shared.put(application, Generator.application(application));
     Map<String, String> sharedTypes = new TreeMap<>(Map.of("Page", packageName, "MessageBroker", packageName));
     boolean hasRules = declarations.resources().values().stream().anyMatch(resource -> !resource.ruleBindings().isEmpty());
+    boolean hasProjections = declarations.resources().values().stream().flatMap(resource -> resource.ruleBindings().values().stream())
+        .anyMatch(binding -> binding.hasOutputs() || binding.allow() != null && !binding.allow().equals("$"));
     if (hasRules) {
       String rulePackage = packageName + ".rulekernel";
       sharedTypes.put("Kernel", rulePackage);
+      if (hasProjections) sharedTypes.put("RuleOutput", rulePackage);
       Map<String, String> ruleClasses = new TreeMap<>(String.CASE_INSENSITIVE_ORDER);
       declarations.resources().values().forEach(resource -> resource.ruleBindings().values().forEach(binding ->
           RuleCode.sharedClasses(binding).forEach((name, body) -> {
@@ -94,6 +97,10 @@ final class ReadableCode {
     if (hasRules && files.putIfAbsent("rulekernel/Kernel.java",
         RuleSource.helperSource(packageName + ".rulekernel", "// " + header + "\n")) != null) {
       problems.add("The rule kernel shares a generated class name");
+    }
+    if (hasProjections && files.putIfAbsent("rulekernel/RuleOutput.java",
+        RuleSource.helperSource("RuleOutput", packageName + ".rulekernel", "// " + header + "\n")) != null) {
+      problems.add("The output binding shares a generated class name");
     }
   }
 }

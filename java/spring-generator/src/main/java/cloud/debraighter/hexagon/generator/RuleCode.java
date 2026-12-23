@@ -5,6 +5,7 @@ import cloud.debraighter.hexagon.rules.Kernel;
 import java.util.LinkedHashMap;
 import java.util.LinkedHashSet;
 import java.util.Map;
+import java.util.Set;
 import java.util.stream.Collectors;
 
 /** Writes a hook for a checked rule or composition and its shared rule classes. */
@@ -33,11 +34,12 @@ final class RuleCode {
         : "Composition_" + binding.name();
   }
 
-  static String write(String name, String type, RuleBinding binding, Map<String, Field> fields, boolean http) {
+  static String write(String name, String type, RuleBinding binding, Map<String, Field> fields,
+      Set<String> managed, boolean http) {
     String message = "Rule '" + binding.name() + "'";
     StringBuilder body = new StringBuilder("final class " + name + " {\n")
         .append("  private ").append(name).append("() {}\n\n")
-        .append("  static void check(").append(type).append(" proposal")
+        .append("  static ").append(binding.hasOutputs() ? type : "void").append(" check(").append(type).append(" proposal")
         .append(binding.usesStored() ? ", " + type + " stored" : "").append(") {\n")
         .append("    if (proposal == null) throw new IllegalStateException(")
         .append(Names.string(message + " needs a proposal")).append(");\n");
@@ -45,19 +47,29 @@ final class RuleCode {
       body.append("    if (stored == null) throw new IllegalStateException(")
           .append(Names.string(message + " needs a stored item")).append(");\n");
     }
-    body
-        .append("    boolean allowed;\n")
-        .append("    try {\n")
-        .append("      allowed = Kernel.bool(run(").append(facts(binding, fields)).append("));\n")
-        .append("    } catch (IllegalArgumentException error) {\n")
+    body.append("    try {\n")
+        .append("      Object result = run(").append(facts(binding, fields)).append(");\n");
+    if (binding.allow() != null) {
+      String verdict = binding.allow().equals("$") ? "result" : "RuleOutput.select(result, " + Names.string(binding.allow()) + ")";
+      body.append("      if (!Kernel.bool(").append(verdict).append(")) {\n")
+          .append("        throw new ").append(http ? "ResponseStatusException(HttpStatus.UNPROCESSABLE_CONTENT, "
+              : "IllegalStateException(").append(Names.string(message + " rejected the proposal")).append(");\n")
+          .append("      }\n");
+    }
+    if (binding.hasOutputs()) {
+      body.append("      return new ").append(type).append("(\n          ")
+          .append(fields.values().stream().map(field -> projected(binding, field))
+              .collect(Collectors.joining(",\n          "))).append(");\n");
+    }
+    body.append("    } catch (IllegalArgumentException error) {\n")
         .append("      throw new IllegalStateException(").append(Names.string(message + " could not be evaluated")).append(", error);\n")
-        .append("    }\n")
-        .append("    if (!allowed) {\n")
-        .append("      throw new ").append(http ? "ResponseStatusException(HttpStatus.UNPROCESSABLE_CONTENT, "
-            : "IllegalStateException(").append(Names.string(message + " rejected the proposal")).append(");\n")
         .append("    }\n  }\n");
-    if (binding.usesStored()) {
-      body.append(approval(type, binding, fields, http));
+    if (binding.usesStored() || !managed.isEmpty()) {
+      var properties = new LinkedHashSet<String>(managed);
+      properties.add("id");
+      binding.inputs().values().stream().filter(source -> source.kind() == RuleBinding.Kind.PROPOSED)
+          .map(RuleBinding.Source::property).forEach(properties::add);
+      body.append(approval("ensureApproved", type, properties, fields, http));
     }
     body.append("\n  public static Object run(Map<String, ?> facts) {\n    return ")
         .append(className(binding)).append(".run(facts);\n  }\n");
@@ -68,18 +80,23 @@ final class RuleCode {
     return body.append("}\n").toString();
   }
 
-  private static String approval(String type, RuleBinding binding, Map<String, Field> fields, boolean http) {
-    var properties = new LinkedHashSet<String>();
-    properties.add("id");
-    binding.inputs().values().stream().filter(source -> source.kind() == RuleBinding.Kind.PROPOSED)
-        .map(RuleBinding.Source::property).forEach(properties::add);
-    String changed = properties.stream()
+  private static String projected(RuleBinding binding, Field field) {
+    var output = binding.outputs().get(field.name());
+    if (output == null) return "proposal." + field.name() + "()";
+    String conversion = "new RuleOutput(" + Names.string(output.path()) + ", "
+        + RuleSource.type(output.target()) + ").convert(result)";
+    return field.enumeration() ? field.type() + ".of((String) " + conversion + ")"
+        : "(" + field.type() + ") " + conversion;
+  }
+
+  static String approval(String method, String type, Set<String> properties, Map<String, Field> fields, boolean http) {
+    String changed = properties.stream().sorted()
         .map(property -> {
           Field field = fields.get(property);
           return "!Objects.equals(Kernel.value(" + property(field, "approved") + "), Kernel.value("
               + property(field, "proposal") + "))";
         }).collect(Collectors.joining("\n        || "));
-    return "\n  static void ensureApproved(" + type + " approved, " + type + " proposal) {\n"
+    return "\n  static void " + method + "(" + type + " approved, " + type + " proposal) {\n"
         + "    if (proposal == null || " + changed + ") {\n"
         + "      throw new " + (http ? "ResponseStatusException(HttpStatus.CONFLICT, " : "IllegalStateException(")
         + "\"The proposal changed after rule approval\");\n    }\n  }\n";

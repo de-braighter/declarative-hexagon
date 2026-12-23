@@ -23,6 +23,11 @@ public final class RuleCompiler {
 
   private RuleCompiler() {}
 
+  /** Check a resolved managed-property schema using the same contract subset as rule results. */
+  public static Type outputType(Map<String, Object> schema) {
+    return RuleTypes.outputType(schema);
+  }
+
   public static Map<String, Plan> compile(Path rules) throws IOException {
     return compile(rules, Map.of());
   }
