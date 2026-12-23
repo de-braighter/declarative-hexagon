@@ -1,0 +1,5 @@
+limitDuration:
+  inputs: {months: integer}
+  guard: months > 0
+  returns: boolean
+  result: months <= 60

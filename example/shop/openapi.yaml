@@ -132,7 +132,7 @@ components:
   responses:
     Invalid: { description: The request is invalid, content: { application/problem+json: { schema: { $ref: "#/components/schemas/Problem" } } } }
     NotFound: { description: No such contract, content: { application/problem+json: { schema: { $ref: "#/components/schemas/Problem" } } } }
-    DurationExceeded: { description: A contract runs for at most 60 months, content: { application/problem+json: { schema: { $ref: "#/components/schemas/Problem" } } } }
+    DurationExceeded: { description: The contract duration exceeds the applicable limit, content: { application/problem+json: { schema: { $ref: "#/components/schemas/Problem" } } } }
     Customer: { description: One customer, content: { application/json: { schema: { $ref: "#/components/schemas/Customer" } } } }
     Customers: { description: One page of customers, headers: { X-Total-Count: { $ref: "#/components/headers/total" } }, content: { application/json: { schema: { type: array, items: { $ref: "#/components/schemas/Customer" } } } } }
     Article: { description: One article, content: { application/json: { schema: { $ref: "#/components/schemas/Article" } } } }

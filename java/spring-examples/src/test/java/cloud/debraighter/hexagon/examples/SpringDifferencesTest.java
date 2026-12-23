@@ -44,6 +44,7 @@ class SpringDifferencesTest {
   @ValueSource(strings = {"usecase.beforeCreate", "usecase.beforeUpdate"})
   void slimShopRequiresTheDurationRuleBeforeServing(String point) throws Exception {
     Files.copy(EXAMPLES.resolve("shop/openapi.yaml"), directory.resolve("openapi.yaml"));
+    Files.copy(EXAMPLES.resolve("shop/rules.yaml"), directory.resolve("rules.yaml"));
     String original = Files.readString(EXAMPLES.resolve("shop/weave.yaml"));
     Path weave = Files.writeString(directory.resolve("weave.yaml"), original.replace(point + ": limitDuration", ""));
     var error = assertThrows(IllegalArgumentException.class, () -> {
@@ -51,6 +52,36 @@ class SpringDifferencesTest {
           weave, new InMemoryBroker())) {}
     });
     assertTrue(error.getMessage().contains("/contracts requires " + point + ": limitDuration"), error::getMessage);
+  }
+
+  @ParameterizedTest
+  @ValueSource(booleans = {true, false})
+  void anInvalidRuleStopsBothGenerators(boolean slim) throws Exception {
+    for (String name : List.of("openapi.yaml", "weave.yaml")) {
+      Files.copy(EXAMPLES.resolve("shop/" + name), directory.resolve(name));
+    }
+    Files.writeString(directory.resolve("rules.yaml"),
+        Files.readString(EXAMPLES.resolve("shop/rules.yaml")).replace("months <= 60", "month <= 60"));
+    Path target = directory.resolve("generated");
+    var error = assertThrows(IllegalArgumentException.class, () ->
+        Generator.generate(slim, directory.resolve("weave.yaml"), "org.example.invalid", target));
+    assertTrue(error.getMessage().contains("month"), error::getMessage);
+    assertTrue(Files.notExists(target));
+  }
+
+  @Test
+  void readableRulesAreGeneratedWithoutAHexagonDependency() throws Exception {
+    Path target = directory.resolve("readable");
+    Generator.generate(false, EXAMPLES.resolve("shop/weave.yaml"), "org.example.shop", target);
+    assertTrue(Files.readString(target.resolve("pom.xml")).lines()
+        .noneMatch(line -> line.contains("cloud.debraighter")));
+    try (Stream<Path> sources = Files.walk(target.resolve("src/generated/java"))) {
+      List<Path> javaSources = sources.filter(path -> path.toString().endsWith(".java")).toList();
+      assertTrue(javaSources.stream().anyMatch(path -> path.getFileName().toString().equals("LimitDuration.java")));
+      for (Path source : javaSources) {
+        assertTrue(!Files.readString(source).contains("import cloud.debraighter"), source::toString);
+      }
+    }
   }
 
   @ParameterizedTest

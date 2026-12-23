@@ -78,21 +78,21 @@ All parts and all hooks work on the same structure, the [`Call<I, O>`](java/core
 | `Update` | the item with its id | the item as updated |
 | `Delete` | the id | the item that was deleted |
 
-A hook reads and changes the call, or throws a `Problem` to end it. It is registered with its types:
+A named hook can refer to a business rule declared in [rules.yaml](example/shop/rules.yaml).
 
-```java
-static void limitDuration(Call<ObjectNode, ObjectNode> call) {
-  if (call.input().path("months").asLong() > 60) {
-    throw Problem.ruleViolated("A contract runs for at most 60 months");
-  }
-}
-
-registry.hook("limitDuration", ObjectNode.class, ObjectNode.class, Shop::limitDuration);
+```yaml
+limitDuration:
+  inputs: {months: integer}
+  guard: months > 0
+  returns: boolean
+  result: months <= 60
 ```
 
-The compiler checks the hook against its types, and the application checks at start that the types fit every point the hook is woven into. `limitDuration` fits `Create` and `Update`. Woven into `usecase.beforeRead`, it is reported before the first request.
+The [weave file](example/shop/weave.yaml) binds the argument to `proposed.months` and invokes the rule before both create and update.
+The runtime and code generator use the same checked rule model. The [rule documentation](docs/rules.md) describes supported expressions and input sources.
+Handwritten hooks remain available for other behaviour. They read and change the typed call, or throw a `Problem` to end it.
 
-The weaver checks the hooks it finds. Only the shop knows that [both writes](example/shop/weave.yaml) require `limitDuration`.
+The weaver checks the hooks and rule bindings it finds. Only the shop knows that [both writes](example/shop/weave.yaml) require `limitDuration`.
 The standalone and slim Spring shops check both bindings before serving requests.
 The Spring example build runs the same check before generating the readable shop.
 

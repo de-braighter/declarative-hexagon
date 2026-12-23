@@ -115,6 +115,10 @@ final class ResourceCode {
       if (!Names.valid(hookType(name))) problems.add(resource.path() + ": the hook '" + name + "' has no name in Java");
       add(hookType(name), hook(name, kind));
     });
+    resource.ruleBindings().forEach((name, binding) -> {
+      if (!Names.valid(hookType(name))) problems.add(resource.path() + ": the hook '" + name + "' has no name in Java");
+      add(hookType(name), RuleCode.write(hookType(name), type, binding, http));
+    });
     for (String key : resource.hookNames().keySet()) {
       if (!placed.contains(key)) problems.add(resource.path() + ": the readable code has no place for the hook " + key);
     }
@@ -614,6 +618,10 @@ final class ResourceCode {
     String key = layer + "." + phase + operation;
     String name = resource.hookNames().get(key);
     if (name == null) return "";
+    if (resource.ruleBindings().containsKey(name)) {
+      placed.add(key);
+      return "    " + hookType(name) + ".check(" + variable + ");\n";
+    }
     boolean before = phase.equals("before");
     boolean carriesItem = operation == Operation.CREATE || operation == Operation.UPDATE;
     use(key, name, operation == Operation.LIST ? (before ? Kind.SEARCH : Kind.PAGE)

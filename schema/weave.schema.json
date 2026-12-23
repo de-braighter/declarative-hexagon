@@ -23,6 +23,11 @@
       "type": "string",
       "minLength": 1
     },
+    "rules": {
+      "description": "Path of the business rule library, relative to this file.",
+      "type": "string",
+      "minLength": 1
+    },
     "delegates": {
       "description": "One delegate per part. They apply to every resource unless it says otherwise.",
       "$ref": "#/$defs/delegates"
@@ -138,13 +143,36 @@
           }
         },
         "hooks": {
-          "description": "Handwritten code by its registered name, for a point in the flow before, apply, after of an operation or an action.",
+          "description": "A hook by its registered name or rule binding, for a point in the flow of an operation or an action.",
           "type": "object",
           "propertyNames": {
             "pattern": "^((driving|usecase|driven)\\.(before|after)[A-Z][A-Za-z0-9]*|driven\\.query)$"
           },
           "additionalProperties": {
             "type": "string"
+          }
+        },
+        "ruleBindings": {
+          "description": "Bindings of named hooks to business rules.",
+          "type": "object",
+          "additionalProperties": {
+            "type": "object",
+            "required": ["rule", "inputs"],
+            "additionalProperties": false,
+            "properties": {
+              "rule": {
+                "type": "string",
+                "minLength": 1
+              },
+              "inputs": {
+                "description": "Rule argument to proposed property.",
+                "type": "object",
+                "additionalProperties": {
+                  "type": "string",
+                  "pattern": "^proposed\\.[^.]+$"
+                }
+              }
+            }
           }
         }
       }

@@ -1,7 +1,5 @@
 package cloud.debraighter.hexagon.shop;
 
-import cloud.debraighter.hexagon.Call;
-import cloud.debraighter.hexagon.Problem;
 import cloud.debraighter.hexagon.Registry;
 import cloud.debraighter.hexagon.rest.Server;
 import cloud.debraighter.hexagon.QueryHook;
@@ -35,16 +33,8 @@ public final class Shop {
 
   public static void register(Registry registry) {
     registry
-        .hook("limitDuration", ObjectNode.class, ObjectNode.class, Shop::limitDuration)
         .queryHook("priceLimit", Shop::priceLimit)
         .driven("fixedCurrencies", FixedCurrencies::new);
-  }
-
-  /** The business rule of this application. Its types fit creating and updating an item. */
-  static void limitDuration(Call<ObjectNode, ObjectNode> call) {
-    if (call.input().path("months").asLong() > 60) {
-      throw Problem.ruleViolated("A contract runs for at most 60 months");
-    }
   }
 
   /** A query that the contract alone does not explain: maxPrice is not a property. */

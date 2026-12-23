@@ -49,7 +49,8 @@ public Loan approve(String id) {
 }
 ```
 
-Every hook in the weave file becomes an interface with the name it has there. The application provides it as a bean. If it is missing, Spring names it at start.
+Every handwritten hook in the weave file becomes an interface with the name it has there. The application provides it as a bean.
+If it is missing, Spring names it at start. A hook bound to a [YAML rule](rules.md) instead generates a Java check in the resource package.
 
 ```java
 @Component
@@ -92,7 +93,7 @@ The build generates five [Spring examples](../java/spring-examples) in each form
 The [shop suite](../java/examples/src/test/java/cloud/debraighter/hexagon/examples/ShopSuite.java) also checks the duration rule on both writes and validates the error bodies against OpenAPI.
 
 The slim shop reuses the [standalone shop](../java/examples/src/main/java/cloud/debraighter/hexagon/shop/Shop.java) through the examples module.
-Both check the duration hooks at startup. The readable shop takes its bindings from the weave file at generation time.
+Both interpret the same duration rule and check its bindings at startup. The readable shop generates its check from that rule at generation time.
 The example build runs the [same check](../java/examples/src/main/java/cloud/debraighter/hexagon/shop/ShopBindings.java) before generation, even when tests are skipped.
 The shared tests check the generated behaviour during the build.
 [Spring-specific tests](../java/spring-examples/src/test/java/cloud/debraighter/hexagon/examples/SpringDifferencesTest.java) also cover startup, generation and custom queries.
