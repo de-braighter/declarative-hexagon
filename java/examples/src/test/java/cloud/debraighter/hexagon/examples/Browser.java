@@ -29,7 +29,9 @@ import java.util.function.Supplier;
 final class Browser implements AutoCloseable {
   static final String PROGRAM = "CHROME";
   private static final ObjectMapper JSON = new ObjectMapper();
-  private static final long PATIENCE = TimeUnit.SECONDS.toNanos(5);
+  private static final long PATIENCE = 20;
+  /** The first start on a machine reads the whole program from the disk. */
+  private static final long PATIENCE_AT_START = 90;
 
   private final Process process;
   private final Path profile;
@@ -52,7 +54,7 @@ final class Browser implements AutoCloseable {
       } catch (IOException e) {
         return null;
       }
-    }, "Chrome does not start");
+    }, PATIENCE_AT_START, "Chrome does not start");
     socket = client.newWebSocketBuilder()
         .buildAsync(URI.create("ws://127.0.0.1:" + lines.get(0) + lines.get(1)), new Listener()).join();
   }
@@ -99,7 +101,11 @@ final class Browser implements AutoCloseable {
 
   /** Asks again and again until there is an answer. */
   static <T> T until(Supplier<T> asked, String otherwise) {
-    long end = System.nanoTime() + PATIENCE;
+    return until(asked, PATIENCE, otherwise);
+  }
+
+  private static <T> T until(Supplier<T> asked, long seconds, String otherwise) {
+    long end = System.nanoTime() + TimeUnit.SECONDS.toNanos(seconds);
     while (true) {
       T answer = asked.get();
       if (answer != null) return answer;
