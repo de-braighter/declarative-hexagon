@@ -1,0 +1,1 @@
+Note: { $ref: "b.yaml#/Note" }

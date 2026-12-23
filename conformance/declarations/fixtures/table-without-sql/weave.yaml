@@ -1,0 +1,7 @@
+openapi: ../../../../example/tasks/openapi.yaml
+resources:
+  /tasks:
+    driven: own
+    table: work
+    state: status
+    actions: { finish: { from: open, to: done } }

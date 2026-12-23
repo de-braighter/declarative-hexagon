@@ -19,7 +19,7 @@ final class RuleExampleData {
       .enable(DeserializationFeature.USE_BIG_DECIMAL_FOR_FLOATS)
       .enable(DeserializationFeature.USE_BIG_INTEGER_FOR_INTS);
   static final TypeReference<Map<String, Object>> FACTS = new TypeReference<>() {};
-  static final Path FIXTURES = Path.of("src/test/resources/rule-examples");
+  static final Path FIXTURES = Path.of("../../conformance/rules");
   private static final Path EXAMPLES = Path.of("../../example");
   static final Path RENEWAL = EXAMPLES.resolve("renewal");
 

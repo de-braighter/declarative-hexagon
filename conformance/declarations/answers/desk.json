@@ -1,0 +1,306 @@
+{
+  "model" : {
+    "title" : "Desk",
+    "ui" : null,
+    "documents" : null,
+    "parts" : { },
+    "hide" : [ ],
+    "required" : { },
+    "channels" : {
+      "desk.book-returned" : {
+        "receive" : false,
+        "send" : true,
+        "payload" : {
+          "type" : "object",
+          "required" : [ "id" ],
+          "additionalProperties" : false,
+          "properties" : {
+            "id" : {
+              "type" : "string",
+              "readOnly" : true
+            }
+          }
+        }
+      },
+      "loan.approved" : {
+        "receive" : true,
+        "send" : false,
+        "payload" : {
+          "type" : "object",
+          "additionalProperties" : false,
+          "required" : [ "id", "bookId", "memberId", "days", "status" ],
+          "properties" : {
+            "id" : {
+              "type" : "string",
+              "readOnly" : true
+            },
+            "bookId" : {
+              "type" : "string",
+              "minLength" : 1
+            },
+            "memberId" : {
+              "type" : "string",
+              "minLength" : 1
+            },
+            "days" : {
+              "type" : "integer",
+              "minimum" : 1,
+              "maximum" : 3650
+            },
+            "status" : {
+              "type" : "string",
+              "readOnly" : true,
+              "enum" : [ "requested", "active", "rejected", "returned" ],
+              "default" : "requested"
+            }
+          },
+          "examples" : [ {
+            "bookId" : "book-1",
+            "memberId" : "member-1",
+            "days" : 14
+          }, {
+            "bookId" : "book-2",
+            "memberId" : "member-2",
+            "days" : 28
+          } ]
+        }
+      }
+    },
+    "resources" : {
+      "/pickups" : {
+        "name" : "Pickup",
+        "http" : true,
+        "operations" : [ "Collect", "List", "Read", "Return" ],
+        "schema" : {
+          "type" : "object",
+          "additionalProperties" : false,
+          "required" : [ "id", "bookId", "memberId", "days", "status" ],
+          "properties" : {
+            "id" : {
+              "type" : "string",
+              "readOnly" : true
+            },
+            "bookId" : {
+              "type" : "string",
+              "minLength" : 1
+            },
+            "memberId" : {
+              "type" : "string",
+              "minLength" : 1
+            },
+            "days" : {
+              "type" : "integer",
+              "minimum" : 1,
+              "maximum" : 3650
+            },
+            "status" : {
+              "type" : "string",
+              "readOnly" : true,
+              "enum" : [ "waiting", "collected", "returned" ],
+              "default" : "waiting"
+            }
+          },
+          "examples" : [ {
+            "bookId" : "book-1",
+            "memberId" : "member-1",
+            "days" : 14
+          }, {
+            "bookId" : "book-2",
+            "memberId" : "member-2",
+            "days" : 28
+          } ],
+          "components" : {
+            "parameters" : {
+              "id" : {
+                "name" : "id",
+                "in" : "path",
+                "required" : true,
+                "schema" : {
+                  "type" : "string"
+                }
+              }
+            },
+            "schemas" : {
+              "Pickup" : {
+                "type" : "object",
+                "additionalProperties" : false,
+                "required" : [ "id", "bookId", "memberId", "days", "status" ],
+                "properties" : {
+                  "id" : {
+                    "type" : "string",
+                    "readOnly" : true
+                  },
+                  "bookId" : {
+                    "type" : "string",
+                    "minLength" : 1
+                  },
+                  "memberId" : {
+                    "type" : "string",
+                    "minLength" : 1
+                  },
+                  "days" : {
+                    "type" : "integer",
+                    "minimum" : 1,
+                    "maximum" : 3650
+                  },
+                  "status" : {
+                    "type" : "string",
+                    "readOnly" : true,
+                    "enum" : [ "waiting", "collected", "returned" ],
+                    "default" : "waiting"
+                  }
+                },
+                "examples" : [ {
+                  "bookId" : "book-1",
+                  "memberId" : "member-1",
+                  "days" : 14
+                }, {
+                  "bookId" : "book-2",
+                  "memberId" : "member-2",
+                  "days" : 28
+                } ]
+              },
+              "Problem" : {
+                "type" : "object",
+                "required" : [ "status", "detail" ],
+                "properties" : {
+                  "status" : {
+                    "type" : "integer"
+                  },
+                  "detail" : {
+                    "type" : "string"
+                  }
+                }
+              }
+            },
+            "responses" : {
+              "Invalid" : {
+                "description" : "The request breaks the contract",
+                "content" : {
+                  "application/problem+json" : {
+                    "schema" : {
+                      "$ref" : "#/components/schemas/Problem"
+                    }
+                  }
+                }
+              },
+              "NotFound" : {
+                "description" : "No such item",
+                "content" : {
+                  "application/problem+json" : {
+                    "schema" : {
+                      "$ref" : "#/components/schemas/Problem"
+                    }
+                  }
+                }
+              },
+              "Conflict" : {
+                "description" : "Not allowed in this state",
+                "content" : {
+                  "application/problem+json" : {
+                    "schema" : {
+                      "$ref" : "#/components/schemas/Problem"
+                    }
+                  }
+                }
+              },
+              "Pickup" : {
+                "description" : "One pickup",
+                "content" : {
+                  "application/json" : {
+                    "schema" : {
+                      "$ref" : "#/components/schemas/Pickup"
+                    }
+                  }
+                }
+              },
+              "Pickups" : {
+                "description" : "All pickups",
+                "content" : {
+                  "application/json" : {
+                    "schema" : {
+                      "type" : "array",
+                      "items" : {
+                        "$ref" : "#/components/schemas/Pickup"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "properties" : [ "bookId", "days", "id", "memberId", "status" ],
+        "parameters" : {
+          "status" : {
+            "name" : "status",
+            "in" : "query",
+            "schema" : {
+              "type" : "string",
+              "enum" : [ "waiting", "collected", "returned" ]
+            }
+          }
+        },
+        "countsTotal" : false,
+        "versioning" : {
+          "answered" : false,
+          "expected" : false
+        },
+        "access" : {
+          "Collect" : {
+            "open" : true,
+            "alternatives" : [ ]
+          },
+          "List" : {
+            "open" : true,
+            "alternatives" : [ ]
+          },
+          "Read" : {
+            "open" : true,
+            "alternatives" : [ ]
+          },
+          "Return" : {
+            "open" : true,
+            "alternatives" : [ ]
+          }
+        },
+        "delegates" : {
+          "driving" : "rest",
+          "usecase" : "crud",
+          "driven" : "sql"
+        },
+        "table" : "pickups",
+        "columns" : {
+          "bookId" : "book_id",
+          "days" : "days",
+          "id" : "id",
+          "memberId" : "member_id",
+          "status" : "status"
+        },
+        "state" : "status",
+        "actions" : {
+          "collect" : {
+            "from" : [ "waiting" ],
+            "to" : "collected",
+            "set" : { },
+            "input" : null
+          },
+          "return" : {
+            "from" : [ "collected" ],
+            "to" : "returned",
+            "set" : { },
+            "input" : null
+          }
+        },
+        "receive" : {
+          "loan.approved" : "create"
+        },
+        "send" : {
+          "Return" : "desk.book-returned"
+        },
+        "hooks" : { }
+      }
+    }
+  },
+  "problems" : [ ]
+}

@@ -1,0 +1,17 @@
+# The desk, which says that a message it does not receive is required, and that one it receives is not.
+openapi: ../../../../example/desk/openapi.yaml
+asyncapi: ../../../../example/desk/asyncapi.yaml
+
+resources:
+  /pickups:
+    state: status
+    actions:
+      collect: { from: waiting, to: collected }
+      return: { from: collected, to: returned }
+    receive:
+      loan.approved: create
+    required:
+      loan.approved: false
+      loan.lost: true
+    send:
+      return: desk.book-returned
