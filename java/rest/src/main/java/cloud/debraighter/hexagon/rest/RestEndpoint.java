@@ -1,10 +1,12 @@
 package cloud.debraighter.hexagon.rest;
 
+import cloud.debraighter.hexagon.Call;
 import cloud.debraighter.hexagon.Operation;
 import cloud.debraighter.hexagon.Page;
 import cloud.debraighter.hexagon.Part;
 import cloud.debraighter.hexagon.Problem;
 import cloud.debraighter.hexagon.Query;
+import cloud.debraighter.hexagon.Resource;
 import cloud.debraighter.hexagon.Weaver;
 import com.fasterxml.jackson.core.JsonGenerator;
 import com.fasterxml.jackson.core.JsonProcessingException;
@@ -102,7 +104,11 @@ public final class RestEndpoint {
     } else if (chosen == Operation.DELETE) {
       adapter.call(Operation.DELETE, id);
     } else {
-      answer = adapter.call(Operation.action(segment), id);
+      Call<String, ObjectNode> call = Call.of(Operation.action(segment), id);
+      Resource.Input input = woven.resource().actions().get(segment).input();
+      if (input != null && (input.required() || body.length > 0)) call.arguments(object(body));
+      adapter.handle(call);
+      answer = call.output();
     }
     return new Answer(chosen.status, "application/json", headers, answer == null ? null : JSON.writeValueAsBytes(answer));
   }

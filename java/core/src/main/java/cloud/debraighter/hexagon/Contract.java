@@ -20,7 +20,8 @@ final class Contract {
       ObjectNode schema,
       Map<String, ObjectNode> properties,
       Map<String, ObjectNode> parameters,
-      boolean countsTotal) {}
+      boolean countsTotal,
+      Map<String, Resource.Input> inputs) {}
 
   /** An action on an item, for example /things/{id}/approve. */
   private static final Pattern ACTION = Pattern.compile("(.+)/\\{[^/{}]+}/([a-z][A-Za-z0-9]*)");
@@ -45,6 +46,7 @@ final class Contract {
     Map<String, Set<Operation<?, ?>>> operations = new TreeMap<>();
     Map<String, Set<String>> schemas = new TreeMap<>();
     Map<String, Map<String, ObjectNode>> parameters = new TreeMap<>();
+    Map<String, Map<String, Resource.Input>> inputs = new TreeMap<>();
     document.path("paths").properties().forEach(path -> {
       Matcher action = ACTION.matcher(path.getKey());
       boolean onItem = path.getKey().matches(".+/\\{[^/{}]+}");
@@ -73,6 +75,12 @@ final class Contract {
             } else {
               checkParameters(where, member.getValue());
             }
+            if (operation.action && member.getValue().has("requestBody")) {
+              Resource.Input input = input(where, resolve(member.getValue().path("requestBody")));
+              if (input != null) inputs.computeIfAbsent(collection, key -> new TreeMap<>()).put(operation.segment(), input);
+            } else if (operation.input != ObjectNode.class && member.getValue().has("requestBody")) {
+              problems.add(where + ": a request body is not supported here");
+            }
             schemas.get(collection).addAll(schemas(where, operation, member.getValue()));
           });
     });
@@ -86,9 +94,7 @@ final class Contract {
       }
       String name = names.iterator().next();
       ObjectNode schema = schema(name);
-      Map<String, ObjectNode> properties = new LinkedHashMap<>();
-      schema.path("properties").properties().forEach(property ->
-          properties.put(property.getKey(), resolve(property.getValue()).deepCopy()));
+      Map<String, ObjectNode> properties = properties(schema);
       if (!properties.containsKey("id") || !properties.get("id").path("readOnly").asBoolean()
           || !properties.get("id").path("type").asText().equals("string")) {
         problems.add(path + ": the item schema needs a read-only string property 'id'");
@@ -96,9 +102,28 @@ final class Contract {
       }
       JsonNode list = resolve(document.path("paths").path(path).path("get").path("responses").path("200"));
       entries.put(path, new Entry(name, found, schema, properties, parameters.getOrDefault(path, Map.of()),
-          list.path("headers").has("X-Total-Count")));
+          list.path("headers").has("X-Total-Count"), inputs.getOrDefault(path, Map.of())));
     });
     return entries;
+  }
+
+  private Map<String, ObjectNode> properties(JsonNode schema) {
+    Map<String, ObjectNode> properties = new LinkedHashMap<>();
+    schema.path("properties").properties().forEach(property ->
+        properties.put(property.getKey(), resolve(property.getValue()).deepCopy()));
+    return properties;
+  }
+
+  /** What an action takes besides the id. Null, and a problem, if it is not an object with named properties. */
+  private Resource.Input input(String where, JsonNode body) {
+    JsonNode found = resolve(body.path("content").path("application/json").path("schema"));
+    if (!(found instanceof ObjectNode declared) || !Resource.type(declared).equals("object") || declared.path("properties").isEmpty()) {
+      problems.add(where + ": the request body needs an application/json schema of type object with properties");
+      return null;
+    }
+    ObjectNode schema = declared.deepCopy();
+    schema.set("components", document.path("components"));
+    return new Resource.Input(schema, properties(schema), body.path("required").asBoolean());
   }
 
   /** An empty set that keeps operations in their usual order. */

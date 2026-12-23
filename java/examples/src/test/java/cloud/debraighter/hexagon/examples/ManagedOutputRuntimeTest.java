@@ -3,9 +3,11 @@ package cloud.debraighter.hexagon.examples;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertThrows;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
-import cloud.debraighter.hexagon.Operation;
 import cloud.debraighter.hexagon.Aspect;
+import cloud.debraighter.hexagon.Call;
+import cloud.debraighter.hexagon.Operation;
 import cloud.debraighter.hexagon.Part;
 import cloud.debraighter.hexagon.Problem;
 import cloud.debraighter.hexagon.Registry;
@@ -86,13 +88,61 @@ class ManagedOutputRuntimeTest {
     assertEquals(updated, service.call(Operation.READ, "1"));
   }
 
+  @Test
+  void anActionStoresItsInputAndKeepsManagedValues() throws Exception {
+    Path weave = withInput("note");
+    Part service = weave(weave, registry -> registry.hook("mutate", ObjectNode.class, ObjectNode.class, call -> {}));
+    service.call(Operation.CREATE, proposal("First", 5));
+    Call<String, ObjectNode> approval = Call.of(Operation.action("approve"), "1");
+    service.handle(approval.arguments(JsonNodeFactory.instance.objectNode().put("reason", "Agreed")));
+    ObjectNode approved = approval.output();
+    assertEquals("Agreed", approved.path("note").asText());
+    assertEquals("approved", approved.path("status").asText());
+    assertEquals(10, approved.path("total").longValue());
+    assertEquals(approved, service.call(Operation.READ, "1"));
+  }
+
+  @Test
+  void anActionCannotSetWhatARuleManages() throws Exception {
+    Path weave = withInput("total");
+    var error = assertThrows(IllegalArgumentException.class,
+        () -> weave(weave, registry -> registry.hook("mutate", ObjectNode.class, ObjectNode.class, call -> {})));
+    assertTrue(error.getMessage().contains("'total' already gets its value from the rule 'calculate'"), error.getMessage());
+  }
+
+  /** The action takes a reason and writes it to the given property. */
+  private Path withInput(String target) throws Exception {
+    Path weave = fixture(directory, false);
+    String type = target.equals("total") ? "integer" : "string";
+    Path contract = directory.resolve("openapi.yaml");
+    Files.writeString(contract, Files.readString(contract).replace("""
+        /{id}/approve:
+            parameters: [ { name: id, in: path, required: true, schema: { type: string } } ]
+            post:
+        """, """
+        /{id}/approve:
+            parameters: [ { name: id, in: path, required: true, schema: { type: string } } ]
+            post:
+              requestBody:
+                required: true
+                content:
+                  application/json:
+                    schema: { type: object, required: [reason], properties: { reason: { type: %s } } }
+        """.formatted(type)));
+    return Files.writeString(weave, Files.readString(weave)
+        .replace("to: approved }", "to: approved, set: { " + target + ": reason } }"));
+  }
+
   private static ObjectNode proposal(String title, int amount) {
     return JsonNodeFactory.instance.objectNode()
         .put("id", "1").put("title", title).put("amount", (long) amount).put("total", 999);
   }
 
   private Part weave(boolean optionalOutput, Aspect hook) throws Exception {
-    Path weave = fixture(directory, optionalOutput);
+    return weave(fixture(directory, optionalOutput), hook);
+  }
+
+  private static Part weave(Path weave, Aspect hook) throws Exception {
     JdbcDataSource dataSource = new JdbcDataSource();
     dataSource.setURL("jdbc:h2:mem:managed-" + UUID.randomUUID() + ";DB_CLOSE_DELAY=-1");
     Registry registry = new Registry(CrudDelegate.aspect(), ApprovalDelegate.aspect(), SqlStoreDelegate.aspect(dataSource), hook)

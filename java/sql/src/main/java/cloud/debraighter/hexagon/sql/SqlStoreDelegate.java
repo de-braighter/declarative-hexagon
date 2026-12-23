@@ -80,8 +80,8 @@ public class SqlStoreDelegate extends Part implements StoredSnapshot.Reader {
   @Override
   protected void update(Call<ObjectNode, ObjectNode> call) {
     call.checkApproval(resource.managedOutputs());
-    boolean updated = update(call.input(), call.stored());
-    if (!updated && call.stored() != null) {
+    boolean updated = update(call.input(), call.stored(), call.expectedState());
+    if (!updated && (call.stored() != null || call.expectedState() != null)) {
       throw Problem.conflict("The stored item changed before the write");
     }
     call.output(updated ? call.input() : null);
@@ -173,7 +173,7 @@ public class SqlStoreDelegate extends Part implements StoredSnapshot.Reader {
     execute("insert into " + table + " (" + names + ") values (" + marks + ")", values);
   }
 
-  private boolean update(ObjectNode item, StoredSnapshot stored) {
+  private boolean update(ObjectNode item, StoredSnapshot stored, String expectedState) {
     String assignments = columns.values().stream().map(c -> c.name() + " = ?").collect(joining(", "));
     List<Object> values = values(item);
     if (tracksRevision) {
@@ -185,6 +185,10 @@ public class SqlStoreDelegate extends Part implements StoredSnapshot.Reader {
     if (stored != null) {
       sql += " and " + REVISION + " is not distinct from ?";
       values.add(stored.revision());
+    }
+    if (expectedState != null) {
+      sql += " and " + column(resource.state()) + " = ?";
+      values.add(expectedState);
     }
     return execute(sql, values) > 0;
   }

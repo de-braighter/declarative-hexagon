@@ -8,9 +8,10 @@ import cloud.debraighter.hexagon.Part;
 import cloud.debraighter.hexagon.Problem;
 import cloud.debraighter.hexagon.Resource;
 import cloud.debraighter.hexagon.StoredSnapshot;
+import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.node.ObjectNode;
 
-/** The use cases for every action, such as approve: load the item, check its state, change it, save. */
+/** The use cases for every action, such as approve: load the item, check its state, change it, take over the input, save. */
 public class ApprovalDelegate extends Part {
   private final Part driven;
 
@@ -39,7 +40,12 @@ public class ApprovalDelegate extends Part {
       throw Problem.conflict("'" + action + "' is not allowed in state '" + state + "'");
     }
     item.put(resource.state(), transition.to());
-    Call<ObjectNode, ObjectNode> update = Call.of(Operation.UPDATE, item);
+    // What is not given is empty afterwards. An older value would look as if it belonged to this action.
+    transition.set().forEach((property, input) -> {
+      JsonNode value = call.arguments() == null ? null : call.arguments().get(input);
+      if (value == null || value.isNull()) item.remove(property); else item.set(property, value);
+    });
+    Call<ObjectNode, ObjectNode> update = Call.of(Operation.UPDATE, item).expectedState(state);
     if (managed) {
       update.stored(snapshot);
       update.prepareManagedOutputs(resource.managedOutputs());

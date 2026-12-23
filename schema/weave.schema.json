@@ -154,6 +154,13 @@
               },
               "to": {
                 "type": "string"
+              },
+              "set": {
+                "description": "Which input of the action is stored: a read-only property of the item, and the property of the request body it takes. Without this input the property is empty afterwards.",
+                "type": "object",
+                "additionalProperties": {
+                  "type": "string"
+                }
               }
             }
           }

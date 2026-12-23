@@ -30,6 +30,14 @@ resources:
         rule: limitDuration
         inputs: {months: proposed.months}
 
+  # Actions that take something besides the id, and where it is stored.
+  /claims:
+    state: status
+    actions:
+      accept: { from: open, to: accepted, set: { note: note } }
+      decline: { from: open, to: declined, set: { note: reason } }
+      reopen: { from: [accepted, declined], to: open }
+
   # One part replaced completely by handwritten code.
   /currencies:
     driven: fixedCurrencies
