@@ -1,0 +1,6 @@
+# yaml-language-server: $schema=../../schema/weave.schema.json
+# The library and the desk as one application. Each of them stays what it is and does not know that it is
+# a part: it keeps its contracts, its code and its own store. The messages between them stay inside.
+parts:
+  library: { use: ../library/weave.yaml, at: /library }
+  desk: { use: ../desk/weave.yaml, at: /desk }

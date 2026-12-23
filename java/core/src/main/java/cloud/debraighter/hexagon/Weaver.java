@@ -2,13 +2,19 @@ package cloud.debraighter.hexagon;
 
 import com.fasterxml.jackson.databind.node.ObjectNode;
 import java.io.IOException;
+import java.nio.file.Files;
 import java.nio.file.Path;
+import java.util.ArrayDeque;
 import java.util.ArrayList;
+import java.util.Deque;
 import java.util.HashMap;
+import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 import java.util.TreeMap;
 import java.util.TreeSet;
+import java.util.function.BiConsumer;
 import java.util.function.BiFunction;
 import java.util.function.Function;
 
@@ -31,13 +37,22 @@ public final class Weaver {
    * @param resources the woven resources by path
    * @param files the files beside them by path, see {@link Pages}
    * @param signIn who knows the person behind a request, or null if the application has nobody who does
+   * @param parts the applications this one is made of, by the path under which each of them is reached
    */
-  public record Application(Map<String, Woven> resources, Map<String, Pages.File> files, SignIn signIn) {
+  public record Application(Map<String, Woven> resources, Map<String, Pages.File> files, SignIn signIn, Map<String, Application> parts) {
     /** An application without a sign-in. */
     public Application(Map<String, Woven> resources, Map<String, Pages.File> files) {
       this(resources, files, null);
     }
+
+    /** An application that is not made of others. */
+    public Application(Map<String, Woven> resources, Map<String, Pages.File> files, SignIn signIn) {
+      this(resources, files, signIn, Map.of());
+    }
   }
+
+  /** A weave file and the files it is made of, read and not yet built. */
+  private record Read(Path file, String name, Declarations declarations, Map<String, Read> parts) {}
 
   private final Registry registry;
   private final Declarations declarations;
@@ -62,18 +77,26 @@ public final class Weaver {
 
   /** Returns the woven resources and the files beside them. Throws if the files contain any mistake. */
   public static Application application(Path weaveFile, Registry registry) throws IOException {
-    Weaver weaver = new Weaver(registry, Declarations.read(weaveFile));
-    List<Checked> checked = weaver.check();
-    Map<String, Pages.File> files = weaver.files();
-    weaver.checkSignIn(files);
-    weaver.throwProblems(weaveFile);
-    Map<String, Woven> woven = new TreeMap<>();
-    checked.forEach(resource -> {
-      Woven result = weaver.build(resource);
-      if (result != null) woven.put(resource.resource().path(), result);
-    });
-    weaver.throwProblems(weaveFile);
-    return new Application(woven, files, registry.signIn);
+    return application(weaveFile, part -> part.isEmpty() ? registry : null);
+  }
+
+  /**
+   * The same for a weave file that is made of others. A part does not know that it is a part, so it brings
+   * its own code and keeps its own store: every part has a registry of its own.
+   *
+   * @param registries gives the registry for the file itself, asked with "", and for each part, asked with
+   *     its name, such as library, or lending.library for a part of a part
+   */
+  public static Application application(Path weaveFile, Function<String, Registry> registries) throws IOException {
+    Read read = read(weaveFile, "", new ArrayDeque<>());
+    List<String> problems = new ArrayList<>();
+    claims(read, problems);
+    raise(weaveFile, problems);
+    // Every part is checked before the first one is built, so a mistake in one leaves no other half started.
+    Map<String, Registry> asked = new HashMap<>();
+    Function<String, Registry> once = part -> asked.computeIfAbsent(part, registries);
+    check(read, once);
+    return build(read, once);
   }
 
   /**
@@ -83,10 +106,137 @@ public final class Weaver {
    * Throws if the files contain any mistake.
    */
   public static void check(Path weaveFile, Registry registry) throws IOException {
-    Weaver weaver = new Weaver(registry, Declarations.read(weaveFile));
-    weaver.check();
-    weaver.files();
-    weaver.throwProblems(weaveFile);
+    check(weaveFile, part -> part.isEmpty() ? registry : null);
+  }
+
+  /** The same for a weave file that is made of others, see {@link #application(Path, Function)}. */
+  public static void check(Path weaveFile, Function<String, Registry> registries) throws IOException {
+    Read read = read(weaveFile, "", new ArrayDeque<>());
+    List<String> problems = new ArrayList<>();
+    claims(read, problems);
+    raise(weaveFile, problems);
+    check(read, registries);
+  }
+
+  private static void check(Read read, Function<String, Registry> registries) {
+    Weaver weaver = weaver(read, registries);
+    if (weaver != null) {
+      weaver.check();
+      if (!weaver.files().isEmpty() && !read.name().isEmpty()) weaver.problems.add(NO_PAGES);
+    }
+    raise(read.file(), weaver == null ? read.declarations().problems() : weaver.problems);
+    read.parts().values().forEach(part -> check(part, registries));
+  }
+
+  private static final String NO_PAGES = "the pages of a part are not served yet, so its registry must have none";
+
+  /** Reads a weave file and, through it, the files it is made of. */
+  private static Read read(Path weaveFile, String name, Deque<Path> around) throws IOException {
+    Path file = weaveFile.toAbsolutePath().normalize();
+    Declarations declarations = Declarations.read(weaveFile);
+    List<String> problems = new ArrayList<>();
+    Map<String, Read> parts = new LinkedHashMap<>();
+    around.push(file);
+    for (var part : declarations.parts().entrySet()) {
+      Path target = part.getValue().weaveFile().toAbsolutePath().normalize();
+      if (around.contains(target)) {
+        problems.add("parts." + part.getKey() + ": the file would be a part of itself");
+      } else if (!Files.isRegularFile(target)) {
+        problems.add("parts." + part.getKey() + ": there is no weave file at " + target);
+      } else {
+        parts.put(part.getKey(), read(target, name.isEmpty() ? part.getKey() : name + "." + part.getKey(), around));
+      }
+    }
+    around.pop();
+    raise(weaveFile, problems);
+    return new Read(file, name, declarations, parts);
+  }
+
+  /**
+   * The paths a file claims: its resources, the places of its parts, and what a part without a place claims.
+   * A request must have one answer, so nothing claimed by one may be the same as, or lie below, what another claims.
+   */
+  private static Map<String, String> claims(Read read, List<String> problems) {
+    String where = read.name().isEmpty() ? "" : "in part " + read.name() + ": ";
+    Map<String, String> claims = new TreeMap<>();
+    BiConsumer<String, String> claim = (path, who) -> {
+      claims.forEach((other, owner) -> {
+        if (owner.equals(who)) return;
+        if (other.equals(path)) {
+          problems.add(where + path + ": " + owner + " and " + who + " both offer it, so give one of them a place of its own with at");
+        } else if (other.startsWith(path + "/") || path.startsWith(other + "/")) {
+          problems.add(where + path + " of " + who + " and " + other + " of " + owner + " would answer the same requests");
+        }
+      });
+      claims.putIfAbsent(path, who);
+    };
+    read.declarations().resources().values().stream().filter(Resource::http)
+        .forEach(resource -> claim.accept(resource.path(), "the file itself"));
+    read.parts().forEach((name, part) -> {
+      Map<String, String> inside = claims(part, problems);
+      String at = read.declarations().parts().get(name).at();
+      if (at != null) claim.accept(at, "part " + name);
+      else inside.keySet().forEach(path -> claim.accept(path, "part " + name));
+    });
+    return claims;
+  }
+
+  /** The weaver of the file's own resources. Null if it has none and nobody gave it a registry. */
+  private static Weaver weaver(Read read, Function<String, Registry> registries) {
+    Registry registry = registries.apply(read.name());
+    if (registry != null) return new Weaver(registry, read.declarations());
+    if (!read.declarations().resources().isEmpty()) {
+      raise(read.file(), List.of(read.name().isEmpty() ? "the application has no registry"
+          : "part '" + read.name() + "' has no registry of its own. Every part keeps its own store, so give one"
+              + " for this name with application(weaveFile, registries)"));
+    }
+    return null;
+  }
+
+  private static Application build(Read read, Function<String, Registry> registries) {
+    Weaver weaver = weaver(read, registries);
+    Application own = weaver == null ? new Application(Map.of(), Map.of()) : weaver.build(read.file());
+    List<String> problems = new ArrayList<>(weaver == null ? read.declarations().problems() : List.of());
+    Map<String, Woven> resources = new TreeMap<>(own.resources());
+    Map<String, Application> parts = new TreeMap<>();
+    read.parts().forEach((name, partRead) -> {
+      Application part = build(partRead, registries);
+      if (!part.files().isEmpty()) problems.add("parts." + name + ": " + NO_PAGES);
+      if (part.signIn() != null) problems.add("parts." + name + ": a sign-in in a part is not supported yet");
+      String at = read.declarations().parts().get(name).at();
+      if (at == null) {
+        resources.putAll(part.resources());
+        parts.putAll(part.parts());
+      } else {
+        parts.put(at, part);
+      }
+    });
+    Set<String> beside = new TreeSet<>(own.files().keySet());
+    if (own.signIn() != null) beside.addAll(own.signIn().paths());
+    parts.keySet().forEach(at -> beside.stream().filter(path -> path.equals(at) || path.startsWith(at + "/"))
+        .forEach(path -> problems.add(at + ": the application serves " + path + " itself, so no part can have this place")));
+    raise(read.file(), problems);
+    return new Application(resources, own.files(), own.signIn(), parts);
+  }
+
+  private Application build(Path weaveFile) {
+    List<Checked> checked = check();
+    Map<String, Pages.File> files = files();
+    checkSignIn(files);
+    raise(weaveFile, problems);
+    Map<String, Woven> woven = new TreeMap<>();
+    checked.forEach(resource -> {
+      Woven result = build(resource);
+      if (result != null) woven.put(resource.resource().path(), result);
+    });
+    raise(weaveFile, problems);
+    return new Application(woven, files, registry.signIn);
+  }
+
+  private static void raise(Path weaveFile, List<String> problems) {
+    if (!problems.isEmpty()) {
+      throw new IllegalArgumentException(weaveFile + ":\n- " + String.join("\n- ", problems));
+    }
   }
 
   /** An application that asks for a person must not start without anybody who knows one. */
@@ -103,12 +253,6 @@ public final class Weaver {
           .anyMatch(resource -> path.equals(resource.path()) || path.startsWith(resource.path() + "/"))) {
         problems.add(path + ": the path belongs to the sign-in");
       }
-    }
-  }
-
-  private void throwProblems(Path weaveFile) {
-    if (!problems.isEmpty()) {
-      throw new IllegalArgumentException(weaveFile + ":\n- " + String.join("\n- ", problems));
     }
   }
 

@@ -4,13 +4,17 @@
   "title": "Weave file",
   "description": "Weaves an OpenAPI contract, the delegates and the special cases together. The same in every language.",
   "type": "object",
-  "required": [
-    "resources"
-  ],
   "anyOf": [
-    { "required": ["openapi"] },
-    { "required": ["asyncapi"] }
+    { "required": ["resources"] },
+    { "required": ["parts"] }
   ],
+  "if": { "required": ["resources"] },
+  "then": {
+    "anyOf": [
+      { "required": ["openapi"] },
+      { "required": ["asyncapi"] }
+    ]
+  },
   "additionalProperties": false,
   "dependentRequired": {
     "compositions": ["rules"],
@@ -75,6 +79,31 @@
       },
       "additionalProperties": {
         "$ref": "#/$defs/resource"
+      }
+    },
+    "parts": {
+      "description": "Other weave files that this application is made of, by a name of your choice. A part stays what it is and does not know that it is a part. Every part keeps its own store, all of them share the messages.",
+      "type": "object",
+      "minProperties": 1,
+      "propertyNames": {
+        "pattern": "^[a-z][a-z0-9-]*$"
+      },
+      "additionalProperties": {
+        "type": "object",
+        "required": ["use"],
+        "additionalProperties": false,
+        "properties": {
+          "use": {
+            "description": "Path of the weave file of the part, relative to this file.",
+            "type": "string",
+            "minLength": 1
+          },
+          "at": {
+            "description": "The path under which the resources of the part are reached, such as /library. Without it they keep their paths. Two parts must not offer the same path.",
+            "type": "string",
+            "pattern": "^(/[a-z][a-z0-9-]*)+$"
+          }
+        }
       }
     }
   },

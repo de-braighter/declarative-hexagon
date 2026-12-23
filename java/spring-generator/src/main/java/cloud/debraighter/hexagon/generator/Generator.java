@@ -43,6 +43,7 @@ public final class Generator {
       if (!Names.valid(part)) throw new IllegalArgumentException("'" + packageName + "' is not a package in Java");
     }
     Declarations declarations = Declarations.read(weaveFile);
+    if (!declarations.parts().isEmpty()) declarations.problems().add("parts: generate each part on its own, the generator writes one application");
     if (!slim && declarations.ui() != null) declarations.problems().add("ui: the readable code has no pages");
     if (!slim) {
       declarations.resources().values().stream().filter(resource -> resource.versioning().answered()).forEach(resource ->

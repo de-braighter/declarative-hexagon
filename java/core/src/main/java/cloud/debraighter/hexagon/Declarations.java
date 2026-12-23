@@ -34,13 +34,29 @@ import java.util.stream.Stream;
  * @param channels the channels of the AsyncAPI contract by address
  * @param title the title of the OpenAPI contract, or null
  * @param ui the file that says how the pages differ from the contract, or null
+ * @param parts the weave files this one is made of, by the name it gives them
  * @param problems everything that does not fit together
  */
 public record Declarations(Map<String, Resource> resources, Map<String, Channels.Channel> channels,
-    String title, Path ui, List<String> problems) {
+    String title, Path ui, Map<String, Mount> parts, List<String> problems) {
+  /**
+   * Another weave file as a part of this one.
+   *
+   * @param at the path under which its resources are reached, or null if they keep their paths
+   */
+  public record Mount(Path weaveFile, String at) {}
+
   /** The weave file. */
   record WeaveFile(String openapi, String asyncapi, String rules, String compositions, String pins, String archive, String ui,
-      Map<String, JsonNode> context, Resource.Delegates delegates, Map<String, Special> resources) {}
+      Map<String, JsonNode> context, Resource.Delegates delegates, Map<String, Special> resources, Map<String, Use> parts) {
+    WeaveFile {
+      resources = resources == null ? Map.of() : resources;
+      parts = parts == null ? Map.of() : parts;
+    }
+  }
+
+  /** A part as the weave file names it. */
+  record Use(String use, String at) {}
 
   /** What is different about one resource. Everything is optional. */
   record Special(
@@ -111,7 +127,9 @@ public record Declarations(Map<String, Resource> resources, Map<String, Channels
         file.archive() == null ? null : weaveFile.resolveSibling(file.archive()).toAbsolutePath().normalize());
     Declarations declarations = new Declarations(new TreeMap<>(), channels,
         openapi == null ? null : openapi.path("info").path("title").asText(null),
-        file.ui() == null ? null : weaveFile.resolveSibling(file.ui()), problems);
+        file.ui() == null ? null : weaveFile.resolveSibling(file.ui()), new LinkedHashMap<>(), problems);
+    file.parts().forEach((name, part) ->
+        declarations.parts().put(name, new Mount(weaveFile.resolveSibling(part.use()), part.at())));
 
     Set<String> paths = new TreeSet<>(contract.keySet());
     paths.addAll(file.resources().keySet());
