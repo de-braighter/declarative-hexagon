@@ -12,6 +12,7 @@ import java.time.Duration;
 import java.time.Instant;
 import java.time.ZoneId;
 import java.time.ZoneOffset;
+import java.util.Base64;
 import java.util.HashMap;
 import java.util.Map;
 import org.junit.jupiter.api.Test;
@@ -81,9 +82,12 @@ class SessionTest {
     String closed = sealed.seal("state\nZoë");
     assertNotEquals(closed, sealed.seal("state\nZoë"));
     assertEquals("state\nZoë", sealed.open(closed));
-    for (int i = 0; i < closed.length(); i++) {
-      String changed = closed.substring(0, i) + (closed.charAt(i) == 'A' ? 'B' : 'A') + closed.substring(i + 1);
-      assertNull(sealed.open(changed), "changed at " + i);
+    // Bytes, not letters: the last letter has bits that mean nothing.
+    byte[] bytes = Base64.getUrlDecoder().decode(closed);
+    for (int i = 0; i < bytes.length; i++) {
+      bytes[i] ^= 1;
+      assertNull(sealed.open(Base64.getUrlEncoder().withoutPadding().encodeToString(bytes)), "changed at " + i);
+      bytes[i] ^= 1;
     }
     for (String other : new String[] {null, "", "AAAA", "%", "A".repeat(80)}) assertNull(sealed.open(other));
     assertNull(new Sealed(clock, Duration.ofMinutes(10)).open(closed));
