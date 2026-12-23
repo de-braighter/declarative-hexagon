@@ -1,6 +1,9 @@
 package cloud.debraighter.hexagon;
 
 import com.fasterxml.jackson.databind.JsonNode;
+import com.fasterxml.jackson.databind.ObjectMapper;
+import com.fasterxml.jackson.databind.node.ArrayNode;
+import com.fasterxml.jackson.databind.node.ObjectNode;
 import com.fasterxml.jackson.dataformat.yaml.YAMLFactory;
 import com.fasterxml.jackson.dataformat.yaml.YAMLParser;
 import com.networknt.schema.JsonSchemaFactory;
@@ -8,11 +11,22 @@ import com.networknt.schema.SpecVersion.VersionFlag;
 import com.networknt.schema.ValidationMessage;
 import java.io.IOException;
 import java.io.InputStream;
+import java.io.Reader;
+import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.ArrayList;
+import java.util.Collections;
+import java.util.IdentityHashMap;
 import java.util.List;
 import java.util.Set;
 import java.util.TreeSet;
+import org.yaml.snakeyaml.Yaml;
+import org.yaml.snakeyaml.nodes.AnchorNode;
+import org.yaml.snakeyaml.nodes.MappingNode;
+import org.yaml.snakeyaml.nodes.Node;
+import org.yaml.snakeyaml.nodes.NodeTuple;
+import org.yaml.snakeyaml.nodes.ScalarNode;
+import org.yaml.snakeyaml.nodes.SequenceNode;
 
 /**
  * Checks a contract against the schema that the OpenAPI Initiative publishes. A field at the wrong place
@@ -36,8 +50,8 @@ final class OpenApi {
   private OpenApi() {}
 
   /** What is wrong with the form of the contract. */
-  static Set<String> mistakes(Path file, JsonNode document) throws IOException {
-    Set<String> found = new TreeSet<>(aliases(file));
+  static Set<String> mistakes(JsonNode document) throws IOException {
+    Set<String> found = new TreeSet<>();
     String version = document.path("openapi").asText();
     boolean old = version.startsWith("3.0.");
     if (!old && !version.startsWith("3.1.")) {
@@ -75,17 +89,47 @@ final class OpenApi {
         || place.size() > 3 && place.getFirst().equals("paths") && place.get(3).equals("security");
   }
 
-  /** An alias would be read as the name of its anchor, which can be the name of another role. */
-  private static List<String> aliases(Path file) throws IOException {
-    List<String> found = new ArrayList<>();
-    try (YAMLParser parser = new YAMLFactory().createParser(file.toFile())) {
-      while (parser.nextToken() != null) {
-        if (parser.isCurrentAlias()) {
-          found.add("line " + parser.currentTokenLocation().getLineNr() + ": the alias *" + parser.getText()
-              + " is not supported in a contract, use $ref or write it out");
-        }
-      }
+  /**
+   * Reads a contract. Jackson reads an alias as the name of its anchor, which can be the name of another
+   * role, so what it stands for is put in its place first.
+   */
+  static JsonNode read(Path file, ObjectMapper yaml) throws IOException {
+    if (!hasAlias(file)) return yaml.readTree(file.toFile());
+    try (Reader reader = Files.newBufferedReader(file)) {
+      return expand(new Yaml().compose(reader), yaml, Collections.newSetFromMap(new IdentityHashMap<>()));
     }
-    return found;
+  }
+
+  private static boolean hasAlias(Path file) throws IOException {
+    try (YAMLParser parser = new YAMLFactory().createParser(file.toFile())) {
+      while (parser.nextToken() != null) if (parser.isCurrentAlias()) return true;
+      return false;
+    }
+  }
+
+  private static JsonNode expand(Node node, ObjectMapper yaml, Set<Node> around) throws IOException {
+    Node real = node instanceof AnchorNode anchor ? anchor.getRealNode() : node;
+    if (real instanceof ScalarNode scalar) {
+      if (!scalar.isPlain()) return yaml.getNodeFactory().textNode(scalar.getValue());
+      JsonNode value = yaml.readTree(scalar.getValue());
+      return value.isMissingNode() ? yaml.nullNode() : value;
+    }
+    if (!around.add(real)) throw new IllegalArgumentException("An alias in the contract stands for something around it");
+    JsonNode expanded;
+    if (real instanceof SequenceNode sequence) {
+      ArrayNode list = yaml.createArrayNode();
+      for (Node one : sequence.getValue()) list.add(expand(one, yaml, around));
+      expanded = list;
+    } else {
+      ObjectNode object = yaml.createObjectNode();
+      for (NodeTuple member : ((MappingNode) real).getValue()) {
+        String name = expand(member.getKeyNode(), yaml, around).asText();
+        if (object.has(name)) throw new IllegalArgumentException("The contract has '" + name + "' twice at the same place");
+        object.set(name, expand(member.getValueNode(), yaml, around));
+      }
+      expanded = object;
+    }
+    around.remove(real);
+    return expanded;
   }
 }
