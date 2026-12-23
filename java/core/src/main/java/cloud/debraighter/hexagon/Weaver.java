@@ -100,6 +100,16 @@ public final class Weaver {
     resource.hookNames().forEach((key, name) -> {
       Hook.Point point = Hook.Point.parse(key).orElse(null);
       if (point == null) return; // the query hook
+      RuleBinding rule = resource.ruleBindings().get(name);
+      if (rule != null) {
+        if (registry.hooks.containsKey(name)) {
+          problems.add(resource.path() + ": hook '" + name + "' has a rule binding and a registered hook");
+        } else {
+          Hook<ObjectNode, ObjectNode> check = call -> rule.apply(call.input());
+          hooks.put(point, check);
+        }
+        return;
+      }
       Registry.TypedHook typed = find(resource.path(), "hook", registry.hooks, name);
       Operation<?, ?> operation = point.operation();
       if (typed == null) return;

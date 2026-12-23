@@ -31,7 +31,8 @@ public final class ShopBindings {
 
   private static void requireDurationRule(Resource contracts) {
     for (String point : List.of("usecase.beforeCreate", "usecase.beforeUpdate")) {
-      if (contracts == null || !"limitDuration".equals(contracts.hookNames().get(point))) {
+      if (contracts == null || !"limitDuration".equals(contracts.hookNames().get(point))
+          || !contracts.ruleBindings().containsKey("limitDuration")) {
         throw new IllegalArgumentException(CONTRACTS + " requires " + point + ": limitDuration");
       }
     }

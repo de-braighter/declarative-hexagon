@@ -23,6 +23,7 @@ import java.util.Set;
  * @param receive the operation to call by channel
  * @param send the channel to send on by operation
  * @param hookNames the names of the hooks by their point
+ * @param ruleBindings checked rule bindings by hook name
  * @param hooks the hooks themselves, once the resource is woven
  * @param queryHook the hook for special queries once the resource is woven, or null
  */
@@ -43,6 +44,7 @@ public record Resource(
     Map<String, String> receive,
     Map<Operation<?, ?>, String> send,
     Map<String, String> hookNames,
+    Map<String, RuleBinding> ruleBindings,
     Map<Hook.Point, Hook<?, ?>> hooks,
     QueryHook queryHook) {
 
@@ -50,6 +52,17 @@ public record Resource(
 
   /** From which states an action is allowed and to which state it leads. */
   public record Transition(List<String> from, String to) {}
+
+  /** A resource with handwritten hooks only. */
+  public Resource(String path, String name, boolean http, Set<Operation<?, ?>> operations,
+      ObjectNode schema, Map<String, ObjectNode> properties, Map<String, ObjectNode> parameters,
+      boolean countsTotal, Delegates delegates, String table, Map<String, String> columns,
+      String state, Map<String, Transition> actions, Map<String, String> receive,
+      Map<Operation<?, ?>, String> send, Map<String, String> hookNames,
+      Map<Hook.Point, Hook<?, ?>> hooks, QueryHook queryHook) {
+    this(path, name, http, operations, schema, properties, parameters, countsTotal, delegates,
+        table, columns, state, actions, receive, send, hookNames, Map.of(), hooks, queryHook);
+  }
 
   /** The type of a property. A nullable type like [string, "null"] counts as string. */
   public static String type(JsonNode schema) {
@@ -66,7 +79,7 @@ public record Resource(
 
   Resource woven(Map<Hook.Point, Hook<?, ?>> hooks, QueryHook queryHook) {
     return new Resource(path, name, http, operations, schema, properties, parameters, countsTotal, delegates,
-        table, columns, state, actions, receive, send, hookNames, hooks, queryHook);
+        table, columns, state, actions, receive, send, hookNames, ruleBindings, hooks, queryHook);
   }
 
   /** The weaver has checked that the types of the hook fit the operation. */

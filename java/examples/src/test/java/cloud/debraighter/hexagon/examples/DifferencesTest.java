@@ -197,12 +197,12 @@ class DifferencesTest {
   @CsvSource(delimiter = '|', quoteCharacter = '`', textBlock = """
       /customers: {}                | /clients: {}                       | /clients: woven, but there is no usable resource
       /customers: {}                | /clients: {}                       | /customers: in the contract, but not woven
-      limitDuration                 | limitDurations                     | hook 'limitDurations' is not registered
+      usecase.beforeCreate: limitDuration | usecase.beforeCreate: limitDurations | hook 'limitDurations' is not registered
       usecase.beforeCreate          | usecase.beforeSave                 | usecase.beforeSave
       columns: { label:             | columns: { lable:                  | the contract has no property 'lable'
       product_name                  | "product name"                     | 'product name' is not a valid table or column name
       product_name                  | price                              | two properties share a column
-      usecase.beforeUpdate          | usecase.beforeRead                 | hook 'limitDuration' does not fit usecase.beforeRead: it is written for ObjectNode -> ObjectNode, the operation is String -> ObjectNode
+      usecase.beforeUpdate          | usecase.beforeRead                 | usecase.beforeRead
       usecase.beforeUpdate          | usecase.beforeDelete               | has no effect, because the contract has no such operation
       driven: fixedCurrencies  | driven: fixed                 | driven adapter 'fixed' is not registered
       driven: fixedCurrencies  | { driven: fixedCurrencies, table: x } | table and columns have no effect
@@ -223,6 +223,44 @@ class DifferencesTest {
     var error = assertThrows(IllegalArgumentException.class,
         () -> Weaver.weave(file, Shop.registry("typo")));
     assertTrue(error.getMessage().contains("tabel"), error.getMessage());
+  }
+
+  @ParameterizedTest
+  @CsvSource(delimiter = '|', textBlock = """
+      proposed.months | proposed.title
+      proposed.months | proposed.id
+      proposed.months | proposed.unknown
+      proposed.months | stored.months
+      rule: limitDuration | rule: unknown
+      """)
+  void wrongRuleSourcesAreRejectedAtStartup(String original, String replacement) throws Exception {
+    Path file = weaveFile(original, replacement);
+    assertThrows(IllegalArgumentException.class, () -> Shop.start(0, file, "invalidRule").close());
+  }
+
+  @ParameterizedTest
+  @ValueSource(strings = {"month <= 60", "months + 1 <= 60", "months <= 9223372036854775808"})
+  void invalidRuleExpressionsAreRejectedAtStartup(String expression) throws Exception {
+    Path file = weaveFile("openapi: openapi.yaml", "openapi: openapi.yaml");
+    Path rules = directory.resolve("rules.yaml");
+    Files.writeString(rules, Files.readString(rules).replace("months <= 60", expression));
+    assertThrows(IllegalArgumentException.class, () -> Shop.start(0, file, "invalidRule").close());
+  }
+
+  @Test
+  void aBoundRuleAndARegisteredHookWithTheSameNameAreRejected() throws Exception {
+    Path file = weaveFile("openapi: openapi.yaml", "openapi: openapi.yaml");
+    Registry registry = Shop.registry("ambiguous").hook("limitDuration", ObjectNode.class, ObjectNode.class, call -> {});
+    var error = assertThrows(IllegalArgumentException.class, () -> Weaver.weave(file, registry));
+    assertTrue(error.getMessage().contains("has a rule binding and a registered hook"), error.getMessage());
+  }
+
+  @Test
+  void duplicateRuleEntriesAreRejected() throws Exception {
+    Path file = weaveFile("openapi: openapi.yaml", "openapi: openapi.yaml");
+    Path rules = directory.resolve("rules.yaml");
+    Files.writeString(rules, Files.readString(rules) + "  result: months <= 61\n");
+    assertThrows(java.io.IOException.class, () -> Shop.start(0, file, "duplicateRule").close());
   }
 
   @Test
@@ -288,6 +326,7 @@ class DifferencesTest {
   /** The example weave file with one change. */
   private Path weaveFile(String text, String replacement) throws Exception {
     Files.copy(Path.of("../../example/shop/openapi.yaml"), directory.resolve("openapi.yaml"));
+    Files.copy(Path.of("../../example/shop/rules.yaml"), directory.resolve("rules.yaml"));
     String original = Files.readString(Path.of("../../example/shop/weave.yaml"));
     assertTrue(original.contains(text), text);
     return Files.writeString(directory.resolve("weave.yaml"), original.replace(text, replacement));

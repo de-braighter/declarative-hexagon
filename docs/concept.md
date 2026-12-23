@@ -85,6 +85,7 @@ The OpenAPI definition stays plain standard, without custom extensions. A separa
 
 ```yaml
 openapi: openapi.yaml
+rules: rules.yaml
 
 delegates: { driving: rest, usecase: crud, driven: sql }
 
@@ -99,6 +100,10 @@ resources:
     hooks:
       usecase.beforeCreate: limitDuration
       usecase.beforeUpdate: limitDuration
+    ruleBindings:
+      limitDuration:
+        rule: limitDuration
+        inputs: {months: proposed.months}
   /currencies:                            # one part replaced entirely
     driven: fixedCurrencies
 ```
@@ -118,7 +123,8 @@ For every resource:
   What the contract does not offer is rejected.
 ```
 
-You write this once and run it for every resource. The example data is in the OpenAPI definition. A new resource is tested automatically. Only what was written by hand is tested by hand, here for example `limitDuration`.
+You write this once and run it for every resource. The example data is in the OpenAPI definition.
+A new resource is tested automatically. Independent business tests still verify the outcomes of declared rules such as `limitDuration`.
 
 ## The proof in numbers
 

@@ -1,5 +1,6 @@
 package cloud.debraighter.hexagon;
 
+import com.fasterxml.jackson.core.StreamReadFeature;
 import com.fasterxml.jackson.databind.DeserializationFeature;
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
@@ -34,7 +35,7 @@ import java.util.stream.Stream;
  */
 public record Declarations(Map<String, Resource> resources, Map<String, Channels.Channel> channels, List<String> problems) {
   /** The weave file. */
-  record WeaveFile(String openapi, String asyncapi, Resource.Delegates delegates, Map<String, Special> resources) {}
+  record WeaveFile(String openapi, String asyncapi, String rules, Resource.Delegates delegates, Map<String, Special> resources) {}
 
   /** What is different about one resource. Everything is optional. */
   record Special(
@@ -47,7 +48,8 @@ public record Declarations(Map<String, Resource> resources, Map<String, Channels
       Map<String, Resource.Transition> actions,
       Map<String, String> receive,
       Map<String, String> send,
-      Map<String, String> hooks) {
+      Map<String, String> hooks,
+      Map<String, Rules.Binding> ruleBindings) {
 
     Special {
       columns = columns == null ? Map.of() : columns;
@@ -55,17 +57,20 @@ public record Declarations(Map<String, Resource> resources, Map<String, Channels
       receive = receive == null ? Map.of() : receive;
       send = send == null ? Map.of() : send;
       hooks = hooks == null ? Map.of() : hooks;
+      ruleBindings = ruleBindings == null ? Map.of() : ruleBindings;
     }
   }
 
-  private static final Special NOTHING = new Special(null, null, null, null, null, null, null, null, null, null);
+  private static final Special NOTHING = new Special(null, null, null, null, null, null, null, null, null, null, null);
   private static final List<String> CHANGES = List.of("create", "update", "delete");
   private static final ObjectMapper YAML =
       YAMLMapper.builder().enable(DeserializationFeature.ACCEPT_SINGLE_VALUE_AS_ARRAY).build();
+  private static final ObjectMapper STRICT_YAML =
+      YAMLMapper.builder().enable(StreamReadFeature.STRICT_DUPLICATE_DETECTION).build();
 
   /** Mistakes in how the files fit together are collected as problems. A malformed weave file is thrown at once. */
   public static Declarations read(Path weaveFile) throws IOException {
-    JsonNode tree = YAML.readTree(weaveFile.toFile());
+    JsonNode tree = STRICT_YAML.readTree(weaveFile.toFile());
     List<String> mistakes = schema().validate(tree).stream().map(ValidationMessage::getMessage).sorted().toList();
     if (!mistakes.isEmpty()) {
       throw new IllegalArgumentException(weaveFile + ":\n- " + String.join("\n- ", mistakes));
@@ -76,6 +81,8 @@ public record Declarations(Map<String, Resource> resources, Map<String, Channels
         : Contract.read(YAML.readTree(weaveFile.resolveSibling(file.openapi()).toFile()), problems);
     Map<String, Channels.Channel> channels = file.asyncapi() == null ? Map.of()
         : Channels.read(weaveFile.resolveSibling(file.asyncapi()), problems);
+    Rules rules = file.rules() == null ? Rules.empty()
+        : Rules.compile(STRICT_YAML.readTree(weaveFile.resolveSibling(file.rules()).toFile()));
     Declarations declarations = new Declarations(new TreeMap<>(), channels, problems);
 
     Set<String> paths = new TreeSet<>(contract.keySet());
@@ -88,7 +95,7 @@ public record Declarations(Map<String, Resource> resources, Map<String, Channels
       } else if (!file.resources().containsKey(path)) {
         problems.add(path + ": in the contract, but not woven");
       } else {
-        declarations.resources().put(path, declarations.resource(path, file.openapi() != null, entry, file.delegates(), special));
+        declarations.resources().put(path, declarations.resource(path, file.openapi() != null, entry, file.delegates(), special, rules));
       }
     }
     return declarations;
@@ -118,7 +125,7 @@ public record Declarations(Map<String, Resource> resources, Map<String, Channels
   }
 
   private Resource resource(
-      String path, boolean http, Contract.Entry entry, Resource.Delegates defaults, Special special) {
+      String path, boolean http, Contract.Entry entry, Resource.Delegates defaults, Special special, Rules rules) {
     Resource.Delegates delegates = defaults == null
         ? new Resource.Delegates(
             first(special.driving(), Registry.REST), first(special.usecase(), Registry.CRUD), first(special.driven(), Registry.SQL))
@@ -149,6 +156,13 @@ public record Declarations(Map<String, Resource> resources, Map<String, Channels
     checkActions(path, http, entry, special);
     checkReceive(path, special);
 
+    Map<String, RuleBinding> ruleBindings = Map.of();
+    try {
+      ruleBindings = rules.bind(entry, special.hooks(), special.ruleBindings());
+    } catch (IllegalArgumentException error) {
+      problems.add(path + ": " + error.getMessage());
+    }
+
     Map<String, String> columns = new LinkedHashMap<>();
     entry.properties().keySet().forEach(property ->
         columns.put(property, special.columns().getOrDefault(property, snakeCase(property))));
@@ -157,7 +171,7 @@ public record Declarations(Map<String, Resource> resources, Map<String, Channels
     return new Resource(
         path, entry.name(), http, entry.operations(), entry.schema(), entry.properties(), entry.parameters(),
         entry.countsTotal(), delegates, table, columns, special.state(), special.actions(), special.receive(),
-        send(path, entry, special), special.hooks(), Map.of(), null);
+        send(path, entry, special), special.hooks(), ruleBindings, Map.of(), null);
   }
 
   /** Names cannot be bound as parameters of a statement, so only plain identifiers are accepted. */

@@ -9,11 +9,10 @@ import com.networknt.schema.JsonSchemaFactory;
 import com.networknt.schema.SpecVersion.VersionFlag;
 import java.nio.file.Path;
 import org.junit.jupiter.api.Test;
-import org.junit.jupiter.params.ParameterizedTest;
-import org.junit.jupiter.params.provider.CsvSource;
 
 /** The duration rule is independent of the hooks that implement it. */
 abstract class ShopSuite extends ContractSuite {
+  private static final int LIMIT = Integer.getInteger("shop.test.limit", 60);
   @Override
   Path weave() {
     return Path.of("../../example/shop/weave.yaml");
@@ -24,27 +23,40 @@ abstract class ShopSuite extends ContractSuite {
   }
 
   @Test
-  void bothWritesAcceptThe60MonthLimit() throws Exception {
-    var created = http.send("POST", "/contracts", contract(60));
+  void bothWritesAcceptTheDurationLimit() throws Exception {
+    var created = http.send("POST", "/contracts", contract(LIMIT));
     assertEquals(201, created.status());
     String path = "/contracts/" + created.body().required("id").asText();
-    assertEquals(60, http.send("GET", path, "").body().required("months").asInt());
+    assertEquals(LIMIT, http.send("GET", path, "").body().required("months").asInt());
     assertEquals(200, http.send("PUT", path, contract(12)).status());
-    assertEquals(200, http.send("PUT", path, contract(60)).status());
-    assertEquals(60, http.send("GET", path, "").body().required("months").asInt());
+    assertEquals(200, http.send("PUT", path, contract(LIMIT)).status());
+    assertEquals(LIMIT, http.send("GET", path, "").body().required("months").asInt());
   }
 
-  @ParameterizedTest
-  @CsvSource({"0, 400", "61, 422"})
-  void rejectedWritesLeaveContractsUnchanged(int months, int status) throws Exception {
-    var created = http.send("POST", "/contracts", contract(60));
+  @Test
+  void schemaRejectionLeavesContractsUnchanged() throws Exception {
+    rejectedWritesLeaveContractsUnchanged(contract(0), 400);
+  }
+
+  @Test
+  void integerOverflowLeavesContractsUnchanged() throws Exception {
+    rejectedWritesLeaveContractsUnchanged("{\"title\":\"Support\",\"months\":9223372036854775808}", 400);
+  }
+
+  @Test
+  void ruleRejectionLeavesContractsUnchanged() throws Exception {
+    rejectedWritesLeaveContractsUnchanged(contract(LIMIT + 1), 422);
+  }
+
+  private void rejectedWritesLeaveContractsUnchanged(String proposal, int status) throws Exception {
+    var created = http.send("POST", "/contracts", contract(LIMIT));
     assertEquals(201, created.status());
     String path = "/contracts/" + created.body().required("id").asText();
     JsonNode before = contracts();
-    var post = http.send("POST", "/contracts", contract(months));
+    var post = http.send("POST", "/contracts", proposal);
     assertEquals(status, post.status());
     assertEquals(before, contracts());
-    var put = http.send("PUT", path, contract(months));
+    var put = http.send("PUT", path, proposal);
     assertEquals(status, put.status());
     assertEquals(created.body(), http.send("GET", path, "").body());
 
