@@ -38,8 +38,10 @@ public final class Weaver {
    * @param files the files beside them by path, see {@link Pages}
    * @param signIn who knows the person behind a request, or null if the application has nobody who does
    * @param parts the applications this one is made of, by the path under which each of them is reached
+   * @param hidden the calls that exist inside and are not offered to the outside, such as GET /library/members
    */
-  public record Application(Map<String, Woven> resources, Map<String, Pages.File> files, SignIn signIn, Map<String, Application> parts) {
+  public record Application(Map<String, Woven> resources, Map<String, Pages.File> files, SignIn signIn, Map<String, Application> parts,
+      Set<String> hidden) {
     /** An application without a sign-in. */
     public Application(Map<String, Woven> resources, Map<String, Pages.File> files) {
       this(resources, files, null);
@@ -47,7 +49,7 @@ public final class Weaver {
 
     /** An application that is not made of others. */
     public Application(Map<String, Woven> resources, Map<String, Pages.File> files, SignIn signIn) {
-      this(resources, files, signIn, Map.of());
+      this(resources, files, signIn, Map.of(), Set.of());
     }
   }
 
@@ -96,7 +98,9 @@ public final class Weaver {
     Map<String, Registry> asked = new HashMap<>();
     Function<String, Registry> once = part -> asked.computeIfAbsent(part, registries);
     check(read, once);
-    return build(read, once);
+    Description description = description(read);
+    Application built = build(read, once);
+    return new Application(built.resources(), built.files(), built.signIn(), built.parts(), description.hidden());
   }
 
   /**
@@ -116,6 +120,29 @@ public final class Weaver {
     claims(read, problems);
     raise(weaveFile, problems);
     check(read, registries);
+    description(read);
+  }
+
+  /**
+   * What the application says about itself to the outside: the calls and messages it offers and the messages
+   * it needs. It takes no registry, because the files say it all. Throws if the files contain any mistake.
+   */
+  public static Description describe(Path weaveFile) throws IOException {
+    Read read = read(weaveFile, "", new ArrayDeque<>());
+    List<String> problems = new ArrayList<>();
+    claims(read, problems);
+    raise(weaveFile, problems);
+    return description(read);
+  }
+
+  private static Description description(Read read) {
+    raise(read.file(), read.declarations().problems());
+    Map<String, Description> parts = new LinkedHashMap<>();
+    read.parts().forEach((name, part) -> parts.put(name, description(part)));
+    List<String> problems = new ArrayList<>();
+    Description description = Description.of(read.declarations(), parts, problems);
+    raise(read.file(), problems);
+    return description;
   }
 
   private static void check(Read read, Function<String, Registry> registries) {
@@ -217,7 +244,7 @@ public final class Weaver {
     parts.keySet().forEach(at -> beside.stream().filter(path -> path.equals(at) || path.startsWith(at + "/"))
         .forEach(path -> problems.add(at + ": the application serves " + path + " itself, so no part can have this place")));
     raise(read.file(), problems);
-    return new Application(resources, own.files(), own.signIn(), parts);
+    return new Application(resources, own.files(), own.signIn(), parts, Set.of());
   }
 
   private Application build(Path weaveFile) {

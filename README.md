@@ -228,7 +228,24 @@ A part stays what it is and does not know that it is a part. It keeps its contra
 cd java && mvn compile exec:java -pl examples -am -Dexec.mainClass=cloud.debraighter.hexagon.lending.Lending
 ```
 
-Not yet supported in a part: pages and a sign-in. The generator for Spring writes one application, so each part is generated on its own.
+An application says what it offers and what it needs. `Weaver.describe(weaveFile)` reads it from the files alone:
+
+- the calls it answers and the messages it sends,
+- the messages somebody outside must send, and those it only listens to. A received message is required exactly when what it does cannot be done by a call the application offers. The desk needs `loan.approved`, because a pickup comes into being in no other way. The library can do without `desk.book-returned`, because a loan can be returned with a call as well. `required: { loan.approved: false }` on the resource says otherwise.
+- A message that one part sends and another receives is connected inside, so nobody outside has to bring it.
+
+Everything is offered unless the weave file hides it:
+
+```yaml
+hide:
+  - loan.approved                        # the address of a message
+  - /library/members                     # a path, with every call at and below it
+  - POST /library/loans/{id}/reject      # one call
+```
+
+A hidden call answers like a path nobody has. An entry that hides nothing is a mistake, and so is hiding a message that a part needs and nobody inside sends. What a part hides stays hidden one level up.
+
+Not yet supported: a hidden message is left out of the description, but the broker still carries it to whoever listens. In a part, pages and a sign-in. The generator for Spring writes one application, so each part is generated on its own.
 
 ## Limits
 

@@ -4,3 +4,7 @@
 parts:
   library: { use: ../library/weave.yaml, at: /library }
   desk: { use: ../desk/weave.yaml, at: /desk }
+
+# The desk hears of an approved loan inside. Nobody outside needs to know.
+hide:
+  - loan.approved
