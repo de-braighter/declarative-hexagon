@@ -3,12 +3,10 @@ package cloud.debraighter.hexagon.start;
 import cloud.debraighter.hexagon.Aspect;
 import cloud.debraighter.hexagon.sql.OwnTables;
 import cloud.debraighter.hexagon.sql.SqlStoreDelegate;
-import com.zaxxer.hikari.HikariConfig;
 import com.zaxxer.hikari.HikariDataSource;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Path;
 import java.sql.Connection;
-import java.sql.DriverManager;
 import java.sql.PreparedStatement;
 import java.sql.SQLException;
 import java.sql.Statement;
@@ -17,6 +15,7 @@ import java.util.Map;
 import java.util.function.Consumer;
 import javax.sql.DataSource;
 import org.h2.jdbcx.JdbcDataSource;
+import org.postgresql.ds.PGSimpleDataSource;
 
 /**
  * Where an application keeps its data. It belongs to the place where the application runs, so it comes
@@ -99,28 +98,49 @@ public record Database(String address, String user, String password, String part
         : new Database(address + "-" + name, user, password);
   }
 
-  /** The schema of the part, which is there afterwards. */
-  private String schema() {
-    try (Connection connection = DriverManager.getConnection(address, user, password)) {
-      if (connection.getSchema() == null) {
-        throw new IllegalArgumentException("The schema that " + ADDRESS + " names is not there. Make it first");
+  /** Opens a connection at each call, in the schema of the part. */
+  private DataSource postgresql() {
+    PGSimpleDataSource server = new PGSimpleDataSource() {
+      @Override
+      public Connection getConnection() throws SQLException {
+        Connection connection = super.getConnection();
+        try {
+          if (part != null) connection.setSchema(schema(connection));
+          return connection;
+        } catch (SQLException | RuntimeException e) {
+          connection.close();
+          throw e;
+        }
       }
-      String schema = connection.getSchema() + "-" + part;
-      if (schema.getBytes(StandardCharsets.UTF_8).length > LONGEST_NAME) {
-        throw new IllegalArgumentException("PostgreSQL has no room for the name of the schema " + schema);
-      }
-      // Whoever may not make a schema can still use one that is there.
-      if (exists(connection, schema)) return schema;
-      try (Statement statement = connection.createStatement()) {
-        statement.execute("create schema \"" + schema.replace("\"", "\"\"") + "\"");
-      } catch (SQLException e) {
-        // Another instance of the application may have been faster.
-        if (!exists(connection, schema)) throw e;
-      }
-      return schema;
-    } catch (SQLException e) {
-      throw new IllegalStateException("The schema of the part " + part + " could not be made: " + e.getMessage(), e);
+    };
+    try {
+      server.setUrl(address);
+    } catch (IllegalArgumentException e) {
+      throw new IllegalArgumentException(ADDRESS + " is no address that the driver of PostgreSQL understands"); // the cause repeats it
     }
+    if (user != null) server.setUser(user);
+    if (password != null) server.setPassword(password);
+    return server;
+  }
+
+  /** The schema of the part, which is there afterwards. */
+  private String schema(Connection connection) throws SQLException {
+    if (connection.getSchema() == null) {
+      throw new IllegalArgumentException("The schema that " + ADDRESS + " names is not there. Make it first");
+    }
+    String schema = connection.getSchema() + "-" + part;
+    if (schema.getBytes(StandardCharsets.UTF_8).length > LONGEST_NAME) {
+      throw new IllegalArgumentException("PostgreSQL has no room for the name of the schema " + schema);
+    }
+    // Whoever may not make a schema can still use one that is there.
+    if (exists(connection, schema)) return schema;
+    try (Statement statement = connection.createStatement()) {
+      statement.execute("create schema \"" + schema.replace("\"", "\"\"") + "\"");
+    } catch (SQLException e) {
+      // Another instance of the application may have been faster.
+      if (!exists(connection, schema)) throw e;
+    }
+    return schema;
   }
 
   private static boolean exists(Connection connection, String schema) throws SQLException {
@@ -133,20 +153,24 @@ public record Database(String address, String user, String password, String part
   /** @param says hears what is worth knowing about the data */
   Aspect aspect(Consumer<String> says) {
     if (address.startsWith(POSTGRESQL)) {
-      HikariConfig settings = new HikariConfig();
-      settings.setJdbcUrl(address);
-      settings.setUsername(user);
-      settings.setPassword(password);
-      settings.setMinimumIdle(1);
-      if (part != null) settings.setSchema(schema());
-      HikariDataSource pool = new HikariDataSource(settings);
-      return SqlStoreDelegate.aspect(pool, new OwnTables(pool, says) {
+      DataSource server = postgresql();
+      // The first call opens the pool, so an application that keeps nothing itself needs no connection.
+      HikariDataSource pool = new HikariDataSource();
+      OwnTables tables = new OwnTables(server, says) {
         @Override
         public void close() {
-          super.close();
           pool.close();
+          super.close();
+        }
+      };
+      pool.setMinimumIdle(1);
+      pool.setDataSource(new PGSimpleDataSource() {
+        @Override
+        public Connection getConnection() throws SQLException {
+          return tables.join(server.getConnection());
         }
       });
+      return SqlStoreDelegate.aspect(pool, tables);
     }
     if (!lasts()) {
       DataSource memory = h2(address + KEEP_OPEN);
