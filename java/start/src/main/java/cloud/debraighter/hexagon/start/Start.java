@@ -26,16 +26,17 @@ import java.util.List;
 public final class Start {
   private Start() {}
 
-  /** Usage: Start weave.yaml [port] [--persons persons.yaml], or Start --check weave.yaml */
+  private static final String USAGE = "Usage: Start weave.yaml [port] [--persons persons.yaml], or Start --check weave.yaml, "
+      + "or Start --scenarios scenarios.yaml weave.yaml";
+
   public static void main(String[] args) throws IOException {
-    boolean checkOnly = args.length > 0 && args[0].equals("--check");
-    if (args.length < (checkOnly ? 2 : 1)) {
-      System.err.println("Usage: Start weave.yaml [port] [--persons persons.yaml], or Start --check weave.yaml");
+    String task = args.length == 0 ? "" : args[0];
+    if (args.length < (task.equals("--check") ? 2 : task.equals("--scenarios") ? 3 : 1)) {
+      System.err.println(USAGE);
       return;
     }
-    if (checkOnly) {
-      System.exit(check(Path.of(args[1])) ? 0 : 1);
-    }
+    if (task.equals("--check")) System.exit(check(Path.of(args[1])) ? 0 : 1);
+    if (task.equals("--scenarios")) System.exit(scenarios(Path.of(args[1]), Path.of(args[2])) ? 0 : 1);
     List<String> rest = new ArrayList<>(List.of(args).subList(1, args.length));
     Provider provider = Provider.of(System.getenv());
     SignIn signIn = provider == null ? null : new OpenIdSignIn(provider);
@@ -79,6 +80,21 @@ public final class Start {
       Weaver.check(weaveFile, registry("check", new InMemoryBroker()));
       System.out.println(weaveFile + ": no mistakes found");
       return true;
+    } catch (IllegalArgumentException | IOException e) {
+      System.err.println(e.getMessage());
+      return false;
+    }
+  }
+
+  /** Runs scenarios, each against an empty application in memory, and says what came of them. */
+  static boolean scenarios(Path file, Path weaveFile) {
+    try {
+      List<Scenarios.Result> results = Scenarios.read(file).run(weaveFile, name -> registry(name, new InMemoryBroker()));
+      for (Scenarios.Result result : results) {
+        System.out.println(result.failure() == null ? "ok      " + result.scenario()
+            : "FAILED  " + result.scenario() + ": " + result.failure());
+      }
+      return results.stream().allMatch(result -> result.failure() == null);
     } catch (IllegalArgumentException | IOException e) {
       System.err.println(e.getMessage());
       return false;

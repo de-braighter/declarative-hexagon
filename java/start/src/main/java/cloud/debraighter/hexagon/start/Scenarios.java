@@ -1,0 +1,213 @@
+package cloud.debraighter.hexagon.start;
+
+import cloud.debraighter.hexagon.Operation;
+import cloud.debraighter.hexagon.Registry;
+import cloud.debraighter.hexagon.Resource;
+import cloud.debraighter.hexagon.Weaver;
+import com.fasterxml.jackson.core.StreamReadFeature;
+import com.fasterxml.jackson.databind.DeserializationFeature;
+import com.fasterxml.jackson.databind.JsonNode;
+import com.fasterxml.jackson.databind.ObjectMapper;
+import com.fasterxml.jackson.databind.node.ObjectNode;
+import com.fasterxml.jackson.dataformat.yaml.YAMLMapper;
+import com.networknt.schema.JsonSchemaFactory;
+import com.networknt.schema.SpecVersion.VersionFlag;
+import java.io.IOException;
+import java.io.InputStream;
+import java.nio.file.Path;
+import java.util.ArrayList;
+import java.util.HashMap;
+import java.util.HashSet;
+import java.util.LinkedHashMap;
+import java.util.List;
+import java.util.Map;
+import java.util.Set;
+import java.util.UUID;
+import java.util.function.Function;
+
+/**
+ * What people do with an application, and what must come of it, as a file says. It names no request and
+ * no page, so the same file can judge both.
+ */
+public final class Scenarios {
+  /** @param failure what went wrong, or null */
+  public record Result(String scenario, String failure) {}
+
+  /**
+   * One thing that somebody does.
+   *
+   * @param as who acts, or null for somebody who is not signed in
+   * @param at the path of the resource
+   * @param item the name of the item, or null
+   * @param with what is entered, never null
+   * @param name what the new item is called from now on, or null
+   * @param then what the answer holds, or null
+   * @param refused the status, or 0 if the step must succeed
+   * @param property the property that the refusal is about, or null
+   */
+  record Step(int number, String as, Operation<?, ?> operation, String at, String item, ObjectNode with, String name,
+      JsonNode then, int refused, String property) {
+    @Override
+    public String toString() {
+      return "step " + number + " (" + (as == null ? "somebody" : as) + ": " + operation.segment() + " "
+          + (item == null ? at : item) + ")";
+    }
+  }
+
+  private static final ObjectMapper YAML = YAMLMapper.builder().enable(StreamReadFeature.STRICT_DUPLICATE_DETECTION)
+      .enable(DeserializationFeature.USE_BIG_DECIMAL_FOR_FLOATS).build();
+
+  private final Path file;
+  private final JsonNode tree;
+  private final InventedPersons persons;
+
+  private Scenarios(Path file, JsonNode tree, InventedPersons persons) {
+    this.file = file;
+    this.tree = tree;
+    this.persons = persons;
+  }
+
+  /** Throws if the file does not have the form of its schema. */
+  public static Scenarios read(Path file) throws IOException {
+    JsonNode tree = YAML.readTree(file.toFile());
+    try (InputStream schema = Scenarios.class.getResourceAsStream("/scenarios.schema.json")) {
+      throwProblems(file, JsonSchemaFactory.getInstance(VersionFlag.V202012).getSchema(schema).validate(tree).stream()
+          .map(Object::toString).sorted().toList());
+    }
+    return new Scenarios(file, tree,
+        tree.has("persons") ? InventedPersons.read(file.resolveSibling(tree.get("persons").asText())) : null);
+  }
+
+  /**
+   * Runs every scenario against an application of its own, which keeps its data in memory.
+   *
+   * @param registry all parts and hooks, with a store that uses the database of the given name
+   */
+  public List<Result> run(Path weaveFile, Function<String, Registry> registry) throws IOException {
+    Map<String, List<Step>> scenarios;
+    try (Weaver.Application application = application(weaveFile, registry)) {
+      scenarios = checked(application);
+    }
+    List<Result> results = new ArrayList<>();
+    for (var scenario : scenarios.entrySet()) {
+      try (Weaver.Application application = application(weaveFile, registry)) {
+        results.add(new Result(scenario.getKey(), new Visit(application).run(scenario.getValue())));
+      }
+    }
+    return results;
+  }
+
+  private Weaver.Application application(Path weaveFile, Function<String, Registry> registry) throws IOException {
+    Registry parts = registry.apply("scenario-" + UUID.randomUUID());
+    return Weaver.application(weaveFile, persons == null ? parts : parts.signIn(Visit.signIn(persons)));
+  }
+
+  private static void throwProblems(Path file, List<String> problems) {
+    if (!problems.isEmpty()) throw new IllegalArgumentException(file + ":\n- " + String.join("\n- ", problems));
+  }
+
+  /** A scenario with a wrong name would pass or fail for the wrong reason, so none of them runs. */
+  private Map<String, List<Step>> checked(Weaver.Application application) {
+    List<String> problems = new ArrayList<>();
+    Map<String, List<Step>> scenarios = new LinkedHashMap<>();
+    tree.get("scenarios").properties().forEach(scenario -> {
+      Map<String, String> items = new HashMap<>();
+      List<Step> steps = new ArrayList<>();
+      for (JsonNode says : scenario.getValue()) {
+        List<String> found = new ArrayList<>();
+        Step step = step(steps.size() + 1, says, application, items, found);
+        for (String problem : found) problems.add(scenario.getKey() + ": step " + (steps.size() + 1) + ": " + problem);
+        steps.add(step);
+        if (step != null && step.name() != null) items.put(step.name(), step.at());
+      }
+      scenarios.put(scenario.getKey(), steps);
+    });
+    if (problems.isEmpty()) offered(scenarios, problems);
+    throwProblems(file, problems);
+    return scenarios;
+  }
+
+  /** When nobody may do it at all, a refusal says nothing about the person. */
+  private static void offered(Map<String, List<Step>> scenarios, List<String> problems) {
+    Set<String> done = new HashSet<>();
+    scenarios.values().forEach(steps -> steps.stream().filter(step -> !isAboutPerson(step))
+        .forEach(step -> done.add(step.operation().segment() + " " + step.at())));
+    scenarios.forEach((name, steps) -> steps.stream().filter(Scenarios::isAboutPerson)
+        .filter(step -> !done.contains(step.operation().segment() + " " + step.at()))
+        .forEach(step -> problems.add(name + ": " + step + ": no scenario has a person who may do this")));
+  }
+
+  private static boolean isAboutPerson(Step step) {
+    return step.refused() == 401 || step.refused() == 403;
+  }
+
+  private Step step(int number, JsonNode says, Weaver.Application application, Map<String, String> items, List<String> problems) {
+    String as = says.path("as").asText(null);
+    if (as != null && (persons == null || persons.person(as) == null)) problems.add("there is no person " + as);
+    String verb = says.get("do").asText();
+    boolean onAll = verb.equals("create") || verb.equals("list");
+    String item = says.path("item").asText(null);
+    String at = item == null ? says.path("at").asText(null) : items.get(item);
+    if (onAll == (item != null) || at == null && item == null) {
+      problems.add(verb + (onAll ? " needs the path of a resource in 'at'" : " needs the name of an item in 'item'"));
+      return null;
+    }
+    if (at == null) {
+      problems.add("no step before names an item " + item);
+      return null;
+    }
+    Weaver.Woven woven = application.resources().get(at);
+    if (woven == null || !woven.resource().http()) {
+      problems.add("the contract has no resource " + at);
+      return null;
+    }
+    Resource resource = woven.resource();
+    Operation<?, ?> operation = resource.operations().stream().filter(one -> one.segment().equals(verb)).findFirst().orElse(null);
+    if (operation == null) {
+      problems.add("the contract offers no " + verb + " at " + at);
+      return null;
+    }
+    ObjectNode with = says.has("with") ? (ObjectNode) says.get("with") : YAML.createObjectNode();
+    checkInput(resource, operation, with, items, problems);
+    String name = says.path("name").asText(null);
+    if (name != null && operation != Operation.CREATE) problems.add("only a new item gets a name");
+    if (items.containsKey(name)) problems.add("there is an item " + name + " already");
+    JsonNode then = says.get("then");
+    if (then != null) checkAnswer(resource, operation, then, items, problems);
+    JsonNode refused = says.path("refused");
+    return new Step(number, as, operation, at, item, with, name, then,
+        refused.isObject() ? refused.get("status").asInt() : refused.asInt(0), refused.path("property").asText(null));
+  }
+
+  private static void checkInput(Resource resource, Operation<?, ?> operation, ObjectNode with, Map<String, String> items,
+      List<String> problems) {
+    Set<String> known = operation == Operation.LIST ? resource.parameters().keySet()
+        : operation == Operation.CREATE || operation == Operation.UPDATE ? resource.properties().keySet()
+        : operation.action && resource.actions().get(operation.segment()).input() != null
+            ? resource.actions().get(operation.segment()).input().properties().keySet() : Set.of();
+    with.properties().forEach(input -> {
+      if (!known.contains(input.getKey())) problems.add(operation.segment() + " takes no " + input.getKey());
+      if (input.getValue().isObject()) checkItem(input.getValue().get("item"), items, problems);
+    });
+  }
+
+  private static void checkAnswer(Resource resource, Operation<?, ?> operation, JsonNode then, Map<String, String> items,
+      List<String> problems) {
+    if (operation == Operation.DELETE) {
+      problems.add("a deletion answers nothing");
+    } else if (then.isArray() != (operation == Operation.LIST)) {
+      problems.add(operation == Operation.LIST ? "'then' of a list holds the names of items" : "'then' holds properties of the item");
+    } else if (then.isArray()) {
+      then.forEach(name -> checkItem(name, items, problems));
+    } else {
+      then.properties().forEach(expected -> {
+        if (!resource.properties().containsKey(expected.getKey())) problems.add("an item has no " + expected.getKey());
+        if (expected.getValue().isObject()) checkItem(expected.getValue().path("item"), items, problems);
+      });
+    }
+  }
+
+  private static void checkItem(JsonNode name, Map<String, String> items, List<String> problems) {
+    if (!items.containsKey(name.asText())) problems.add("no step before names an item " + name.asText());
+  }
+}

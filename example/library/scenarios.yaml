@@ -1,0 +1,22 @@
+# yaml-language-server: $schema=../../schema/scenarios.schema.json
+# The library has a rule in code, so a test runs these scenarios and not Start.
+scenarios:
+  A book is lent and comes back:
+    - { do: create, at: /books, with: { title: Dune, year: 1965 }, name: dune }
+    - { do: create, at: /members, with: { name: Ada }, name: ada }
+    - { do: create, at: /loans, with: { bookId: { item: dune }, memberId: { item: ada }, days: 14 }, name: loan, then: { status: requested } }
+    - { do: return, item: loan, refused: 409 }
+    - { do: approve, item: loan, then: { status: active, bookId: { item: dune } } }
+    - { do: reject, item: loan, refused: 409 }
+    - { do: return, item: loan, then: { status: returned } }
+
+  A loan runs for four weeks at most:
+    - { do: create, at: /loans, with: { bookId: b, memberId: m, days: 29 }, refused: 422 }
+    - { do: create, at: /loans, with: { bookId: b, memberId: m, days: 28 }, name: loan }
+
+  The librarian says no:
+    - { do: create, at: /loans, with: { bookId: b, memberId: m, days: 7 }, name: loan }
+    - { do: reject, item: loan, then: { status: rejected } }
+    - { do: approve, item: loan, refused: 409 }
+    - { do: list, at: /loans, with: { status: rejected }, then: [loan] }
+    - { do: list, at: /loans, with: { status: active }, then: [] }

@@ -1,0 +1,23 @@
+# yaml-language-server: $schema=../../schema/scenarios.schema.json
+# Nobody signs in here. "as" is missing, so everything is done by the same somebody.
+scenarios:
+  A task is finished once:
+    - { do: create, at: /tasks, with: { title: Water the plants }, name: plants, then: { status: open } }
+    - { do: finish, item: plants, then: { status: done } }
+    - { do: finish, item: plants, refused: 409 }
+    - { do: list, at: /tasks, then: [plants] }
+
+  A task needs a title:
+    - { do: create, at: /tasks, refused: { status: 400, property: title } }
+    - { do: create, at: /tasks, with: { title: Call Ada }, name: call }
+    - { do: update, item: call, with: { title: "" }, refused: { status: 400, property: title } }
+    - { do: update, item: call, with: { title: Call Ada back }, then: { title: Call Ada back, status: open } }
+    - { do: read, item: call, then: { title: Call Ada back } }
+
+  A deleted task is gone:
+    - { do: create, at: /tasks, with: { title: Old }, name: old }
+    - { do: create, at: /tasks, with: { title: New }, name: new }
+    - { do: delete, item: old }
+    - { do: read, item: old, refused: 404 }
+    - { do: update, item: old, with: { title: Back }, refused: 404 }
+    - { do: list, at: /tasks, then: [new] }

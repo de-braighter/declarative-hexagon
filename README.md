@@ -13,6 +13,7 @@ The idea is explained in the [concept](docs/concept.md), with the [measured comp
 | [`docs/concept.md`](docs/concept.md), [`docs/patterns.md`](docs/patterns.md) | The idea, the numbers, and the patterns beyond CRUD |
 | [`schema/weave.schema.json`](schema/weave.schema.json) | The form of the weave file as JSON Schema, for editors and for every language |
 | [`schema/migrations.schema.json`](schema/migrations.schema.json) | The form of the file that says what has happened to the data |
+| [`schema/scenarios.schema.json`](schema/scenarios.schema.json) | The form of the file that says what people do with an application |
 | [`schema/openapi`](schema/openapi) | The schemas of OpenAPI 3.0 and 3.1, against which every contract is checked at the start |
 | [`java`](java) | The skeleton, one module per aspect, see [below](#take-only-what-you-need). [`RestDelegate`](java/rest/src/main/java/cloud/debraighter/hexagon/rest/RestDelegate.java) and [`MessageDelegate`](java/messages/src/main/java/cloud/debraighter/hexagon/messages/MessageDelegate.java) are adapters, [`CrudDelegate`](java/crud/src/main/java/cloud/debraighter/hexagon/crud/CrudDelegate.java) and [`ApprovalDelegate`](java/approval/src/main/java/cloud/debraighter/hexagon/approval/ApprovalDelegate.java) hold the use cases, [`SqlStoreDelegate`](java/sql/src/main/java/cloud/debraighter/hexagon/sql/SqlStoreDelegate.java) the store |
 | [`example/shop`](example/shop) | CRUD with search, hooks and a replaced part. [`Shop`](java/examples/src/main/java/cloud/debraighter/hexagon/shop/Shop.java) holds only what is different |
@@ -190,6 +191,17 @@ Start example/expenses/weave.yaml --persons example/expenses/persons.yaml   # pr
 ```
 
 The address holds a key, and whoever has it can be any of these persons. So this is for trying only, on one machine. For real persons there is the module `security`: it [signs them in](docs/sign-in.md) at any provider of OpenID Connect. Under Spring Boot, [Spring Security](docs/spring.md#who-may-do-what) knows the persons. A message carries no person, and its receiver checks no role: whoever may write to a channel is trusted.
+
+## What must come of it
+
+[Scenarios](docs/scenarios.md) say what people do with an application, and what must come of it. `Start` runs them without a line of code:
+
+```yaml
+An expense needs a lead:
+  - { as: Sam, do: create, at: /expenses, with: { title: Train, amount: 12.5 }, name: train }
+  - { as: Sam, do: approve, item: train, refused: 403 }
+  - { as: Lea, do: approve, item: train, then: { status: approved } }
+```
 
 ## Data that lasts
 
