@@ -1,7 +1,9 @@
 package cloud.debraighter.hexagon.generator;
 
 import cloud.debraighter.hexagon.RuleBinding;
+import cloud.debraighter.hexagon.rules.DecisionArchive;
 import cloud.debraighter.hexagon.rules.Kernel;
+import java.nio.file.Path;
 import java.util.LinkedHashMap;
 import java.util.LinkedHashSet;
 import java.util.Map;
@@ -14,7 +16,12 @@ final class RuleCode {
 
   static Map<String, String> sharedClasses(RuleBinding binding) {
     Map<String, String> classes = new LinkedHashMap<>();
-    if (binding.composition() == null) {
+    if (binding.versioned() != null) {
+      addRule(classes, binding.versioned().selector());
+      binding.versioned().versions().values().forEach(rule -> addRule(classes, rule));
+      String name = className(binding);
+      classes.put(name, VersionSource.body(binding.versioned(), name));
+    } else if (binding.composition() == null) {
       addRule(classes, binding.plan());
     } else {
       binding.composition().order().forEach(rule -> addRule(classes, rule));
@@ -30,16 +37,30 @@ final class RuleCode {
   }
 
   private static String className(RuleBinding binding) {
+    if (binding.versioned() != null) return "Versioned_" + binding.name();
     return binding.composition() == null ? CompositionSource.ruleClass(binding.plan().name())
         : "Composition_" + binding.name();
   }
 
   static String write(String name, String type, RuleBinding binding, Map<String, Field> fields,
-      Set<String> managed, boolean http) {
+      Set<String> managed, boolean http, Path project) {
     String message = "Rule '" + binding.name() + "'";
     StringBuilder body = new StringBuilder("final class " + name + " {\n")
-        .append("  private ").append(name).append("() {}\n\n")
-        .append("  static ").append(binding.hasOutputs() ? type : "void").append(" check(").append(type).append(" proposal")
+        .append("  private ").append(name).append("() {}\n\n");
+    binding.inputs().forEach((argument, source) -> {
+      if (source.kind() == RuleBinding.Kind.JSON_LOGIC) {
+        var provider = source.provider();
+        body.append("  private static final JsonLogicProvider provider_").append(argument)
+            .append(" = new JsonLogicProvider(").append(documentLiteral(provider.document())).append(", ")
+            .append(RuleSource.types(provider.inputs())).append(", ").append(RuleSource.type(provider.returns())).append(");\n");
+      }
+    });
+    if (binding.archive() != null) {
+      body.append("  private static final Map<String, String> RELEASE_DOCUMENTS = DecisionArchive.documents(DecisionArchive.class, ")
+          .append(Names.string(archiveResource(binding))).append(", ")
+          .append(Names.string(DecisionArchive.documentId(binding.versioned().documents()))).append(");\n");
+    }
+    body.append("  static ").append(binding.hasOutputs() ? type : "void").append(" check(").append(type).append(" proposal")
         .append(binding.usesStored() ? ", " + type + " stored" : "").append(") {\n")
         .append("    if (proposal == null) throw new IllegalStateException(")
         .append(Names.string(message + " needs a proposal")).append(");\n");
@@ -48,7 +69,16 @@ final class RuleCode {
           .append(Names.string(message + " needs a stored item")).append(");\n");
     }
     body.append("    try {\n")
-        .append("      Object result = run(").append(facts(binding, fields)).append(");\n");
+        .append("      Map<String, Object> facts = ").append(facts(binding, fields)).append(";\n")
+        .append("      Object result = run(facts);\n");
+    if (binding.archive() != null) {
+      body.append("      String evidence = DecisionArchive.at(").append(archivePath(binding, project))
+          .append(").record(").append(Names.string(binding.versioned().release()))
+          .append(", RELEASE_DOCUMENTS, ").append(Names.string(binding.name())).append(", facts, result, ")
+          .append(stringMap(binding.inputDescriptions())).append(", ").append(Names.string(binding.allow())).append(", ")
+          .append(stringMap(binding.outputPaths())).append(");\n")
+          .append("      result = DecisionArchive.withEvidence(result, evidence);\n");
+    }
     if (binding.allow() != null) {
       String verdict = binding.allow().equals("$") ? "result" : "RuleOutput.select(result, " + Names.string(binding.allow()) + ")";
       body.append("      if (!Kernel.bool(").append(verdict).append(")) {\n")
@@ -67,8 +97,7 @@ final class RuleCode {
     if (binding.usesStored() || !managed.isEmpty()) {
       var properties = new LinkedHashSet<String>(managed);
       properties.add("id");
-      binding.inputs().values().stream().filter(source -> source.kind() == RuleBinding.Kind.PROPOSED)
-          .map(RuleBinding.Source::property).forEach(properties::add);
+      properties.addAll(binding.proposedProperties());
       body.append(approval("ensureApproved", type, properties, fields, http));
     }
     body.append("\n  public static Object run(Map<String, ?> facts) {\n    return ")
@@ -103,15 +132,46 @@ final class RuleCode {
   }
 
   private static String facts(RuleBinding binding, Map<String, Field> fields) {
-    return binding.inputs().entrySet().stream().map(entry -> {
-      var input = entry.getValue();
-      String source = switch (input.kind()) {
-        case PROPOSED -> property(fields.get(input.property()), "proposal");
-        case STORED -> property(fields.get(input.property()), "stored");
-        case CONTEXT -> literal(input.value());
-      };
-      return Names.string(entry.getKey()) + ", " + source;
-    }).collect(Collectors.joining(", ", "Kernel.record(", ")"));
+    return arguments(binding.inputs(), fields);
+  }
+
+  private static String arguments(Map<String, RuleBinding.Source> inputs, Map<String, Field> fields) {
+    return inputs.entrySet().stream().map(entry -> Names.string(entry.getKey()) + ", "
+        + argument(entry.getKey(), entry.getValue(), fields)).collect(Collectors.joining(", ", "Kernel.record(", ")"));
+  }
+
+  private static String argument(String name, RuleBinding.Source input, Map<String, Field> fields) {
+    return switch (input.kind()) {
+      case PROPOSED -> property(fields.get(input.property()), "proposal");
+      case STORED -> property(fields.get(input.property()), "stored");
+      case CONTEXT -> literal(input.value());
+      case JSON_LOGIC -> "provider_" + name + ".run(" + arguments(input.arguments(), fields) + ")";
+    };
+  }
+
+  static String archiveResource(RuleBinding binding) {
+    return "archive-" + binding.versioned().release() + ".data";
+  }
+
+  private static String archivePath(RuleBinding binding, Path project) {
+    try {
+      return "java.nio.file.Path.of(" + Names.string(project.toAbsolutePath().normalize()
+          .relativize(binding.archive()).toString().replace('\\', '/')) + ")";
+    } catch (IllegalArgumentException differentRoot) {
+      return "null";
+    }
+  }
+
+  private static String stringMap(Map<String, String> map) {
+    return map.entrySet().stream().map(entry -> "Map.entry(" + Names.string(entry.getKey()) + ", "
+        + documentLiteral(entry.getValue()) + ")").collect(Collectors.joining(", ", "Map.ofEntries(", ")"));
+  }
+
+  private static String documentLiteral(String document) {
+    if (document.length() <= 8000) return Names.string(document);
+    return java.util.stream.IntStream.range(0, (document.length() + 7999) / 8000)
+        .mapToObj(index -> Names.string(document.substring(index * 8000, Math.min(document.length(), (index + 1) * 8000))))
+        .collect(Collectors.joining(", ", "String.join(\"\", ", ")"));
   }
 
   private static String property(Field field, String item) {

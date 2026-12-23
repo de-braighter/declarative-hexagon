@@ -38,7 +38,9 @@ public final class RuleSource {
     String body = body(plan, className);
     Map<Path, String> sources = new LinkedHashMap<>();
     sources.put(folder.resolve("rulekernel/Kernel.java"), helperSource(helperPackage, MARK));
-    sources.put(folder.resolve(className + ".java"), Source.file(header, packageName, Map.of("Kernel", helperPackage), body));
+    sources.put(folder.resolve("rulekernel/ExactValues.java"), helperSource("ExactValues", helperPackage, MARK));
+    sources.put(folder.resolve(className + ".java"), Source.file(header, packageName,
+        Map.of("Kernel", helperPackage, "ExactValues", helperPackage), body));
     return sources;
   }
 
@@ -47,7 +49,7 @@ public final class RuleSource {
       if (!Names.valid(part)) throw new IllegalArgumentException("Invalid package: " + packageName);
     }
     if (!Names.valid(className) || Source.knows(className)
-        || Set.of("Kernel", "Object", "String", "var", "yield", "record", "sealed", "permits").contains(className)) {
+        || Set.of("Kernel", "ExactValues", "RuleOutput", "Object", "String", "var", "yield", "record", "sealed", "permits").contains(className)) {
       throw new IllegalArgumentException("Invalid generated rule class: " + className);
     }
   }

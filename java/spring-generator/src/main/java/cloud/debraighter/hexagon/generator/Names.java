@@ -25,6 +25,8 @@ final class Names {
   static String type(String name, String suffix) {
     String type = type(name);
     return Source.knows(type) || type.equals("Page") || type.equals("MessageBroker") || type.equals("Kernel") || type.equals("RuleOutput")
+        || type.equals("ExactValues")
+        || type.equals("DecisionArchive") || type.equals("JsonLogicProvider")
         || javaLang(type) ? type + suffix : type;
   }
 

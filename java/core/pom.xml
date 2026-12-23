@@ -27,6 +27,22 @@
       <artifactId>json-schema-validator</artifactId>
       <version>1.5.9</version>
     </dependency>
+    <dependency>
+      <groupId>io.github.jamsesso</groupId>
+      <artifactId>json-logic-java</artifactId>
+      <version>1.1.0</version>
+      <exclusions>
+        <exclusion>
+          <groupId>com.google.code.gson</groupId>
+          <artifactId>gson</artifactId>
+        </exclusion>
+      </exclusions>
+    </dependency>
+    <dependency>
+      <groupId>com.google.code.gson</groupId>
+      <artifactId>gson</artifactId>
+      <version>2.14.0</version>
+    </dependency>
   </dependencies>
 
   <build>
@@ -40,7 +56,10 @@
         <directory>src/main/java</directory>
         <includes>
           <include>cloud/debraighter/hexagon/rules/Kernel.java</include>
+          <include>cloud/debraighter/hexagon/rules/ExactValues.java</include>
           <include>cloud/debraighter/hexagon/rules/RuleOutput.java</include>
+          <include>cloud/debraighter/hexagon/rules/JsonLogicProvider.java</include>
+          <include>cloud/debraighter/hexagon/rules/DecisionArchive.java</include>
         </includes>
       </resource>
     </resources>

@@ -10,6 +10,7 @@ import cloud.debraighter.hexagon.Resource;
 import cloud.debraighter.hexagon.RuleBinding;
 import cloud.debraighter.hexagon.SearchParameters;
 import com.fasterxml.jackson.databind.JsonNode;
+import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.LinkedHashMap;
 import java.util.LinkedHashSet;
@@ -30,6 +31,7 @@ final class ResourceCode {
   private final Map<String, Channels.Channel> channels;
   private final boolean http;
   private final List<String> problems;
+  private final Path project;
 
   private final String type;
   private final String item;
@@ -45,11 +47,12 @@ final class ResourceCode {
   private final Map<String, Kind> hooks = new TreeMap<>();
   private final Set<String> placed = new TreeSet<>();
 
-  ResourceCode(Resource resource, Map<String, Channels.Channel> channels, boolean http, List<String> problems) {
+  ResourceCode(Resource resource, Map<String, Channels.Channel> channels, boolean http, List<String> problems, Path project) {
     this.resource = resource;
     this.channels = channels;
     this.http = http;
     this.problems = problems;
+    this.project = project;
     this.type = Names.type(resource.name(), "Item");
     this.item = Names.variable(resource.name(), "Item");
     if (!Names.valid(type)) problems.add(resource.path() + ": the schema '" + resource.name() + "' has no name in Java");
@@ -118,7 +121,7 @@ final class ResourceCode {
     });
     resource.ruleBindings().forEach((name, binding) -> {
       if (!Names.valid(hookType(name))) problems.add(resource.path() + ": the hook '" + name + "' has no name in Java");
-      add(hookType(name), RuleCode.write(hookType(name), type, binding, fields, resource.managedOutputs(), http));
+      add(hookType(name), RuleCode.write(hookType(name), type, binding, fields, resource.managedOutputs(), http, project));
     });
     for (String key : resource.hookNames().keySet()) {
       if (!placed.contains(key)) problems.add(resource.path() + ": the readable code has no place for the hook " + key);

@@ -90,13 +90,13 @@ class RuleCompositionTest {
         rejectInvalidFacts(compositions.get(policy), generated, policy);
       }
       assertEquals("Accept", tightened.get("renewal").run(EXAMPLE));
-      for (String consumer : List.of("offer", "decision", "renewal", "protectedRenewal")) {
+      for (String consumer : List.of("offer", "decision", "renewal", "protectedRenewal", "manualRenewal")) {
         var plan = tightenedGraph.get(consumer);
         Map<String, Object> facts = withSigned(plan, EXAMPLE, true);
         reject(plan, generated.loadClass(packageName("tightened") + "." + className(consumer)), facts,
             "outside domain");
       }
-      System.out.println("Runtime and generated Java matched seven renewal consumers across 720 scenarios and three discount policies.");
+      System.out.println("Runtime and generated Java matched eight renewal consumers across 720 scenarios and three discount policies.");
     }
   }
 
@@ -110,6 +110,8 @@ class RuleCompositionTest {
     Map<String, Object> expected = Map.of("offer", offer, "decision", decision, "activation", activate,
         "review", review, "instructions", instructions, "renewal", assessment,
         "protectedRenewal", Map.of("assessment", assessment, "allowed", activate,
+            "previousCapCents", number(facts.get("listCents").toString())),
+        "manualRenewal", Map.of("assessment", assessment, "allowed", activate, "decision", decision,
             "previousCapCents", number(facts.get("listCents").toString())));
 
     for (var graph : graphs.entrySet()) {
@@ -125,6 +127,7 @@ class RuleCompositionTest {
     var supplied = new LinkedHashMap<>(facts);
     if (plan.inputs().containsKey("signed")) supplied.put("signed", signed);
     if (plan.inputs().containsKey("previousCapCents")) supplied.put("previousCapCents", facts.get("listCents"));
+    if (plan.inputs().containsKey("manual")) supplied.put("manual", false);
     return supplied;
   }
 

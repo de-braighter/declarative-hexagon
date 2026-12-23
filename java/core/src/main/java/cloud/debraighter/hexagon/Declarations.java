@@ -35,7 +35,7 @@ import java.util.stream.Stream;
  */
 public record Declarations(Map<String, Resource> resources, Map<String, Channels.Channel> channels, List<String> problems) {
   /** The weave file. */
-  record WeaveFile(String openapi, String asyncapi, String rules, String compositions,
+  record WeaveFile(String openapi, String asyncapi, String rules, String compositions, String pins, String archive,
       Map<String, JsonNode> context, Resource.Delegates delegates, Map<String, Special> resources) {}
 
   /** What is different about one resource. Everything is optional. */
@@ -89,7 +89,9 @@ public record Declarations(Map<String, Resource> resources, Map<String, Channels
     Rules rules = Rules.compile(
         file.rules() == null ? null : weaveFile.resolveSibling(file.rules()),
         file.compositions() == null ? null : weaveFile.resolveSibling(file.compositions()),
-        ruleSchemas, file.context());
+        file.pins() == null ? null : weaveFile.resolveSibling(file.pins()),
+        ruleSchemas, file.context(), weaveFile,
+        file.archive() == null ? null : weaveFile.resolveSibling(file.archive()).toAbsolutePath().normalize());
     Declarations declarations = new Declarations(new TreeMap<>(), channels, problems);
 
     Set<String> paths = new TreeSet<>(contract.keySet());

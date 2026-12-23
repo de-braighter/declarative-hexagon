@@ -99,3 +99,12 @@ components:
         assessment: {$ref: "#/components/schemas/Renewal"}
         allowed: {type: boolean}
         previousCapCents: {type: integer}
+    ManualRenewal:
+      type: object
+      additionalProperties: false
+      required: [assessment, allowed, previousCapCents, decision]
+      properties:
+        assessment: {$ref: "#/components/schemas/Renewal"}
+        allowed: {type: boolean}
+        previousCapCents: {type: integer}
+        decision: {type: string, enum: *routes}

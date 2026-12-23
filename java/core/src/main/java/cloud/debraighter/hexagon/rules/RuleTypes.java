@@ -26,6 +26,11 @@ final class RuleTypes {
     this.schemas = Map.copyOf(schemas);
   }
 
+  RuleTypes(Map<String, Path> schemas, Map<String, Map<String, Object>> snapshots) {
+    this(schemas);
+    documents.putAll(snapshots);
+  }
+
   /** The scalar contract must be completely enforced at the storage boundary. */
   static Type outputType(Map<String, Object> schema) {
     Type result = new RuleTypes(Map.of()).shape(Map.of(), schema, new LinkedHashSet<>());
@@ -57,9 +62,11 @@ final class RuleTypes {
       return Type.scalar(scalar);
     }
     String document = name.substring(0, marker);
-    require(schemas.containsKey(document), "unknown schema reference '" + name + "'");
+    require(schemas.containsKey(document) || documents.containsKey(document), "unknown schema reference '" + name + "'");
     try {
       Map<String, Object> root = documents.computeIfAbsent(document, this::readSchema);
+      require(root.get("openapi") instanceof String version && version.startsWith("3.1."),
+          "expected an OpenAPI 3.1 document");
       return resolve(root, name.substring(marker + 1), new LinkedHashSet<>());
     } catch (IllegalArgumentException failure) {
       throw new IllegalArgumentException("schema reference '" + name + "': " + failure.getMessage(), failure);

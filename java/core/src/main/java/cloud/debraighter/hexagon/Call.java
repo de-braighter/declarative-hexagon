@@ -57,11 +57,8 @@ public final class Call<I, O> {
   void approve(RuleBinding binding, ObjectNode result) {
     ObjectNode proposal = (ObjectNode) input;
     rememberIdentity();
-    binding.inputs().values().forEach(source -> {
-      if (source.kind() == RuleBinding.Kind.PROPOSED) {
-        approved.putIfAbsent(source.property(), proposal.path(source.property()).deepCopy());
-      }
-    });
+    binding.proposedProperties().forEach(property ->
+        approved.putIfAbsent(property, proposal.path(property).deepCopy()));
     managedResult = Objects.requireNonNull(result, "rule result").deepCopy();
   }
 

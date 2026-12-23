@@ -4,38 +4,88 @@ import cloud.debraighter.hexagon.rules.Kernel;
 import cloud.debraighter.hexagon.rules.Kernel.Plan;
 import cloud.debraighter.hexagon.rules.RuleComposition;
 import cloud.debraighter.hexagon.rules.RuleOutput;
+import cloud.debraighter.hexagon.rules.VersionedPlan;
+import cloud.debraighter.hexagon.rules.JsonLogicProvider;
+import cloud.debraighter.hexagon.rules.DecisionArchive;
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.node.JsonNodeFactory;
 import com.fasterxml.jackson.databind.node.ObjectNode;
 import java.math.BigDecimal;
+import java.nio.file.Path;
 import java.util.Collections;
 import java.util.LinkedHashMap;
 import java.util.Map;
 import java.util.TreeMap;
+import java.util.Set;
+import java.util.TreeSet;
 
 /** Checked inputs, verdict and managed outputs shared by the weaver and code generator. */
 public record RuleBinding(String name, Map<String, Source> inputs, Plan plan, RuleComposition composition,
-    String allow, Map<String, RuleOutput> outputs) {
-  public enum Kind { PROPOSED, STORED, CONTEXT }
+    VersionedPlan versioned, String allow, Map<String, RuleOutput> outputs, Path archive) {
+  public enum Kind { PROPOSED, STORED, CONTEXT, JSON_LOGIC }
 
   /** A property of the proposal or stored item, or a fixed scalar fact from the weave file. */
-  public record Source(Kind kind, String property, Object value) {
+  public record Source(Kind kind, String property, Object value, JsonLogicProvider provider, Map<String, Source> arguments) {
+    public Source {
+      arguments = Collections.unmodifiableMap(new TreeMap<>(arguments));
+    }
+
+    public Source(Kind kind, String property, Object value) {
+      this(kind, property, value, null, Map.of());
+    }
+
     Object read(ObjectNode proposal, ObjectNode stored) {
       return switch (kind) {
         case PROPOSED -> scalar(proposal == null ? null : proposal.path(property));
         case STORED -> scalar(stored == null ? null : stored.path(property));
         case CONTEXT -> value;
+        case JSON_LOGIC -> {
+          Map<String, Object> facts = new LinkedHashMap<>();
+          arguments.forEach((name, source) -> facts.put(name, source.read(proposal, stored)));
+          yield provider.run(facts);
+        }
       };
+    }
+
+    boolean usesStored() {
+      return kind == Kind.STORED || arguments.values().stream().anyMatch(Source::usesStored);
+    }
+
+    void proposedProperties(Set<String> properties) {
+      if (kind == Kind.PROPOSED) properties.add(property);
+      arguments.values().forEach(source -> source.proposedProperties(properties));
+    }
+
+    String description() {
+      if (kind != Kind.JSON_LOGIC) return kind.name().toLowerCase(java.util.Locale.ROOT) + "." + property;
+      return "jsonLogic:" + provider.document() + " inputs:" + descriptions(arguments);
     }
   }
 
   public RuleBinding {
     inputs = Collections.unmodifiableMap(new TreeMap<>(inputs));
     outputs = Collections.unmodifiableMap(new TreeMap<>(outputs == null ? Map.of() : outputs));
-    if (allow == null && outputs.isEmpty()) allow = "$";
-    if ((plan == null) == (composition == null)) {
-      throw new IllegalArgumentException("Expected exactly one rule or composition");
+    if (versioned != null) {
+      if (allow != null && !allow.equals("allowed")) throw new IllegalArgumentException("Versioned binding requires allow: allowed");
+      allow = "allowed";
+    } else if (allow == null && outputs.isEmpty()) {
+      allow = "$";
     }
+    int selected = (plan == null ? 0 : 1) + (composition == null ? 0 : 1) + (versioned == null ? 0 : 1);
+    if (selected != 1) {
+      throw new IllegalArgumentException("Expected exactly one rule, composition or selector");
+    }
+    if (archive != null && versioned == null) throw new IllegalArgumentException("Only versioned decisions can be archived");
+  }
+
+  public RuleBinding(String name, Map<String, Source> inputs, Plan plan, RuleComposition composition,
+      VersionedPlan versioned, String allow, Map<String, RuleOutput> outputs) {
+    this(name, inputs, plan, composition, versioned, allow, outputs, null);
+  }
+
+  public RuleBinding(String name, Map<String, Source> inputs, Plan plan, RuleComposition composition,
+      String allow, Map<String, RuleOutput> outputs) {
+    this(name, inputs, plan, composition, null, allow, outputs);
   }
 
   public RuleBinding(String name, Map<String, Source> inputs, Plan plan, RuleComposition composition) {
@@ -53,7 +103,33 @@ public record RuleBinding(String name, Map<String, Source> inputs, Plan plan, Ru
   }
 
   public boolean usesStored() {
-    return inputs.values().stream().anyMatch(source -> source.kind() == Kind.STORED);
+    return inputs.values().stream().anyMatch(Source::usesStored);
+  }
+
+  public boolean usesJsonLogic() {
+    return inputs.values().stream().anyMatch(source -> source.kind() == Kind.JSON_LOGIC);
+  }
+
+  public Set<String> proposedProperties() {
+    Set<String> properties = new TreeSet<>();
+    inputs.values().forEach(source -> source.proposedProperties(properties));
+    return Collections.unmodifiableSet(properties);
+  }
+
+  public Map<String, String> inputDescriptions() {
+    return descriptions(inputs);
+  }
+
+  private static Map<String, String> descriptions(Map<String, Source> sources) {
+    Map<String, String> descriptions = new TreeMap<>();
+    sources.forEach((name, source) -> descriptions.put(name, source.description()));
+    return descriptions;
+  }
+
+  public Map<String, String> outputPaths() {
+    Map<String, String> paths = new TreeMap<>();
+    outputs.forEach((name, output) -> paths.put(name, output.path()));
+    return paths;
   }
 
   public boolean hasOutputs() {
@@ -67,19 +143,62 @@ public record RuleBinding(String name, Map<String, Source> inputs, Plan plan, Ru
 
   /** Evaluate the rule, check its verdict and project detached values for the write. */
   ObjectNode apply(ObjectNode proposal, ObjectNode stored) {
+    return apply(proposal, stored, true);
+  }
+
+  /** Startup examples execute the same binding without recording an operational decision. */
+  void check(ObjectNode proposal, ObjectNode stored, boolean expectedAllowed, ObjectNode expectedOutputs) {
+    try {
+      ObjectNode actual = apply(proposal, stored, false);
+      if (!expectedAllowed) throw new IllegalArgumentException("expected a rejected proposal");
+      if (!actual.properties().stream().map(Map.Entry::getKey).collect(java.util.stream.Collectors.toSet())
+          .equals(expectedOutputs.properties().stream().map(Map.Entry::getKey).collect(java.util.stream.Collectors.toSet()))) {
+        throw new IllegalArgumentException("expected the mapped output fields " + outputs.keySet());
+      }
+      expectedOutputs.properties().forEach(field -> {
+        if (!Kernel.value(scalar(actual.get(field.getKey()))).equals(Kernel.value(scalar(field.getValue())))) {
+          throw new IllegalArgumentException("unexpected example output '" + field.getKey() + "'");
+        }
+      });
+    } catch (Problem rejection) {
+      if (rejection.status != 422 || expectedAllowed || !expectedOutputs.isEmpty()) {
+        throw new IllegalArgumentException("expected an approved proposal with its outputs", rejection);
+      }
+    } catch (IllegalStateException failure) {
+      throw new IllegalArgumentException("binding example could not be evaluated", failure);
+    }
+  }
+
+  private ObjectNode apply(ObjectNode proposal, ObjectNode stored, boolean record) {
     Map<String, Object> facts = new LinkedHashMap<>();
     try {
       inputs.forEach((argument, source) -> facts.put(argument, source.read(proposal, stored)));
-      Object result = composition == null ? plan.run(facts) : composition.run(facts);
+      Object result = evaluate(facts);
+      if (archive != null) {
+        String evidence = record
+            ? DecisionArchive.at(archive).record(versioned.release(), versioned.documents(),
+                name, facts, result, inputDescriptions(), allow, outputPaths())
+            : DecisionArchive.identify(versioned.release(), versioned.documents(),
+                name, facts, result, inputDescriptions(), allow, outputPaths());
+        result = DecisionArchive.withEvidence(result, evidence);
+      }
       if (allow != null && !Kernel.bool(RuleOutput.select(result, allow))) {
         throw Problem.ruleViolated("Rule '" + name + "' rejected the proposal");
       }
       ObjectNode values = JsonNodeFactory.instance.objectNode();
-      outputs.forEach((property, output) -> values.set(property, outputNode(output.convert(result))));
+      for (var output : outputs.entrySet()) {
+        values.set(output.getKey(), outputNode(output.getValue().convert(result)));
+      }
       return values;
     } catch (IllegalArgumentException error) {
       throw new IllegalStateException("Rule '" + name + "' could not be evaluated", error);
     }
+  }
+
+  public Object evaluate(Map<String, ?> facts) {
+    if (versioned != null) return versioned.run(facts);
+    if (composition != null) return composition.run(facts);
+    return plan.run(facts);
   }
 
   private static JsonNode outputNode(Object value) {

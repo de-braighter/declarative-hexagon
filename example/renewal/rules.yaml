@@ -136,3 +136,14 @@ exceptionRoute:
   inputs: {route: *routes, manual: boolean}
   returns: *routes
   result: "'Review' if manual and route == 'Accept' else route"
+
+manualRenewal:
+  inputs:
+    protectedRenewal: openapi#/components/schemas/ProtectedRenewal
+    exceptionRoute: *routes
+  returns: openapi#/components/schemas/ManualRenewal
+  result:
+    assessment: protectedRenewal.assessment
+    allowed: protectedRenewal.allowed and exceptionRoute == 'Accept'
+    previousCapCents: protectedRenewal.previousCapCents
+    decision: exceptionRoute

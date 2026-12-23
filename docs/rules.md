@@ -87,10 +87,16 @@ Each binding supplies exactly the declared argument names. The supported points 
 | `proposed.<property>` | A required writable scalar field of the validated proposal. |
 | `stored.<property>` | A required readable scalar field from the existing row identified by the request. Only before-update with CRUD and SQL delegates may use this source. |
 | `context.<name>` | A fixed scalar fact declared in the top-level `context` map in Weave. |
+| `{jsonLogic: document.json, inputs: {code: proposed.code}}` | A named rule input computed by an explicit JsonLogic provider over checked scalar sources. |
 
 Each field must be non-null and supply values within the rule's declared input contract, including any enumeration and value bounds.
 Context values are checked against the contract at load time. They are fixed for each loaded release.
 Invalid rules or bindings stop the application or generation. Request schema errors return HTTP 400 before the rule runs.
+
+A binding may declare independent startup examples with `checks`. Each example supplies the proposed and, where needed, stored facts, the expected `allowed` verdict and the expected `outputs`.
+The expected outputs of an approved example cover every mapped property. A refusal has no outputs.
+Both runtime startup and code generation execute the same checked binding against these examples. The examples do not record operational decision evidence.
+The [binding example tests](../java/spring-examples/src/test/java/cloud/debraighter/hexagon/examples/BindingExamplesTest.java) catch a type-correct swap of previous duration with proposed duration, and a change in the output mapping.
 
 ## Binding and storing the result
 
@@ -267,8 +273,136 @@ The [composition tests](../java/spring-examples/src/test/java/cloud/debraighter/
 The tests also tighten a constituent guard and attempt to supply a fabricated intermediate result. Both execution paths reject these inputs.
 
 The composition API executes decisions and generates independent Java code. Weave may bind its verdict and scalar managed outputs to a write.
-Policy version selection, historical policy archives and delivery recovery remain separate work.
-An explicit JsonLogic provider is also outside this implementation.
+
+## Select and retain a rule version
+
+The [versioned renewal example](../example/versioned-renewal/weave.yaml) selects a named predicate from a closed enumeration in the rule library.
+The `pins` document identifies the accepted immutable predicate definitions. Keep the trusted predecessor pins and add a new name and pin for a new predicate.
+`VersionedRules.fingerprints` calculates candidate fingerprints. Startup checks each trusted pin against the actual predicate and rejects a selector that names an unpinned version.
+A release pipeline may call `VersionedRules.load(rules, pins, schemas, predecessorPins)` with independently retained pins to enforce continuity across releases.
+The scalar predicate hashes match the original exploration. A schema reference also pins the resolved type contract.
+
+```yaml
+openapi: openapi.yaml
+rules: rules.yaml
+pins: pins.json
+archive: archive
+context:
+  day: 200
+  operation: Amend
+  protection: Term
+resources:
+  /contracts:
+    hooks:
+      usecase.beforeCreate: newTerm
+      usecase.beforeUpdate: reviseTerm
+    ruleBindings:
+      newTerm:
+        selector: newAgreement
+        inputs: {day: context.day, months: proposed.months, pause: proposed.pause}
+        allow: allowed
+        store: {agreedVersion: version, lastRelease: release, lastEvidence: evidence}
+      reviseTerm:
+        selector: existingAgreement
+        inputs:
+          day: context.day
+          operation: context.operation
+          protection: context.protection
+          agreedVersion: stored.agreedVersion
+          previousMonths: stored.months
+          previousPause: stored.pause
+          months: proposed.months
+          pause: proposed.pause
+        allow: allowed
+        store: {agreedVersion: version, lastRelease: release, lastEvidence: evidence}
+```
+
+The selector returns a member of its declared version enumeration. Each candidate predicate must accept the same proposal contract.
+Shared selector inputs must match exactly. Only the selected predicate executes.
+The versioned result contains `version`, `allowed`, `release` and the checked `facts`. The same output mapping stores the business version and the release identifier with the terms.
+Map `agreedVersion: facts.agreedVersion` to retain the previous version after a new approval.
+
+| Effective day | Version | Calculation |
+| --- | --- | --- |
+| 0–99 | V1 | Active months at most 60 |
+| 100–199 | V2 | Active months at most 48 |
+| 200 onward | V3 | Active and pause months together at most 48 |
+
+Term protection retains a previous version for unchanged duration terms. Agreement protection retains it for amendments. Renewal uses the current version.
+These applicability choices are expressed in the selector YAML. The context is fixed per loaded release.
+Both runtime and independent generated code select the same pinned version and produce the same result.
+
+The optional `archive` directory records successful policy evaluations including business refusals. It contains immutable content-addressed release documents and exact decision evidence.
+Each entry retains the selected version, checked facts, input descriptions, verdict selector and output mapping. The archive captures evaluation evidence before the conditional business write.
+An archived binding also exposes `evidence`, the identifier of that record. The saved row can identify its exact decision as well as the policy release.
+Its private revision remains a separate concurrency precondition.
+The runtime resolves an archive path relative to Weave. The generated application resolves its default path relative to its project working directory.
+The system property `hexagon.archive.dir` may redirect both to another directory. Set it in deployment when launching generated code from another working directory or when generating across filesystem roots.
+
+```java
+var archive = new DecisionArchive(Path.of("archive"));
+for (String id : archive.decisions()) {
+    var replay = VersionedReplay.replay(archive, id);
+    System.out.println(replay.result());
+}
+```
+
+Replay verifies the content addresses, recompiles the archived sources with their original pins, and compares the exact result.
+Use the evidence identifier from the business record. A caller may also supply independently trusted release IDs to `replay(archive, id, trustedReleases)`.
+The archive relies on externally retained identifiers and filesystem access controls for authenticity.
+After installing the Java modules, list and replay evidence using `VersionedReplay` as an executable entry point.
+
+```sh
+cd java
+mvn -q exec:java -pl core -Dexec.skip=false \
+  -Dexec.mainClass=cloud.debraighter.hexagon.rules.VersionedReplay \
+  -Dexec.args="../example/versioned-renewal/archive"
+```
+
+Append a saved evidence identifier to the argument to reproduce that decision. Optional trailing release identifiers constrain replay to those releases.
+The [versioned HTTP tests](../java/spring-examples/src/test/java/cloud/debraighter/hexagon/examples/VersionedRenewalTest.java) retain the original V2 acceptance and replay it after a calendar correction selects V3 for the same facts.
+The archive requires a compatible runtime. Application migrations supply newly required historical business facts.
+
+## Explicit JsonLogic
+
+Declare a JsonLogic document as the source of one argument to a rule or composition. The provider supplies a typed scalar to the existing expression language.
+
+```yaml
+manual:
+  jsonLogic: manual.json
+  inputs: {code: proposed.title}
+```
+
+In the [renewal example](../example/renewal/manual.json), the provider tests whether the application code starts with `MAN-`.
+Use the `manualRenewal` composition and add the above source to the `activateRenewal` inputs. Its verdict retains the ordinary decision and sends otherwise accepted manual requests to review.
+Both execution paths validate the declared provider sources and result. A provider evaluation error stops the decision.
+The [JsonLogic Java library](https://github.com/jamsesso/json-logic-java) 1.1.0 executes the explicitly selected formula with its own JavaScript-style arithmetic. Inputs and results must cross the checked scalar boundary. Floating-point calculations retain the result of the external library, including binary rounding effects.
+Unsafe integers and non-finite or non-round-tripping decimals are rejected at that boundary. The pure operator set is checked at load time.
+The generated application adds the library and Gson dependency when it uses the provider.
+
+## Resume a chunked calculation
+
+An eligible ordered array fold may consume one complete delivery or a sequence of chunks. The rule retains exact inputs and accumulator values.
+The interpreted plan and generated class both expose `advance(checkpoint, page)` and `finishCheckpoint(checkpoint)`.
+A null checkpoint begins a run. The successor checkpoint carries the exact accumulator, fixed context and rule identity. A changed rule or fixed context fails the next step.
+
+```java
+String checkpoint = rule.advance(null, firstPage);
+checkpoint = rule.advance(checkpoint, secondPage);
+Object result = rule.finishCheckpoint(checkpoint);
+```
+
+The [chunk example](../example/chunks/weave.yaml) uses a registered batch use case. A shared `ChunkWorker` accepts the chosen fold, a source port and a durable checkpoint port.
+The H2 adapters `VersionedChunkSource` and `SqlChunkCheckpoint` commit independently. The source pins a versioned ordered view and returns an opaque continuation.
+An outstanding delivery can be retried unchanged. The worker saves its exact checkpoint and successor before requesting that successor.
+The successor request acknowledges the previous delivery. After storing the final result, the worker acknowledges the last delivery explicitly.
+The source retains historical versions needed by active readers and may collect a retired version after every relevant cursor passes it.
+Cancellation releases a reader's retention obligation.
+
+The [chunk tests](../java/spring-examples/src/test/java/cloud/debraighter/hexagon/examples/ChunkExecutionTest.java) run the same woven use case with interpreted or independently generated folds.
+They interrupt source delivery, worker commit and final acknowledgement, recover using two file-backed databases, and process overlapping runs across data changes.
+The source port is independent of the rule and uses price and ID for stable ordering. The worker consumes opaque tokens and the final signal.
+The batch use case is registered through the existing Weave extension point. The generated fold can be embedded in that same worker.
 
 ## Check all three
 
