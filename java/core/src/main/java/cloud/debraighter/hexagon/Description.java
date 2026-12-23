@@ -119,6 +119,8 @@ public record Description(SortedSet<String> calls, SortedSet<String> sends, List
       part.hidden().forEach(call -> hidden.add(moved(call, place)));
       part.sends().forEach(address -> sent.add(new Sent(address, name)));
       part.open().forEach(slot -> open.add(slot.equals(HTTP) || slot.equals(BROKER) ? slot : name + "." + slot));
+      // A part that is only asked for is a place of its own, until a weave file sets who keeps the contract.
+      if (declarations.parts().get(name).open()) open.add(name);
       // Whether a part needs a message is the part's affair, so its answer stands one level up.
       part.needs().forEach(need -> received.add(new Need(need.address(), name + " " + need.by(), moved(need.call(), place),
           part.required(need))));
