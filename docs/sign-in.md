@@ -35,14 +35,14 @@ registry.signIn(new OpenIdSignIn(Provider.of(System.getenv())))
 ## What it does
 
 - The authorization code flow with PKCE, state and nonce, by the [SDK of Connect2id](https://connect2id.com/products/nimbus-oauth-openid-connect-sdk). Only signatures that the provider alone can make are accepted.
-- The browser gets the number of a session in a cookie that no script can read, and never a token. Over https the cookie is bound to this one host.
+- The browser gets the number of a session in a cookie that no script can read, and never a token. What a sign-in needs until the person comes back, the browser keeps too, encrypted. Over https the cookie is bound to this one host.
 - A session ends after ten hours, and after one hour without a request. The number changes at every sign-in.
 - Signing out ends the session here and leads to the provider, to end it there too.
 - The server answers only to the name in `SIGN_IN_ADDRESS`, and a change has to come from a page of this address.
 
 ## Behind a proxy
 
-The server listens on its own machine and speaks http. A proxy on the same machine brings https, and must pass on the header `Host`. Headers such as `X-Forwarded-Host` are not used, so nobody can lie with them.
+The server listens on its own machine and speaks http. A proxy on the same machine brings https, and must pass on the header `Host`. It should also limit the time and the number of the connections, because this server does not. Headers such as `X-Forwarded-Host` are not used, so nobody can lie with them.
 
 ## Limits
 

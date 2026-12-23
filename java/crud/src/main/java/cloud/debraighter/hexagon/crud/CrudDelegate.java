@@ -81,6 +81,10 @@ public class CrudDelegate extends Part {
     resource.properties().forEach((name, schema) -> {
       if (schema.path("readOnly").asBoolean() && existing.has(name)) call.input().set(name, existing.get(name));
     });
+    if (resource.state() != null && existing.hasNonNull(resource.state())) {
+      // The old state is written back, so an action in between must not get lost.
+      call.expectedState(existing.get(resource.state()).asText());
+    }
     call.prepareManagedOutputs(resource.managedOutputs());
     driven.handle(call);
     if (call.output() == null) throw Problem.notFound(id);

@@ -11,6 +11,8 @@ import java.util.Set;
  */
 public record Access(boolean open, List<Set<String>> alternatives) {
   public static final Access EVERYBODY = new Access(true, List.of());
+  /** For what cannot be read. */
+  static final Access NOBODY = new Access(false, List.of());
 
   /** @param person null if nobody is signed in */
   public boolean allows(Person person) {

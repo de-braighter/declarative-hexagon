@@ -9,6 +9,8 @@ import java.io.IOException;
 import java.net.URLEncoder;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Path;
+import java.security.SecureRandom;
+import java.util.HexFormat;
 import java.util.LinkedHashMap;
 import java.util.Map;
 import java.util.Set;
@@ -16,18 +18,25 @@ import java.util.stream.Collectors;
 
 /**
  * Persons to try an application with, before there is a real sign-in. Nobody proves anything: whoever
- * reaches the application chooses who to be. So it serves this machine only, never people elsewhere.
+ * knows the key that is printed at the start chooses who to be. So it is for trying only, and what
+ * obviously comes from another machine is refused.
  */
 public final class InventedPersons implements SignIn {
-  private static final String COOKIE = "invented-person";
+  /** Holds the key, and after a dot who was chosen. */
+  private static final String COOKIE = "invented";
+  private static final int KEY_BYTES = 16;
   /** What a proxy adds. Behind one, the address of this machine no longer keeps strangers out. */
   private static final Set<String> PROXY = Set.of("forwarded", "via", "x-real-ip");
 
   private final Map<String, Set<String>> roles;
+  private final String key;
 
   /** @param roles the roles of each person by name */
   public InventedPersons(Map<String, Set<String>> roles) {
     this.roles = new LinkedHashMap<>(roles);
+    byte[] bytes = new byte[KEY_BYTES];
+    new SecureRandom().nextBytes(bytes);
+    key = HexFormat.of().formatHex(bytes);
   }
 
   /** Reads a YAML file with a line for each person, such as {@code Lea: [LEAD]}. */
@@ -36,10 +45,23 @@ public final class InventedPersons implements SignIn {
         new YAMLMapper().readValue(file.toFile(), new TypeReference<LinkedHashMap<String, Set<String>>>() {}));
   }
 
+  /** Where to begin. Whoever knows this address may choose a person. */
+  public String start() {
+    return IN + "?key=" + key;
+  }
+
+  /** What the cookie says after the key, or null if the key is missing or wrong. */
+  private String chosen(Request request) {
+    String cookie = request.cookie(COOKIE);
+    if (cookie == null) return null;
+    String[] parts = Request.decode(cookie).split("\\.", 2);
+    return key.equals(parts[0]) ? parts.length == 2 ? parts[1] : "" : null;
+  }
+
   @Override
   public Person person(Request request) {
     refuseProxies(request);
-    String name = request.cookie(COOKIE) == null ? null : Request.decode(request.cookie(COOKIE));
+    String name = chosen(request);
     Set<String> own = name == null ? null : roles.get(name);
     if (own == null) return null;
     return new Person() {
@@ -66,18 +88,24 @@ public final class InventedPersons implements SignIn {
     boolean post = request.method().equals("POST");
     if (request.path().equals(OUT)) {
       if (!post) return new Answer(405, Map.of("Allow", "POST"), null);
-      return leave(204, IN, "; Max-Age=0", "");
+      return leave(204, "/ui/", chosen(request) == null ? "" : key);
     }
-    if (request.method().equals("GET")) return choice(request.back());
-    if (!post) return new Answer(405, Map.of("Allow", "GET, POST"), null);
+    if (!post && !request.method().equals("GET")) return new Answer(405, Map.of("Allow", "GET, POST"), null);
+    if (chosen(request) == null && !key.equals(request.parameter("key"))) {
+      throw new Problem(403, "Open the address that the application has printed at its start. It holds the key");
+    }
+    if (!post) return choice(request.back());
     String name = request.parameter("person");
     if (name == null || !roles.containsKey(name)) throw Problem.invalid("There is no such person");
-    return leave(303, request.back(), "", encode(name));
+    return leave(303, request.back(), key + "." + name);
   }
 
-  private static Answer leave(int status, String to, String more, String value) {
-    return new Answer(status, Map.of("Location", to,
-        "Set-Cookie", COOKIE + "=" + value + "; Path=/; HttpOnly; SameSite=Lax" + more), null);
+  private static Answer leave(int status, String to, String value) {
+    return new Answer(status, Map.of("Location", to, "Set-Cookie", cookieOf(value)), null);
+  }
+
+  private static String cookieOf(String value) {
+    return COOKIE + "=" + encode(value) + "; Path=/; HttpOnly; SameSite=Lax";
   }
 
   private Answer choice(String back) {
@@ -85,7 +113,7 @@ public final class InventedPersons implements SignIn {
         "<form method=\"post\" action=\"%s?person=%s&amp;back=%s\"><button>%s</button> %s</form>\n".formatted(IN,
             encode(person.getKey()), encode(back), text(person.getKey()), text(String.join(", ", person.getValue()))))
         .collect(Collectors.joining());
-    return new Answer(200, Map.of("Cache-Control", "no-store",
+    return new Answer(200, Map.of("Cache-Control", "no-store", "Set-Cookie", cookieOf(key),
         "Content-Security-Policy", "default-src 'none'; form-action 'self'; base-uri 'none'; frame-ancestors 'none'"),
         """
         <!doctype html>

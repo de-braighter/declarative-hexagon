@@ -45,10 +45,11 @@ public final class Start {
       if (signIn != null) throw new IllegalArgumentException("Either persons sign in at a provider, or they are invented");
       signIn = InventedPersons.read(Path.of(rest.get(named + 1)));
       rest.subList(named, named + 2).clear();
-      System.out.println("The persons are invented: whoever reaches this address can be any of them");
+      System.out.println("The persons are invented: whoever knows the key can be any of them");
     }
     int port = rest.isEmpty() ? 8080 : Integer.parseInt(rest.getFirst());
-    System.out.println("Listening on " + start(Path.of(args[0]), port, "application", new InMemoryBroker(), signIn).uri());
+    System.out.println("Listening on " + start(Path.of(args[0]), port, "application", new InMemoryBroker(), signIn).uri()
+        + (signIn instanceof InventedPersons persons ? persons.start() : ""));
   }
 
   public static Server start(Path weaveFile, int port, String database, Broker broker) throws IOException {

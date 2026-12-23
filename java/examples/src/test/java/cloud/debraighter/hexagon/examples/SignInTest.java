@@ -69,7 +69,7 @@ class SignInTest {
 
   /** What is wrong with the ID token. */
   enum Token { RIGHT, WRONG_SIGNATURE, UNKNOWN_KEY, NONE, HS256_WITH_PUBLIC_KEY, OTHER_ISSUER, OTHER_AUDIENCE, EXPIRED,
-    OTHER_NONCE, NO_NONCE, MISSING }
+    OTHER_NONCE, NO_NONCE, OTHER_PARTY, MISSING }
 
   private HttpServer provider;
   private String issuer;
@@ -80,6 +80,7 @@ class SignInTest {
   private String lastToken;
   private Map<String, String> tokenRequest;
   private String discoveredIssuer;
+  private String discoveredTokens;
   private final List<String> answers = new ArrayList<>();
 
   @BeforeAll
@@ -94,9 +95,9 @@ class SignInTest {
     issuer = "http://localhost:" + provider.getAddress().getPort();
     discoveredIssuer = issuer;
     provider.createContext("/.well-known/openid-configuration", exchange -> answer(exchange, """
-        {"issuer":"%1$s","authorization_endpoint":"%2$s/authorize","token_endpoint":"%2$s/token","jwks_uri":"%2$s/keys",
+        {"issuer":"%1$s","authorization_endpoint":"%2$s/authorize","token_endpoint":"%3$s/token","jwks_uri":"%2$s/keys",
         "end_session_endpoint":"%2$s/logout","response_types_supported":["code"],"subject_types_supported":["public"],
-        "id_token_signing_alg_values_supported":["RS256","HS256","none"]}""".formatted(discoveredIssuer, issuer)));
+        "id_token_signing_alg_values_supported":["RS256","HS256","none"]}""".formatted(discoveredIssuer, issuer, discoveredTokens == null ? issuer : discoveredTokens)));
     provider.createContext("/keys", exchange -> answer(exchange, new JWKSet(published.toPublicJWK()).toString()));
     provider.createContext("/token", this::token);
     provider.start();
@@ -127,11 +128,12 @@ class SignInTest {
     tokenRequest = parameters(new String(exchange.getRequestBody().readAllBytes(), StandardCharsets.UTF_8));
     String secret = exchange.getRequestHeaders().getFirst("Authorization");
     boolean known = secret != null && secret.equals("Basic " + Base64.getEncoder().encodeToString((CLIENT + ":" + SECRET).getBytes()));
-    if (!known || !challenge.equals(sha256(tokenRequest.get("code_verifier")))) {
+    if (!known || !sha256(tokenRequest.get("code_verifier")).equals(challenge)) {
       exchange.sendResponseHeaders(401, -1);
       exchange.close();
       return;
     }
+    challenge = null; // a code counts once
     lastToken = idToken();
     answer(exchange, "{\"access_token\":\"planted-access-token\",\"token_type\":\"Bearer\""
         + (token == Token.MISSING ? "}" : ",\"id_token\":\"" + lastToken + "\"}"));
@@ -153,6 +155,7 @@ class SignInTest {
         .audience(token == Token.OTHER_AUDIENCE ? "another" : CLIENT)
         .issueTime(Date.from(Instant.now().minusSeconds(token == Token.EXPIRED ? 7200 : 0)))
         .expirationTime(Date.from(Instant.now().plusSeconds(token == Token.EXPIRED ? -3600 : 300)));
+    if (token == Token.OTHER_PARTY) claims.claim("azp", "another");
     if (token != Token.NO_NONCE) claims.claim("nonce", token == Token.OTHER_NONCE ? "another" : nonce);
     try {
       if (token == Token.NONE) return new PlainJWT(claims.build()).serialize();
@@ -247,7 +250,8 @@ class SignInTest {
     String[] theirs = leaveForTheProvider();
     assertEquals(400, comeBack(mine[0], theirs[1]).statusCode());
     assertEquals(303, comeBack(theirs[0], theirs[1]).statusCode());
-    assertEquals(400, comeBack(theirs[0], theirs[1]).statusCode());
+    assertEquals(502, comeBack(theirs[0], theirs[1]).statusCode());
+    assertEquals(400, comeBack(theirs[0] + "x", theirs[1]).statusCode());
     assertEquals(400, comeBack("other=1", theirs[1]).statusCode());
     assertEquals(400, send("GET", "/sign-in/callback").statusCode());
   }
@@ -296,6 +300,27 @@ class SignInTest {
     var settings = new Provider(URI.create(issuer), CLIENT, SECRET, "roles", application.uri());
     var error = assertThrows(IOException.class, () -> new OpenIdSignIn(settings));
     assertFalse(error.getMessage().contains(SECRET));
+  }
+
+  @Test
+  void aProviderThatWouldGetTheSecretUnencryptedIsNotUsed() {
+    discoveredTokens = "http://id.example";
+    var settings = new Provider(URI.create(issuer), CLIENT, SECRET, "roles", application.uri());
+    var error = assertThrows(IOException.class, () -> new OpenIdSignIn(settings));
+    assertTrue(error.getMessage().contains("its token_endpoint must start with https://"), error::getMessage);
+  }
+
+  /** Nothing is kept for somebody who only starts, so many of them cannot push out one who is about to finish. */
+  @Test
+  void manyWhoStartDoNotDisturb() throws Exception {
+    String[] mine = leaveForTheProvider();
+    String[] asked = {nonce, challenge};
+    for (int i = 0; i < 200; i++) leaveForTheProvider();
+    nonce = asked[0];
+    challenge = asked[1];
+    assertEquals(303, comeBack(mine[0], mine[1]).statusCode());
+    String endless = send("GET", "/sign-in?back=/" + "a".repeat(100_000)).headers().firstValue("Set-Cookie").orElseThrow();
+    assertTrue(endless.length() < 1_000, () -> "" + endless.length());
   }
 
   @Test

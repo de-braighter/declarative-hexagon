@@ -45,10 +45,13 @@ public interface SignIn {
       return null;
     }
 
+    /** Printable ASCII, no second slash and no backslash, because browsers take that for a host. */
+    private static final String PATH = "/([!-.0-\\[\\]-~][!-\\[\\]-~]{0,1000})?";
+
     /** The way back after the sign-in. Only a path of this application, so that a link cannot lead elsewhere. */
     public String back() {
       String back = parameter("back");
-      return back != null && back.matches("/([^/\\\\\\p{Cntrl}][^\\\\\\p{Cntrl}]*)?") ? back : "/ui/";
+      return back != null && back.matches(PATH) ? back : "/ui/";
     }
 
     /** Text out of a URL. */

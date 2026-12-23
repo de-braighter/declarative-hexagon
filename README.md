@@ -182,10 +182,10 @@ The application checks it before it looks at the body or the item, and answers 4
 To try it, invent some persons:
 
 ```sh
-Start example/expenses/weave.yaml --persons example/expenses/persons.yaml   # then open /sign-in
+Start example/expenses/weave.yaml --persons example/expenses/persons.yaml   # prints the address to open
 ```
 
-Whoever reaches such an application can be any of them, so it serves this machine only and refuses what comes through a proxy. For real persons there is the module `security`: it [signs them in](docs/sign-in.md) at any provider of OpenID Connect. Under Spring Boot, [Spring Security](docs/spring.md#who-may-do-what) knows the persons. A message carries no person, and its receiver checks no role: whoever may write to a channel is trusted.
+The address holds a key, and whoever has it can be any of these persons. So this is for trying only, on one machine. For real persons there is the module `security`: it [signs them in](docs/sign-in.md) at any provider of OpenID Connect. Under Spring Boot, [Spring Security](docs/spring.md#who-may-do-what) knows the persons. A message carries no person, and its receiver checks no role: whoever may write to a channel is trusted.
 
 ## Beyond CRUD
 

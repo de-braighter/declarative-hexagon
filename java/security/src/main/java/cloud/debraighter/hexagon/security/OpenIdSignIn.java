@@ -57,14 +57,23 @@ public final class OpenIdSignIn implements SignIn {
   private static final Set<JWSAlgorithm> SIGNATURES = Set.of(JWSAlgorithm.RS256, JWSAlgorithm.RS384,
       JWSAlgorithm.RS512, JWSAlgorithm.PS256, JWSAlgorithm.PS384, JWSAlgorithm.PS512, JWSAlgorithm.ES256, JWSAlgorithm.ES384,
       JWSAlgorithm.ES512);
-  private static final int MAX_STARTED = 10_000;
   private static final int MAX_SESSIONS = 100_000;
   private static final Duration TO_SIGN_IN = Duration.ofMinutes(10);
   private static final Duration A_DAY_OF_WORK = Duration.ofHours(10);
   private static final Duration A_BREAK = Duration.ofHours(1);
 
-  /** What the application remembers until the person comes back from the provider. */
-  private record Started(State state, Nonce nonce, CodeVerifier verifier, String back) {}
+  /** What has to be known again when the person comes back from the provider. The browser keeps it, sealed. */
+  private record Started(State state, Nonce nonce, CodeVerifier verifier, String back) {
+    String text() {
+      return String.join("\n", state.getValue(), nonce.getValue(), verifier.getValue(), back);
+    }
+
+    static Started of(String text) {
+      if (text == null) return null;
+      String[] parts = text.split("\n");
+      return new Started(new State(parts[0]), new Nonce(parts[1]), new CodeVerifier(parts[2]), parts[3]);
+    }
+  }
 
   /** The person as the provider has described it at the sign-in. */
   private record Known(String name, Set<String> roles) implements Person {
@@ -78,7 +87,7 @@ public final class OpenIdSignIn implements SignIn {
   private final OIDCProviderMetadata metadata;
   private final ClientAuthentication authentication;
   private final IDTokenValidator validator;
-  private final Store<Started> started;
+  private final Sealed started;
   private final Store<Known> sessions;
   private final URI callback;
   private final String startCookie;
@@ -96,6 +105,16 @@ public final class OpenIdSignIn implements SignIn {
     } catch (GeneralException | IOException e) {
       throw new IOException("The provider " + provider.issuer() + " does not answer as one of OpenID Connect: " + e.getMessage(), e);
     }
+    try {
+      Provider.encrypted("its authorization_endpoint", metadata.getAuthorizationEndpointURI());
+      Provider.encrypted("its token_endpoint", metadata.getTokenEndpointURI());
+      Provider.encrypted("its jwks_uri", metadata.getJWKSetURI());
+      if (metadata.getEndSessionEndpointURI() != null) {
+        Provider.encrypted("its end_session_endpoint", metadata.getEndSessionEndpointURI());
+      }
+    } catch (IllegalArgumentException e) {
+      throw new IOException("The provider " + provider.issuer() + " cannot be used: " + e.getMessage(), e);
+    }
     Set<JWSAlgorithm> offered = new HashSet<>(SIGNATURES);
     if (metadata.getIDTokenJWSAlgs() != null) offered.retainAll(metadata.getIDTokenJWSAlgs());
     if (offered.isEmpty()) throw new IOException("The provider " + provider.issuer() + " offers no signature with a key of its own");
@@ -107,7 +126,7 @@ public final class OpenIdSignIn implements SignIn {
     Secret secret = new Secret(provider.secret());
     authentication = methods == null || methods.contains(ClientAuthenticationMethod.CLIENT_SECRET_BASIC)
         ? new ClientSecretBasic(client, secret) : new ClientSecretPost(client, secret);
-    started = new Store<>(clock, TO_SIGN_IN, TO_SIGN_IN, MAX_STARTED);
+    started = new Sealed(clock, TO_SIGN_IN);
     sessions = new Store<>(clock, A_DAY_OF_WORK, A_BREAK, MAX_SESSIONS);
     callback = provider.address().resolve(CALLBACK);
     // A browser takes a cookie with this prefix from this very host only, never from a neighbour.
@@ -149,12 +168,12 @@ public final class OpenIdSignIn implements SignIn {
         .endpointURI(metadata.getAuthorizationEndpointURI()).state(mine.state()).nonce(mine.nonce())
         .codeChallenge(mine.verifier(), CodeChallengeMethod.S256).build().toURI();
     return new Answer(303, Map.of("Location", there.toString(), "Cache-Control", "no-store",
-        "Set-Cookie", cookie(startCookie, started.keep(mine), "; Max-Age=" + TO_SIGN_IN.toSeconds())), null);
+        "Set-Cookie", cookie(startCookie, started.seal(mine.text()), "; Max-Age=" + TO_SIGN_IN.toSeconds())), null);
   }
 
   /** The person comes back with a code. It is worth something only together with what was remembered here. */
   private Answer finish(Request request) {
-    Started mine = started.take(request.cookie(startCookie));
+    Started mine = Started.of(started.open(request.cookie(startCookie)));
     if (mine == null) return failed(400, "This sign-in has taken too long, or it was started elsewhere.", "unknown start");
     AuthorizationCode code;
     try {
@@ -199,6 +218,9 @@ public final class OpenIdSignIn implements SignIn {
     var token = OIDCTokenResponse.parse(response).getOIDCTokens().getIDToken();
     if (token == null) return null;
     IDTokenClaimsSet claims = validator.validate(token, mine.nonce());
+    if (claims.getAuthorizedParty() != null && !claims.getAuthorizedParty().getValue().equals(provider.client())) {
+      throw new BadJOSEException("The token was made for another application");
+    }
     return new Known(name(claims), roles(claims));
   }
 

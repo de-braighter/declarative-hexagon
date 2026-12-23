@@ -75,6 +75,22 @@ class SessionTest {
     assertEquals("2", store.find(second));
   }
 
+  @Test
+  void whatIsSealedComesBackForAWhileAndUnchanged() {
+    Sealed sealed = new Sealed(clock, Duration.ofMinutes(10));
+    String closed = sealed.seal("state\nZoë");
+    assertNotEquals(closed, sealed.seal("state\nZoë"));
+    assertEquals("state\nZoë", sealed.open(closed));
+    for (int i = 0; i < closed.length(); i++) {
+      String changed = closed.substring(0, i) + (closed.charAt(i) == 'A' ? 'B' : 'A') + closed.substring(i + 1);
+      assertNull(sealed.open(changed), "changed at " + i);
+    }
+    for (String other : new String[] {null, "", "AAAA", "%", "A".repeat(80)}) assertNull(sealed.open(other));
+    assertNull(new Sealed(clock, Duration.ofMinutes(10)).open(closed));
+    now = now.plus(Duration.ofMinutes(10));
+    assertNull(sealed.open(closed));
+  }
+
   private static Map<String, String> environment() {
     return new HashMap<>(Map.of("SIGN_IN_ISSUER", "https://id.example/realms/one", "SIGN_IN_CLIENT", "expenses",
         "SIGN_IN_SECRET", "very-secret", "SIGN_IN_ROLES", "roles", "SIGN_IN_ADDRESS", "https://expenses.example"));

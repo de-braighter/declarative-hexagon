@@ -44,10 +44,10 @@ public record Provider(URI issuer, String client, String secret, String roles, U
   }
 
   /** Without encryption, whoever listens could take over a session. On this machine nobody does. */
-  private static void encrypted(String name, URI address) {
-    boolean local = "http".equals(address.getScheme()) && address.getHost() != null
+  static void encrypted(String name, URI address) {
+    boolean local = address != null && "http".equals(address.getScheme()) && address.getHost() != null
         && address.getHost().matches("localhost|127\\.0\\.0\\.1|\\[::1]");
-    if (address.getHost() == null || !local && !"https".equals(address.getScheme())) {
+    if (address == null || address.getHost() == null || !local && !"https".equals(address.getScheme())) {
       throw new IllegalArgumentException(name + " must start with https://, or with http://localhost to try it");
     }
   }

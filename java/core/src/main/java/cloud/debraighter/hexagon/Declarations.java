@@ -84,7 +84,7 @@ public record Declarations(Map<String, Resource> resources, Map<String, Channels
     }
     WeaveFile file = YAML.treeToValue(tree, WeaveFile.class);
     List<String> problems = new ArrayList<>();
-    JsonNode openapi = file.openapi() == null ? null : YAML.readTree(weaveFile.resolveSibling(file.openapi()).toFile());
+    JsonNode openapi = file.openapi() == null ? null : STRICT_YAML.readTree(weaveFile.resolveSibling(file.openapi()).toFile());
     Map<String, Contract.Entry> contract = openapi == null ? Map.of() : Contract.read(openapi, problems);
     Map<String, Channels.Channel> channels = file.asyncapi() == null ? Map.of()
         : Channels.read(weaveFile.resolveSibling(file.asyncapi()), problems);
