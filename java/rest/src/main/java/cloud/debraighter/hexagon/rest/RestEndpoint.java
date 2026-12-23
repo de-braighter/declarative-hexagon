@@ -12,6 +12,7 @@ import cloud.debraighter.hexagon.Query;
 import cloud.debraighter.hexagon.Resource;
 import cloud.debraighter.hexagon.SignIn;
 import cloud.debraighter.hexagon.Tags;
+import cloud.debraighter.hexagon.Description;
 import cloud.debraighter.hexagon.Weaver;
 import com.fasterxml.jackson.core.JsonGenerator;
 import com.fasterxml.jackson.core.JsonProcessingException;
@@ -25,6 +26,7 @@ import java.nio.charset.StandardCharsets;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 import java.util.stream.Collectors;
 
 /** Speaks HTTP for the woven resources, whatever server receives the requests. */
@@ -61,12 +63,25 @@ public final class RestEndpoint {
   private final Map<String, Weaver.Woven> resources;
   private final Map<String, Pages.File> files;
   private final SignIn signIn;
+  /** The path under which this application is reached as a part of another one. Empty if it is none. */
+  private final String place;
+  /** The applications this one is made of, by the path under which each of them is reached. */
+  private final Map<String, RestEndpoint> parts = new HashMap<>();
+  /** The calls the whole application does not offer to the outside, with their full paths. */
+  private final Set<String> hidden;
 
   public RestEndpoint(Map<String, Weaver.Woven> resources) {
     this(new Weaver.Application(resources, Map.of()));
   }
 
   public RestEndpoint(Weaver.Application application) {
+    this(application, "", application.hidden());
+  }
+
+  private RestEndpoint(Weaver.Application application, String place, Set<String> hidden) {
+    this.place = place;
+    this.hidden = hidden;
+    application.parts().forEach((at, part) -> parts.put(at, new RestEndpoint(part, place + at, hidden)));
     this.resources = new HashMap<>(application.resources());
     this.files = application.files();
     this.signIn = application.signIn();
@@ -86,7 +101,15 @@ public final class RestEndpoint {
       Origin.check(request, signIn);
       if (signIn != null && signIn.paths().contains(request.path())) return signIn(request);
       Answer file = file(request);
-      return file != null ? file : dispatch(request);
+      if (file != null) return file;
+      for (var part : parts.entrySet()) {
+        String at = part.getKey();
+        if (!request.path().equals(at) && !request.path().startsWith(at + "/")) continue;
+        // A part sees the paths of its own contract and does not know where it was put.
+        String inside = request.path().length() == at.length() ? "/" : request.path().substring(at.length());
+        return part.getValue().answer(new Request(request.method(), inside, request.query(), request.headers(), request.body()));
+      }
+      return dispatch(request);
     } catch (Problem problem) {
       return problem(problem.status, problem.getMessage(), problem.errors, Map.of());
     } catch (RuntimeException e) {
@@ -163,17 +186,24 @@ public final class RestEndpoint {
     String segment = action;
     if (woven == null || segment != null
         && woven.resource().operations().stream().noneMatch(o -> o.action && o.segment().equals(segment))) {
-      throw new Problem(404, "No resource at " + path);
+      throw new Problem(404, "No resource at " + place + path);
     }
 
     String method = request.method().toLowerCase();
     boolean onItem = id != null;
+    String resource = woven.resource().path();
     var available = woven.resource().operations().stream()
         .filter(o -> segment == null ? !o.action && o.onItem == onItem : o.action && o.segment().equals(segment))
         .toList();
+    if (!hidden.isEmpty()) {
+      var offered = available.stream().filter(o -> !hidden.contains(Description.call(place + resource, o))).toList();
+      // A hidden call is not there for the outside, so it answers like a path nobody has.
+      if (offered.isEmpty() && !available.isEmpty()) throw new Problem(404, "No resource at " + place + path);
+      available = offered;
+    }
     var operation = available.stream().filter(o -> o.method.equals(method)).findFirst();
     if (operation.isEmpty()) {
-      return problem(405, "The contract does not offer " + request.method() + " " + path, List.of(),
+      return problem(405, "The contract does not offer " + request.method() + " " + place + path, List.of(),
           Map.of("Allow", available.stream().map(o -> o.method.toUpperCase()).collect(Collectors.joining(", "))));
     }
     Part adapter = woven.adapter();

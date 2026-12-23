@@ -20,6 +20,8 @@ When persons [sign in](sign-in.md) at a provider, the application does not start
 
 The first start makes the tables, one for each resource, and records them in the table `__hexagon_columns`. Every later start compares that record with the contract. If they differ, the application does not start and says where. So two applications do not share a database, but they can share a server: with `?currentSchema=` in the address each one gets a schema of its own. The user of the application needs the right to make tables in it.
 
+An application [made of others](../README.md#applications-as-parts) keeps the data of each part apart. A part named `library` gets the file `data-library` beside `data`, or the schema `orders-library` beside `orders`. In PostgreSQL the user of the application then needs the right to make schemas.
+
 Lists have the same order in both databases. Texts sort by the codes of their letters, so `Zebra` stands before `apfel`. Items without a value come first upwards and last downwards.
 
 ## Limits

@@ -1,0 +1,10 @@
+{
+  "name": "@de-braighter/hexagon-start",
+  "private": true,
+  "description": "Starts an application from a weave file. For now it answers every request with 501.",
+  "license": "Apache-2.0",
+  "type": "module",
+  "bin": {
+    "hexagon-start": "./src/main.ts"
+  }
+}

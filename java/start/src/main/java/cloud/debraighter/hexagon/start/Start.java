@@ -18,6 +18,7 @@ import java.io.IOException;
 import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.function.Function;
 
 /**
  * Starts any weave file. An application without special cases has no code of its own: its
@@ -64,13 +65,26 @@ public final class Start {
   }
 
   static Server start(Path weaveFile, int port, Database database, Broker broker, SignIn signIn) throws IOException {
-    return new Server(port, Weaver.application(weaveFile, registry(database, broker).signIn(signIn)));
+    return new Server(port, Weaver.application(weaveFile,
+        part -> part.isEmpty() ? registry(database, broker).signIn(signIn) : registries(database, broker).apply(part)));
+  }
+
+  /**
+   * The registry of the application, and one for each part it is made of. Every part keeps a database of
+   * its own, and all of them share the broker.
+   */
+  public static Function<String, Registry> registries(String database, Broker broker) {
+    return registries(Database.named(database), broker);
+  }
+
+  private static Function<String, Registry> registries(Database database, Broker broker) {
+    return part -> part.isEmpty() ? registry(database, broker) : part(database.part(part), broker);
   }
 
   /** Says what is wrong with a weave file and its contracts. Opens no port and no database. */
   static boolean check(Path weaveFile) {
     try {
-      Weaver.check(weaveFile, registry("check", new InMemoryBroker()));
+      Weaver.check(weaveFile, registries("check", new InMemoryBroker()));
       System.out.println(weaveFile + ": no mistakes found");
       return true;
     } catch (IllegalArgumentException | IOException e) {
@@ -88,9 +102,18 @@ public final class Start {
     return registry(Database.named(database), broker);
   }
 
-  static Registry registry(Database database, Broker broker) {
+  private static Registry registry(Database database, Broker broker) {
+    return part(database, broker).with(UiPages.aspect());
+  }
+
+  /** The same without pages, for an application that is a part of another one. */
+  public static Registry part(String database, Broker broker) {
+    return part(Database.named(database), broker);
+  }
+
+  private static Registry part(Database database, Broker broker) {
     return new Registry(
         RestDelegate.aspect(), MessageDelegate.aspect(broker), CrudDelegate.aspect(), ApprovalDelegate.aspect(),
-        database.aspect(), UiPages.aspect(), new DeclaredDocuments().aspect());
+        database.aspect(), new DeclaredDocuments().aspect());
   }
 }

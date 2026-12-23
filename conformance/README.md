@@ -1,0 +1,33 @@
+# Shared cases
+
+The Java and the Node.js build show the same behaviour. This folder holds the cases that prove it, once, so that no copy of them exists.
+
+Each aspect that both builds hold gets a folder of its own here, named like its module, such as `documents/`.
+Its README says what one case holds and which test of each build reads it.
+
+## The form of a case
+
+A case is data, never code: an input and the answer that both builds must give for it.
+
+```json
+{
+  "cases": [
+    { "name": "a sentence that says what the case shows", "input": {}, "answer": {} }
+  ]
+}
+```
+
+- `name` is unique in its file and says what the case shows, so that a failing test names it.
+- `input` is what the build is given, `answer` what it must give back. A rejection is an answer too, named by its code.
+- A folder may give its cases another form where this one does not fit. Its README must then describe the form.
+
+## Rules
+
+- A case is added first, and both builds must then pass it. A case that one build fails is a fault of that build, not of the case.
+- A case must not name two answers. Where a platform makes the builds differ, such as the locale data of Java and Node.js, the case file must say so in the case.
+- A build reads the cases from this folder, never from a copy.
+
+## Whole applications
+
+Where an aspect is judged through a running application, the cases are the contract, the weave file and the test skeleton [`ContractSuite`](../java/examples/src/test/java/cloud/debraighter/hexagon/examples/ContractSuite.java).
+The suites talk to the application over HTTP only. [`NodeProcess`](../java/examples/src/test/java/cloud/debraighter/hexagon/examples/NodeProcess.java) starts the Node.js build with a weave file. Once that build serves resources, the same suite judges both builds.

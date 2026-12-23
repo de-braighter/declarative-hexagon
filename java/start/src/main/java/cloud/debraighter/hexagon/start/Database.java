@@ -4,6 +4,12 @@ import cloud.debraighter.hexagon.Aspect;
 import cloud.debraighter.hexagon.sql.SqlStoreDelegate;
 import com.zaxxer.hikari.HikariConfig;
 import com.zaxxer.hikari.HikariDataSource;
+import java.nio.charset.StandardCharsets;
+import java.sql.Connection;
+import java.sql.DriverManager;
+import java.sql.PreparedStatement;
+import java.sql.SQLException;
+import java.sql.Statement;
 import java.util.List;
 import java.util.Map;
 import org.h2.jdbcx.JdbcDataSource;
@@ -15,8 +21,9 @@ import org.h2.jdbcx.JdbcDataSource;
  * @param address a JDBC address of H2 or PostgreSQL
  * @param user who the application is for the database, or null
  * @param password or null
+ * @param part the part of the application that keeps its data here, or null for the application itself
  */
-public record Database(String address, String user, String password) {
+public record Database(String address, String user, String password, String part) {
   private static final String ADDRESS = "DATABASE_URL";
   private static final String USER = "DATABASE_USER";
   private static final String PASSWORD = "DATABASE_PASSWORD";
@@ -25,7 +32,13 @@ public record Database(String address, String user, String password) {
   private static final String POSTGRESQL = "jdbc:postgresql:";
   /** H2 writes with a delay otherwise, and what it has answered would be gone when the process is killed. */
   private static final String WRITE_AT_ONCE = ";WRITE_DELAY=0";
+  /** PostgreSQL cuts a longer name without a word, in bytes. */
+  private static final int LONGEST_NAME = 63;
   private static final String KEEP_OPEN = ";DB_CLOSE_DELAY=-1";
+
+  public Database(String address, String user, String password) {
+    this(address, user, password, null);
+  }
 
   public Database {
     // No message repeats the address, because a password may be part of it.
@@ -66,6 +79,46 @@ public record Database(String address, String user, String password) {
     return !address.startsWith(MEMORY);
   }
 
+  /**
+   * The database of a part. It does not know that it is a part, so nothing of it may stand among the tables
+   * of the others: it gets a file beside the one of the application, or a schema beside its schema.
+   *
+   * @param name such as library, or lending.library for a part of a part
+   */
+  Database part(String name) {
+    String beside = name.replace('.', '-');
+    return address.startsWith(POSTGRESQL) ? new Database(address, user, password, beside)
+        : new Database(address + "-" + beside, user, password);
+  }
+
+  /** The schema of the part, which is there afterwards. */
+  private String schema() {
+    try (Connection connection = DriverManager.getConnection(address, user, password)) {
+      String schema = connection.getSchema() + "-" + part;
+      if (schema.getBytes(StandardCharsets.UTF_8).length > LONGEST_NAME) {
+        throw new IllegalArgumentException("PostgreSQL has no room for the name of the schema " + schema);
+      }
+      // Whoever may not make a schema can still use one that is there.
+      if (exists(connection, schema)) return schema;
+      try (Statement statement = connection.createStatement()) {
+        statement.execute("create schema \"" + schema.replace("\"", "\"\"") + "\"");
+      } catch (SQLException e) {
+        // Another instance of the application may have been faster.
+        if (!exists(connection, schema)) throw e;
+      }
+      return schema;
+    } catch (SQLException e) {
+      throw new IllegalStateException("The schema of the part " + part + " could not be made: " + e.getMessage(), e);
+    }
+  }
+
+  private static boolean exists(Connection connection, String schema) throws SQLException {
+    try (PreparedStatement query = connection.prepareStatement("select 1 from pg_namespace where nspname = ?")) {
+      query.setString(1, schema);
+      return query.executeQuery().next();
+    }
+  }
+
   Aspect aspect() {
     if (address.startsWith(POSTGRESQL)) {
       HikariConfig pool = new HikariConfig();
@@ -73,6 +126,7 @@ public record Database(String address, String user, String password) {
       pool.setUsername(user);
       pool.setPassword(password);
       pool.setMinimumIdle(1);
+      if (part != null) pool.setSchema(schema());
       return SqlStoreDelegate.lasting(new HikariDataSource(pool));
     }
     JdbcDataSource file = new JdbcDataSource();
