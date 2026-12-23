@@ -15,6 +15,7 @@ import cloud.debraighter.hexagon.rest.RestDelegate;
 import cloud.debraighter.hexagon.rest.Server;
 import cloud.debraighter.hexagon.security.OpenIdSignIn;
 import cloud.debraighter.hexagon.security.Provider;
+import cloud.debraighter.hexagon.sql.SqlStoreDelegate;
 import cloud.debraighter.hexagon.ui.UiPages;
 import java.io.IOException;
 import java.nio.file.Path;
