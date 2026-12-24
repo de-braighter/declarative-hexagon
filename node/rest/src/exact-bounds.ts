@@ -9,6 +9,7 @@ import {
 } from "@de-braighter/hexagon-core";
 import { decimalOrderOf, isMultipleText, numberTextAt } from "@de-braighter/hexagon-flow";
 import type { Mistake } from "./mistake.ts";
+import { pointerOf } from "./pointer.ts";
 
 /**
  * The keywords of JSON Schema that bound a number. The Java build judges them on BigDecimal, every digit counted;
@@ -82,7 +83,12 @@ export const boundMistakesOf = (
     typeof value === "number"
       ? (boundsByProperty.get(name) ?? [])
           .filter((bound) => !isWithin(numberTextAt(given, name, value), bound))
-          .map((bound) => ({ path: `/${name}`, property: name, message: messageOf(bound) }))
+          .map((bound) => ({
+            path: `/${name}`,
+            property: name,
+            at: pointerOf([name]),
+            message: messageOf(bound),
+          }))
       : [],
   );
 

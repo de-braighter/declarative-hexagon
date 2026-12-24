@@ -3,7 +3,7 @@
   "headers" : {
     "Content-Type" : "application/problem+json"
   },
-  "body" : "{\"status\":400,\"detail\":\"/total: must have a minimum value of 0\",\"errors\":[{\"property\":\"total\",\"message\":\"must have a minimum value of 0\"}]}"
+  "body" : "{\"status\":400,\"detail\":\"/total: must have a minimum value of 0\",\"errors\":[{\"property\":\"total\",\"message\":\"must have a minimum value of 0\",\"at\":\"/total\"}]}"
 }, {
   "status" : 201,
   "headers" : {
@@ -21,7 +21,7 @@
   "headers" : {
     "Content-Type" : "application/problem+json"
   },
-  "body" : "{\"status\":400,\"detail\":\"/total: must have a minimum value of 0\",\"errors\":[{\"property\":\"total\",\"message\":\"must have a minimum value of 0\"}]}"
+  "body" : "{\"status\":400,\"detail\":\"/total: must have a minimum value of 0\",\"errors\":[{\"property\":\"total\",\"message\":\"must have a minimum value of 0\",\"at\":\"/total\"}]}"
 }, {
   "status" : 201,
   "headers" : {
@@ -33,7 +33,7 @@
   "headers" : {
     "Content-Type" : "application/problem+json"
   },
-  "body" : "{\"status\":400,\"detail\":\"/weight: must be multiple of 0.01\",\"errors\":[{\"property\":\"weight\",\"message\":\"must be multiple of 0.01\"}]}"
+  "body" : "{\"status\":400,\"detail\":\"/weight: must be multiple of 0.01\",\"errors\":[{\"property\":\"weight\",\"message\":\"must be multiple of 0.01\",\"at\":\"/weight\"}]}"
 }, {
   "status" : 201,
   "headers" : {
@@ -45,19 +45,19 @@
   "headers" : {
     "Content-Type" : "application/problem+json"
   },
-  "body" : "{\"status\":400,\"detail\":\"/weight: must have an exclusive maximum value of 100\",\"errors\":[{\"property\":\"weight\",\"message\":\"must have an exclusive maximum value of 100\"}]}"
+  "body" : "{\"status\":400,\"detail\":\"/weight: must have an exclusive maximum value of 100\",\"errors\":[{\"property\":\"weight\",\"message\":\"must have an exclusive maximum value of 100\",\"at\":\"/weight\"}]}"
 }, {
   "status" : 400,
   "headers" : {
     "Content-Type" : "application/problem+json"
   },
-  "body" : "{\"status\":400,\"detail\":\"/weight: must be multiple of 0.01\",\"errors\":[{\"property\":\"weight\",\"message\":\"must be multiple of 0.01\"}]}"
+  "body" : "{\"status\":400,\"detail\":\"/weight: must be multiple of 0.01\",\"errors\":[{\"property\":\"weight\",\"message\":\"must be multiple of 0.01\",\"at\":\"/weight\"}]}"
 }, {
   "status" : 400,
   "headers" : {
     "Content-Type" : "application/problem+json"
   },
-  "body" : "{\"status\":400,\"detail\":\"/count: must have an exclusive minimum value of 0\",\"errors\":[{\"property\":\"count\",\"message\":\"must have an exclusive minimum value of 0\"}]}"
+  "body" : "{\"status\":400,\"detail\":\"/count: must have an exclusive minimum value of 0\",\"errors\":[{\"property\":\"count\",\"message\":\"must have an exclusive minimum value of 0\",\"at\":\"/count\"}]}"
 }, {
   "status" : 201,
   "headers" : {
@@ -69,7 +69,7 @@
   "headers" : {
     "Content-Type" : "application/problem+json"
   },
-  "body" : "{\"status\":400,\"detail\":\"/count: must be multiple of 2\",\"errors\":[{\"property\":\"count\",\"message\":\"must be multiple of 2\"}]}"
+  "body" : "{\"status\":400,\"detail\":\"/count: must be multiple of 2\",\"errors\":[{\"property\":\"count\",\"message\":\"must be multiple of 2\",\"at\":\"/count\"}]}"
 }, {
   "status" : 201,
   "headers" : {
@@ -81,7 +81,7 @@
   "headers" : {
     "Content-Type" : "application/problem+json"
   },
-  "body" : "{\"status\":400,\"detail\":\"/count: must have a maximum value of 10\",\"errors\":[{\"property\":\"count\",\"message\":\"must have a maximum value of 10\"}]}"
+  "body" : "{\"status\":400,\"detail\":\"/count: must have a maximum value of 10\",\"errors\":[{\"property\":\"count\",\"message\":\"must have a maximum value of 10\",\"at\":\"/count\"}]}"
 }, {
   "status" : 201,
   "headers" : {
