@@ -72,11 +72,22 @@ White space is what Java's `Character.isWhitespace` admits. Every YAML scalar is
 A fact or a literal other than zero with more than 1,000 digits before or after its decimal point is invalid when it is read for an evaluation, so the fact `1E+1000` is refused.
 The calls `round(amount, places, MODE)` and `append(array, item)` take their arguments in parentheses. The places of `round` are a bare digit token from 0 to 18.
 
+The following edge cases hold in every build, and the shared cases in `conformance/rules/` check each of them:
+
+- Signs repeat: `--6` is `-(-6)`, and `-+b` is `-(+b)`.
+- The hexadecimal digits of an escape may be upper or lower case, as in `'\xe9\u20ac'`.
+- The digits of the bound count as the number is written, trailing zeros included: `1.` followed by 1,001 zeros is refused, and so is `10E-1001`. A zero is exempt, whatever its exponent.
+- `0 ** 0`, and `0 ** n` for a negative `n`, is invalid when the rule runs.
+- `not`, `and`, `or` and the test of `if` take Booleans, and a sign takes a number; `not 1`, `1 and true`, `1 if 1 else 2` and `-true` are refused when the document is read.
+- `has` and `isNull` take a field read, so `has(1)` is refused when the document is read.
+
 Numbers remain exact until an explicit rounding call. An integer contract requires an integral value. The rule kernel uses arbitrary precision rationals.
 The existing HTTP adapters still apply their own data representation and structural validation.
 
 A guard runs before the ordered definitions. A false guard or invalid fact stops evaluation. A false predicate is a business rejection (HTTP 422).
 Missing inputs, additional inputs, unknown names, incompatible branches and unsupported operations are invalid.
+An input must not be named `acc` or `item`. An enumeration needs at least one label, and no label twice. Each of these is refused when the document is read.
+A result whose shape differs from `returns`, such as a number for `returns: boolean`, is refused when the document is read. A result of that shape outside its bounds, such as a fraction for `integer` or a label outside an enumeration, is invalid when the rule runs.
 A field read fails for absent or null fields. Use a lazy condition to guard a read.
 
 For example, this rule computes a sum and rounds it only after all items have been processed.
@@ -93,6 +104,7 @@ subtotal:
 
 Each step has the accumulator `acc` and, for an array, the current `item`.
 Numeric folds admit counts from 0 through 600. A step preserves the accumulator shape. The final expression sees only `acc`.
+A step may also read the rule's inputs. A Boolean count is refused when the document is read; any other count outside 0 to 600, or one that is not integral, is invalid when the fold runs.
 For eligible array folds, `batches` consumes pages in order with fixed non-array inputs and completes the value once.
 An empty array seed requires a declared array return contract to supply its element shape. A scalar final result uses a typed scalar or record seed.
 
