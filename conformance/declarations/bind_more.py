@@ -134,5 +134,10 @@ def extra_cases():
 EXTRA_PATH = "../extra/"
 
 
+def finding_cases():
+    """The cases of BIND.md, Amendment 2: what the run on the frozen cases found."""
+    return [("a rules file with a byte order mark", one(FITTING, top={"rules": EXTRA + "bom-rules.yaml"}))]
+
+
 def more_cases():
-    return hook_cases() + source_cases() + output_cases() + extra_cases()
+    return hook_cases() + source_cases() + output_cases() + extra_cases() + finding_cases()

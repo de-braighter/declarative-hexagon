@@ -1323,6 +1323,13 @@
         "weave": "conformance/declarations/fixtures/bind/b149/weave.yaml"
       },
       "answer": "answers/bind-b149.json"
+    },
+    {
+      "name": "bind: a rules file with a byte order mark",
+      "input": {
+        "weave": "conformance/declarations/fixtures/bind/b150/weave.yaml"
+      },
+      "answer": "answers/bind-b150.json"
     }
   ]
 }
