@@ -108,3 +108,10 @@ Each line holds `id`, `law`, `label`, the rule document as `rules`, the composit
   - `composition_refusals.py` `e52ac02839b293f63181a7eddf67e2468a554e0010eb635a39289dbbc707b34e`
   - `composition_types.py` `bd7ad831c2384955badfa6550ce611c7da8fc5034314051d706d0ebec48987d4`
   - `WriteCompositionAnswers.java` `7d643fd875987cddd2acf6f8f3615589aa6eeb55e4546f215a740cf53c956640`
+
+### Amendment 2: the run (2026-12-24)
+
+- **What ran.** Node's `compositions.test.ts` and Java's `CompositionCasesTest`, on the interpreter and on the classes that `CompositionSource` generates, read the three frozen files from the commit `b888f8e`.
+- **Result.** Zero differences in Node and in both Java paths, on all 2,344 lines of `compositions.jsonl`, all 20 of `composition-types.jsonl` and all 5,760 of `composition-renewal.jsonl`. No line crashed and none took longer than 2 seconds. H1, H1b, H2 and H3 hold on these cases.
+- **A check of the check.** With Node's check of P10 taken out, the six lines "two reached rules whose names differ in case alone" differ, and no other line does.
+- **Findings.** None in this run. P10 was a difference between the two Java paths that review 1 found before the run; the interpreter now refuses such names too.
