@@ -13,7 +13,12 @@ components:
       type: object
       required: [id]
       dependentRequired: { discount: [reason] }
+      dependencies: { code: [reason] }
+      propertyNames: { maxLength: 12 }
       properties:
         id: { type: string, readOnly: true }
         discount: { type: integer }
         reason: { type: string }
+        code: { type: string }
+        constructor: { type: number }
+        x/y~z: { type: integer, minimum: 0 }

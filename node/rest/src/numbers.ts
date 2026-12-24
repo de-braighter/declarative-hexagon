@@ -4,6 +4,7 @@ import {
   type Json,
   type JsonObject,
   membersOf,
+  noteIntegerText,
   noteWritten,
   SchemaType,
   typeOf,
@@ -91,4 +92,7 @@ const makeInteger = (given: JsonObject, name: string, decimal: string, judged: J
   const decimalTexts = new Map(written.decimalTexts);
   decimalTexts.delete(name);
   noteWritten(given, { names: written.names, decimalTexts });
+  if (!Number.isSafeInteger(Number(integer))) {
+    noteIntegerText(given, name, String(integer));
+  }
 };

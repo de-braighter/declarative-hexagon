@@ -1,9 +1,10 @@
 import { readFileSync } from "node:fs";
 import { type Document, isAlias, isMap, isScalar, isSeq, type Node, parseDocument, visit } from "yaml";
 import { bigDecimalTextOf, doubleTextOf } from "./decimal-text.ts";
+import { noteIntegerText } from "./integer-texts.ts";
 import type { Json, JsonObject } from "./json.ts";
 import { noteWritten, objectOfMembers } from "./written.ts";
-import { isDecimal, plainValueOf, UnreadableScalar } from "./yaml-scalar.ts";
+import { integerOf, isDecimal, plainValueOf, UnreadableScalar } from "./yaml-scalar.ts";
 
 /** A file that cannot be read as YAML, or that holds a key twice at one place. Only its text is known. */
 export class Unreadable extends Error {
@@ -96,6 +97,9 @@ const listOf = (walk: Walk, items: readonly unknown[]): readonly Json[] => {
     noteDecimal(walk, decimalTexts, String(position), item);
   }
   noteWritten(list, { names: [], decimalTexts });
+  for (const [position, item] of items.entries()) {
+    noteInteger(walk, list, String(position), item);
+  }
   return list;
 };
 
@@ -105,6 +109,7 @@ const listOf = (walk: Walk, items: readonly unknown[]): readonly Json[] => {
  */
 const objectOf = (walk: Walk, node: Node): JsonObject => {
   const valuesByName = new Map<string, Json>();
+  const nodesByName = new Map<string, unknown>();
   const decimalTexts = new Map<string, string>();
   for (const pair of isMap(node) ? node.items : []) {
     const name = nameOf(walk, pair.key);
@@ -112,11 +117,15 @@ const objectOf = (walk: Walk, node: Node): JsonObject => {
       throw new Unreadable(`${walk.file}: has '${name}' twice at the same place`);
     }
     valuesByName.set(name, jsonOf(walk, pair.value));
+    nodesByName.set(name, pair.value);
     decimalTexts.delete(name);
     noteDecimal(walk, decimalTexts, name, pair.value);
   }
   const object = objectOfMembers([...valuesByName]);
   noteWritten(object, { names: [...valuesByName.keys()], decimalTexts });
+  for (const [name, node] of nodesByName) {
+    noteInteger(walk, object, name, node);
+  }
   return object;
 };
 
@@ -128,9 +137,22 @@ const noteDecimal = (walk: Walk, decimalTexts: Map<string, string>, key: string,
   }
 };
 
+/** Notes the digits of a whole number that the number of JavaScript cannot hold. */
+const noteInteger = (walk: Walk, holder: object, key: string, node: unknown): void => {
+  const real = realOf(walk, node);
+  const integer = isScalar(real) && real.type === "PLAIN" ? integerOf(String(real.value)) : undefined;
+  if (integer !== undefined && !Number.isSafeInteger(Number(integer))) {
+    noteIntegerText(holder, key, String(integer));
+  }
+};
+
+/** What an alias stands for, where the Java build expands it. */
+const realOf = (walk: Walk, node: unknown): unknown =>
+  isAlias(node) && walk.reading.expandsAliases ? node.resolve(walk.document) : node;
+
 /** The text that Java gives a plain scalar written as a decimal, also one that an expanded alias stands for. */
 const decimalTextOf = (walk: Walk, node: unknown): string | undefined => {
-  const real = isAlias(node) && walk.reading.expandsAliases ? node.resolve(walk.document) : node;
+  const real = realOf(walk, node);
   if (!isScalar(real) || real.type !== "PLAIN" || !isDecimal(String(real.value))) {
     return undefined;
   }

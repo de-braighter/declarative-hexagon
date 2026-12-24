@@ -19,10 +19,6 @@ const SEXAGESIMAL_FRACTION = /^[-+]?[0-9][0-9_]*(:[0-5]?[0-9])+\.[0-9_]*$/;
 /** Jackson reads a decimal as BigDecimal, which holds no infinity and no NaN, so the file is refused. */
 const NOT_A_DECIMAL = /^[-+]?\.(inf|Inf|INF|nan|NaN|NAN)$/;
 
-const BASE_BINARY = 2;
-const BASE_OCTAL = 8;
-const BASE_HEXADECIMAL = 16;
-
 /** Thrown for a scalar that the Java build cannot read. */
 export class UnreadableScalar extends Error {
   override readonly name = "UnreadableScalar";
@@ -38,22 +34,24 @@ export const plainValueOf = (text: string): Json => {
   if (NOT_A_DECIMAL.test(text) || SEXAGESIMAL_FRACTION.test(text)) {
     throw new UnreadableScalar(`'${text}' is no number that the Java build can hold`);
   }
-  return integerOf(text) ?? fractionOf(text) ?? text;
+  const integer = integerOf(text);
+  return integer === undefined ? (fractionOf(text) ?? text) : Number(integer);
 };
 
-const integerOf = (text: string): number | undefined => {
-  for (const [pattern, base] of [
-    [BINARY, BASE_BINARY],
-    [HEXADECIMAL, BASE_HEXADECIMAL],
-    [OCTAL, BASE_OCTAL],
+/** The integer that a plain scalar writes, in every digit, or undefined where it writes none. */
+export const integerOf = (text: string): bigint | undefined => {
+  for (const [pattern, prefix] of [
+    [BINARY, "0b"],
+    [HEXADECIMAL, "0x"],
+    [OCTAL, "0o"],
   ] as const) {
     const match = pattern.exec(text);
     if (match !== null) {
-      const sign = match[1] === "-" ? -1 : 1;
-      return sign * Number.parseInt((match[2] ?? "").replaceAll("_", ""), base);
+      const sign = match[1] === "-" ? -1n : 1n;
+      return sign * BigInt(prefix + (match[2] ?? "").replaceAll("_", ""));
     }
   }
-  return DECIMAL.test(text) ? Number(text.replaceAll("_", "")) : undefined;
+  return DECIMAL.test(text) ? BigInt(text.replaceAll("_", "")) : undefined;
 };
 
 const fractionOf = (text: string): number | undefined =>

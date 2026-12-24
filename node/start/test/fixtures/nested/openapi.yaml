@@ -16,4 +16,5 @@ components:
       properties:
         id: { type: string, readOnly: true }
         tags: { type: array, items: { type: string } }
+        note: { type: [string, object] }
         address: { type: object, properties: { city: { type: string } } }

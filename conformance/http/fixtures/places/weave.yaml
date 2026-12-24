@@ -1,3 +1,3 @@
 openapi: openapi.yaml
 resources:
-  /offers: {}
+  /offers: { columns: { x/y~z: amount } }

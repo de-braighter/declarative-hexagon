@@ -7,7 +7,7 @@ import {
   SchemaType,
   typeOf,
 } from "@de-braighter/hexagon-core";
-import { decimalOrderOf, isMultipleText, numberTextAt } from "@de-braighter/hexagon-flow";
+import { decimalOrderOf, isMultipleText, isWholeText, numberTextAt } from "@de-braighter/hexagon-flow";
 import type { Mistake } from "./mistake.ts";
 import { pointerOf } from "./pointer.ts";
 
@@ -23,6 +23,11 @@ const NumberBound = {
   exclusiveMaximum: "exclusiveMaximum",
   multipleOf: "multipleOf",
 } as const;
+/**
+ * An integer property is judged here once more: ajv reads 1e-400 as the double 0, which is whole. A decimal that
+ * no double makes whole, such as 1.5, is ajv's to refuse, so that it is named once.
+ */
+const WHOLE = "type";
 type NumberBound = (typeof NumberBound)[keyof typeof NumberBound];
 
 /** The range of a long of Java, which the layers below hold an integer in, as the Java build bounds it. */
@@ -31,7 +36,7 @@ const MOST_LONG = String(2n ** 63n - 1n);
 
 /** A bound of a property: its keyword and the exact text of its number. */
 interface Bound {
-  readonly keyword: NumberBound;
+  readonly keyword: NumberBound | typeof WHOLE;
   readonly text: string;
 }
 
@@ -68,6 +73,7 @@ const boundsOf = (property: JsonObject): readonly Bound[] => {
     return written;
   }
   return [
+    { keyword: WHOLE, text: SchemaType.integer },
     ...written,
     ...(written.some(isLower) ? [] : [{ keyword: NumberBound.minimum, text: LEAST_LONG }]),
     ...(written.some(isUpper) ? [] : [{ keyword: NumberBound.maximum, text: MOST_LONG }]),
@@ -84,7 +90,7 @@ export const boundMistakesOf = (
       ? (boundsByProperty.get(name) ?? [])
           .filter((bound) => !isWithin(numberTextAt(given, name, value), bound))
           .map((bound) => ({
-            path: `/${name}`,
+            path: pointerOf([name]),
             property: name,
             at: pointerOf([name]),
             message: messageOf(bound),
@@ -93,6 +99,9 @@ export const boundMistakesOf = (
   );
 
 const isWithin = (text: string, bound: Bound): boolean => {
+  if (bound.keyword === WHOLE) {
+    return isWholeText(text) || !Number.isInteger(Number(text));
+  }
   const order = decimalOrderOf(text, bound.text);
   switch (bound.keyword) {
     case NumberBound.minimum:
@@ -110,6 +119,8 @@ const isWithin = (text: string, bound: Bound): boolean => {
 
 const messageOf = (bound: Bound): string => {
   switch (bound.keyword) {
+    case WHOLE:
+      return "number found, integer expected";
     case NumberBound.minimum:
       return `must have a minimum value of ${bound.text}`;
     case NumberBound.maximum:

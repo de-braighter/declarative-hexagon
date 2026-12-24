@@ -1,3 +1,4 @@
+import { integerTextAt } from "./integer-texts.ts";
 import { writtenOf } from "./written.ts";
 
 /** A value of JSON, as a contract or a weave file holds it once it is read. */
@@ -27,13 +28,16 @@ export const membersOf = (value: Json | undefined): readonly (readonly [string, 
 
 /** The text of a member, or of an element by its position, as Jackson's asText gives it, a decimal's included. */
 export const textAt = (value: Json | undefined, key: string | number): string => {
-  const decimalText =
-    isObject(value) || isList(value) ? writtenOf(value).decimalTexts.get(String(key)) : undefined;
-  if (decimalText !== undefined) {
-    return decimalText;
+  const text = isObject(value) || isList(value) ? exactTextAt(value, String(key)) : undefined;
+  if (text !== undefined) {
+    return text;
   }
   return textOf(isList(value) ? value[Number(key)] : memberOf(value, String(key)));
 };
+
+/** The text of a number that a JavaScript number does not say, or undefined where it says all of it. */
+const exactTextAt = (holder: object, key: string): string | undefined =>
+  writtenOf(holder).decimalTexts.get(key) ?? integerTextAt(holder, key);
 
 /** The texts of a list's elements, as Jackson's asText gives them. */
 export const elementTextsOf = (value: Json | undefined): readonly string[] =>
@@ -87,7 +91,10 @@ export const valueAt = (value: Json | undefined, pointer: string): Json | undefi
 };
 
 const stepInto = (value: Json | undefined, token: string): Json | undefined =>
-  isList(value) ? value[Number(token)] : memberOf(value, token);
+  isList(value) ? value[POSITION.test(token) ? Number(token) : -1] : memberOf(value, token);
+
+/** The position of an element in a JSON pointer. An empty one, or one such as 00, names nothing. */
+const POSITION = /^(0|[1-9][0-9]*)$/;
 
 /**
  * Whether two values are equal as Jackson's JsonNode.equals tells them: the order of an object's names does not
@@ -110,7 +117,10 @@ const comparableOf = (value: Json | undefined): string => {
 const comparableAt = (holder: Json, key: string | number, member: Json): string => {
   const isDecimalMember =
     (isObject(holder) || isList(holder)) && writtenOf(holder).decimalTexts.has(String(key));
-  return isDecimalMember ? `decimal ${textAt(holder, key)}` : comparableOf(member);
+  if (isDecimalMember) {
+    return `decimal ${textAt(holder, key)}`;
+  }
+  return typeof member === "number" ? textAt(holder, key) : comparableOf(member);
 };
 
 /** Whether a member, or an element by its position, is written as a decimal, such as 1.0. */
