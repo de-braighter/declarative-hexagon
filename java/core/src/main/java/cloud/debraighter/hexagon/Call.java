@@ -6,6 +6,7 @@ import java.util.LinkedHashMap;
 import java.util.Map;
 import java.util.Objects;
 import java.util.Set;
+import java.util.function.Consumer;
 
 /**
  * One call of one operation on its way through the hexagon and back. Every part and every hook
@@ -26,6 +27,7 @@ public final class Call<I, O> {
   private String revision;
   private final Map<String, JsonNode> approved = new LinkedHashMap<>();
   private ObjectNode managedResult;
+  private Consumer<ObjectNode> beforeWrite;
 
   private Call(Operation<I, O> operation, I input) {
     this.operation = operation;
@@ -34,6 +36,22 @@ public final class Call<I, O> {
 
   public static <I, O> Call<I, O> of(Operation<I, O> operation, I input) {
     return new Call<>(operation, input);
+  }
+
+  /**
+   * Adds a check of the item that this call is about to write, or, for a delete, of the item it removes. A step after
+   * the write, such as sending a message, checks there what it would refuse later, so that a refusal stores nothing.
+   */
+  public Call<I, O> addCheckBeforeWrite(Consumer<ObjectNode> check) {
+    Consumer<ObjectNode> earlier = beforeWrite;
+    beforeWrite = earlier == null ? check : earlier.andThen(check);
+    return this;
+  }
+
+  /** Runs the checks of {@link #addCheckBeforeWrite}. A use case calls it with the item right before the store writes it;
+   * a use case written by hand that leaves it out stores first and is refused by the send after. */
+  public void checkBeforeWrite(ObjectNode item) {
+    if (beforeWrite != null) beforeWrite.accept(item);
   }
 
   public Operation<I, O> operation() {

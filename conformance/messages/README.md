@@ -16,13 +16,15 @@ Every build must handle the same messages to a woven resource alike: what a rece
 ## What the cases hold
 
 The fixture `fixtures/notes/` declares one resource that receives create, update and delete by messages and sends on two channels: one that names less than the item, and one that asks for a tag that the item need not have.
-The cases hold what a received create keeps (the id of the message, no unknown and no read-only member), payloads that break their schema, an update and a delete of an unknown or missing id, a second create of one id, a decimal, what a sent message carries, a send that breaks its channel, and a refused request.
+The cases hold what a received create keeps (the id of the message, no unknown and no read-only member), payloads that break their schema, an update and a delete of an unknown or missing id, a second create of one id, a decimal, what a sent message carries, a create, an update and a delete whose message would break its channel, by a request and by a message, and a refused request.
 
 ## Answers that the cases settled
 
 - A receiver that fails leaves the sender alone: its failure is the channel and the words of the problem, and the change of the sender stays stored.
 - A received delete takes the id as Jackson's `asText` gives it, so a payload without an id asks for the item with the empty id, and fails as not found.
-- A message goes out after the use case has stored the change. A message that breaks its channel's schema then ends the call with 400, but the change stays stored and nothing is sent. Both builds do so today; whether the change should be undone, or the contract refused at the start, is open.
+- A message is checked before the store writes, from the item that the call is about to write, or for a delete from the item it removes, and goes out after the write. A message that would break its channel's schema ends the call with 400, stores nothing and sends nothing; a received message that would make such a write fails alike (#105). Before, both builds stored the change and still answered 400.
+- The use cases that the builds bring check before the write: create, update, delete and, in Java, an action (`ActionMessageCheckTest` asks it until Node has actions). A use case written by hand must call `Call.checkBeforeWrite` itself; one that does not stores first and still answers 400.
+- What the store sets itself is not seen by the check before the write, only by the check before the send. No store sets a property of the item today. This is an open rule for a later store (#105): one that sets a property must refuse at the start a channel whose schema names it, until the check can see it.
 
 ## What the cases leave out
 

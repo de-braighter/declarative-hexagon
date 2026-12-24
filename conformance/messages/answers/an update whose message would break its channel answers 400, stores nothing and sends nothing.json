@@ -12,7 +12,7 @@
   "failures" : [ ]
 }, {
   "status" : 200,
-  "body" : "{\"id\":\"{0}\",\"title\":\"Chair\"}",
+  "body" : "{\"id\":\"{0}\",\"title\":\"Lamp\"}",
   "published" : { },
   "failures" : [ ]
 } ]

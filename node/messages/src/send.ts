@@ -37,30 +37,71 @@ export const sendingOf = (resource: Resource, useCases: Part, messaging: Messagi
   };
 };
 
+/** The message of one channel: the payload of an item, and the check that refuses a payload that breaks it. */
+interface Message {
+  readonly address: string;
+  payloadOf(item: JsonObject): JsonObject;
+  check(payload: JsonObject): void;
+}
+
+/** The message that an operation sends, if it sends one, by the operation. */
+const messageByOperationOf = (
+  resource: Resource,
+  messaging: Messaging,
+): ((operation: Operation) => Message | undefined) => {
+  const messagesByOperation = new Map<string, Message>();
+  for (const [operation, address] of resource.send) {
+    messagesByOperation.set(operation.toLowerCase(), messageOf(address, messaging));
+  }
+  return (operation) => messagesByOperation.get(operation.name.toLowerCase());
+};
+
+const messageOf = (address: string, messaging: Messaging): Message => {
+  const channel = channelAt(messaging.channels, address);
+  const namedProperties = namedPropertiesOf(channel);
+  return {
+    address,
+    // The message carries what its schema names, which may be less than the item.
+    payloadOf: (item) =>
+      namedProperties.size === 0
+        ? copyOf(item)
+        : onlyMembersOf(copyOf(item), (name) => namedProperties.has(name)),
+    check: payloadCheckOf(address, channel, messaging.schemaCheckOf),
+  };
+};
+
+/** The check of the message that an operation would send for an item, by the operation; none if it sends none. */
+export const messageCheckOf = (
+  resource: Resource,
+  messaging: Messaging,
+): ((operation: Operation) => ((item: JsonObject) => void) | undefined) => {
+  const messageAt = messageByOperationOf(resource, messaging);
+  return (operation) => {
+    const message = messageAt(operation);
+    return message === undefined ? undefined : (item) => message.check(message.payloadOf(item));
+  };
+};
+
 const senderByOperationOf = (
   resource: Resource,
   messaging: Messaging,
 ): ((operation: Operation) => Sender | undefined) => {
-  const sendersByOperation = new Map<string, Sender>();
-  for (const [operation, address] of resource.send) {
-    sendersByOperation.set(operation.toLowerCase(), senderOf(address, messaging));
-  }
-  return (operation) => sendersByOperation.get(operation.name.toLowerCase());
-};
-
-const senderOf = (address: string, messaging: Messaging): Sender => {
-  const channel = channelAt(messaging.channels, address);
-  const check = payloadCheckOf(address, channel, messaging.schemaCheckOf);
-  const namedProperties = namedPropertiesOf(channel);
-  return async (call) => {
-    // The use cases answer every operation that sends with its item, as Java's do; without one, Java fails too.
-    if (call.output === undefined) {
-      throw new Error(`${address}: the operation answered no item to send`);
-    }
-    const item = copyOf(call.output);
-    const payload =
-      namedProperties.size === 0 ? item : onlyMembersOf(item, (name) => namedProperties.has(name));
-    check(payload);
-    await messaging.broker.publish(address, payload);
+  const messageAt = messageByOperationOf(resource, messaging);
+  return (operation) => {
+    const message = messageAt(operation);
+    return message === undefined ? undefined : senderOf(message, messaging);
   };
 };
+
+const senderOf =
+  (message: Message, messaging: Messaging): Sender =>
+  async (call) => {
+    // The use cases answer every operation that sends with its item, as Java's do; without one, Java fails too.
+    if (call.output === undefined) {
+      throw new Error(`${message.address}: the operation answered no item to send`);
+    }
+    const payload = message.payloadOf(call.output);
+    // Checked before the write too; this check sees what the store has set itself.
+    message.check(payload);
+    await messaging.broker.publish(message.address, payload);
+  };

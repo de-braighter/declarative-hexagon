@@ -10,4 +10,14 @@ public interface Messaging {
 
   /** Returns the step that sends the output of an operation, on the channel given for it. */
   Hook<Object, ObjectNode> send(Resource resource, Map<String, Channels.Channel> contract, Map<Operation<?, ?>, String> channels);
+
+  /**
+   * Returns the step before the use case that has the message of an operation checked before the store writes, so
+   * that a message that would break its channel stores nothing. None by default: then only the send checks. The
+   * use case runs the check by {@link Call#checkBeforeWrite}.
+   */
+  default Hook<Object, ObjectNode> check(
+      Resource resource, Map<String, Channels.Channel> contract, Map<Operation<?, ?>, String> channels) {
+    return call -> {};
+  }
 }

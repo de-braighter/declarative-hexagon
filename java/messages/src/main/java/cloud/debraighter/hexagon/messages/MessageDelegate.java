@@ -77,6 +77,16 @@ public class MessageDelegate extends Part {
           Resource resource, Map<String, Channels.Channel> contract, Map<Operation<?, ?>, String> channels) {
         return new MessageDelegate(resource, Hook.Layer.DRIVEN, broker, contract, null, channels)::apply;
       }
+
+      @Override
+      public Hook<Object, ObjectNode> check(
+          Resource resource, Map<String, Channels.Channel> contract, Map<Operation<?, ?>, String> channels) {
+        MessageDelegate delegate = new MessageDelegate(resource, Hook.Layer.DRIVEN, broker, contract, null, channels);
+        return call -> {
+          String channel = channels.get(call.operation());
+          call.addCheckBeforeWrite(item -> delegate.check(channel, delegate.payloadOf(channel, item)));
+        };
+      }
     });
   }
 
@@ -105,13 +115,19 @@ public class MessageDelegate extends Part {
       useCase.handle(call);
     } else {
       String channel = channels.get(call.operation());
-      // The message carries what its contract names, which may be less than the item.
-      JsonNode named = contract.get(channel).payload().path("properties");
-      ObjectNode payload = call.output().deepCopy();
-      if (!named.isEmpty()) payload.properties().removeIf(property -> !named.has(property.getKey()));
+      ObjectNode payload = payloadOf(channel, call.output());
+      // Checked before the write too; this check sees what the store has set itself.
       check(channel, payload);
       broker.publish(channel, payload);
     }
+  }
+
+  /** The message of an item: what its contract names, which may be less than the item. */
+  private ObjectNode payloadOf(String channel, ObjectNode item) {
+    JsonNode named = contract.get(channel).payload().path("properties");
+    ObjectNode payload = item.deepCopy();
+    if (!named.isEmpty()) payload.properties().removeIf(property -> !named.has(property.getKey()));
+    return payload;
   }
 
   /** What the resource knows of a payload: its own properties, and of the read-only ones only the id. */

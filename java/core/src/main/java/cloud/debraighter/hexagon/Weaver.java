@@ -672,6 +672,10 @@ public final class Weaver {
         Hook<Object, ObjectNode> send = registry.messaging.send(resource.on(inside), channels(), resource.on(inside).send());
         resource.send().keySet().forEach(operation -> hooks.merge(
             new Hook.Point(Hook.Layer.USECASE, Hook.Phase.AFTER, operation), send, Weaver::both));
+        // A message that would break its channel is refused before the store writes, so the answer stays true.
+        Hook<Object, ObjectNode> check = registry.messaging.check(resource.on(inside), channels(), resource.on(inside).send());
+        resource.send().keySet().forEach(operation -> hooks.merge(
+            new Hook.Point(Hook.Layer.USECASE, Hook.Phase.BEFORE, operation), check, Weaver::both));
       }
       Part store = checked.driven() == null ? null : checked.driven().apply(resource);
       Part actions = ownUseCases || resource.actions().isEmpty() ? null : registry.actions.apply(resource, store);
