@@ -23,6 +23,7 @@ import org.junit.jupiter.api.io.TempDir;
 class VersionCasesTest {
   private static final int VERSION_LINES = 1657;
   private static final int CONTRACT_LINES = 602;
+  private static final int FINDING_LINES = 5;
   @TempDir Path directory;
 
   @Test
@@ -33,6 +34,11 @@ class VersionCasesTest {
   @Test
   void theGeneratedClassAnswersTheLinesThatJavaWrote() throws Exception {
     assertEquals(List.of(), differencesOf("version-contracts.jsonl", CONTRACT_LINES), "differences");
+  }
+
+  @Test
+  void theDocumentsOfFindingF6AreRefusedAsNodeRefusesThem() throws Exception {
+    assertEquals(List.of(), differencesOf("version-findings.jsonl", FINDING_LINES), "differences");
   }
 
   private List<String> differencesOf(String file, int count) throws Exception {
@@ -66,6 +72,8 @@ class VersionCasesTest {
       writeClass(row, library, sources, classesByLibrary, refusalsByLibrary);
     }
     List<String> differences = new ArrayList<>();
+    // A file without a class to write, such as the lines of fingerprints alone, has nothing for javac.
+    if (classesByLibrary.isEmpty() && refusalsByLibrary.isEmpty()) return differences;
     try (var loader = GeneratedRules.compile(sources, directory)) {
       for (JsonNode row : rows) {
         if (!row.required("call").asText().equals(VersionAnswers.RUN)) continue;

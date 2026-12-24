@@ -32,10 +32,8 @@ function haveEqualInputs(first: ReadonlyMap<string, Type>, second: ReadonlyMap<s
 function inputsOf(selector: Plan, versions: ReadonlyMap<string, Plan>): Map<string, Type> {
   const proposal = [...versions.values()][0]?.inputs ?? new Map<string, Type>();
   for (const [name, version] of versions) {
-    require(haveEqualInputs(
-      version.inputs,
-      proposal,
-    ), `incompatible predicate input contracts for '${name}'`);
+    const isCompatible = haveEqualInputs(version.inputs, proposal);
+    require(isCompatible, `incompatible predicate input contracts for '${name}'`);
   }
   const inputs = new Map(selector.inputs);
   for (const [name, type] of proposal) {
@@ -59,8 +57,8 @@ export function selectorOf(release: VersionedRules, name: string): VersionedPlan
     // Java's generated path writes one class per version and one for the selector, so names that differ in case
     // alone would clash there.
     const other = versionsByFolded.get(candidate.toLowerCase());
-    require(other ===
-      undefined, `names of a selector and its versions that differ in case alone: '${other}' and '${candidate}'`);
+    const isNewName = other === undefined;
+    require(isNewName, `names of a selector and its versions that differ in case alone: '${other}' and '${candidate}'`);
     versionsByFolded.set(candidate.toLowerCase(), candidate);
     versions.set(candidate, version);
   }

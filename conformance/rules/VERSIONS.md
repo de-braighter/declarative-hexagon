@@ -135,3 +135,13 @@ A line of `fingerprints` passes `rules` and each `schema:<name>`, and no other d
 - **Java.** `VersionCasesTest` ran the same files through the interpreter and through each library's generated class: no difference and no crash. Java's test does not time each line; the whole test took 7.9 s, so the bound of section 5 was measured in Node alone. That is a deviation from section 5, recorded here.
 - **Verdict.** H1, H1b, H2 and H3 hold on these cases. The stop criterion of section 5 did not trigger in Node. No finding needed a change of code after the freeze.
 - **What this does not claim.** It covers only the drawn cases and the two languages. It does not claim that two versions which differ only in presentation can never give two releases, beyond the closed list of law V2.
+
+### Amendment 3: finding F6 of the code review (2026-12-24)
+
+- **The finding.** An independent code review after the run found that Node's `fingerprintsOf` took the schemas by bare names. It so accepted an empty schema name, which Java's `fingerprints` refuses. The refusal of a document of no known name stood only in Node's test harness. No frozen line called `fingerprints` with such a document, so the run could not see it.
+- **The fix.** Node's `fingerprintsOf` now takes the documents as Java's does and checks them in one pass, in document order, as Java reads them. Java's two copies of that pass became one helper.
+- **The cases.** Following the person's rule that a settled edge case becomes a shared case, `version-findings.jsonl` holds five lines of law V5, written by `generator/version_findings.py` after the freeze. It leaves `versions.jsonl` unchanged.
+  - `version-findings.jsonl` `16e9c74990badb61f2f921b98334490a6de6b9cc150d6bc12a110ff365c5d918`
+  - `generator/version_findings.py` `064bf2e889d9a4eaea95425947f7a0851490b3dea18c25bda0491cb33465307d`
+- **The run.** Java's interpreter and Node answer all five lines as written. Java refused the four documents before the fix too.
+- **Not fixed here.** The review found that a schema of nested aliases expands exponentially before any bound applies, in Java and Node alike: 20 levels take about a second, 40 exhaust memory. The two languages do not differ on it, and it predates these laws. It stays open as a bound of the YAML reader, beside the three bounds of BOUNDS.md.

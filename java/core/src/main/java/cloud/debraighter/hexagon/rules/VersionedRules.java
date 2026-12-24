@@ -11,12 +11,14 @@ import java.util.Collections;
 import java.util.LinkedHashMap;
 import java.util.Locale;
 import java.util.Map;
+import java.util.Set;
 
 /** A policy release with verified, externally trusted pins for immutable predicate versions. */
 public final class VersionedRules {
   private final Map<String, String> documents;
   private final Map<String, Plan> definitions;
   private final Map<String, String> pins;
+  private static final String SCHEMA_PREFIX = "schema:";
   private final String release;
   private final String sourceFingerprint;
 
@@ -24,15 +26,7 @@ public final class VersionedRules {
     this.documents = Collections.unmodifiableMap(new LinkedHashMap<>(documents));
     Map<String, Object> source = RuleYaml.read(requiredDocument(this.documents, "rules"), "rules");
     Map<String, Object> trusted = RuleYaml.read(requiredDocument(this.documents, "pins"), "pins");
-    Map<String, Map<String, Object>> schemaSources = new LinkedHashMap<>();
-    this.documents.forEach((key, value) -> {
-      if (key.startsWith("schema:")) {
-        require(key.length() > 7, "empty schema name");
-        schemaSources.put(key.substring(7), RuleYaml.read(value, key));
-      } else {
-        require(key.equals("rules") || key.equals("pins"), "unknown policy document '" + key + "'");
-      }
-    });
+    Map<String, Map<String, Object>> schemaSources = schemaSourcesOf(this.documents, Set.of("rules", "pins"));
     definitions = RuleCompiler.compile(source, new RuleTypes(Map.of(), schemaSources));
     require(!trusted.isEmpty(), "expected trusted version pins");
     Map<String, String> verified = new LinkedHashMap<>();
@@ -63,7 +57,7 @@ public final class VersionedRules {
     documents.put("rules", Files.readString(rules));
     documents.put("pins", Files.readString(pins));
     for (var schema : schemas.entrySet()) {
-      documents.put("schema:" + schema.getKey(), Files.readString(schema.getValue()));
+      documents.put(SCHEMA_PREFIX + schema.getKey(), Files.readString(schema.getValue()));
     }
     return load(documents, predecessorPins);
   }
@@ -136,7 +130,7 @@ public final class VersionedRules {
     Map<String, String> documents = new LinkedHashMap<>();
     documents.put("rules", Files.readString(rules));
     for (var schema : schemas.entrySet()) {
-      documents.put("schema:" + schema.getKey(), Files.readString(schema.getValue()));
+      documents.put(SCHEMA_PREFIX + schema.getKey(), Files.readString(schema.getValue()));
     }
     return fingerprints(documents);
   }
@@ -147,15 +141,7 @@ public final class VersionedRules {
    */
   public static Map<String, String> fingerprints(Map<String, String> documents) {
     Map<String, Object> source = RuleYaml.read(requiredDocument(documents, "rules"), "rules");
-    Map<String, Map<String, Object>> schemaSources = new LinkedHashMap<>();
-    documents.forEach((key, value) -> {
-      if (key.startsWith("schema:")) {
-        require(key.length() > 7, "empty schema name");
-        schemaSources.put(key.substring(7), RuleYaml.read(value, key));
-      } else {
-        require(key.equals("rules"), "unknown policy document '" + key + "'");
-      }
-    });
+    Map<String, Map<String, Object>> schemaSources = schemaSourcesOf(documents, Set.of("rules"));
     Map<String, Plan> plans = RuleCompiler.compile(source, new RuleTypes(Map.of(), schemaSources));
     Map<String, String> candidates = new LinkedHashMap<>();
     plans.forEach((name, plan) -> {
@@ -164,6 +150,20 @@ public final class VersionedRules {
       }
     });
     return Collections.unmodifiableMap(candidates);
+  }
+
+  /** Reads each schema document in document order and refuses a document of no allowed name. */
+  private static Map<String, Map<String, Object>> schemaSourcesOf(Map<String, String> documents, Set<String> allowed) {
+    Map<String, Map<String, Object>> schemaSources = new LinkedHashMap<>();
+    documents.forEach((key, value) -> {
+      if (key.startsWith(SCHEMA_PREFIX)) {
+        require(key.length() > SCHEMA_PREFIX.length(), "empty schema name");
+        schemaSources.put(key.substring(SCHEMA_PREFIX.length()), RuleYaml.read(value, key));
+      } else {
+        require(allowed.contains(key), "unknown policy document '" + key + "'");
+      }
+    });
+    return schemaSources;
   }
 
   /**

@@ -27,18 +27,29 @@ function requiredDocument(documents: ReadonlyMap<string, string>, name: string):
 }
 
 /** The schema documents by their names, each as its text; any other document than rules and pins is refused. */
-function schemaTextsOf(documents: ReadonlyMap<string, string>): Map<string, string> {
+interface Schemas {
+  readonly texts: ReadonlyMap<string, string>;
+  readonly data: ReadonlyMap<string, Data>;
+}
+
+/** Reads each schema document in document order and refuses a document of no allowed name, as Java does. */
+function schemasOf(documents: ReadonlyMap<string, string>, allowed: ReadonlySet<string>): Schemas {
   const texts = new Map<string, string>();
+  const data = new Map<string, Data>();
   for (const [name, text] of documents) {
     if (name.startsWith(SCHEMA_PREFIX)) {
       require(name.length > SCHEMA_PREFIX.length, "empty schema name");
       texts.set(name.slice(SCHEMA_PREFIX.length), text);
+      data.set(name.slice(SCHEMA_PREFIX.length), documentOf(text));
     } else {
-      require(name === RULES || name === PINS, `unknown policy document '${name}'`);
+      require(allowed.has(name), `unknown policy document '${name}'`);
     }
   }
-  return texts;
+  return { texts, data };
 }
+
+const RELEASE_DOCUMENTS: ReadonlySet<string> = new Set([RULES, PINS]);
+const CANDIDATE_DOCUMENTS: ReadonlySet<string> = new Set([RULES]);
 
 function verifiedPin(
   name: string,
@@ -73,9 +84,8 @@ export function loadVersioned(
   const rulesText = requiredDocument(documents, RULES);
   const source = documentOf(rulesText);
   const trusted = documentOf(requiredDocument(documents, PINS));
-  const schemaTexts = schemaTextsOf(documents);
-  const schemaData = new Map<string, Data>([...schemaTexts].map(([name, text]) => [name, documentOf(text)]));
-  const definitions = compile(rulesText, schemaTypesOf(schemaTexts));
+  const schemas = schemasOf(documents, RELEASE_DOCUMENTS);
+  const definitions = compile(rulesText, schemaTypesOf(schemas.texts));
   require(trusted.size > 0, "expected trusted version pins");
   const pins = new Map<string, string>();
   for (const [name, pin] of trusted) {
@@ -86,24 +96,22 @@ export function loadVersioned(
     new Map<string, Data>([
       [RULES, source],
       [PINS, pins],
-      ["schemas", schemaData],
+      ["schemas", schemas.data],
     ]),
   );
   return { documents, definitions, pins, release, source: fingerprintOf(source) };
 }
 
-/** The candidate pins of a rule document: the fingerprint of each rule that returns a boolean that is not nullable. */
-export function fingerprintsOf(
-  rules: string,
-  schemaTexts: ReadonlyMap<string, string> = new Map(),
-): ReadonlyMap<string, string> {
+/**
+ * The candidate pins of the documents `rules` and `schema:<name>`: the fingerprint of each rule that returns a
+ * boolean that is not nullable. Every schema document is read, referenced or not, as a load reads it.
+ */
+export function fingerprintsOf(documents: ReadonlyMap<string, string>): ReadonlyMap<string, string> {
+  const rules = requiredDocument(documents, RULES);
   const source = documentOf(rules);
-  // Every schema document is read in the subset, referenced or not, as a load reads it.
-  for (const text of schemaTexts.values()) {
-    documentOf(text);
-  }
+  const schemas = schemasOf(documents, CANDIDATE_DOCUMENTS);
   const candidates = new Map<string, string>();
-  for (const [name, plan] of compile(rules, schemaTypesOf(schemaTexts))) {
+  for (const [name, plan] of compile(rules, schemaTypesOf(schemas.texts))) {
     if (isPredicate(plan)) {
       candidates.set(name, ruleFingerprintOf(mappingIn(source.get(name), name), plan));
     }

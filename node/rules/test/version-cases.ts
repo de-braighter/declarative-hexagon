@@ -21,7 +21,6 @@ export interface VersionDifference {
 
 type Row = ReadonlyMap<string, Json>;
 const Call = { fingerprints: "fingerprints", load: "load", run: "run" } as const;
-const SCHEMA_PREFIX = "schema:";
 /** The longest time one line may take, as LAWS.md 3.3 bounds a decision; a slower line is a difference. */
 const MAX_MILLISECONDS_PER_LINE = 2_000;
 
@@ -48,17 +47,8 @@ function expectedOf(row: Row): string {
     : sortedTextOf(row.get("expected") ?? null);
 }
 
-function candidatesOf(documents: ReadonlyMap<string, string>): string {
-  const schemas = new Map<string, string>();
-  for (const [name, text] of documents) {
-    if (name.startsWith(SCHEMA_PREFIX)) {
-      schemas.set(name.slice(SCHEMA_PREFIX.length), text);
-    } else if (name !== "rules") {
-      throw new InvalidRule(`unknown policy document '${name}'`);
-    }
-  }
-  return sortedTextOf(fingerprintsOf(documents.get("rules") ?? "", schemas));
-}
+const candidatesOf = (documents: ReadonlyMap<string, string>): string =>
+  sortedTextOf(fingerprintsOf(documents));
 
 const loadTextOf = (release: VersionedRules): string =>
   sortedTextOf(
