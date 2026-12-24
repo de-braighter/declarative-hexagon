@@ -1,0 +1,48 @@
+openapi: 3.1.0
+info: { title: Offers, version: 1.0.0 }
+paths:
+  /offers:
+    post:
+      requestBody: { $ref: "#/components/requestBodies/Offer" }
+      responses: { "201": { $ref: "#/components/responses/Offer" } }
+  /offers/{id}:
+    parameters: [ { name: id, in: path, required: true, schema: { type: string } } ]
+    put:
+      requestBody: { $ref: "#/components/requestBodies/Offer" }
+      responses: { "200": { $ref: "#/components/responses/Offer" } }
+components:
+  schemas:
+    Offer:
+      type: object
+      required: [id, name, lines, total]
+      properties:
+        id: { type: string, readOnly: true }
+        name: { type: string }
+        lines: { type: array, minItems: 1, items: { $ref: "#/components/schemas/Line" } }
+        gifts: { type: array, items: { $ref: "#/components/schemas/Line" } }
+        total: { type: number, readOnly: true }
+        copy: { type: array, readOnly: true, items: { $ref: "#/components/schemas/Line" } }
+    Line:
+      type: object
+      required: [quantity, unitPrice]
+      additionalProperties: false
+      properties:
+        quantity: { type: number, minimum: 1 }
+        unitPrice: { type: number, minimum: 0 }
+        note: { type: [string, "null"], maxLength: 80 }
+    Known:
+      type: object
+      required: [quantity, unitPrice]
+      additionalProperties: false
+      properties:
+        quantity: { type: integer, minimum: 1 }
+        unitPrice: { type: number, minimum: 0 }
+        note: { type: [string, "null"], maxLength: 80 }
+    Whole: { type: integer }
+    Positive: { type: integer, minimum: 1 }
+    Circle: { $ref: "#/components/schemas/Circle" }
+    Lines: { type: array, items: { $ref: "#/components/schemas/Known" } }
+  requestBodies:
+    Offer: { required: true, content: { application/json: { schema: { $ref: "#/components/schemas/Offer" } } } }
+  responses:
+    Offer: { description: OK, content: { application/json: { schema: { $ref: "#/components/schemas/Offer" } } } }

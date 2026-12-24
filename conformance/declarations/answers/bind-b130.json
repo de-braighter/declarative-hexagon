@@ -418,9 +418,19 @@
         "hooks" : {
           "usecase.beforeCreate" : "check"
         },
-        "ruleBindings" : { }
+        "ruleBindings" : {
+          "check" : {
+            "rule" : "bounded",
+            "inputs" : {
+              "months" : "proposed.positive"
+            },
+            "allow" : "$",
+            "outputs" : { },
+            "usesStored" : false
+          }
+        }
       }
     }
   },
-  "problems" : [ "/items: rule binding 'check': source 'proposed.positive' allows values outside the rule input contract" ]
+  "problems" : [ ]
 }

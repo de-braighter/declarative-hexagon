@@ -39,19 +39,19 @@
   "headers" : {
     "Content-Type" : "application/problem+json"
   },
-  "body" : "{\"status\":400,\"detail\":\"'price' has a number of more than 1000 digits\",\"errors\":[{\"property\":\"price\",\"message\":\"has a number of more than 1000 digits\"}]}"
+  "body" : "{\"status\":400,\"detail\":\"'/price' has a number of more than 1000 digits\",\"errors\":[{\"property\":\"price\",\"message\":\"has a number of more than 1000 digits\",\"at\":\"/price\"}]}"
 }, {
   "status" : 400,
   "headers" : {
     "Content-Type" : "application/problem+json"
   },
-  "body" : "{\"status\":400,\"detail\":\"'price' has a number of more than 1000 digits\",\"errors\":[{\"property\":\"price\",\"message\":\"has a number of more than 1000 digits\"}]}"
+  "body" : "{\"status\":400,\"detail\":\"'/price' has a number of more than 1000 digits\",\"errors\":[{\"property\":\"price\",\"message\":\"has a number of more than 1000 digits\",\"at\":\"/price\"}]}"
 }, {
   "status" : 400,
   "headers" : {
     "Content-Type" : "application/problem+json"
   },
-  "body" : "{\"status\":400,\"detail\":\"'price' has a number of more than 1000 digits\",\"errors\":[{\"property\":\"price\",\"message\":\"has a number of more than 1000 digits\"}]}"
+  "body" : "{\"status\":400,\"detail\":\"'/price' has a number of more than 1000 digits\",\"errors\":[{\"property\":\"price\",\"message\":\"has a number of more than 1000 digits\",\"at\":\"/price\"}]}"
 }, {
   "status" : 201,
   "headers" : {
@@ -63,7 +63,7 @@
   "headers" : {
     "Content-Type" : "application/problem+json"
   },
-  "body" : "{\"status\":400,\"detail\":\"'rank' has a number of more than 1000 digits\",\"errors\":[{\"property\":\"rank\",\"message\":\"has a number of more than 1000 digits\"}]}"
+  "body" : "{\"status\":400,\"detail\":\"'/rank' has a number of more than 1000 digits\",\"errors\":[{\"property\":\"rank\",\"message\":\"has a number of more than 1000 digits\",\"at\":\"/rank\"}]}"
 }, {
   "status" : 400,
   "headers" : {

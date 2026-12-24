@@ -283,5 +283,5 @@
       }
     }
   },
-  "problems" : [ "/items: rule binding 'check': incompatible source 'proposed.price' for INTEGER" ]
+  "problems" : [ "/items: rule binding 'check': source 'proposed.price' is of the type number, the rule takes integer" ]
 }

@@ -1,5 +1,5 @@
 {
-  "javaCommit": "09d12eb",
+  "javaCommit": "dbdf42a",
   "cases": [
     {
       "name": "desk: an application of actions and messages",
@@ -1617,6 +1617,195 @@
         "weave": "conformance/declarations/fixtures/reader/sexagesimal/weave.yaml"
       },
       "answer": "answers/reader-sexagesimal.json"
+    },
+    {
+      "name": "fit: list: a rule reads the lines of an item",
+      "input": {
+        "weave": "conformance/declarations/fixtures/fit/list/weave.yaml"
+      },
+      "answer": "answers/fit-list.json"
+    },
+    {
+      "name": "fit: example: an example whose total is wrong",
+      "input": {
+        "weave": "conformance/declarations/fixtures/fit/example/weave.yaml"
+      },
+      "answer": "answers/fit-example.json"
+    },
+    {
+      "name": "fit: example-null: an example with a null that the rule does not take",
+      "input": {
+        "weave": "conformance/declarations/fixtures/fit/example-null/weave.yaml"
+      },
+      "answer": "answers/fit-example-null.json"
+    },
+    {
+      "name": "fit: text: a text for a list",
+      "input": {
+        "weave": "conformance/declarations/fixtures/fit/text/weave.yaml"
+      },
+      "answer": "answers/fit-text.json"
+    },
+    {
+      "name": "fit: optional: a list that may be missing",
+      "input": {
+        "weave": "conformance/declarations/fixtures/fit/optional/weave.yaml"
+      },
+      "answer": "answers/fit-optional.json"
+    },
+    {
+      "name": "fit: copy: a list as an output",
+      "input": {
+        "weave": "conformance/declarations/fixtures/fit/copy/weave.yaml"
+      },
+      "answer": "answers/fit-copy.json"
+    },
+    {
+      "name": "fit: null: a list that may be null",
+      "input": {
+        "weave": "conformance/declarations/fixtures/fit/null/weave.yaml"
+      },
+      "answer": "answers/fit-null.json"
+    },
+    {
+      "name": "fit: no-items: a list that says nothing about its entries",
+      "input": {
+        "weave": "conformance/declarations/fixtures/fit/no-items/weave.yaml"
+      },
+      "answer": "answers/fit-no-items.json"
+    },
+    {
+      "name": "fit: prefix: a list with entries of their own",
+      "input": {
+        "weave": "conformance/declarations/fixtures/fit/prefix/weave.yaml"
+      },
+      "answer": "answers/fit-prefix.json"
+    },
+    {
+      "name": "fit: not-required: a field that the rule needs may be missing",
+      "input": {
+        "weave": "conformance/declarations/fixtures/fit/not-required/weave.yaml"
+      },
+      "answer": "answers/fit-not-required.json"
+    },
+    {
+      "name": "fit: number: a number for an integer",
+      "input": {
+        "weave": "conformance/declarations/fixtures/fit/number/weave.yaml"
+      },
+      "answer": "answers/fit-number.json"
+    },
+    {
+      "name": "fit: integer: an integer for a number",
+      "input": {
+        "weave": "conformance/declarations/fixtures/fit/integer/weave.yaml"
+      },
+      "answer": "answers/fit-integer.json"
+    },
+    {
+      "name": "fit: unbounded: a number without the bound of the rule",
+      "input": {
+        "weave": "conformance/declarations/fixtures/fit/unbounded/weave.yaml"
+      },
+      "answer": "answers/fit-unbounded.json"
+    },
+    {
+      "name": "fit: open: an object that may hold other fields",
+      "input": {
+        "weave": "conformance/declarations/fixtures/fit/open/weave.yaml"
+      },
+      "answer": "answers/fit-open.json"
+    },
+    {
+      "name": "fit: pattern: an object that may hold fields of a pattern",
+      "input": {
+        "weave": "conformance/declarations/fixtures/fit/pattern/weave.yaml"
+      },
+      "answer": "answers/fit-pattern.json"
+    },
+    {
+      "name": "fit: more: a field that the rule does not know",
+      "input": {
+        "weave": "conformance/declarations/fixtures/fit/more/weave.yaml"
+      },
+      "answer": "answers/fit-more.json"
+    },
+    {
+      "name": "fit: less: a field that the contract does not have",
+      "input": {
+        "weave": "conformance/declarations/fixtures/fit/less/weave.yaml"
+      },
+      "answer": "answers/fit-less.json"
+    },
+    {
+      "name": "fit: inner-null: a field that may be null",
+      "input": {
+        "weave": "conformance/declarations/fixtures/fit/inner-null/weave.yaml"
+      },
+      "answer": "answers/fit-inner-null.json"
+    },
+    {
+      "name": "fit: several: a field of several types",
+      "input": {
+        "weave": "conformance/declarations/fixtures/fit/several/weave.yaml"
+      },
+      "answer": "answers/fit-several.json"
+    },
+    {
+      "name": "fit: longer: a longer text than the rule takes",
+      "input": {
+        "weave": "conformance/declarations/fixtures/fit/longer/weave.yaml"
+      },
+      "answer": "answers/fit-longer.json"
+    },
+    {
+      "name": "fit: exclusive: an integer above an exclusive bound",
+      "input": {
+        "weave": "conformance/declarations/fixtures/fit/exclusive/weave.yaml"
+      },
+      "answer": "answers/fit-exclusive.json"
+    },
+    {
+      "name": "fit: exclusive-low: an integer above an exclusive bound that is too low",
+      "input": {
+        "weave": "conformance/declarations/fixtures/fit/exclusive-low/weave.yaml"
+      },
+      "answer": "answers/fit-exclusive-low.json"
+    },
+    {
+      "name": "fit: exclusive-decimal: an exclusive bound written as a decimal",
+      "input": {
+        "weave": "conformance/declarations/fixtures/fit/exclusive-decimal/weave.yaml"
+      },
+      "answer": "answers/fit-exclusive-decimal.json"
+    },
+    {
+      "name": "fit: exclusive-number: a number above an exclusive bound",
+      "input": {
+        "weave": "conformance/declarations/fixtures/fit/exclusive-number/weave.yaml"
+      },
+      "answer": "answers/fit-exclusive-number.json"
+    },
+    {
+      "name": "fit: ref-own: a bound beside a reference",
+      "input": {
+        "weave": "conformance/declarations/fixtures/fit/ref-own/weave.yaml"
+      },
+      "answer": "answers/fit-ref-own.json"
+    },
+    {
+      "name": "fit: ref-wider: a wider bound beside a reference",
+      "input": {
+        "weave": "conformance/declarations/fixtures/fit/ref-wider/weave.yaml"
+      },
+      "answer": "answers/fit-ref-wider.json"
+    },
+    {
+      "name": "fit: ref-circle: a reference to itself",
+      "input": {
+        "weave": "conformance/declarations/fixtures/fit/ref-circle/weave.yaml"
+      },
+      "answer": "answers/fit-ref-circle.json"
     }
   ]
 }
