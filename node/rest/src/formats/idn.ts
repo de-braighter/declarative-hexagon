@@ -1,12 +1,17 @@
 import { IdnTable, isInTable } from "./idn-tables.ts";
 import { punycodeOf } from "./punycode.ts";
 
-const LAST_ASCII = 0x7f;
 const MOST_LABEL_LENGTH = 63;
+const MOST_SIGNS_COMPOSED = 8;
+/** A code point takes one or two code units of a text in JavaScript. */
+const MOST_UNITS_PER_POINT = 2;
+/** More labels than a domain of 253 signs in ASCII can hold, each of one sign and a dot. */
+const MOST_LABELS = 127;
 const ACE_PREFIX = "xn--";
 
 /** The dots that IDNA reads between labels, RFC 3490 §3.1: the full stop and its ideographic and fullwidth forms. */
 const DOTS = /[.\u3002\uFF0E\uFF61]/;
+const LONE_DOT = /^[\u3002\uFF0E\uFF61]$/;
 
 /** The signs that nameprep maps to nothing, RFC 3454 table B.1. */
 // biome-ignore lint/suspicious/noMisleadingCharacterClass: each combining mark here is removed alone, as table B.1 asks.
@@ -22,15 +27,18 @@ const PROHIBITED =
 
 const PRINTABLE_ASCII_SPACE = " ";
 
-const isAscii = (text: string): boolean =>
-  Array.from(text).every((sign) => (sign.codePointAt(0) ?? 0) <= LAST_ASCII);
+const BEYOND_ASCII = /[^\p{ASCII}]/u;
+
+const isAscii = (text: string): boolean => !BEYOND_ASCII.test(text);
 
 /**
  * The signs that Java's tables of Unicode 3.2 prepare otherwise than today's case and NFKC: the dotless i, which
- * table B.2 does not fold, and five compatibility ideographs whose decomposition Unicode corrected after 3.2.
+ * table B.2 does not fold, the iota below, which it folds to a space and an iota before NFKC can reorder it, and five
+ * compatibility ideographs whose decomposition Unicode corrected after 3.2.
  */
 const SIGNS_OF_UNICODE_3_2_BY_SIGN: Readonly<Record<string, string>> = {
   "\u0131": "\u0131",
+  "\u037A": " \u03B9",
   "\u{2F868}": "\u{2136A}",
   "\u{2F874}": "\u5F33",
   "\u{2F91F}": "\u43AB",
@@ -74,16 +82,25 @@ const keepsBidiRule = (prepared: string): boolean => {
 };
 
 /**
+ * Whether a label is too long for any label in ASCII, before it is prepared, so the time to prepare it is saved: NFKC
+ * composes at most four code points into one, so more than four times 63 can never fit; it counts eight times over,
+ * and code units, to be safe.
+ */
+const isBeyondAnyLabel = (unmapped: string): boolean =>
+  unmapped.length > MOST_LABEL_LENGTH * MOST_SIGNS_COMPOSED * MOST_UNITS_PER_POINT;
+
+/**
  * A label as nameprep prepares it, or none where it refuses one: a sign that Java's IDN refuses in any label, such as
  * one unassigned in Unicode 3.2, a prohibited sign after the mapping, or a break of the bidi rule. The ASCII space
  * nameprep leaves to STD3.
  */
 const preparedOf = (label: string): string | undefined => {
-  if (pointsOf(label).some((point) => isInTable(IdnTable.refused, point))) {
+  const unmapped = label.replace(MAPPED_TO_NOTHING, "");
+  if (isBeyondAnyLabel(unmapped) || pointsOf(label).some((point) => isInTable(IdnTable.refused, point))) {
     return undefined;
   }
   // Table B.2 folds a sign such as a bold A, which NFKC writes as a capital, so folding and NFKC run twice here.
-  const prepared = foldedOf(foldedOf(label.replace(MAPPED_TO_NOTHING, "")));
+  const prepared = foldedOf(foldedOf(unmapped));
   const isProhibited = PROHIBITED.test(prepared.replaceAll(PRINTABLE_ASCII_SPACE, ""));
   return isProhibited || !keepsBidiRule(prepared) ? undefined : prepared;
 };
@@ -115,7 +132,13 @@ export const asciiDomainOf = (domain: string): string => {
   if (isAscii(domain)) {
     return domain;
   }
+  if (LONE_DOT.test(domain)) {
+    return ".";
+  }
   const labels = domain.split(DOTS);
+  if (labels.length > MOST_LABELS) {
+    return domain;
+  }
   const isEndedByDot = labels.length > 1 && labels[labels.length - 1] === "";
   const asciiLabels = (isEndedByDot ? labels.slice(0, -1) : labels).map(asciiLabelOf);
   if (asciiLabels.some((label) => label === undefined)) {

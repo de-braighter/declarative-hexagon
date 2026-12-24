@@ -27,11 +27,11 @@ final class LinearFormats {
   static List<Format> all() {
     return List.of(
         new ScannedFormat("style", PATTERN, "\\s*(.+?):\\s*([^;]+);?", Styles::isStyle),
-        new ScannedFormat("utc-millisec", PATTERN, "^[0-9]+(\\.?[0-9]+)?$", Pointers::isUtcMillisecond),
-        new ScannedFormat("hostname", "format.hostname", Pointers.HOSTNAME, Pointers::isHostname),
-        new ScannedFormat("json-pointer", "format.json-pointer", Pointers.JSON_POINTER, Pointers::isJsonPointer),
-        new ScannedFormat("relative-json-pointer", "format.relative-json-pointer", Pointers.RELATIVE_JSON_POINTER,
-            Pointers::isRelativeJsonPointer),
+        new ScannedFormat("utc-millisec", PATTERN, Milliseconds.UTC_MILLISECOND, Milliseconds::isUtcMillisecond),
+        new ScannedFormat("hostname", "format.hostname", Hostnames.HOSTNAME, Hostnames::isHostname),
+        new ScannedFormat("json-pointer", "format.json-pointer", JsonPointers.JSON_POINTER, JsonPointers::isJsonPointer),
+        new ScannedFormat("relative-json-pointer", "format.relative-json-pointer", JsonPointers.RELATIVE_JSON_POINTER,
+            JsonPointers::isRelativeJsonPointer),
         new ScannedFormat("uri-template", "format.uri-template", UriTemplates.PATTERN, UriTemplates::isUriTemplate),
         new ScannedFormat("color", PATTERN, Colors.PATTERN, Colors::isColor),
         new EmailFormat(new EmailAddresses()));

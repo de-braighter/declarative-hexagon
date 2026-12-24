@@ -116,7 +116,8 @@ LONG = 5000
 LONG_PROBES = {
     'style': ['a:' + ' ' * LONG + 'x', ':' * LONG + ';x', ' ' * LONG + 'x', 'a:' * LONG + ';;'],
     'utcMillisec': ['1' * LONG, '1' * LONG + 'x', '1' * LONG + '.' + '1' * LONG],
-    'email': ['@' * LONG + ' ', 'a@' * LONG + ' x', 'a@' + 'b.' * LONG + 'de'],
+    'email': ['@' * LONG + ' ', 'a@' * LONG + ' x', 'a@' + 'b.' * LONG + 'de', 'a@' + '\u00e9.' * LONG + 'com',
+              'a@\u00e9' + '\u0301' * LONG + '.com', 'a@b' + '\u00ad' * LONG + '.com'],
     'hostname': ['a.' * LONG + 'a', 'a.' * LONG, 'a' * LONG],
     'jsonPointer': ['/a' * LONG, '/' + 'a' * LONG, '/' * LONG + '~'],
     'relativeJsonPointer': ['0' + '/a' * LONG, '1' * LONG + '#', '0' + '/' * LONG + '#'],

@@ -20,10 +20,10 @@ class LinearFormatsTest {
   @Test
   void eachScanJudgesEveryShortTextAsItsPattern() {
     agrees("\\s*(.+?):\\s*([^;]+);?", Styles::isStyle, " \n\u0085:;a");
-    agrees("^[0-9]+(\\.?[0-9]+)?$", Pointers::isUtcMillisecond, "01.a");
-    agrees(Pointers.HOSTNAME, Pointers::isHostname, "aZ9-._");
-    agrees(Pointers.JSON_POINTER, Pointers::isJsonPointer, "/~01#");
-    agrees(Pointers.RELATIVE_JSON_POINTER, Pointers::isRelativeJsonPointer, "019/~#");
+    agrees(Milliseconds.UTC_MILLISECOND, Milliseconds::isUtcMillisecond, "01.a");
+    agrees(Hostnames.HOSTNAME, Hostnames::isHostname, "aZ9-._");
+    agrees(JsonPointers.JSON_POINTER, JsonPointers::isJsonPointer, "/~01#");
+    agrees(JsonPointers.RELATIVE_JSON_POINTER, JsonPointers::isRelativeJsonPointer, "019/~#");
     agrees(UriTemplates.PATTERN, UriTemplates::isUriTemplate, "{}a.%4:1*,+\u007f");
     agrees(Colors.PATTERN, Colors::isColor, "rgb(1%, 0)");
   }
@@ -42,13 +42,24 @@ class LinearFormatsTest {
   void eachScanReadsAMebibyteAtOnce() {
     assertTimeoutPreemptively(AT_ONCE, () -> {
       assertTrue(Styles.isStyle("a:" + " ".repeat(MEBIBYTE) + "x"));
-      assertTrue(Pointers.isUtcMillisecond("1".repeat(MEBIBYTE)));
-      assertTrue(Pointers.isHostname("a.".repeat(MEBIBYTE / 2) + "a"));
-      assertTrue(Pointers.isJsonPointer("/a".repeat(MEBIBYTE / 2)));
-      assertTrue(Pointers.isRelativeJsonPointer("0" + "/a".repeat(MEBIBYTE / 2)));
+      assertTrue(Milliseconds.isUtcMillisecond("1".repeat(MEBIBYTE)));
+      assertTrue(Hostnames.isHostname("a.".repeat(MEBIBYTE / 2) + "a"));
+      assertTrue(JsonPointers.isJsonPointer("/a".repeat(MEBIBYTE / 2)));
+      assertTrue(JsonPointers.isRelativeJsonPointer("0" + "/a".repeat(MEBIBYTE / 2)));
       assertTrue(UriTemplates.isUriTemplate("{" + "a.".repeat(MEBIBYTE / 2) + "a}"));
       assertTrue(Colors.isColor("rgb(" + "1%".repeat(MEBIBYTE / 2) + ",1%,1%)"));
       assertEquals(-1, EmailAddresses.atOf("@".repeat(MEBIBYTE) + " "));
+    });
+  }
+
+  @Test
+  void anEmailOfALongDomainInUnicodeIsJudgedAtOnce() {
+    EmailAddresses emails = new EmailAddresses();
+    assertTimeoutPreemptively(AT_ONCE, () -> {
+      assertTrue(!emails.isValid("a@" + "\u00e9.".repeat(MEBIBYTE / 2) + "com"));
+      assertTrue(!emails.isValid("a@" + "\ufb01".repeat(MEBIBYTE)));
+      assertTrue(!emails.isValid("a@\u00e9" + "\u0301".repeat(MEBIBYTE) + ".com"));
+      assertTrue(emails.isValid("a@b" + "\u00ad".repeat(MEBIBYTE) + ".com"));
     });
   }
 

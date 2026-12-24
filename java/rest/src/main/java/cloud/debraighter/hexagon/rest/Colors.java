@@ -27,6 +27,7 @@ final class Colors {
 
   private Colors() {}
 
+  /** Whether a text is a colour as {@link #PATTERN} reads one: a name, a hex colour, or {@code rgb} of three channels. */
   static boolean isColor(String text) {
     return isHexColor(text) || NAMES.contains(text) || isRgb(text);
   }
