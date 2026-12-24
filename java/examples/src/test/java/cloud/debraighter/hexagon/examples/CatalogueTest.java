@@ -5,6 +5,7 @@ import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import cloud.debraighter.hexagon.Catalogue;
+import cloud.debraighter.hexagon.Kit;
 import cloud.debraighter.hexagon.Registry;
 import cloud.debraighter.hexagon.Weaver;
 import cloud.debraighter.hexagon.library.Library;
@@ -148,5 +149,36 @@ class CatalogueTest {
     assertTrue(problem.contains("wraps nobody: there is no entry 'somebody' to use"), problem);
     assertTrue(problem.contains("cache: 'cache' is no contract of an open place"), problem);
     assertTrue(problem.contains("typed: slot 'size' needs a type, one of [number, secret, text]"), problem);
+  }
+
+  @Test
+  void theKitProposesThePlaceWhereTheApplicationRuns() throws Exception {
+    Path folder = Files.createDirectories(directory.resolve("somewhere"));
+    Kit.Proposal proposal = Kit.propose(EXAMPLES.resolve("lending/weave.yaml"), folder, catalogue(LOCAL.resolve("catalogue.yaml")));
+    assertEquals(java.util.List.of(), proposal.questions());
+    assertTrue(proposal.weave().contains("lending.library.store: database in memory"), proposal.weave());
+    Path weave = Files.writeString(folder.resolve("weave.yaml"), proposal.weave());
+    try (Server server = new Server(0, Weaver.application(weave, catalogue(LOCAL.resolve("catalogue.yaml")), CatalogueTest::code))) {
+      assertEquals(200, java.net.http.HttpClient.newHttpClient().send(
+          java.net.http.HttpRequest.newBuilder(server.uri().resolve("/library/books")).build(),
+          java.net.http.HttpResponse.BodyHandlers.ofString()).statusCode());
+    }
+  }
+
+  @Test
+  void theKitSaysWhatIsLeftToDecide() throws Exception {
+    Path file = Files.writeString(directory.resolve("catalogue.yaml"), Files.readString(LOCAL.resolve("catalogue.yaml")) + """
+        another database:
+          use: company database@2
+          set: { address: "mem:other-{part}", password: { secret: LENDING_DATABASE_PASSWORD } }
+        """);
+    Kit.Proposal proposal = Kit.propose(EXAMPLES.resolve("lending/weave.yaml"), directory, catalogue(file));
+    assertEquals(2, proposal.questions().size(), proposal.questions().toString());
+    assertTrue(proposal.questions().getFirst().contains("choose one of [another database, database in memory]"), proposal.questions().toString());
+    assertTrue(proposal.weave().contains("http: rest") && proposal.weave().contains("# lending.library.store: choose one of"), proposal.weave());
+    String whole = Files.readString(LOCAL.resolve("catalogue.yaml"));
+    Path company = Files.writeString(directory.resolve("company.yaml"), whole.substring(0, whole.indexOf("# The place where it runs")));
+    Kit.Proposal bare = Kit.propose(EXAMPLES.resolve("lending/weave.yaml"), directory, catalogue(company));
+    assertTrue(bare.questions().stream().anyMatch(question -> question.contains("is not ready")), bare.questions().toString());
   }
 }
