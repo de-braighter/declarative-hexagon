@@ -250,7 +250,7 @@ public record Declarations(Map<String, Resource> resources, Map<String, Channels
 
     Map<String, RuleBinding> ruleBindings = Map.of();
     try {
-      ruleBindings = rules.bind(entry, delegates, special.hooks(), special.ruleBindings(), special.state());
+      ruleBindings = rules.bind(entry, delegates, special.hooks(), special.ruleBindings(), special.state(), actions);
     } catch (IllegalArgumentException error) {
       problems.add(path + ": " + error.getMessage());
     }

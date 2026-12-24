@@ -175,7 +175,28 @@ class RuleOnActionTest {
     assertRefused(write(CONTRACT.replace("reason: { type: string,", "reason: { readOnly: true, type: string,"), WEAVE),
         "expected a required input of the action 'decline', got 'input.reason'");
     assertRefused(write(CONTRACT.replace("[id, amount, status]", "[id, amount, status, slip]"), WEAVE.replace("input.reason }", "stored.slip }").replaceFirst("(?s)        checks:.*", "")),
-        "nothing fills 'stored.slip' when an item is created");
+        "nothing fills 'stored.slip' before rule binding 'wellFounded' reads it");
+  }
+
+  /** An action may have filled it on the way to the state in which the rule is asked. */
+  @Test
+  void whatAnEarlierActionFillsIsASource() throws Exception {
+    String contract = CONTRACT.replace("[id, amount, status]", "[id, amount, status, slip]")
+        .replace("            requestBody:\n              content:", "            requestBody:\n              required: true\n              content:")
+        .replace("      requestBody:\n        content:", "      requestBody:\n        required: true\n        content:");
+    String weave = WEAVE.replace("input.reason }", "stored.slip }").replaceFirst("(?s)        checks:.*", "").replace(", slip: aside }", " }")
+        .replace("from: open, to: declined", "from: paid, to: declined");
+    Path file = write(contract.replace(", aside: { type: string }", ""), weave);
+    try (Server server = Start.start(file, 0, "jdbc:h2:mem:" + directory.getFileName(), new InMemoryBroker())) {
+      Http http = new Http(server.uri());
+      String path = "/claims/" + http.send("POST", "/claims", "{\"amount\":1}").body().path("id").asText();
+      assertEquals(200, http.send("POST", path + "/pay", "{\"slip\":\"A1\"}", "If-Match", tag(http, path)).status());
+      assertEquals(200, http.send("POST", path + "/decline", LONG, "If-Match", tag(http, path)).status());
+    }
+    String expected = "nothing fills 'stored.slip' before rule binding 'wellFounded' reads it";
+    assertRefused(write(contract, weave.replace("from: paid, to: declined", "from: [paid, open], to: declined")), expected);
+    assertRefused(write(contract.replace("slip: { type: string, readOnly: true }", "slip: { type: string, readOnly: true, default: none }"),
+        WEAVE.replace("input.reason }", "stored.slip }").replaceFirst("(?s)        checks:.*", "")), expected);
   }
 
   @Test
