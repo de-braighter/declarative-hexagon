@@ -92,8 +92,8 @@ export function directoryFiles(folderOfArchive: string): ArchiveFiles {
       const base = join(directory, folder);
       mkdirSync(base, { recursive: true });
       const temporary = join(base, temporaryNameOf(name));
-      writeDurably(temporary, text);
       try {
+        writeDurably(temporary, text);
         return linkInPlace(temporary, join(base, name));
       } finally {
         rmSync(temporary, { force: true });

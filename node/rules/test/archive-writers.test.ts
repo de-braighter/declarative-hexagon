@@ -15,6 +15,7 @@ function answersOf(line: string, folders: readonly string[], barrier: SharedArra
   return new Promise((resolve, reject) => {
     worker.once("message", resolve);
     worker.once("error", reject);
+    worker.once("exit", (code) => reject(new Error(`the writer ended with ${code} before it answered`)));
   });
 }
 
