@@ -1,5 +1,5 @@
 {
-  "javaCommit": "b2b9dc0",
+  "javaCommit": "8349b0a",
   "cases": [
     {
       "name": "a received create keeps the id of the message and drops unknown and read-only members",
