@@ -216,14 +216,16 @@ final class Change {
     }
     if (taken(names, made.tables.keySet(), "table ")) return;
     Map<String, Map<String, Column>> moved = new TreeMap<>();
+    Set<String> marked = new HashSet<>();
     for (String old : names.keySet()) sql.renameTable(old, passing(old));
     for (var name : names.entrySet()) {
       sql.renameTable(passing(name.getKey()), name.getValue());
       // Who names what the contract no longer knew wants it back.
       if (!made.serves(name.getKey())) kept.add(new Place(name.getValue(), null));
       moved.put(name.getValue(), made.tables.remove(name.getKey()));
-      if (changed.remove(name.getKey())) changed.add(name.getValue());
+      if (changed.remove(name.getKey())) marked.add(name.getValue());
     }
+    changed.addAll(marked); // two tables may have changed places
     made.tables.putAll(moved);
   }
 
@@ -278,8 +280,10 @@ final class Change {
       column = null;
     }
     if (column == null) {
+      // In a table that was given up, the question is still about the whole table.
+      boolean serves = made.serves(place.table());
       sql.makeColumn(place.table(), place.column(), type);
-      columns.put(place.column(), new Column(type, true));
+      columns.put(place.column(), new Column(type, serves));
     } else if (column.type().equals("integer") && type.equals("number")) {
       // A version that this database has never seen may have made it wider. Otherwise the contract says so later.
       sql.widen(place.table(), place.column());

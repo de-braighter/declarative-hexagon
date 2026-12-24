@@ -57,7 +57,7 @@ What the application cannot know, it asks. It does not start, names every open q
 
 An entry names tables and columns as they are called at its place in the file, and its verbs run in the order of this table. A table takes its new name before its columns do. The [schema](../schema/migrations.schema.json) describes the form.
 
-Entries stay in the file, and new ones stand at the end. Each database remembers what has run in it, so one that comes from an older version catches up with every entry it lacks. A new database starts with the tables of today and runs none. An entry that has run must not change. An older version of the application does not start on a database in which an entry has run that it does not have. When the newer version needed no entry, the older one does start, and what it no longer knows stays in the database.
+Entries stay in the file, and new ones stand at the end. Each database remembers what has run in it, so one that comes from an older version catches up with every entry it lacks. A new database starts with the tables of today and runs none. An entry that has run must not change. An older version of the application does not start on a database in which an entry has run that it does not have. When the newer version has only added something and needed no entry, the older one does start, and what it does not know stays in the database.
 
 `Start --check weave.yaml` finds mistakes in the file without a database: a name that does not exist at its place, a value of the wrong type or outside its `enum`, a required column that is dropped.
 

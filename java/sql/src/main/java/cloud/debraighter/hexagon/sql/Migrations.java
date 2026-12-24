@@ -127,8 +127,16 @@ final class Migrations {
       for (JsonNode required : resource.schema().path("required")) {
         needed |= required.asText().equals(property) && !schema.has("default");
       }
-      for (JsonNode type : schema.path("type")) needed &= !type.asText().equals("null");
+      if (mayBeNothing(schema)) needed = false;
       return new Known(Resource.type(schema), texts, needed);
+    }
+
+    private static boolean mayBeNothing(JsonNode schema) {
+      boolean type = false;
+      for (JsonNode one : schema.path("type")) type |= one.asText().equals("null");
+      boolean word = !schema.has("enum");
+      for (JsonNode one : schema.path("enum")) word |= one.isNull();
+      return type && word;
     }
 
     /** When two resources share a column. */

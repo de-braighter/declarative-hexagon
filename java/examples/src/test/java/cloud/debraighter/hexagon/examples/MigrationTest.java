@@ -576,16 +576,16 @@ class MigrationTest {
     Map<String, String> tags = tags(version().tagged());
     assertEquals(tags, tags(version().tagged()), "a start alone changes no tag");
     try (Server server = start(filled)) {
-      for (var tag : tags.entrySet()) assertEquals(412, put(server, tag.getKey(), tag.getValue()));
+      for (var tag : tags.entrySet()) assertEquals(412, put(server, "/requests/" + tag.getKey(), tag.getValue()));
     }
     // While the contract has no tags, nobody keeps them up.
     Map<String, String> old = tags(filled);
     Version untagged = version().migrations("fill: { fill: { requests.days: 1 } }");
     try (Server server = start(untagged)) {
-      for (String id : old.keySet()) assertEquals(200, put(server, id, null));
+      for (String id : old.keySet()) assertEquals(200, put(server, "/requests/" + id, null));
     }
     try (Server server = start(filled)) {
-      for (var tag : old.entrySet()) assertEquals(412, put(server, tag.getKey(), tag.getValue()));
+      for (var tag : old.entrySet()) assertEquals(412, put(server, "/requests/" + tag.getKey(), tag.getValue()));
     }
   }
 
@@ -601,8 +601,8 @@ class MigrationTest {
     return tags;
   }
 
-  private static int put(Server server, String id, String tag) throws Exception {
-    HttpRequest.Builder request = HttpRequest.newBuilder(URI.create(server.uri() + "/requests/" + id))
+  private static int put(Server server, String path, String tag) throws Exception {
+    HttpRequest.Builder request = HttpRequest.newBuilder(URI.create(server.uri() + path))
         .header("Content-Type", "application/json").PUT(HttpRequest.BodyPublishers.ofString("{\"title\":\"New\",\"status\":\"open\"}"));
     if (tag != null) request.header("If-Match", tag);
     try (HttpClient client = HttpClient.newHttpClient()) {
@@ -751,7 +751,7 @@ class MigrationTest {
     given(version().tagged());
     Map<String, String> tags = tags(version().tagged().without("note"));
     try (Server server = start(version().tagged().migrations("back: { keep: [requests.note] }"))) {
-      for (var tag : tags.entrySet()) assertEquals(412, put(server, tag.getKey(), tag.getValue()));
+      for (var tag : tags.entrySet()) assertEquals(412, put(server, "/requests/" + tag.getKey(), tag.getValue()));
       assertEquals("by train", items(server, "/requests").get("Alps").path("note").asText());
     }
   }
@@ -806,6 +806,42 @@ class MigrationTest {
     run(version().without("note"));
     Version next = version().with("note", "{ type: [string, \"null\"] }").requires("note").migrations("note: { drop: [requests.note] }");
     assertEquals(List.of("-", "-", "-"), values(run(next), "note"));
+  }
+
+  /** The word list has no null, so nothing is still missing there. */
+  @Test
+  void aWordListDecidesWhetherNothingIsAWord() throws Exception {
+    Version next = version().with("status", "{ type: [string, \"null\"], enum: [open, done] }").requires("status")
+        .migrations("status: { drop: [requests.status] }");
+    String message = assertThrows(IllegalArgumentException.class, () -> Weaver.check(next.write(directory),
+        Start.registry("words", new InMemoryBroker()))).getMessage();
+    assertTrue(message.contains("the contract requires it"), message);
+  }
+
+  @ParameterizedTest
+  @MethodSource("databases")
+  void aTableThatComesBackIsOneQuestion(String kind) throws Exception {
+    begin(kind);
+    Version first = version();
+    first.people.put("home", "{ type: string }");
+    given(first);
+    run(version().withoutPeople());
+    Version next = version().migrations("home: { fill: { people.home: Bern } }");
+    next.people.put("home", "{ type: string }");
+    refused(next, "drop: [people]", "keep: [people]");
+  }
+
+  @ParameterizedTest
+  @MethodSource("databases")
+  void aTagStaysTooOldWhenTablesChangePlaces(String kind) throws Exception {
+    begin(kind);
+    given(version().tagged());
+    Map<String, String> tags = tags(version().tagged());
+    Version next = version().tagged().at("/leaves").migrations("fill: { fill: { requests.days: 1 } }",
+        "swap: { rename: { requests: people, people: requests } }", "name: { rename: { people: leaves, requests: people } }");
+    try (Server server = start(next)) {
+      for (var tag : tags.entrySet()) assertEquals(412, put(server, "/leaves/" + tag.getKey(), tag.getValue()));
+    }
   }
 
   /** A program that reads all day, such as a backup, holds a lock on the table. */
