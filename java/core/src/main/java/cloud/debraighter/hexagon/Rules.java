@@ -111,12 +111,12 @@ final class Rules {
         throw new IllegalArgumentException("rule binding '" + name + "': " + error.getMessage(), error);
       }
     });
-    checkCreateOutputs(entry, hooks, result);
+    checkCreateOutputs(entry, hooks, result, state);
     return Map.copyOf(result);
   }
 
   private static void checkCreateOutputs(Contract.Entry entry, Map<String, String> hooks,
-      Map<String, RuleBinding> bindings) {
+      Map<String, RuleBinding> bindings, String state) {
     if (!entry.operations().contains(Operation.CREATE)) return;
     Set<String> required = new TreeSet<>();
     for (RuleBinding binding : bindings.values()) {
@@ -125,6 +125,15 @@ final class Rules {
     RuleBinding create = bindings.get(hooks.get("usecase.beforeCreate"));
     if (create != null) required.removeAll(create.outputs().keySet());
     require(required.isEmpty(), "required managed outputs must be initialized on create: " + required);
+    if (!bindings.keySet().containsAll(hooks.values())) return; // Handwritten code may fill what no rule does.
+    bindings.forEach((name, binding) -> {
+      for (String property : binding.storedProperties()) {
+        JsonNode schema = entry.properties().get(property);
+        require(!schema.path("readOnly").asBoolean() || schema.has("default") || property.equals("id") || property.equals(state)
+                || create != null && create.outputs().containsKey(property),
+            "rule binding '" + name + "': nothing fills 'stored." + property + "' when an item is created");
+      }
+    });
   }
 
   private RuleBinding bind(Contract.Entry entry, Binding binding, String state) {

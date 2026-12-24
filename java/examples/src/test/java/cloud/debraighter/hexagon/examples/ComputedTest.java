@@ -16,6 +16,7 @@ import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.CsvSource;
+import org.junit.jupiter.params.provider.ValueSource;
 import org.junit.jupiter.params.provider.MethodSource;
 
 /** A rule may read a list of the item, so what follows from the lines is kept with them. */
@@ -128,7 +129,10 @@ class ComputedTest {
       "unitPrice: { type: number, minimum: 0 } | unitPrice: { type: number } | source 'proposed.lines' allows values outside the rule input contract at /*/unitPrice",
       "additionalProperties: false | additionalProperties: true | source 'proposed.lines' allows fields at /* that the rule does not know",
       "unitPrice: { type: number, minimum: 0 } | unitPrice: { type: number, minimum: 0 }, more: { type: string } | has the field /*/more, which the rule does not know",
-      "unitPrice: { type: number, minimum: 0 } | unitPrice: { type: [number, \"null\"], minimum: 0 } | source 'proposed.lines' may be null at /*/unitPrice, which the rule does not take"})
+      "unitPrice: { type: number, minimum: 0 } | unitPrice: { type: [number, \"null\"], minimum: 0 } | source 'proposed.lines' may be null at /*/unitPrice, which the rule does not take",
+      "quantity: { type: integer, minimum: 1 } | quantity: { type: [integer, string], minimum: 1 } | source 'proposed.lines' is of no single type at /*/quantity, the rule takes integer",
+      "quantity: { type: integer, minimum: 1 } | quantity: { type: integer, exclusiveMinimum: -1 } | source 'proposed.lines' allows values outside the rule input contract at /*/quantity",
+      "lines: { type: array, minItems: 1, | lines: { type: [array, \"null\"], minItems: 1, | source 'proposed.lines' may be null, and a rule takes no null"})
   void aBindingThatCouldFailLaterIsRefusedAtTheStart(String from, String to, String expected) throws Exception {
     // The rule keeps the lines as they are here, and the contract of the item changes beside it.
     String changed = CONTRACT.replace("Lines: { type: array, items: { $ref: \"#/components/schemas/Line\" } }",
@@ -142,6 +146,16 @@ class ComputedTest {
     Path file = write(changed, RULES, weave.replace(from, to));
     String message = assertThrows(IllegalArgumentException.class, () -> Weaver.check(file, Start.registry("wrong", new InMemoryBroker()))).getMessage();
     assertTrue(message.contains("rule binding 'total'") && message.contains(expected), message);
+  }
+
+  @ParameterizedTest
+  @ValueSource(strings = {"{ type: integer, exclusiveMinimum: 0 }", "{ $ref: \"#/components/schemas/Whole\", minimum: 1 }"})
+  void aLimitInAnotherFormIsUnderstood(String quantity) throws Exception {
+    String line = CONTRACT.substring(CONTRACT.indexOf("    Line:\n"), CONTRACT.indexOf("    Lines:"));
+    String changed = CONTRACT.replace("Lines: { type: array, items: { $ref: \"#/components/schemas/Line\" } }",
+            "Whole: { type: integer }\n    Lines: { type: array, items: { $ref: \"#/components/schemas/Known\" } }")
+        .replace(line, line.replace("{ type: integer, minimum: 1 }", quantity) + line.replace("Line:", "Known:"));
+    Weaver.check(write(changed, RULES, WEAVE), Start.registry("right", new InMemoryBroker()));
   }
 
   @Test

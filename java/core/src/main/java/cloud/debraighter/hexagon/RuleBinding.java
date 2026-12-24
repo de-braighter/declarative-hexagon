@@ -58,6 +58,11 @@ public record RuleBinding(String name, Map<String, Source> inputs, Plan plan, Ru
       arguments.values().forEach(source -> source.proposedProperties(properties));
     }
 
+    void storedProperties(Set<String> properties) {
+      if (kind == Kind.STORED) properties.add(property);
+      arguments.values().forEach(source -> source.storedProperties(properties));
+    }
+
     String description() {
       if (kind != Kind.JSON_LOGIC) return kind.name().toLowerCase(java.util.Locale.ROOT) + "." + property;
       return "jsonLogic:" + provider.document() + " inputs:" + descriptions(arguments);
@@ -110,6 +115,13 @@ public record RuleBinding(String name, Map<String, Source> inputs, Plan plan, Ru
 
   public boolean usesJsonLogic() {
     return inputs.values().stream().anyMatch(source -> source.kind() == Kind.JSON_LOGIC);
+  }
+
+  /** The properties of the stored item that the rule reads. */
+  Set<String> storedProperties() {
+    Set<String> properties = new TreeSet<>();
+    inputs.values().forEach(source -> source.storedProperties(properties));
+    return properties;
   }
 
   /** The properties of the proposal that the rule reads. Any of them may be the reason of a rejection. */
