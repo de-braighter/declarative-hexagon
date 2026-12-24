@@ -12,11 +12,24 @@ import type { Part, Store } from "./part.ts";
 import { notFoundProblemOf } from "./problem.ts";
 import { pinRevision, storedOf } from "./stored.ts";
 
-/** The use cases of CRUD for a resource: they give a new item its id and its first state, and keep what is read-only. */
-export const crudOf = (resource: Resource, driven: Store): Part => {
+/** What the use cases ask before they write a proposal: the hooks of the weave file, such as a rule. */
+export interface WriteChecks {
+  readonly create: (call: ItemCall) => void;
+  readonly update: (call: ItemCall) => void;
+}
+
+const NO_CHECKS: WriteChecks = { create: () => undefined, update: () => undefined };
+
+/**
+ * The use cases of CRUD for a resource: they give a new item its id and its first state, and keep what is
+ * read-only. The checks come where Java's hooks before the use case come: after the revision is pinned, before
+ * anything is read or changed.
+ */
+export const crudOf = (resource: Resource, driven: Store, checks: WriteChecks = NO_CHECKS): Part => {
   return {
     list: (call: ListCall) => driven.list(call),
     create: async (call: ItemCall) => {
+      checks.create(call);
       call.input = withFirstState(resource, withId(call.input));
       await driven.create(call);
     },
@@ -29,6 +42,7 @@ export const crudOf = (resource: Resource, driven: Store): Part => {
     update: async (call: ItemCall) => {
       const id = textAt(call.input, "id");
       await pinRevision(driven, call, id);
+      checks.update(call);
       const stored = await storedOf(driven, id);
       keepReadOnly(resource, call, stored);
       await driven.update(call);

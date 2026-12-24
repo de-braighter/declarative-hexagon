@@ -10,6 +10,8 @@ const FORMATS = fileURLToPath(new URL("fixtures/formats/weave.yaml", import.meta
 const NESTED = fileURLToPath(new URL("fixtures/nested/weave.yaml", import.meta.url));
 const SHOP = fileURLToPath(new URL("../../../example/shop/weave.yaml", import.meta.url));
 const SHOP_FLOW = fileURLToPath(new URL("../../../conformance/suites/shop-flow/weave.yaml", import.meta.url));
+const DESK = fileURLToPath(new URL("../../../example/desk/weave.yaml", import.meta.url));
+const RECEIVE_ACTION = fileURLToPath(new URL("fixtures/receive-action/weave.yaml", import.meta.url));
 const RENEWAL = fileURLToPath(new URL("../../../example/renewal/weave.yaml", import.meta.url));
 
 const requestOf = (method: string, path: string, body = ""): Request => ({
@@ -46,12 +48,6 @@ describe("servedApplicationOf", () => {
     const served = servedApplicationOf(SHOP_FLOW, memoryBrokerOf());
     assert.deepStrictEqual([...served.servedByPath.keys()].sort(), ["/claims", "/contracts", "/customers"]);
   });
-  it("refuses a rule that gives outputs or reads the stored item, such as those of the renewal", () => {
-    assert.throws(
-      () => servedApplicationOf(RENEWAL, memoryBrokerOf()),
-      /- \/contracts: the hook 'registerAgreement' at usecase.beforeCreate\n- \/contracts: the hook 'activateRenewal' at usecase.beforeUpdate$/,
-    );
-  });
   it("refuses a format it does not check as Java does, rather than let it pass unchecked", () => {
     assert.throws(() => servedApplicationOf(FORMATS, memoryBrokerOf()), /the format idn-email of 'mail'/);
   });
@@ -59,6 +55,25 @@ describe("servedApplicationOf", () => {
     assert.throws(
       () => servedApplicationOf(NESTED, memoryBrokerOf()),
       /cannot serve this yet:\n- \/boxes: the list or object 'tags'\n- \/boxes: the list or object 'note'\n- \/boxes: the list or object 'address'$/,
+    );
+  });
+});
+
+describe("servedApplicationOf with actions and rules", () => {
+  it("refuses actions that a message would start or that would send one, which the messages do not carry out", () => {
+    assert.throws(
+      () => servedApplicationOf(DESK, memoryBrokerOf()),
+      /cannot serve this yet:\n- \/pickups: actions of a resource that sends messages$/,
+    );
+    assert.throws(
+      () => servedApplicationOf(RECEIVE_ACTION, memoryBrokerOf()),
+      /cannot serve this yet:\n- \/boxes: the action 'seal' on a message of box.seal-asked$/,
+    );
+  });
+  it("refuses a rule that gives outputs or reads the stored item, such as those of the renewal", () => {
+    assert.throws(
+      () => servedApplicationOf(RENEWAL, memoryBrokerOf()),
+      /- \/contracts: the hook 'registerAgreement' at usecase.beforeCreate\n- \/contracts: the hook 'activateRenewal' at usecase.beforeUpdate$/,
     );
   });
 });

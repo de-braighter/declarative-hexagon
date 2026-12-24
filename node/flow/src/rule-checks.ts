@@ -8,7 +8,7 @@ import {
   RuleRejection,
 } from "@de-braighter/hexagon-core";
 import type { ItemCall } from "./call.ts";
-import type { Part } from "./part.ts";
+import type { WriteChecks } from "./crud.ts";
 import { Problem } from "./problem.ts";
 import { HttpStatus } from "./status.ts";
 
@@ -17,7 +17,7 @@ const CHECKED_OPERATIONS: readonly string[] = [Operations.create.name, Operation
 
 /**
  * Whether this build asks the rule that a hook names, as Java's weaver does: in the use case, before a create or
- * an update, with nothing but the proposal and without outputs of its own.
+ * an update, with nothing but the proposal, without outputs of its own and without an archive of its decisions.
  */
 export const isRuleCheck = (resource: Resource, key: string, name: string): boolean => {
   const point = hookPointOf(key);
@@ -29,19 +29,16 @@ export const isRuleCheck = (resource: Resource, key: string, name: string): bool
     point.isBefore &&
     CHECKED_OPERATIONS.includes(point.operation.name) &&
     !binding.usesStored &&
+    !binding.isArchived &&
     binding.outputs.size === 0
   );
 };
 
-/** The use cases with the rules of their hooks asked before each write that names one. */
-export const withRuleChecks = (resource: Resource, useCases: Part): Part => {
+/** The rules that the hooks of a resource name before its writes, as checks of its use cases. */
+export const ruleChecksOf = (resource: Resource): WriteChecks => {
   const bindingsByOperation = new Map<string, RuleBinding>();
   for (const [key, name] of resource.hookNames) {
-    const binding = resource.ruleBindings.get(name);
-    const point = hookPointOf(key);
-    if (binding !== undefined && point !== undefined && isRuleCheck(resource, key, name)) {
-      bindingsByOperation.set(point.operation.name, binding);
-    }
+    addRuleCheck(bindingsByOperation, resource, key, name);
   }
   const checkOf = (operation: string) => (call: ItemCall) => {
     const binding = bindingsByOperation.get(operation);
@@ -49,19 +46,20 @@ export const withRuleChecks = (resource: Resource, useCases: Part): Part => {
       judge(binding, call.input);
     }
   };
-  const checkCreate = checkOf(Operations.create.name);
-  const checkUpdate = checkOf(Operations.update.name);
-  return {
-    ...useCases,
-    create: (call: ItemCall) => {
-      checkCreate(call);
-      return useCases.create(call);
-    },
-    update: (call: ItemCall) => {
-      checkUpdate(call);
-      return useCases.update(call);
-    },
-  };
+  return { create: checkOf(Operations.create.name), update: checkOf(Operations.update.name) };
+};
+
+const addRuleCheck = (
+  bindingsByOperation: Map<string, RuleBinding>,
+  resource: Resource,
+  key: string,
+  name: string,
+): void => {
+  const point = hookPointOf(key);
+  const binding = resource.ruleBindings.get(name);
+  if (point !== undefined && binding !== undefined && isRuleCheck(resource, key, name)) {
+    bindingsByOperation.set(point.operation.name, binding);
+  }
 };
 
 /** A rule that says no ends the call with 422, and names each property it is about, as Java's Problem does. */

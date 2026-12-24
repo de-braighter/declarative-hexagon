@@ -1,0 +1,17 @@
+# A message that asks for an action, which the messages of the Node.js build do not carry out yet.
+openapi: openapi.yaml
+asyncapi: asyncapi.yaml
+resources:
+  /boxes:
+    state: state
+    actions:
+      seal: { from: empty, to: sealed }
+      open: { from: sealed, to: empty }
+    receive:
+      box.seal-asked: seal
+  /items:
+    state: status
+    actions:
+      close: { from: open, to: closed, set: { note: note } }
+      reopen: { from: closed, to: open }
+      annotate: { from: [open, closed], to: open, set: { note: note } }

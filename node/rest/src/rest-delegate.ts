@@ -110,7 +110,7 @@ const inputCheckOf = (resource: Resource): ((call: IdCall) => void) => {
 };
 
 /** The action of the use cases; a resource whose use cases carry out no action has none in its contract. */
-const actOn = (useCase: Part, call: IdCall): Promise<void> => {
+export const actOn = (useCase: Part, call: IdCall): Promise<void> => {
   if (useCase.act === undefined) {
     throw new Problem(HttpStatus.notImplemented, "The Node.js build does not carry out actions here");
   }

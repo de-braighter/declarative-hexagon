@@ -4799,6 +4799,172 @@
           "words": false
         }
       ]
+    },
+    {
+      "name": "actions",
+      "weave": "conformance/http/fixtures/actions/weave.yaml",
+      "requests": [
+        {
+          "method": "POST",
+          "path": "/items",
+          "headers": {
+            "Content-Type": "application/json"
+          },
+          "body": "{\"title\":\"a\",\"months\":20,\"price\":1}"
+        },
+        {
+          "method": "POST",
+          "path": "/items",
+          "headers": {
+            "Content-Type": "application/json"
+          },
+          "body": "{\"title\":\"a\",\"months\":61,\"price\":1}"
+        },
+        {
+          "method": "PUT",
+          "path": "/items/{1}",
+          "headers": {
+            "Content-Type": "application/json",
+            "If-Match": "\"999\""
+          },
+          "body": "{\"title\":\"a\",\"months\":20,\"price\":10}"
+        },
+        {
+          "method": "PUT",
+          "path": "/items/nope",
+          "headers": {
+            "Content-Type": "application/json",
+            "If-Match": "*"
+          },
+          "body": "{\"title\":\"a\",\"months\":20,\"price\":10}"
+        },
+        {
+          "method": "PUT",
+          "path": "/items/{1}",
+          "headers": {
+            "Content-Type": "application/json"
+          },
+          "body": "{\"title\":\"a\",\"months\":20,\"price\":10}"
+        },
+        {
+          "method": "PUT",
+          "path": "/items/{1}",
+          "headers": {
+            "Content-Type": "application/json",
+            "If-Match": "*"
+          },
+          "body": "{\"title\":\"a\",\"months\":20,\"price\":10}"
+        },
+        {
+          "method": "POST",
+          "path": "/items/{1}/close",
+          "headers": {
+            "Content-Type": "application/json",
+            "If-Match": "*"
+          },
+          "body": "{\"note\":\"x\"}",
+          "words": false
+        },
+        {
+          "method": "POST",
+          "path": "/items/{1}/close",
+          "headers": {
+            "Content-Type": "application/json",
+            "If-Match": "*"
+          },
+          "body": "{\"note\":\"done\"}"
+        },
+        {
+          "method": "GET",
+          "path": "/items/{1}"
+        },
+        {
+          "method": "POST",
+          "path": "/items/{1}/close",
+          "headers": {
+            "Content-Type": "application/json",
+            "If-Match": "*"
+          },
+          "body": "{\"note\":\"again\"}"
+        },
+        {
+          "method": "POST",
+          "path": "/items/{1}/reopen",
+          "headers": {
+            "If-Match": "\"999\""
+          }
+        },
+        {
+          "method": "POST",
+          "path": "/items/{1}/reopen"
+        },
+        {
+          "method": "POST",
+          "path": "/items/{1}/annotate",
+          "headers": {
+            "Content-Type": "application/json",
+            "If-Match": "*"
+          },
+          "body": "{}"
+        },
+        {
+          "method": "GET",
+          "path": "/items/{1}"
+        },
+        {
+          "method": "POST",
+          "path": "/items/nope/close",
+          "headers": {
+            "Content-Type": "application/json",
+            "If-Match": "*"
+          },
+          "body": "{\"note\":\"done\"}"
+        },
+        {
+          "method": "POST",
+          "path": "/boxes",
+          "headers": {
+            "Content-Type": "application/json"
+          },
+          "body": "{\"label\":\"a\",\"months\":61}"
+        },
+        {
+          "method": "POST",
+          "path": "/boxes",
+          "headers": {
+            "Content-Type": "application/json"
+          },
+          "body": "{\"label\":\"a\",\"months\":2}"
+        },
+        {
+          "method": "PUT",
+          "path": "/boxes/{2}",
+          "headers": {
+            "Content-Type": "application/json"
+          },
+          "body": "{\"label\":\"a\",\"months\":61}"
+        },
+        {
+          "method": "POST",
+          "path": "/boxes/{2}/seal"
+        },
+        {
+          "method": "POST",
+          "path": "/boxes/{2}/seal",
+          "headers": {
+            "Content-Type": "application/json"
+          },
+          "body": "[]"
+        },
+        {
+          "method": "POST",
+          "path": "/boxes/{2}/open"
+        },
+        {
+          "method": "GET",
+          "path": "/boxes/{2}"
+        }
+      ]
     }
   ]
 }

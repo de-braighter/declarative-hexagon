@@ -18,7 +18,7 @@ import { pinRevision, storedOf } from "./stored.ts";
  * The use case of every action of a resource, such as accept: it reads the item, checks its state, moves it to
  * the next state, takes over what the caller gives, and writes it only if nobody has changed it in between.
  */
-export const actOf =
+export const actionUseCaseOf =
   (resource: Resource, driven: Store) =>
   async (call: IdCall): Promise<void> => {
     const name = segmentOf(call.operation);
@@ -33,8 +33,11 @@ export const actOf =
     if (!action.from.includes(state)) {
       throw conflictProblemOf(`'${name}' is not allowed in state '${state}'`);
     }
-    const update: ItemCall = callOf(Operations.update, movedOf(item, resource.state, action, call.arguments));
-    update.unchanged = foundOf(resource, item);
+    const update: ItemCall = callOf(
+      Operations.update,
+      nextItemOf(item, resource.state, action, call.arguments),
+    );
+    update.unchanged = basisOf(resource, item);
     if (call.expected !== undefined) {
       update.expected = call.expected;
     }
@@ -45,8 +48,8 @@ export const actOf =
     call.output = update.input;
   };
 
-/** Every property of the contract as it was read, null where it had no value, so that the write builds on it. */
-const foundOf = (resource: Resource, item: JsonObject): JsonObject =>
+/** What the write builds on: every property of the contract as it was read, null where it had no value, so that the write builds on it. */
+const basisOf = (resource: Resource, item: JsonObject): JsonObject =>
   objectOfMembers(
     [...resource.properties.keys()].map((name) => [
       name,
@@ -59,7 +62,7 @@ const foundOf = (resource: Resource, item: JsonObject): JsonObject =>
  * The item in the state that the action leads to, with what the caller gives. What is not given is empty
  * afterwards: an older value would look as if it belonged to this action.
  */
-const movedOf = (
+const nextItemOf = (
   item: JsonObject,
   state: string,
   action: Action,
@@ -78,7 +81,7 @@ const withGiven = (
   input: string,
 ): JsonObject => {
   const value = memberOf(given, input);
-  return given === undefined || value === undefined || value === null
+  return value === undefined || value === null
     ? withoutMember(item, property)
-    : withExactMember(item, property, value, { holder: given, key: input });
+    : withExactMember(item, property, value, { holder: given ?? {}, key: input });
 };

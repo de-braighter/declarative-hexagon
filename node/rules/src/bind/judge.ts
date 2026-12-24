@@ -14,7 +14,7 @@ export const judgeOf =
       outputsOf(binding, facts);
     } catch (failure) {
       if (failure instanceof Rejection) {
-        throw new RuleRejection(failure.message, rejectedOf(binding));
+        throw new RuleRejection(failure.message, rejectionPropertiesOf(binding));
       }
       throw failure;
     }
@@ -24,7 +24,7 @@ export const judgeOf =
  * What a rejection is about, as Java's RuleBinding.rejected names it: the property of the refusal, or, if
  * nobody has said it, every value that comes from the caller, in the order of their names.
  */
-const rejectedOf = (binding: BoundRule): readonly string[] => {
+const rejectionPropertiesOf = (binding: BoundRule): readonly string[] => {
   if (binding.refusal !== undefined) {
     return binding.refusal.property === undefined ? [] : [binding.refusal.property];
   }

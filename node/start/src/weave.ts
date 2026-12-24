@@ -65,6 +65,7 @@ const refusalsOf = (application: ReadApplication): readonly string[] => [
 const resourceRefusalsOf = (resource: Resource): readonly string[] => [
   ...(isDefault(resource) ? [] : [`${resource.path}: parts other than rest, crud and sql`]),
   ...hookRefusalsOf(resource),
+  ...messageRefusalsOf(resource),
   ...nestedRefusalsOf(resource),
   ...formatRefusalsOf(resource),
 ];
@@ -80,6 +81,19 @@ const hookRefusalsOf = (resource: Resource): readonly string[] =>
         !isRuleCheck(resource, key, name) || resource.ruleBindings.get(name)?.isArchived === true,
     )
     .map(([key, name]) => `${resource.path}: the hook '${name}' at ${key}`);
+
+/**
+ * The actions that a message would start or that would send one, which the messages do not carry out yet: a
+ * resource that sends loses the actions of its use cases, and a message names only the writes of CRUD.
+ */
+const messageRefusalsOf = (resource: Resource): readonly string[] => [
+  ...(resource.actions.size > 0 && resource.send.size > 0
+    ? [`${resource.path}: actions of a resource that sends messages`]
+    : []),
+  ...[...resource.receive]
+    .filter(([, does]) => resource.actions.has(does))
+    .map(([address, does]) => `${resource.path}: the action '${does}' on a message of ${address}`),
+];
 
 const isDefault = (resource: Resource): boolean =>
   resource.parts.driving === DefaultPart.driving &&
