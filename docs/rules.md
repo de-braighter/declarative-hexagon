@@ -480,7 +480,7 @@ Node runs the same formulas by a port of its own that answers as this library do
 The library defines the answer at each place below. [JSONLOGIC.md](../conformance/rules/JSONLOGIC.md) §3.2 states each with its examples, Q1 to Q20.
 
 - A document is strict JSON as Gson reads it, nested at most 255 levels. A raw control character in a text is accepted. A number's scale must fit an `int`.
-- Every failure of the library during a run refuses the decision alike, such as `cat` of `null` or `substr` past the end. A list or a mapping as result is refused.
+- Every failure of the library during a run refuses the decision alike, such as `cat` of `null`, or `substr` with an index past the end or, with a length, before the start. A list or a mapping as result is refused.
 - Numbers are doubles. `==` tells `0` from `-0`, and `===` does not. A text becomes a number by Java's `Double.parseDouble`, and a number becomes text by `Double.toString`, such as `1.0E7`.
 - An operator that evaluates its arguments first takes the items of its one list argument. `-`, `/` and `%` use two arguments, and comparisons with three compare "between".
 - An empty list is false and a mapping is true. `and` and `or` answer the deciding operand. A text equals a Boolean by its truth, and two other false values are equal.
