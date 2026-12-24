@@ -35,6 +35,8 @@ public final class ExactValues {
       check(in.readUnsignedByte() == 1, "unknown checkpoint encoding");
       Object result = readValue(in);
       check(in.available() == 0, "trailing checkpoint data");
+      // Only the text that encode writes is read, as Node reads it: no lenient base64 and no number outside lowest terms.
+      check(encode(result).equals(encoded), "noncanonical checkpoint data");
       return result;
     } catch (IOException error) {
       throw new IllegalArgumentException("invalid checkpoint data", error);

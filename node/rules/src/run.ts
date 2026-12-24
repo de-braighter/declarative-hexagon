@@ -4,7 +4,7 @@ import type { Plan } from "./plan.ts";
 import { validate } from "./type.ts";
 import { booleanOf, type Value } from "./value.ts";
 
-function bindingsOf(plan: Plan, facts: ReadonlyMap<string, Value>): Map<string, Value> {
+export function bindingsOf(plan: Plan, facts: ReadonlyMap<string, Value>): Map<string, Value> {
   const names = [...plan.inputs.keys()];
   const isExact = facts.size === names.length && names.every((name) => facts.has(name));
   require(isExact, `expected exactly these inputs: [${names.join(", ")}]`);
