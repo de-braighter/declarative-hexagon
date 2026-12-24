@@ -15,6 +15,9 @@ Both builds of the rule kernel read this folder: Java's [`RuleKernelTest`](../..
 | `composition-types.jsonl` | the type equality of a link, case by case, with its `schemas`; Java's interpreter wrote the answers |
 | `composition-renewal.jsonl` | each composition of the renewal example on each renewal fact, with a `library` and Java's interpreter's answer |
 | `bounds.jsonl` | the cases of [BOUNDS.md](BOUNDS.md): numbers at 10,000 digits, expressions at depth 200, templates that evaluate their argument once. `generator/bounds.py` writes it; it is frozen by the first amendment of BOUNDS.md and must not be edited by hand |
+| `versions.jsonl` | the generated cases of [VERSIONS.md](VERSIONS.md): a `call` of `fingerprints`, `load` or `run` on `documents` by name (`rules`, `pins`, `schema:<name>`), with a `selector` and `facts` for a run, and the oracle's `expected` value or `invalid` stage. `generator/versions.py` writes it; it is frozen by Amendment 1 and must not be edited by hand |
+| `version-contracts.jsonl` | the cases of law V3 and of the example, in the same form; the generator writes them unanswered, and Java's interpreter answers them by `WriteVersionAnswers`, which must run after every run of the generator |
+| `version-findings.jsonl` | the cases of finding F6, VERSIONS.md Amendment 3: documents that `fingerprints` refuses; `generator/version_findings.py` writes them |
 
 The cases were taken from the Java build at commit `fdb2adc`. A value is written as in `cases.jsonl`. `invalid` names the stage where a rule fails: `compile` when its document is read, `evaluate` when it runs on its facts. Java names the reason by a message only, so the stage is compared. `RuleKernelTest` also requires the interpreter and the generated class to give the same message; it no longer pins a message's words, such as `left:` for a fact outside its enumeration.
 
