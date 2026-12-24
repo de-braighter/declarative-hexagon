@@ -1,5 +1,14 @@
 import { createHash } from "node:crypto";
-import { mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, statSync, writeFileSync } from "node:fs";
+import {
+  mkdirSync,
+  mkdtempSync,
+  readdirSync,
+  readFileSync,
+  rmSync,
+  statSync,
+  symlinkSync,
+  writeFileSync,
+} from "node:fs";
 import { tmpdir } from "node:os";
 import { dirname, join, relative, sep } from "node:path";
 import {
@@ -33,7 +42,10 @@ const Call = {
 /** The longest time one line may take, as ARCHIVE.md §6 measures it; a slower line is a difference. */
 const MAX_MILLISECONDS_PER_LINE = 2_000;
 
-/** Writes a line's archive: a text, bytes as `{"base64": …}`, or a folder as `{"folder": true}`. */
+/**
+ * Writes a line's archive: a text, bytes as `{"base64": …}`, a folder as `{"folder": true}`, or a symbolic link as
+ * `{"link": target}`, whose target is named from the link's folder.
+ */
 function materialize(line: Line, directory: string): void {
   for (const [path, content] of Object.entries((line.files ?? {}) as Record<string, unknown>)) {
     const target = join(directory, path);
@@ -42,6 +54,10 @@ function materialize(line: Line, directory: string): void {
       continue;
     }
     mkdirSync(dirname(target), { recursive: true });
+    if (typeof content === "object" && content !== null && "link" in content) {
+      symlinkSync(String(content.link), target);
+      continue;
+    }
     const bytes =
       typeof content === "string"
         ? content

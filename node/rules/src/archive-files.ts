@@ -1,3 +1,4 @@
+import { randomUUID } from "node:crypto";
 import {
   closeSync,
   fsyncSync,
@@ -7,9 +8,10 @@ import {
   readdirSync,
   readFileSync,
   rmSync,
+  statSync,
   writeSync,
 } from "node:fs";
-import { join } from "node:path";
+import { join, resolve } from "node:path";
 
 /** The character set of every archive file, as Java writes it. */
 const UTF8 = "utf8";
@@ -34,8 +36,31 @@ const TEMPORARY_SUFFIX = ".tmp";
 const codeOf = (failure: unknown): unknown =>
   failure instanceof Error && "code" in failure ? failure.code : undefined;
 
+/** A name no other writer picks, in this process or another, as Java's Files.createTempFile gives one. */
 function temporaryNameOf(name: string): string {
-  return `${TEMPORARY_PREFIX}${name}-${process.pid}-${Date.now()}${TEMPORARY_SUFFIX}`;
+  return `${TEMPORARY_PREFIX}${name}-${randomUUID()}${TEMPORARY_SUFFIX}`;
+}
+
+/** Links the written file into place; answers false when the target exists, as only the link can tell. */
+function linkInPlace(temporary: string, target: string): boolean {
+  try {
+    linkSync(temporary, target);
+    return true;
+  } catch (failure) {
+    if (codeOf(failure) === EXISTS) {
+      return false;
+    }
+    throw failure;
+  }
+}
+
+/** Whether a name of a folder is a regular file, following a symbolic link as Java's Files.isRegularFile does. */
+function isRegularFile(path: string): boolean {
+  try {
+    return statSync(path).isFile();
+  } catch {
+    return false;
+  }
 }
 
 function writeDurably(path: string, text: string) {
@@ -49,7 +74,9 @@ function writeDurably(path: string, text: string) {
 }
 
 /** The archive's files in a directory, each written to a temporary file, forced to disk and linked into place. */
-export function directoryFiles(directory: string): ArchiveFiles {
+export function directoryFiles(folderOfArchive: string): ArchiveFiles {
+  // As Java resolves the folder once, a later change of the current folder does not move the archive.
+  const directory = resolve(folderOfArchive);
   return {
     read(folder, name) {
       try {
@@ -67,22 +94,15 @@ export function directoryFiles(directory: string): ArchiveFiles {
       const temporary = join(base, temporaryNameOf(name));
       try {
         writeDurably(temporary, text);
-        linkSync(temporary, join(base, name));
-        return true;
-      } catch (failure) {
-        if (codeOf(failure) === EXISTS) {
-          return false;
-        }
-        throw failure;
+        return linkInPlace(temporary, join(base, name));
       } finally {
         rmSync(temporary, { force: true });
       }
     },
     names(folder) {
       try {
-        return readdirSync(join(directory, folder), { withFileTypes: true })
-          .filter((entry) => entry.isFile())
-          .map((entry) => entry.name);
+        const base = join(directory, folder);
+        return readdirSync(base).filter((name) => isRegularFile(join(base, name)));
       } catch (failure) {
         if (codeOf(failure) === NOT_FOUND) {
           return [];

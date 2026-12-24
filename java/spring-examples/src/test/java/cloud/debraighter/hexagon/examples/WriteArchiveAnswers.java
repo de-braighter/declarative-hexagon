@@ -28,7 +28,7 @@ public class WriteArchiveAnswers {
       .enable(JsonWriteFeature.ESCAPE_NON_ASCII).build();
 
   public static void main(String[] arguments) throws Exception {
-    Path file = RuleExampleData.FIXTURES.resolve("archive.jsonl");
+    Path file = RuleExampleData.FIXTURES.resolve(arguments.length > 0 ? arguments[0] : "archive.jsonl");
     List<String> written = new ArrayList<>();
     List<String> stops = new ArrayList<>();
     for (String text : Files.readAllLines(file)) {

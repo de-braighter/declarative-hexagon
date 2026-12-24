@@ -20,7 +20,6 @@ export {
   withEvidence,
 } from "./archive.ts";
 export { type ArchiveFiles, directoryFiles } from "./archive-files.ts";
-export { compileRules } from "./bind/compile-rules.ts";
 export { compile } from "./compile.ts";
 export {
   type Composition,
@@ -48,6 +47,7 @@ export {
 } from "./rational.ts";
 export { type Replay, replayDecision, selectedOf } from "./replay.ts";
 export { run } from "./run.ts";
+export { compileRules } from "./bind/compile-rules.ts";
 export { schemaTypesOf } from "./schemas.ts";
 export {
   checkSource,
