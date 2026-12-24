@@ -9,10 +9,13 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.Collections;
 import java.util.LinkedHashMap;
+import java.util.Locale;
 import java.util.Map;
+import java.util.Set;
 
 /** A policy release with verified, externally trusted pins for immutable predicate versions. */
 public final class VersionedRules {
+  private static final String SCHEMA_PREFIX = "schema:";
   private final Map<String, String> documents;
   private final Map<String, Plan> definitions;
   private final Map<String, String> pins;
@@ -23,15 +26,7 @@ public final class VersionedRules {
     this.documents = Collections.unmodifiableMap(new LinkedHashMap<>(documents));
     Map<String, Object> source = RuleYaml.read(requiredDocument(this.documents, "rules"), "rules");
     Map<String, Object> trusted = RuleYaml.read(requiredDocument(this.documents, "pins"), "pins");
-    Map<String, Map<String, Object>> schemaSources = new LinkedHashMap<>();
-    this.documents.forEach((key, value) -> {
-      if (key.startsWith("schema:")) {
-        require(key.length() > 7, "empty schema name");
-        schemaSources.put(key.substring(7), RuleYaml.read(value, key));
-      } else {
-        require(key.equals("rules") || key.equals("pins"), "unknown policy document '" + key + "'");
-      }
-    });
+    Map<String, Map<String, Object>> schemaSources = schemaSourcesOf(this.documents, Set.of("rules", "pins"));
     definitions = RuleCompiler.compile(source, new RuleTypes(Map.of(), schemaSources));
     require(!trusted.isEmpty(), "expected trusted version pins");
     Map<String, String> verified = new LinkedHashMap<>();
@@ -62,7 +57,7 @@ public final class VersionedRules {
     documents.put("rules", Files.readString(rules));
     documents.put("pins", Files.readString(pins));
     for (var schema : schemas.entrySet()) {
-      documents.put("schema:" + schema.getKey(), Files.readString(schema.getValue()));
+      documents.put(SCHEMA_PREFIX + schema.getKey(), Files.readString(schema.getValue()));
     }
     return load(documents, predecessorPins);
   }
@@ -114,8 +109,14 @@ public final class VersionedRules {
     require(result != null && result.kind() == Kernel.Kind.STRING && !result.nullable()
         && !result.choices().isEmpty(), "selector must declare a closed string enumeration: " + name);
     Map<String, Plan> versions = new LinkedHashMap<>();
+    Map<String, String> versionsByFolded = new LinkedHashMap<>();
+    versionsByFolded.put(name.toLowerCase(Locale.ROOT), name);
     for (String candidate : result.choices()) {
       require(pins.containsKey(candidate), "unregistered version '" + candidate + "'");
+      // The generated path writes one class per version and one for the selector, so names that differ in case alone
+      // would clash there.
+      String other = versionsByFolded.putIfAbsent(candidate.toLowerCase(Locale.ROOT), candidate);
+      require(other == null, "names of a selector and its versions that differ in case alone: '" + other + "' and '" + candidate + "'");
       versions.put(candidate, definitions.get(candidate));
     }
     return new VersionedPlan(selector, versions, release, documents);
@@ -126,8 +127,22 @@ public final class VersionedRules {
    * the trusted predecessor and must be retained unchanged.
    */
   public static Map<String, String> fingerprints(Path rules, Map<String, Path> schemas) throws IOException {
-    Map<String, Object> source = RuleYaml.read(rules);
-    Map<String, Plan> plans = RuleCompiler.compile(source, new RuleTypes(schemas));
+    Map<String, String> documents = new LinkedHashMap<>();
+    documents.put("rules", Files.readString(rules));
+    for (var schema : schemas.entrySet()) {
+      documents.put(SCHEMA_PREFIX + schema.getKey(), Files.readString(schema.getValue()));
+    }
+    return fingerprints(documents);
+  }
+
+  /**
+   * Calculates candidate pin values from documents held in memory: `rules`, and `schema:<name>` for each schema it
+   * references, as an archived or a shared case holds them.
+   */
+  public static Map<String, String> fingerprints(Map<String, String> documents) {
+    Map<String, Object> source = RuleYaml.read(requiredDocument(documents, "rules"), "rules");
+    Map<String, Map<String, Object>> schemaSources = schemaSourcesOf(documents, Set.of("rules"));
+    Map<String, Plan> plans = RuleCompiler.compile(source, new RuleTypes(Map.of(), schemaSources));
     Map<String, String> candidates = new LinkedHashMap<>();
     plans.forEach((name, plan) -> {
       if (plan.returns() != null && plan.returns().kind() == Kernel.Kind.BOOLEAN && !plan.returns().nullable()) {
@@ -135,6 +150,20 @@ public final class VersionedRules {
       }
     });
     return Collections.unmodifiableMap(candidates);
+  }
+
+  /** Reads each schema document in document order and refuses a document of no allowed name. */
+  private static Map<String, Map<String, Object>> schemaSourcesOf(Map<String, String> documents, Set<String> allowed) {
+    Map<String, Map<String, Object>> schemaSources = new LinkedHashMap<>();
+    documents.forEach((key, value) -> {
+      if (key.startsWith(SCHEMA_PREFIX)) {
+        require(key.length() > SCHEMA_PREFIX.length(), "empty schema name");
+        schemaSources.put(key.substring(SCHEMA_PREFIX.length()), RuleYaml.read(value, key));
+      } else {
+        require(allowed.contains(key), "unknown policy document '" + key + "'");
+      }
+    });
+    return schemaSources;
   }
 
   /**
