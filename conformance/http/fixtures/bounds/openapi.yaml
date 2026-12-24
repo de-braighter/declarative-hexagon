@@ -19,3 +19,4 @@ components:
         count: { type: integer, exclusiveMinimum: 0, maximum: 10, multipleOf: 2 }
         serial: { type: integer, minimum: -9223372036854775808, maximum: 9223372036854775807 }
         batch: { type: integer, minimum: 9007199254740993 }
+        ratio: { type: [integer, number], example: 0_ }

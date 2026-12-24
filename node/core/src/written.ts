@@ -1,4 +1,4 @@
-import { carryIntegerTexts } from "./integer-texts.ts";
+import { carryIntegerTexts, forgetIntegerText } from "./integer-texts.ts";
 import type { Json, JsonObject } from "./json.ts";
 
 /**
@@ -61,7 +61,9 @@ export const withMember = (object: JsonObject, name: string, value: Json): JsonO
   const changed = isThere
     ? members.map(([one, member]) => [one, one === name ? value : member] as const)
     : [...members, [name, value] as const];
-  return objectOfMembers(changed, object);
+  const copy = objectOfMembers(changed, object);
+  forgetIntegerText(copy, name);
+  return copy;
 };
 
 const membersOfWritten = (object: JsonObject): readonly (readonly [string, Json])[] => {
