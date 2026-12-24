@@ -1,4 +1,5 @@
 import { QUERY_HOOK } from "./hook-point.ts";
+import { checkInput } from "./input-checks.ts";
 import { memberOf } from "./json.ts";
 import {
   type Action,
@@ -10,14 +11,7 @@ import {
   type RuleBinding,
   snakeCaseOf,
 } from "./resource.ts";
-import {
-  checkActions,
-  checkHooks,
-  checkInput,
-  checkReceive,
-  type ResourceReading,
-  sendOf,
-} from "./resource-checks.ts";
+import { checkActions, checkHooks, checkReceive, type ResourceReading, sendOf } from "./resource-checks.ts";
 import type { Rules } from "./rules-port.ts";
 import { searchProblemOf } from "./search-parameters.ts";
 import type { Delegates, Special } from "./weave-file.ts";
@@ -135,7 +129,14 @@ const ruleBindingsOf = (
   actions: ReadonlyMap<string, Action>,
 ): ReadonlyMap<string, RuleBinding> => {
   const { special } = reading;
-  const bound = rules.bind(reading.entry, reading.parts, special.hooks, special.ruleBindings, special.state);
+  const bound = rules.bind(
+    reading.entry,
+    reading.parts,
+    special.hooks,
+    special.ruleBindings,
+    special.state,
+    actions,
+  );
   if ("problem" in bound) {
     reading.problems.push(`${reading.path}: ${bound.problem}`);
     return new Map();

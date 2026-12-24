@@ -284,5 +284,5 @@
       }
     }
   },
-  "problems" : [ "/items: rule binding 'check' does not fit driven.beforeCreate: only usecase.beforeCreate and usecase.beforeUpdate are supported" ]
+  "problems" : [ "/items: rule binding 'check' does not fit driven.beforeCreate: only usecase.beforeCreate, usecase.beforeUpdate and usecase.before with an action are supported" ]
 }

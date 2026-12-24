@@ -1,10 +1,16 @@
-import { type Json, membersOf } from "@de-braighter/hexagon-core";
-import { isObject, jsonAt } from "./json-values.ts";
+import { type Json, membersOf, type Refusal } from "@de-braighter/hexagon-core";
+import { isObject, jsonAt, textAt } from "./json-values.ts";
 
-/** One example of a binding that the start runs: a proposal, what is stored, and the expected verdict and outputs. */
-export interface Example {
-  readonly proposed: Json;
+/** What a rule can look at: the item as it should become, the item as it is, and what the caller gives to an action. */
+export interface Facts {
+  readonly proposed?: Json;
   readonly stored?: Json;
+  readonly input?: Json;
+}
+
+/** One example of a binding that the start runs: what the rule looks at, and the expected verdict and outputs. */
+export interface Example {
+  readonly facts: Facts;
   readonly allowed: boolean;
   readonly outputs: { readonly [name: string]: Json };
 }
@@ -17,6 +23,7 @@ export interface Specification {
   readonly inputs: ReadonlyMap<string, Json>;
   readonly allow?: string;
   readonly store: ReadonlyMap<string, string>;
+  readonly refusal?: Refusal;
   readonly checks: readonly Example[];
 }
 
@@ -27,12 +34,19 @@ const optionalText = (value: Json, name: string): Record<string, string> => {
 
 const entriesOf = (value: Json | undefined): readonly (readonly [string, Json])[] => membersOf(value);
 
+const optionalFact = (example: Json, name: keyof Facts): Facts => {
+  const fact = jsonAt(example, name);
+  return fact === undefined || fact === null ? {} : { [name]: fact };
+};
+
 function exampleOf(value: Json): Example {
-  const stored = jsonAt(value, "stored");
   const outputs = jsonAt(value, "outputs");
   return {
-    proposed: jsonAt(value, "proposed") ?? null,
-    ...(stored === undefined || stored === null ? {} : { stored }),
+    facts: {
+      ...optionalFact(value, "proposed"),
+      ...optionalFact(value, "stored"),
+      ...optionalFact(value, "input"),
+    },
     allowed: jsonAt(value, "allowed") === true,
     outputs: isObject(outputs) ? outputs : {},
   };
@@ -40,6 +54,7 @@ function exampleOf(value: Json): Example {
 
 export function specificationOf(value: Json): Specification {
   const checks = jsonAt(value, "checks");
+  const refusal = jsonAt(value, "refusal");
   return {
     ...optionalText(value, "rule"),
     ...optionalText(value, "composition"),
@@ -47,6 +62,9 @@ export function specificationOf(value: Json): Specification {
     ...optionalText(value, "allow"),
     inputs: new Map(entriesOf(jsonAt(value, "inputs"))),
     store: new Map(entriesOf(jsonAt(value, "store")).map(([property, path]) => [property, String(path)])),
+    ...(isObject(refusal)
+      ? { refusal: { ...optionalText(refusal, "property"), message: textAt(refusal, "message") } }
+      : {}),
     checks: Array.isArray(checks) ? checks.map(exampleOf) : [],
   };
 }

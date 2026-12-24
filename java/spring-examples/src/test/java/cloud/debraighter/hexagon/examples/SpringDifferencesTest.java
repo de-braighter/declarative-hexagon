@@ -136,6 +136,47 @@ class SpringDifferencesTest {
     assertTrue(error.getMessage().contains(message), error::getMessage);
   }
 
+  /** There is no code for a list in an item and none for a rule before an action. Both names are in the message. */
+  @Test
+  void theReadableCodeKnowsNoListAndNoRuleOnAnAction() throws Exception {
+    Files.writeString(directory.resolve("openapi.yaml"), """
+        openapi: 3.1.0
+        info: { title: Claims, version: 1.0.0 }
+        paths:
+          /claims:
+            post:
+              requestBody: { required: true, content: { application/json: { schema: { $ref: "#/components/schemas/Claim" } } } }
+              responses: { "201": { description: OK, content: { application/json: { schema: { $ref: "#/components/schemas/Claim" } } } } }
+          /claims/{id}/pay:
+            parameters: [ { name: id, in: path, required: true, schema: { type: string } } ]
+            post: { responses: { "200": { description: OK, content: { application/json: { schema: { $ref: "#/components/schemas/Claim" } } } } } }
+        components:
+          schemas:
+            Claim:
+              type: object
+              required: [id, amount, status]
+              properties:
+                id: { type: string, readOnly: true }
+                amount: { type: number }
+                lines: { type: array, items: { type: string } }
+                status: { type: string, readOnly: true, enum: [open, paid], default: open }
+        """);
+    Files.writeString(directory.resolve("rules.yaml"), "small: { inputs: { amount: number }, result: amount < 100 }\n");
+    Files.writeString(directory.resolve("weave.yaml"), """
+        openapi: openapi.yaml
+        rules: rules.yaml
+        resources:
+          /claims:
+            state: status
+            actions: { pay: { from: open, to: paid } }
+            hooks: { usecase.beforePay: small }
+            ruleBindings: { small: { rule: small, inputs: { amount: stored.amount } } }
+        """);
+    String message = assertThrows(IllegalArgumentException.class, this::generate).getMessage();
+    assertTrue(message.contains("/claims: 'lines' is not a string, integer, number or boolean"), message);
+    assertTrue(message.contains("/claims: the generator has no code for the rule 'small' at usecase.beforePay"), message);
+  }
+
   /** Whatever is generated keeps the contracts, so the two kinds can also talk to each other. */
   @Test
   void aReadableLibraryAndASlimDeskShareABroker() throws Exception {

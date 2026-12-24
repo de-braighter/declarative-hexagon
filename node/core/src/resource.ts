@@ -24,6 +24,12 @@ export interface Action extends Transition {
   readonly input?: Input;
 }
 
+/** What a person hears when a rule says no, and the property or the input that it is about, if any. */
+export interface Refusal {
+  readonly property?: string;
+  readonly message: string;
+}
+
 /** What the rules say of a binding of a hook to a rule. */
 export interface RuleBinding {
   readonly name: string;
@@ -37,6 +43,7 @@ export interface RuleBinding {
   readonly allow: string | null;
   /** The path of the result that each output property stores. */
   readonly paths: ReadonlyMap<string, string>;
+  readonly refusal?: Refusal;
 }
 
 /** Everything there is to know about one resource: its contract and the differences from the weave file. */
@@ -70,10 +77,16 @@ export interface Resource {
   readonly ruleBindings: ReadonlyMap<string, RuleBinding>;
 }
 
+/** As in the Java build, only a rule at this point asks for the revision that its stored item had. */
+const BEFORE_UPDATE = "usecase.beforeUpdate";
+
 /** Whether the store has to keep a revision of every item, for its rules or for the ETag. */
 export const tracksRevision = (resource: Resource): boolean =>
   resource.versioning.answered ||
-  [...resource.ruleBindings.values()].some((binding) => binding.usesStored || binding.outputs.size > 0);
+  [...resource.ruleBindings].some(
+    ([name, binding]) =>
+      binding.outputs.size > 0 || (binding.usesStored && resource.hookNames.get(BEFORE_UPDATE) === name),
+  );
 
 export const snakeCaseOf = (name: string): string =>
   name

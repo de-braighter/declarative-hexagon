@@ -89,7 +89,7 @@ final class RuleFit {
     return all;
   }
 
-  private static boolean nullable(JsonNode schema) {
+  static boolean nullable(JsonNode schema) {
     return schema.path("nullable").asBoolean() || schema.path("type").valueStream().anyMatch(one -> one.asText().equals("null"));
   }
 

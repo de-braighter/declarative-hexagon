@@ -7,12 +7,13 @@ import cloud.debraighter.hexagon.Operation;
 import cloud.debraighter.hexagon.Part;
 import cloud.debraighter.hexagon.Problem;
 import cloud.debraighter.hexagon.Resource;
+import cloud.debraighter.hexagon.RulesOnActions;
 import cloud.debraighter.hexagon.StoredSnapshot;
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.node.ObjectNode;
 
 /** The use cases for every action, such as approve: load the item, check its state, change it, take over the input, save. */
-public class ApprovalDelegate extends Part {
+public class ApprovalDelegate extends Part implements RulesOnActions {
   private final Part driven;
 
   public ApprovalDelegate(Resource resource, Part driven) {
@@ -46,6 +47,7 @@ public class ApprovalDelegate extends Part {
     }
     ObjectNode found = item.objectNode();
     resource.properties().keySet().forEach(name -> found.set(name, item.get(name))); // null if there is none
+    resource.judge(call.operation(), found, call.arguments());
     item.put(resource.state(), transition.to());
     // What is not given is empty afterwards. An older value would look as if it belonged to this action.
     transition.set().forEach((property, input) -> {

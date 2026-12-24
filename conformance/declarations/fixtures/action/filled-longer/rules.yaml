@@ -1,0 +1,4 @@
+wellFounded:
+  inputs: { amount: number, reason: "openapi#/components/schemas/Short" }
+  returns: boolean
+  result: amount < 1000 or utf16Length(reason) >= 20

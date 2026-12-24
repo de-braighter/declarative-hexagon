@@ -1,0 +1,14 @@
+openapi: openapi.yaml
+rules: ../rules.yaml
+resources:
+  /claims:
+    state: status
+    actions:
+      decline: { from: paid, to: declined, set: { note: reason } }
+      pay: { from: open, to: paid, set: { slip: slip } }
+    hooks: { usecase.beforeDecline: wellFounded }
+    ruleBindings:
+      wellFounded:
+        rule: wellFounded
+        inputs: { amount: stored.amount, reason: stored.slip }
+        refusal: { property: reason, message: A claim of 1000 or more needs a reason of 20 characters }

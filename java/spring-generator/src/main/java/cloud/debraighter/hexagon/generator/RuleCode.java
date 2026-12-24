@@ -82,7 +82,7 @@ final class RuleCode {
     if (binding.allow() != null) {
       String verdict = binding.allow().equals("$") ? "result" : "RuleOutput.select(result, " + Names.string(binding.allow()) + ")";
       body.append("      if (!Kernel.bool(").append(verdict).append(")) {\n")
-          .append(rejection(message + " rejected the proposal", binding, http))
+          .append(rejection(binding.rejection(), binding, http))
           .append("      }\n");
     }
     if (binding.hasOutputs()) {
@@ -111,8 +111,8 @@ final class RuleCode {
   private static String rejection(String message, RuleBinding binding, boolean http) {
     if (!http) return "        throw new IllegalStateException(" + Names.string(message) + ");\n";
     String created = "new ResponseStatusException(HttpStatus.UNPROCESSABLE_CONTENT, " + Names.string(message) + ")";
-    if (binding.proposedProperties().isEmpty()) return "        throw " + created + ";\n";
-    String errors = binding.proposedProperties().stream()
+    if (binding.rejected().isEmpty()) return "        throw " + created + ";\n";
+    String errors = binding.rejected().stream()
         .map(property -> "Map.of(\"property\", " + Names.string(property) + ", \"message\", " + Names.string(message) + ")")
         .collect(Collectors.joining(",\n            "));
     return "        var rejection = " + created + ";\n"
@@ -155,6 +155,7 @@ final class RuleCode {
     return switch (input.kind()) {
       case PROPOSED -> property(fields.get(input.property()), "proposal");
       case STORED -> property(fields.get(input.property()), "stored");
+      case INPUT -> throw new IllegalArgumentException("There is no code for a rule on an action");
       case CONTEXT -> literal(input.value());
       case JSON_LOGIC -> "provider_" + name + ".run(" + arguments(input.arguments(), fields) + ")";
     };

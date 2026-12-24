@@ -1,6 +1,6 @@
 import type { Entry } from "./contract-entry.ts";
 import type { Json, JsonObject } from "./json.ts";
-import type { Parts, RuleBinding } from "./resource.ts";
+import type { Action, Parts, RuleBinding } from "./resource.ts";
 import { Refused } from "./weave-file.ts";
 
 /** The files of the rules beside a weave file, as absolute paths. */
@@ -27,6 +27,7 @@ export interface Rules {
     hooks: ReadonlyMap<string, string>,
     bindings: ReadonlyMap<string, Json>,
     state: string | undefined,
+    actions: ReadonlyMap<string, Action>,
   ): Bound;
 }
 

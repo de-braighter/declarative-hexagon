@@ -16,6 +16,7 @@ export {
   optionalOf,
   requiredOf,
 } from "./description.ts";
+export { hookPointOf, Layer } from "./hook-point.ts";
 export { carryIntegerTexts, integerTextAt, noteIntegerText } from "./integer-texts.ts";
 export {
   elementTextsOf,
@@ -39,6 +40,7 @@ export {
   DefaultPart,
   type Parts,
   REVISION_COLUMN,
+  type Refusal,
   type Resource,
   type RuleBinding,
   tracksRevision,
