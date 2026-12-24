@@ -31,10 +31,14 @@ export const Operation = {
   round: "round",
   utf16Length: "utf16Length",
   append: "append",
+  template: "template",
 } as const;
 export type Operation = (typeof Operation)[keyof typeof Operation];
 
-/** An expression after parsing and type checking. A token is data: a literal, a name or a field. */
+/**
+ * An expression after parsing and type checking. A token is data: a literal, a name or a field.
+ * A template call holds its argument and its body, whose `x` reads the argument once (BOUNDS.md, W3).
+ */
 export interface Expression {
   readonly operation: Operation;
   readonly type: Type;

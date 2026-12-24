@@ -79,9 +79,16 @@ A rule document is YAML in a subset that YAML 1.1 and 1.2 read alike. Every buil
 - A flow collection over several lines inside a block collection. A flow collection at the root, as in a JSON document, may span lines.
 - More than 50 aliases to a collection; aliases to a text do not count.
 - More than 3,145,728 code points.
+- Collections nested more than 50 levels deep.
 
 Facts are JSON. An object keeps the order of its members, so a field named `1` keeps its place. A number keeps every digit of its text.
 A fact or a literal other than zero with more than 1,000 digits before or after its decimal point is invalid when it is read for an evaluation, so the fact `1E+1000` is refused.
+Three bounds limit the work of one rule ([BOUNDS.md](../conformance/rules/BOUNDS.md) states them with their cases):
+
+- Every number that an operation yields, `+ - * / **`, a sign or `round`, has at most 10,000 digits in its reduced numerator and in its denominator. A larger one is invalid when the rule runs, also when every operand is a literal, and also as an intermediate step.
+- Every expression text has a depth of at most 200: a literal or a name is 1, and each operator, sign, parenthesis, field read or call adds 1 to its deepest part, so `1 + 1 + 1` is 3. A template call is one deeper than its argument and than its body, where `x` counts as deep as the argument. A deeper text is refused when the document is read.
+- A template call evaluates its argument at most once, and only where its body reads `x`.
+
 The calls `round(amount, places, MODE)` and `append(array, item)` take their arguments in parentheses. The places of `round` are a bare digit token from 0 to 18.
 
 The following edge cases hold in every build, and the shared cases in `conformance/rules/` check each of them:

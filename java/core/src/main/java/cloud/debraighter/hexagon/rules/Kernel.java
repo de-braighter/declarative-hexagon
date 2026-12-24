@@ -14,6 +14,8 @@ import java.util.Map;
 import java.util.Objects;
 import java.util.Set;
 import java.util.function.BiFunction;
+import java.util.function.Function;
+import java.util.function.Supplier;
 
 /** The portable value semantics and checked expression model for both execution paths. */
 public final class Kernel {
@@ -21,6 +23,10 @@ public final class Kernel {
   private static final int MAX_DECIMAL_PLACES = 18;
   /** The most digits before or after the point of a number, so that a fact such as 1E+999999999 is refused. */
   private static final int MAX_DIGITS = 1000;
+  /** The most digits of the numerator and of the denominator of any number that an operation yields (BOUNDS.md, W1). */
+  private static final int MAX_NUMBER_DIGITS = 10_000;
+  private static final BigInteger NUMBER_LIMIT = BigInteger.TEN.pow(MAX_NUMBER_DIGITS);
+  private static final String BEYOND_DIGITS = "number beyond " + MAX_NUMBER_DIGITS + " digits";
   private static final java.util.regex.Pattern ZERO_TEXT =
       java.util.regex.Pattern.compile("[+-]?(0+(\\.0*)?|\\.0+)([eE][+-]?[0-9]+)?");
 
@@ -39,6 +45,8 @@ public final class Kernel {
       BigInteger divisor = numerator.gcd(denominator);
       numerator = numerator.divide(divisor);
       denominator = denominator.divide(divisor);
+      // A comparison with 10^10000 counts the digits without writing the number out.
+      require(numerator.abs().compareTo(NUMBER_LIMIT) < 0 && denominator.compareTo(NUMBER_LIMIT) < 0, BEYOND_DIGITS);
     }
 
     public static Rational parse(String text) {
@@ -87,8 +95,14 @@ public final class Kernel {
     public Rational power(Rational exponent) {
       int count = boundedInteger(exponent, -MAX_REPETITIONS, MAX_REPETITIONS, "invalid power");
       require(numerator.signum() != 0 || count > 0, "undefined power");
+      // A power that must pass the bound is refused before it is computed: a base of d digits is at least 10^(d-1).
+      require(!isSurelyBeyond(numerator, count) && !isSurelyBeyond(denominator, count), BEYOND_DIGITS);
       return count >= 0 ? new Rational(numerator.pow(count), denominator.pow(count))
           : new Rational(denominator.pow(-count), numerator.pow(-count));
+    }
+
+    private static boolean isSurelyBeyond(BigInteger part, int count) {
+      return (long) (part.abs().toString().length() - 1) * Math.abs(count) >= MAX_NUMBER_DIGITS;
     }
 
     public Rational round(int places, String mode) {
@@ -404,6 +418,7 @@ public final class Kernel {
       case "boolean" -> Boolean.parseBoolean(expr.token());
       case "empty" -> List.of();
       case "ref" -> reference(scope, expr.token());
+      case "template" -> template(() -> evaluate(args.get(0), scope), argument -> evaluate(args.get(1), Map.of("x", argument)));
       case "field", "has", "isNull" -> apply(expr.op(), evaluate(args.get(0), scope), expr.token());
       case "if" -> evaluate(args.get(bool(evaluate(args.get(0), scope)) ? 1 : 2), scope);
       case "and" -> bool(evaluate(args.get(0), scope)) && bool(evaluate(args.get(1), scope));
@@ -458,7 +473,33 @@ public final class Kernel {
 
   private static Object reference(Map<String, Object> scope, String name) {
     require(scope.containsKey(name), "undefined reference " + name);
-    return scope.get(name);
+    Object value = scope.get(name);
+    return value instanceof Argument argument ? argument.get() : value;
+  }
+
+  /** The argument of a template call: evaluated at most once, and only when the body reads it (BOUNDS.md, W3). */
+  public static final class Argument implements Supplier<Object> {
+    private final Supplier<Object> evaluation;
+    private Object value;
+    private boolean evaluated;
+
+    Argument(Supplier<Object> evaluation) {
+      this.evaluation = evaluation;
+    }
+
+    @Override
+    public Object get() {
+      if (!evaluated) {
+        value = evaluation.get();
+        evaluated = true;
+      }
+      return value;
+    }
+  }
+
+  /** A template call: the body sees its argument through one evaluation of it. */
+  public static Object template(Supplier<Object> argument, Function<Supplier<Object>, Object> body) {
+    return body.apply(new Argument(argument));
   }
 
   public static Object apply(String op, Object... args) {
