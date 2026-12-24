@@ -25,6 +25,7 @@ final class Contract {
       boolean countsTotal,
       Resource.Versioning versioning,
       Map<Operation<?, ?>, Access> access,
+      Map<Operation<?, ?>, String> words,
       Map<String, Resource.Input> inputs) {}
 
   /** An action on an item, for example /things/{id}/approve. */
@@ -53,6 +54,7 @@ final class Contract {
     Map<String, Map<String, Resource.Input>> inputs = new TreeMap<>();
     Map<String, Map<Operation<?, ?>, Access>> accesses = new TreeMap<>();
     Map<String, Set<Operation<?, ?>>> conditional = new TreeMap<>();
+    Map<String, Map<Operation<?, ?>, String>> words = new TreeMap<>();
     document.path("paths").properties().forEach(path -> {
       Matcher action = ACTION.matcher(path.getKey());
       boolean onItem = path.getKey().matches(".+/\\{[^/{}]+}");
@@ -81,6 +83,8 @@ final class Contract {
             if (accesses.computeIfAbsent(collection, key -> new HashMap<>()).put(operation, access) != null) {
               problems.add(where + ": another path of the contract is the same operation");
             }
+            String said = words(member.getValue());
+            if (!said.isEmpty()) words.computeIfAbsent(collection, key -> new HashMap<>()).put(operation, said);
             if (operation == Operation.LIST) {
               parameters.put(collection, listParameters(where, member.getValue()));
             } else {
@@ -131,9 +135,18 @@ final class Contract {
         problems.add(path + ": If-Match needs an ETag, which reading one item has to declare as a header");
       }
       entries.put(path, new Entry(name, found, schema, properties, parameters.getOrDefault(path, Map.of()),
-          list.path("headers").has("X-Total-Count"), versioning, accesses.get(path), inputs.getOrDefault(path, Map.of())));
+          list.path("headers").has("X-Total-Count"), versioning, accesses.get(path),
+          words.getOrDefault(path, Map.of()), inputs.getOrDefault(path, Map.of())));
     });
     return entries;
+  }
+
+  /** The summary and the description of an operation as one text, or an empty one. */
+  private static String words(JsonNode operation) {
+    String summary = operation.path("summary").asText().strip();
+    String description = operation.path("description").asText().strip();
+    if (summary.isEmpty() || description.isEmpty()) return summary + description;
+    return summary + (summary.matches("(?s).*[.!?]") ? " " : ". ") + description;
   }
 
   private Map<String, ObjectNode> properties(JsonNode schema) {

@@ -2,7 +2,7 @@
 # The library has a rule in code, so a test runs these scenarios and not Start.
 scenarios:
   A book is lent and comes back:
-    - { do: create, at: /books, with: { title: Dune, year: 1965 }, name: dune }
+    - { do: create, at: /books, with: { title: Dune, year: 1965 }, name: dune, then: { title: Dune, year: 1965, author: null } }
     - { do: create, at: /members, with: { name: Ada }, name: ada }
     - { do: create, at: /loans, with: { bookId: { item: dune }, memberId: { item: ada }, days: 14 }, name: loan, then: { status: requested } }
     - { do: return, item: loan, refused: 409 }

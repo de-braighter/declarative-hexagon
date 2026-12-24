@@ -1,8 +1,10 @@
 package cloud.debraighter.hexagon.rest;
 
-import cloud.debraighter.hexagon.Call;
-import cloud.debraighter.hexagon.Operation;
 import cloud.debraighter.hexagon.Access;
+import cloud.debraighter.hexagon.Call;
+import cloud.debraighter.hexagon.Description;
+import cloud.debraighter.hexagon.Door;
+import cloud.debraighter.hexagon.Operation;
 import cloud.debraighter.hexagon.Page;
 import cloud.debraighter.hexagon.Pages;
 import cloud.debraighter.hexagon.Part;
@@ -12,21 +14,25 @@ import cloud.debraighter.hexagon.Query;
 import cloud.debraighter.hexagon.Resource;
 import cloud.debraighter.hexagon.SignIn;
 import cloud.debraighter.hexagon.Tags;
-import cloud.debraighter.hexagon.Description;
 import cloud.debraighter.hexagon.Weaver;
 import com.fasterxml.jackson.core.JsonGenerator;
 import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.databind.DeserializationFeature;
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
+import com.fasterxml.jackson.databind.node.ArrayNode;
 import com.fasterxml.jackson.databind.node.ObjectNode;
 import java.io.IOException;
+import java.io.UncheckedIOException;
 import java.net.URLDecoder;
 import java.nio.charset.StandardCharsets;
+import java.util.ArrayList;
 import java.util.HashMap;
+import java.util.IdentityHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
+import java.util.TreeMap;
 import java.util.stream.Collectors;
 
 /** Speaks HTTP for the woven resources, whatever server receives the requests. */
@@ -69,6 +75,9 @@ public final class RestEndpoint {
   private final Map<String, RestEndpoint> parts = new HashMap<>();
   /** The calls the whole application does not offer to the outside, with their full paths. */
   private final Set<String> hidden;
+  /** The other ways into the application, by path. Only the whole application has some. */
+  private final Map<String, Door> doors = new HashMap<>();
+  private final Calls calls;
 
   public RestEndpoint(Map<String, Weaver.Woven> resources) {
     this(new Weaver.Application(resources, Map.of()));
@@ -87,6 +96,8 @@ public final class RestEndpoint {
     this.signIn = application.signIn();
     // A resource that lives on messages only is not there for HTTP.
     this.resources.values().removeIf(woven -> woven.adapter() == null);
+    application.doors().forEach(door -> door.paths().forEach(path -> doors.put(path, door)));
+    calls = doors.isEmpty() ? null : new Calls();
   }
 
   public Answer handle(Request request) throws IOException {
@@ -98,6 +109,8 @@ public final class RestEndpoint {
 
   private Answer answer(Request request) throws IOException {
     try {
+      Door door = doors.get(request.path());
+      if (door != null) return through(door, request);
       Origin.check(request, signIn);
       if (signIn != null && signIn.paths().contains(request.path())) return signIn(request);
       Answer file = file(request);
@@ -111,10 +124,72 @@ public final class RestEndpoint {
       }
       return dispatch(request);
     } catch (Problem problem) {
-      return problem(problem.status, problem.getMessage(), problem.errors, Map.of());
+      return problem(problem.status, problem.getMessage(), problem.errors,
+          problem.status == 401 ? Map.of("WWW-Authenticate", "Session") : Map.of());
     } catch (RuntimeException e) {
       e.printStackTrace(); // the details are for the operator, not for the caller
       return problem(500, "Internal error", List.of(), Map.of());
+    }
+  }
+
+  private Answer through(Door door, Request request) throws IOException {
+    Origin.checkProgram(request, signIn);
+    checkBody(request.body(), request.header("Content-Type"));
+    Door.Answer answer = door.answer(new Door.Request(asked(request), request.body()), calls);
+    return new Answer(answer.status(), answer.contentType(), answer.headers(), answer.body());
+  }
+
+  /** What a door can do with the application. Every call takes the same way as one over HTTP. */
+  private final class Calls implements Door.Calls {
+    private final List<Door.Offer> offers = new ArrayList<>();
+    private final Map<Door.Offer, Weaver.Woven> woven = new IdentityHashMap<>();
+
+    Calls() {
+      collect(RestEndpoint.this);
+    }
+
+    private void collect(RestEndpoint endpoint) {
+      new TreeMap<>(endpoint.resources).forEach((path, found) -> found.resource().operations().stream()
+          .filter(operation -> !endpoint.isHidden(found, operation)).forEach(operation -> {
+            Door.Offer offer = new Door.Offer(endpoint.place + path, found.resource(), operation);
+            offers.add(offer);
+            woven.put(offer, found);
+          }));
+      new TreeMap<>(endpoint.parts).values().forEach(this::collect);
+    }
+
+    @Override
+    public List<Door.Offer> offers() {
+      return List.copyOf(offers);
+    }
+
+    @Override
+    public Person person(SignIn.Request request) {
+      return signIn == null ? null : signIn.agent(request);
+    }
+
+    @Override
+    public Door.Outcome call(Door.Offer offer, String id, ObjectNode input, String version, Person person) {
+      Weaver.Woven found = woven.get(offer);
+      if (found == null) throw new IllegalArgumentException("This application does not offer it");
+      allow(found, offer.operation(), person); // before anything is said about the call itself
+      if (offer.operation().onItem && (id == null || id.isEmpty())) throw Problem.invalid("id", "is required");
+      return invoke(found, offer.operation(), id, new Input() {
+        @Override
+        public boolean given() {
+          return input != null;
+        }
+
+        @Override
+        public ObjectNode read() {
+          return input == null ? JSON.createObjectNode() : input.deepCopy();
+        }
+
+        @Override
+        public Tags expected() {
+          return version == null ? null : Tags.only(version);
+        }
+      }, person);
     }
   }
 
@@ -191,12 +266,12 @@ public final class RestEndpoint {
 
     String method = request.method().toLowerCase();
     boolean onItem = id != null;
-    String resource = woven.resource().path();
     var available = woven.resource().operations().stream()
         .filter(o -> segment == null ? !o.action && o.onItem == onItem : o.action && o.segment().equals(segment))
         .toList();
     if (!hidden.isEmpty()) {
-      var offered = available.stream().filter(o -> !hidden.contains(Description.call(place + resource, o))).toList();
+      Weaver.Woven found = woven;
+      var offered = available.stream().filter(o -> !isHidden(found, o)).toList();
       // A hidden call is not there for the outside, so it answers like a path nobody has.
       if (offered.isEmpty() && !available.isEmpty()) throw new Problem(404, "No resource at " + place + path);
       available = offered;
@@ -206,47 +281,87 @@ public final class RestEndpoint {
       return problem(405, "The contract does not offer " + request.method() + " " + place + path, List.of(),
           Map.of("Allow", available.stream().map(o -> o.method.toUpperCase()).collect(Collectors.joining(", "))));
     }
-    Part adapter = woven.adapter();
     Operation<?, ?> chosen = operation.get();
     // First who, then what: nobody hears anything about an item or a body that is not theirs to change.
-    Access access = woven.resource().access(chosen);
     Person person = signIn == null ? null : signIn.person(asked(request));
-    if (!access.allows(person)) {
-      return person == null
-          ? problem(401, "Sign in first", List.of(), Map.of("WWW-Authenticate", "Session"))
-          : problem(403, "This needs a role that " + person.name() + " does not have", List.of(), Map.of());
-    }
+    allow(woven, chosen, person);
     checkBody(body, request.header("Content-Type"));
-    Tags expected = woven.resource().versioning().expected() ? Tags.read(request.header("If-Match")) : null;
-    JsonNode answer = null;
+    Door.Outcome outcome = invoke(woven, chosen, id, new Input() {
+      @Override
+      public boolean given() {
+        return body.length > 0;
+      }
+
+      @Override
+      public ObjectNode read() {
+        return chosen == Operation.LIST ? query(request.query()) : object(body);
+      }
+
+      @Override
+      public Tags expected() {
+        return Tags.read(request.header("If-Match"));
+      }
+    }, person);
     Map<String, String> headers = new HashMap<>();
-    if (!access.open()) headers.put("Cache-Control", "no-store"); // the next person at this browser may be another one
+    // The next person at this browser may be another one.
+    if (!woven.resource().access(chosen).open()) headers.put("Cache-Control", "no-store");
+    if (outcome.total() != null) headers.put("X-Total-Count", String.valueOf(outcome.total()));
+    if (outcome.version() != null) headers.put("ETag", Tags.of(outcome.version()));
+    JsonNode answer = outcome.items() != null ? outcome.items() : outcome.item();
+    return new Answer(chosen.status, "application/json", headers, answer == null ? null : JSON.writeValueAsBytes(answer));
+  }
+
+  private boolean isHidden(Weaver.Woven woven, Operation<?, ?> operation) {
+    return hidden.contains(Description.call(place + woven.resource().path(), operation));
+  }
+
+  /** What a caller sends with a call. It is read only once it is clear that this person may do it. */
+  private interface Input {
+    boolean given();
+
+    ObjectNode read();
+
+    /** The versions of the item that the caller has seen, or null. */
+    Tags expected();
+  }
+
+  private static void allow(Weaver.Woven woven, Operation<?, ?> operation, Person person) {
+    if (woven.resource().access(operation).allows(person)) return;
+    if (person == null) throw new Problem(401, "Sign in first");
+    throw new Problem(403, "This needs a role that " + person.name() + " does not have");
+  }
+
+  /** Sends a call through the hexagon. Whoever comes in, by HTTP or by another door, comes by here. */
+  private static Door.Outcome invoke(Weaver.Woven woven, Operation<?, ?> chosen, String id, Input input, Person person) {
+    allow(woven, chosen, person);
+    Part adapter = woven.adapter();
+    Resource resource = woven.resource();
+    Tags expected = resource.versioning().expected() ? input.expected() : null;
     if (chosen == Operation.LIST) {
-      Page page = handled(adapter, Call.of(Operation.LIST, new Query(query(request.query()))).person(person));
-      if (woven.resource().countsTotal()) {
-        headers.put("X-Total-Count", String.valueOf(page.total()));
-      }
-      answer = JSON.createArrayNode().addAll(page.items());
-    } else if (chosen == Operation.CREATE) {
-      answer = handled(adapter, Call.of(Operation.CREATE, object(body)).person(person));
-    } else if (chosen == Operation.READ) {
+      Page page = handled(adapter, Call.of(Operation.LIST, new Query(input.read())).person(person));
+      ArrayNode items = JSON.createArrayNode().addAll(page.items());
+      return new Door.Outcome(null, items, resource.countsTotal() ? page.total() : null, null);
+    }
+    if (chosen == Operation.READ) {
       Call<String, ObjectNode> call = Call.of(Operation.READ, id).person(person);
-      answer = handled(adapter, call);
-      if (woven.resource().versioning().answered() && call.revision() != null) {
-        headers.put("ETag", Tags.of(call.revision()));
-      }
+      ObjectNode item = handled(adapter, call);
+      return new Door.Outcome(item, null, null, resource.versioning().answered() ? call.revision() : null);
+    }
+    ObjectNode item = null;
+    if (chosen == Operation.CREATE) {
+      item = handled(adapter, Call.of(Operation.CREATE, input.read()).person(person));
     } else if (chosen == Operation.UPDATE) {
       // The answer has no ETag: RFC 9110 does not allow one here, because the application may have changed the item.
-      answer = handled(adapter, Call.of(Operation.UPDATE, object(body).put("id", id)).expected(expected).person(person));
+      item = handled(adapter, Call.of(Operation.UPDATE, input.read().put("id", id)).expected(expected).person(person));
     } else if (chosen == Operation.DELETE) {
       adapter.handle(Call.of(Operation.DELETE, id).expected(expected).person(person));
     } else {
-      Call<String, ObjectNode> call = Call.of(Operation.action(segment), id).expected(expected).person(person);
-      Resource.Input input = woven.resource().actions().get(segment).input();
-      if (input != null && (input.required() || body.length > 0)) call.arguments(object(body));
-      answer = handled(adapter, call);
+      Call<String, ObjectNode> call = Call.of(Operation.action(chosen.segment()), id).expected(expected).person(person);
+      Resource.Input asked = resource.actions().get(chosen.segment()).input();
+      if (asked != null && (asked.required() || input.given())) call.arguments(input.read());
+      item = handled(adapter, call);
     }
-    return new Answer(chosen.status, "application/json", headers, answer == null ? null : JSON.writeValueAsBytes(answer));
+    return new Door.Outcome(item, null, null, null);
   }
 
   private static <I, O> O handled(Part adapter, Call<I, O> call) {
@@ -279,12 +394,14 @@ public final class RestEndpoint {
     return URLDecoder.decode(text, StandardCharsets.UTF_8);
   }
 
-  private static ObjectNode object(byte[] body) throws IOException {
+  private static ObjectNode object(byte[] body) {
     try {
       if (JSON.readTree(body) instanceof ObjectNode object) return object;
       throw Problem.invalid("The request body must be a JSON object");
     } catch (JsonProcessingException e) {
       throw Problem.invalid("The request body is not valid JSON");
+    } catch (IOException e) {
+      throw new UncheckedIOException(e);
     }
   }
 

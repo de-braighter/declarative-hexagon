@@ -20,7 +20,7 @@ public record Tags(List<String> revisions, boolean any) {
   }
 
   /** Accepts this version and no other. */
-  static Tags only(String revision) {
+  public static Tags only(String revision) {
     return new Tags(List.of(revision), false);
   }
 

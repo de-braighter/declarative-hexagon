@@ -9,6 +9,7 @@ import cloud.debraighter.hexagon.Kit;
 import cloud.debraighter.hexagon.approval.ApprovalDelegate;
 import cloud.debraighter.hexagon.crud.CrudDelegate;
 import cloud.debraighter.hexagon.documents.DeclaredDocuments;
+import cloud.debraighter.hexagon.mcp.McpDoor;
 import cloud.debraighter.hexagon.messages.Broker;
 import cloud.debraighter.hexagon.messages.InMemoryBroker;
 import cloud.debraighter.hexagon.messages.MessageDelegate;
@@ -33,7 +34,7 @@ import org.h2.jdbcx.JdbcDataSource;
 public final class Start {
   private Start() {}
 
-  private static final String USAGE = "Usage: Start weave.yaml [port] [--persons persons.yaml], or Start --check weave.yaml,\n"
+  private static final String USAGE = "Usage: Start weave.yaml [port] [--persons persons.yaml] [--mcp], or Start --check weave.yaml,\n"
       + "or Start --scenarios scenarios.yaml weave.yaml, or Start --kit weave.yaml catalogue.yaml new-weave.yaml";
 
   public static void main(String[] args) throws IOException {
@@ -58,12 +59,18 @@ public final class Start {
       rest.subList(named, named + 2).clear();
       System.out.println("The persons are invented: whoever knows the key can be any of them");
     }
+    boolean agents = rest.remove("--mcp");
+    if (agents && provider != null) throw new IllegalArgumentException("--mcp does not work with a provider yet");
     Database database = Database.of(System.getenv(), provider != null);
     System.out.println(database.lasts() ? "The data goes to " + database
         : "The data lives in memory and is gone when the application ends");
     int port = rest.isEmpty() ? 8080 : Integer.parseInt(rest.getFirst());
-    System.out.println("Listening on " + start(Path.of(args[0]), port, database, new InMemoryBroker(), signIn).uri()
-        + (signIn instanceof InventedPersons persons ? persons.start() : ""));
+    Server server = start(Path.of(args[0]), port, database, new InMemoryBroker(), signIn, agents);
+    System.out.println("Listening on " + server.uri() + (signIn instanceof InventedPersons persons ? persons.start() : ""));
+    if (agents) {
+      System.out.println("Agents find their tools at " + server.uri() + McpDoor.PATH + (signIn instanceof InventedPersons persons
+          ? ", and act for a person with the header Authorization: " + persons.bearer("NAME") : ""));
+    }
   }
 
   public static Server start(Path weaveFile, int port, String database, Broker broker) throws IOException {
@@ -72,12 +79,14 @@ public final class Start {
 
   /** @param signIn for a contract that asks for persons, or null */
   public static Server start(Path weaveFile, int port, String database, Broker broker, SignIn signIn) throws IOException {
-    return start(weaveFile, port, Database.named(database), broker, signIn);
+    return start(weaveFile, port, Database.named(database), broker, signIn, false);
   }
 
-  static Server start(Path weaveFile, int port, Database database, Broker broker, SignIn signIn) throws IOException {
+  /** @param agents whether the application also answers to agents */
+  static Server start(Path weaveFile, int port, Database database, Broker broker, SignIn signIn, boolean agents) throws IOException {
     Weaver.Application application = Weaver.application(weaveFile,
-        part -> part.isEmpty() ? registry(database, broker).signIn(signIn) : registries(database, broker).apply(part));
+        part -> !part.isEmpty() ? registries(database, broker).apply(part)
+            : agents ? registry(database, broker).signIn(signIn).with(McpDoor.aspect()) : registry(database, broker).signIn(signIn));
     try {
       return new Server(port, application);
     } catch (IOException | RuntimeException e) {

@@ -1,5 +1,6 @@
 package cloud.debraighter.hexagon;
 
+import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
@@ -28,6 +29,7 @@ public class Registry {
   Pages pages;
   DocumentCheck documents;
   SignIn signIn;
+  final List<Door> doors = new ArrayList<>();
 
   public Registry(Aspect... aspects) {
     for (Aspect aspect : aspects) with(aspect);
@@ -93,6 +95,12 @@ public class Registry {
   /** Who reads the documents that the weave file names. Without it the application declares none. */
   public Registry documents(DocumentCheck documents) {
     this.documents = documents;
+    return this;
+  }
+
+  /** One more way into the application, beside the ones that it has. */
+  public Registry door(Door door) {
+    doors.add(door);
     return this;
   }
 

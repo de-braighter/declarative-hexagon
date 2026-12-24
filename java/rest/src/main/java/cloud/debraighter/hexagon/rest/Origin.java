@@ -25,6 +25,18 @@ final class Origin {
     if (!own) throw new Problem(403, "Only a page of this application may change something here");
   }
 
+  /**
+   * A door for programs looks at no cookie, so it does not matter whether there is one. A browser that says it
+   * shows another site is refused all the same.
+   */
+  static void checkProgram(RestEndpoint.Request request, SignIn signIn) {
+    String site = request.header("Sec-Fetch-Site");
+    String origin = request.header("Origin");
+    boolean own = (site == null || site.equals("same-origin") || site.equals("none"))
+        && (origin == null || same(origin, request.header("Host"), signIn == null ? null : signIn.address()));
+    if (!own) throw new Problem(403, "Only a program or a page of this application may come in here");
+  }
+
   /** @param address the public one, if it is known. It also says whether the page came over https */
   private static boolean same(String origin, String host, URI address) {
     if (address != null) return origin.equalsIgnoreCase(address.getScheme() + "://" + address.getAuthority());

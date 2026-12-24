@@ -136,6 +136,7 @@ Every aspect is a module of its own. It knows the core and no other aspect, so e
 | [`approval`](java/approval) | Use cases: actions that change the state of an item |
 | [`sql`](java/sql) | Driven adapter: an SQL store |
 | [`ui`](java/ui) | A page for every resource, made from the contract |
+| [`mcp`](java/mcp) | Driving adapter: the operations as tools for [agents](docs/agents.md) |
 | [`security`](java/security) | Persons who [sign in](docs/sign-in.md) at a provider of OpenID Connect. The only module that needs a library for it |
 | [`start`](java/start) | All of them together |
 
@@ -152,6 +153,10 @@ An application that only receives messages needs no OpenAPI contract: its items 
 ## A page from the contract
 
 With the module `ui`, every application has a page at `/ui/`: lists with search and paging, forms, and the actions that the state of an item allows. It needs nothing but the contract and the weave file. What should look different goes into a `ui.yaml`, and only that. See [The page](docs/ui.md).
+
+## Tools for agents
+
+With the option `--mcp`, an agent finds every operation of the contract as a tool, by the Model Context Protocol. It is held to the same contract, roles and rules, and needs no declaration of its own. See [Agents](docs/agents.md).
 
 ## Spring Boot
 

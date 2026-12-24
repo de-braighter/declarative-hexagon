@@ -58,6 +58,11 @@ public class HexagonAutoConfiguration {
       @Value("${hexagon.weave:weave.yaml}") String weaveFile, ObjectProvider<Aspect> aspects) throws IOException {
     Weaver.Application application =
         Weaver.application(Path.of(weaveFile), new Registry(aspects.orderedStream().toArray(Aspect[]::new)));
+    // Better no start than an application that seems to have a door, and nothing stands there.
+    if (!application.doors().isEmpty()) {
+      application.close();
+      throw new IllegalStateException("The starter does not serve a door such as " + application.doors().getFirst().paths() + " yet");
+    }
     return new WovenResources(application.resources(), application.files(), application.signIn(), application.hidden());
   }
 

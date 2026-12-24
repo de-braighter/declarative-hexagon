@@ -30,6 +30,7 @@ public class RestDelegate extends Part {
   private final Part useCase;
   private final JsonSchema requestSchema;
   private final JsonSchema parameterSchema;
+  private final Map<String, ObjectNode> declaredParameters = new HashMap<>();
   private final Map<String, JsonSchema> inputSchemas = new HashMap<>();
 
   public RestDelegate(Resource resource, Part useCase) {
@@ -37,6 +38,9 @@ public class RestDelegate extends Part {
     this.useCase = useCase;
     this.requestSchema = requestSchema(resource.schema(), resource.properties(), resource.managedOutputs());
     this.parameterSchema = parameterSchema(resource);
+    resource.parameters().forEach((name, parameter) -> {
+      if (parameter.path("schema") instanceof ObjectNode declared) declaredParameters.put(name, declared);
+    });
     resource.actions().forEach((action, transition) -> {
       Resource.Input input = transition.input();
       if (input != null) inputSchemas.put(action, requestSchema(input.schema(), input.properties(), Set.of()));
@@ -82,7 +86,10 @@ public class RestDelegate extends Part {
   @Override
   protected void act(Call<String, ObjectNode> call) {
     JsonSchema schema = inputSchemas.get(call.operation().segment());
-    if (schema != null && call.arguments() != null) check(schema, call.arguments());
+    if (schema != null && call.arguments() != null) {
+      Numbers.check(call.arguments(), resource.actions().get(call.operation().segment()).input().properties());
+      check(schema, call.arguments());
+    }
     checkCondition(call);
     useCase.handle(call);
   }
@@ -114,6 +121,7 @@ public class RestDelegate extends Part {
         throw Problem.invalid(name, "is required");
       }
     });
+    Numbers.check(parameters, declaredParameters);
     check(parameterSchema, parameters);
     return parameters;
   }
@@ -155,6 +163,7 @@ public class RestDelegate extends Part {
   }
 
   private ObjectNode item(JsonNode body) {
+    if (body instanceof ObjectNode given) Numbers.check(given, resource.properties());
     check(requestSchema, body);
     ObjectNode item = body.deepCopy();
     // Clients may send back what they received, but read-only values are not theirs to set.
@@ -187,7 +196,8 @@ public class RestDelegate extends Part {
   private static JsonSchema parameterSchema(Resource resource) {
     ObjectNode schema = JsonNodeFactory.instance.objectNode();
     ObjectNode properties = schema.putObject("properties");
-    resource.parameters().forEach((name, parameter) -> properties.set(name, parameter.path("schema")));
+    resource.parameters().forEach((name, parameter) -> properties.set(name,
+        parameter.path("schema") instanceof ObjectNode declared ? within64Bits(declared) : parameter.path("schema")));
     schema.set("components", resource.schema().path("components"));
     return compile(schema);
   }
