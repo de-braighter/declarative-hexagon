@@ -2,13 +2,20 @@ import assert from "node:assert/strict";
 import { describe, it } from "node:test";
 import { generatedDifferencesOf, linesOf, renewalDifferencesOf } from "./composition-cases.ts";
 
-const GENERATED_COMPOSITIONS = 1724;
+const GENERATED_COMPOSITIONS = 2344;
+const TYPE_COMPOSITIONS = 20;
 const RENEWAL_COMPOSITIONS = 5760;
 
 describe("the shared cases of compositions", () => {
   it("answers each generated composition as the oracle of COMPOSITIONS.md", () => {
     const lines = linesOf("compositions.jsonl");
     assert.equal(lines.length, GENERATED_COMPOSITIONS);
+    assert.deepEqual(generatedDifferencesOf(lines), []);
+  });
+
+  it("links types as Java's interpreter wrote it", () => {
+    const lines = linesOf("composition-types.jsonl");
+    assert.equal(lines.length, TYPE_COMPOSITIONS);
     assert.deepEqual(generatedDifferencesOf(lines), []);
   });
 

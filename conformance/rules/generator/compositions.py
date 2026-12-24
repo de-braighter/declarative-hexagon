@@ -19,8 +19,8 @@ GROUPS = [
     composition_cases.order, composition_refusals.linking, composition_refusals.reading_facts,
     composition_cases.eagerness,
 ]
-LEAST = {"K1": 700, "K2": 300, "K3": 200, "K4": 200, "K5": 144, "K6": 80, "K7": 100}
-LEAST_PER_ANSWER = 300
+LEAST = {"K1": 700, "K2": 300, "K3": 200, "K4": 600, "K5": 288, "K6": 106, "K7": 150}
+LEAST_PER_ANSWER = 140
 
 
 def rows_of(chance):
@@ -32,14 +32,19 @@ def answer_kind(row):
     return "value" if "expected" in row else "invalid at " + row["invalid"]
 
 
+def require(condition, message):
+    """A check that `python3 -O` keeps, unlike `assert`."""
+    if not condition:
+        raise SystemExit("refused: " + message)
+
+
 def require_counts(rows):
     by_law = collections.Counter(row["law"] for row in rows)
     for law, least in LEAST.items():
-        assert by_law[law] >= least, (law, by_law[law])
+        require(by_law[law] >= least, f"{law} has {by_law[law]} lines")
     by_answer = collections.Counter(answer_kind(row) for row in rows)
     for kind in ("value", "invalid at compile", "invalid at evaluate"):
-        assert by_answer[kind] >= LEAST_PER_ANSWER or kind == "invalid at compile", (kind, by_answer[kind])
-    assert by_answer["invalid at compile"] >= 136
+        require(by_answer[kind] >= LEAST_PER_ANSWER, f"{kind} has {by_answer[kind]} lines")
     return by_law, by_answer
 
 

@@ -49,7 +49,8 @@ def choice(test_name, limit, then, otherwise):
 
 
 def text_of(tree):
-    """The expression text of a tree, every part in parentheses, so precedence never decides it."""
+    """The expression text of a tree. Coefficients, constants, the operands of a quotient and the branches of a
+    conditional stand in parentheses; the terms of a sum stand bare, so a product binds tighter than a sum."""
     op = tree["op"]
     if op == "term":
         return f"({tree['coefficient']}) * {tree['name']}" if tree["coefficient"] != 1 else tree["name"]
@@ -112,10 +113,25 @@ def checked(kind, value):
     return value
 
 
+def reached_of(rules, root, facts):
+    """The rules that the root reaches, in their drawn order; a name that is a fact is never a rule."""
+    by_name = {item["name"]: item for item in rules}
+    reached, waiting = set(), [root]
+    while waiting:
+        name = waiting.pop()
+        if name in reached or name in facts:
+            continue
+        reached.add(name)
+        waiting += [input_name for input_name, _ in by_name[name]["inputs"]]
+    return [item for item in rules if item["name"] in reached]
+
+
 def run_graph(rules, root, facts):
-    """The oracle: each rule in order once, on the facts and the results it names; the root's value or Failed."""
-    values = {name: Fraction(value) for name, value in facts.items()}
-    for item in rules:
+    """The oracle: each rule that the root reaches, in drawn order, once, on the facts and the results it names;
+    the root's value, or Failed. The drawn order puts each rule after the rules it reads."""
+    # A fact is read from its decimal text, as a build reads its JSON, never through the binary value of a float.
+    values = {name: Fraction(str(value)) for name, value in facts.items()}
+    for item in reached_of(rules, root, facts):
         scope = {name: values[name] for name, _ in item["inputs"]}
         for name, kind in item["inputs"]:
             checked(kind, scope[name])

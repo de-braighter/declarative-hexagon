@@ -40,7 +40,18 @@ class Linker {
     this.visit(root);
     const isEveryFactRead = this.sources.size === this.external.size;
     require(isEveryFactRead, "unused external source");
+    this.requireNamesApartInCase();
     return { root, inputs: this.sources, order: [...this.ordered.values()] };
+  }
+
+  // The generated Java path writes one class per rule, and names that differ in case alone would clash there, so
+  // every path refuses them (COMPOSITIONS.md P10). A name is ASCII, so lower case needs no locale.
+  private requireNamesApartInCase(): void {
+    const folded = new Set<string>();
+    for (const name of this.ordered.keys()) {
+      require(!folded.has(name.toLowerCase()), `rule names that differ in case alone: '${name}'`);
+      folded.add(name.toLowerCase());
+    }
   }
 
   private visit(name: string): Plan {

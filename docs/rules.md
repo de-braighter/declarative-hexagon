@@ -328,6 +328,16 @@ The generated class exposes `run(Map<String, ?>)`. It invokes the independently 
 
 Every internal dependency must declare its return contract. The input contract of its consumer must match that declaration exactly, including constraints.
 The linker rejects missing, ambiguous, circular and unused inputs. External fact names and rule names occupy a single namespace within each composition.
+
+The edges of linking are fixed as follows, and `conformance/rules/compositions.jsonl` and `composition-types.jsonl` hold each:
+
+- A composition document is a mapping of one composition at least. Each definition holds exactly `root`, a text, and `inputs`, a list of texts. Names of compositions and facts follow the grammar of names. The document is read in the YAML subset of a rule document.
+- One composition that does not link refuses the whole document.
+- A listed fact must not share its name with any rule of the library. A fact listed twice is refused, and so are two rules that read one fact as two types.
+- Two rules that the root reaches must not have names that differ in case alone, such as `a` and `A`. Facts and compositions are not judged by case.
+- A result links to an input only when both types are equal in every member: the fields of a record in any order, the labels of an enumeration in their order, `minimum` and `maximum` as written, so `0` and `0.0` differ, and `required`, `nullable`, open records, `minLength` and `maxLength`. An array whose schema holds more than `type` and `items` cannot be read page by page, so it differs from a plain one.
+- A rule that the root does not reach neither links nor runs. Every rule that it reaches runs, even where the root's conditional does not read its result.
+- A missing fact, a fact more, a result given as a fact and a fact of another type are refused when the composition runs.
 The caller supplies exactly the declared external facts. The linker provides intermediate results and executes each reachable rule once per request.
 Every rule performs its input, guard and result checks. A new request recalculates all values.
 Several composed results in the same generated package share their rule classes. Different rule releases use separate packages or source roots.

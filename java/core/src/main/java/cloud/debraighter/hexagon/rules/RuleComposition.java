@@ -98,6 +98,7 @@ public final class RuleComposition {
       require(root != null, "expected a root rule name");
       visit(root);
       require(external.equals(sources.keySet()), "unused external source");
+      requireNamesApartInCase();
       return new RuleComposition(root, sources, List.copyOf(ordered.values()));
     }
 
@@ -115,6 +116,15 @@ public final class RuleComposition {
       visiting.remove(name);
       ordered.put(name, rule);
       return rule;
+    }
+
+    // The generated path writes one class per rule, and two names that differ in case alone would clash on a file
+    // system that ignores case, so every path refuses them (COMPOSITIONS.md P10).
+    private void requireNamesApartInCase() {
+      Set<String> folded = new LinkedHashSet<>();
+      for (String name : ordered.keySet()) {
+        require(folded.add(name.toLowerCase(java.util.Locale.ROOT)), "rule names that differ in case alone: '" + name + "'");
+      }
     }
 
     private Type externalType(String input, Type expected) {

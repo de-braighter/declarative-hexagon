@@ -20,9 +20,12 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 
 /** The shared cases of compositions of COMPOSITIONS.md, which Node answers too, on both Java paths. */
 class CompositionCasesTest {
-  private static final int GENERATED_COMPOSITIONS = 1724;
+  private static final int GENERATED_COMPOSITIONS = 2344;
+  private static final int TYPE_COMPOSITIONS = 20;
   private static final int RENEWAL_COMPOSITIONS = 5760;
   private static final String COMPILE_REFUSED = "invalid at compile";
+  /** The longest time one answer may take, as LAWS.md 3.3 bounds a decision; a slower answer is a difference. */
+  private static final long MAX_NANOSECONDS_PER_ANSWER = 2_000_000_000L;
   @TempDir Path directory;
 
   /** A line with its linked composition and the class generated for it, or the refusal of compile. */
@@ -30,8 +33,17 @@ class CompositionCasesTest {
 
   @Test
   void bothPathsAnswerTheGeneratedCompositions() throws Exception {
-    List<String> lines = Files.readAllLines(FIXTURES.resolve("compositions.jsonl"));
-    assertEquals(GENERATED_COMPOSITIONS, lines.size());
+    answerOwnLines("compositions.jsonl", GENERATED_COMPOSITIONS);
+  }
+
+  @Test
+  void bothPathsAnswerTheTypesOfLinksAsTheInterpreterWroteThem() throws Exception {
+    answerOwnLines("composition-types.jsonl", TYPE_COMPOSITIONS);
+  }
+
+  private void answerOwnLines(String file, int count) throws Exception {
+    List<String> lines = Files.readAllLines(FIXTURES.resolve(file));
+    assertEquals(count, lines.size());
     Path sources = Files.createDirectories(directory.resolve("sources"));
     List<Line> cases = new ArrayList<>();
     for (String text : lines) cases.add(ownLineOf(JSON.readTree(text), sources));
@@ -68,8 +80,15 @@ class CompositionCasesTest {
   private Line ownLineOf(JsonNode row, Path sources) throws Exception {
     String id = row.required("id").asText();
     Path own = Files.createDirectories(directory.resolve("documents").resolve(id));
+    Map<String, Path> schemas = new LinkedHashMap<>();
+    if (row.has("schemas")) {
+      for (var entry : row.required("schemas").properties()) {
+        schemas.put(entry.getKey(), Files.writeString(own.resolve(entry.getKey() + ".yaml"), entry.getValue().asText()));
+      }
+    }
     try {
-      var library = RuleCompiler.compile(Files.writeString(own.resolve("rules.yaml"), row.required("rules").asText()));
+      var library = RuleCompiler.compile(Files.writeString(own.resolve("rules.yaml"), row.required("rules").asText()),
+          schemas);
       var graphs = RuleComposition.compile(Files.writeString(own.resolve("compositions.yaml"),
           row.required("compositions").asText()), library);
       var composition = graphs.get(row.required("composition").asText());
@@ -103,6 +122,13 @@ class CompositionCasesTest {
 
   /** The canonical JSON of a value, or the refusal; a refusal of the generated class is unwrapped first. */
   private static String answerOf(Call call) throws Exception {
+    long start = System.nanoTime();
+    String answer = untimedAnswerOf(call);
+    long elapsed = System.nanoTime() - start;
+    return elapsed > MAX_NANOSECONDS_PER_ANSWER ? "too slow: " + elapsed / 1_000_000 + " ms" : answer;
+  }
+
+  private static String untimedAnswerOf(Call call) throws Exception {
     try {
       return JSON.writeValueAsString(canonical(call.value()));
     } catch (InvocationTargetException wrapped) {

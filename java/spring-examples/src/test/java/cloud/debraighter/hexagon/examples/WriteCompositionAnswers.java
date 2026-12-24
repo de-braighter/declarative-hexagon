@@ -8,10 +8,11 @@ import java.nio.file.*;
 import java.util.*;
 
 /**
- * Writes composition-renewal.jsonl of COMPOSITIONS.md: the interpreter's answer for each renewal fact and each
- * composition of the example. Run its main from java/spring-examples with the test classpath; no test runs it.
+ * Writes the answers that Java is the oracle of in COMPOSITIONS.md: composition-renewal.jsonl, for each renewal fact
+ * and each composition of the example, and the answers of composition-types.jsonl. Run its main from
+ * java/spring-examples with the test classpath; no test runs it.
  */
-public class WriteCompositionRenewal {
+public class WriteCompositionAnswers {
   static final ObjectMapper JSON = new ObjectMapper().enable(DeserializationFeature.USE_BIG_DECIMAL_FOR_FLOATS)
       .enable(DeserializationFeature.USE_BIG_INTEGER_FOR_INTS);
   static final TypeReference<LinkedHashMap<String, Object>> FACTS = new TypeReference<>() {};
@@ -19,7 +20,7 @@ public class WriteCompositionRenewal {
   static Object canonical(Object v) {
     if (v == null || v instanceof Boolean || v instanceof String) return v;
     if (v instanceof Kernel.Rational) return Map.of("$number", v.toString());
-    if (v instanceof List<?> l) return l.stream().map(WriteCompositionRenewal::canonical).toList();
+    if (v instanceof List<?> l) return l.stream().map(WriteCompositionAnswers::canonical).toList();
     Map<String, Object> m = new LinkedHashMap<>();
     ((Map<?, ?>) v).forEach((k, x) -> m.put((String) k, canonical(x)));
     return m;
@@ -27,6 +28,7 @@ public class WriteCompositionRenewal {
 
   public static void main(String[] a) throws Exception {
     Path dir = Files.createTempDirectory("cr");
+    writeTypes(dir);
     var paths = RuleExampleData.libraries(dir);
     Path document = Path.of("../../example/renewal/compositions.yaml");
     Map<String, Map<String, RuleComposition>> graphs = new LinkedHashMap<>();
@@ -66,5 +68,38 @@ public class WriteCompositionRenewal {
     }
     Files.writeString(RuleExampleData.FIXTURES.resolve("composition-renewal.jsonl"), out);
     System.out.println(index + " lines from " + line + " facts");
+  }
+
+  /** Answers each question of composition-types.jsonl by the interpreter, at compile or at evaluate. */
+  static void writeTypes(Path dir) throws Exception {
+    Path file = RuleExampleData.FIXTURES.resolve("composition-types.jsonl");
+    StringBuilder out = new StringBuilder();
+    for (String text : Files.readAllLines(file)) {
+      ObjectNode row = (ObjectNode) JSON.readTree(text);
+      row.remove("expected");
+      row.remove("invalid");
+      Path own = Files.createDirectories(dir.resolve(row.required("id").asText()));
+      Map<String, Path> schemas = new LinkedHashMap<>();
+      for (var entry : row.required("schemas").properties()) {
+        schemas.put(entry.getKey(), Files.writeString(own.resolve(entry.getKey() + ".yaml"), entry.getValue().asText()));
+      }
+      RuleComposition composition;
+      try {
+        var library = RuleCompiler.compile(Files.writeString(own.resolve("rules.yaml"), row.required("rules").asText()), schemas);
+        composition = RuleComposition.compile(Files.writeString(own.resolve("compositions.yaml"),
+            row.required("compositions").asText()), library).get(row.required("composition").asText());
+      } catch (IllegalArgumentException refused) {
+        row.put("invalid", "compile");
+        out.append(JSON.writeValueAsString(row)).append('\n');
+        continue;
+      }
+      try {
+        row.set("expected", JSON.valueToTree(canonical(composition.run(JSON.convertValue(row.required("facts"), FACTS)))));
+      } catch (IllegalArgumentException refused) {
+        row.put("invalid", "evaluate");
+      }
+      out.append(JSON.writeValueAsString(row)).append('\n');
+    }
+    Files.writeString(file, out);
   }
 }

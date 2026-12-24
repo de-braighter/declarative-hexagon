@@ -1,7 +1,7 @@
 # Laws of compositions, stated before the run
 
 This file is a pre-registration, as [LAWS.md](LAWS.md) is one for single rules. It states what both builds must keep when they link complete rules into a composition, how the cases are generated, what is measured, and when a run fails.
-It is version 1, written before any build has run a case of `compositions.jsonl`. An independent review judges it blind before the freeze.
+Version 1 was written before any build had run a case of `compositions.jsonl`. An independent review judged it blind on 2026-12-24 ([review-compositions-1.md](review-compositions-1.md)). Version 2 took in its required changes. A second blind review judged it ([review-compositions-2.md](review-compositions-2.md)); this is version 3, which takes in that review's required changes and its re-check decides the freeze.
 From the freeze of section 4 on, a change is an amendment at the end of this file, with its date and reason. A line above the amendments must then not be rewritten.
 
 ## 1. The question
@@ -14,6 +14,7 @@ An answer is what LAWS.md §1 defines: a value as canonical JSON text, or `inval
 ## 2. Hypotheses
 
 - **H1.** On every case of `compositions.jsonl`, Node and both Java paths give the answer of the oracle.
+- **H1b.** On every case of `composition-types.jsonl`, Node and the generated Java class give the answer that Java's interpreter wrote.
 - **H2.** The laws of section 3 hold in both builds on these cases.
 - **H3.** Node gives Java's answer on each composition of the renewal example (`example/renewal/compositions.yaml`) for each of the 720 renewal facts of `cases.jsonl`, as Java writes them into `composition-renewal.jsonl`.
 
@@ -23,39 +24,57 @@ docs/rules.md, section "Compose complete rules", states compositions and decides
 
 | Law | Statement |
 |---|---|
-| K1 Substitution | A composition answers as each rule that the root reaches, run once in an order where each rule follows the rules it reads, on the facts and the results that it names. The root's result is the answer. |
-| K2 Inlining | A rule `b` that reads the result of a rule `a` answers as one rule whose body is `b`'s body with `a`'s body written in place of `a`, when `a` has no guard and returns `number`, and `b` has no conditional. |
+| K1 Substitution | A composition answers as each rule that the root reaches, run once in an order where each rule follows the rules it reads, on the facts and the results that it names. The root's result is the answer. A rule of the library that the root does not reach neither runs nor links, so it refuses nothing but by the name of a listed fact (P2). |
+| K2 Inlining | A rule `b` that reads the result of a rule `a` answers as one rule whose body is `b`'s body with `a`'s body written in place of `a`, when `a` has no guard and returns `number`, `b` has no conditional, and `b` reads each input of `a` with `a`'s type. |
 | K3 Sharing | A rule that two rules read answers as two copies of it under other names, each read once. |
 | K4 Order | The order of the rules in their document, of the inputs of each rule, of the names under `inputs`, and of the compositions in their document changes no answer. |
-| K5 Linking | A composition is `invalid` at `compile` when an input of a reachable rule is neither a listed fact nor a rule; a listed fact is also a rule; the rules form a cycle, also of one rule; a listed fact is read by no reachable rule; a fact is listed twice; the result that a rule reads is declared other than the rule's input, also `integer` against `number`; a rule that another reads declares no `returns`; two rules read one fact as two types; the root is no rule; a definition holds a member other than `root` and `inputs`, or lacks one; a name of a composition or a fact is no name; `inputs` is no list; the document holds no composition; or a composition is named twice. |
-| K6 Facts | The caller gives exactly the listed facts, each of the type that the rules read it as. A missing fact, a fact more, a result of a rule given as a fact, and a fact of another type are `invalid` at `evaluate`. |
-| K7 Eagerness | Every reachable rule runs. A rule that fails makes the composition `invalid` at `evaluate`, also where the root's own conditional would not read its result. Inside one rule a conditional stays lazy, as LAWS.md L5 states. |
+| K5 Linking | A composition document is `invalid` at `compile`, every composition in it, when one of its compositions does not link (P1). A composition does not link when an input of a reachable rule is neither a listed fact nor a rule; a listed fact shares its name with a rule of the library (P2); the rules form a cycle, also of one rule; a listed fact is read by no reachable rule; a fact is listed twice (P3); the type of a result that a rule reads differs from the type of the rule's input (P9); a rule that another reads declares no `returns`; two rules read one fact as two types (P4); the root is no rule; or two reachable rules have names that differ in case alone (P10). The document is refused when it is no mapping or holds no composition, when a definition is no mapping, holds a member other than `root` and `inputs` or lacks one, when `root` is no text, `inputs` no list or an entry of it no text (P5), when a name of a composition or a fact is no name (P6), when a composition is named twice, or when the document leaves the YAML subset of docs/rules.md (P7). |
+| K6 Facts | The caller gives exactly the listed facts, each of the type that the rules read it as. A missing fact, a fact more, a result of a rule given as a fact, and a fact of another type are `invalid` at `evaluate` (P8). An integer may be written with a point, such as `3.0`, as LAWS.md L11 admits. |
+| K7 Eagerness | Every reachable rule runs. A rule that fails makes the composition `invalid` at `evaluate`, also where the root's own conditional would not read its result, and where the root reads it as an input and never uses it. Inside one rule a conditional stays lazy, as LAWS.md L5 states. |
 
 A rule that fails is one whose guard is false, that divides by zero, or whose result breaks its declared `returns`, such as a fraction for `integer`.
 The root may declare no `returns`; every other reachable rule must declare one.
 
+### 3.1 Choices of a person
+
+docs/rules.md was silent, or left room, at the places P1 to P10. stibe decided them on 2026-12-24: P1 to P9 as Java does them, and P10 as proposed below. docs/rules.md now states each:
+
+- **P1.** A composition that does not link refuses its whole document.
+- **P2.** A listed fact must not share its name with any rule of the library. A fact is read before a rule of its name, so such a rule is never reached; the name alone refuses the composition.
+- **P3.** A fact listed twice is refused.
+- **P4.** Two rules that read one fact as two types are refused.
+- **P5.** The strict form of a definition: exactly `root` and `inputs`, a list of texts, and one composition at least.
+- **P6.** Names of compositions and facts follow the grammar of names, with keywords, functions, `acc` and `item` refused.
+- **P7.** A composition document is read in the YAML subset of a rule document.
+- **P8.** Every refusal of the facts comes at `evaluate`.
+- **P9.** Two types are equal when Java's `Kernel.Type` holds them equal: a record's fields in any order; an enumeration's labels in their order; `minimum` and `maximum` as their text, so `0` and `0.0` differ; `required`, `nullable`, open records, `minLength` and `maxLength` count; an array of a schema with more than `type` and `items` is not streamable and so differs from a plain one. `composition-types.jsonl` holds each point.
+- **P10.** Java's generated path cannot hold two rules whose names differ in case alone, since their classes clash, while its interpreter ran them. Every path now refuses two such rules that the root reaches, at `compile`, Java's interpreter too; a rule that the root does not reach is not judged. Facts and the names of compositions are not judged by case, since no class is generated for them.
+
 ## 4. The cases
 
-`generator/compositions.py` writes `compositions.jsonl` beside this file, from `composition_graphs.py`, `composition_draws.py`, `composition_cases.py` and `composition_refusals.py`. It draws from the seed 20261225, uses the standard library of Python only and shares no code with either build.
+`generator/compositions.py` writes `compositions.jsonl` beside this file, from `composition_graphs.py`, `composition_draws.py`, `composition_cases.py` and `composition_refusals.py`. It draws from the seed 20261225, uses the standard library of Python only and shares no code with either build. It refuses to write a file with fewer lines per law than below, or fewer than 140 lines of any answer.
 
 Each line holds `id`, `law`, `label`, the rule document as `rules`, the composition document as `compositions`, the name `composition` of the one to run, the `facts` as a JSON object, and either `expected`, a value, or `invalid`, a stage.
 
-- **The oracle.** The generator draws each rule as a tree of its own: sums of terms with integer coefficients, quotients, and a conditional `then if name > limit else otherwise`. It writes each tree as text with every part in parentheses, so precedence decides nothing. It computes each answer from the trees with `fractions.Fraction`: it runs the rules in their drawn order, checks each input and each declared `integer` for an integral value, checks each guard, and fails on a division by zero. It reads no text it wrote.
-- **Facts** are integers from -6 to 6, so zeros, ties and signs come often. Types are `integer` and `number`, drawn per fact and per declared return.
-- **K1.** 700 graphs of 1 to 7 rules over 1 to 4 facts. The last rule is the root and reads every rule that no other reads, so every rule is reachable; every fact is read. A rule draws 1 to 3 inputs from the facts and earlier rules, a guard in 15% of rules, and a quotient or a conditional in 45% of bodies. The root declares no `returns` in 30% of graphs.
-- **K2.** 150 pairs: `b` over `a` and the facts as a composition, and the one rule with `a`'s body written in. The generator asserts that the oracle answers both alike.
-- **K3.** 100 pairs: `a` read by `b1` and `b2`, which the root `d` reads, against two copies `a1` and `a2`. The generator asserts that both answer alike.
-- **K4.** 100 pairs: a drawn graph, and the same graph with its rules, the inputs of each rule and the listed facts shuffled, and a second composition before it in the document. The moved line carries the answer of the drawn one.
-- **K5.** 8 rounds of a chain `a`, `b`, `c` over two facts: the chain as a control, and each of the 17 refusals of K5 made by one change of it. 144 lines.
-- **K6.** 10 rounds: the chain with its facts as a control, and 7 refusals: a fact missing, a fact more, a result given as a fact, a fact as a text, as a Boolean, as null, and `0.5` for an integer. 80 lines.
-- **K7.** 50 pairs: a root `f1 if f0 > 0 else a` with `f0 > 0`, over a rule `a` that divides by `f0 - f0`, and the control where `a` divides by `f0`.
-- **The file** holds 1,724 lines: 1,023 values, 565 invalid at `evaluate` and 136 invalid at `compile`. The generator refuses to write fewer per law than these counts.
-- **The renewal file.** `composition-renewal.jsonl` holds, for each of the 720 renewal facts of `cases.jsonl` and each of the 8 compositions of the example, Java's answer, written by its interpreter before Node runs it. H3 compares Node with Java there, so Java is its oracle; the generated cases judge Java against the oracle of Python.
+- **The oracle.** The generator draws each rule as a tree of its own: sums of terms with integer coefficients, quotients, and a conditional `then if name > limit else otherwise`. It writes each tree as text. Coefficients, constants, the operands of a quotient and the branches of a conditional stand in parentheses; the terms of a sum stand bare, so a product binds tighter than a sum and a comparison tighter than the conditional, as LAWS.md 3.1 states. It computes each answer from the trees with `fractions.Fraction`: it finds the rules that the root reaches, runs them in their drawn order, checks each input and each declared `integer` for an integral value, checks each guard, and fails on a division by zero. It reads no text it wrote.
+- **Facts** are integers from -6 to 6, so zeros, ties and signs come often. A fact of `number` is a quarter, such as `1.25`, in 30% of draws. Types are `integer` and `number`. A rule over a quotient or a `number` input declares `integer` in 15% of draws, so a broken `returns` stays one failure among others.
+- **K1.** 700 graphs of 2 to 7 rules over 1 to 4 facts. The last rule is the root and reads every rule that no other reads, so every rule is reachable; every fact is read. A rule draws 1 to 3 inputs from the facts and earlier rules; the root, and at times another rule, adds what is still unread, so a rule reads up to 7. A guard stands in 15% of rules, and a quotient or a conditional in 45% of bodies. The root declares no `returns` in 30% of graphs.
+- **K2.** 150 pairs: `b` over `a` and the facts as a composition, and the one rule with `a`'s body written in. Every type is `number`. The generator asserts that the oracle answers both alike.
+- **K3.** 100 pairs: `a` read by `b1` and `b2`, which the root `d` reads, against two copies `a1` and `a2`. The two bodies differ in their coefficient of `a`, so `d` depends on `a`, and every pair gives a value. The generator asserts that both answer alike.
+- **K4.** 100 groups of six lines. A drawn graph that gives a value, holds three rules or more, a rule of two inputs or more and two facts or more; then one line for each change: the rules in another order, the inputs of each rule in another order, the facts listed in another order, and another composition before it in the document; and one line that makes all four changes. Each moved line carries the answer of the drawn one.
+- **K5.** 6 rounds. Three controls: the chain `a`, `b`, `c` over two facts, a root `k` that reads no fact, and a root `j` that reads one. Then the 31 refusals of K5, each made by one change of one control, so that each fails for its labelled reason alone; among them a tab between listed facts and a backslash before a slash in a comment for P7, compositions named `if`, `round` and `acc` for P6, and a composition that does not link before and after `c` for P1. Then 6 rounds of the chain beside rules the root does not reach, each rule in a line of its own and all of them in one more: one that would divide by zero, one without `returns`, one that reads an unlisted name, one that reads a listed fact as the other type, one that reads a rule without `returns`, and a rule `A` beside the reached `a`. Then 6 rounds of names that a JavaScript object holds: rules `valueOf` and `constructor`, facts `__proto__` and `toString`, and a composition `hasOwnProperty`, which give a value; a root `toString` that is no rule and an unused fact `hasOwnProperty`, refused at `compile`; and, under K6, facts of `__proto__` alone, refused at `evaluate`. Then 6 rounds of documents that the laws admit: `inputs` before `root`, facts listed by an alias, a composition named like a fact, and a composition named like a rule that is not its root. 288 lines.
+- **K6.** 10 rounds: the chain with its facts as a control, two controls that write an integer as `3.0` and `-0.0`, and 7 refusals: a fact missing, a fact more, a result given as a fact, a fact as a text, as a Boolean, as null, and `0.5` for an integer. 100 lines, and the 6 lines of `__proto__` above.
+- **K7.** 50 pairs: a root `f1 if f0 > 0 else a` with `f0 > 0`, over a rule `a` that fails by a division by zero, a false guard or a fraction for `integer`, in turn, and the control where `a` does not fail. In every second pair the root reads `a` as an input and never uses it. Then 50 lines of laziness: a conditional whose other branch divides by `f0 - f0`, in the root or in a dependency, with the test taking the safe branch in every second line and the other branch in the rest.
+- **The file** holds 2,344 lines: 1,769 values, 377 invalid at `evaluate` and 198 invalid at `compile`. By law and answer: K1 484 values and 216 at `evaluate`; K2 290 and 10; K3 200 values; K4 600 values; K5 90 values and 198 at `compile`; K6 30 values and 76 at `evaluate`; K7 75 and 75.
+- **The types file.** `generator/composition_types.py` writes the 20 questions of `composition-types.jsonl`, each a link of one type, with its schemas; `WriteCompositionAnswers` of Java's test sources writes the answers by the interpreter. The file covers P9: records with their fields in another order, a field of another type, another required set, an open record, a nullable field, a bound, the same bound written `0.0`, a bound left out or a maximum more, an integer of a schema against `integer`, an enumeration in its order, in another order, as its schema and as a text, a list of a schema with and without a description, and a text with a least length read as its schema and as a text. Python writes the questions and Java rewrites the file with its answers in its own spacing, so the freeze pins the file Java wrote, not a fresh run of Python.
+- **The renewal file.** `composition-renewal.jsonl` holds 5,760 lines: for each of the 720 renewal facts of `cases.jsonl`, 240 of each library `renewal`, `renewal15` and `renewal20`, and each of the 8 compositions of the example, the interpreter's answer. Those facts hold no `signed`, `previousCapCents` or `manual`. For the n-th fact, counted from 0, `signed` is true unless n is a multiple of 3, `previousCapCents` is 10000, 9000, 8500 or 8000 by n modulo 4, and `manual` is true when n is a multiple of 5. Every line is a value, so H3 judges no refusal; the types file judges them.
+- **The freeze** records the sha256 of the three data files and of each generator file, the Python version, and the commit of Java whose interpreter wrote the answers.
 
 ## 5. Measure and decision
 
-- **Measure.** For each build and each Java path, the count of lines whose answer differs from the expected answer, by law and by stage.
-- **Pass.** Zero differences in Node and in both Java paths on `compositions.jsonl`, and zero differences of Node on `composition-renewal.jsonl`.
+- **Measure.** For each build and each Java path, the count of lines whose answer differs from the expected answer, by law and by stage, and the share of invalid answers per law.
+- **What counts as invalid.** Only a refusal of the language is `invalid`: an `IllegalArgumentException` in Java, an `InvalidRule` in Node. An uncaught error, a stack overflow, and an answer that takes longer than 2 seconds, the bound of LAWS.md 3.3, are differences.
+- **Pass.** Zero differences in Node and in both Java paths on `compositions.jsonl`, `composition-types.jsonl` and `composition-renewal.jsonl`.
 - **Every line runs.** A difference does not stop the run; all differences are reported.
 - **A Java difference** blocks the merge of Node's compositions. docs/rules.md decides whether Java or the oracle is wrong. Where it is silent, a person decides by an amendment that changes docs/rules.md, and the fault is fixed in Java or in the oracle in the same slice.
 - **A Node difference** is a fault of Node and is fixed before its pull request merges.
@@ -63,10 +82,12 @@ Each line holds `id`, `law`, `label`, the rule document as `rules`, the composit
 
 ## 6. What this does not claim
 
-- Each line compares the stage of a refusal, not its reason. A refusal of K5 that fails for another reason at `compile` still passes; the control of each round narrows this, but does not close it.
-- The graphs use numbers only, and types written in the rule document. Records, lists, texts, enumerations and types from OpenAPI reach compositions only through the renewal file, whose answers Java writes.
+- Each line compares the stage of a refusal, not its reason. Each refusal of K5 changes one control in one place, so it fails for its labelled reason alone, with two exceptions. A document of no compositions, a document that is a list and a definition that is a text also lack the composition `c` that the line runs, and no line can tell these apart from a missing composition. A fact name that is no name is not tested: no rule input can carry it, so it would also be read by no rule.
+- The graphs use numbers only, and types written in the rule document. Records, lists, texts, enumerations and types from OpenAPI reach compositions through the types file and the renewal file, whose answers Java writes. Rules with `derive`, templates and folds reach them only through the renewal file.
 - That each reachable rule runs exactly once is not observable in a value, since a rule has no effect. K3 judges that sharing changes no answer, not how often a rule runs.
 - A composition that reads another composition is not part of the language and is not tested.
+- docs/rules.md states no bound on the size of a composition. A chain of thousands of rules may overflow Java's linker or pass javac's limit for one method; no line tests it.
+- A merge key `<<` and 51 aliases in a composition document are not tested; the subset of P7 holds them as for a rule document.
 - The generated Java class of a composition is judged on the lines that compile. A refused composition never reaches the generator.
 
 ## Amendments

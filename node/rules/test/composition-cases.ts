@@ -9,6 +9,7 @@ import {
   plansOf,
   ruleValueOf,
   runComposition,
+  schemaTypesOf,
 } from "../src/index.ts";
 import {
   EXAMPLES,
@@ -45,7 +46,11 @@ function answeredOf(composition: Composition, facts: Json | undefined): string {
 
 /** The composition that a line runs from its own documents, or the refusal of compile. */
 function ownCompositionOf(row: Row): Composition | string {
-  const plans = plansOf(textAt(row, "rules") ?? "");
+  const schemas = row.get("schemas");
+  const sources = new Map(
+    schemas instanceof Map ? [...schemas].map(([name, text]) => [name, String(text)]) : [],
+  );
+  const plans = plansOf(textAt(row, "rules") ?? "", schemaTypesOf(sources));
   if (isRefusal(plans)) {
     return COMPILE_REFUSED;
   }
@@ -60,8 +65,19 @@ function ownCompositionOf(row: Row): Composition | string {
 
 const expectedOf = (row: Row): string => expectedTextOf(row) ?? `invalid at ${textAt(row, "invalid")}`;
 
+/** The longest time one line may take, as LAWS.md 3.3 bounds a decision; a slower line is a difference. */
+const MAX_MILLISECONDS_PER_LINE = 2_000;
+
+function timedAnswerOf(composition: Composition, facts: Json | undefined): string {
+  const start = performance.now();
+  const answered = answeredOf(composition, facts);
+  const elapsed = performance.now() - start;
+  return elapsed > MAX_MILLISECONDS_PER_LINE ? `too slow: ${Math.round(elapsed)} ms` : answered;
+}
+
 function differenceOf(row: Row, composition: Composition | string): CompositionDifference | null {
-  const answered = typeof composition === "string" ? composition : answeredOf(composition, row.get("facts"));
+  const answered =
+    typeof composition === "string" ? composition : timedAnswerOf(composition, row.get("facts"));
   const expected = expectedOf(row);
   if (answered === expected) {
     return null;
