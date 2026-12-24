@@ -57,9 +57,9 @@ describe("the shared cases of the rules", () => {
     cases.forEach(checkCase);
   });
 
-  it("answers the 1,024 checks that need no OpenAPI", () => {
+  it("answers the 1,027 checks that need no OpenAPI", () => {
     const cases = readable(casesOf("checks.jsonl"));
-    assert.equal(cases.length, 1024);
+    assert.equal(cases.length, 1027);
     cases.forEach(checkCase);
   });
 

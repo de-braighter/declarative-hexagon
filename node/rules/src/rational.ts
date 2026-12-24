@@ -47,9 +47,11 @@ export class Rational {
     const sign = parts[1] === "-" ? -1n : 1n;
     const scale = fraction.length - Number(parts[4] ?? "0");
     const precision = (whole + fraction).replace(/^0+(?=.)/, "").length;
-    const isZero = /^0*$/.test(whole + fraction);
-    require(isZero ||
-      (scale <= MAX_DIGITS && precision - scale <= MAX_DIGITS), `number beyond ${MAX_DIGITS} digits`);
+    if (/^0*$/.test(whole + fraction)) {
+      // A zero is exempt from the bound, so it must never expand its exponent (finding F2).
+      return new Rational(0n, 1n);
+    }
+    require(scale <= MAX_DIGITS && precision - scale <= MAX_DIGITS, `number beyond ${MAX_DIGITS} digits`);
     const units = sign * BigInt(whole + fraction);
     return scale >= 0
       ? new Rational(units, TEN ** BigInt(scale))

@@ -60,7 +60,7 @@ class RuleKernelTest {
       }
       assertEquals(2784, cases);
       assertEquals(92, checkBatches(plans, classes, collectionCases));
-      assertEquals(1031, checkOperations(plans, classes));
+      assertEquals(1034, checkOperations(plans, classes));
       checkBatchRejections(plans, classes);
       System.out.println("Java interpreter and generated Java matched " + cases
           + " exploration cases and all 92 collection partitions.");

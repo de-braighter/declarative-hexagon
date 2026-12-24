@@ -3,7 +3,10 @@ package cloud.debraighter.hexagon.examples;
 import cloud.debraighter.hexagon.generator.RuleSource;
 import cloud.debraighter.hexagon.rules.Kernel;
 import cloud.debraighter.hexagon.rules.RuleCompiler;
+import com.fasterxml.jackson.core.StreamReadConstraints;
 import com.fasterxml.jackson.databind.JsonNode;
+import com.fasterxml.jackson.databind.ObjectMapper;
+import com.fasterxml.jackson.databind.node.JsonNodeFactory;
 import java.lang.reflect.InvocationTargetException;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
@@ -28,10 +31,21 @@ class GeneratedCasesTest {
   private static final int GENERATED_CASES = 5000;
   private static final long NANOSECONDS_PER_CASE = 2_000_000_000L;
   private static final Pattern FROZEN_HASH = Pattern.compile("sha256 of `generated\\.jsonl` is `([0-9a-f]{64})`");
+  private static final int LONGEST_NUMBER_TEXT = 1_000_000;
+  // Jackson refuses a number of more than 1,000 characters by default, and its tree strips trailing zeros of a
+  // decimal. The cases judge the kernel's bound of digits as written, so this reader hands every number on as text.
+  private static final ObjectMapper READER = readerOf();
   @TempDir Path directory;
 
+  private static ObjectMapper readerOf() {
+    ObjectMapper reader = JSON.copy().setNodeFactory(JsonNodeFactory.withExactBigDecimals(true));
+    reader.getFactory().setStreamReadConstraints(
+        StreamReadConstraints.builder().maxNumberLength(LONGEST_NUMBER_TEXT).build());
+    return reader;
+  }
+
   /** One case read from generated.jsonl, with its plan when its document compiles. */
-  private record Generated(JsonNode row, Kernel.Plan plan, String compileRefusal) {
+  private record Generated(JsonNode row, Kernel.Plan plan, String writeFailure) {
     String id() { return row.required("id").asText(); }
   }
 
@@ -56,17 +70,26 @@ class GeneratedCasesTest {
     List<Generated> cases = new ArrayList<>();
     Path sources = Files.createDirectories(directory.resolve("sources"));
     for (String line : lines) {
-      JsonNode row = JSON.readTree(line);
+      JsonNode row = READER.readTree(line);
       Path file = Files.writeString(directory.resolve("case.yaml"), row.required("document").asText());
       try {
         Kernel.Plan plan = RuleCompiler.compile(file).get(row.required("rule").asText());
-        RuleSource.write(plan, PACKAGE, row.required("id").asText(), sources);
-        cases.add(new Generated(row, plan, null));
+        cases.add(new Generated(row, plan, writeFailureOf(plan, row.required("id").asText(), sources)));
       } catch (IllegalArgumentException refusal) {
-        cases.add(new Generated(row, null, refusal.getMessage()));
+        cases.add(new Generated(row, null, null));
       }
     }
     return cases;
+  }
+
+  /** Writes the generated class, or answers why the generator could not, as a difference of that path alone. */
+  private static String writeFailureOf(Kernel.Plan plan, String name, Path sources) {
+    try {
+      RuleSource.write(plan, PACKAGE, name, sources);
+      return null;
+    } catch (java.io.IOException | RuntimeException failure) {
+      return "crash: " + failure;
+    }
   }
 
   private static List<String> differencesOf(Generated generated, ClassLoader loader) throws Exception {
@@ -75,10 +98,14 @@ class GeneratedCasesTest {
       String answered = "invalid at compile";
       return expected.equals(answered) ? List.of() : List.of(differenceOf(generated, "both", expected, answered));
     }
-    Class<?> compiled = loader.loadClass(PACKAGE + "." + generated.id());
-    Map<String, Object> facts = JSON.convertValue(generated.row().required("facts"), FACTS);
+    Map<String, Object> facts = READER.convertValue(generated.row().required("facts"), FACTS);
     List<String> differences = new ArrayList<>();
     answer(generated, "interpreter", expected, () -> generated.plan().run(facts), differences);
+    if (generated.writeFailure() != null) {
+      differences.add(differenceOf(generated, "generated", expected, generated.writeFailure()));
+      return differences;
+    }
+    Class<?> compiled = loader.loadClass(PACKAGE + "." + generated.id());
     answer(generated, "generated", expected, () -> invoke(compiled, facts), differences);
     return differences;
   }
@@ -100,7 +127,10 @@ class GeneratedCasesTest {
       return "invalid at evaluate";
     } catch (InvocationTargetException failure) {
       if (failure.getCause() instanceof IllegalArgumentException) return "invalid at evaluate";
-      throw failure;
+      return "crash: " + failure.getCause();
+    } catch (RuntimeException failure) {
+      // A crash is a difference, so one case never stops the run (LAWS.md, section 5).
+      return "crash: " + failure;
     }
   }
 

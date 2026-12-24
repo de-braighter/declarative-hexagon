@@ -139,3 +139,18 @@ Every case of `generated.jsonl` has the form of `cases.jsonl` and `invalid.jsonl
   - `generator/rules_cases.py`: `c0608339496cff5fbcf85ce8b8f6d5b55588086d6ad8bdd0ca38e4c307cf9a3a`
   - `generator/trees.py`: `703ca49fee76257b1346260900c1e91b6f0929b6d73bc8da01566a26e5623c01`
 - **From here.** A case may change only by a further amendment that names it and the reason (section 5).
+
+### Amendment 2: the run and its findings (2026-12-24)
+
+- **Why.** This records the first run of the frozen cases, as section 5 measures it. No generated case was changed.
+- **Node, first run.** One case crashed the run: the fact `0E+999999999` made Node expand `10^999999999`. This is finding F2 below. After the fix Node gave 0 differences on all 5,000 cases.
+- **Java, by hand before its run.** F2 holds in Java too. `0E+999999999` throws `ArithmeticException`, not an invalid answer, and `0E+99999999` kept one parse busy for more than 60 seconds. It was fixed before Java ran the generated cases.
+- **Java, first run.** 11 differences.
+  - 3 were finding F3: the generated class of a text literal with a lone surrogate (`'\uD800'`, L14) could not be written.
+  - 8 came from the test harness, not the kernel: Jackson's tree stripped trailing zeros, so `10E-1001` and `1.` with 1,001 zeros reached the kernel shortened (4 cases on both paths). The runner now hands numbers on exactly, and it lets Jackson read numbers of more than 1,000 characters.
+- **Java, after the fixes.** 0 differences on both paths, the interpreter and the generated class. The whole Java suite passes: 878 tests.
+- **Each case within its time.** No case took more than 2 seconds in either build.
+- **H1.** `checks.jsonl` gained 3 cases of F2, so H1 now counts 1,027 of 1,034 checks.
+- **F2** (2026-12-24, the run). A zero is exempt from the bound of 3.3, but both builds still expanded its exponent. So the fact `0E+99999999` could stop a server, as F1 could. Both builds now answer zero before they look at the exponent, and the oracle does too (review 2, S7).
+- **F3** (2026-12-24, the run). `Names.string` of the Java generator wrote every character of a text as it was. A lone surrogate cannot be written as UTF-8, so the generator failed. It now writes every unit beyond printable ASCII as a Unicode escape.
+- **A limit of this run.** The HTTP adapters read numbers through Jackson, which refuses a number of more than 1,000 characters and may strip zeros in a tree. Whether they keep every digit, as L15 asks, belongs to slice S3.

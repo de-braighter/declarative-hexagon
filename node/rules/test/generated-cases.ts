@@ -60,6 +60,15 @@ function answeredOf(line: GeneratedLine): string {
   return plan === undefined ? `no rule ${line.rule}` : outcomeOf(answerOf(plan, line.facts));
 }
 
+/** The answer, or the crash of the build as a difference, so one case never stops the run (section 5). */
+function guardedAnswerOf(line: GeneratedLine): string {
+  try {
+    return answeredOf(line);
+  } catch (failure) {
+    return `crash: ${String(failure)}`;
+  }
+}
+
 const expectedOf = (line: GeneratedLine): string =>
   line.invalid === undefined
     ? JSON.stringify(canonicalOf(ruleValueOf(line.expected)))
@@ -69,7 +78,7 @@ function differenceOf(text: string): Difference | null {
   // The lines are data of this repository in the form that LAWS.md, section 4, states.
   const line = factsOf(text) as GeneratedLine;
   const started = performance.now();
-  const answered = answeredOf(line);
+  const answered = guardedAnswerOf(line);
   const late = performance.now() - started > MILLISECONDS_PER_CASE;
   const expected = expectedOf(line);
   if (answered === expected && !late) {

@@ -46,8 +46,10 @@ public final class Kernel {
       } catch (NumberFormatException error) {
         throw new IllegalArgumentException("invalid number " + text, error);
       }
+      // A zero is exempt from the bound, so it must never expand its exponent (finding F2).
+      if (decimal.signum() == 0) return new Rational(BigInteger.ZERO, BigInteger.ONE);
       int scale = decimal.scale();
-      require(decimal.signum() == 0 || scale <= MAX_DIGITS && (long) decimal.precision() - scale <= MAX_DIGITS,
+      require( scale <= MAX_DIGITS && (long) decimal.precision() - scale <= MAX_DIGITS,
           "number beyond " + MAX_DIGITS + " digits");
       BigInteger units = decimal.unscaledValue();
       return scale >= 0 ? new Rational(units, BigInteger.TEN.pow(scale))
