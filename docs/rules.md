@@ -129,6 +129,24 @@ An empty array seed requires a declared array return contract to supply its elem
 
 Schema references resolve through the named OpenAPI documents supplied to the compiler. Weave supplies its own OpenAPI document under the name `openapi`.
 The schema subset includes the shapes and constraints used by the examples. Unsupported validation keywords cause a compilation error.
+A schema document is read in the YAML subset of a rule document, and only when a reference first names it. Its `openapi` must start with `3.1.`, so `3.1` alone is refused.
+A reference is `name#pointer`, where the pointer is a JSON pointer with the escapes `~0` and `~1`. An array index is `0` or has no leading zero.
+Inside a schema, `$ref` must be local (`#/...`) and stand alone beside annotations. A reference that leads back to itself is refused.
+`type` names one kind, or a list of one kind and `null`. Each kind admits these keywords:
+
+| Kind | Keywords |
+| --- | --- |
+| `integer`, `number` | `minimum`, `maximum` |
+| `string` | `enum`, `minLength`, `maxLength` |
+| `boolean` | none |
+| `array` | `items`, which is required |
+| `object` | `properties`, which is required, `required`, and `additionalProperties` as `true` or `false` |
+
+Every kind also admits the annotations `description`, `title`, `$comment`, `example`, `examples`, `default`, `readOnly`, `writeOnly`, `deprecated` and `format`.
+A bound is a decimal number with an optional sign, point and exponent, in ASCII digits only, within 1,000 digits as a fact's number. It is read when the document is compiled.
+A length is ASCII digits with an optional sign, from 0 up to 2,147,483,647. A length counts code points.
+One reference reads at most 1,000 schemas, nested at most 50 deep, `$ref` included; beyond that the rule is refused at compile.
+`conformance/rules/schemas.jsonl` holds the shared cases of this subset.
 
 ## Binding the rule to a write
 

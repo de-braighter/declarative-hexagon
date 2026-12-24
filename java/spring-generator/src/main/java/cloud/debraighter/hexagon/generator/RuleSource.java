@@ -101,12 +101,13 @@ public final class RuleSource {
 
   static String types(Map<String, Kernel.Type> types) {
     if (types.isEmpty()) return "Map.of()";
-    return types.entrySet().stream().map(entry -> "Map.entry(" + Names.string(entry.getKey()) + ", "
-        + type(entry.getValue()) + ")").collect(Collectors.joining(", ", "Kernel.orderedEntries(", ")"));
+    // Explicit type arguments spare javac an inference over every field, which grows far faster than their count.
+    return types.entrySet().stream().map(entry -> "Map.<String, Kernel.Type>entry(" + Names.string(entry.getKey()) + ", "
+        + type(entry.getValue()) + ")").collect(Collectors.joining(", ", "Kernel.<Kernel.Type>orderedEntries(", ")"));
   }
 
   private static String strings(String collection, Iterable<String> strings) {
-    StringBuilder code = new StringBuilder(collection + ".of(");
+    StringBuilder code = new StringBuilder(collection + ".<String>of(");
     boolean first = true;
     for (String text : strings) {
       if (!first) code.append(", ");

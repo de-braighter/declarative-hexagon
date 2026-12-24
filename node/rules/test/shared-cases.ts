@@ -1,18 +1,17 @@
 import { readFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
-import { canonicalTextOf, type Json, jsonOf, ruleValueOf } from "../src/index.ts";
+import {
+  canonicalTextOf,
+  type Json,
+  jsonOf,
+  ruleValueOf,
+  type SchemaTypes,
+  schemaTypesOf,
+} from "../src/index.ts";
 
 /** The shared cases of the rules, read where both builds read them. */
 export const RULES = fileURLToPath(new URL("../../../conformance/rules/", import.meta.url));
 const EXAMPLES = fileURLToPath(new URL("../../../example/", import.meta.url));
-
-/** The libraries that need types from OpenAPI, left out until Node reads it (LAWS.md, section 2). */
-export const NEEDS_OPENAPI: ReadonlySet<string> = new Set([
-  "collections",
-  "renewal",
-  "renewal15",
-  "renewal20",
-]);
 
 export interface SharedCase {
   readonly library: string;
@@ -94,3 +93,14 @@ export function librariesOf(): ReadonlyMap<string, string> {
   }
   return documents;
 }
+
+/** The OpenAPI documents that the libraries' schema references name, as Java's RuleExampleData names them. */
+export const exampleSchemas = (): SchemaTypes =>
+  schemaTypesOf(
+    new Map([
+      ["shop", readText(`${EXAMPLES}shop/openapi.yaml`)],
+      ["library", readText(`${EXAMPLES}library/openapi.yaml`)],
+      ["billing", readText(`${RULES}invoices.openapi.yaml`)],
+      ["openapi", readText(`${EXAMPLES}renewal/openapi.yaml`)],
+    ]),
+  );

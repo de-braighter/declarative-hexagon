@@ -14,12 +14,23 @@ import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
+import java.util.regex.Pattern;
 
 /** Resolves the supported OpenAPI shapes and constraints into portable rule contracts. */
 final class RuleTypes {
   private static final Set<String> ANNOTATIONS = Set.of(
       "description", "title", "$comment", "example", "examples", "default", "readOnly", "writeOnly", "deprecated", "format");
+  /** The most schemas nested in one another, through $ref too, and the most schemas that one reference reads. */
+  static final int MAX_SCHEMA_NESTING = 50;
+  static final int MAX_SCHEMA_PARTS = 1_000;
+  // A tilde that names no escape, found anywhere in a segment, line terminators included.
+  private static final Pattern BAD_ESCAPE = Pattern.compile("~(?![01])");
+  // A bound and a length take ASCII digits alone, so that Node and Java read the same texts as numbers.
+  private static final Pattern DECIMAL = Pattern.compile("[+-]?[0-9]*(\\.[0-9]*)?([eE][+-]?[0-9]+)?");
+  private static final Pattern LENGTH = Pattern.compile("[+-]?[0-9]+");
   private final Map<String, Path> schemas;
+  private int nesting;
+  private int parts;
   private final Map<String, Map<String, Object>> documents = new LinkedHashMap<>();
 
   RuleTypes(Map<String, Path> schemas) {
@@ -67,6 +78,8 @@ final class RuleTypes {
       Map<String, Object> root = documents.computeIfAbsent(document, this::readSchema);
       require(root.get("openapi") instanceof String version && version.startsWith("3.1."),
           "expected an OpenAPI 3.1 document");
+      nesting = 0;
+      parts = 0;
       return resolve(root, name.substring(marker + 1), new LinkedHashSet<>());
     } catch (IllegalArgumentException failure) {
       throw new IllegalArgumentException("schema reference '" + name + "': " + failure.getMessage(), failure);
@@ -91,7 +104,7 @@ final class RuleTypes {
       Object selected = root;
       if (!pointer.isEmpty()) {
         for (String escaped : pointer.substring(1).split("/", -1)) {
-          require(!escaped.matches(".*~(?![01]).*"), "invalid JSON pointer escape");
+          require(!BAD_ESCAPE.matcher(escaped).find(), "invalid JSON pointer escape");
           String key = escaped.replace("~1", "/").replace("~0", "~");
           if (selected instanceof Map<?, ?> object) {
             require(object.containsKey(key), "no schema field '" + key + "'");
@@ -118,6 +131,18 @@ final class RuleTypes {
   }
 
   private Type shape(Map<String, Object> root, Map<String, Object> schema, Set<String> references) {
+    parts++;
+    nesting++;
+    try {
+      require(parts <= MAX_SCHEMA_PARTS, "a reference reads more than " + MAX_SCHEMA_PARTS + " schemas");
+      require(nesting <= MAX_SCHEMA_NESTING, "schemas nested more than " + MAX_SCHEMA_NESTING + " levels deep");
+      return nestedShape(root, schema, references);
+    } finally {
+      nesting--;
+    }
+  }
+
+  private Type nestedShape(Map<String, Object> root, Map<String, Object> schema, Set<String> references) {
     if (schema.containsKey("$ref")) {
       checkKeys(schema, Set.of("$ref"));
       String ref = text(schema.get("$ref"), "$ref");
@@ -192,20 +217,19 @@ final class RuleTypes {
     return List.copyOf(choices);
   }
 
+  /** A bound is read as a number of a fact is, at compile, so a bound the kernel cannot read never waits for a run. */
   private static String bound(Map<String, Object> schema, String key) {
     if (!schema.containsKey(key)) return null;
     String value = text(schema.get(key), key);
-    try {
-      new BigDecimal(value);
-      return value;
-    } catch (NumberFormatException failure) {
-      throw new IllegalArgumentException("invalid numeric bound '" + value + "'", failure);
-    }
+    require(DECIMAL.matcher(value).matches(), "invalid number " + value);
+    Kernel.Rational.parse(value);
+    return value;
   }
 
   private static Integer length(Map<String, Object> schema, String key) {
     if (!schema.containsKey(key)) return null;
     String value = text(schema.get(key), key);
+    require(LENGTH.matcher(value).matches(), "invalid " + key + " '" + value + "'");
     try {
       int length = Integer.parseInt(value);
       require(length >= 0, "negative " + key);

@@ -14,6 +14,7 @@ import java.nio.file.Path;
 import java.security.MessageDigest;
 import java.util.ArrayList;
 import java.util.HexFormat;
+import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.concurrent.Callable;
@@ -35,6 +36,7 @@ class GeneratedCasesTest {
   private static final String PACKAGE = "generated.cases";
   private static final int GENERATED_CASES = 5000;
   private static final int SHARED_DOCUMENTS = 35;
+  private static final int SHARED_SCHEMAS = 78;
   private static final int BOUNDS_CASES = 352;
   private static final Pattern FROZEN_BOUNDS_HASH = Pattern.compile("sha256 of `bounds\\.jsonl` is `([0-9a-f]{64})`");
   // A case that hangs is stopped and counted as a difference (BOUNDS.md, section 5).
@@ -92,6 +94,11 @@ class GeneratedCasesTest {
     assertNoDifferences(Files.readAllLines(FIXTURES.resolve("documents.jsonl")), SHARED_DOCUMENTS, false);
   }
 
+  @Test
+  void bothPathsAnswerTheSharedSchemasOfOpenApi() throws Exception {
+    assertNoDifferences(Files.readAllLines(FIXTURES.resolve("schemas.jsonl")), SHARED_SCHEMAS, false);
+  }
+
   // The time of a case of LAWS.md counts its run, as the run of that file measured it; BOUNDS.md section 5 counts the
   // reading of its document too.
   private void assertNoDifferences(List<String> lines, int count, boolean countsCompile) throws Exception {
@@ -119,7 +126,8 @@ class GeneratedCasesTest {
       Path file = Files.writeString(directory.resolve("case.yaml"), documentOf(row));
       long started = System.nanoTime();
       try {
-        Kernel.Plan plan = stoppedAfterTenSeconds(() -> RuleCompiler.compile(file).get(row.required("rule").asText()));
+        Map<String, Path> schemas = schemasOf(row);
+        Kernel.Plan plan = stoppedAfterTenSeconds(() -> RuleCompiler.compile(file, schemas).get(row.required("rule").asText()));
         long compiled = countsCompile ? System.nanoTime() - started : 0;
         cases.add(new Generated(row, plan, writeFailureOf(plan, row.required("id").asText(), sources), compiled));
       } catch (IllegalArgumentException refusal) {
@@ -129,6 +137,18 @@ class GeneratedCasesTest {
       }
     }
     return cases;
+  }
+
+  /** The OpenAPI documents of a line by name, each written to a file of its own, which its schema references read. */
+  private Map<String, Path> schemasOf(JsonNode row) throws java.io.IOException {
+    Map<String, Path> schemas = new LinkedHashMap<>();
+    JsonNode documents = row.get("schemas");
+    if (documents == null) return schemas;
+    Path folder = Files.createDirectories(directory.resolve("schemas"));
+    for (var entry : documents.properties()) {
+      schemas.put(entry.getKey(), Files.writeString(folder.resolve(entry.getKey() + ".yaml"), entry.getValue().asText()));
+    }
+    return schemas;
   }
 
   /** Writes the generated class, or answers why the generator could not, as a difference of that path alone. */

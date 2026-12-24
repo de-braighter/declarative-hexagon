@@ -9,6 +9,7 @@ Both builds of the rule kernel read this folder: Java's [`RuleKernelTest`](../..
 | `invalid.jsonl` | a rule `document` as text, its `label`, and `invalid: compile` |
 | `documents.jsonl` | hand-written documents at the edges of the subset of YAML, in the form of `generated.jsonl`; a `pad` writes out `times` copies of `text` in place of `@pad@` |
 | `generated.jsonl` | 5,000 cases of [LAWS.md](LAWS.md), each with its `id`, `law`, `label`, rule `document`, `facts` and `expected` or `invalid` at a stage. `generator/generate.py` writes it; it is frozen by Amendment 1 and must not be edited by hand |
+| `schemas.jsonl` | hand-written cases of the OpenAPI subset that a rule reads: a rule `document`, its OpenAPI documents by name under `schemas`, `facts`, and `expected` or `invalid` at a stage |
 | `bounds.jsonl` | the cases of [BOUNDS.md](BOUNDS.md): numbers at 10,000 digits, expressions at depth 200, templates that evaluate their argument once. `generator/bounds.py` writes it; it is frozen by the first amendment of BOUNDS.md and must not be edited by hand |
 
 The cases were taken from the Java build at commit `fdb2adc`. A value is written as in `cases.jsonl`. `invalid` names the stage where a rule fails: `compile` when its document is read, `evaluate` when it runs on its facts. Java names the reason by a message only, so the stage is compared. `RuleKernelTest` also requires the interpreter and the generated class to give the same message; it no longer pins a message's words, such as `left:` for a fact outside its enumeration.
