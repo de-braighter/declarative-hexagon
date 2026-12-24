@@ -142,3 +142,17 @@ The freeze records the file's SHA-256 and that of each generator file and of the
 - **Node, second run.** 0 differences on 4,110 lines; no line took longer than 2 seconds.
 - **Java.** `JsonLogicCasesTest` answers every line as the writer wrote it, each within 2 seconds. Both Java paths call the same provider, so this one test judges both.
 - **H1, H2 and H3 hold on these lines.** H2 held from the writer's last run before the freeze, after G1.
+
+### Amendment 3: the findings of the code review (2026-12-24)
+
+- **Why.** An independent code review of the port compared Node and Java on rows of its own, in both builds. It found three defects of the port that the frozen lines do not reach, and smaller points. The frozen lines and their hashes above are unchanged.
+- **F8, the library's `ArrayLike`.** An operation whose one argument is a list receives that list spread as the library's `ArrayLike`, and `missing` on data that is no mapping answers it as it is. Its `equals` answers false for every list but itself, and its hash is its identity. Node compared it by its items, so `===`, `!==`, `in` and `missing` answered otherwise. Node now marks the spread list and follows Java's `equals` and `hashCode` for it.
+- **F9, time.** Two pieces of Node took quadratic time where Java takes linear time. One was the pattern of `Double.parseDouble` on a text of many digits, which a fact can hold. The other was `missing`, which compared every option with every kept one. A text of 100,000 digits took 16 seconds, and `missing` over 2^16 names took 23 seconds. The pattern now has one way to match a text, and `missing` keeps its options in a hash set, keyed as Java's `equals` and `hashCode` class them. The trailing zeros of a safe number are counted by a loop, for the same reason.
+- **The cases.** `generator/jsonlogic_findings.py` writes `jsonlogic-findings.jsonl`, 12 lines: 7 on the `ArrayLike`, 1 on `missing` over 2^15 names, and 4 on long numbers. Java's provider answers them through `WriteJsonLogicAnswers`. The lines are timed as section 5 states. Both builds answer them as written, and Java's `JsonLogicCasesTest` and Node's test read the file. Its sha256 is d4fa36b3746b2aeb37f1f5ce4bcff358c49381c9155fcf617696055ce6b45eed.
+- **The harnesses.** `WriteJsonLogicAnswers` no longer appends a second answer on a second run. It keeps an answered line as it is and stops when Java's answer differs from it. Both harnesses refuse a fact `{"$number": …}` that holds more than one `/`.
+- **Limits, stated and not fixed.** These do not answer alike, and no line holds them:
+  - A list nested about 3,000 levels deep, built by `reduce`: Java's default stack answers it, and Node refuses it at `evaluate`. At 6,000 levels both refuse.
+  - The library evaluates the default of a `var` with a null key twice, so 22 nested such defaults take Java 9 seconds and Node 1 millisecond.
+  - A run that doubles a text 34 times ends in an `OutOfMemoryError` in Java, which the provider does not catch.
+
+  A bound on the depth and the size of values would make these answer alike. It is a change of the library's behaviour, and it is left for a decision of its own.

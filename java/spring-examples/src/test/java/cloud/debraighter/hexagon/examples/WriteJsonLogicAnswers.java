@@ -14,7 +14,7 @@ import java.util.List;
 
 /**
  * Writes Java's answer into every line of jsonlogic.jsonl that holds none, as JSONLOGIC.md §4 states. It stops when
- * Java's answer differs from a decision line's answer, from a generator line's class, or between the two runs of a
+ * Java's answer differs from a decision line's or an answered line's answer, from a generator line's class, or between the two runs of a
  * repeat. Every throw other than the provider's refusal passes and stops it too. Run its main from
  * java/spring-examples with the test classpath, after every run of the generator; no test runs it.
  */
@@ -22,8 +22,9 @@ public class WriteJsonLogicAnswers {
   /** Writes every character beyond ASCII as an escape, so a lone surrogate of an answer survives the file. */
   private static final ObjectMapper ASCII = JsonMapper.builder().enable(JsonWriteFeature.ESCAPE_NON_ASCII).build();
 
+  /** Answers jsonlogic.jsonl, or the file of the fixtures that the one argument names, such as the findings. */
   public static void main(String[] arguments) throws Exception {
-    Path file = RuleExampleData.FIXTURES.resolve("jsonlogic.jsonl");
+    Path file = RuleExampleData.FIXTURES.resolve(arguments.length == 1 ? arguments[0] : "jsonlogic.jsonl");
     List<String> written = new ArrayList<>();
     List<String> stops = new ArrayList<>();
     for (String text : Files.readAllLines(file)) {
@@ -47,7 +48,8 @@ public class WriteJsonLogicAnswers {
       throw new IllegalStateException(id + ": two runs of one provider answer differently");
     }
     String oracle = row.required("oracle").asText();
-    if (oracle.equals("decision")) {
+    // A line answered by an earlier run keeps its text, so a second run appends no second answer.
+    if (oracle.equals("decision") || row.has("expected") || row.has("invalid")) {
       if (!answer.equals(writtenOf(row))) throw new IllegalStateException(id + ": Java answers " + answer);
       return text;
     }

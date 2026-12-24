@@ -11,8 +11,9 @@ const DECIMAL_DIGITS = 10;
 const PLAIN_LOWEST = 1e-3;
 const PLAIN_LIMIT = 1e7;
 const HIGHEST_SPACE = 0x20;
+// Each part of the pattern has one way to match a text, so a long text of digits is read in linear time.
 const JAVA_NUMBER =
-  /^[+-]?(?:NaN|Infinity|0[xX](?:[0-9a-fA-F]+\.?|[0-9a-fA-F]*\.[0-9a-fA-F]+)[pP][+-]?[0-9]+[fFdD]?|(?:[0-9]+\.?[0-9]*|\.[0-9]+)(?:[eE][+-]?[0-9]+)?[fFdD]?)$/;
+  /^[+-]?(?:NaN|Infinity|0[xX](?:[0-9a-fA-F]+\.?|[0-9a-fA-F]*\.[0-9a-fA-F]+)[pP][+-]?[0-9]+[fFdD]?|(?:[0-9]+(?:\.[0-9]*)?|\.[0-9]+)(?:[eE][+-]?[0-9]+)?[fFdD]?)$/;
 const HEXADECIMAL = /^([+-]?)0[xX]([0-9a-fA-F]*)\.?([0-9a-fA-F]*)[pP]([+-]?[0-9]+)/;
 const SUFFIX = /[fFdD]$/;
 

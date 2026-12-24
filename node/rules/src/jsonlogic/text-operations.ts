@@ -3,7 +3,6 @@ import { fail, type Operation, ofValues } from "./evaluation.ts";
 import { javaIntOf } from "./java-numbers.ts";
 import {
   distinctValuesOf,
-  isJavaEqual,
   isLogicList,
   isLogicMap,
   javaDoubleTextOf,
@@ -78,8 +77,8 @@ function flatNamesOf(map: LogicMap, prefix: string): string[] {
 }
 
 function missingOf(options: readonly LogicValue[], data: LogicMap): LogicValue[] {
-  const present: LogicValue[] = flatNamesOf(data, "");
-  return distinctValuesOf(options).filter((option) => !present.some((name) => isJavaEqual(name, option)));
+  const present = new Set(flatNamesOf(data, ""));
+  return distinctValuesOf(options).filter((option) => typeof option !== "string" || !present.has(option));
 }
 
 const missingAllOf = (values: readonly LogicValue[], data: LogicValue): LogicValue =>

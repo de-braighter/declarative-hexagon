@@ -9,6 +9,20 @@ export type LogicValue = number | string | boolean | null | readonly LogicValue[
 export type LogicMap = Map<string, LogicValue>;
 
 export const isLogicList = (value: LogicValue): value is readonly LogicValue[] => Array.isArray(value);
+
+/**
+ * The lists that are the library's `ArrayLike`: the spread argument list of an operation, which `missing` answers
+ * as it is. Its `equals` answers false for any list but itself, and its hash is its identity (JSONLOGIC.md Amendment 3).
+ */
+const arrayLikes = new WeakSet<readonly LogicValue[]>();
+
+/** Marks a spread argument list as the library's `ArrayLike`. */
+export function markArrayLike(list: readonly LogicValue[]): readonly LogicValue[] {
+  arrayLikes.add(list);
+  return list;
+}
+
+export const isArrayLike = (value: LogicValue): boolean => isLogicList(value) && arrayLikes.has(value);
 export const isLogicMap = (value: LogicValue): value is LogicMap => value instanceof Map;
 
 /** The library's `JsonLogic.truthy`: a map is no collection, so it is always true. */
@@ -34,7 +48,7 @@ export function isJavaEqual(left: LogicValue, right: LogicValue): boolean {
   if (left === right) {
     return true;
   }
-  if (left === null || right === null) {
+  if (left === null || right === null || isArrayLike(left)) {
     return false;
   }
   if (isLogicList(left) && isLogicList(right)) {
@@ -51,23 +65,50 @@ const haveEqualEntries = (left: LogicMap, right: LogicMap): boolean =>
   [...left].every(([name, value]) => right.has(name) && isJavaEqual(value, right.get(name) ?? null));
 
 /**
- * Visits every value inside, as Java's `hashCode` does before a hash set compares: like it, the visit never ends on
- * a map that holds itself, and the stack's end then refuses the run.
+ * The key of a value's class under Java's `equals` and `hashCode`: two values share a key exactly when a hash set
+ * holds them as one. An `ArrayLike` keys by its identity. Like `hashCode`, the key never ends on a map that holds
+ * itself, and the stack's end then refuses the run.
  */
-export function visitAll(value: LogicValue): void {
-  if (isLogicList(value)) {
-    value.forEach(visitAll);
-  } else if (isLogicMap(value)) {
-    value.forEach(visitAll);
+export function hashKeyOf(value: LogicValue): string {
+  if (value === null || typeof value === "boolean") {
+    return String(value);
   }
+  if (typeof value === "number") {
+    return `n${javaDoubleTextOf(value)}`;
+  }
+  if (typeof value === "string") {
+    return `s${value}`;
+  }
+  if (isLogicList(value)) {
+    return isArrayLike(value) ? `a${identityOf(value)}` : `l${JSON.stringify(value.map(hashKeyOf))}`;
+  }
+  const entries = [...value].map(([name, item]) => [name, hashKeyOf(item)]);
+  return `m${JSON.stringify(entries.sort(byName))}`;
 }
 
-/** The values in their order, each once, as Java's `LinkedHashSet` keeps them. */
+const byName = (left: string[], right: string[]): number => ((left[0] ?? "") < (right[0] ?? "") ? -1 : 1);
+
+const identities = new WeakMap<readonly LogicValue[], number>();
+let identitiesGiven = 0;
+
+function identityOf(list: readonly LogicValue[]): number {
+  const known = identities.get(list);
+  if (known !== undefined) {
+    return known;
+  }
+  identitiesGiven += 1;
+  identities.set(list, identitiesGiven);
+  return identitiesGiven;
+}
+
+/** The values in their order, each once, as Java's `LinkedHashSet` keeps them, in linear time. */
 export function distinctValuesOf(values: readonly LogicValue[]): LogicValue[] {
+  const keys = new Set<string>();
   const distinct: LogicValue[] = [];
   for (const value of values) {
-    visitAll(value);
-    if (!distinct.some((kept) => isJavaEqual(kept, value))) {
+    const key = hashKeyOf(value);
+    if (!keys.has(key)) {
+      keys.add(key);
       distinct.push(value);
     }
   }

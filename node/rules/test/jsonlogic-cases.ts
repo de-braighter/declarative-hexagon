@@ -51,7 +51,11 @@ function inputsOf(row: Row): ReadonlyMap<string, Type> {
 /** A fact `{"$number": "n/d"}` is the rational it writes (JSONLOGIC.md J3); every other fact is read as data. */
 function factOf(fact: Value): Value {
   if (fact instanceof Map && typeof fact.get(NUMBER_MEMBER) === "string") {
-    const [numerator = "", denominator = "1"] = String(fact.get(NUMBER_MEMBER)).split("/");
+    const parts = String(fact.get(NUMBER_MEMBER)).split("/");
+    if (parts.length > 2) {
+      throw new Error(`a fact of $number holds more than one /: ${parts.join("/")}`);
+    }
+    const [numerator = "", denominator = "1"] = parts;
     return new Rational(BigInt(numerator), BigInt(denominator));
   }
   return fact;

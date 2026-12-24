@@ -16,9 +16,18 @@ interface Decimal {
   readonly exponent: bigint;
 }
 
+/** Counted by a loop: the pattern `0+$` takes quadratic time on a text of many runs of zeros. */
+function trailingZerosOf(digits: string): number {
+  let end = digits.length;
+  while (end > 0 && digits[end - 1] === "0") {
+    end -= 1;
+  }
+  return digits.length - end;
+}
+
 function decimalOf(digits: string, exponent: bigint): Decimal {
   const units = digits.replace(/^0+/, "");
-  const trailing = units.length - units.replace(/0+$/, "").length;
+  const trailing = trailingZerosOf(units);
   return units.length === 0
     ? { units: "", exponent: 0n }
     : { units: units.slice(0, units.length - trailing), exponent: exponent + BigInt(trailing) };

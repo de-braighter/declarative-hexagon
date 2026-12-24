@@ -12,7 +12,7 @@ const INVALID = "Invalid JsonLogic document";
 const WHITE_SPACE = new Set([" ", "\t", "\n", "\r"]);
 const NUMBER = /-?(0|[1-9][0-9]*)(?:\.([0-9]+))?(?:[eE]([+-]?[0-9]+))?/y;
 const LITERAL_END = /[^\s,:\]}[{"/\\;#=]/y;
-const HEX = /^[0-9a-fA-F]{4}$/;
+const ESCAPE_UNIT = /^[0-9a-fA-F]{4}$/;
 const ESCAPES: ReadonlyMap<string, string> = new Map([
   ['"', '"'],
   ["\\", "\\"],
@@ -23,7 +23,7 @@ const ESCAPES: ReadonlyMap<string, string> = new Map([
   ["r", "\r"],
   ["t", "\t"],
 ]);
-const HEX_DIGITS = 4;
+const ESCAPE_DIGITS = 4;
 
 class Reader {
   position = 0;
@@ -130,10 +130,10 @@ function escapeOf(reader: Reader): string {
   const sign = reader.text[reader.position] ?? "";
   reader.position += 1;
   if (sign === "u") {
-    const hex = reader.text.slice(reader.position, reader.position + HEX_DIGITS);
-    require(HEX.test(hex), INVALID);
-    reader.position += HEX_DIGITS;
-    return String.fromCharCode(Number.parseInt(hex, 16));
+    const unit = reader.text.slice(reader.position, reader.position + ESCAPE_DIGITS);
+    require(ESCAPE_UNIT.test(unit), INVALID);
+    reader.position += ESCAPE_DIGITS;
+    return String.fromCharCode(Number.parseInt(unit, 16));
   }
   const escaped = ESCAPES.get(sign);
   require(escaped !== undefined, INVALID);

@@ -4,7 +4,7 @@
  * provider refuses every failure alike (JSONLOGIC.md Q4).
  */
 import { javaIntegerOf, javaIntOf } from "./java-numbers.ts";
-import { isLogicList, isLogicMap, type LogicValue } from "./java-values.ts";
+import { isLogicList, isLogicMap, type LogicValue, markArrayLike } from "./java-values.ts";
 import { type LogicNode, NodeKind, type Operator } from "./logic-node.ts";
 
 /** A failure of the library during a run, such as `JsonLogicEvaluationException` or `NullPointerException`. */
@@ -103,7 +103,7 @@ export function valuesOf(
 ): readonly LogicValue[] {
   const values = parts.map((part) => evaluate(part, data));
   const [only] = values;
-  return values.length === 1 && only !== undefined && isLogicList(only) ? [...only] : values;
+  return values.length === 1 && only !== undefined && isLogicList(only) ? markArrayLike([...only]) : values;
 }
 
 /** An operation of values alone, as the library's pre-evaluated expressions are. */

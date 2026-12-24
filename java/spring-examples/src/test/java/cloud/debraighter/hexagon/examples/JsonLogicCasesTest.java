@@ -15,13 +15,23 @@ import org.junit.jupiter.api.Test;
  */
 class JsonLogicCasesTest {
   private static final int JSONLOGIC_LINES = 4110;
+  private static final int FINDING_LINES = 12;
   /** The longest time one line may take, as JSONLOGIC.md 5 measures it; a slower line is a difference. */
   private static final long MAX_NANOSECONDS_PER_LINE = 2_000_000_000L;
 
   @Test
   void theProviderAnswersEachLineAsItWasWritten() throws Exception {
-    List<String> lines = Files.readAllLines(RuleExampleData.FIXTURES.resolve("jsonlogic.jsonl"));
-    assertEquals(JSONLOGIC_LINES, lines.size());
+    assertEquals(List.of(), differencesOf("jsonlogic.jsonl", JSONLOGIC_LINES));
+  }
+
+  @Test
+  void theProviderAnswersEachFindingAsItWasWritten() throws Exception {
+    assertEquals(List.of(), differencesOf("jsonlogic-findings.jsonl", FINDING_LINES));
+  }
+
+  private static List<String> differencesOf(String name, int count) throws Exception {
+    List<String> lines = Files.readAllLines(RuleExampleData.FIXTURES.resolve(name));
+    assertEquals(count, lines.size());
     List<String> differences = new ArrayList<>();
     for (String text : lines) {
       JsonNode row = JSON.readTree(text);
@@ -36,6 +46,6 @@ class JsonLogicCasesTest {
         differences.add(row.required("id").asText() + ": " + answer + " in " + elapsed / 1_000_000 + " ms");
       }
     }
-    assertEquals(List.of(), differences);
+    return differences;
   }
 }

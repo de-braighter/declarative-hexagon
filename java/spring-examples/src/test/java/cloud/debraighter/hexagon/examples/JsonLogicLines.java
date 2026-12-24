@@ -57,6 +57,7 @@ final class JsonLogicLines {
 
   private static Kernel.Rational rationalOf(String text) {
     String[] parts = text.split("/", -1);
+    if (parts.length > 2) throw new IllegalArgumentException("a fact of $number holds more than one /: " + text);
     BigInteger denominator = parts.length == 2 ? new BigInteger(parts[1]) : BigInteger.ONE;
     return new Kernel.Rational(new BigInteger(parts[0]), denominator);
   }
