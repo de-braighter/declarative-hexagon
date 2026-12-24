@@ -107,6 +107,37 @@ class PageScenariosTest {
     assertTrue(failure != null && failure.startsWith("step 5"), failure);
   }
 
+  /** The service judges the input before the state, so the driver has to ask with the input that a person would send. */
+  @Test
+  void anActionThatNeedsAFormIsAskedWithOne(@TempDir Path directory) throws IOException {
+    for (String file : List.of("persons.yaml", "weave.yaml")) Files.copy(EXAMPLES.resolve("expenses/" + file), directory.resolve(file));
+    String contract = Files.readString(EXAMPLES.resolve("expenses/openapi.yaml"));
+    String asked = contract.replaceFirst("(  /expenses/\\{id}/approve:\n    parameters: .*\n    post:\n)",
+        "$1      requestBody: { required: true, content: { application/json: { schema: { type: object, properties: { note: { type: string } } } } } }\n");
+    assertTrue(!asked.equals(contract), contract);
+    Files.writeString(directory.resolve("openapi.yaml"), asked.replaceFirst("        title: \\{ type: string, minLength: 1 }\n",
+        "$0        note: { type: string, readOnly: true }\n"));
+    Path weave = directory.resolve("weave.yaml");
+    Files.writeString(weave, Files.readString(weave).replace("to: approved }", "to: approved, set: { note: note } }"));
+    Path scenarios = Files.writeString(directory.resolve("scenarios.yaml"), """
+        persons: persons.yaml
+        scenarios:
+          once is enough:
+            - { as: Sam, do: create, at: /expenses, with: { title: Train, amount: 1 }, name: train }
+            - { as: Lea, do: approve, item: train, with: { note: Yes } }
+            - { as: Lea, do: approve, item: train, refused: 409 }
+            - { as: Lea, do: approve, item: train, with: { note: null }, refused: 409 }
+          not offered is no wrong input:
+            - { as: Sam, do: create, at: /expenses, with: { title: Train, amount: 1 }, name: train }
+            - { as: Lea, do: approve, item: train }
+            - { as: Lea, do: approve, item: train, refused: 400 }
+        """);
+    List<Scenarios.Result> results = Scenarios.read(scenarios).run(
+        weave, name -> Start.registry(name, new InMemoryBroker()), new PageVisit(browser));
+    assertEquals(null, results.getFirst().failure());
+    assertTrue(results.getLast().failure() != null && results.getLast().failure().startsWith("step 3"), results.getLast().failure());
+  }
+
   /** What cannot be chosen is wrong at its own field and at no other. */
   @Test
   void aChoiceThatIsNotOfferedBelongsToItsField(@TempDir Path directory) throws IOException {
@@ -120,6 +151,7 @@ class PageScenariosTest {
         scenarios:
           right:
             - { as: Sam, do: create, at: /expenses, with: { title: Train, amount: 1, size: huge }, refused: { status: 400, property: size } }
+            - { as: Sam, do: create, at: /expenses, with: { title: Train, amount: 0, size: huge }, refused: { status: 400, property: amount } }
           wrong:
             - { as: Sam, do: create, at: /expenses, with: { title: Train, amount: 1, size: huge }, refused: { status: 400, property: title } }
         """);

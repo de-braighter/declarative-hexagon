@@ -4,6 +4,7 @@ import static cloud.debraighter.hexagon.examples.Browser.quoted;
 import static cloud.debraighter.hexagon.examples.Browser.until;
 
 import cloud.debraighter.hexagon.Operation;
+import cloud.debraighter.hexagon.Resource;
 import cloud.debraighter.hexagon.SignIn;
 import cloud.debraighter.hexagon.Weaver;
 import cloud.debraighter.hexagon.examples.Browser.Tab;
@@ -13,6 +14,7 @@ import cloud.debraighter.hexagon.start.Scenarios;
 import cloud.debraighter.hexagon.start.Scenarios.Step;
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
+import com.fasterxml.jackson.databind.node.ArrayNode;
 import com.fasterxml.jackson.databind.node.ObjectNode;
 import java.io.IOException;
 import java.math.BigDecimal;
@@ -21,6 +23,7 @@ import java.util.Arrays;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 
 /**
  * Scenarios on the page of an application. Every person has a browser, with a tab for each item that this
@@ -30,6 +33,9 @@ final class PageVisit implements Scenarios.Way {
   private static final ObjectMapper JSON = new ObjectMapper();
   /** What a page says to a person. */
   private static final String REASONS = "[...document.querySelectorAll(PART + ' [role=alert]')].map(one => one.textContent).join('')";
+
+  /** Because of the person, the item or its state. Every other reason is shown to whoever tries. */
+  private static final Set<Integer> LEFT_OUT = Set.of(401, 403, 404, 409);
 
   private final Browser browser;
   private InventedPersons persons;
@@ -48,7 +54,7 @@ final class PageVisit implements Scenarios.Way {
   public String run(Weaver.Application application, List<Step> steps) throws IOException {
     Visit visit;
     try (Server server = new Server(0, application)) {
-      visit = new Visit("http://localhost:" + server.uri().getPort());
+      visit = new Visit(application, "http://localhost:" + server.uri().getPort());
       try {
         for (Step step : steps) {
           try {
@@ -69,6 +75,7 @@ final class PageVisit implements Scenarios.Way {
   }
 
   private final class Visit {
+    private final Weaver.Application application;
     private final String address;
     private final Map<String, Browser.Person> people = new HashMap<>();
     /** By person and item. */
@@ -79,7 +86,8 @@ final class PageVisit implements Scenarios.Way {
     private final Map<String, JsonNode> entered = new HashMap<>();
     private JsonNode view;
 
-    Visit(String address) {
+    Visit(Weaver.Application application, String address) {
+      this.application = application;
       this.address = address;
     }
 
@@ -291,6 +299,7 @@ final class PageVisit implements Scenarios.Way {
 
     /** @return whether everything could be entered. What a page does not even offer to choose is refused by the page itself */
     private boolean fill(Tab tab, String part, JsonNode fields, Step step) {
+      List<String> notOffered = new ArrayList<>();
       for (var input : step.with().properties()) {
         JsonNode field = named(fields, input.getKey());
         JsonNode value = input.getValue().isObject()
@@ -302,8 +311,8 @@ final class PageVisit implements Scenarios.Way {
           boolean chosen = control.with("function (value) { this.value = value; this.dispatchEvent(new Event('change')); return this.value === value; }",
               value.isNull() ? "" : value.toString()).asBoolean();
           if (!chosen) {
-            expect(step.refused() == 400 && (step.property() == null || step.property().equals(input.getKey())), "the page does not offer " + value + " for " + field.get("label").asText());
-            return false;
+            expect(step.refused() == 400, "the page does not offer " + value + " for " + field.get("label").asText());
+            notOffered.add(input.getKey());
           }
         } else if (kind.equals("checkbox")) {
           if (control.with("function () { return this.checked; }").asBoolean() != value.asBoolean()) control.click();
@@ -311,7 +320,8 @@ final class PageVisit implements Scenarios.Way {
           control.type(value.isNull() ? "" : value.isNumber() ? value.decimalValue().toPlainString() : value.asText());
         }
       }
-      return true;
+      // If the step is about another field, that one has to say so.
+      return notOffered.isEmpty() || step.property() != null && !notOffered.contains(step.property());
     }
 
     private static Tab.Thing control(Tab tab, String part, JsonNode field) {
@@ -332,6 +342,7 @@ final class PageVisit implements Scenarios.Way {
 
     /** The page only leaves out what the service refuses. So the service has to say why, for the item as it is now. */
     private void agreeOnReason(Step step, Tab tab) {
+      expect(LEFT_OUT.contains(step.refused()), "the page does not offer it");
       int status = answer(step, tab);
       expect(status == step.refused(), "the page does not offer it, and the service answers " + status);
     }
@@ -340,17 +351,26 @@ final class PageVisit implements Scenarios.Way {
     private int answer(Step step, Tab tab) {
       Operation<?, ?> operation = step.operation();
       String path = step.at() + (step.item() == null ? "" : "/" + ids.get(step.item())) + (operation.action ? "/" + operation.segment() : "");
-      ObjectNode input = step.with().deepCopy();
-      step.with().properties().stream().filter(one -> one.getValue().isObject())
-          .forEach(one -> input.put(one.getKey(), ids.get(one.getValue().get("item").asText())));
-      boolean sends = operation == Operation.CREATE || operation == Operation.UPDATE || operation.action && !input.isEmpty();
+      Resource resource = application.resources().get(step.at()).resource();
+      ObjectNode input = JSON.createObjectNode();
+      ArrayNode without = JSON.createArrayNode();
+      step.with().properties().forEach(one -> {
+        if (one.getValue().isNull()) without.add(one.getKey());
+        else input.set(one.getKey(), one.getValue().isObject()
+            ? JSON.getNodeFactory().textNode(ids.get(one.getValue().get("item").asText())) : one.getValue());
+      });
+      Resource.Input asked = operation.action ? resource.actions().get(operation.segment()).input() : null;
+      boolean sends = operation == Operation.CREATE || operation == Operation.UPDATE
+          || asked != null && (asked.required() || !step.with().isEmpty());
+      if (operation == Operation.UPDATE) resource.properties().keySet().stream().filter(resource::readOnly).forEach(without::add);
       return tab.value("(async () => {"
           + " const headers = {};"
           + " let body = " + (sends ? input : "undefined") + ";"
           + (step.item() == null ? "" : " const now = await fetch(" + quoted(step.at() + "/" + ids.get(step.item())) + ");"
               + " if (now.status === 404) return 404;"
               + " if (now.headers.has('etag')) headers['If-Match'] = now.headers.get('etag');"
-              + (operation == Operation.UPDATE ? " if (now.ok) body = { ...await now.json(), ...body };" : ""))
+              + (operation == Operation.UPDATE ? " if (now.ok) body = { ...await now.json(), ...body };"
+                  + " for (const name of " + without + ") delete body[name];" : ""))
           + " if (body) { headers['Content-Type'] = 'application/json'; body = JSON.stringify(body); }"
           + " return (await fetch(" + quoted(path) + ", { method: " + quoted(operation.method.toUpperCase()) + ", headers, body })).status;"
           + " })()").asInt();
