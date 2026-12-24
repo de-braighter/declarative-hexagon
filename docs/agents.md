@@ -40,7 +40,7 @@ The provider has to know two things about it:
 - The client of the agent, with the authorization code flow. Whether a client may register itself is a setting of the provider.
 - That the token is for this application. Its audience must be the address of the tools, such as `https://expenses.example/mcp`. In Keycloak, that is a mapper of type *Audience* with this address as *Included Custom Audience* and *Add to access token*.
 
-The roles come from the same claim as at the [sign-in](sign-in.md), so it has to be in the access token too. A token for another application, an ID token, an old one or one that belongs to a program and not to a person are refused. The token counts at `/mcp` only, and the session of a browser does not count there.
+The roles come from the same claim as at the [sign-in](sign-in.md), so it has to be in the access token too. A token for another application, an ID token, an old one, or one that shows that it belongs to a program and not to a person, are refused. The token counts at `/mcp` only, and the session of a browser does not count there.
 
 ## The protocol
 
@@ -51,7 +51,7 @@ The version of 2026-07-28, and the versions 2025-11-25 and 2025-06-18 for the cl
 - The access token has to be a signed JWT with a key that the provider publishes. Some providers give out others, such as Google, and work for the page only.
 - A role that is taken away at the provider counts until the token ends. Nobody is asked whether a token was revoked.
 - The application does not write down whether a person or an agent in their name has changed something.
-- There is no standard sign for a token of a program without a person. The usual ones are known. Do not give such a program the roles of the application.
+- There is no standard sign for a token of a program without a person. The usual ones are known. A program whose token has none of them may do what everybody may who is signed in. So let the provider make tokens for this address only for clients that act for persons, and give no program the roles of the application.
 - There are tools, but no resources, no prompts and no messages from the server.
 - A tool changes one item. There is no call that changes several of them together.
 - Whoever may use a tool may be led by what an agent reads elsewhere. A client should ask its person before a tool changes something, and every tool says whether it does.

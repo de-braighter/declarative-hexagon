@@ -396,13 +396,15 @@ class SignInTest {
     List<String> own = List.of("expenses_list", "expenses_create", "expenses_read", "expenses_update", "expenses_delete", "policies_list", "policies_read");
     assertEquals(own, tools("Authorization", "Bearer " + token));
     assertEquals(own, tools("Authorization", "bearer " + token, "Cookie", session()), "a cookie beside it changes nothing");
-    assertEquals(own, tools("Authorization", "Bearer " + signed(access(), published, "published", "at+jwt")));
+    for (String type : List.of("at+jwt", "application/at+jwt")) {
+      assertEquals(own, tools("Authorization", "Bearer " + signed(access(), published, "published", type)));
+    }
     assertEquals(3, tools("Authorization", "Bearer " + signed(access().claim("realm_access", null))).size(), "somebody without a role");
     assertEquals(401, send("GET", "/expenses", "Authorization", "Bearer " + token).statusCode(), "it counts for agents only");
   }
 
   enum Access { MISSING, NO_TOKEN, BASIC, IN_THE_QUERY, COOKIE, OTHER_KEY, UNKNOWN_KEY, NONE, HS256_WITH_PUBLIC_KEY, OTHER_ISSUER, OTHER_AUDIENCE,
-    NO_AUDIENCE, EXPIRED, NOT_YET, ENDLESS, ID_TOKEN, ID_TOKEN_FOR_HERE, ID_TOKEN_BY_TYPE, OF_A_PROGRAM, OF_A_SERVICE_ACCOUNT, OF_NOBODY, OTHER_TYPE }
+    NO_AUDIENCE, EXPIRED, NOT_YET, ENDLESS, ID_TOKEN, ID_TOKEN_FOR_HERE, ID_TOKEN_BY_TYPE, OF_A_PROGRAM, OF_A_PROGRAM_WITH_AN_ID, OF_A_SERVICE_ACCOUNT, OF_NOBODY, OTHER_TYPE }
 
   @ParameterizedTest
   @EnumSource(Access.class)
@@ -433,6 +435,7 @@ class SignInTest {
       case ID_TOKEN_FOR_HERE -> signed(access().claim("typ", null).claim("nonce", "n"));
       case ID_TOKEN_BY_TYPE -> signed(access().claim("typ", "ID"));
       case OF_A_PROGRAM -> signed(access().subject("an-agent"));
+      case OF_A_PROGRAM_WITH_AN_ID -> signed(access().claim("oid", "4711"));
       case OF_A_SERVICE_ACCOUNT -> signed(access().claim("preferred_username", "service-account-an-agent"));
       case OF_NOBODY -> signed(access().subject(null));
       case OTHER_TYPE -> signed(access(), published, "published", "logout+jwt");
@@ -447,6 +450,25 @@ class SignInTest {
           .endsWith("resource_metadata=\"" + application.uri() + "/.well-known/oauth-protected-resource/mcp\""));
     }
     assertEquals(200, ask("/mcp", "tools/list", "Authorization", "Bearer " + right).statusCode(), "and nobody else is kept out");
+  }
+
+  @Test
+  void twoWithTheSameNameAreCountedApart() throws Exception {
+    String token = "Bearer " + signed(access());
+    var calls = Mcp.JSON.createObjectNode().put("name", "policies_list");
+    int last = 200;
+    for (int call = 0; call <= 600 && last == 200; call++) last = askFor(calls, token);
+    assertEquals(429, last);
+    assertEquals(200, askFor(calls, "Bearer " + signed(access().subject("4712"))));
+  }
+
+  private int askFor(com.fasterxml.jackson.databind.node.ObjectNode call, String token) throws Exception {
+    var message = Mcp.message("tools/call", call.deepCopy());
+    var request = HttpRequest.newBuilder(application.uri().resolve("/mcp")).POST(BodyPublishers.ofString(message.toString()));
+    new Mcp(null, null).headers(message).forEach((name, value) -> {
+      if (!name.equals("host")) request.header(name, value);
+    });
+    return BROWSER.send(request.header("Authorization", token).build(), BodyHandlers.ofString()).statusCode();
   }
 
   @Test
