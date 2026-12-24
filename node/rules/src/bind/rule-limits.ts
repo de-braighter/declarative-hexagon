@@ -26,10 +26,12 @@ const isMaxLengthWithin = (schema: Json, maximum: number): boolean => {
   return length !== undefined && length <= maximum;
 };
 
-/** A length that is no whole number limits no request, so it is none. */
+/** A length that is no whole number limits no request, so it is none. One written as 10.0 is whole. */
 const lengthAt = (schema: Json, keyword: string): number | undefined => {
   const length = jsonAt(schema, keyword);
-  return typeof length === "number" && isWholeAt(schema, keyword) ? length : undefined;
+  return typeof length === "number" && Rational.parse(textAt(schema, keyword)).isInteger()
+    ? length
+    : undefined;
 };
 
 /** A side of a range: its keywords, the step to the first integer inside an exclusive bound, and the comparison. */
