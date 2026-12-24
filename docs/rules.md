@@ -514,6 +514,20 @@ Append a saved evidence identifier to the argument to reproduce that decision. O
 The [versioned HTTP tests](../java/spring-examples/src/test/java/cloud/debraighter/hexagon/examples/VersionedRenewalTest.java) retain the original V2 acceptance and replay it after a calendar correction selects V3 for the same facts.
 The archive requires a compatible runtime. Application migrations supply newly required historical business facts.
 
+### Edge cases of the archive
+
+Java and Node answer these alike. The shared cases in `conformance/rules/archive.jsonl` check each one, and [ARCHIVE.md](../conformance/rules/ARCHIVE.md) §2 states the format of the files.
+The person's choice of C1 to C8 is provisional until confirmed.
+
+- **C1.** A record refuses evidence that a read would refuse before it writes anything, such as a null mapping, a description that is no text or values nested too deep.
+- **C2.** A read refuses an `allow` that is neither a text nor null, by its name.
+- **C3.** A changed file fails closed. Every later record of that release or evidence refuses, and nothing repairs the file.
+- **C4.** A record without `allow` replays as allowed and reads every store path.
+- **C5.** The documents, input descriptions and store paths are mappings without order.
+- **C6.** A store path that reads null refuses the replay.
+- **C7.** An empty set of trusted releases refuses every replay. Without a set, the release is not checked.
+- **C8.** Listing the decisions reads no file, so a changed file is still listed.
+
 ## Explicit JsonLogic
 
 Declare a JsonLogic document as the source of one argument to a rule or composition. The provider supplies a typed scalar to the existing expression language.
@@ -532,6 +546,20 @@ Both execution paths validate the declared provider sources and result. A provid
 The [JsonLogic Java library](https://github.com/jamsesso/json-logic-java) 1.1.0 executes the explicitly selected formula with its own JavaScript-style arithmetic. Inputs and results must cross the checked scalar boundary. Floating-point calculations retain the result of the external library, including binary rounding effects.
 Unsafe integers and non-finite or non-round-tripping decimals are rejected at that boundary. The pure operator set is checked at load time.
 The generated application adds the library and Gson dependency when it uses the provider.
+Node runs the same formulas by a port of its own that answers as this library does, with no dependency. `conformance/rules/jsonlogic.jsonl` holds their shared cases.
+
+### Edge cases of the library
+
+The library defines the answer at each place below. [JSONLOGIC.md](../conformance/rules/JSONLOGIC.md) §3.2 states each with its examples, Q1 to Q20.
+
+- A document is strict JSON as Gson reads it, nested at most 255 levels. A raw control character in a text is accepted. A number's scale must fit an `int`.
+- Every failure of the library during a run refuses the decision alike, such as `cat` of `null`, or `substr` with an index past the end or, with a length, before the start. A list or a mapping as result is refused.
+- Numbers are doubles. `==` tells `0` from `-0`, and `===` does not. A text becomes a number by Java's `Double.parseDouble`, and a number becomes text by `Double.toString`, such as `1.0E7`.
+- An operator that evaluates its arguments first takes the items of its one list argument. `-`, `/` and `%` use two arguments, and comparisons with three compare "between".
+- An empty list is false and a mapping is true. `and` and `or` answer the deciding operand. A text equals a Boolean by its truth, and two other false values are equal.
+- `var` evaluates its default first, reads a number key as Java's `int` cast, splits a path at each dot and answers the whole mapping for an empty key.
+- `missing` counts a fact of `null` as present. `substr` counts UTF-16 code units, and its end is an `int` sum that wraps.
+- A literal `-0` stays −0, while a fact `-0` binds as +0.
 
 ## Resume a chunked calculation
 

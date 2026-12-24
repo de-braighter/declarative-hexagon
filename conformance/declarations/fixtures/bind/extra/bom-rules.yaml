@@ -1,0 +1,52 @@
+﻿short:
+  inputs: {months: integer}
+  returns: boolean
+  result: months <= 24
+
+doubled:
+  inputs: {months: integer}
+  returns: integer
+  result: months * 2
+
+verdict:
+  inputs: {months: integer}
+  returns: openapi#/components/schemas/Verdict
+  result:
+    allowed: months <= 24
+    total: months * 2
+    label: "'A' if months <= 12 else 'B'"
+
+bounded:
+  inputs: {months: openapi#/components/schemas/Months}
+  returns: boolean
+  result: months <= 24
+
+named:
+  inputs: {kind: [A, B]}
+  returns: boolean
+  result: kind == 'A'
+
+titled:
+  inputs: {title: string}
+  returns: boolean
+  result: title != ''
+
+priced:
+  inputs: {price: number}
+  returns: boolean
+  result: price < 100
+
+flagged:
+  inputs: {flag: boolean}
+  returns: boolean
+  result: flag
+
+halved:
+  inputs: {months: integer}
+  returns: number
+  result: months / 3
+
+combined:
+  inputs: {months: integer, flag: boolean}
+  returns: boolean
+  result: months <= 24 and flag

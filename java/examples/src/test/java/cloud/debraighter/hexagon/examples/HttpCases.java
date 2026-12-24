@@ -1,0 +1,164 @@
+package cloud.debraighter.hexagon.examples;
+
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.DynamicTest.dynamicTest;
+
+import com.fasterxml.jackson.databind.JsonNode;
+import com.fasterxml.jackson.databind.ObjectMapper;
+import com.fasterxml.jackson.databind.SerializationFeature;
+import com.fasterxml.jackson.databind.node.ArrayNode;
+import com.fasterxml.jackson.databind.node.ObjectNode;
+import java.io.IOException;
+import java.net.URI;
+import java.net.http.HttpClient;
+import java.net.http.HttpRequest;
+import java.net.http.HttpRequest.BodyPublishers;
+import java.net.http.HttpResponse;
+import java.net.http.HttpResponse.BodyHandlers;
+import java.nio.charset.StandardCharsets;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.util.ArrayList;
+import java.util.HexFormat;
+import java.util.List;
+import java.util.Map;
+import java.util.stream.Stream;
+import java.util.stream.StreamSupport;
+import org.junit.jupiter.api.DynamicTest;
+
+/**
+ * The shared cases of REST in conformance/http: requests to an application of a weave file and the answers that
+ * every build must give. Each case starts the application anew, so it begins with an empty store.
+ */
+final class HttpCases {
+  /** Starts the application of a weave file and gives its address; closing it stops the application. */
+  interface Starter {
+    Started start(Path weave) throws Exception;
+  }
+
+  interface Started extends AutoCloseable {
+    URI uri();
+  }
+
+  static final Path ROOT = Path.of("../..").toAbsolutePath().normalize();
+  private static final Path CASES = ROOT.resolve("conformance/http");
+  private static final ObjectMapper JSON = new ObjectMapper().enable(SerializationFeature.INDENT_OUTPUT);
+  private static final HttpClient CLIENT = HttpClient.newBuilder().proxy(HttpClient.Builder.NO_PROXY).build();
+  /** The headers an answer records, besides its status and its body. */
+  private static final List<String> RECORDED = List.of("Content-Type", "Allow", "X-Total-Count", "Cache-Control", "WWW-Authenticate");
+  /** A created item's id, which the build chooses, stands in the answers as {1}, {2} and so on. */
+  private static final String ID = "id";
+  /** The member of an answer that names the problems for which the application does not start. */
+  private static final String REFUSED = "refused";
+  private static final String PROBLEM = "- ";
+
+  private HttpCases() {}
+
+  /** @param write whether the answers are written, for a person to review, instead of compared */
+  static Stream<DynamicTest> tests(Starter starter, boolean write) throws IOException {
+    JsonNode cases = JSON.readTree(CASES.resolve("cases.json").toFile());
+    return StreamSupport.stream(cases.path("cases").spliterator(), false).map(testCase -> dynamicTest(
+        testCase.path("name").asText(), () -> run(starter, testCase, write)));
+  }
+
+  private static void run(Starter starter, JsonNode testCase, boolean write) throws Exception {
+    JsonNode answers = answersOf(starter, testCase);
+    Path file = CASES.resolve("answers").resolve(testCase.path("name").asText() + ".json");
+    if (write) {
+      Files.writeString(file, JSON.writeValueAsString(answers) + "\n");
+      return;
+    }
+    JsonNode expected = JSON.readTree(file.toFile());
+    if (expected.has(REFUSED) || answers.has(REFUSED)) {
+      assertEquals(expected, answers);
+      return;
+    }
+    for (int position = 0; position < expected.size(); position++) {
+      JsonNode request = testCase.path("requests").path(position);
+      assertEquals(comparable(expected.path(position), request), comparable(answers.path(position), request),
+          () -> "request " + request);
+    }
+    assertEquals(expected.size(), answers.size());
+  }
+
+  /** The answers to the requests of a case, or the problems for which the application does not start. */
+  private static JsonNode answersOf(Starter starter, JsonNode testCase) throws Exception {
+    Path weave = ROOT.resolve(testCase.path("weave").asText());
+    if (testCase.path("refused").asBoolean(false)) return refusalOf(starter, weave);
+    ArrayNode answers = JSON.createArrayNode();
+    try (Started started = starter.start(weave)) {
+      List<String> ids = new ArrayList<>();
+      for (JsonNode request : testCase.path("requests")) answers.add(answerOf(started.uri(), request, ids));
+    }
+    return answers;
+  }
+
+  /**
+   * The problems that keep an application from starting, sorted, each as the start names it in a line of its own
+   * that begins with "- ". The path of the weave file that heads them differs per machine, so it is left out.
+   */
+  private static JsonNode refusalOf(Starter starter, Path weave) throws Exception {
+    try (Started started = starter.start(weave)) {
+      return JSON.createObjectNode().put(REFUSED, "the application started");
+    } catch (IOException | RuntimeException refusal) {
+      ArrayNode problems = JSON.createObjectNode().putArray(REFUSED);
+      String text = String.valueOf(refusal.getMessage());
+      text.lines().filter(line -> line.startsWith(PROBLEM)).map(line -> line.substring(PROBLEM.length())).sorted()
+          .forEach(problems::add);
+      return JSON.createObjectNode().set(REFUSED, problems);
+    }
+  }
+
+  private static ObjectNode answerOf(URI base, JsonNode request, List<String> ids) throws IOException, InterruptedException {
+    if (request.has("raw")) return RawRequests.answerOf(base, request.path("raw").asText(), JSON);
+    return sentAnswerOf(base, request, ids);
+  }
+
+  private static ObjectNode sentAnswerOf(URI base, JsonNode request, List<String> ids) throws IOException, InterruptedException {
+    String path = request.path("path").asText();
+    for (int number = ids.size(); number > 0; number--) path = path.replace("{" + number + "}", ids.get(number - 1));
+    JsonNode body = request.path("body");
+    var builder = HttpRequest.newBuilder(URI.create(base.toString().replaceAll("/$", "") + path))
+        .method(request.path("method").asText(),
+            body.isMissingNode() ? BodyPublishers.noBody() : BodyPublishers.ofByteArray(bytesOf(request)));
+    if (!body.isMissingNode() && !request.path("headers").has("Content-Type")) builder.header("Content-Type", "application/json");
+    request.path("headers").properties().forEach(header -> builder.header(header.getKey(), header.getValue().asText()));
+    HttpResponse<String> response = CLIENT.send(builder.build(), BodyHandlers.ofString(StandardCharsets.UTF_8));
+    String text = response.body();
+    if (response.statusCode() == 201) rememberId(text, ids);
+    for (int number = 1; number <= ids.size(); number++) text = text.replace(ids.get(number - 1), "{" + number + "}");
+    ObjectNode answer = JSON.createObjectNode().put("status", response.statusCode());
+    ObjectNode headers = answer.putObject("headers");
+    for (String name : RECORDED) response.headers().firstValue(name).ifPresent(value -> headers.put(name, value));
+    if (!text.isEmpty()) answer.put("body", text);
+    return answer;
+  }
+
+  /** A body as the case gives it: a text sent as UTF-8, or with "hex" bytes that are no UTF-8 at all. */
+  private static byte[] bytesOf(JsonNode request) {
+    return request.path("hex").asBoolean(false)
+        ? HexFormat.of().parseHex(request.path("body").asText())
+        : request.path("body").asText().getBytes(StandardCharsets.UTF_8);
+  }
+
+  private static void rememberId(String text, List<String> ids) throws IOException {
+    String id = JSON.readTree(text).path(ID).asText();
+    if (!id.isEmpty() && !ids.contains(id)) ids.add(id);
+  }
+
+  /**
+   * The answer as far as both builds can give it alike. Where the request says that the words of a validator do
+   * not count, a problem keeps its status and the properties of its errors, but not their words.
+   */
+  private static JsonNode comparable(JsonNode answer, JsonNode request) throws IOException {
+    if (request.path("words").asBoolean(true) || !answer.has("body")) return answer;
+    ObjectNode copy = answer.deepCopy();
+    JsonNode body = JSON.readTree(copy.path("body").asText());
+    if (body instanceof ObjectNode problem && problem.has("detail")) {
+      problem.remove("detail");
+      problem.path("errors").forEach(error -> ((ObjectNode) error).remove("message"));
+      copy.set("body", problem);
+    }
+    return copy;
+  }
+}

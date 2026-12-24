@@ -1,0 +1,13 @@
+{
+  "model" : {
+    "title" : "Bindings",
+    "ui" : null,
+    "documents" : null,
+    "parts" : { },
+    "hide" : [ ],
+    "required" : { },
+    "channels" : { },
+    "resources" : { }
+  },
+  "problems" : [ "/items: the item schema needs a read-only string property 'id'", "/items: woven, but there is no usable resource in the contract" ]
+}

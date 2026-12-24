@@ -1,0 +1,68 @@
+[ {
+  "status" : 201,
+  "headers" : {
+    "Content-Type" : "application/json"
+  },
+  "body" : "{\"title\":\"Grüne Lampe\",\"tag\":\"Licht\",\"id\":\"{1}\"}"
+}, {
+  "status" : 201,
+  "headers" : {
+    "Content-Type" : "application/json"
+  },
+  "body" : "{\"title\":\"Tisch\",\"tag\":\"möbel\",\"id\":\"{2}\"}"
+}, {
+  "status" : 201,
+  "headers" : {
+    "Content-Type" : "application/json"
+  },
+  "body" : "{\"title\":\"100% Wolle\",\"id\":\"{3}\"}"
+}, {
+  "status" : 200,
+  "headers" : {
+    "Content-Type" : "application/json",
+    "X-Total-Count" : "1"
+  },
+  "body" : "[{\"id\":\"{1}\",\"title\":\"Grüne Lampe\",\"tag\":\"Licht\"}]"
+}, {
+  "status" : 200,
+  "headers" : {
+    "Content-Type" : "application/json",
+    "X-Total-Count" : "1"
+  },
+  "body" : "[{\"id\":\"{1}\",\"title\":\"Grüne Lampe\",\"tag\":\"Licht\"}]"
+}, {
+  "status" : 200,
+  "headers" : {
+    "Content-Type" : "application/json",
+    "X-Total-Count" : "1"
+  },
+  "body" : "[{\"id\":\"{2}\",\"title\":\"Tisch\",\"tag\":\"möbel\"}]"
+}, {
+  "status" : 200,
+  "headers" : {
+    "Content-Type" : "application/json",
+    "X-Total-Count" : "1"
+  },
+  "body" : "[{\"id\":\"{3}\",\"title\":\"100% Wolle\"}]"
+}, {
+  "status" : 200,
+  "headers" : {
+    "Content-Type" : "application/json",
+    "X-Total-Count" : "3"
+  },
+  "body" : "[{\"id\":\"{3}\",\"title\":\"100% Wolle\"},{\"id\":\"{1}\",\"title\":\"Grüne Lampe\",\"tag\":\"Licht\"},{\"id\":\"{2}\",\"title\":\"Tisch\",\"tag\":\"möbel\"}]"
+}, {
+  "status" : 200,
+  "headers" : {
+    "Content-Type" : "application/json",
+    "X-Total-Count" : "2"
+  },
+  "body" : "[{\"id\":\"{3}\",\"title\":\"100% Wolle\"},{\"id\":\"{1}\",\"title\":\"Grüne Lampe\",\"tag\":\"Licht\"}]"
+}, {
+  "status" : 200,
+  "headers" : {
+    "Content-Type" : "application/json",
+    "X-Total-Count" : "1"
+  },
+  "body" : "[{\"id\":\"{1}\",\"title\":\"Grüne Lampe\",\"tag\":\"Licht\"}]"
+} ]

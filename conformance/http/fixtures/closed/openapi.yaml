@@ -1,0 +1,55 @@
+openapi: 3.1.0
+info: { title: Expenses, version: 1.0.0 }
+security: [ { signIn: [] } ]
+
+paths:
+  /policies:
+    get:
+      security: []   # everybody, also without a sign-in
+      responses: { "200": { $ref: "#/components/responses/Policies" } }
+    post:
+      security: [ { signIn: [LEAD] } ]
+      requestBody: { $ref: "#/components/requestBodies/Policy" }
+      responses: { "201": { $ref: "#/components/responses/Policy" } }
+  /policies/{id}:
+    parameters: [ { $ref: "#/components/parameters/id" } ]
+    get:
+      security: [ {}, { signIn: [LEAD] } ]   # everybody
+      responses: { "200": { $ref: "#/components/responses/Policy" } }
+
+components:
+  securitySchemes:
+    signIn: { type: http, scheme: bearer, description: How a person signs in is the matter of the application }
+
+  parameters:
+    id: { name: id, in: path, required: true, schema: { type: string } }
+
+  schemas:
+    Expense:
+      type: object
+      required: [id, title, amount, status]
+      properties:
+        id: { type: string, readOnly: true }
+        title: { type: string, minLength: 1 }
+        amount: { type: number, exclusiveMinimum: 0 }
+        status: { type: string, readOnly: true, enum: [open, approved, paid], default: open }
+    Policy:
+      type: object
+      required: [id, title]
+      properties:
+        id: { type: string, readOnly: true }
+        title: { type: string, minLength: 1 }
+
+  requestBodies:
+    Expense: { required: true, content: { application/json: { schema: { $ref: "#/components/schemas/Expense" } } } }
+    Policy: { required: true, content: { application/json: { schema: { $ref: "#/components/schemas/Policy" } } } }
+
+  responses:
+    Expense: { description: OK, content: { application/json: { schema: { $ref: "#/components/schemas/Expense" } } } }
+    Expenses:
+      description: OK
+      content: { application/json: { schema: { type: array, items: { $ref: "#/components/schemas/Expense" } } } }
+    Policy: { description: OK, content: { application/json: { schema: { $ref: "#/components/schemas/Policy" } } } }
+    Policies:
+      description: OK
+      content: { application/json: { schema: { type: array, items: { $ref: "#/components/schemas/Policy" } } } }

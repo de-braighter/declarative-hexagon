@@ -1,0 +1,15 @@
+{
+  "name": "@de-braighter/hexagon-rest",
+  "private": true,
+  "description": "Speaks HTTP for the woven resources: checks each request against the contract and hands it on.",
+  "license": "Apache-2.0",
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "dependencies": {
+    "@de-braighter/hexagon-core": "*",
+    "@de-braighter/hexagon-flow": "*",
+    "ajv": "8.20.0"
+  }
+}

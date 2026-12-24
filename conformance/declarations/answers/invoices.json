@@ -195,7 +195,8 @@
         "actions" : { },
         "receive" : { },
         "send" : { },
-        "hooks" : { }
+        "hooks" : { },
+        "ruleBindings" : { }
       },
       "/invoices" : {
         "name" : "Invoice",
@@ -399,7 +400,8 @@
         "actions" : { },
         "receive" : { },
         "send" : { },
-        "hooks" : { }
+        "hooks" : { },
+        "ruleBindings" : { }
       }
     }
   },

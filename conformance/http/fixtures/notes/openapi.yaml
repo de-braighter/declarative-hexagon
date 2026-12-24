@@ -1,0 +1,51 @@
+openapi: 3.1.0
+info: { title: Notes, version: 1.0.0 }
+
+paths:
+  /notes:
+    get:
+      parameters:
+        - { name: q, in: query, schema: { type: string } }
+        - { name: sort, in: query, schema: { type: string, enum: [title, -title, rank, -rank, price, -price, done, -done] } }
+        - { name: limit, in: query, schema: { type: integer, minimum: 0, maximum: 50 } }
+        - { name: offset, in: query, schema: { type: integer, minimum: 0, default: 0 } }
+        - { name: rank, in: query, schema: { type: integer } }
+        - { name: price, in: query, schema: { type: number } }
+        - { name: done, in: query, schema: { type: boolean } }
+        - { name: tag, in: query, schema: { type: string } }
+      responses:
+        "200":
+          description: OK
+          headers: { X-Total-Count: { schema: { type: integer } } }
+          content: { application/json: { schema: { type: array, items: { $ref: "#/components/schemas/Note" } } } }
+    post:
+      requestBody: { $ref: "#/components/requestBodies/Note" }
+      responses: { "201": { $ref: "#/components/responses/Note" } }
+  /notes/{id}:
+    parameters: [ { name: id, in: path, required: true, schema: { type: string } } ]
+    get: { responses: { "200": { $ref: "#/components/responses/Note" } } }
+    put:
+      requestBody: { $ref: "#/components/requestBodies/Note" }
+      responses: { "200": { $ref: "#/components/responses/Note" } }
+    delete: { responses: { "204": { description: Deleted } } }
+
+components:
+  schemas:
+    Note:
+      type: object
+      required: [id, title]
+      properties:
+        id: { type: string, readOnly: true }
+        title: { type: string, minLength: 1 }
+        rank: { type: integer }
+        price: { type: number }
+        done: { type: boolean }
+        tag: { type: string }
+        made: { type: string, format: date }
+      examples:
+        - { title: Lamp, rank: 2 }
+        - { title: Chair }
+  requestBodies:
+    Note: { required: true, content: { application/json: { schema: { $ref: "#/components/schemas/Note" } } } }
+  responses:
+    Note: { description: OK, content: { application/json: { schema: { $ref: "#/components/schemas/Note" } } } }

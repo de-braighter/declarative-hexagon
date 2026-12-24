@@ -1,0 +1,126 @@
+[ {
+  "status" : 200,
+  "headers" : {
+    "Content-Type" : "application/json",
+    "X-Total-Count" : "0"
+  },
+  "body" : "[]"
+}, {
+  "status" : 400,
+  "headers" : {
+    "Content-Type" : "text/html"
+  },
+  "body" : "<h1>400 Bad Request</h1>Bad request URI"
+}, {
+  "status" : 400,
+  "headers" : {
+    "Content-Type" : "text/html"
+  },
+  "body" : "<h1>400 Bad Request</h1>Multiple Host headers"
+}, {
+  "status" : 400,
+  "headers" : {
+    "Content-Type" : "text/html"
+  },
+  "body" : "<h1>400 Bad Request</h1>Missing Host header"
+}, {
+  "status" : 404,
+  "headers" : {
+    "Content-Type" : "text/html"
+  },
+  "body" : "<h1>404 Not Found</h1>No context found for request"
+}, {
+  "status" : 404,
+  "headers" : {
+    "Content-Type" : "text/html"
+  },
+  "body" : "<h1>404 Not Found</h1>No context found for request"
+}, {
+  "status" : 421,
+  "headers" : { }
+}, {
+  "status" : 404,
+  "headers" : {
+    "Content-Type" : "application/problem+json"
+  },
+  "body" : "{\"status\":404,\"detail\":\"No resource at /notes/\"}"
+}, {
+  "status" : 400,
+  "headers" : {
+    "Content-Type" : "text/html"
+  },
+  "body" : "<h1>400 Bad Request</h1>Bad request URI"
+}, {
+  "status" : 400,
+  "headers" : {
+    "Content-Type" : "text/html"
+  },
+  "body" : "<h1>400 Bad Request</h1>Bad request URI"
+}, {
+  "status" : 400,
+  "headers" : {
+    "Content-Type" : "text/html"
+  },
+  "body" : "<h1>400 Bad Request</h1>Bad request URI"
+}, {
+  "status" : 400,
+  "headers" : {
+    "Content-Type" : "text/html"
+  },
+  "body" : "<h1>400 Bad Request</h1>Bad request URI"
+}, {
+  "status" : 400,
+  "headers" : {
+    "Content-Type" : "text/html"
+  },
+  "body" : "<h1>400 Bad Request</h1>Bad request URI"
+}, {
+  "status" : 400,
+  "headers" : {
+    "Content-Type" : "text/html"
+  },
+  "body" : "<h1>400 Bad Request</h1>Bad request URI"
+}, {
+  "status" : 404,
+  "headers" : {
+    "Content-Type" : "application/problem+json"
+  },
+  "body" : "{\"status\":404,\"detail\":\"No item with id a b\"}"
+}, {
+  "status" : 404,
+  "headers" : {
+    "Content-Type" : "application/problem+json"
+  },
+  "body" : "{\"status\":404,\"detail\":\"No item with id a\"}"
+}, {
+  "status" : 200,
+  "headers" : {
+    "Content-Type" : "application/json",
+    "X-Total-Count" : "0"
+  },
+  "body" : "[]"
+}, {
+  "status" : 400,
+  "headers" : {
+    "Content-Type" : "text/html"
+  },
+  "body" : "<h1>400 Bad Request</h1>Bad request URI"
+}, {
+  "status" : 400,
+  "headers" : {
+    "Content-Type" : "text/html"
+  },
+  "body" : "<h1>400 Bad Request</h1>Bad request URI"
+}, {
+  "status" : 404,
+  "headers" : {
+    "Content-Type" : "text/html"
+  },
+  "body" : "<h1>404 Not Found</h1>No context found for request"
+}, {
+  "status" : 404,
+  "headers" : {
+    "Content-Type" : "text/html"
+  },
+  "body" : "<h1>404 Not Found</h1>No context found for request"
+} ]

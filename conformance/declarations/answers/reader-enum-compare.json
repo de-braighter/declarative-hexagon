@@ -1,0 +1,3465 @@
+{
+  "model" : {
+    "title" : "Shop",
+    "ui" : null,
+    "documents" : null,
+    "parts" : { },
+    "hide" : [ ],
+    "required" : { },
+    "channels" : { },
+    "resources" : {
+      "/articles" : {
+        "name" : "Article",
+        "http" : true,
+        "operations" : [ "Create", "Delete", "List", "Read", "Update" ],
+        "schema" : {
+          "type" : "object",
+          "required" : [ "id", "label", "price" ],
+          "properties" : {
+            "id" : {
+              "type" : "string",
+              "readOnly" : true
+            },
+            "label" : {
+              "type" : "string",
+              "minLength" : 1
+            },
+            "price" : {
+              "type" : "number",
+              "minimum" : 0
+            },
+            "available" : {
+              "type" : "boolean"
+            }
+          },
+          "examples" : [ {
+            "label" : "Notebook",
+            "price" : 12.5,
+            "available" : true
+          }, {
+            "label" : "Pencil",
+            "price" : 2,
+            "available" : false
+          } ],
+          "components" : {
+            "parameters" : {
+              "id" : {
+                "name" : "id",
+                "in" : "path",
+                "required" : true,
+                "schema" : {
+                  "type" : "string"
+                }
+              },
+              "q" : {
+                "name" : "q",
+                "in" : "query",
+                "description" : "Text to search for",
+                "schema" : {
+                  "type" : "string",
+                  "minLength" : 1
+                }
+              },
+              "limit" : {
+                "name" : "limit",
+                "in" : "query",
+                "schema" : {
+                  "type" : "integer",
+                  "minimum" : 1,
+                  "maximum" : 100,
+                  "default" : 20
+                }
+              },
+              "offset" : {
+                "name" : "offset",
+                "in" : "query",
+                "schema" : {
+                  "type" : "integer",
+                  "minimum" : 0,
+                  "default" : 0
+                }
+              }
+            },
+            "headers" : {
+              "total" : {
+                "description" : "Number of items on all pages",
+                "schema" : {
+                  "type" : "integer"
+                }
+              }
+            },
+            "schemas" : {
+              "Customer" : {
+                "type" : "object",
+                "required" : [ "id", "name" ],
+                "properties" : {
+                  "id" : {
+                    "type" : "string",
+                    "readOnly" : true
+                  },
+                  "name" : {
+                    "type" : "string",
+                    "minLength" : 1
+                  },
+                  "email" : {
+                    "type" : "string"
+                  }
+                },
+                "examples" : [ {
+                  "name" : "Ada",
+                  "email" : "ada@example.org"
+                }, {
+                  "name" : "Grace"
+                } ]
+              },
+              "Article" : {
+                "type" : "object",
+                "required" : [ "id", "label", "price" ],
+                "properties" : {
+                  "id" : {
+                    "type" : "string",
+                    "readOnly" : true
+                  },
+                  "label" : {
+                    "type" : "string",
+                    "minLength" : 1
+                  },
+                  "price" : {
+                    "type" : "number",
+                    "minimum" : 0
+                  },
+                  "available" : {
+                    "type" : "boolean"
+                  }
+                },
+                "examples" : [ {
+                  "label" : "Notebook",
+                  "price" : 12.5,
+                  "available" : true
+                }, {
+                  "label" : "Pencil",
+                  "price" : 2,
+                  "available" : false
+                } ]
+              },
+              "Contract" : {
+                "type" : "object",
+                "required" : [ "id", "title", "months" ],
+                "properties" : {
+                  "id" : {
+                    "type" : "string",
+                    "readOnly" : true
+                  },
+                  "title" : {
+                    "type" : "string",
+                    "minLength" : 1
+                  },
+                  "months" : {
+                    "type" : "integer",
+                    "minimum" : 1
+                  }
+                },
+                "examples" : [ {
+                  "title" : "Support",
+                  "months" : 12
+                }, {
+                  "title" : "Support plus",
+                  "months" : 24
+                } ]
+              },
+              "Claim" : {
+                "type" : "object",
+                "required" : [ "id", "text", "status" ],
+                "properties" : {
+                  "id" : {
+                    "type" : "string",
+                    "readOnly" : true
+                  },
+                  "text" : {
+                    "type" : "string",
+                    "minLength" : 1
+                  },
+                  "status" : {
+                    "type" : "string",
+                    "readOnly" : true,
+                    "enum" : [ "open", "accepted", "declined" ],
+                    "default" : "open"
+                  },
+                  "note" : {
+                    "type" : "number",
+                    "readOnly" : true,
+                    "enum" : [ 1 ]
+                  }
+                },
+                "examples" : [ {
+                  "text" : "The pencil is broken"
+                }, {
+                  "text" : "The notebook never arrived"
+                } ]
+              },
+              "Acceptance" : {
+                "type" : "object",
+                "properties" : {
+                  "note" : {
+                    "type" : "number",
+                    "enum" : [ 1 ]
+                  }
+                }
+              },
+              "Refusal" : {
+                "type" : "object",
+                "required" : [ "reason" ],
+                "properties" : {
+                  "reason" : {
+                    "type" : "string",
+                    "minLength" : 3,
+                    "maxLength" : 200
+                  }
+                },
+                "examples" : [ {
+                  "reason" : "It was used as a lever"
+                } ]
+              },
+              "Problem" : {
+                "type" : "object",
+                "required" : [ "status", "detail" ],
+                "properties" : {
+                  "status" : {
+                    "type" : "integer"
+                  },
+                  "detail" : {
+                    "type" : "string"
+                  },
+                  "errors" : {
+                    "type" : "array",
+                    "items" : {
+                      "type" : "object",
+                      "required" : [ "property", "message" ],
+                      "properties" : {
+                        "property" : {
+                          "type" : "string"
+                        },
+                        "message" : {
+                          "type" : "string"
+                        }
+                      }
+                    }
+                  }
+                }
+              },
+              "Currency" : {
+                "type" : "object",
+                "required" : [ "id", "name" ],
+                "properties" : {
+                  "id" : {
+                    "type" : "string",
+                    "readOnly" : true
+                  },
+                  "name" : {
+                    "type" : "string"
+                  }
+                }
+              }
+            },
+            "requestBodies" : {
+              "Customer" : {
+                "required" : true,
+                "content" : {
+                  "application/json" : {
+                    "schema" : {
+                      "$ref" : "#/components/schemas/Customer"
+                    }
+                  }
+                }
+              },
+              "Article" : {
+                "required" : true,
+                "content" : {
+                  "application/json" : {
+                    "schema" : {
+                      "$ref" : "#/components/schemas/Article"
+                    }
+                  }
+                }
+              },
+              "Contract" : {
+                "required" : true,
+                "content" : {
+                  "application/json" : {
+                    "schema" : {
+                      "$ref" : "#/components/schemas/Contract"
+                    }
+                  }
+                }
+              },
+              "Claim" : {
+                "required" : true,
+                "content" : {
+                  "application/json" : {
+                    "schema" : {
+                      "$ref" : "#/components/schemas/Claim"
+                    }
+                  }
+                }
+              }
+            },
+            "responses" : {
+              "Invalid" : {
+                "description" : "The request is invalid",
+                "content" : {
+                  "application/problem+json" : {
+                    "schema" : {
+                      "$ref" : "#/components/schemas/Problem"
+                    }
+                  }
+                }
+              },
+              "NotFound" : {
+                "description" : "No such contract",
+                "content" : {
+                  "application/problem+json" : {
+                    "schema" : {
+                      "$ref" : "#/components/schemas/Problem"
+                    }
+                  }
+                }
+              },
+              "DurationExceeded" : {
+                "description" : "The contract duration exceeds the applicable limit",
+                "content" : {
+                  "application/problem+json" : {
+                    "schema" : {
+                      "$ref" : "#/components/schemas/Problem"
+                    }
+                  }
+                }
+              },
+              "Customer" : {
+                "description" : "One customer",
+                "content" : {
+                  "application/json" : {
+                    "schema" : {
+                      "$ref" : "#/components/schemas/Customer"
+                    }
+                  }
+                }
+              },
+              "Customers" : {
+                "description" : "One page of customers",
+                "headers" : {
+                  "X-Total-Count" : {
+                    "$ref" : "#/components/headers/total"
+                  }
+                },
+                "content" : {
+                  "application/json" : {
+                    "schema" : {
+                      "type" : "array",
+                      "items" : {
+                        "$ref" : "#/components/schemas/Customer"
+                      }
+                    }
+                  }
+                }
+              },
+              "Article" : {
+                "description" : "One article",
+                "content" : {
+                  "application/json" : {
+                    "schema" : {
+                      "$ref" : "#/components/schemas/Article"
+                    }
+                  }
+                }
+              },
+              "Articles" : {
+                "description" : "One page of articles",
+                "headers" : {
+                  "X-Total-Count" : {
+                    "$ref" : "#/components/headers/total"
+                  }
+                },
+                "content" : {
+                  "application/json" : {
+                    "schema" : {
+                      "type" : "array",
+                      "items" : {
+                        "$ref" : "#/components/schemas/Article"
+                      }
+                    }
+                  }
+                }
+              },
+              "Contract" : {
+                "description" : "One contract",
+                "content" : {
+                  "application/json" : {
+                    "schema" : {
+                      "$ref" : "#/components/schemas/Contract"
+                    }
+                  }
+                }
+              },
+              "Contracts" : {
+                "description" : "All contracts",
+                "content" : {
+                  "application/json" : {
+                    "schema" : {
+                      "type" : "array",
+                      "items" : {
+                        "$ref" : "#/components/schemas/Contract"
+                      }
+                    }
+                  }
+                }
+              },
+              "Claim" : {
+                "description" : "One claim",
+                "content" : {
+                  "application/json" : {
+                    "schema" : {
+                      "$ref" : "#/components/schemas/Claim"
+                    }
+                  }
+                }
+              },
+              "Claims" : {
+                "description" : "All claims",
+                "content" : {
+                  "application/json" : {
+                    "schema" : {
+                      "type" : "array",
+                      "items" : {
+                        "$ref" : "#/components/schemas/Claim"
+                      }
+                    }
+                  }
+                }
+              },
+              "Currency" : {
+                "description" : "One currency",
+                "content" : {
+                  "application/json" : {
+                    "schema" : {
+                      "$ref" : "#/components/schemas/Currency"
+                    }
+                  }
+                }
+              },
+              "Currencies" : {
+                "description" : "All currencies",
+                "content" : {
+                  "application/json" : {
+                    "schema" : {
+                      "type" : "array",
+                      "items" : {
+                        "$ref" : "#/components/schemas/Currency"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "properties" : [ "available", "id", "label", "price" ],
+        "parameters" : {
+          "available" : {
+            "name" : "available",
+            "in" : "query",
+            "schema" : {
+              "type" : "boolean"
+            }
+          },
+          "limit" : {
+            "name" : "limit",
+            "in" : "query",
+            "schema" : {
+              "type" : "integer",
+              "minimum" : 1,
+              "maximum" : 100,
+              "default" : 20
+            }
+          },
+          "maxPrice" : {
+            "name" : "maxPrice",
+            "in" : "query",
+            "schema" : {
+              "type" : "number",
+              "minimum" : 0
+            }
+          },
+          "offset" : {
+            "name" : "offset",
+            "in" : "query",
+            "schema" : {
+              "type" : "integer",
+              "minimum" : 0,
+              "default" : 0
+            }
+          },
+          "q" : {
+            "name" : "q",
+            "in" : "query",
+            "description" : "Text to search for",
+            "schema" : {
+              "type" : "string",
+              "minLength" : 1
+            }
+          },
+          "sort" : {
+            "name" : "sort",
+            "in" : "query",
+            "schema" : {
+              "type" : "string",
+              "enum" : [ "label", "-label", "price", "-price" ]
+            }
+          }
+        },
+        "countsTotal" : true,
+        "versioning" : {
+          "answered" : false,
+          "expected" : false
+        },
+        "access" : {
+          "Create" : {
+            "open" : true,
+            "alternatives" : [ ]
+          },
+          "Delete" : {
+            "open" : true,
+            "alternatives" : [ ]
+          },
+          "List" : {
+            "open" : true,
+            "alternatives" : [ ]
+          },
+          "Read" : {
+            "open" : true,
+            "alternatives" : [ ]
+          },
+          "Update" : {
+            "open" : true,
+            "alternatives" : [ ]
+          }
+        },
+        "delegates" : {
+          "driving" : "rest",
+          "usecase" : "crud",
+          "driven" : "sql"
+        },
+        "table" : "product",
+        "columns" : {
+          "available" : "available",
+          "id" : "id",
+          "label" : "product_name",
+          "price" : "price"
+        },
+        "state" : null,
+        "actions" : { },
+        "receive" : { },
+        "send" : { },
+        "hooks" : {
+          "driven.query" : "priceLimit"
+        },
+        "ruleBindings" : { }
+      },
+      "/claims" : {
+        "name" : "Claim",
+        "http" : true,
+        "operations" : [ "Accept", "Create", "Decline", "List", "Read", "Reopen" ],
+        "schema" : {
+          "type" : "object",
+          "required" : [ "id", "text", "status" ],
+          "properties" : {
+            "id" : {
+              "type" : "string",
+              "readOnly" : true
+            },
+            "text" : {
+              "type" : "string",
+              "minLength" : 1
+            },
+            "status" : {
+              "type" : "string",
+              "readOnly" : true,
+              "enum" : [ "open", "accepted", "declined" ],
+              "default" : "open"
+            },
+            "note" : {
+              "type" : "number",
+              "readOnly" : true,
+              "enum" : [ 1 ]
+            }
+          },
+          "examples" : [ {
+            "text" : "The pencil is broken"
+          }, {
+            "text" : "The notebook never arrived"
+          } ],
+          "components" : {
+            "parameters" : {
+              "id" : {
+                "name" : "id",
+                "in" : "path",
+                "required" : true,
+                "schema" : {
+                  "type" : "string"
+                }
+              },
+              "q" : {
+                "name" : "q",
+                "in" : "query",
+                "description" : "Text to search for",
+                "schema" : {
+                  "type" : "string",
+                  "minLength" : 1
+                }
+              },
+              "limit" : {
+                "name" : "limit",
+                "in" : "query",
+                "schema" : {
+                  "type" : "integer",
+                  "minimum" : 1,
+                  "maximum" : 100,
+                  "default" : 20
+                }
+              },
+              "offset" : {
+                "name" : "offset",
+                "in" : "query",
+                "schema" : {
+                  "type" : "integer",
+                  "minimum" : 0,
+                  "default" : 0
+                }
+              }
+            },
+            "headers" : {
+              "total" : {
+                "description" : "Number of items on all pages",
+                "schema" : {
+                  "type" : "integer"
+                }
+              }
+            },
+            "schemas" : {
+              "Customer" : {
+                "type" : "object",
+                "required" : [ "id", "name" ],
+                "properties" : {
+                  "id" : {
+                    "type" : "string",
+                    "readOnly" : true
+                  },
+                  "name" : {
+                    "type" : "string",
+                    "minLength" : 1
+                  },
+                  "email" : {
+                    "type" : "string"
+                  }
+                },
+                "examples" : [ {
+                  "name" : "Ada",
+                  "email" : "ada@example.org"
+                }, {
+                  "name" : "Grace"
+                } ]
+              },
+              "Article" : {
+                "type" : "object",
+                "required" : [ "id", "label", "price" ],
+                "properties" : {
+                  "id" : {
+                    "type" : "string",
+                    "readOnly" : true
+                  },
+                  "label" : {
+                    "type" : "string",
+                    "minLength" : 1
+                  },
+                  "price" : {
+                    "type" : "number",
+                    "minimum" : 0
+                  },
+                  "available" : {
+                    "type" : "boolean"
+                  }
+                },
+                "examples" : [ {
+                  "label" : "Notebook",
+                  "price" : 12.5,
+                  "available" : true
+                }, {
+                  "label" : "Pencil",
+                  "price" : 2,
+                  "available" : false
+                } ]
+              },
+              "Contract" : {
+                "type" : "object",
+                "required" : [ "id", "title", "months" ],
+                "properties" : {
+                  "id" : {
+                    "type" : "string",
+                    "readOnly" : true
+                  },
+                  "title" : {
+                    "type" : "string",
+                    "minLength" : 1
+                  },
+                  "months" : {
+                    "type" : "integer",
+                    "minimum" : 1
+                  }
+                },
+                "examples" : [ {
+                  "title" : "Support",
+                  "months" : 12
+                }, {
+                  "title" : "Support plus",
+                  "months" : 24
+                } ]
+              },
+              "Claim" : {
+                "type" : "object",
+                "required" : [ "id", "text", "status" ],
+                "properties" : {
+                  "id" : {
+                    "type" : "string",
+                    "readOnly" : true
+                  },
+                  "text" : {
+                    "type" : "string",
+                    "minLength" : 1
+                  },
+                  "status" : {
+                    "type" : "string",
+                    "readOnly" : true,
+                    "enum" : [ "open", "accepted", "declined" ],
+                    "default" : "open"
+                  },
+                  "note" : {
+                    "type" : "number",
+                    "readOnly" : true,
+                    "enum" : [ 1 ]
+                  }
+                },
+                "examples" : [ {
+                  "text" : "The pencil is broken"
+                }, {
+                  "text" : "The notebook never arrived"
+                } ]
+              },
+              "Acceptance" : {
+                "type" : "object",
+                "properties" : {
+                  "note" : {
+                    "type" : "number",
+                    "enum" : [ 1 ]
+                  }
+                }
+              },
+              "Refusal" : {
+                "type" : "object",
+                "required" : [ "reason" ],
+                "properties" : {
+                  "reason" : {
+                    "type" : "string",
+                    "minLength" : 3,
+                    "maxLength" : 200
+                  }
+                },
+                "examples" : [ {
+                  "reason" : "It was used as a lever"
+                } ]
+              },
+              "Problem" : {
+                "type" : "object",
+                "required" : [ "status", "detail" ],
+                "properties" : {
+                  "status" : {
+                    "type" : "integer"
+                  },
+                  "detail" : {
+                    "type" : "string"
+                  },
+                  "errors" : {
+                    "type" : "array",
+                    "items" : {
+                      "type" : "object",
+                      "required" : [ "property", "message" ],
+                      "properties" : {
+                        "property" : {
+                          "type" : "string"
+                        },
+                        "message" : {
+                          "type" : "string"
+                        }
+                      }
+                    }
+                  }
+                }
+              },
+              "Currency" : {
+                "type" : "object",
+                "required" : [ "id", "name" ],
+                "properties" : {
+                  "id" : {
+                    "type" : "string",
+                    "readOnly" : true
+                  },
+                  "name" : {
+                    "type" : "string"
+                  }
+                }
+              }
+            },
+            "requestBodies" : {
+              "Customer" : {
+                "required" : true,
+                "content" : {
+                  "application/json" : {
+                    "schema" : {
+                      "$ref" : "#/components/schemas/Customer"
+                    }
+                  }
+                }
+              },
+              "Article" : {
+                "required" : true,
+                "content" : {
+                  "application/json" : {
+                    "schema" : {
+                      "$ref" : "#/components/schemas/Article"
+                    }
+                  }
+                }
+              },
+              "Contract" : {
+                "required" : true,
+                "content" : {
+                  "application/json" : {
+                    "schema" : {
+                      "$ref" : "#/components/schemas/Contract"
+                    }
+                  }
+                }
+              },
+              "Claim" : {
+                "required" : true,
+                "content" : {
+                  "application/json" : {
+                    "schema" : {
+                      "$ref" : "#/components/schemas/Claim"
+                    }
+                  }
+                }
+              }
+            },
+            "responses" : {
+              "Invalid" : {
+                "description" : "The request is invalid",
+                "content" : {
+                  "application/problem+json" : {
+                    "schema" : {
+                      "$ref" : "#/components/schemas/Problem"
+                    }
+                  }
+                }
+              },
+              "NotFound" : {
+                "description" : "No such contract",
+                "content" : {
+                  "application/problem+json" : {
+                    "schema" : {
+                      "$ref" : "#/components/schemas/Problem"
+                    }
+                  }
+                }
+              },
+              "DurationExceeded" : {
+                "description" : "The contract duration exceeds the applicable limit",
+                "content" : {
+                  "application/problem+json" : {
+                    "schema" : {
+                      "$ref" : "#/components/schemas/Problem"
+                    }
+                  }
+                }
+              },
+              "Customer" : {
+                "description" : "One customer",
+                "content" : {
+                  "application/json" : {
+                    "schema" : {
+                      "$ref" : "#/components/schemas/Customer"
+                    }
+                  }
+                }
+              },
+              "Customers" : {
+                "description" : "One page of customers",
+                "headers" : {
+                  "X-Total-Count" : {
+                    "$ref" : "#/components/headers/total"
+                  }
+                },
+                "content" : {
+                  "application/json" : {
+                    "schema" : {
+                      "type" : "array",
+                      "items" : {
+                        "$ref" : "#/components/schemas/Customer"
+                      }
+                    }
+                  }
+                }
+              },
+              "Article" : {
+                "description" : "One article",
+                "content" : {
+                  "application/json" : {
+                    "schema" : {
+                      "$ref" : "#/components/schemas/Article"
+                    }
+                  }
+                }
+              },
+              "Articles" : {
+                "description" : "One page of articles",
+                "headers" : {
+                  "X-Total-Count" : {
+                    "$ref" : "#/components/headers/total"
+                  }
+                },
+                "content" : {
+                  "application/json" : {
+                    "schema" : {
+                      "type" : "array",
+                      "items" : {
+                        "$ref" : "#/components/schemas/Article"
+                      }
+                    }
+                  }
+                }
+              },
+              "Contract" : {
+                "description" : "One contract",
+                "content" : {
+                  "application/json" : {
+                    "schema" : {
+                      "$ref" : "#/components/schemas/Contract"
+                    }
+                  }
+                }
+              },
+              "Contracts" : {
+                "description" : "All contracts",
+                "content" : {
+                  "application/json" : {
+                    "schema" : {
+                      "type" : "array",
+                      "items" : {
+                        "$ref" : "#/components/schemas/Contract"
+                      }
+                    }
+                  }
+                }
+              },
+              "Claim" : {
+                "description" : "One claim",
+                "content" : {
+                  "application/json" : {
+                    "schema" : {
+                      "$ref" : "#/components/schemas/Claim"
+                    }
+                  }
+                }
+              },
+              "Claims" : {
+                "description" : "All claims",
+                "content" : {
+                  "application/json" : {
+                    "schema" : {
+                      "type" : "array",
+                      "items" : {
+                        "$ref" : "#/components/schemas/Claim"
+                      }
+                    }
+                  }
+                }
+              },
+              "Currency" : {
+                "description" : "One currency",
+                "content" : {
+                  "application/json" : {
+                    "schema" : {
+                      "$ref" : "#/components/schemas/Currency"
+                    }
+                  }
+                }
+              },
+              "Currencies" : {
+                "description" : "All currencies",
+                "content" : {
+                  "application/json" : {
+                    "schema" : {
+                      "type" : "array",
+                      "items" : {
+                        "$ref" : "#/components/schemas/Currency"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "properties" : [ "id", "note", "status", "text" ],
+        "parameters" : { },
+        "countsTotal" : false,
+        "versioning" : {
+          "answered" : false,
+          "expected" : false
+        },
+        "access" : {
+          "Accept" : {
+            "open" : true,
+            "alternatives" : [ ]
+          },
+          "Create" : {
+            "open" : true,
+            "alternatives" : [ ]
+          },
+          "Decline" : {
+            "open" : true,
+            "alternatives" : [ ]
+          },
+          "List" : {
+            "open" : true,
+            "alternatives" : [ ]
+          },
+          "Read" : {
+            "open" : true,
+            "alternatives" : [ ]
+          },
+          "Reopen" : {
+            "open" : true,
+            "alternatives" : [ ]
+          }
+        },
+        "delegates" : {
+          "driving" : "rest",
+          "usecase" : "crud",
+          "driven" : "sql"
+        },
+        "table" : "claims",
+        "columns" : {
+          "id" : "id",
+          "note" : "note",
+          "status" : "status",
+          "text" : "text"
+        },
+        "state" : "status",
+        "actions" : {
+          "accept" : {
+            "from" : [ "open" ],
+            "to" : "accepted",
+            "set" : {
+              "note" : "note"
+            },
+            "input" : {
+              "required" : false,
+              "schema" : {
+                "type" : "object",
+                "properties" : {
+                  "note" : {
+                    "type" : "number",
+                    "enum" : [ 1 ]
+                  }
+                },
+                "components" : {
+                  "parameters" : {
+                    "id" : {
+                      "name" : "id",
+                      "in" : "path",
+                      "required" : true,
+                      "schema" : {
+                        "type" : "string"
+                      }
+                    },
+                    "q" : {
+                      "name" : "q",
+                      "in" : "query",
+                      "description" : "Text to search for",
+                      "schema" : {
+                        "type" : "string",
+                        "minLength" : 1
+                      }
+                    },
+                    "limit" : {
+                      "name" : "limit",
+                      "in" : "query",
+                      "schema" : {
+                        "type" : "integer",
+                        "minimum" : 1,
+                        "maximum" : 100,
+                        "default" : 20
+                      }
+                    },
+                    "offset" : {
+                      "name" : "offset",
+                      "in" : "query",
+                      "schema" : {
+                        "type" : "integer",
+                        "minimum" : 0,
+                        "default" : 0
+                      }
+                    }
+                  },
+                  "headers" : {
+                    "total" : {
+                      "description" : "Number of items on all pages",
+                      "schema" : {
+                        "type" : "integer"
+                      }
+                    }
+                  },
+                  "schemas" : {
+                    "Customer" : {
+                      "type" : "object",
+                      "required" : [ "id", "name" ],
+                      "properties" : {
+                        "id" : {
+                          "type" : "string",
+                          "readOnly" : true
+                        },
+                        "name" : {
+                          "type" : "string",
+                          "minLength" : 1
+                        },
+                        "email" : {
+                          "type" : "string"
+                        }
+                      },
+                      "examples" : [ {
+                        "name" : "Ada",
+                        "email" : "ada@example.org"
+                      }, {
+                        "name" : "Grace"
+                      } ]
+                    },
+                    "Article" : {
+                      "type" : "object",
+                      "required" : [ "id", "label", "price" ],
+                      "properties" : {
+                        "id" : {
+                          "type" : "string",
+                          "readOnly" : true
+                        },
+                        "label" : {
+                          "type" : "string",
+                          "minLength" : 1
+                        },
+                        "price" : {
+                          "type" : "number",
+                          "minimum" : 0
+                        },
+                        "available" : {
+                          "type" : "boolean"
+                        }
+                      },
+                      "examples" : [ {
+                        "label" : "Notebook",
+                        "price" : 12.5,
+                        "available" : true
+                      }, {
+                        "label" : "Pencil",
+                        "price" : 2,
+                        "available" : false
+                      } ]
+                    },
+                    "Contract" : {
+                      "type" : "object",
+                      "required" : [ "id", "title", "months" ],
+                      "properties" : {
+                        "id" : {
+                          "type" : "string",
+                          "readOnly" : true
+                        },
+                        "title" : {
+                          "type" : "string",
+                          "minLength" : 1
+                        },
+                        "months" : {
+                          "type" : "integer",
+                          "minimum" : 1
+                        }
+                      },
+                      "examples" : [ {
+                        "title" : "Support",
+                        "months" : 12
+                      }, {
+                        "title" : "Support plus",
+                        "months" : 24
+                      } ]
+                    },
+                    "Claim" : {
+                      "type" : "object",
+                      "required" : [ "id", "text", "status" ],
+                      "properties" : {
+                        "id" : {
+                          "type" : "string",
+                          "readOnly" : true
+                        },
+                        "text" : {
+                          "type" : "string",
+                          "minLength" : 1
+                        },
+                        "status" : {
+                          "type" : "string",
+                          "readOnly" : true,
+                          "enum" : [ "open", "accepted", "declined" ],
+                          "default" : "open"
+                        },
+                        "note" : {
+                          "type" : "number",
+                          "readOnly" : true,
+                          "enum" : [ 1 ]
+                        }
+                      },
+                      "examples" : [ {
+                        "text" : "The pencil is broken"
+                      }, {
+                        "text" : "The notebook never arrived"
+                      } ]
+                    },
+                    "Acceptance" : {
+                      "type" : "object",
+                      "properties" : {
+                        "note" : {
+                          "type" : "number",
+                          "enum" : [ 1 ]
+                        }
+                      }
+                    },
+                    "Refusal" : {
+                      "type" : "object",
+                      "required" : [ "reason" ],
+                      "properties" : {
+                        "reason" : {
+                          "type" : "string",
+                          "minLength" : 3,
+                          "maxLength" : 200
+                        }
+                      },
+                      "examples" : [ {
+                        "reason" : "It was used as a lever"
+                      } ]
+                    },
+                    "Problem" : {
+                      "type" : "object",
+                      "required" : [ "status", "detail" ],
+                      "properties" : {
+                        "status" : {
+                          "type" : "integer"
+                        },
+                        "detail" : {
+                          "type" : "string"
+                        },
+                        "errors" : {
+                          "type" : "array",
+                          "items" : {
+                            "type" : "object",
+                            "required" : [ "property", "message" ],
+                            "properties" : {
+                              "property" : {
+                                "type" : "string"
+                              },
+                              "message" : {
+                                "type" : "string"
+                              }
+                            }
+                          }
+                        }
+                      }
+                    },
+                    "Currency" : {
+                      "type" : "object",
+                      "required" : [ "id", "name" ],
+                      "properties" : {
+                        "id" : {
+                          "type" : "string",
+                          "readOnly" : true
+                        },
+                        "name" : {
+                          "type" : "string"
+                        }
+                      }
+                    }
+                  },
+                  "requestBodies" : {
+                    "Customer" : {
+                      "required" : true,
+                      "content" : {
+                        "application/json" : {
+                          "schema" : {
+                            "$ref" : "#/components/schemas/Customer"
+                          }
+                        }
+                      }
+                    },
+                    "Article" : {
+                      "required" : true,
+                      "content" : {
+                        "application/json" : {
+                          "schema" : {
+                            "$ref" : "#/components/schemas/Article"
+                          }
+                        }
+                      }
+                    },
+                    "Contract" : {
+                      "required" : true,
+                      "content" : {
+                        "application/json" : {
+                          "schema" : {
+                            "$ref" : "#/components/schemas/Contract"
+                          }
+                        }
+                      }
+                    },
+                    "Claim" : {
+                      "required" : true,
+                      "content" : {
+                        "application/json" : {
+                          "schema" : {
+                            "$ref" : "#/components/schemas/Claim"
+                          }
+                        }
+                      }
+                    }
+                  },
+                  "responses" : {
+                    "Invalid" : {
+                      "description" : "The request is invalid",
+                      "content" : {
+                        "application/problem+json" : {
+                          "schema" : {
+                            "$ref" : "#/components/schemas/Problem"
+                          }
+                        }
+                      }
+                    },
+                    "NotFound" : {
+                      "description" : "No such contract",
+                      "content" : {
+                        "application/problem+json" : {
+                          "schema" : {
+                            "$ref" : "#/components/schemas/Problem"
+                          }
+                        }
+                      }
+                    },
+                    "DurationExceeded" : {
+                      "description" : "The contract duration exceeds the applicable limit",
+                      "content" : {
+                        "application/problem+json" : {
+                          "schema" : {
+                            "$ref" : "#/components/schemas/Problem"
+                          }
+                        }
+                      }
+                    },
+                    "Customer" : {
+                      "description" : "One customer",
+                      "content" : {
+                        "application/json" : {
+                          "schema" : {
+                            "$ref" : "#/components/schemas/Customer"
+                          }
+                        }
+                      }
+                    },
+                    "Customers" : {
+                      "description" : "One page of customers",
+                      "headers" : {
+                        "X-Total-Count" : {
+                          "$ref" : "#/components/headers/total"
+                        }
+                      },
+                      "content" : {
+                        "application/json" : {
+                          "schema" : {
+                            "type" : "array",
+                            "items" : {
+                              "$ref" : "#/components/schemas/Customer"
+                            }
+                          }
+                        }
+                      }
+                    },
+                    "Article" : {
+                      "description" : "One article",
+                      "content" : {
+                        "application/json" : {
+                          "schema" : {
+                            "$ref" : "#/components/schemas/Article"
+                          }
+                        }
+                      }
+                    },
+                    "Articles" : {
+                      "description" : "One page of articles",
+                      "headers" : {
+                        "X-Total-Count" : {
+                          "$ref" : "#/components/headers/total"
+                        }
+                      },
+                      "content" : {
+                        "application/json" : {
+                          "schema" : {
+                            "type" : "array",
+                            "items" : {
+                              "$ref" : "#/components/schemas/Article"
+                            }
+                          }
+                        }
+                      }
+                    },
+                    "Contract" : {
+                      "description" : "One contract",
+                      "content" : {
+                        "application/json" : {
+                          "schema" : {
+                            "$ref" : "#/components/schemas/Contract"
+                          }
+                        }
+                      }
+                    },
+                    "Contracts" : {
+                      "description" : "All contracts",
+                      "content" : {
+                        "application/json" : {
+                          "schema" : {
+                            "type" : "array",
+                            "items" : {
+                              "$ref" : "#/components/schemas/Contract"
+                            }
+                          }
+                        }
+                      }
+                    },
+                    "Claim" : {
+                      "description" : "One claim",
+                      "content" : {
+                        "application/json" : {
+                          "schema" : {
+                            "$ref" : "#/components/schemas/Claim"
+                          }
+                        }
+                      }
+                    },
+                    "Claims" : {
+                      "description" : "All claims",
+                      "content" : {
+                        "application/json" : {
+                          "schema" : {
+                            "type" : "array",
+                            "items" : {
+                              "$ref" : "#/components/schemas/Claim"
+                            }
+                          }
+                        }
+                      }
+                    },
+                    "Currency" : {
+                      "description" : "One currency",
+                      "content" : {
+                        "application/json" : {
+                          "schema" : {
+                            "$ref" : "#/components/schemas/Currency"
+                          }
+                        }
+                      }
+                    },
+                    "Currencies" : {
+                      "description" : "All currencies",
+                      "content" : {
+                        "application/json" : {
+                          "schema" : {
+                            "type" : "array",
+                            "items" : {
+                              "$ref" : "#/components/schemas/Currency"
+                            }
+                          }
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "decline" : {
+            "from" : [ "open" ],
+            "to" : "declined",
+            "set" : {
+              "note" : "reason"
+            },
+            "input" : {
+              "required" : true,
+              "schema" : {
+                "type" : "object",
+                "required" : [ "reason" ],
+                "properties" : {
+                  "reason" : {
+                    "type" : "string",
+                    "minLength" : 3,
+                    "maxLength" : 200
+                  }
+                },
+                "examples" : [ {
+                  "reason" : "It was used as a lever"
+                } ],
+                "components" : {
+                  "parameters" : {
+                    "id" : {
+                      "name" : "id",
+                      "in" : "path",
+                      "required" : true,
+                      "schema" : {
+                        "type" : "string"
+                      }
+                    },
+                    "q" : {
+                      "name" : "q",
+                      "in" : "query",
+                      "description" : "Text to search for",
+                      "schema" : {
+                        "type" : "string",
+                        "minLength" : 1
+                      }
+                    },
+                    "limit" : {
+                      "name" : "limit",
+                      "in" : "query",
+                      "schema" : {
+                        "type" : "integer",
+                        "minimum" : 1,
+                        "maximum" : 100,
+                        "default" : 20
+                      }
+                    },
+                    "offset" : {
+                      "name" : "offset",
+                      "in" : "query",
+                      "schema" : {
+                        "type" : "integer",
+                        "minimum" : 0,
+                        "default" : 0
+                      }
+                    }
+                  },
+                  "headers" : {
+                    "total" : {
+                      "description" : "Number of items on all pages",
+                      "schema" : {
+                        "type" : "integer"
+                      }
+                    }
+                  },
+                  "schemas" : {
+                    "Customer" : {
+                      "type" : "object",
+                      "required" : [ "id", "name" ],
+                      "properties" : {
+                        "id" : {
+                          "type" : "string",
+                          "readOnly" : true
+                        },
+                        "name" : {
+                          "type" : "string",
+                          "minLength" : 1
+                        },
+                        "email" : {
+                          "type" : "string"
+                        }
+                      },
+                      "examples" : [ {
+                        "name" : "Ada",
+                        "email" : "ada@example.org"
+                      }, {
+                        "name" : "Grace"
+                      } ]
+                    },
+                    "Article" : {
+                      "type" : "object",
+                      "required" : [ "id", "label", "price" ],
+                      "properties" : {
+                        "id" : {
+                          "type" : "string",
+                          "readOnly" : true
+                        },
+                        "label" : {
+                          "type" : "string",
+                          "minLength" : 1
+                        },
+                        "price" : {
+                          "type" : "number",
+                          "minimum" : 0
+                        },
+                        "available" : {
+                          "type" : "boolean"
+                        }
+                      },
+                      "examples" : [ {
+                        "label" : "Notebook",
+                        "price" : 12.5,
+                        "available" : true
+                      }, {
+                        "label" : "Pencil",
+                        "price" : 2,
+                        "available" : false
+                      } ]
+                    },
+                    "Contract" : {
+                      "type" : "object",
+                      "required" : [ "id", "title", "months" ],
+                      "properties" : {
+                        "id" : {
+                          "type" : "string",
+                          "readOnly" : true
+                        },
+                        "title" : {
+                          "type" : "string",
+                          "minLength" : 1
+                        },
+                        "months" : {
+                          "type" : "integer",
+                          "minimum" : 1
+                        }
+                      },
+                      "examples" : [ {
+                        "title" : "Support",
+                        "months" : 12
+                      }, {
+                        "title" : "Support plus",
+                        "months" : 24
+                      } ]
+                    },
+                    "Claim" : {
+                      "type" : "object",
+                      "required" : [ "id", "text", "status" ],
+                      "properties" : {
+                        "id" : {
+                          "type" : "string",
+                          "readOnly" : true
+                        },
+                        "text" : {
+                          "type" : "string",
+                          "minLength" : 1
+                        },
+                        "status" : {
+                          "type" : "string",
+                          "readOnly" : true,
+                          "enum" : [ "open", "accepted", "declined" ],
+                          "default" : "open"
+                        },
+                        "note" : {
+                          "type" : "number",
+                          "readOnly" : true,
+                          "enum" : [ 1 ]
+                        }
+                      },
+                      "examples" : [ {
+                        "text" : "The pencil is broken"
+                      }, {
+                        "text" : "The notebook never arrived"
+                      } ]
+                    },
+                    "Acceptance" : {
+                      "type" : "object",
+                      "properties" : {
+                        "note" : {
+                          "type" : "number",
+                          "enum" : [ 1 ]
+                        }
+                      }
+                    },
+                    "Refusal" : {
+                      "type" : "object",
+                      "required" : [ "reason" ],
+                      "properties" : {
+                        "reason" : {
+                          "type" : "string",
+                          "minLength" : 3,
+                          "maxLength" : 200
+                        }
+                      },
+                      "examples" : [ {
+                        "reason" : "It was used as a lever"
+                      } ]
+                    },
+                    "Problem" : {
+                      "type" : "object",
+                      "required" : [ "status", "detail" ],
+                      "properties" : {
+                        "status" : {
+                          "type" : "integer"
+                        },
+                        "detail" : {
+                          "type" : "string"
+                        },
+                        "errors" : {
+                          "type" : "array",
+                          "items" : {
+                            "type" : "object",
+                            "required" : [ "property", "message" ],
+                            "properties" : {
+                              "property" : {
+                                "type" : "string"
+                              },
+                              "message" : {
+                                "type" : "string"
+                              }
+                            }
+                          }
+                        }
+                      }
+                    },
+                    "Currency" : {
+                      "type" : "object",
+                      "required" : [ "id", "name" ],
+                      "properties" : {
+                        "id" : {
+                          "type" : "string",
+                          "readOnly" : true
+                        },
+                        "name" : {
+                          "type" : "string"
+                        }
+                      }
+                    }
+                  },
+                  "requestBodies" : {
+                    "Customer" : {
+                      "required" : true,
+                      "content" : {
+                        "application/json" : {
+                          "schema" : {
+                            "$ref" : "#/components/schemas/Customer"
+                          }
+                        }
+                      }
+                    },
+                    "Article" : {
+                      "required" : true,
+                      "content" : {
+                        "application/json" : {
+                          "schema" : {
+                            "$ref" : "#/components/schemas/Article"
+                          }
+                        }
+                      }
+                    },
+                    "Contract" : {
+                      "required" : true,
+                      "content" : {
+                        "application/json" : {
+                          "schema" : {
+                            "$ref" : "#/components/schemas/Contract"
+                          }
+                        }
+                      }
+                    },
+                    "Claim" : {
+                      "required" : true,
+                      "content" : {
+                        "application/json" : {
+                          "schema" : {
+                            "$ref" : "#/components/schemas/Claim"
+                          }
+                        }
+                      }
+                    }
+                  },
+                  "responses" : {
+                    "Invalid" : {
+                      "description" : "The request is invalid",
+                      "content" : {
+                        "application/problem+json" : {
+                          "schema" : {
+                            "$ref" : "#/components/schemas/Problem"
+                          }
+                        }
+                      }
+                    },
+                    "NotFound" : {
+                      "description" : "No such contract",
+                      "content" : {
+                        "application/problem+json" : {
+                          "schema" : {
+                            "$ref" : "#/components/schemas/Problem"
+                          }
+                        }
+                      }
+                    },
+                    "DurationExceeded" : {
+                      "description" : "The contract duration exceeds the applicable limit",
+                      "content" : {
+                        "application/problem+json" : {
+                          "schema" : {
+                            "$ref" : "#/components/schemas/Problem"
+                          }
+                        }
+                      }
+                    },
+                    "Customer" : {
+                      "description" : "One customer",
+                      "content" : {
+                        "application/json" : {
+                          "schema" : {
+                            "$ref" : "#/components/schemas/Customer"
+                          }
+                        }
+                      }
+                    },
+                    "Customers" : {
+                      "description" : "One page of customers",
+                      "headers" : {
+                        "X-Total-Count" : {
+                          "$ref" : "#/components/headers/total"
+                        }
+                      },
+                      "content" : {
+                        "application/json" : {
+                          "schema" : {
+                            "type" : "array",
+                            "items" : {
+                              "$ref" : "#/components/schemas/Customer"
+                            }
+                          }
+                        }
+                      }
+                    },
+                    "Article" : {
+                      "description" : "One article",
+                      "content" : {
+                        "application/json" : {
+                          "schema" : {
+                            "$ref" : "#/components/schemas/Article"
+                          }
+                        }
+                      }
+                    },
+                    "Articles" : {
+                      "description" : "One page of articles",
+                      "headers" : {
+                        "X-Total-Count" : {
+                          "$ref" : "#/components/headers/total"
+                        }
+                      },
+                      "content" : {
+                        "application/json" : {
+                          "schema" : {
+                            "type" : "array",
+                            "items" : {
+                              "$ref" : "#/components/schemas/Article"
+                            }
+                          }
+                        }
+                      }
+                    },
+                    "Contract" : {
+                      "description" : "One contract",
+                      "content" : {
+                        "application/json" : {
+                          "schema" : {
+                            "$ref" : "#/components/schemas/Contract"
+                          }
+                        }
+                      }
+                    },
+                    "Contracts" : {
+                      "description" : "All contracts",
+                      "content" : {
+                        "application/json" : {
+                          "schema" : {
+                            "type" : "array",
+                            "items" : {
+                              "$ref" : "#/components/schemas/Contract"
+                            }
+                          }
+                        }
+                      }
+                    },
+                    "Claim" : {
+                      "description" : "One claim",
+                      "content" : {
+                        "application/json" : {
+                          "schema" : {
+                            "$ref" : "#/components/schemas/Claim"
+                          }
+                        }
+                      }
+                    },
+                    "Claims" : {
+                      "description" : "All claims",
+                      "content" : {
+                        "application/json" : {
+                          "schema" : {
+                            "type" : "array",
+                            "items" : {
+                              "$ref" : "#/components/schemas/Claim"
+                            }
+                          }
+                        }
+                      }
+                    },
+                    "Currency" : {
+                      "description" : "One currency",
+                      "content" : {
+                        "application/json" : {
+                          "schema" : {
+                            "$ref" : "#/components/schemas/Currency"
+                          }
+                        }
+                      }
+                    },
+                    "Currencies" : {
+                      "description" : "All currencies",
+                      "content" : {
+                        "application/json" : {
+                          "schema" : {
+                            "type" : "array",
+                            "items" : {
+                              "$ref" : "#/components/schemas/Currency"
+                            }
+                          }
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "reopen" : {
+            "from" : [ "accepted", "declined" ],
+            "to" : "open",
+            "set" : { },
+            "input" : null
+          }
+        },
+        "receive" : { },
+        "send" : { },
+        "hooks" : { },
+        "ruleBindings" : { }
+      },
+      "/contracts" : {
+        "name" : "Contract",
+        "http" : true,
+        "operations" : [ "Create", "List", "Read", "Update" ],
+        "schema" : {
+          "type" : "object",
+          "required" : [ "id", "title", "months" ],
+          "properties" : {
+            "id" : {
+              "type" : "string",
+              "readOnly" : true
+            },
+            "title" : {
+              "type" : "string",
+              "minLength" : 1
+            },
+            "months" : {
+              "type" : "integer",
+              "minimum" : 1
+            }
+          },
+          "examples" : [ {
+            "title" : "Support",
+            "months" : 12
+          }, {
+            "title" : "Support plus",
+            "months" : 24
+          } ],
+          "components" : {
+            "parameters" : {
+              "id" : {
+                "name" : "id",
+                "in" : "path",
+                "required" : true,
+                "schema" : {
+                  "type" : "string"
+                }
+              },
+              "q" : {
+                "name" : "q",
+                "in" : "query",
+                "description" : "Text to search for",
+                "schema" : {
+                  "type" : "string",
+                  "minLength" : 1
+                }
+              },
+              "limit" : {
+                "name" : "limit",
+                "in" : "query",
+                "schema" : {
+                  "type" : "integer",
+                  "minimum" : 1,
+                  "maximum" : 100,
+                  "default" : 20
+                }
+              },
+              "offset" : {
+                "name" : "offset",
+                "in" : "query",
+                "schema" : {
+                  "type" : "integer",
+                  "minimum" : 0,
+                  "default" : 0
+                }
+              }
+            },
+            "headers" : {
+              "total" : {
+                "description" : "Number of items on all pages",
+                "schema" : {
+                  "type" : "integer"
+                }
+              }
+            },
+            "schemas" : {
+              "Customer" : {
+                "type" : "object",
+                "required" : [ "id", "name" ],
+                "properties" : {
+                  "id" : {
+                    "type" : "string",
+                    "readOnly" : true
+                  },
+                  "name" : {
+                    "type" : "string",
+                    "minLength" : 1
+                  },
+                  "email" : {
+                    "type" : "string"
+                  }
+                },
+                "examples" : [ {
+                  "name" : "Ada",
+                  "email" : "ada@example.org"
+                }, {
+                  "name" : "Grace"
+                } ]
+              },
+              "Article" : {
+                "type" : "object",
+                "required" : [ "id", "label", "price" ],
+                "properties" : {
+                  "id" : {
+                    "type" : "string",
+                    "readOnly" : true
+                  },
+                  "label" : {
+                    "type" : "string",
+                    "minLength" : 1
+                  },
+                  "price" : {
+                    "type" : "number",
+                    "minimum" : 0
+                  },
+                  "available" : {
+                    "type" : "boolean"
+                  }
+                },
+                "examples" : [ {
+                  "label" : "Notebook",
+                  "price" : 12.5,
+                  "available" : true
+                }, {
+                  "label" : "Pencil",
+                  "price" : 2,
+                  "available" : false
+                } ]
+              },
+              "Contract" : {
+                "type" : "object",
+                "required" : [ "id", "title", "months" ],
+                "properties" : {
+                  "id" : {
+                    "type" : "string",
+                    "readOnly" : true
+                  },
+                  "title" : {
+                    "type" : "string",
+                    "minLength" : 1
+                  },
+                  "months" : {
+                    "type" : "integer",
+                    "minimum" : 1
+                  }
+                },
+                "examples" : [ {
+                  "title" : "Support",
+                  "months" : 12
+                }, {
+                  "title" : "Support plus",
+                  "months" : 24
+                } ]
+              },
+              "Claim" : {
+                "type" : "object",
+                "required" : [ "id", "text", "status" ],
+                "properties" : {
+                  "id" : {
+                    "type" : "string",
+                    "readOnly" : true
+                  },
+                  "text" : {
+                    "type" : "string",
+                    "minLength" : 1
+                  },
+                  "status" : {
+                    "type" : "string",
+                    "readOnly" : true,
+                    "enum" : [ "open", "accepted", "declined" ],
+                    "default" : "open"
+                  },
+                  "note" : {
+                    "type" : "number",
+                    "readOnly" : true,
+                    "enum" : [ 1 ]
+                  }
+                },
+                "examples" : [ {
+                  "text" : "The pencil is broken"
+                }, {
+                  "text" : "The notebook never arrived"
+                } ]
+              },
+              "Acceptance" : {
+                "type" : "object",
+                "properties" : {
+                  "note" : {
+                    "type" : "number",
+                    "enum" : [ 1 ]
+                  }
+                }
+              },
+              "Refusal" : {
+                "type" : "object",
+                "required" : [ "reason" ],
+                "properties" : {
+                  "reason" : {
+                    "type" : "string",
+                    "minLength" : 3,
+                    "maxLength" : 200
+                  }
+                },
+                "examples" : [ {
+                  "reason" : "It was used as a lever"
+                } ]
+              },
+              "Problem" : {
+                "type" : "object",
+                "required" : [ "status", "detail" ],
+                "properties" : {
+                  "status" : {
+                    "type" : "integer"
+                  },
+                  "detail" : {
+                    "type" : "string"
+                  },
+                  "errors" : {
+                    "type" : "array",
+                    "items" : {
+                      "type" : "object",
+                      "required" : [ "property", "message" ],
+                      "properties" : {
+                        "property" : {
+                          "type" : "string"
+                        },
+                        "message" : {
+                          "type" : "string"
+                        }
+                      }
+                    }
+                  }
+                }
+              },
+              "Currency" : {
+                "type" : "object",
+                "required" : [ "id", "name" ],
+                "properties" : {
+                  "id" : {
+                    "type" : "string",
+                    "readOnly" : true
+                  },
+                  "name" : {
+                    "type" : "string"
+                  }
+                }
+              }
+            },
+            "requestBodies" : {
+              "Customer" : {
+                "required" : true,
+                "content" : {
+                  "application/json" : {
+                    "schema" : {
+                      "$ref" : "#/components/schemas/Customer"
+                    }
+                  }
+                }
+              },
+              "Article" : {
+                "required" : true,
+                "content" : {
+                  "application/json" : {
+                    "schema" : {
+                      "$ref" : "#/components/schemas/Article"
+                    }
+                  }
+                }
+              },
+              "Contract" : {
+                "required" : true,
+                "content" : {
+                  "application/json" : {
+                    "schema" : {
+                      "$ref" : "#/components/schemas/Contract"
+                    }
+                  }
+                }
+              },
+              "Claim" : {
+                "required" : true,
+                "content" : {
+                  "application/json" : {
+                    "schema" : {
+                      "$ref" : "#/components/schemas/Claim"
+                    }
+                  }
+                }
+              }
+            },
+            "responses" : {
+              "Invalid" : {
+                "description" : "The request is invalid",
+                "content" : {
+                  "application/problem+json" : {
+                    "schema" : {
+                      "$ref" : "#/components/schemas/Problem"
+                    }
+                  }
+                }
+              },
+              "NotFound" : {
+                "description" : "No such contract",
+                "content" : {
+                  "application/problem+json" : {
+                    "schema" : {
+                      "$ref" : "#/components/schemas/Problem"
+                    }
+                  }
+                }
+              },
+              "DurationExceeded" : {
+                "description" : "The contract duration exceeds the applicable limit",
+                "content" : {
+                  "application/problem+json" : {
+                    "schema" : {
+                      "$ref" : "#/components/schemas/Problem"
+                    }
+                  }
+                }
+              },
+              "Customer" : {
+                "description" : "One customer",
+                "content" : {
+                  "application/json" : {
+                    "schema" : {
+                      "$ref" : "#/components/schemas/Customer"
+                    }
+                  }
+                }
+              },
+              "Customers" : {
+                "description" : "One page of customers",
+                "headers" : {
+                  "X-Total-Count" : {
+                    "$ref" : "#/components/headers/total"
+                  }
+                },
+                "content" : {
+                  "application/json" : {
+                    "schema" : {
+                      "type" : "array",
+                      "items" : {
+                        "$ref" : "#/components/schemas/Customer"
+                      }
+                    }
+                  }
+                }
+              },
+              "Article" : {
+                "description" : "One article",
+                "content" : {
+                  "application/json" : {
+                    "schema" : {
+                      "$ref" : "#/components/schemas/Article"
+                    }
+                  }
+                }
+              },
+              "Articles" : {
+                "description" : "One page of articles",
+                "headers" : {
+                  "X-Total-Count" : {
+                    "$ref" : "#/components/headers/total"
+                  }
+                },
+                "content" : {
+                  "application/json" : {
+                    "schema" : {
+                      "type" : "array",
+                      "items" : {
+                        "$ref" : "#/components/schemas/Article"
+                      }
+                    }
+                  }
+                }
+              },
+              "Contract" : {
+                "description" : "One contract",
+                "content" : {
+                  "application/json" : {
+                    "schema" : {
+                      "$ref" : "#/components/schemas/Contract"
+                    }
+                  }
+                }
+              },
+              "Contracts" : {
+                "description" : "All contracts",
+                "content" : {
+                  "application/json" : {
+                    "schema" : {
+                      "type" : "array",
+                      "items" : {
+                        "$ref" : "#/components/schemas/Contract"
+                      }
+                    }
+                  }
+                }
+              },
+              "Claim" : {
+                "description" : "One claim",
+                "content" : {
+                  "application/json" : {
+                    "schema" : {
+                      "$ref" : "#/components/schemas/Claim"
+                    }
+                  }
+                }
+              },
+              "Claims" : {
+                "description" : "All claims",
+                "content" : {
+                  "application/json" : {
+                    "schema" : {
+                      "type" : "array",
+                      "items" : {
+                        "$ref" : "#/components/schemas/Claim"
+                      }
+                    }
+                  }
+                }
+              },
+              "Currency" : {
+                "description" : "One currency",
+                "content" : {
+                  "application/json" : {
+                    "schema" : {
+                      "$ref" : "#/components/schemas/Currency"
+                    }
+                  }
+                }
+              },
+              "Currencies" : {
+                "description" : "All currencies",
+                "content" : {
+                  "application/json" : {
+                    "schema" : {
+                      "type" : "array",
+                      "items" : {
+                        "$ref" : "#/components/schemas/Currency"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "properties" : [ "id", "months", "title" ],
+        "parameters" : { },
+        "countsTotal" : false,
+        "versioning" : {
+          "answered" : false,
+          "expected" : false
+        },
+        "access" : {
+          "Create" : {
+            "open" : true,
+            "alternatives" : [ ]
+          },
+          "List" : {
+            "open" : true,
+            "alternatives" : [ ]
+          },
+          "Read" : {
+            "open" : true,
+            "alternatives" : [ ]
+          },
+          "Update" : {
+            "open" : true,
+            "alternatives" : [ ]
+          }
+        },
+        "delegates" : {
+          "driving" : "rest",
+          "usecase" : "crud",
+          "driven" : "sql"
+        },
+        "table" : "contracts",
+        "columns" : {
+          "id" : "id",
+          "months" : "months",
+          "title" : "title"
+        },
+        "state" : null,
+        "actions" : { },
+        "receive" : { },
+        "send" : { },
+        "hooks" : {
+          "usecase.beforeCreate" : "limitDuration",
+          "usecase.beforeUpdate" : "limitDuration"
+        },
+        "ruleBindings" : {
+          "limitDuration" : {
+            "rule" : "limitDuration",
+            "inputs" : {
+              "months" : "proposed.months"
+            },
+            "allow" : "$",
+            "outputs" : { },
+            "usesStored" : false
+          }
+        }
+      },
+      "/currencies" : {
+        "name" : "Currency",
+        "http" : true,
+        "operations" : [ "List", "Read" ],
+        "schema" : {
+          "type" : "object",
+          "required" : [ "id", "name" ],
+          "properties" : {
+            "id" : {
+              "type" : "string",
+              "readOnly" : true
+            },
+            "name" : {
+              "type" : "string"
+            }
+          },
+          "components" : {
+            "parameters" : {
+              "id" : {
+                "name" : "id",
+                "in" : "path",
+                "required" : true,
+                "schema" : {
+                  "type" : "string"
+                }
+              },
+              "q" : {
+                "name" : "q",
+                "in" : "query",
+                "description" : "Text to search for",
+                "schema" : {
+                  "type" : "string",
+                  "minLength" : 1
+                }
+              },
+              "limit" : {
+                "name" : "limit",
+                "in" : "query",
+                "schema" : {
+                  "type" : "integer",
+                  "minimum" : 1,
+                  "maximum" : 100,
+                  "default" : 20
+                }
+              },
+              "offset" : {
+                "name" : "offset",
+                "in" : "query",
+                "schema" : {
+                  "type" : "integer",
+                  "minimum" : 0,
+                  "default" : 0
+                }
+              }
+            },
+            "headers" : {
+              "total" : {
+                "description" : "Number of items on all pages",
+                "schema" : {
+                  "type" : "integer"
+                }
+              }
+            },
+            "schemas" : {
+              "Customer" : {
+                "type" : "object",
+                "required" : [ "id", "name" ],
+                "properties" : {
+                  "id" : {
+                    "type" : "string",
+                    "readOnly" : true
+                  },
+                  "name" : {
+                    "type" : "string",
+                    "minLength" : 1
+                  },
+                  "email" : {
+                    "type" : "string"
+                  }
+                },
+                "examples" : [ {
+                  "name" : "Ada",
+                  "email" : "ada@example.org"
+                }, {
+                  "name" : "Grace"
+                } ]
+              },
+              "Article" : {
+                "type" : "object",
+                "required" : [ "id", "label", "price" ],
+                "properties" : {
+                  "id" : {
+                    "type" : "string",
+                    "readOnly" : true
+                  },
+                  "label" : {
+                    "type" : "string",
+                    "minLength" : 1
+                  },
+                  "price" : {
+                    "type" : "number",
+                    "minimum" : 0
+                  },
+                  "available" : {
+                    "type" : "boolean"
+                  }
+                },
+                "examples" : [ {
+                  "label" : "Notebook",
+                  "price" : 12.5,
+                  "available" : true
+                }, {
+                  "label" : "Pencil",
+                  "price" : 2,
+                  "available" : false
+                } ]
+              },
+              "Contract" : {
+                "type" : "object",
+                "required" : [ "id", "title", "months" ],
+                "properties" : {
+                  "id" : {
+                    "type" : "string",
+                    "readOnly" : true
+                  },
+                  "title" : {
+                    "type" : "string",
+                    "minLength" : 1
+                  },
+                  "months" : {
+                    "type" : "integer",
+                    "minimum" : 1
+                  }
+                },
+                "examples" : [ {
+                  "title" : "Support",
+                  "months" : 12
+                }, {
+                  "title" : "Support plus",
+                  "months" : 24
+                } ]
+              },
+              "Claim" : {
+                "type" : "object",
+                "required" : [ "id", "text", "status" ],
+                "properties" : {
+                  "id" : {
+                    "type" : "string",
+                    "readOnly" : true
+                  },
+                  "text" : {
+                    "type" : "string",
+                    "minLength" : 1
+                  },
+                  "status" : {
+                    "type" : "string",
+                    "readOnly" : true,
+                    "enum" : [ "open", "accepted", "declined" ],
+                    "default" : "open"
+                  },
+                  "note" : {
+                    "type" : "number",
+                    "readOnly" : true,
+                    "enum" : [ 1 ]
+                  }
+                },
+                "examples" : [ {
+                  "text" : "The pencil is broken"
+                }, {
+                  "text" : "The notebook never arrived"
+                } ]
+              },
+              "Acceptance" : {
+                "type" : "object",
+                "properties" : {
+                  "note" : {
+                    "type" : "number",
+                    "enum" : [ 1 ]
+                  }
+                }
+              },
+              "Refusal" : {
+                "type" : "object",
+                "required" : [ "reason" ],
+                "properties" : {
+                  "reason" : {
+                    "type" : "string",
+                    "minLength" : 3,
+                    "maxLength" : 200
+                  }
+                },
+                "examples" : [ {
+                  "reason" : "It was used as a lever"
+                } ]
+              },
+              "Problem" : {
+                "type" : "object",
+                "required" : [ "status", "detail" ],
+                "properties" : {
+                  "status" : {
+                    "type" : "integer"
+                  },
+                  "detail" : {
+                    "type" : "string"
+                  },
+                  "errors" : {
+                    "type" : "array",
+                    "items" : {
+                      "type" : "object",
+                      "required" : [ "property", "message" ],
+                      "properties" : {
+                        "property" : {
+                          "type" : "string"
+                        },
+                        "message" : {
+                          "type" : "string"
+                        }
+                      }
+                    }
+                  }
+                }
+              },
+              "Currency" : {
+                "type" : "object",
+                "required" : [ "id", "name" ],
+                "properties" : {
+                  "id" : {
+                    "type" : "string",
+                    "readOnly" : true
+                  },
+                  "name" : {
+                    "type" : "string"
+                  }
+                }
+              }
+            },
+            "requestBodies" : {
+              "Customer" : {
+                "required" : true,
+                "content" : {
+                  "application/json" : {
+                    "schema" : {
+                      "$ref" : "#/components/schemas/Customer"
+                    }
+                  }
+                }
+              },
+              "Article" : {
+                "required" : true,
+                "content" : {
+                  "application/json" : {
+                    "schema" : {
+                      "$ref" : "#/components/schemas/Article"
+                    }
+                  }
+                }
+              },
+              "Contract" : {
+                "required" : true,
+                "content" : {
+                  "application/json" : {
+                    "schema" : {
+                      "$ref" : "#/components/schemas/Contract"
+                    }
+                  }
+                }
+              },
+              "Claim" : {
+                "required" : true,
+                "content" : {
+                  "application/json" : {
+                    "schema" : {
+                      "$ref" : "#/components/schemas/Claim"
+                    }
+                  }
+                }
+              }
+            },
+            "responses" : {
+              "Invalid" : {
+                "description" : "The request is invalid",
+                "content" : {
+                  "application/problem+json" : {
+                    "schema" : {
+                      "$ref" : "#/components/schemas/Problem"
+                    }
+                  }
+                }
+              },
+              "NotFound" : {
+                "description" : "No such contract",
+                "content" : {
+                  "application/problem+json" : {
+                    "schema" : {
+                      "$ref" : "#/components/schemas/Problem"
+                    }
+                  }
+                }
+              },
+              "DurationExceeded" : {
+                "description" : "The contract duration exceeds the applicable limit",
+                "content" : {
+                  "application/problem+json" : {
+                    "schema" : {
+                      "$ref" : "#/components/schemas/Problem"
+                    }
+                  }
+                }
+              },
+              "Customer" : {
+                "description" : "One customer",
+                "content" : {
+                  "application/json" : {
+                    "schema" : {
+                      "$ref" : "#/components/schemas/Customer"
+                    }
+                  }
+                }
+              },
+              "Customers" : {
+                "description" : "One page of customers",
+                "headers" : {
+                  "X-Total-Count" : {
+                    "$ref" : "#/components/headers/total"
+                  }
+                },
+                "content" : {
+                  "application/json" : {
+                    "schema" : {
+                      "type" : "array",
+                      "items" : {
+                        "$ref" : "#/components/schemas/Customer"
+                      }
+                    }
+                  }
+                }
+              },
+              "Article" : {
+                "description" : "One article",
+                "content" : {
+                  "application/json" : {
+                    "schema" : {
+                      "$ref" : "#/components/schemas/Article"
+                    }
+                  }
+                }
+              },
+              "Articles" : {
+                "description" : "One page of articles",
+                "headers" : {
+                  "X-Total-Count" : {
+                    "$ref" : "#/components/headers/total"
+                  }
+                },
+                "content" : {
+                  "application/json" : {
+                    "schema" : {
+                      "type" : "array",
+                      "items" : {
+                        "$ref" : "#/components/schemas/Article"
+                      }
+                    }
+                  }
+                }
+              },
+              "Contract" : {
+                "description" : "One contract",
+                "content" : {
+                  "application/json" : {
+                    "schema" : {
+                      "$ref" : "#/components/schemas/Contract"
+                    }
+                  }
+                }
+              },
+              "Contracts" : {
+                "description" : "All contracts",
+                "content" : {
+                  "application/json" : {
+                    "schema" : {
+                      "type" : "array",
+                      "items" : {
+                        "$ref" : "#/components/schemas/Contract"
+                      }
+                    }
+                  }
+                }
+              },
+              "Claim" : {
+                "description" : "One claim",
+                "content" : {
+                  "application/json" : {
+                    "schema" : {
+                      "$ref" : "#/components/schemas/Claim"
+                    }
+                  }
+                }
+              },
+              "Claims" : {
+                "description" : "All claims",
+                "content" : {
+                  "application/json" : {
+                    "schema" : {
+                      "type" : "array",
+                      "items" : {
+                        "$ref" : "#/components/schemas/Claim"
+                      }
+                    }
+                  }
+                }
+              },
+              "Currency" : {
+                "description" : "One currency",
+                "content" : {
+                  "application/json" : {
+                    "schema" : {
+                      "$ref" : "#/components/schemas/Currency"
+                    }
+                  }
+                }
+              },
+              "Currencies" : {
+                "description" : "All currencies",
+                "content" : {
+                  "application/json" : {
+                    "schema" : {
+                      "type" : "array",
+                      "items" : {
+                        "$ref" : "#/components/schemas/Currency"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "properties" : [ "id", "name" ],
+        "parameters" : { },
+        "countsTotal" : false,
+        "versioning" : {
+          "answered" : false,
+          "expected" : false
+        },
+        "access" : {
+          "List" : {
+            "open" : true,
+            "alternatives" : [ ]
+          },
+          "Read" : {
+            "open" : true,
+            "alternatives" : [ ]
+          }
+        },
+        "delegates" : {
+          "driving" : "rest",
+          "usecase" : "crud",
+          "driven" : "fixedCurrencies"
+        },
+        "table" : "currencies",
+        "columns" : {
+          "id" : "id",
+          "name" : "name"
+        },
+        "state" : null,
+        "actions" : { },
+        "receive" : { },
+        "send" : { },
+        "hooks" : { },
+        "ruleBindings" : { }
+      },
+      "/customers" : {
+        "name" : "Customer",
+        "http" : true,
+        "operations" : [ "Create", "Delete", "List", "Read", "Update" ],
+        "schema" : {
+          "type" : "object",
+          "required" : [ "id", "name" ],
+          "properties" : {
+            "id" : {
+              "type" : "string",
+              "readOnly" : true
+            },
+            "name" : {
+              "type" : "string",
+              "minLength" : 1
+            },
+            "email" : {
+              "type" : "string"
+            }
+          },
+          "examples" : [ {
+            "name" : "Ada",
+            "email" : "ada@example.org"
+          }, {
+            "name" : "Grace"
+          } ],
+          "components" : {
+            "parameters" : {
+              "id" : {
+                "name" : "id",
+                "in" : "path",
+                "required" : true,
+                "schema" : {
+                  "type" : "string"
+                }
+              },
+              "q" : {
+                "name" : "q",
+                "in" : "query",
+                "description" : "Text to search for",
+                "schema" : {
+                  "type" : "string",
+                  "minLength" : 1
+                }
+              },
+              "limit" : {
+                "name" : "limit",
+                "in" : "query",
+                "schema" : {
+                  "type" : "integer",
+                  "minimum" : 1,
+                  "maximum" : 100,
+                  "default" : 20
+                }
+              },
+              "offset" : {
+                "name" : "offset",
+                "in" : "query",
+                "schema" : {
+                  "type" : "integer",
+                  "minimum" : 0,
+                  "default" : 0
+                }
+              }
+            },
+            "headers" : {
+              "total" : {
+                "description" : "Number of items on all pages",
+                "schema" : {
+                  "type" : "integer"
+                }
+              }
+            },
+            "schemas" : {
+              "Customer" : {
+                "type" : "object",
+                "required" : [ "id", "name" ],
+                "properties" : {
+                  "id" : {
+                    "type" : "string",
+                    "readOnly" : true
+                  },
+                  "name" : {
+                    "type" : "string",
+                    "minLength" : 1
+                  },
+                  "email" : {
+                    "type" : "string"
+                  }
+                },
+                "examples" : [ {
+                  "name" : "Ada",
+                  "email" : "ada@example.org"
+                }, {
+                  "name" : "Grace"
+                } ]
+              },
+              "Article" : {
+                "type" : "object",
+                "required" : [ "id", "label", "price" ],
+                "properties" : {
+                  "id" : {
+                    "type" : "string",
+                    "readOnly" : true
+                  },
+                  "label" : {
+                    "type" : "string",
+                    "minLength" : 1
+                  },
+                  "price" : {
+                    "type" : "number",
+                    "minimum" : 0
+                  },
+                  "available" : {
+                    "type" : "boolean"
+                  }
+                },
+                "examples" : [ {
+                  "label" : "Notebook",
+                  "price" : 12.5,
+                  "available" : true
+                }, {
+                  "label" : "Pencil",
+                  "price" : 2,
+                  "available" : false
+                } ]
+              },
+              "Contract" : {
+                "type" : "object",
+                "required" : [ "id", "title", "months" ],
+                "properties" : {
+                  "id" : {
+                    "type" : "string",
+                    "readOnly" : true
+                  },
+                  "title" : {
+                    "type" : "string",
+                    "minLength" : 1
+                  },
+                  "months" : {
+                    "type" : "integer",
+                    "minimum" : 1
+                  }
+                },
+                "examples" : [ {
+                  "title" : "Support",
+                  "months" : 12
+                }, {
+                  "title" : "Support plus",
+                  "months" : 24
+                } ]
+              },
+              "Claim" : {
+                "type" : "object",
+                "required" : [ "id", "text", "status" ],
+                "properties" : {
+                  "id" : {
+                    "type" : "string",
+                    "readOnly" : true
+                  },
+                  "text" : {
+                    "type" : "string",
+                    "minLength" : 1
+                  },
+                  "status" : {
+                    "type" : "string",
+                    "readOnly" : true,
+                    "enum" : [ "open", "accepted", "declined" ],
+                    "default" : "open"
+                  },
+                  "note" : {
+                    "type" : "number",
+                    "readOnly" : true,
+                    "enum" : [ 1 ]
+                  }
+                },
+                "examples" : [ {
+                  "text" : "The pencil is broken"
+                }, {
+                  "text" : "The notebook never arrived"
+                } ]
+              },
+              "Acceptance" : {
+                "type" : "object",
+                "properties" : {
+                  "note" : {
+                    "type" : "number",
+                    "enum" : [ 1 ]
+                  }
+                }
+              },
+              "Refusal" : {
+                "type" : "object",
+                "required" : [ "reason" ],
+                "properties" : {
+                  "reason" : {
+                    "type" : "string",
+                    "minLength" : 3,
+                    "maxLength" : 200
+                  }
+                },
+                "examples" : [ {
+                  "reason" : "It was used as a lever"
+                } ]
+              },
+              "Problem" : {
+                "type" : "object",
+                "required" : [ "status", "detail" ],
+                "properties" : {
+                  "status" : {
+                    "type" : "integer"
+                  },
+                  "detail" : {
+                    "type" : "string"
+                  },
+                  "errors" : {
+                    "type" : "array",
+                    "items" : {
+                      "type" : "object",
+                      "required" : [ "property", "message" ],
+                      "properties" : {
+                        "property" : {
+                          "type" : "string"
+                        },
+                        "message" : {
+                          "type" : "string"
+                        }
+                      }
+                    }
+                  }
+                }
+              },
+              "Currency" : {
+                "type" : "object",
+                "required" : [ "id", "name" ],
+                "properties" : {
+                  "id" : {
+                    "type" : "string",
+                    "readOnly" : true
+                  },
+                  "name" : {
+                    "type" : "string"
+                  }
+                }
+              }
+            },
+            "requestBodies" : {
+              "Customer" : {
+                "required" : true,
+                "content" : {
+                  "application/json" : {
+                    "schema" : {
+                      "$ref" : "#/components/schemas/Customer"
+                    }
+                  }
+                }
+              },
+              "Article" : {
+                "required" : true,
+                "content" : {
+                  "application/json" : {
+                    "schema" : {
+                      "$ref" : "#/components/schemas/Article"
+                    }
+                  }
+                }
+              },
+              "Contract" : {
+                "required" : true,
+                "content" : {
+                  "application/json" : {
+                    "schema" : {
+                      "$ref" : "#/components/schemas/Contract"
+                    }
+                  }
+                }
+              },
+              "Claim" : {
+                "required" : true,
+                "content" : {
+                  "application/json" : {
+                    "schema" : {
+                      "$ref" : "#/components/schemas/Claim"
+                    }
+                  }
+                }
+              }
+            },
+            "responses" : {
+              "Invalid" : {
+                "description" : "The request is invalid",
+                "content" : {
+                  "application/problem+json" : {
+                    "schema" : {
+                      "$ref" : "#/components/schemas/Problem"
+                    }
+                  }
+                }
+              },
+              "NotFound" : {
+                "description" : "No such contract",
+                "content" : {
+                  "application/problem+json" : {
+                    "schema" : {
+                      "$ref" : "#/components/schemas/Problem"
+                    }
+                  }
+                }
+              },
+              "DurationExceeded" : {
+                "description" : "The contract duration exceeds the applicable limit",
+                "content" : {
+                  "application/problem+json" : {
+                    "schema" : {
+                      "$ref" : "#/components/schemas/Problem"
+                    }
+                  }
+                }
+              },
+              "Customer" : {
+                "description" : "One customer",
+                "content" : {
+                  "application/json" : {
+                    "schema" : {
+                      "$ref" : "#/components/schemas/Customer"
+                    }
+                  }
+                }
+              },
+              "Customers" : {
+                "description" : "One page of customers",
+                "headers" : {
+                  "X-Total-Count" : {
+                    "$ref" : "#/components/headers/total"
+                  }
+                },
+                "content" : {
+                  "application/json" : {
+                    "schema" : {
+                      "type" : "array",
+                      "items" : {
+                        "$ref" : "#/components/schemas/Customer"
+                      }
+                    }
+                  }
+                }
+              },
+              "Article" : {
+                "description" : "One article",
+                "content" : {
+                  "application/json" : {
+                    "schema" : {
+                      "$ref" : "#/components/schemas/Article"
+                    }
+                  }
+                }
+              },
+              "Articles" : {
+                "description" : "One page of articles",
+                "headers" : {
+                  "X-Total-Count" : {
+                    "$ref" : "#/components/headers/total"
+                  }
+                },
+                "content" : {
+                  "application/json" : {
+                    "schema" : {
+                      "type" : "array",
+                      "items" : {
+                        "$ref" : "#/components/schemas/Article"
+                      }
+                    }
+                  }
+                }
+              },
+              "Contract" : {
+                "description" : "One contract",
+                "content" : {
+                  "application/json" : {
+                    "schema" : {
+                      "$ref" : "#/components/schemas/Contract"
+                    }
+                  }
+                }
+              },
+              "Contracts" : {
+                "description" : "All contracts",
+                "content" : {
+                  "application/json" : {
+                    "schema" : {
+                      "type" : "array",
+                      "items" : {
+                        "$ref" : "#/components/schemas/Contract"
+                      }
+                    }
+                  }
+                }
+              },
+              "Claim" : {
+                "description" : "One claim",
+                "content" : {
+                  "application/json" : {
+                    "schema" : {
+                      "$ref" : "#/components/schemas/Claim"
+                    }
+                  }
+                }
+              },
+              "Claims" : {
+                "description" : "All claims",
+                "content" : {
+                  "application/json" : {
+                    "schema" : {
+                      "type" : "array",
+                      "items" : {
+                        "$ref" : "#/components/schemas/Claim"
+                      }
+                    }
+                  }
+                }
+              },
+              "Currency" : {
+                "description" : "One currency",
+                "content" : {
+                  "application/json" : {
+                    "schema" : {
+                      "$ref" : "#/components/schemas/Currency"
+                    }
+                  }
+                }
+              },
+              "Currencies" : {
+                "description" : "All currencies",
+                "content" : {
+                  "application/json" : {
+                    "schema" : {
+                      "type" : "array",
+                      "items" : {
+                        "$ref" : "#/components/schemas/Currency"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "properties" : [ "email", "id", "name" ],
+        "parameters" : {
+          "limit" : {
+            "name" : "limit",
+            "in" : "query",
+            "schema" : {
+              "type" : "integer",
+              "minimum" : 1,
+              "maximum" : 100,
+              "default" : 20
+            }
+          },
+          "offset" : {
+            "name" : "offset",
+            "in" : "query",
+            "schema" : {
+              "type" : "integer",
+              "minimum" : 0,
+              "default" : 0
+            }
+          },
+          "q" : {
+            "name" : "q",
+            "in" : "query",
+            "description" : "Text to search for",
+            "schema" : {
+              "type" : "string",
+              "minLength" : 1
+            }
+          }
+        },
+        "countsTotal" : true,
+        "versioning" : {
+          "answered" : false,
+          "expected" : false
+        },
+        "access" : {
+          "Create" : {
+            "open" : true,
+            "alternatives" : [ ]
+          },
+          "Delete" : {
+            "open" : true,
+            "alternatives" : [ ]
+          },
+          "List" : {
+            "open" : true,
+            "alternatives" : [ ]
+          },
+          "Read" : {
+            "open" : true,
+            "alternatives" : [ ]
+          },
+          "Update" : {
+            "open" : true,
+            "alternatives" : [ ]
+          }
+        },
+        "delegates" : {
+          "driving" : "rest",
+          "usecase" : "crud",
+          "driven" : "sql"
+        },
+        "table" : "customers",
+        "columns" : {
+          "email" : "email",
+          "id" : "id",
+          "name" : "name"
+        },
+        "state" : null,
+        "actions" : { },
+        "receive" : { },
+        "send" : { },
+        "hooks" : { },
+        "ruleBindings" : { }
+      }
+    }
+  },
+  "problems" : [ "/claims: action 'accept': set: 'note' has other values than 'note'", "/claims: action 'decline': set: 'reason' has other values than 'note'" ]
+}

@@ -1,0 +1,25 @@
+[ {
+  "status" : 400,
+  "headers" : {
+    "Content-Type" : "application/problem+json"
+  },
+  "body" : "{\"status\":400,\"detail\":\"/rank: must have a maximum value of 9223372036854775807\",\"errors\":[{\"property\":\"rank\",\"message\":\"must have a maximum value of 9223372036854775807\"}]}"
+}, {
+  "status" : 400,
+  "headers" : {
+    "Content-Type" : "application/problem+json"
+  },
+  "body" : "{\"status\":400,\"detail\":\"/rank: must have a minimum value of -9223372036854775808\",\"errors\":[{\"property\":\"rank\",\"message\":\"must have a minimum value of -9223372036854775808\"}]}"
+}, {
+  "status" : 201,
+  "headers" : {
+    "Content-Type" : "application/json"
+  },
+  "body" : "{\"title\":\"a\",\"rank\":-9223372036854775808,\"id\":\"{1}\"}"
+}, {
+  "status" : 400,
+  "headers" : {
+    "Content-Type" : "application/problem+json"
+  },
+  "body" : "{\"status\":400,\"detail\":\"'rank' must be of type integer\",\"errors\":[{\"property\":\"rank\",\"message\":\"must be of type integer\"}]}"
+} ]

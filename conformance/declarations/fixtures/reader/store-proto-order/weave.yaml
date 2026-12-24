@@ -1,0 +1,16 @@
+openapi: openapi.yaml
+rules: ../../bind/base/rules.yaml
+context:
+  day: 99
+  limit: 24
+  word: A
+resources:
+  /items:
+    hooks:
+      usecase.beforeCreate: check
+    ruleBindings:
+      check:
+        rule: verdict
+        inputs: { months: proposed.months }
+        allow: allowed
+        store: { "2": total, "10": label, "1": total }

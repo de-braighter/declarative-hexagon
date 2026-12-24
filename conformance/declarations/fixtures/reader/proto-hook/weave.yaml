@@ -1,0 +1,15 @@
+openapi: ../../bind/base/openapi.yaml
+rules: ../../bind/base/rules.yaml
+context:
+  day: 99
+  limit: 24
+  word: A
+resources:
+  /items:
+    hooks:
+      usecase.beforeCreate: check
+      __proto__: check
+    ruleBindings:
+      check:
+        rule: short
+        inputs: { months: proposed.months }
