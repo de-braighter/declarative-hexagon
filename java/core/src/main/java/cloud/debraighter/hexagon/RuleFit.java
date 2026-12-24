@@ -2,8 +2,9 @@ package cloud.debraighter.hexagon;
 
 import cloud.debraighter.hexagon.rules.Kernel.Type;
 import com.fasterxml.jackson.databind.JsonNode;
-import com.fasterxml.jackson.databind.node.ObjectNode;
+import com.fasterxml.jackson.databind.node.MissingNode;
 import java.math.BigDecimal;
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
 import java.util.stream.Stream;
@@ -14,8 +15,6 @@ import java.util.stream.Stream;
  * has its limit elsewhere: a request may hold no longer one than a rule reads, and a rule may still store one.
  */
 final class RuleFit {
-  private static final List<String> LIMITS =
-      List.of("minimum", "maximum", "exclusiveMinimum", "exclusiveMaximum", "minLength", "maxLength", "enum");
   private final JsonNode root;
 
   private RuleFit(JsonNode root) {
@@ -48,7 +47,7 @@ final class RuleFit {
       case ARRAY -> !schema.path("items").isObject() || schema.has("prefixItems") ? "says nothing about the entries of its list" + where
           : problem(schema.get("items"), expected.item(), at + "/*");
       case OBJECT -> fields(schema, expected, at, where);
-      default -> within(withLimitsOf(declared, schema), expected) ? null : "allows values outside the rule input contract" + where;
+      default -> within(saying(declared), schema, expected) ? null : "allows values outside the rule input contract" + where;
     };
   }
 
@@ -79,41 +78,46 @@ final class RuleFit {
     return null;
   }
 
-  /** A limit beside a reference holds as well as those that the reference leads to. */
-  private static JsonNode withLimitsOf(JsonNode declared, JsonNode schema) {
-    if (declared == schema || !(schema.deepCopy() instanceof ObjectNode both)) return schema;
-    LIMITS.stream().filter(declared::has).forEach(word -> both.set(word, declared.get(word)));
-    return both;
+  /** A schema and those that its references lead to. The limits of each of them hold. */
+  private List<JsonNode> saying(JsonNode declared) {
+    List<JsonNode> all = new ArrayList<>();
+    JsonNode schema = declared;
+    while (!schema.isMissingNode() && !all.contains(schema)) {
+      all.add(schema);
+      schema = schema.path("$ref").asText().startsWith("#/") ? root.at(schema.get("$ref").asText().substring(1)) : MissingNode.getInstance();
+    }
+    return all;
   }
 
   private static boolean nullable(JsonNode schema) {
     return schema.path("nullable").asBoolean() || schema.path("type").valueStream().anyMatch(one -> one.asText().equals("null"));
   }
 
-  private static boolean within(JsonNode schema, Type expected) {
-    if (!expected.choices().isEmpty() && (!schema.path("enum").isArray()
-        || schema.path("enum").isEmpty()
-        || !schema.path("enum").valueStream().allMatch(label -> label.isTextual()
-            && expected.choices().contains(label.asText())))) {
-      return false;
-    }
-    if (!bound(schema, "minimum", "exclusiveMinimum", expected.minimum(), true)
-        || !bound(schema, "maximum", "exclusiveMaximum", expected.maximum(), false)) {
-      return false;
-    }
-    if (expected.minLength() != null && schema.path("minLength").asInt(0) < expected.minLength()) return false;
-    return expected.maxLength() == null
-        || schema.has("maxLength") && schema.path("maxLength").asInt() <= expected.maxLength();
+  /** @param all what limits the value together, so one of them is enough for each limit of the rule */
+  private static boolean within(List<JsonNode> all, JsonNode schema, Type expected) {
+    boolean integer = schema.path("type").asText().equals("integer");
+    return (expected.choices().isEmpty() || all.stream().anyMatch(one -> chosen(one.path("enum"), expected.choices())))
+        && all.stream().anyMatch(one -> bound(one, integer, expected.minimum(), true))
+        && all.stream().anyMatch(one -> bound(one, integer, expected.maximum(), false))
+        && (expected.minLength() == null || all.stream().anyMatch(one -> one.path("minLength").asInt(0) >= expected.minLength()))
+        && (expected.maxLength() == null
+            || all.stream().anyMatch(one -> one.has("maxLength") && one.get("maxLength").asInt() <= expected.maxLength()));
   }
 
-  private static boolean bound(JsonNode schema, String inclusive, String exclusive, String expected, boolean lower) {
+  private static boolean chosen(JsonNode labels, List<String> choices) {
+    return !labels.isEmpty() && labels.valueStream().allMatch(label -> label.isTextual() && choices.contains(label.asText()));
+  }
+
+  private static boolean bound(JsonNode schema, boolean integer, String expected, boolean lower) {
     if (expected == null) return true;
     BigDecimal limit = new BigDecimal(expected);
-    return Stream.of(schema.path(inclusive), schema.path(exclusive))
-        .filter(JsonNode::isNumber).anyMatch(value ->
-            lower ? value.decimalValue().compareTo(limit) >= 0 : value.decimalValue().compareTo(limit) <= 0)
-        || schema.path("type").asText().equals("integer") && next(schema.path(exclusive), lower) != null
-            && (lower ? next(schema.path(exclusive), true).compareTo(limit) >= 0 : next(schema.path(exclusive), false).compareTo(limit) <= 0);
+    JsonNode exclusive = schema.path(lower ? "exclusiveMinimum" : "exclusiveMaximum");
+    return Stream.of(value(schema.path(lower ? "minimum" : "maximum")), value(exclusive), integer ? next(exclusive, lower) : null)
+        .anyMatch(value -> value != null && (lower ? value.compareTo(limit) >= 0 : value.compareTo(limit) <= 0));
+  }
+
+  private static BigDecimal value(JsonNode bound) {
+    return bound.isNumber() ? bound.decimalValue() : null;
   }
 
   /** The integer that comes first after a bound that does not count itself, or null. */
