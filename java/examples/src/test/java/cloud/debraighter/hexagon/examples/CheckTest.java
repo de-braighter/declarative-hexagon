@@ -56,7 +56,7 @@ class CheckTest {
     String days = "        days: {";
     assertTrue(contract.contains(days));
     Files.writeString(directory.resolve("openapi.yaml"),
-        contract.replace(days, "        tags: { type: array, items: { type: string } }\n" + days));
+        contract.replace(days, "        tags: { description: Of no type }\n" + days));
     String weave = Files.readString(library.resolve("weave.yaml"));
     assertTrue(weave.contains("to: returned"));
     Path file = Files.writeString(directory.resolve("weave.yaml"), weave.replace("to: returned", "to: gone"));

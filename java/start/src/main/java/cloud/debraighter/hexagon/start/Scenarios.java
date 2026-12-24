@@ -264,7 +264,8 @@ public final class Scenarios {
 
   /** Whether an answer holds what is expected. Numbers count by their value, and nothing is the same as null. */
   public static boolean same(JsonNode expected, JsonNode found) {
-    if (expected.isNull() || found == null || found.isNull()) return expected.isNull() && (found == null || found.isNull());
+    boolean isNothing = found == null || found.isNull() || found.isMissingNode();
+    if (expected.isNull() || isNothing) return expected.isNull() && isNothing;
     if (expected.isNumber() && found.isNumber()) return expected.decimalValue().compareTo(found.decimalValue()) == 0;
     if (!expected.isContainerNode()) return expected.equals(found);
     if (expected.getNodeType() != found.getNodeType() || expected.size() != found.size()) return false;
