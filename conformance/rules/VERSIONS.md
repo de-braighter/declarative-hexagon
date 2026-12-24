@@ -128,3 +128,10 @@ A line of `fingerprints` passes `rules` and each `schema:<name>`, and no other d
   - `version_contracts.py` `6797b7b5342c3814afbd4bc2f1178cb83d7d97935eec7dab9e909d813ab6cd36`
   - `WriteVersionAnswers.java` `f9289a2b0fdaa3e4e9b1e1810425d407053a42cb9eccb6e438877577d08db8f1`
 - **A deviation.** The push of commit `9a90adf` started CI on the pull request before this freeze. Its job `node` ran `versions.test.ts` on these two files and ended green before the run was cancelled; its job `test` was cancelled before Java's `VersionCasesTest` ran. So Node's result on these files was known before the freeze, which section 1 meant to exclude. The files are byte for byte those that the re-check judged, and no line has changed since, so no case was chosen after the result. The person had not yet decided P1 to P12 then; the decision kept the files as they were.
+
+### Amendment 2: the run (2026-12-24)
+
+- **Node.** `node --test rules/test/versions.test.ts` read the frozen files of Amendment 1: 1,657 lines and 602 contract lines, no difference from the oracle. The test times each line, so each load and run kept the bound of section 5.
+- **Java.** `VersionCasesTest` ran the same files through the interpreter and through each library's generated class: no difference and no crash. Java's test does not time each line; the whole test took 7.9 s, so the bound of section 5 was measured in Node alone. That is a deviation from section 5, recorded here.
+- **Verdict.** H1, H1b, H2 and H3 hold on these cases. The stop criterion of section 5 did not trigger in Node. No finding needed a change of code after the freeze.
+- **What this does not claim.** It covers only the drawn cases and the two languages. It does not claim that two versions which differ only in presentation can never give two releases, beyond the closed list of law V2.
