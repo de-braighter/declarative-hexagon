@@ -270,7 +270,10 @@ public final class McpDoor implements Door {
       ObjectNode body = JSON.createObjectNode().put("status", problem.status).put("detail", problem.getMessage());
       if (!problem.errors.isEmpty()) {
         ArrayNode errors = body.putArray("errors");
-        problem.errors.forEach(error -> errors.addObject().put("property", error.property()).put("message", error.message()));
+        problem.errors.forEach(error -> {
+          ObjectNode one = errors.addObject().put("property", error.property()).put("message", error.message());
+          if (error.at() != null) one.put("at", error.at());
+        });
       }
       return said(true, body);
     } catch (RuntimeException e) {

@@ -24,6 +24,30 @@ An application [made of others](../README.md#applications-as-parts) keeps the da
 
 Lists have the same order in both databases. Texts sort by the codes of their letters, so `Zebra` stands before `apfel`. Items without a value come first upwards and last downwards.
 
+## Lists and objects in an item
+
+A property may be a list or an object, such as the lines of an order. It is kept in one column as JSON, so an item is written with its lines or not at all. Lists keep their order, and numbers their value to the last digit. An empty list is something else than none.
+
+```yaml
+Order:
+  type: object
+  required: [id, lines]
+  properties:
+    id: { type: string, readOnly: true }
+    lines: { type: array, minItems: 1, items: { $ref: "#/components/schemas/Line" } }
+```
+
+The contract is checked inside too. A refusal names the property as always, and in `at` the place as a [JSON pointer](https://www.rfc-editor.org/rfc/rfc6901):
+
+```json
+{ "status": 400, "errors": [ { "property": "lines", "message": "must have a minimum value of 1", "at": "/lines/1/quantity" } ] }
+```
+
+- Nobody can search or sort by such a property.
+- `readOnly` and `writeOnly` have no effect inside of it, so the application does not start with them there.
+- An integer inside may have at most 64 bits, as everywhere. The schemas behind `allOf`, `anyOf` and `oneOf` are not asked for this.
+- Whoever writes to the table without the application has to write the JSON as the application does, in one line without spaces. Otherwise an action finds a list that it does not know, and answers 409.
+
 ## When the contract changes
 
 The tables follow the contract at the next start. Most changes need no word:
@@ -50,7 +74,7 @@ What the application cannot know, it asks. It does not start, names every open q
 | Verb | What it does | Needed when |
 | :--- | :--- | :--- |
 | `rename` | Gives a table or a column its new name | One name is gone while it holds data, and another one is new |
-| `fill` | Sets a value where there is none, and makes the column if it is missing | A new property is required and has no `default` |
+| `fill` | Sets a value where there is none, and makes the column if it is missing. For a list this is a list, such as `[]` | A new property is required and has no `default` |
 | `values` | Replaces texts by others | An `enum` no longer knows a word that items have |
 | `drop` | Deletes a table or a column with its data | A name comes back, and what it held before is of no use |
 | `keep` | Says that a name that is gone is no rename, or that data from before may come back | As for `rename` and `drop` |
@@ -70,6 +94,8 @@ A migration happens completely or not at all, also when the process is killed in
 If one part of an application has an open question, all parts stay as they are. Then one part changes after the other: when the process is killed between two of them, the next start of the same version does the rest.
 
 An instance may lose its connections to PostgreSQL, and the data may change before it has new ones. It then answers no more calls about this data, and has to be started again. The instances find each other by locks of their sessions, so a pooler between them and the database must not share sessions, as PgBouncer does in its transaction mode.
+
+The verbs treat a list or an object as one value, and none reaches inside. If the lines of an order get a new required property, the application does not start while old orders lack it. If they lose one, the start says how many items still have it.
 
 There is no verb for a value that has to be computed from others, or for a change of the type. Add a property with a new name, let the application fill it, and give up the old one later.
 

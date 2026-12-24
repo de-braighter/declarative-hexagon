@@ -112,7 +112,7 @@ final class ToolVisit implements Scenarios.Way {
       if (step.then() == null) return null;
       for (var expected : step.then().properties()) {
         JsonNode found = body.path("item").path(expected.getKey());
-        if (!same(value(expected.getValue()), found)) return expected.getKey() + " must be " + expected.getValue() + ", and is " + found;
+        if (!Scenarios.same(value(expected.getValue()), found)) return expected.getKey() + " must be " + expected.getValue() + ", and is " + found;
       }
       return null;
     }
@@ -125,7 +125,7 @@ final class ToolVisit implements Scenarios.Way {
     }
 
     private JsonNode value(JsonNode said) {
-      return said.isObject() ? JSON.getNodeFactory().textNode(ids.get(said.get("item").asText())) : said;
+      return Scenarios.value(said, ids::get);
     }
 
     private static int status(JsonNode answer) {
@@ -137,9 +137,10 @@ final class ToolVisit implements Scenarios.Way {
       if (status(answer) != step.refused()) return "must be refused with " + step.refused() + ", and was with " + answer.get("structuredContent");
       if (step.property() == null) return null;
       for (JsonNode error : answer.path("structuredContent").path("errors")) {
-        if (error.path("property").asText().equals(step.property())) return null;
+        if (error.path("property").asText().equals(step.property())
+            && (step.place() == null || error.path("at").asText().equals(step.place()))) return null;
       }
-      return "the refusal must be about " + step.property();
+      return "the refusal must be about " + step.about();
     }
 
     private String list(Step step, Mcp agent, String name, ObjectNode arguments, JsonNode body) throws IOException {
@@ -156,11 +157,6 @@ final class ToolVisit implements Scenarios.Way {
         found.sort(null);
       }
       return expected.equals(found) ? null : "must list " + expected + ", and lists " + found;
-    }
-
-    private static boolean same(JsonNode expected, JsonNode found) {
-      if (expected.isNull()) return found.isMissingNode() || found.isNull();
-      return expected.isNumber() && found.isNumber() ? expected.decimalValue().compareTo(found.decimalValue()) == 0 : expected.equals(found);
     }
   }
 }

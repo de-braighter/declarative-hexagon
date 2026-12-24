@@ -5,6 +5,7 @@ import static java.util.stream.Collectors.joining;
 import cloud.debraighter.hexagon.Aspect;
 import cloud.debraighter.hexagon.Call;
 import cloud.debraighter.hexagon.Hook;
+import cloud.debraighter.hexagon.Nested;
 import cloud.debraighter.hexagon.Page;
 import cloud.debraighter.hexagon.Part;
 import cloud.debraighter.hexagon.Problem;
@@ -25,10 +26,12 @@ import java.sql.PreparedStatement;
 import java.sql.ResultSet;
 import java.sql.SQLException;
 import java.util.ArrayList;
+import java.util.HashSet;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
+import java.util.Set;
 import java.util.UUID;
 import javax.sql.DataSource;
 
@@ -72,9 +75,30 @@ public class SqlStoreDelegate extends Part implements StoredSnapshot.Reader {
 
   /** What this store cannot keep, found without a connection. */
   private static List<String> check(Resource resource) {
-    return resource.properties().entrySet().stream()
-        .filter(property -> !Dialect.TYPES.contains(Resource.type(property.getValue())))
-        .map(property -> unsupported(property.getKey())).toList();
+    List<String> problems = new ArrayList<>();
+    resource.properties().forEach((property, schema) -> {
+      if (!Dialect.TYPES.contains(Resource.type(schema))) {
+        problems.add("property '" + property + "' is not a string, integer, number, boolean, list or object");
+      } else if (Nested.is(Resource.type(schema))) {
+        oneSided(property, schema, resource.schema(), new HashSet<>(), problems);
+      }
+    });
+    return problems;
+  }
+
+  /** What is read-only or write-only is kept out of a request or an answer by its property, and never inside one. */
+  private static void oneSided(String where, JsonNode schema, JsonNode root, Set<JsonNode> seen, List<String> problems) {
+    JsonNode found = Nested.resolved(schema, root);
+    if (!seen.add(found)) return;
+    if (found.has("items")) oneSided(where + "[]", found.get("items"), root, seen, problems);
+    found.path("properties").properties().forEach(inner -> {
+      String place = where + "." + inner.getKey();
+      JsonNode declared = Nested.resolved(inner.getValue(), root);
+      for (String word : List.of("readOnly", "writeOnly")) {
+        if (declared.path(word).asBoolean()) problems.add("'" + place + "' must not be " + word + " inside a list or an object");
+      }
+      oneSided(place, declared, root, seen, problems);
+    });
   }
 
   @Override
@@ -246,7 +270,8 @@ public class SqlStoreDelegate extends Part implements StoredSnapshot.Reader {
   }
 
   private static Object sqlValue(JsonNode value) {
-    return value.isBoolean() ? (Object) value.booleanValue()
+    return value.isContainerNode() ? Nested.text(value)
+        : value.isBoolean() ? (Object) value.booleanValue()
         : value.isNumber() ? value.decimalValue()
         : value.asText();
   }
@@ -264,6 +289,8 @@ public class SqlStoreDelegate extends Part implements StoredSnapshot.Reader {
         case Boolean bool -> item.put(entry.getKey(), bool);
         case Long number -> item.put(entry.getKey(), number);
         case BigDecimal number -> item.put(entry.getKey(), number);
+        case String text when Nested.is(Resource.type(resource.properties().get(entry.getKey()))) ->
+            item.set(entry.getKey(), Nested.value(text));
         default -> item.put(entry.getKey(), value.toString());
       }
     }
@@ -320,9 +347,5 @@ public class SqlStoreDelegate extends Part implements StoredSnapshot.Reader {
       throw new IllegalArgumentException("'" + name + "' is not a valid table or column name");
     }
     return '"' + name + '"';
-  }
-
-  private static String unsupported(String property) {
-    return "property '" + property + "' is not a string, integer, number or boolean";
   }
 }

@@ -1,5 +1,6 @@
 package cloud.debraighter.hexagon.sql;
 
+import cloud.debraighter.hexagon.Nested;
 import cloud.debraighter.hexagon.Resource;
 import com.fasterxml.jackson.core.StreamReadFeature;
 import com.fasterxml.jackson.databind.DeserializationFeature;
@@ -102,7 +103,11 @@ final class Migrations {
 
   /** The type of the contract for a value of the file. */
   static String type(JsonNode value) {
-    return value.isBoolean() ? "boolean" : value.isIntegralNumber() ? "integer" : value.isNumber() ? "number" : "string";
+    return value.isArray() ? "array" : value.isObject() ? "object" : value.isBoolean() ? "boolean" : value.isIntegralNumber() ? "integer" : value.isNumber() ? "number" : "string";
+  }
+
+  static String shown(JsonNode value) {
+    return value.isContainerNode() ? Nested.text(value) : value.asText();
   }
 
   /** A whole number is a number too. */
@@ -121,8 +126,8 @@ final class Migrations {
     static final Known NOTHING = new Known(null, null, false);
 
     static Known of(Resource resource, String property, JsonNode schema) {
-      Set<String> texts = schema.has("enum") ? new HashSet<>() : null;
-      schema.path("enum").forEach(text -> texts.add(text.asText()));
+      Set<String> texts = schema.has("enum") && !Nested.is(Resource.type(schema)) ? new HashSet<>() : null;
+      if (texts != null) schema.path("enum").forEach(text -> texts.add(text.asText()));
       boolean needed = false;
       for (JsonNode required : resource.schema().path("required")) {
         needed |= required.asText().equals(property) && !schema.has("default");
@@ -215,7 +220,7 @@ final class Migrations {
       Known known = known(then, anything, place, at);
       if (known == null || known.type() == null) return;
       if (!fits(type(value), known.type())) {
-        problems.add(at + place + " has the type " + known.type() + ", and '" + value.asText() + "' has the type " + type(value));
+        problems.add(at + place + " has the type " + known.type() + ", and '" + shown(value) + "' has the type " + type(value));
       } else {
         mayStand(known, place, value.asText(), at);
       }

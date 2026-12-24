@@ -296,6 +296,62 @@ class MigrationTest {
         values(run(version().with("priority", "{ type: string, default: low }").requires("priority")), "priority"));
   }
 
+  private static final String LINES = "{ type: array, items: { type: object, required: [sku], additionalProperties: false,"
+      + " properties: { sku: { type: string }, colour: { type: string } } } }";
+
+  /** Three requests, two of them with lines. */
+  private void givenLines(String kind) throws Exception {
+    given(kind);
+    try (Server server = start(version().with("lines", LINES))) {
+      for (String lines : List.of("{\"title\":\"Zoo\",\"lines\":[{\"sku\":\"A\",\"colour\":\"red\"},{\"sku\":\"B\",\"colour\":\"blue\"}]}", "{\"title\":\"Zug\",\"lines\":[]}")) {
+        assertEquals(201, new Http(server.uri()).send("POST", "/requests", lines).status());
+      }
+    }
+  }
+
+  private static List<String> texts(Map<String, JsonNode> items, String property) {
+    return items.values().stream().map(item -> item.has(property) ? item.get(property).toString() : "-").toList();
+  }
+
+  private static final String TWO = "[{\"sku\":\"A\",\"colour\":\"red\"},{\"sku\":\"B\",\"colour\":\"blue\"}]";
+
+  @ParameterizedTest
+  @MethodSource("databases")
+  void aListFollowsTheContractAsAWhole(String kind) throws Exception {
+    givenLines(kind);
+    assertEquals(List.of("-", "-", "-", TWO, "[]"), texts(run(version().with("lines", LINES)), "lines"));
+    refused(version().with("lines", "{ type: string }"), "The column requests.lines has the type array, and the contract asks for string");
+    refused(version().with("lines", LINES.replace("[sku]", "[sku, size]").replace("colour", "size")), "1 row in the database",
+        "/lines/*: required property 'size'", "No entry of the migrations reaches inside a list");
+    refused(version().with("note", LINES), "The column requests.note has the type string, and the contract asks for array");
+    refused(version().with("positions", LINES), "requests.lines", "requests.positions", "rename");
+    assertEquals(List.of("-", "-", "-", TWO, "[]"), texts(run(version().with("lines", LINES.replace(", colour: { type: string }", ""))), "lines"));
+    assertTrue(said.contains("1 row in the database: /lines/*") && said.contains("colour"), said);
+    assertEquals(List.of("-", "-", "-", TWO, "[]"), texts(run(version().with("positions", LINES)
+        .migrations("say it: { rename: { requests.lines: positions } }")), "positions"));
+  }
+
+  @ParameterizedTest
+  @MethodSource("databases")
+  void aNewRequiredListIsFilled(String kind) throws Exception {
+    given(kind);
+    refused(version().with("lines", LINES).requires("lines"), "3 rows in the database", "lines");
+    refused(version().with("lines", LINES).migrations("say it: { fill: { requests.lines: none } }"),
+        "requests.lines has the type array, and 'none' has the type string");
+    refused(version().with("title", "{ type: string }").migrations("say it: { fill: { requests.note: [ 1 ] } }"),
+        "requests.note has the type string, and '[1]' has the type array");
+    assertEquals(List.of("[]", "[]", "[]"),
+        texts(run(version().with("lines", LINES.replace("{ type: array,", "{ type: array, default: [],")).requires("lines")), "lines"));
+  }
+
+  @ParameterizedTest
+  @MethodSource("databases")
+  void anEntryFillsAList(String kind) throws Exception {
+    given(kind);
+    assertEquals(List.of("[{\"sku\":\"A\"}]", "[{\"sku\":\"A\"}]", "[{\"sku\":\"A\"}]"), texts(run(version().with("lines", LINES).requires("lines")
+        .migrations("say it: { fill: { requests.lines: [ { sku: A } ] } }")), "lines"));
+  }
+
   @ParameterizedTest
   @MethodSource("databases")
   void aWholeNumberMayBecomeANumberAndNothingElse(String kind) throws Exception {

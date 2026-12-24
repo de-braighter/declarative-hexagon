@@ -1,5 +1,7 @@
 package cloud.debraighter.hexagon.sql;
 
+import cloud.debraighter.hexagon.Nested;
+import com.fasterxml.jackson.databind.JsonNode;
 import java.math.BigDecimal;
 import java.sql.Connection;
 import java.sql.SQLException;
@@ -124,11 +126,13 @@ record Sql(Connection connection, Dialect dialect) {
     execute("update " + name(table) + " set " + name(revision) + " = " + dialect.unique());
   }
 
-  static Object value(String type, String text) {
+  /** @param type a type of the contract */
+  static Object value(String type, JsonNode value) {
     return switch (type) {
-      case "boolean" -> Boolean.valueOf(text);
-      case "integer", "number" -> new BigDecimal(text);
-      default -> text;
+      case "boolean" -> Boolean.valueOf(value.asText());
+      case "integer", "number" -> new BigDecimal(value.asText());
+      case "array", "object" -> Nested.text(value);
+      default -> value.asText();
     };
   }
 }

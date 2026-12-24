@@ -9,7 +9,9 @@ import com.fasterxml.jackson.core.StreamReadFeature;
 import com.fasterxml.jackson.databind.DeserializationFeature;
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
+import com.fasterxml.jackson.databind.node.ArrayNode;
 import com.fasterxml.jackson.databind.node.ObjectNode;
+import com.fasterxml.jackson.databind.node.TextNode;
 import com.fasterxml.jackson.dataformat.yaml.YAMLMapper;
 import com.networknt.schema.JsonSchemaFactory;
 import com.networknt.schema.SpecVersion.VersionFlag;
@@ -45,9 +47,15 @@ public final class Scenarios {
    * @param then what the answer holds, or null
    * @param refused the status, or 0 if the step must succeed
    * @param property the property that the refusal is about, or null
+   * @param place where the mistake is inside the property, as a JSON pointer, or null
    */
   public record Step(int number, String as, Operation<?, ?> operation, String at, String item, ObjectNode with, String name,
-      JsonNode then, int refused, String property) {
+      JsonNode then, int refused, String property, String place) {
+    /** What the refusal has to name, as a person reads it. */
+    public String about() {
+      return place == null ? property : place;
+    }
+
     @Override
     public String toString() {
       return "step " + number + " (" + (as == null ? "somebody" : as) + ": " + operation.segment() + " "
@@ -192,7 +200,7 @@ public final class Scenarios {
     if (then != null) checkAnswer(resource, operation, then, items, problems);
     JsonNode refused = says.path("refused");
     return new Step(number, as, operation, at, item, with, name, then,
-        refused.isObject() ? refused.get("status").asInt() : refused.asInt(0), refused.path("property").asText(null));
+        refused.isObject() ? refused.get("status").asInt() : refused.asInt(0), refused.path("property").asText(null), refused.path("at").asText(null));
   }
 
   private static void checkInput(Resource resource, Operation<?, ?> operation, ObjectNode with, Map<String, String> items,
@@ -203,7 +211,7 @@ public final class Scenarios {
             ? resource.actions().get(operation.segment()).input().properties().keySet() : Set.of();
     with.properties().forEach(input -> {
       if (!known.contains(input.getKey())) problems.add(operation.segment() + " takes no " + input.getKey());
-      if (input.getValue().isObject()) checkItem(input.getValue().get("item"), items, problems);
+      checkItems(input.getValue(), items, problems);
     });
   }
 
@@ -218,9 +226,53 @@ public final class Scenarios {
     } else {
       then.properties().forEach(expected -> {
         if (!resource.properties().containsKey(expected.getKey())) problems.add("an item has no " + expected.getKey());
-        if (expected.getValue().isObject()) checkItem(expected.getValue().path("item"), items, problems);
+        checkItems(expected.getValue(), items, problems);
       });
     }
+  }
+
+  /** The names in a value, which may also stand inside the entries of a list. */
+  private static void checkItems(JsonNode value, Map<String, String> items, List<String> problems) {
+    if (value.isObject()) checkItem(value.path("item"), items, problems);
+    for (JsonNode entry : entries(value)) entry.forEach(inside -> {
+      if (isName(inside)) checkItem(inside.get("item"), items, problems);
+    });
+  }
+
+  private static Iterable<JsonNode> entries(JsonNode value) {
+    return value.isArray() ? value : List.of();
+  }
+
+  private static boolean isName(JsonNode value) {
+    return value.isObject() && value.size() == 1 && value.path("item").isTextual();
+  }
+
+  /** What a step says, with the id for each name of an item. An entry of a list is never a name, but may hold some. */
+  public static JsonNode value(JsonNode said, Function<String, String> ids) {
+    if (said.isObject()) return TextNode.valueOf(ids.apply(said.path("item").asText()));
+    if (!said.isArray()) return said;
+    ArrayNode list = said.deepCopy();
+    for (JsonNode entry : list) {
+      if (entry instanceof ObjectNode object) {
+        object.properties().forEach(inside -> {
+          if (isName(inside.getValue())) inside.setValue(TextNode.valueOf(ids.apply(inside.getValue().get("item").asText())));
+        });
+      }
+    }
+    return list;
+  }
+
+  /** Whether an answer holds what is expected. Numbers count by their value, and nothing is the same as null. */
+  public static boolean same(JsonNode expected, JsonNode found) {
+    if (expected.isNull() || found == null || found.isNull()) return expected.isNull() && (found == null || found.isNull());
+    if (expected.isNumber() && found.isNumber()) return expected.decimalValue().compareTo(found.decimalValue()) == 0;
+    if (!expected.isContainerNode()) return expected.equals(found);
+    if (expected.getNodeType() != found.getNodeType() || expected.size() != found.size()) return false;
+    if (expected.isArray()) {
+      for (int i = 0; i < expected.size(); i++) if (!same(expected.get(i), found.get(i))) return false;
+      return true;
+    }
+    return expected.properties().stream().allMatch(one -> found.has(one.getKey()) && same(one.getValue(), found.get(one.getKey())));
   }
 
   private static void checkItem(JsonNode name, Map<String, String> items, List<String> problems) {

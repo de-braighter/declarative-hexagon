@@ -87,8 +87,9 @@ public class RestDelegate extends Part {
   protected void act(Call<String, ObjectNode> call) {
     JsonSchema schema = inputSchemas.get(call.operation().segment());
     if (schema != null && call.arguments() != null) {
-      Numbers.check(call.arguments(), resource.actions().get(call.operation().segment()).input().properties());
-      check(schema, call.arguments());
+      Resource.Input input = resource.actions().get(call.operation().segment()).input();
+      Numbers.check(call.arguments(), input.properties(), input.schema());
+      check(schema, call.arguments(), true);
     }
     checkCondition(call);
     useCase.handle(call);
@@ -121,8 +122,8 @@ public class RestDelegate extends Part {
         throw Problem.invalid(name, "is required");
       }
     });
-    Numbers.check(parameters, declaredParameters);
-    check(parameterSchema, parameters);
+    Numbers.check(parameters, declaredParameters, resource.schema());
+    check(parameterSchema, parameters, false);
     return parameters;
   }
 
@@ -144,27 +145,37 @@ public class RestDelegate extends Part {
     }
   }
 
-  private static void check(JsonSchema schema, JsonNode value) {
+  /** @param body whether a mistake has a place in the body of the request */
+  private static void check(JsonSchema schema, JsonNode value, boolean body) {
     var messages = schema.validate(value);
     if (!messages.isEmpty()) {
       throw new Problem(400,
           messages.stream().map(ValidationMessage::getMessage).sorted().collect(Collectors.joining("; ")),
           messages.stream().filter(message -> property(message) != null)
-              .map(message -> new Problem.Error(property(message), message.getError()))
-              .sorted(Comparator.comparing(Problem.Error::property).thenComparing(Problem.Error::message)).toList());
+              .map(message -> new Problem.Error(property(message), message.getError(), body ? at(message) : null))
+              .sorted(Comparator.comparing(Problem.Error::property)
+                  .thenComparing(Problem.Error::at, Comparator.nullsFirst(Comparator.naturalOrder())).thenComparing(Problem.Error::message)).toList());
     }
   }
 
-  /** A missing or an unknown property is reported at the item that should or should not have it. */
+  /** The property of the item, also if the mistake lies somewhere inside it. */
   private static String property(ValidationMessage message) {
-    if (message.getProperty() != null) return message.getProperty();
     var location = message.getInstanceLocation();
-    return location.getNameCount() == 0 ? null : location.getName(0);
+    return location.getNameCount() == 0 ? message.getProperty() : location.getName(0);
+  }
+
+  /** A missing or an unknown property is reported at the object that should or should not have it. */
+  private static String at(ValidationMessage message) {
+    var location = message.getInstanceLocation();
+    StringBuilder at = new StringBuilder();
+    for (int i = 0; i < location.getNameCount(); i++) at.append('/').append(Numbers.escaped(location.getName(i)));
+    if (message.getProperty() != null) at.append('/').append(Numbers.escaped(message.getProperty()));
+    return at.toString();
   }
 
   private ObjectNode item(JsonNode body) {
-    if (body instanceof ObjectNode given) Numbers.check(given, resource.properties());
-    check(requestSchema, body);
+    if (body instanceof ObjectNode given) Numbers.check(given, resource.properties(), resource.schema());
+    check(requestSchema, body, true);
     ObjectNode item = body.deepCopy();
     // Clients may send back what they received, but read-only values are not theirs to set.
     resource.properties().forEach((name, schema) -> {
