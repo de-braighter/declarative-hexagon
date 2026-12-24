@@ -169,6 +169,12 @@ final class Browser implements AutoCloseable {
       call(session, "Page.navigate", "url", address);
     }
 
+    /** Runs a script before those of every page that this tab opens from now on. */
+    void before(String script) {
+      call(session, "Page.enable");
+      call(session, "Page.addScriptToEvaluateOnNewDocument", "source", script);
+    }
+
     /** The value of an expression, or null while the page is changing. */
     JsonNode value(String expression) {
       JsonNode answer = sent(session, "Runtime.evaluate", JSON.createObjectNode().put("expression", expression)

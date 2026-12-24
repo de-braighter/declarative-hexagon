@@ -42,12 +42,16 @@ const isExact = (number, text) => {
   return digits.length <= 15 && Number.isFinite(number) && Math.abs(number) > 1e-290;
 };
 /** Whether this browser can send a number again that it cannot calculate with. */
-export const keepsNumbers = typeof JSON.rawJSON === "function";
-/** What the application says. A number that the browser would round stays the text that it was. */
-const contentOf = async (answer) =>
-  JSON.parse(await answer.text(), (_, value, context) =>
+const keepsNumbers = typeof JSON.rawJSON === "function";
+/** What a text of JSON says. A number that the browser would round stays the text that it was. */
+const contentOf = (text) =>
+  JSON.parse(text, (_, value, context) =>
     keepsNumbers && typeof value === "number" && !isExact(value, context.source) ? JSON.rawJSON(context.source) : value,
   );
+/** Whether nothing of the text is lost when this browser sends it again. */
+const canKeep = (text) =>
+  keepsNumbers ||
+  (text.replace(/"(\\.|[^"\\])*"/g, "").match(/\d[\d.eE+-]*/g) ?? []).every((one) => isExact(Number(one), one));
 /** A value as text, also a number that is kept as it was. */
 const written = (value) => (typeof value === "object" ? JSON.stringify(value) : String(value));
 
@@ -69,12 +73,13 @@ const send = async (method, path, body, tag) => {
 /** @param tag the state of the item that the request is meant for, if the application asks for it */
 export const call = async (method, path, body, tag) => {
   const answer = await send(method, path, body, tag);
-  return answer.status === 204 ? undefined : contentOf(answer);
+  return answer.status === 204 ? undefined : contentOf(await answer.text());
 };
-/** An item, and the tag of its state. */
+/** An item, the tag of its state, and whether this browser can send it back as it was. */
 export const tagged = async (path) => {
   const answer = await send("GET", path);
-  return [await contentOf(answer), answer.headers.get("ETag")];
+  const text = await answer.text();
+  return [contentOf(text), answer.headers.get("ETag"), canKeep(text)];
 };
 
 /** One part of a list, and whether there is more after it. */
@@ -85,7 +90,7 @@ export const listed = async (page, parameters = {}, offset = 0) => {
     query.set("offset", offset);
   }
   const answer = await send("GET", `${page.path}${query.size ? `?${query}` : ""}`);
-  const items = await contentOf(answer),
+  const items = contentOf(await answer.text()),
     counted = answer.headers.get("X-Total-Count");
   const total = counted === null ? undefined : Number(counted),
     end = offset + items.length;
@@ -161,24 +166,25 @@ const chooser = async (app, field, attributes, chosen, open, within) => {
   let part,
     asked = "";
   const load = async (offset) => {
-    part = await listed(other, asked ? { q: asked } : {}, offset);
+    const mine = asked,
+      found = await listed(other, mine ? { q: mine } : {}, offset);
+    if (mine !== asked) return; // the person has typed on in the meantime
+    part = found;
     if (offset === 0) {
-      const kept = select.value && JSON.parse(select.value);
-      const current = kept || chosen;
-      select.replaceChildren(empty());
-      if (current && !part.items.some((item) => item.id === current)) {
-        select.append(option(current, written(await nameOf(app, field, current)), current));
-      }
-      chosen = current;
+      // What is chosen stays chosen, also if the search does not find it. Nothing may wait from here on.
+      const [current] = select.selectedOptions;
+      select.replaceChildren(empty(), ...(current?.value ? [current] : []));
+      if (current?.value) current.selected = true;
     }
     const known = new Set([...select.options].map((one) => one.value));
     select.append(
       ...part.items
         .filter((item) => !known.has(JSON.stringify(item.id)))
-        .map((item) => option(item.id, written(item[field.show] ?? item.id), chosen)),
+        .map((item) => option(item.id, written(item[field.show] ?? item.id))),
     );
     more.hidden = !part.more;
   };
+  if (chosen) select.append(option(chosen, written(await nameOf(app, field, chosen)), chosen));
   await load(0);
   const find =
     part.more &&
@@ -253,10 +259,9 @@ const valueOf = (field, control) => {
   if (control.tagName === "SELECT") return JSON.parse(control.value);
   if (!isNumber(field)) return control.value;
   const number = Number(control.value);
-  if (field.schema.type === "integer" && Number.isInteger(number) && !Number.isSafeInteger(number)) {
-    throw new Refused("", [{ property: field.name, message: "is too large for this page" }]);
-  }
-  return number;
+  if (isExact(number, control.value)) return number;
+  if (keepsNumbers) return JSON.rawJSON(control.value.replace(/^(-?)0+(?=\d)/, "$1").replace(/^(-?)(?=\.)/, "$10"));
+  throw new Refused("", [{ property: field.name, message: "is too long for this browser" }]);
 };
 
 /** What was refused, and the way on: to the sign-in, or to the latest state of an item that has changed. */
@@ -289,10 +294,11 @@ const partOf = async (app, field, value, { search, isKept, within }) => {
     "aria-describedby": `${id}-hint ${id}-problem`,
   };
   const [control, shown] = await controlOf(app, field, attributes, value ?? undefined, search, within);
-  const answer = () => (control.type === "checkbox" ? control.checked : control.value);
-  const before = answer(),
-    // What is not there and has to be there is not as good as it was.
-    canStay = isKept && !(value === undefined && field.required);
+  // What is not there and has to be there is not as good as it was.
+  let isUntouched = isKept && !(value === undefined && field.required);
+  control.addEventListener("input", () => {
+    isUntouched = false;
+  });
   const problem = element("p", { class: "problem", id: `${id}-problem` });
   const optional =
     !search &&
@@ -302,8 +308,7 @@ const partOf = async (app, field, value, { search, isKept, within }) => {
   const hint = field.schema.description && element("p", { class: "hint", id: `${id}-hint` }, field.schema.description);
   return {
     field,
-    value: () =>
-      canStay && answer() === before && !control.validity.badInput ? value : valueOf(field, control),
+    value: () => (isUntouched ? value : valueOf(field, control)),
     show: (errors) => {
       if (tell(problem, errors)) control.setAttribute("aria-invalid", "true");
       else control.removeAttribute("aria-invalid");
@@ -362,6 +367,7 @@ const listOf = async (app, field, given) => {
   };
   const more = async () => {
     const made = rowOf({}, false);
+    problem.textContent = "";
     coming.add(made);
     try {
       const row = await made;

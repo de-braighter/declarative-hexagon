@@ -101,6 +101,9 @@ public class SqlStoreDelegate extends Part implements StoredSnapshot.Reader {
     for (String word : List.of("allOf", "anyOf", "oneOf")) {
       for (JsonNode one : schema.path(word)) oneSided(where, inside, one, root, seen, problems);
     }
+    for (String word : List.of("if", "then", "else")) oneSided(where, inside, schema.path(word), root, seen, problems);
+    schema.path("dependentSchemas").forEach(one -> oneSided(where, inside, one, root, seen, problems));
+    oneSided(where + "[]", true, schema.path("contains"), root, seen, problems);
     oneSided(where + "[]", true, schema.path("items"), root, seen, problems);
     for (JsonNode one : schema.path("prefixItems")) oneSided(where + "[]", true, one, root, seen, problems);
     oneSided(where + ".*", true, schema.path("additionalProperties"), root, seen, problems);
