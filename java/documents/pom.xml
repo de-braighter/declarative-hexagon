@@ -12,7 +12,7 @@
   <description>The documents of an application: the neutral model of a document, built from a definition and an item, and the file that declares the documents of the resources.</description>
 
   <dependencies>
-    <!-- Only DeclaredDocuments needs it, to read the file and the contract. The model itself needs nothing but Java. -->
+    <!-- DeclaredDocuments needs it to read the file and the contract, and the model to read the table of the locale forms, which lies in schema/. -->
     <dependency>
       <groupId>cloud.debraighter</groupId>
       <artifactId>hexagon-core</artifactId>

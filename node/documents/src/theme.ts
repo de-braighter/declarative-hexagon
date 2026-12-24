@@ -1,6 +1,8 @@
 // A definition and its theme, opened and refused before any data is there.
+
 import { allowOnly, BandKey, Expressions, type Options, type Source } from "./context.ts";
 import { readDefinition } from "./definition.ts";
+import { formOfLocale } from "./locale-forms.ts";
 import type { Theme } from "./model.ts";
 import { type Entries, isRecord } from "./record.ts";
 
@@ -46,11 +48,7 @@ function refuseABadLook(entries: Entries): void {
   if (entries.size !== undefined && !isASize(entries.size)) {
     throw new Error(`theme: size must be a number from ${SMALLEST_SIZE} to ${LARGEST_SIZE}`);
   }
-  try {
-    Intl.getCanonicalLocales(String(entries.locale ?? DEFAULT_THEME.locale));
-  } catch {
-    throw new Error(`theme: locale "${String(entries.locale)}" is not a language tag`);
-  }
+  formOfLocale(String(entries.locale ?? DEFAULT_THEME.locale));
 }
 
 function themeOf(entries: Entries): Theme {
