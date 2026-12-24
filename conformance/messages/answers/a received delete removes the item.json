@@ -1,0 +1,17 @@
+[ {
+  "published" : {
+    "note.announced" : [ "{\"id\":\"n1\",\"title\":\"Lamp\"}" ],
+    "note.created" : [ "{\"id\":\"n1\",\"title\":\"Lamp\"}" ]
+  },
+  "failures" : [ ]
+}, {
+  "published" : {
+    "note.removed" : [ "{\"id\":\"n1\"}" ]
+  },
+  "failures" : [ ]
+}, {
+  "status" : 404,
+  "body" : "{\"status\":404,\"detail\":\"No item with id n1\"}",
+  "published" : { },
+  "failures" : [ ]
+} ]

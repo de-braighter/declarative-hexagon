@@ -1,0 +1,47 @@
+# Cases of messages
+
+Every build must handle the same messages to a woven resource alike: what a received message stores, what a refused one leaves, and what a sent one carries.
+
+`cases.json` names each case, the weave file it starts, from the root of the repository, and its steps in order. `javaCommit` names the commit of the Java build the answers were taken from.
+`answers/<name>.json` holds, for each step, the status and the raw body of a request, every message published on each channel meanwhile, as its JSON text, and what a receiver could not handle, in the broker's words.
+
+## The form of a step
+
+- `publish` names a channel and `payload` the message that the test publishes on its broker. The step ends once every receiver has had it.
+- `request` holds `method`, `path` and optionally `body`, a text, as in the [cases of HTTP](../http/README.md).
+- `{n}` in a path, a body or a payload stands for the id of the n-th item that a request created, counted from 0. In a recorded answer each such id is written as `{n}` too, and an id that the build chose for anything else as `{chosen}`.
+- `"words": false` compares only the channels of each failure, up to the words of the problem, and leaves out the body of an answer from 400 on. Two validators of JSON Schema word a mistake differently, and Java names a broken key of its store in the words of H2.
+- Each case starts the application anew, on a broker of its own, so it begins with an empty store.
+
+## What the cases hold
+
+The fixture `fixtures/notes/` declares one resource that receives create, update and delete by messages and sends on two channels: one that names less than the item, and one that asks for a tag that the item need not have.
+The cases hold what a received create keeps (the id of the message, no unknown and no read-only member), payloads that break their schema, an update and a delete of an unknown or missing id, a second create of one id, a decimal, what a sent message carries, a send that breaks its channel, and a refused request.
+
+## Answers that the cases settled
+
+- A receiver that fails leaves the sender alone: its failure is the channel and the words of the problem, and the change of the sender stays stored.
+- A received delete takes the id as Jackson's `asText` gives it, so a payload without an id asks for the item with the empty id, and fails as not found.
+- A message goes out after the use case has stored the change. A message that breaks its channel's schema then ends the call with 400, but the change stays stored and nothing is sent. Both builds do so today; whether the change should be undone, or the contract refused at the start, is open.
+
+## What the cases leave out
+
+- Actions: a message that calls an action, and an action that sends, wait for the actions of the Node.js build (S3).
+- Two receivers of one channel in one application, a channel whose schema names no properties, and a read-only flag written as a text are not yet pinned by a shared case.
+- A broker outside the process. Both builds offer only a broker in the process; the Node.js build reaches a test's broker over its standard input and output, see below.
+
+## Who reads them
+
+- Java: [`MessageCasesTest`](../../java/examples/src/test/java/cloud/debraighter/hexagon/examples/MessageCasesTest.java). With `-Dconformance.write=true` it writes the answers from the Java build, for a person to review before they are committed.
+- Node.js: [`MessageCasesNodeTest`](../../java/examples/src/test/java/cloud/debraighter/hexagon/examples/MessageCasesNodeTest.java) starts the Node.js build through `NodeProcess` with `--broker stdio`, joins it to the test's broker by [`NodeBroker`](../../java/examples/src/test/java/cloud/debraighter/hexagon/examples/NodeBroker.java), and compares its answers with the same files.
+
+## The broker of a test
+
+A process started with `--broker stdio` reaches the broker of the test that started it, one JSON object per line, as `node/messages/src/stdio-lines.ts` names the members:
+
+- Before the line that names its address, the process writes `{"subscribe": channel}` for each receiver.
+- To publish, it writes `{"publish": channel, "number": n, "payload": …}` and waits for `{"published": n}`, which the test writes once its broker has delivered the message.
+- The test delivers by `{"deliver": n, "subscription": i, "payload": …}`, where `i` counts the subscriptions from 0, and the process answers `{"delivered": n, "failure": null}` or the words of the problem.
+
+So the test's broker sees the Node.js build as it sees the Java build in its own process.
+A line that is neither kind is named on the errors and skipped. Every failure of the bridge itself begins with the words of `NodeBroker.BRIDGE`, and a case never takes one for a failure of a build.

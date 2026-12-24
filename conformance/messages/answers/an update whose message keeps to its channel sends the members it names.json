@@ -1,0 +1,15 @@
+[ {
+  "status" : 201,
+  "body" : "{\"title\":\"Lamp\",\"id\":\"{0}\"}",
+  "published" : {
+    "note.announced" : [ "{\"title\":\"Lamp\",\"id\":\"{0}\"}" ]
+  },
+  "failures" : [ ]
+}, {
+  "status" : 200,
+  "body" : "{\"title\":\"Chair\",\"tag\":\"home\",\"id\":\"{0}\"}",
+  "published" : {
+    "note.tagged" : [ "{\"tag\":\"home\",\"id\":\"{0}\"}" ]
+  },
+  "failures" : [ ]
+} ]

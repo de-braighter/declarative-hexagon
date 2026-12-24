@@ -1,0 +1,32 @@
+asyncapi: 3.0.0
+info: { title: Notes, version: 1.0.0 }
+
+channels:
+  created:
+    address: note.created
+    messages: { created: { payload: { $ref: "openapi.yaml#/components/schemas/Note" } } }
+  changed:
+    address: note.changed
+    messages: { changed: { payload: { $ref: "openapi.yaml#/components/schemas/Note" } } }
+  removed:
+    address: note.removed
+    messages:
+      removed: { payload: { type: object, properties: { id: { type: string } } } }
+  announced:
+    address: note.announced
+    # The message names less than the item, so it carries less.
+    messages:
+      announced:
+        payload: { type: object, properties: { id: { type: string }, title: { type: string }, price: { type: number } } }
+  tagged:
+    address: note.tagged
+    # The message asks for a tag that the item need not have.
+    messages:
+      tagged: { payload: { type: object, required: [id, tag], properties: { id: { type: string }, tag: { type: string } } } }
+
+operations:
+  receiveCreated: { action: receive, channel: { $ref: "#/channels/created" } }
+  receiveChanged: { action: receive, channel: { $ref: "#/channels/changed" } }
+  receiveRemoved: { action: receive, channel: { $ref: "#/channels/removed" } }
+  sendAnnounced: { action: send, channel: { $ref: "#/channels/announced" } }
+  sendTagged: { action: send, channel: { $ref: "#/channels/tagged" } }

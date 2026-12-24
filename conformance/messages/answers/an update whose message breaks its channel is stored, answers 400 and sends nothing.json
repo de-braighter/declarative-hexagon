@@ -1,0 +1,18 @@
+[ {
+  "status" : 201,
+  "body" : "{\"title\":\"Lamp\",\"id\":\"{0}\"}",
+  "published" : {
+    "note.announced" : [ "{\"title\":\"Lamp\",\"id\":\"{0}\"}" ]
+  },
+  "failures" : [ ]
+}, {
+  "status" : 400,
+  "body" : "{\"status\":400,\"detail\":\"note.tagged: $: required property 'tag' not found\"}",
+  "published" : { },
+  "failures" : [ ]
+}, {
+  "status" : 200,
+  "body" : "{\"id\":\"{0}\",\"title\":\"Chair\"}",
+  "published" : { },
+  "failures" : [ ]
+} ]

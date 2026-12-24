@@ -1,0 +1,18 @@
+[ {
+  "published" : {
+    "note.announced" : [ "{\"id\":\"n1\",\"title\":\"Lamp\"}" ],
+    "note.created" : [ "{\"id\":\"n1\",\"title\":\"Lamp\",\"rank\":2}" ]
+  },
+  "failures" : [ ]
+}, {
+  "published" : {
+    "note.changed" : [ "{\"id\":\"n1\",\"title\":\"Chair\",\"tag\":\"home\"}" ],
+    "note.tagged" : [ "{\"id\":\"n1\",\"tag\":\"home\"}" ]
+  },
+  "failures" : [ ]
+}, {
+  "status" : 200,
+  "body" : "{\"id\":\"n1\",\"title\":\"Chair\",\"tag\":\"home\"}",
+  "published" : { },
+  "failures" : [ ]
+} ]

@@ -11,11 +11,27 @@ describe("startArgumentsOf", () => {
     assert.deepEqual(startArgumentsOf(["--weave", WEAVE, "--port", "8080"]), {
       weave: WEAVE,
       port: 8080,
+      broker: "memory",
     });
   });
 
+  it("takes the broker of a test that started the process", () => {
+    assert.deepEqual(startArgumentsOf(["--weave", WEAVE, "--broker", "stdio"]), {
+      weave: WEAVE,
+      port: 0,
+      broker: "stdio",
+    });
+  });
+
+  it("refuses a broker it does not know", () => {
+    assert.match(
+      String(startArgumentsOf(["--weave", WEAVE, "--broker", "kafka"])),
+      /memory or stdio, not kafka/,
+    );
+  });
+
   it("lets the system choose the port when none is given", () => {
-    assert.deepEqual(startArgumentsOf(["--weave", WEAVE]), { weave: WEAVE, port: 0 });
+    assert.deepEqual(startArgumentsOf(["--weave", WEAVE]), { weave: WEAVE, port: 0, broker: "memory" });
   });
 
   it("answers a missing weave file with a text", () => {

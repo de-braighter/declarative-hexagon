@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
 import { fileURLToPath } from "node:url";
+import { memoryBrokerOf } from "@de-braighter/hexagon-messages";
 import { endpointOf, type Request } from "@de-braighter/hexagon-rest";
 import { servedApplicationOf } from "../src/weave.ts";
 
@@ -18,7 +19,7 @@ const requestOf = (method: string, path: string, body = ""): Request => ({
 
 describe("servedApplicationOf", () => {
   it("serves the catalog: what was created can be read", async () => {
-    const endpoint = endpointOf(servedApplicationOf(CATALOG).servedByPath);
+    const endpoint = endpointOf(servedApplicationOf(CATALOG, memoryBrokerOf()).servedByPath);
     const created = await endpoint(requestOf("POST", "/products", '{"name":"Lamp"}'));
     assert.equal(created.status, 201);
     const id = JSON.parse(created.body ?? "{}").id;
@@ -26,21 +27,22 @@ describe("servedApplicationOf", () => {
     assert.deepEqual(JSON.parse(read.body ?? "{}"), { id, name: "Lamp" });
   });
 
-  it("names what it leaves out, such as the messages of the catalog", () => {
-    assert.deepEqual(servedApplicationOf(CATALOG).omissions, [
-      "/products: sends and receives no messages, since this build has no broker yet",
-    ]);
+  it("sends what the catalog created on its channel, once it is stored", async () => {
+    const broker = memoryBrokerOf();
+    const endpoint = endpointOf(servedApplicationOf(CATALOG, broker).servedByPath);
+    const created = await endpoint(requestOf("POST", "/products", '{"name":"Lamp"}'));
+    assert.deepEqual(broker.published("product.created"), [JSON.parse(created.body ?? "{}")]);
   });
 
   it("refuses what it cannot serve yet, such as the rule bindings of the shop", () => {
-    assert.throws(() => servedApplicationOf(SHOP), /cannot serve this yet/);
+    assert.throws(() => servedApplicationOf(SHOP, memoryBrokerOf()), /cannot serve this yet/);
   });
   it("refuses a format it does not check as Java does, rather than let it pass unchecked", () => {
-    assert.throws(() => servedApplicationOf(FORMATS), /the format idn-email of 'mail'/);
+    assert.throws(() => servedApplicationOf(FORMATS, memoryBrokerOf()), /the format idn-email of 'mail'/);
   });
   it("refuses a list and an object, which the Java build keeps", () => {
     assert.throws(
-      () => servedApplicationOf(NESTED),
+      () => servedApplicationOf(NESTED, memoryBrokerOf()),
       /cannot serve this yet:\n- \/boxes: the list or object 'tags'\n- \/boxes: the list or object 'note'\n- \/boxes: the list or object 'address'$/,
     );
   });

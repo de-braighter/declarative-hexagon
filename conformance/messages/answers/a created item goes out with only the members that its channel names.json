@@ -1,0 +1,8 @@
+[ {
+  "status" : 201,
+  "body" : "{\"title\":\"Lamp\",\"rank\":2,\"price\":100,\"id\":\"{0}\"}",
+  "published" : {
+    "note.announced" : [ "{\"title\":\"Lamp\",\"price\":100,\"id\":\"{0}\"}" ]
+  },
+  "failures" : [ ]
+} ]

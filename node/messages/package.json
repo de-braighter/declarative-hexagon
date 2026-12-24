@@ -1,0 +1,14 @@
+{
+  "name": "@de-braighter/hexagon-messages",
+  "private": true,
+  "description": "Driving and driven adapter: messages of the AsyncAPI contract, received from and sent to a broker.",
+  "license": "Apache-2.0",
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "dependencies": {
+    "@de-braighter/hexagon-core": "*",
+    "@de-braighter/hexagon-flow": "*"
+  }
+}

@@ -1,0 +1,340 @@
+{
+  "javaCommit": "b2b9dc0",
+  "cases": [
+    {
+      "name": "a received create keeps the id of the message and drops unknown and read-only members",
+      "weave": "conformance/messages/fixtures/notes/weave.yaml",
+      "steps": [
+        {
+          "publish": "note.created",
+          "payload": {
+            "id": "n1",
+            "title": "Lamp",
+            "stamp": "set by a sender",
+            "colour": "red"
+          }
+        },
+        {
+          "request": {
+            "method": "GET",
+            "path": "/notes/n1"
+          }
+        }
+      ]
+    },
+    {
+      "name": "a received create without an id fails by its schema, since the contract asks for one",
+      "weave": "conformance/messages/fixtures/notes/weave.yaml",
+      "steps": [
+        {
+          "publish": "note.created",
+          "payload": {
+            "title": "Chair"
+          }
+        },
+        {
+          "request": {
+            "method": "GET",
+            "path": "/notes"
+          }
+        }
+      ],
+      "words": false
+    },
+    {
+      "name": "a received message that breaks its schema fails and stores nothing",
+      "weave": "conformance/messages/fixtures/notes/weave.yaml",
+      "steps": [
+        {
+          "publish": "note.created",
+          "payload": {
+            "id": "n1"
+          }
+        },
+        {
+          "publish": "note.created",
+          "payload": {
+            "id": "n2",
+            "title": 5
+          }
+        },
+        {
+          "request": {
+            "method": "GET",
+            "path": "/notes"
+          }
+        }
+      ],
+      "words": false
+    },
+    {
+      "name": "a received update replaces the item and drops what it does not name",
+      "weave": "conformance/messages/fixtures/notes/weave.yaml",
+      "steps": [
+        {
+          "publish": "note.created",
+          "payload": {
+            "id": "n1",
+            "title": "Lamp",
+            "rank": 2
+          }
+        },
+        {
+          "publish": "note.changed",
+          "payload": {
+            "id": "n1",
+            "title": "Chair",
+            "tag": "home"
+          }
+        },
+        {
+          "request": {
+            "method": "GET",
+            "path": "/notes/n1"
+          }
+        }
+      ]
+    },
+    {
+      "name": "a received update of an unknown id fails as not found",
+      "weave": "conformance/messages/fixtures/notes/weave.yaml",
+      "steps": [
+        {
+          "publish": "note.changed",
+          "payload": {
+            "id": "unknown",
+            "title": "Chair"
+          }
+        },
+        {
+          "request": {
+            "method": "GET",
+            "path": "/notes"
+          }
+        }
+      ]
+    },
+    {
+      "name": "a received delete removes the item",
+      "weave": "conformance/messages/fixtures/notes/weave.yaml",
+      "steps": [
+        {
+          "publish": "note.created",
+          "payload": {
+            "id": "n1",
+            "title": "Lamp"
+          }
+        },
+        {
+          "publish": "note.removed",
+          "payload": {
+            "id": "n1"
+          }
+        },
+        {
+          "request": {
+            "method": "GET",
+            "path": "/notes/n1"
+          }
+        }
+      ]
+    },
+    {
+      "name": "a received delete without an id fails as not found for the empty id",
+      "weave": "conformance/messages/fixtures/notes/weave.yaml",
+      "steps": [
+        {
+          "publish": "note.created",
+          "payload": {
+            "id": "n1",
+            "title": "Lamp"
+          }
+        },
+        {
+          "publish": "note.removed",
+          "payload": {}
+        },
+        {
+          "request": {
+            "method": "GET",
+            "path": "/notes"
+          }
+        }
+      ]
+    },
+    {
+      "name": "a received delete whose id is a number fails by its schema",
+      "weave": "conformance/messages/fixtures/notes/weave.yaml",
+      "steps": [
+        {
+          "publish": "note.created",
+          "payload": {
+            "id": "7",
+            "title": "Lamp"
+          }
+        },
+        {
+          "publish": "note.removed",
+          "payload": {
+            "id": 7
+          }
+        },
+        {
+          "request": {
+            "method": "GET",
+            "path": "/notes/7"
+          }
+        }
+      ],
+      "words": false
+    },
+    {
+      "name": "a second received create of the same id fails and keeps the first",
+      "weave": "conformance/messages/fixtures/notes/weave.yaml",
+      "steps": [
+        {
+          "publish": "note.created",
+          "payload": {
+            "id": "n1",
+            "title": "Lamp"
+          }
+        },
+        {
+          "publish": "note.created",
+          "payload": {
+            "id": "n1",
+            "title": "Chair"
+          }
+        },
+        {
+          "request": {
+            "method": "GET",
+            "path": "/notes/n1"
+          }
+        }
+      ],
+      "words": false
+    },
+    {
+      "name": "a received decimal keeps its value, written as the store writes it",
+      "weave": "conformance/messages/fixtures/notes/weave.yaml",
+      "steps": [
+        {
+          "publish": "note.created",
+          "payload": {
+            "id": "n1",
+            "title": "Pen",
+            "price": 12345678901234567.890
+          }
+        },
+        {
+          "request": {
+            "method": "GET",
+            "path": "/notes/n1"
+          }
+        }
+      ]
+    },
+    {
+      "name": "a created item goes out with only the members that its channel names",
+      "weave": "conformance/messages/fixtures/notes/weave.yaml",
+      "steps": [
+        {
+          "request": {
+            "method": "POST",
+            "path": "/notes",
+            "body": "{\"title\":\"Lamp\",\"rank\":2,\"price\":100.0}"
+          }
+        }
+      ]
+    },
+    {
+      "name": "an update whose message breaks its channel is stored, answers 400 and sends nothing",
+      "weave": "conformance/messages/fixtures/notes/weave.yaml",
+      "steps": [
+        {
+          "request": {
+            "method": "POST",
+            "path": "/notes",
+            "body": "{\"title\":\"Lamp\"}"
+          }
+        },
+        {
+          "request": {
+            "method": "PUT",
+            "path": "/notes/{0}",
+            "body": "{\"title\":\"Chair\"}"
+          }
+        },
+        {
+          "request": {
+            "method": "GET",
+            "path": "/notes/{0}"
+          }
+        }
+      ],
+      "words": false
+    },
+    {
+      "name": "an update whose message keeps to its channel sends the members it names",
+      "weave": "conformance/messages/fixtures/notes/weave.yaml",
+      "steps": [
+        {
+          "request": {
+            "method": "POST",
+            "path": "/notes",
+            "body": "{\"title\":\"Lamp\"}"
+          }
+        },
+        {
+          "request": {
+            "method": "PUT",
+            "path": "/notes/{0}",
+            "body": "{\"title\":\"Chair\",\"tag\":\"home\"}"
+          }
+        }
+      ]
+    },
+    {
+      "name": "a refused create sends nothing",
+      "weave": "conformance/messages/fixtures/notes/weave.yaml",
+      "steps": [
+        {
+          "request": {
+            "method": "POST",
+            "path": "/notes",
+            "body": "{\"rank\":1}"
+          }
+        }
+      ],
+      "words": false
+    },
+    {
+      "name": "an item that a request created can be changed by a message, which sends on in turn",
+      "weave": "conformance/messages/fixtures/notes/weave.yaml",
+      "steps": [
+        {
+          "request": {
+            "method": "POST",
+            "path": "/notes",
+            "body": "{\"title\":\"Lamp\"}"
+          }
+        },
+        {
+          "publish": "note.changed",
+          "payload": {
+            "id": "{0}",
+            "title": "Desk",
+            "tag": "office"
+          }
+        },
+        {
+          "request": {
+            "method": "GET",
+            "path": "/notes/{0}"
+          }
+        }
+      ]
+    }
+  ]
+}
