@@ -3,7 +3,7 @@
 // A definition is judged against it when it is stored, so a path that the data will not hold is
 // found before a print.
 
-import { isRecord } from "./record.ts";
+import { isRecord, refuseTooDeep } from "./record.ts";
 
 /** A value: a text, a number, a truth value, or a day as `2026-12-21`. */
 export const Kind = { text: "text", number: "number", boolean: "boolean", day: "day" } as const;
@@ -37,6 +37,11 @@ const kindOf = (shape: string) =>
 
 /** Reads a shape where it enters, such as from a file, and names the place of what is none. */
 export function readShape(raw: unknown, where = "shape"): Shape {
+  refuseTooDeep(raw, where);
+  return shapeAt(raw, where);
+}
+
+function shapeAt(raw: unknown, where: string): Shape {
   if (raw === OPEN) {
     return OPEN;
   }
@@ -47,11 +52,11 @@ export function readShape(raw: unknown, where = "shape"): Shape {
     if (raw.length !== 1) {
       throw new Error(`${where}: a list is written as [row], with the shape of one row`);
     }
-    return [readShape(raw[0], `${where}[]`)];
+    return [shapeAt(raw[0], `${where}[]`)];
   }
   if (raw !== null && typeof raw === "object") {
     return Object.fromEntries(
-      Object.entries(raw).map(([name, member]) => [name, readShape(member, `${where}.${name}`)]),
+      Object.entries(raw).map(([name, member]) => [name, shapeAt(member, `${where}.${name}`)]),
     );
   }
   throw new Error(

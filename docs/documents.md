@@ -105,7 +105,8 @@ A build that knows the shape reads a value that the item leaves out as no value.
 The cases cannot hold a key that is a whole number out of its place, since JavaScript moves such a key before the others when it reads a file. Java reads a definition and a shape in that order too, and a test of its own holds that.
 An expression may nest brackets, calls and signs 100 deep; deeper, both refuse it with the same words.
 The objects and lists of a definition, a theme, a shape and the data may lie 100 deep in one another; deeper, both refuse the value as `nested too deep` before they read it.
-A text is read in a time that grows with its length, also a text of many `{` that never close. A test in each implementation holds that for 200,000 of them.
+A test in each implementation reads texts of 200,000 signs within 5 seconds: opening brackets that never close, spaces before another sign, and values. That is a bound for these texts, not a proof for every text.
+A value that holds one part many times, or itself, is walked once for its depth, so data of a host with such links is built as before.
 The start of a Java application still judges against the contract, whose shape names no value that may be none. There the trial with the required properties alone finds a comparison of such a value, and not the reading before it.
 The builder for Node.js also knows the definitions that compute, which portloom's own runtime took. A host of this project builds with the core.
 

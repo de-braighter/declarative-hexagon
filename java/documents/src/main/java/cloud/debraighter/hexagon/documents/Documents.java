@@ -526,12 +526,14 @@ public final class Documents {
   }
 
   /** The runs of one line. Neighbours of one look are one run, so the model does not show where a value was filled in. */
+  @SuppressWarnings("unchecked") // a run of the model is a map that push has built
   private static List<Object> runs(String line, Scope scope, Context context) {
     List<Object> runs = new ArrayList<>();
     boolean[] look = new boolean[2]; // bold, italic
     int closed = closedLength(line);
     runs(runs, look, INLINE, line.substring(0, closed), scope, context);
     runs(runs, look, LOOK, line.substring(closed), scope, context);
+    for (Object run : runs) ((Map<String, Object>) run).compute("text", (name, text) -> text.toString());
     return runs;
   }
 
@@ -562,17 +564,18 @@ public final class Documents {
     }
   }
 
+  /** Adds to the runs of a line. A run gathers its text in a builder until the line is read, so a long line is copied once. */
   @SuppressWarnings("unchecked") // a run of the model is a map that this method has built
   private static void push(List<Object> runs, String text, String page, boolean[] look) {
     Map<String, Object> run = new LinkedHashMap<>();
-    run.put("text", text);
+    run.put("text", new StringBuilder(text));
     if (page != null) run.put("page", page);
     if (look[0]) run.put("bold", true);
     if (look[1]) run.put("italic", true);
     Map<String, Object> last = runs.isEmpty() ? null : (Map<String, Object>) runs.get(runs.size() - 1);
     boolean sameLook = last != null && page == null && !last.containsKey("page")
         && last.containsKey("bold") == look[0] && last.containsKey("italic") == look[1];
-    if (sameLook) last.put("text", last.get("text") + text);
+    if (sameLook) ((StringBuilder) last.get("text")).append(text);
     else runs.add(run);
   }
 

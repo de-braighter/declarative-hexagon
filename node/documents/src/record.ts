@@ -32,13 +32,21 @@ const membersOf = (container: Entries | unknown[]): (Entries | unknown[])[] =>
 /**
  * Refuses a value whose objects and lists lie deeper in one another than a reader may follow. It
  * walks level by level, so a value of any depth is refused by these words and not by the stack.
+ * An object or a list is walked once, where it is first met: a value that holds one twice, or
+ * itself, costs no more and is not refused for that.
  */
 export function refuseTooDeep(value: unknown, what: string): void {
-  let level = [value].filter(isContainer);
+  const met = new Set<unknown>();
+  const isMetFirst = (container: unknown): boolean => {
+    const isNew = !met.has(container);
+    met.add(container);
+    return isNew;
+  };
+  let level = [value].filter(isContainer).filter(isMetFirst);
   for (let depth = 1; level.length > 0; depth += 1) {
     if (depth > MOST_NESTED) {
       throw new Error(`${what}: nested too deep`);
     }
-    level = level.flatMap(membersOf);
+    level = level.flatMap(membersOf).filter(isMetFirst);
   }
 }

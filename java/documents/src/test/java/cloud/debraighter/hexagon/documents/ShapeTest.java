@@ -57,14 +57,4 @@ class ShapeTest {
     assertEquals("shape.9: expected text, number, boolean, day, each with ? where the data may hold none, an object of members, [row] or any", mistake);
   }
 
-  /** A text of opening brackets alone was read once per bracket, so a long one stalled the store of a definition. */
-  @Test
-  void aTextOfManyOpeningBracketsIsReadInATimeThatGrowsWithItsLength() {
-    String brackets = "{".repeat(200_000);
-    Map<String, Object> definition = Map.of("title", brackets, "body", List.of(brackets, Map.of("fields", List.of("{name} " + brackets))), "header", "*" + brackets + "*");
-    org.junit.jupiter.api.Assertions.assertTimeout(java.time.Duration.ofSeconds(5), () -> {
-      Documents.check(definition, Map.of("name", "text"), null, null);
-      assertEquals(brackets, Documents.model(definition, Map.of("name", "N"), null, null).get("title"));
-    });
-  }
 }

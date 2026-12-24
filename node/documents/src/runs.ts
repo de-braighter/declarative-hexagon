@@ -51,7 +51,7 @@ function runOf(part: string, look: Look, scope: Scope, context: Context): Run {
   return { text, ...lookOf(look) };
 }
 
-function partsOf(text: string): string[] {
+function wordsAndMarksOf(text: string): string[] {
   const closedLength = closedLengthOf(text);
   return [...text.slice(0, closedLength).split(PARTS), ...text.slice(closedLength).split(LOOK_PARTS)];
 }
@@ -60,7 +60,7 @@ function partsOf(text: string): string[] {
 export function runsOf(text: string, scope: Scope, context: Context): Run[] {
   const runs: Run[] = [];
   const look: Look = { bold: false, italic: false };
-  for (const part of partsOf(text)) {
+  for (const part of wordsAndMarksOf(text)) {
     if (part === BOLD) {
       look.bold = !look.bold;
     } else if (part === ITALIC) {

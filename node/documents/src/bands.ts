@@ -34,8 +34,11 @@ function piecesOf(line: string): string[] {
     const sign = line.charAt(at);
     const closing = sign === OPENING && at < closedLength ? line.indexOf(CLOSING, at) : -1;
     const end = closing < 0 ? at + 1 : closing + 1;
-    if (sign === BAR || (sign === OPENING && closing < 0)) {
-      pieces.push(piece, sign === BAR ? BAR : "");
+    if (sign === BAR) {
+      pieces.push(piece, BAR);
+      piece = "";
+    } else if (sign === OPENING && closing < 0) {
+      pieces.push(piece);
       piece = "";
     } else {
       piece += line.slice(at, end);
