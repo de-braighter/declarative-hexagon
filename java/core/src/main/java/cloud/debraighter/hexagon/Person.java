@@ -5,6 +5,11 @@ public interface Person {
   /** For people to read, such as in a history. It does not have to be unique. */
   String name();
 
+  /** Tells this person from everybody else. Where names are not unique, the sign-in has to know better. */
+  default String id() {
+    return name();
+  }
+
   /** Asked only for roles that the contract names. */
   boolean has(String role);
 }
