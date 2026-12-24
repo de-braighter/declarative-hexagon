@@ -1,0 +1,19 @@
+[ {
+  "status" : 400,
+  "headers" : {
+    "Content-Type" : "application/problem+json"
+  },
+  "body" : "{\"status\":400,\"detail\":\": has a missing property 'reason' which is dependent required because 'discount' is present\",\"errors\":[{\"property\":\"discount\",\"message\":\"has a missing property 'reason' which is dependent required because 'discount' is present\",\"at\":\"\"}]}"
+}, {
+  "status" : 400,
+  "headers" : {
+    "Content-Type" : "application/problem+json"
+  },
+  "body" : "{\"status\":400,\"detail\":\": property 'a/b~c' is not defined in the schema and the schema does not allow additional properties\",\"errors\":[{\"property\":\"a/b~c\",\"message\":\"property 'a/b~c' is not defined in the schema and the schema does not allow additional properties\",\"at\":\"/a~1b~0c\"}]}"
+}, {
+  "status" : 201,
+  "headers" : {
+    "Content-Type" : "application/json"
+  },
+  "body" : "{\"discount\":10,\"reason\":\"old\",\"id\":\"{1}\"}"
+} ]

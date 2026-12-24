@@ -8,3 +8,7 @@ export interface Mistake {
   readonly at?: string;
   readonly message: string;
 }
+
+/** What a check judges. Only a mistake in a body has a place to name. */
+export const Judged = { body: "body", parameters: "parameters" } as const;
+export type Judged = (typeof Judged)[keyof typeof Judged];

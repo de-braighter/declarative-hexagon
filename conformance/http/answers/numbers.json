@@ -39,7 +39,7 @@
   "headers" : {
     "Content-Type" : "application/problem+json"
   },
-  "body" : "{\"status\":400,\"detail\":\"'rank' is out of range\",\"errors\":[{\"property\":\"rank\",\"message\":\"is out of range\"}]}"
+  "body" : "{\"status\":400,\"detail\":\"'/rank' is out of range\",\"errors\":[{\"property\":\"rank\",\"message\":\"is out of range\",\"at\":\"/rank\"}]}"
 }, {
   "status" : 201,
   "headers" : {

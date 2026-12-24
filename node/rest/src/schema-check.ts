@@ -3,7 +3,7 @@ import { HttpStatus, Problem, type PropertyError } from "@de-braighter/hexagon-f
 import type { ErrorObject, ValidateFunction } from "ajv";
 import { Ajv2020 } from "ajv/dist/2020.js";
 import { isFullDate } from "./full-date.ts";
-import type { Mistake } from "./mistake.ts";
+import { Judged, type Mistake } from "./mistake.ts";
 import { pointerOf } from "./pointer.ts";
 
 /**
@@ -22,10 +22,6 @@ export type Check = (value: Json) => void;
 
 /** Mistakes that a check finds beside the schema, such as the bounds of a number judged on every digit. */
 export type MoreMistakes = (value: Json) => readonly Mistake[];
-
-/** What a check judges. Only a mistake in a body has a place to name. */
-export const Judged = { body: "body", parameters: "parameters" } as const;
-export type Judged = (typeof Judged)[keyof typeof Judged];
 
 const NO_MORE_MISTAKES: MoreMistakes = () => [];
 
@@ -69,10 +65,15 @@ const mistakeOf = (mistake: ErrorObject): Mistake => {
   return property === undefined ? { path, message } : { path, property, at: placeOf(mistake), message };
 };
 
+/** A property that asks for another one is there, so its mistake lies in the object that holds both. */
+const DEPENDENT_REQUIRED = "dependentRequired";
+
 /** A missing or an unknown property is reported at its own place, although no value stands there. */
 const placeOf = (mistake: ErrorObject): string => {
   const named = namedPropertyOf(mistake);
-  return named === undefined ? mistake.instancePath : mistake.instancePath + pointerOf([named]);
+  return named === undefined || mistake.keyword === DEPENDENT_REQUIRED
+    ? mistake.instancePath
+    : mistake.instancePath + pointerOf([named]);
 };
 
 const propertyErrorsOf = ({ property, message, at }: Mistake, judged: Judged): PropertyError[] => {
@@ -92,7 +93,10 @@ const propertyOf = (mistake: ErrorObject): string | undefined => {
 
 const namedPropertyOf = (mistake: ErrorObject): string | undefined => {
   // ajv types the parameters of a mistake by its keyword; read as a record they are only looked at, never trusted.
-  const { missingProperty, additionalProperty } = mistake.params as Record<string, unknown>;
+  const { property, missingProperty, additionalProperty } = mistake.params as Record<string, unknown>;
+  if (mistake.keyword === DEPENDENT_REQUIRED) {
+    return typeof property === "string" ? property : undefined;
+  }
   return [missingProperty, additionalProperty].find((named) => typeof named === "string");
 };
 
