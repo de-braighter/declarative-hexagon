@@ -45,6 +45,9 @@ final class Requests implements Scenarios.Way {
     /** The tag of a person who has never seen the item. It fits no version. */
     private static final String NEVER_SEEN = "\"never-seen\"";
 
+    private static final int INVALID = 400;
+    private static final int GONE = 404;
+
     private final Weaver.Application application;
     private final RestEndpoint endpoint;
     private final Map<String, String> ids = new HashMap<>();
@@ -70,7 +73,7 @@ final class Requests implements Scenarios.Way {
       Resource resource = application.resources().get(step.at()).resource();
       boolean changes = step.item() != null && step.operation() != Operation.READ;
       List<String> who = Arrays.asList(step.as(), step.item());
-      if (changes && !seen.containsKey(who)) look(resource, step.as(), step.item());
+      Answer looked = changes && !seen.containsKey(who) ? look(resource, step.as(), step.item()) : null;
       Seen before = changes ? seen.get(who) : null;
 
       String path = step.at() + (step.item() == null ? "" : "/" + ids.get(step.item()))
@@ -80,6 +83,8 @@ final class Requests implements Scenarios.Way {
         headers.put("if-match", before == null || before.tag() == null ? NEVER_SEEN : before.tag());
       }
       Answer answer = send(step.as(), step.operation(), path, query(step), headers, body(resource, step, before));
+      // Who has never seen an item that is gone has no form to fill, so an empty one is not what is wrong.
+      if (answer.status() == INVALID && looked != null && looked.status() == GONE) answer = looked;
       JsonNode body = answer.body() == null || answer.body().length == 0 ? null : JSON.readTree(answer.body());
       String failure = step.refused() == 0 ? accepted(step, answer, body) : refused(step, answer, body);
       if (failure != null || step.refused() != 0) return failure;
@@ -96,14 +101,19 @@ final class Requests implements Scenarios.Way {
       return null;
     }
 
-    /** What a person sees of an item now, if there is a way to see it. Whoever has seen it before remembers that. */
-    private void look(Resource resource, String as, String item) throws IOException {
+    /**
+     * What a person sees of an item now. Whoever has seen it before remembers that.
+     *
+     * @return the answer, or null if the contract has no way to see one
+     */
+    private Answer look(Resource resource, String as, String item) throws IOException {
       List<String> who = Arrays.asList(as, item);
-      if (!resource.operations().contains(Operation.READ)) return;
+      if (!resource.operations().contains(Operation.READ)) return null;
       Answer answer = send(as, Operation.READ, resource.path() + "/" + ids.get(item), null, Map.of(), null);
       if (answer.status() == Operation.READ.status) {
         seen.put(who, new Seen((ObjectNode) JSON.readTree(answer.body()), answer.headers().get("ETag")));
       }
+      return answer;
     }
 
     private Answer send(String as, Operation<?, ?> operation, String path, String query, Map<String, String> more, ObjectNode body)

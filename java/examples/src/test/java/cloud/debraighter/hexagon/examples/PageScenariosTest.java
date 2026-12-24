@@ -17,6 +17,7 @@ import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.condition.EnabledIfEnvironmentVariable;
 import org.junit.jupiter.api.io.TempDir;
 import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.CsvSource;
 import org.junit.jupiter.params.provider.ValueSource;
 
 /** The page keeps the same promises as the service, in a real browser. */
@@ -62,8 +63,8 @@ class PageScenariosTest {
 
   /** Nothing is offered for an item that is gone, and that says nothing about the person or the state. */
   @ParameterizedTest
-  @ValueSource(ints = {403, 409})
-  void anItemThatIsGoneIsNoOtherRefusal(int refused, @TempDir Path directory) throws IOException {
+  @CsvSource({"403, '{ as: Lea, do: list, at: /expenses }'", "409, '{ as: Lea, do: list, at: /expenses }'", "409, '{ as: Lea, do: read, item: bus }'"})
+  void anItemThatIsGoneIsNoOtherRefusal(int refused, String before, @TempDir Path directory) throws IOException {
     Files.copy(EXAMPLES.resolve("expenses/persons.yaml"), directory.resolve("persons.yaml"));
     Path scenarios = Files.writeString(directory.resolve("scenarios.yaml"), """
         persons: persons.yaml
@@ -73,11 +74,12 @@ class PageScenariosTest {
             - { as: Lea, do: approve, item: train }
             - { as: Sam, do: list, at: /expenses }
             - { as: Sam, do: create, at: /expenses, with: { title: Bus, amount: 1 }, name: bus }
+            - BEFORE
             - { as: Sam, do: delete, item: bus }
             - { as: Lea, do: approve, item: bus, refused: REFUSED }
-        """.replace("REFUSED", "" + refused));
+        """.replace("REFUSED", "" + refused).replace("BEFORE", before));
     String failure = results(scenarios, "expenses").getFirst().failure();
-    assertTrue(failure != null && failure.startsWith("step 6"), failure);
+    assertTrue(failure != null && failure.startsWith("step 7"), failure);
   }
 
   private static void run(Path scenarios, String example) throws IOException {

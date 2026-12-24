@@ -201,7 +201,10 @@ final class PageVisit implements Scenarios.Way {
       expect(save != null, "the page does not offer to change it" + reasons(tab, "main"));
       if (!fill(tab, "main", page(step.at()).get("fields"), step)) return;
       send(tab, save);
-      if (refused(tab, "main", step, page(step.at()).get("fields"))) return;
+      if (refused(tab, "main", step, page(step.at()).get("fields"))) {
+        agreeOnItem(step, tab);
+        return;
+      }
       done(tab, "main", "Saved");
       if (step.then() != null) compare(tab, step);
     }
@@ -225,6 +228,7 @@ final class PageVisit implements Scenarios.Way {
         send(tab, tab.find("dialog", "button", label));
       }
       if (refused(tab, part, step, fields)) {
+        agreeOnItem(step, tab);
         if (step.refused() == 409) {
           Tab now = open(step.as(), step.at() + "/" + ids.get(step.item()));
           expect(now.find("main", "button", label) == null, "the page offers " + label + " in a state that does not allow it");
@@ -317,8 +321,19 @@ final class PageVisit implements Scenarios.Way {
 
     /** Whether the page is right not to offer it. An item that is gone is another reason than the person or the state. */
     private boolean isWithheld(Step step, Tab tab) {
-      int seen = tab.value("fetch(" + quoted(step.at() + "/" + ids.get(step.item())) + ").then(answer => answer.status)").asInt();
+      int seen = status(step, tab);
       return step.refused() == 404 ? seen == 404 : step.refused() == 409 ? seen == 200 : isAboutPerson(step) && seen != 404;
+    }
+
+    /** What the service answers to this person who asks for the item. */
+    private int status(Step step, Tab tab) {
+      return tab.value("fetch(" + quoted(step.at() + "/" + ids.get(step.item())) + ").then(answer => answer.status)").asInt();
+    }
+
+    /** A page that was open before shows any reason in the same way, so whether the item is gone needs a question of its own. */
+    private void agreeOnItem(Step step, Tab tab) {
+      boolean gone = status(step, tab) == 404;
+      expect(gone == (step.refused() == 404), gone ? "the item is gone" : "the item is still there");
     }
 
     private static String reasons(Tab tab, String part) {
