@@ -11,7 +11,7 @@ import {
 
 /** The shared cases of the rules, read where both builds read them. */
 export const RULES = fileURLToPath(new URL("../../../conformance/rules/", import.meta.url));
-const EXAMPLES = fileURLToPath(new URL("../../../example/", import.meta.url));
+export const EXAMPLES = fileURLToPath(new URL("../../../example/", import.meta.url));
 
 export interface SharedCase {
   readonly library: string;

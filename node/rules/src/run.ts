@@ -1,15 +1,19 @@
 import { evaluate } from "./evaluate.ts";
 import { InvalidRule, require } from "./invalid.ts";
 import type { Plan } from "./plan.ts";
-import { validate } from "./type.ts";
+import { type Type, validate } from "./type.ts";
 import { booleanOf, type Value } from "./value.ts";
 
-export function bindingsOf(plan: Plan, facts: ReadonlyMap<string, Value>): Map<string, Value> {
-  const names = [...plan.inputs.keys()];
+/** The facts checked against a map of input types, exactly these names, as Java's Kernel.bind checks them. */
+export function bindingsOfInputs(
+  inputs: ReadonlyMap<string, Type>,
+  facts: ReadonlyMap<string, Value>,
+): Map<string, Value> {
+  const names = [...inputs.keys()];
   const isExact = facts.size === names.length && names.every((name) => facts.has(name));
   require(isExact, `expected exactly these inputs: [${names.join(", ")}]`);
   const bindings = new Map<string, Value>();
-  for (const [name, type] of plan.inputs) {
+  for (const [name, type] of inputs) {
     const fact = facts.get(name) ?? null;
     try {
       validate(type, fact);
@@ -20,6 +24,9 @@ export function bindingsOf(plan: Plan, facts: ReadonlyMap<string, Value>): Map<s
   }
   return bindings;
 }
+
+export const bindingsOf = (plan: Plan, facts: ReadonlyMap<string, Value>): Map<string, Value> =>
+  bindingsOfInputs(plan.inputs, facts);
 
 /** Runs a compiled rule on its facts: contracts, guard, derivations in order, value and return contract. */
 export function run(plan: Plan, facts: ReadonlyMap<string, Value>): Value {
