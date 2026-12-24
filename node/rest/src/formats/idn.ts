@@ -57,6 +57,11 @@ const asciiLabelOf = (label: string): string | undefined => {
   if (!isAscii(prepared) && prepared.toLowerCase().startsWith(ACE_PREFIX)) {
     return undefined;
   }
+  // Punycode writes at least one sign per code point, so a longer label is refused before its encoding, whose time
+  // grows with the square of a label.
+  if ([...prepared].length > MOST_LABEL_LENGTH) {
+    return undefined;
+  }
   const ascii = isAscii(prepared) ? prepared : ACE_PREFIX + punycodeOf(prepared).toLowerCase();
   return ascii.length > MOST_LABEL_LENGTH ? undefined : ascii;
 };

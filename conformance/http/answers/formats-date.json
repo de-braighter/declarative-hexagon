@@ -46,4 +46,94 @@
     "Content-Type" : "application/problem+json"
   },
   "body" : "{\"status\":400,\"detail\":\"/date: does not match the date pattern must be a valid RFC 3339 full-date\",\"errors\":[{\"property\":\"date\",\"message\":\"does not match the date pattern must be a valid RFC 3339 full-date\"}]}"
+}, {
+  "status" : 201,
+  "headers" : {
+    "Content-Type" : "application/json"
+  },
+  "body" : "{\"date\":\"+02024-01-01\",\"id\":\"{2}\"}"
+}, {
+  "status" : 201,
+  "headers" : {
+    "Content-Type" : "application/json"
+  },
+  "body" : "{\"date\":\"+00000-01-01\",\"id\":\"{3}\"}"
+}, {
+  "status" : 201,
+  "headers" : {
+    "Content-Type" : "application/json"
+  },
+  "body" : "{\"date\":\"+002024-02-29\",\"id\":\"{4}\"}"
+}, {
+  "status" : 400,
+  "headers" : {
+    "Content-Type" : "application/problem+json"
+  },
+  "body" : "{\"status\":400,\"detail\":\"/date: does not match the date pattern must be a valid RFC 3339 full-date\",\"errors\":[{\"property\":\"date\",\"message\":\"does not match the date pattern must be a valid RFC 3339 full-date\"}]}"
+}, {
+  "status" : 201,
+  "headers" : {
+    "Content-Type" : "application/json"
+  },
+  "body" : "{\"date\":\"+0000002024-12-31\",\"id\":\"{5}\"}"
+}, {
+  "status" : 201,
+  "headers" : {
+    "Content-Type" : "application/json"
+  },
+  "body" : "{\"date\":\"+0000009999-12-31\",\"id\":\"{6}\"}"
+}, {
+  "status" : 400,
+  "headers" : {
+    "Content-Type" : "application/problem+json"
+  },
+  "body" : "{\"status\":400,\"detail\":\"/date: does not match the date pattern must be a valid RFC 3339 full-date\",\"errors\":[{\"property\":\"date\",\"message\":\"does not match the date pattern must be a valid RFC 3339 full-date\"}]}"
+}, {
+  "status" : 400,
+  "headers" : {
+    "Content-Type" : "application/problem+json"
+  },
+  "body" : "{\"status\":400,\"detail\":\"/date: does not match the date pattern must be a valid RFC 3339 full-date\",\"errors\":[{\"property\":\"date\",\"message\":\"does not match the date pattern must be a valid RFC 3339 full-date\"}]}"
+}, {
+  "status" : 400,
+  "headers" : {
+    "Content-Type" : "application/problem+json"
+  },
+  "body" : "{\"status\":400,\"detail\":\"/date: does not match the date pattern must be a valid RFC 3339 full-date\",\"errors\":[{\"property\":\"date\",\"message\":\"does not match the date pattern must be a valid RFC 3339 full-date\"}]}"
+}, {
+  "status" : 400,
+  "headers" : {
+    "Content-Type" : "application/problem+json"
+  },
+  "body" : "{\"status\":400,\"detail\":\"/date: does not match the date pattern must be a valid RFC 3339 full-date\",\"errors\":[{\"property\":\"date\",\"message\":\"does not match the date pattern must be a valid RFC 3339 full-date\"}]}"
+}, {
+  "status" : 400,
+  "headers" : {
+    "Content-Type" : "application/problem+json"
+  },
+  "body" : "{\"status\":400,\"detail\":\"/date: does not match the date pattern must be a valid RFC 3339 full-date\",\"errors\":[{\"property\":\"date\",\"message\":\"does not match the date pattern must be a valid RFC 3339 full-date\"}]}"
+}, {
+  "status" : 400,
+  "headers" : {
+    "Content-Type" : "application/problem+json"
+  },
+  "body" : "{\"status\":400,\"detail\":\"/date: does not match the date pattern must be a valid RFC 3339 full-date\",\"errors\":[{\"property\":\"date\",\"message\":\"does not match the date pattern must be a valid RFC 3339 full-date\"}]}"
+}, {
+  "status" : 400,
+  "headers" : {
+    "Content-Type" : "application/problem+json"
+  },
+  "body" : "{\"status\":400,\"detail\":\"/date: does not match the date pattern must be a valid RFC 3339 full-date\",\"errors\":[{\"property\":\"date\",\"message\":\"does not match the date pattern must be a valid RFC 3339 full-date\"}]}"
+}, {
+  "status" : 400,
+  "headers" : {
+    "Content-Type" : "application/problem+json"
+  },
+  "body" : "{\"status\":400,\"detail\":\"/date: does not match the date pattern must be a valid RFC 3339 full-date\",\"errors\":[{\"property\":\"date\",\"message\":\"does not match the date pattern must be a valid RFC 3339 full-date\"}]}"
+}, {
+  "status" : 400,
+  "headers" : {
+    "Content-Type" : "application/problem+json"
+  },
+  "body" : "{\"status\":400,\"detail\":\"/date: does not match the date pattern must be a valid RFC 3339 full-date\",\"errors\":[{\"property\":\"date\",\"message\":\"does not match the date pattern must be a valid RFC 3339 full-date\"}]}"
 } ]

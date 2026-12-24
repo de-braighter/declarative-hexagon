@@ -1307,6 +1307,96 @@
           "path": "/forms",
           "body": "{\"date\": \"\"}",
           "words": false
+        },
+        {
+          "method": "POST",
+          "path": "/forms",
+          "body": "{\"date\": \"+02024-01-01\"}",
+          "words": false
+        },
+        {
+          "method": "POST",
+          "path": "/forms",
+          "body": "{\"date\": \"+00000-01-01\"}",
+          "words": false
+        },
+        {
+          "method": "POST",
+          "path": "/forms",
+          "body": "{\"date\": \"+002024-02-29\"}",
+          "words": false
+        },
+        {
+          "method": "POST",
+          "path": "/forms",
+          "body": "{\"date\": \"+0002023-02-29\"}",
+          "words": false
+        },
+        {
+          "method": "POST",
+          "path": "/forms",
+          "body": "{\"date\": \"+0000002024-12-31\"}",
+          "words": false
+        },
+        {
+          "method": "POST",
+          "path": "/forms",
+          "body": "{\"date\": \"+0000009999-12-31\"}",
+          "words": false
+        },
+        {
+          "method": "POST",
+          "path": "/forms",
+          "body": "{\"date\": \"+0000010000-01-01\"}",
+          "words": false
+        },
+        {
+          "method": "POST",
+          "path": "/forms",
+          "body": "{\"date\": \"+12024-01-01\"}",
+          "words": false
+        },
+        {
+          "method": "POST",
+          "path": "/forms",
+          "body": "{\"date\": \"+00000002024-01-01\"}",
+          "words": false
+        },
+        {
+          "method": "POST",
+          "path": "/forms",
+          "body": "{\"date\": \"+2024-01-01\"}",
+          "words": false
+        },
+        {
+          "method": "POST",
+          "path": "/forms",
+          "body": "{\"date\": \"-2024-01-01\"}",
+          "words": false
+        },
+        {
+          "method": "POST",
+          "path": "/forms",
+          "body": "{\"date\": \"-0000-01-01\"}",
+          "words": false
+        },
+        {
+          "method": "POST",
+          "path": "/forms",
+          "body": "{\"date\": \"-02024-01-01\"}",
+          "words": false
+        },
+        {
+          "method": "POST",
+          "path": "/forms",
+          "body": "{\"date\": \"02024-01-01\"}",
+          "words": false
+        },
+        {
+          "method": "POST",
+          "path": "/forms",
+          "body": "{\"date\": \"２０２４-01-01\"}",
+          "words": false
         }
       ]
     },
