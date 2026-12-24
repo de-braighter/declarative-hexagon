@@ -1,0 +1,6 @@
+total:
+  inputs: { lines: "openapi#/components/schemas/Lines" }
+  returns: number
+  fold: lines
+  seed: 0
+  step: acc + item.quantity * item.unitPrice

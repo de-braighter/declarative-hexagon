@@ -27,7 +27,9 @@ export {
   type JsonObject,
   memberOf,
   membersOf,
+  sizeOf,
   textAt,
+  valueAt,
 } from "./json.ts";
 export { modelOf } from "./model.ts";
 export { type Operation, OperationSet, Operations, operationNamed, segmentOf } from "./operation.ts";

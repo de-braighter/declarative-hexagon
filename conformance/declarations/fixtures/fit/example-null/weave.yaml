@@ -1,0 +1,12 @@
+openapi: openapi.yaml
+rules: ../rules.yaml
+resources:
+  /offers:
+    hooks: { usecase.beforeCreate: total, usecase.beforeUpdate: total }
+    ruleBindings:
+      total:
+        rule: total
+        inputs: { lines: proposed.lines }
+        store: { total: $ }
+        checks:
+          - { proposed: { lines: [ { quantity: 3, unitPrice: null }, { quantity: 1, unitPrice: 0.2, note: null } ] }, allowed: true, outputs: { total: 0.5 } }

@@ -279,19 +279,9 @@
         "hooks" : {
           "usecase.beforeUpdate" : "check"
         },
-        "ruleBindings" : {
-          "check" : {
-            "rule" : "short",
-            "inputs" : {
-              "months" : "stored.total"
-            },
-            "allow" : "$",
-            "outputs" : { },
-            "usesStored" : true
-          }
-        }
+        "ruleBindings" : { }
       }
     }
   },
-  "problems" : [ ]
+  "problems" : [ "/items: rule binding 'check': nothing fills 'stored.total' when an item is created" ]
 }

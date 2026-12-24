@@ -11,8 +11,8 @@ import { InvalidRule, require } from "../invalid.ts";
 import { type BoundRule, boundRuleOf, type CompiledRules } from "./binding-of.ts";
 import { inputDescriptionsOf, outputPathsOf } from "./descriptions.ts";
 import { checkExamples } from "./examples.ts";
-import { isRequiredIn } from "./json-values.ts";
-import { readsStored } from "./sources.ts";
+import { isBooleanAt, isRequiredIn, jsonAt } from "./json-values.ts";
+import { readsStored, storedPropertiesOf } from "./sources.ts";
 import { specificationOf } from "./specification.ts";
 
 const POINTS: ReadonlySet<string> = new Set(["usecase.beforeCreate", "usecase.beforeUpdate"]);
@@ -102,6 +102,31 @@ function checkCreateOutputs(resource: Resource, bindings: ReadonlyMap<string, Bo
   }
   require(required.size ===
     0, `required managed outputs must be initialized on create: [${[...required].sort().join(", ")}]`);
+  checkStoredInputs(resource, bindings, create);
+}
+
+/** What a rule reads of the stored item must be there from the start. */
+function checkStoredInputs(
+  resource: Resource,
+  bindings: ReadonlyMap<string, BoundRule>,
+  create: BoundRule | undefined,
+): void {
+  if (![...resource.hooks.values()].every((name) => bindings.has(name))) {
+    return; // Handwritten code may fill what no rule does.
+  }
+  for (const [name, binding] of bindings) {
+    const properties = new Set([...binding.sources.values()].flatMap(storedPropertiesOf));
+    for (const property of [...properties].sort()) {
+      const schema = resource.entry.properties.get(property);
+      const isFilled =
+        !isBooleanAt(schema, "readOnly") ||
+        jsonAt(schema, "default") !== undefined ||
+        property === "id" ||
+        property === resource.state ||
+        create?.outputs.has(property) === true;
+      require(isFilled, `rule binding '${name}': nothing fills 'stored.${property}' when an item is created`);
+    }
+  }
 }
 
 /** What the core keeps of a binding. */

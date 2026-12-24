@@ -12,8 +12,10 @@ import com.fasterxml.jackson.databind.node.JsonNodeFactory;
 import com.fasterxml.jackson.databind.node.ObjectNode;
 import java.math.BigDecimal;
 import java.nio.file.Path;
+import java.util.ArrayList;
 import java.util.Collections;
 import java.util.LinkedHashMap;
+import java.util.List;
 import java.util.Map;
 import java.util.Set;
 import java.util.TreeMap;
@@ -24,7 +26,7 @@ public record RuleBinding(String name, Map<String, Source> inputs, Plan plan, Ru
     VersionedPlan versioned, String allow, Map<String, RuleOutput> outputs, Path archive) {
   public enum Kind { PROPOSED, STORED, CONTEXT, JSON_LOGIC }
 
-  /** A property of the proposal or stored item, or a fixed scalar fact from the weave file. */
+  /** A property of the proposal or stored item, which may be a list, or a fixed scalar fact from the weave file. */
   public record Source(Kind kind, String property, Object value, JsonLogicProvider provider, Map<String, Source> arguments) {
     public Source {
       arguments = Collections.unmodifiableMap(new TreeMap<>(arguments));
@@ -36,8 +38,8 @@ public record RuleBinding(String name, Map<String, Source> inputs, Plan plan, Ru
 
     Object read(ObjectNode proposal, ObjectNode stored) {
       return switch (kind) {
-        case PROPOSED -> scalar(proposal == null ? null : proposal.path(property));
-        case STORED -> scalar(stored == null ? null : stored.path(property));
+        case PROPOSED -> fact(proposal == null ? null : proposal.path(property));
+        case STORED -> fact(stored == null ? null : stored.path(property));
         case CONTEXT -> value;
         case JSON_LOGIC -> {
           Map<String, Object> facts = new LinkedHashMap<>();
@@ -54,6 +56,11 @@ public record RuleBinding(String name, Map<String, Source> inputs, Plan plan, Ru
     void proposedProperties(Set<String> properties) {
       if (kind == Kind.PROPOSED) properties.add(property);
       arguments.values().forEach(source -> source.proposedProperties(properties));
+    }
+
+    void storedProperties(Set<String> properties) {
+      if (kind == Kind.STORED) properties.add(property);
+      arguments.values().forEach(source -> source.storedProperties(properties));
     }
 
     String description() {
@@ -108,6 +115,13 @@ public record RuleBinding(String name, Map<String, Source> inputs, Plan plan, Ru
 
   public boolean usesJsonLogic() {
     return inputs.values().stream().anyMatch(source -> source.kind() == Kind.JSON_LOGIC);
+  }
+
+  /** The properties of the stored item that the rule reads. */
+  Set<String> storedProperties() {
+    Set<String> properties = new TreeSet<>();
+    inputs.values().forEach(source -> source.storedProperties(properties));
+    return properties;
   }
 
   /** The properties of the proposal that the rule reads. Any of them may be the reason of a rejection. */
@@ -212,6 +226,24 @@ public record RuleBinding(String name, Map<String, Source> inputs, Plan plan, Ru
       case Boolean bool -> JsonNodeFactory.instance.booleanNode(bool);
       default -> throw new IllegalArgumentException("Missing or unsupported scalar rule output");
     };
+  }
+
+  /** A fact as a rule takes it. A list or an object goes in as a whole. */
+  static Object fact(JsonNode value) {
+    return value != null && value.isContainerNode() ? inside(value) : scalar(value);
+  }
+
+  private static Object inside(JsonNode value) {
+    if (value.isNull()) return null;
+    if (value.isArray()) {
+      List<Object> entries = new ArrayList<>();
+      value.forEach(entry -> entries.add(inside(entry)));
+      return entries;
+    }
+    if (!value.isObject()) return scalar(value);
+    Map<String, Object> fields = new LinkedHashMap<>();
+    value.properties().forEach(field -> fields.put(field.getKey(), inside(field.getValue())));
+    return fields;
   }
 
   static Object scalar(JsonNode value) {

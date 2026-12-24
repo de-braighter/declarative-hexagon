@@ -7,7 +7,7 @@ import { bindingsOfInputs } from "../run.ts";
 import { Kind, scalarType, type Type } from "../type.ts";
 import type { Value } from "../value.ts";
 import { isBooleanAt, isRequiredIn, jsonAt, kindAt, scalarAt, textAt } from "./json-values.ts";
-import { satisfies } from "./satisfies.ts";
+import { misfitOf } from "./rule-fit.ts";
 
 /** Where a rule input comes from, as Java's RuleBinding.Kind names it. */
 export const SourceKind = {
@@ -110,24 +110,19 @@ function requireSchemaFits(entry: Entry, source: string, expected: Type): void {
     isRequiredIn(entry, property);
   const what = isStored ? "readable" : "writable";
   require(isOffered, `expected a required ${what} non-null source, got '${source}'`);
-  const kind = textAt(schema, "type");
-  require(isCompatible(
-    expected.kind,
-    kind,
-  ), `incompatible source '${source}' for ${expected.kind.toUpperCase()}`);
-  require(satisfies(schema, expected), `source '${source}' allows values outside the rule input contract`);
-}
-
-function isCompatible(expected: Kind, kind: string): boolean {
-  if (expected === Kind.number) {
-    return kind === Kind.number || kind === Kind.integer;
-  }
-  return expected !== Kind.array && expected !== Kind.object && kind === expected;
+  const misfit = misfitOf(schema, expected, entry.schema);
+  require(misfit === undefined, `source '${source}' ${misfit}`);
 }
 
 /** Java keeps the arguments of a JsonLogic source in a TreeMap, so they read in the order of their names. */
 export const sortedOf = <Item>(itemsByName: ReadonlyMap<string, Item>): ReadonlyMap<string, Item> =>
   new Map([...itemsByName].sort(([first], [second]) => (first < second ? -1 : 1)));
+
+/** The properties of the stored item that a source reads, itself or through an argument of its calculation. */
+export const storedPropertiesOf = (source: Source): readonly string[] => [
+  ...(source.kind === SourceKind.stored ? [source.property] : []),
+  ...[...source.arguments.values()].flatMap(storedPropertiesOf),
+];
 
 /** Whether a source reads what is stored of the item, itself or through an argument of its calculation. */
 export const readsStored = (source: Source): boolean =>
