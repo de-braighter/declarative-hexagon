@@ -15,7 +15,7 @@ import { checkSource, MAX_COLLECTION_ALIASES, MAX_COLLECTION_NESTING } from "./s
 /** A YAML document as Java's RuleYaml reads it: every scalar stays text, aliases are expanded. */
 export type Data = string | readonly Data[] | ReadonlyMap<string, Data>;
 
-const isMapping = (data: Data): data is ReadonlyMap<string, Data> => data instanceof Map;
+export const isMapping = (data: Data): data is ReadonlyMap<string, Data> => data instanceof Map;
 
 function mappingOf(raw: Map<unknown, unknown>, active: Set<unknown>): Data {
   const entries = new Map<string, Data>();
