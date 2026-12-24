@@ -40,12 +40,19 @@ public final class Weaver {
    * @param parts the applications this one is made of, by the path under which each of them is reached
    * @param hidden the calls that exist inside and are not offered to the outside, such as GET /library/members
    * @param storages what the application and its parts hold until it ends
+   * @param doors the other ways into the application, beside HTTP and its pages
    */
   public record Application(Map<String, Woven> resources, Map<String, Pages.File> files, SignIn signIn, Map<String, Application> parts,
-      Set<String> hidden, List<Storage> storages) implements AutoCloseable {
+      Set<String> hidden, List<Storage> storages, List<Door> doors) implements AutoCloseable {
     /** An application without a sign-in. */
     public Application(Map<String, Woven> resources, Map<String, Pages.File> files) {
       this(resources, files, null);
+    }
+
+    /** An application without another door. */
+    public Application(Map<String, Woven> resources, Map<String, Pages.File> files, SignIn signIn, Map<String, Application> parts,
+        Set<String> hidden, List<Storage> storages) {
+      this(resources, files, signIn, parts, hidden, storages, List.of());
     }
 
     /** An application that is not made of others. */
@@ -147,7 +154,7 @@ public final class Weaver {
       raise(weaveFile, problems);
       storages.forEach(Storage::commit);
       Application built = build(read, once, Map.of());
-      return new Application(built.resources(), built.files(), built.signIn(), built.parts(), description.hidden(), storages);
+      return new Application(built.resources(), built.files(), built.signIn(), built.parts(), description.hidden(), storages, built.doors());
     } catch (RuntimeException e) {
       storages.forEach(Storage::close);
       throw e;
@@ -494,7 +501,7 @@ public final class Weaver {
       }
     });
     raise(read.file(), problems);
-    return new Application(resources, own.files(), own.signIn(), parts, Set.of(), List.of());
+    return new Application(resources, own.files(), own.signIn(), parts, Set.of(), List.of(), own.doors());
   }
 
   /** What only the place where the application runs can get wrong. It is asked before any store changes. */
@@ -505,7 +512,9 @@ public final class Weaver {
       weaver.checkSignIn(files);
       SignIn signIn = weaver.registry.signIn;
       if (!read.name().isEmpty() && signIn != null) weaver.problems.add("a sign-in in a part is not supported yet");
+      if (!read.name().isEmpty() && !weaver.registry.doors.isEmpty()) weaver.problems.add("a door belongs to the whole application and not to a part");
       Set<String> beside = new TreeSet<>(files.keySet());
+      weaver.registry.doors.forEach(door -> beside.addAll(door.paths()));
       if (signIn != null) beside.addAll(signIn.paths());
       places(read).forEach(at -> beside.stream().filter(path -> path.equals(at) || path.startsWith(at + "/"))
           .forEach(path -> weaver.problems.add(at + ": the application serves " + path + " itself, so no part can have this place")));
@@ -536,7 +545,7 @@ public final class Weaver {
       if (result != null) woven.put(resource.resource().path(), result);
     });
     raise(weaveFile, problems);
-    return new Application(woven, files, registry.signIn);
+    return new Application(woven, files, registry.signIn, Map.of(), Set.of(), List.of(), registry.doors);
   }
 
   private static void raise(Path weaveFile, List<String> problems) {
@@ -553,11 +562,15 @@ public final class Weaver {
         problems.add(resource.path() + ": the contract asks for a person, but the application has no sign-in, see " + closed);
       }
     }
-    if (registry.signIn == null) return;
-    for (String path : registry.signIn.paths()) {
+    registry.doors.forEach(door -> free(door.paths(), files, "the path belongs to another door of the application"));
+    if (registry.signIn != null) free(registry.signIn.paths(), files, "the path belongs to the sign-in");
+  }
+
+  private void free(Set<String> paths, Map<String, Pages.File> files, String otherwise) {
+    for (String path : paths) {
       if (files.containsKey(path) || declarations.resources().values().stream().filter(Resource::http)
           .anyMatch(resource -> path.equals(resource.path()) || path.startsWith(resource.path() + "/"))) {
-        problems.add(path + ": the path belongs to the sign-in");
+        problems.add(path + ": " + otherwise);
       }
     }
   }

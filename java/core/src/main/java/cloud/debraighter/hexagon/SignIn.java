@@ -71,6 +71,14 @@ public interface SignIn {
   Person person(Request request);
 
   /**
+   * The person in whose name a program sends the request, or null. Only the header Authorization says so, and
+   * never a cookie. What stands there and is wrong is a {@link Problem} with status 401.
+   */
+  default Person agent(Request request) {
+    return null;
+  }
+
+  /**
    * The address at which people reach the application, without a path, or null if only this machine does. A
    * server answers to no other name then, and a change has to come from a page of this address.
    */

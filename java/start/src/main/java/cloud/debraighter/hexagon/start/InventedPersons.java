@@ -70,6 +70,23 @@ public final class InventedPersons implements SignIn {
     return person(chosen(request));
   }
 
+  /** The key and the name take the place of what a provider would give to an agent. */
+  @Override
+  public Person agent(Request request) {
+    refuseProxies(request);
+    String sent = request.headers().get("authorization");
+    if (sent == null) return null;
+    String[] parts = sent.replaceFirst("(?i)^bearer +", "").split("\\.", 2);
+    Person person = parts.length == 2 && key.equals(parts[0]) ? person(Request.decode(parts[1])) : null;
+    if (person == null) throw new Problem(401, "The header Authorization must be Bearer, the key that the application has printed, a dot and the name of a person");
+    return person;
+  }
+
+  /** What an agent sends to act for a person with this name. */
+  public String bearer(String name) {
+    return "Bearer " + key + "." + encode(name);
+  }
+
   /** The person with this name, or null. */
   Person person(String name) {
     Set<String> own = name == null ? null : roles.get(name);

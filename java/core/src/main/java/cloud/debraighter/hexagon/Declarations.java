@@ -200,7 +200,7 @@ public record Declarations(Map<String, Resource> resources, Map<String, Channels
       if (property.getValue() instanceof ObjectNode known) properties.put(property.getKey(), known);
     });
     String name = path.substring(path.lastIndexOf('/') + 1);
-    return new Contract.Entry(Operation.capitalized(name), operations, schema, properties, Map.of(), false, Resource.Versioning.NONE, Map.of(), Map.of());
+    return new Contract.Entry(Operation.capitalized(name), operations, schema, properties, Map.of(), false, Resource.Versioning.NONE, Map.of(), Map.of(), Map.of());
   }
 
   private Resource resource(
@@ -269,7 +269,7 @@ public record Declarations(Map<String, Resource> resources, Map<String, Channels
     }
     return new Resource(
         path, entry.name(), http, entry.operations(), entry.schema(), entry.properties(), entry.parameters(),
-        entry.countsTotal(), entry.versioning(), entry.access(), delegates, table, columns, special.state(), actions, special.receive(),
+        entry.countsTotal(), entry.versioning(), entry.access(), entry.words(), delegates, table, columns, special.state(), actions, special.receive(),
         send(path, entry, special), special.hooks(), ruleBindings, Map.of(), null);
   }
 
