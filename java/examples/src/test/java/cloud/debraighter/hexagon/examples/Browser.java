@@ -196,7 +196,11 @@ final class Browser implements AutoCloseable {
 
     /** One key, where the page has the focus. */
     void press(String key, int code) {
-      ObjectNode sent = JSON.createObjectNode().put("key", key).put("code", key).put("windowsVirtualKeyCode", code);
+      press(key, code, false);
+    }
+
+    void press(String key, int code, boolean shift) {
+      ObjectNode sent = JSON.createObjectNode().put("key", key).put("code", key).put("windowsVirtualKeyCode", code).put("modifiers", shift ? 8 : 0);
       if (key.equals("Enter")) sent.put("text", "\r");
       for (String type : List.of("keyDown", "keyUp")) {
         JsonNode answer = sent(session, "Input.dispatchKeyEvent", sent.deepCopy().put("type", type)).orTimeout(20, TimeUnit.SECONDS).join();
