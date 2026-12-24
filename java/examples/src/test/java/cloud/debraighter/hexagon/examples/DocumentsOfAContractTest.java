@@ -101,7 +101,7 @@ class DocumentsOfAContractTest {
 
   @ParameterizedTest
   @CsvSource(delimiter = '|', textBlock = """
-      body:~  - if: total > 100~    text: Much             | an item that holds only what the contract requires: body[1]:
+      body:~  - if: total > 100~    text: Much             | for data that holds only what it must: body[1]:
       body:~  - table: lines~    columns: { A: amount }~    totals: { B: total } | body[1]:
       body:~  - row: [a, b]~    widths: [1]                | body[1]:
       body:~  - fields: { Name: name }~    align: right    | body[1]:
@@ -110,15 +110,15 @@ class DocumentsOfAContractTest {
       page: { margin: 200 }~body: x                        | page:
       theme: { locale: '!!' }~body: x                      | theme:
       body: '![](logo.png)'                                | body[1]:
-      footer: '{page # int}'~body: x                       | footer[1]: "page" is not in the contract
-      footer:~  - if: page~    text: x                     | footer[1]: "page" is not in the contract
+      footer: '{page # int}'~body: x                       | footer[1]: "page" is not in the shape of the data
+      footer:~  - if: page~    text: x                     | footer[1]: "page" is not in the shape of the data
       body:~  - fields: { Name: name # money }             | body[1]:
       body:~  - fields: { Day: name # date }               | body[1]:
       body:~  - if: name > 1~    text: x                   | body[1]:
       body: '{customer}'                                   | body[1]:
       body:~  - if: total > 100~    fields: { D: name # date } | with every block shown: body[1]:
-      body:~  - table: customer                            | body[1]: "customer" is not a list in the contract
-      body: '{customer.nam}'                               | body[1]: "customer.nam" is not in the contract
+      body:~  - table: customer                            | body[1]: "customer" is not a list in the shape of the data
+      body: '{customer.nam}'                               | body[1]: "customer.nam" is not in the shape of the data
       """)
   void whatOnlyABuildFindsIsAMistakeOfTheStart(String definition, String mistake) throws IOException {
     List<String> problems = problems(THING, entry(definition.replace('#', '|')));
@@ -147,7 +147,7 @@ class DocumentsOfAContractTest {
   void aReferenceToAReferenceIsFollowedSoATypoBelowItIsFound() throws IOException {
     String schemas = "Line: { type: object, properties: { text: { type: string } } }\nAlias: { $ref: \"#/components/schemas/Line\" }\n"
         + "Thing:\n  type: object\n  required: [id]\n  properties:\n    id: { type: string, readOnly: true }\n    sub: { $ref: \"#/components/schemas/Alias\" }\n";
-    assertEquals(List.of("documents: /things: body[1]: \"sub.txt\" is not in the contract"), problems(schemas, entry("body: '{sub.txt}'")));
+    assertEquals(List.of("documents: /things: body[1]: \"sub.txt\" is not in the shape of the data"), problems(schemas, entry("body: '{sub.txt}'")));
   }
 
   @Test

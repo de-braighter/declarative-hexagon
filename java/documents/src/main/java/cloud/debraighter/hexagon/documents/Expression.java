@@ -31,16 +31,13 @@ sealed interface Expression {
   int COMPARISON = 1;
   /** The signs of an expression that a refusal of its depth still shows. */
   int MOST_SHOWN = 40;
+  /** The deepest that brackets, calls and signs may nest, the same in every implementation, so none fails at the depth of its own stack. */
+  int MOST_NESTED = 100;
   Pattern TOKEN = Pattern.compile("'[^']*'|\\d+(?:\\.\\d+)?|[\\p{L}_][\\p{L}\\d_.]*|[<>=!]=|[-+*/()<>,|]|[^" + Values.SPACE + "]");
 
   /** Reads "expression | format" of the core. What computes a value is refused. */
   static Formatted read(String source) {
-    Formatted formatted;
-    try {
-      formatted = new Parser(source).formatted();
-    } catch (StackOverflowError e) {
-      throw new IllegalArgumentException("expression \"" + (source.length() > MOST_SHOWN ? source.substring(0, MOST_SHOWN) + "…" : source) + "\": nested too deep");
-    }
+    Formatted formatted = new Parser(source).formatted();
     if (computes(formatted.expression())) {
       throw new IllegalArgumentException("expression \"" + source + "\": the core computes no value, so the data must hold it");
     }
@@ -99,7 +96,7 @@ sealed interface Expression {
     throw new IllegalArgumentException("\"" + shown(source) + "\" is not a number: " + Values.json(value));
   }
 
-  private static String shown(Expression expression) {
+  static String shown(Expression expression) {
     return switch (expression) {
       case Literal literal -> Values.text(literal.value());
       case Path path -> path.path();
@@ -144,6 +141,7 @@ sealed interface Expression {
     private final String source;
     private final List<String> tokens = new ArrayList<>();
     private int next;
+    private int depth;
 
     Parser(String source) {
       this.source = source;
@@ -189,7 +187,18 @@ sealed interface Expression {
       }
     }
 
+    /** Reads a value, a bracket, a sign or a call, and counts how deep it stands in others. */
     private Expression primary() {
+      depth++;
+      if (depth > MOST_NESTED) {
+        throw new IllegalArgumentException("expression \"" + (source.length() > MOST_SHOWN ? source.substring(0, MOST_SHOWN) + "…" : source) + "\": nested too deep");
+      }
+      Expression primary = primaryAt();
+      depth--;
+      return primary;
+    }
+
+    private Expression primaryAt() {
       String token = token();
       if (token == null) throw unexpected();
       next++;

@@ -4,7 +4,12 @@ import { Format } from "./model.ts";
 
 export type Parsed = { expression: Expression; format?: Format };
 /** The tokens of a text and the place of the one that is read next. */
-type Cursor = { readonly source: string; readonly tokens: readonly string[]; position: number };
+type Cursor = {
+  readonly source: string;
+  readonly tokens: readonly string[];
+  position: number;
+  depth: number;
+};
 
 const TOKEN = /'[^']*'|\d+(?:\.\d+)?|[\p{L}_][\p{L}\d_.]*|[<>=!]=|[-+*/()<>,|]|\S/gu;
 const STARTS_A_NUMBER = /^\d/;
@@ -13,6 +18,13 @@ const QUOTE = "'";
 const LOWEST_LEVEL = 1;
 /** The bar and the name of the format after it. */
 const FORMAT_TOKENS = 2;
+/**
+ * The deepest that brackets, calls and signs may nest. Each runtime would otherwise fail at the
+ * depth of its own stack, and with its own words.
+ */
+const MOST_NESTED = 100;
+/** The signs of an expression that the refusal of its depth still shows. */
+const MOST_SHOWN = 40;
 const FORMATS: readonly string[] = Object.values(Format);
 const isFormat = (name: string | undefined): name is Format => name !== undefined && FORMATS.includes(name);
 
@@ -60,7 +72,24 @@ function readName(cursor: Cursor, name: string): Expression {
   return next(cursor) === "(" ? readCall(cursor, name) : { kind: ExpressionKind.path, path: name };
 }
 
+function refuseTheDepth(cursor: Cursor): never {
+  const { source } = cursor;
+  const shown = source.length > MOST_SHOWN ? `${source.slice(0, MOST_SHOWN)}…` : source;
+  throw new Error(`expression "${shown}": nested too deep`);
+}
+
+/** Reads a value, a bracket, a sign or a call, and counts how deep it stands in others. */
 function readPrimary(cursor: Cursor): Expression {
+  cursor.depth += 1;
+  if (cursor.depth > MOST_NESTED) {
+    refuseTheDepth(cursor);
+  }
+  const primary = readPrimaryAt(cursor);
+  cursor.depth -= 1;
+  return primary;
+}
+
+function readPrimaryAt(cursor: Cursor): Expression {
   const token = next(cursor);
   if (token === undefined) {
     return refuse(cursor);
@@ -111,7 +140,7 @@ function readFormat(cursor: Cursor): Format | undefined {
 
 /** Parses `expression | format`. */
 export function parse(source: string): Parsed {
-  const cursor: Cursor = { source, tokens: source.match(TOKEN) ?? [], position: 0 };
+  const cursor: Cursor = { source, tokens: source.match(TOKEN) ?? [], position: 0, depth: 0 };
   const expression = readBinary(cursor, LOWEST_LEVEL);
   const format = readFormat(cursor);
   if (cursor.position < cursor.tokens.length) {

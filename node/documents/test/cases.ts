@@ -78,7 +78,10 @@ function checkCaseOf(input: CheckInput) {
     check(
       { definition: input.definition, image: noImage },
       input.shape,
-      input.theme === undefined ? undefined : { definition: input.theme, image: noImage },
+      // A case that names no theme, or null in its place, has no theme file.
+      input.theme === undefined || input.theme === null
+        ? undefined
+        : { definition: input.theme, image: noImage },
     );
     return { ...input, error: null };
   } catch (thrown) {

@@ -13,6 +13,9 @@ import java.util.regex.Pattern;
 /** Turns a value of the data into a cell of the model, and a cell into the text that a document shows. */
 final class Values {
   private static final int MONEY_DIGITS = 2;
+  /** A key that JavaScript takes for the index of a list: a whole number below 2^32 - 1, written without a leading zero. */
+  private static final Pattern INDEX = Pattern.compile("0|[1-9]\\d{0,9}");
+  private static final long MOST_INDEXES = 4294967295L;
   private static final int PERCENT_DIGITS = 1;
   private static final Pattern ISO_DAY = Pattern.compile("\\d{4}-\\d\\d-\\d\\d");
   /** A day, and after it a time that is left out, so no time zone moves the day. */
@@ -176,6 +179,24 @@ final class Values {
   }
 
   /** The members of an object of the data, by their names. */
+  /**
+   * A definition as JavaScript holds it: in every object, a key that is a whole number stands before the others, in
+   * the order of the numbers. So both implementations meet the mistakes of a definition in one order.
+   */
+  static Object ordered(Object value) {
+    if (value instanceof List<?> list) return list.stream().map(Values::ordered).collect(java.util.stream.Collectors.toCollection(java.util.ArrayList::new));
+    if (!(value instanceof Map<?, ?> map)) return value;
+    Map<String, Object> ordered = new LinkedHashMap<>();
+    map.keySet().stream().map(String::valueOf).filter(Values::isIndex).sorted(java.util.Comparator.comparingLong(Long::parseLong))
+        .forEach(key -> ordered.put(key, null));
+    map.forEach((key, member) -> ordered.put(String.valueOf(key), ordered(member)));
+    return ordered;
+  }
+
+  private static boolean isIndex(String key) {
+    return INDEX.matcher(key).matches() && Long.parseLong(key) < MOST_INDEXES;
+  }
+
   static Map<String, Object> object(Map<?, ?> map) {
     Map<String, Object> object = new LinkedHashMap<>();
     map.forEach((name, member) -> object.put(String.valueOf(name), member));

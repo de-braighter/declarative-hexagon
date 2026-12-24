@@ -10,6 +10,11 @@ interface Shape {
   /** The shape that a row of this list is read in, or null where this is no list. */
   Shape rows();
 
+  /** Whether the data may hold no value there. A contract's shape says so of none; the trial with the least item finds it. */
+  default boolean optional() {
+    return false;
+  }
+
   /** A value that the contract leaves open: every path into it may hold something. */
   Shape OPEN = new Shape() {
     @Override

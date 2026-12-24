@@ -65,6 +65,51 @@ public final class Documents {
    * @throws IllegalArgumentException with the place in the definition, when it does not fit its data or computes a value
    */
   public static Map<String, Object> model(Object definition, Map<String, Object> data, Object theme, Function<String, byte[]> images) {
+    Opened opened = opened(definition, theme, null);
+    Map<String, Object> own = opened.own();
+    Map<String, Object> base = opened.base();
+    Map<String, Object> look = opened.look();
+    Scope root = new Scope(data != null ? data : own.get("data") instanceof Map<?, ?> inline ? Values.object(inline) : Map.of(), null);
+    Context context = new Context(look, images, null);
+    String title = at("title", () -> filled(own.get("title") == null ? "" : Values.text(own.get("title")), root, context));
+    Scope banding = new Scope(Map.of("title", title), root);
+    Map<String, Object> model = new LinkedHashMap<>();
+    model.put("title", title);
+    model.put("theme", look);
+    model.put("page", at("page", () -> page(base, own)));
+    model.put("header", bandOf("header", "", own, base, banding, context));
+    model.put("footer", bandOf("footer", DEFAULT_FOOTER, own, base, banding, context));
+    model.put("blocks", blocks(own.get("body"), root, context, "body"));
+    return model;
+  }
+
+  /**
+   * Refuses a definition that will not print, when it is stored and no data is there. It must compute nothing, and
+   * each of its paths must lie in the shape of its data. Where the shape says of every part what it holds, the
+   * definition is then built three times from data made of the shape: with every value, the same with every
+   * {@code if} left out, and with only the values that the data must hold.
+   *
+   * @param shape a value by its kind (text, number, boolean, day, each with ? where the data may hold none), an
+   *     object by its members, a list by the shape of one row in a list of one entry, or any
+   * @param theme the parsed theme file, or null to take the definition's own `theme`
+   * @throws IllegalArgumentException with the place in the definition, or in the shape
+   */
+  public static void check(Object definition, Object shape, Object theme, Function<String, byte[]> images) {
+    DefinitionCheck.check(definition, shape, theme, images);
+  }
+
+  /** Judges a definition without data, as far as that goes: its keys, its theme, its page, the core and its paths in the shape. */
+  static void judge(Object definition, Object theme, Shape shape) {
+    Opened opened = opened(definition, theme, shape);
+    at("page", () -> page(opened.base(), opened.own()));
+  }
+
+  /** A definition as far as it is read without data: its own entries, those of its theme, and the look. */
+  private record Opened(Map<String, Object> own, Map<String, Object> base, Map<String, Object> look) {}
+
+  private static Opened opened(Object written, Object themeFile, Shape shape) {
+    Object definition = Values.ordered(written);
+    Object theme = Values.ordered(themeFile);
     if (!(definition instanceof Map<?, ?> given)) throw new IllegalArgumentException("a document needs title and body");
     Map<String, Object> own = Values.object(given);
     only(own, concat(List.of("title", "theme", "data", "body"), LAYOUT), "document");
@@ -81,19 +126,8 @@ public final class Documents {
     }
     LocaleForms.of(base.containsKey("locale") ? base.get("locale") : look.get("locale"));
     base.forEach((key, value) -> { if (!LAYOUT.contains(key)) look.put(key, value); });
-    Definitions.read(own, base, null);
-    Scope root = new Scope(data != null ? data : own.get("data") instanceof Map<?, ?> inline ? Values.object(inline) : Map.of(), null);
-    Context context = new Context(look, images, null);
-    String title = at("title", () -> filled(own.get("title") == null ? "" : Values.text(own.get("title")), root, context));
-    Scope banding = new Scope(Map.of("title", title), root);
-    Map<String, Object> model = new LinkedHashMap<>();
-    model.put("title", title);
-    model.put("theme", look);
-    model.put("page", at("page", () -> page(base, own)));
-    model.put("header", bandOf("header", "", own, base, banding, context));
-    model.put("footer", bandOf("footer", DEFAULT_FOOTER, own, base, banding, context));
-    model.put("blocks", blocks(own.get("body"), root, context, "body"));
-    return model;
+    Definitions.read(own, base, shape);
+    return new Opened(own, base, look);
   }
 
   /**
@@ -103,7 +137,8 @@ public final class Documents {
    * @param shape what the data of the document holds, or null to judge the computation alone
    * @throws IllegalArgumentException with the place in the definition
    */
-  static void check(Object definition, Shape shape) {
+  static void check(Object written, Shape shape) {
+    Object definition = Values.ordered(written);
     if (!(definition instanceof Map<?, ?> given)) throw new IllegalArgumentException("a document needs title and body");
     Map<String, Object> own = Values.object(given);
     only(own, concat(List.of("title", "theme", "data", "body"), LAYOUT), "document");
@@ -151,7 +186,7 @@ public final class Documents {
     }
     only(page, List.of("size", "landscape", "margin"), "page");
     if (!"A4".equals(page.get("size")) && !"LETTER".equals(page.get("size"))) {
-      throw new IllegalArgumentException("size \"" + page.get("size") + "\" is unknown, allowed: A4, LETTER");
+      throw new IllegalArgumentException("size \"" + Values.text(page.get("size")) + "\" is unknown, allowed: A4, LETTER");
     }
     List<?> sides = page.get("margin") instanceof List<?> list ? list : java.util.Collections.singletonList(page.get("margin"));
     if (!MARGIN_FORMS.contains(sides.size()) || sides.stream().anyMatch(side -> !(side instanceof Number number) || number.doubleValue() < 0)) {
@@ -402,6 +437,18 @@ public final class Documents {
     return block("fields", "rows", rows);
   }
 
+  /** The cells of one row. The columns that show a path are read first, as the reference reads them, so both meet the mistakes of a row in one order. */
+  private static List<Cell> cellsOfRow(List<Named> columns, Scope row, Context context) {
+    Cell[] cells = new Cell[columns.size()];
+    for (int i = 0; i < cells.length; i++) if (showsAPath(columns.get(i))) cells[i] = cell(columns.get(i).source(), row, context);
+    for (int i = 0; i < cells.length; i++) if (cells[i] == null) cells[i] = cell(columns.get(i).source(), row, context);
+    return new ArrayList<>(List.of(cells));
+  }
+
+  private static boolean showsAPath(Named column) {
+    return !column.source().contains("{") && Expression.read(column.source()).expression() instanceof Expression.Path;
+  }
+
   /** The table as one block, or none: an empty list without columns names no column, and a table of none is no table. */
   private static List<Object> table(Map<String, Object> item, Scope scope, Context context) {
     String list = Values.text(item.get("table"));
@@ -415,7 +462,7 @@ public final class Documents {
     List<List<Cell>> rows = new ArrayList<>();
     for (Map<String, Object> values : data) {
       Scope row = new Scope(values, scope);
-      rows.add(new ArrayList<>(columns.stream().map(column -> cell(column.source(), row, context)).toList()));
+      rows.add(cellsOfRow(columns, row, context));
     }
     // One column has one number format: a single decimal makes the whole column decimal.
     for (int i = 0; i < columns.size(); i++) {

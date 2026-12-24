@@ -36,7 +36,7 @@ describe("the shared cases", () => {
         all.some((one) => one.coreError !== undefined),
     );
     const checks = cases("check-cases.json");
-    assert.equal(checks.length, 43);
+    assert.equal(checks.length, 76);
     assert.ok(checks.some((one) => one.error === null) && checks.some((one) => one.error !== null));
   });
 });
