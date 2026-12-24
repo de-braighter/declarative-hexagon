@@ -23,6 +23,7 @@ The idea is explained in the [concept](docs/concept.md), with the [measured comp
 | [`example/library`](example/library), [`example/desk`](example/desk) | Actions with states, and messages between two applications |
 | [`example/lending`](example/lending) | The library and the desk as one application: a weave file made of weave files |
 | [`example/lending-local`](example/lending-local) | The same application in one place where it runs: a weave file that fills the open places |
+| [`example/pickup-point`](example/pickup-point) | A contract only, which the desk implements |
 | [`example/masterdata`](example/masterdata) | A catalog and three systems that keep a copy, without a line of code |
 | [`example/tasks`](example/tasks) | Protection against changes by several people at once, without a line of code |
 | [`example/expenses`](example/expenses) | Three roles, and who may do what |
@@ -258,7 +259,73 @@ Catalogue catalogue = new Catalogue()
 Weaver.application(weaveFile, catalogue, part -> code(part));
 ```
 
+The catalogue can be a file as well. A blueprint says which settings it has, and every entry around it fills some of them. So an enterprise decides what holds for everybody, and a project and the place where it runs fill the rest:
+
+```yaml
+# example/lending-local/catalogue.yaml
+h2 database:               # a blueprint: the code knows how to build it
+  offers: store
+  slots:
+    address: { type: text }
+    user: { type: text, default: sa }
+    password: { type: secret }
+
+company database@2:        # what holds for every project
+  use: h2 database
+  fixed: { user: lending }
+
+database in memory:        # the place where it runs fills the rest
+  use: company database@2
+  set:
+    address: "mem:lending-{part}"
+    password: { secret: LENDING_DATABASE_PASSWORD }
+```
+
+- What is `fixed` cannot be changed further out. A `default` can.
+- A secret is never written down, only the name under which the place where it runs keeps it.
+- An entry with a setting still open cannot be chosen, and the start says which setting.
+- A name may carry a version. An entry can be `blocked` with a reason, and whoever still uses it is told at the start.
+- Only a blueprint needs code: `Catalogue.read(file).blueprint("h2 database", (part, settings) -> ...)`.
+
+The kit puts the two together. It reads what an application leaves open and what the catalogue has, and writes the weave file of a place where the application runs:
+
+```bash
+Start --kit example/lending/weave.yaml example/lending-local/catalogue.yaml /tmp/lending-here/weave.yaml
+```
+
+It sets every open place for which the catalogue has exactly one entry ready. Where there are several, none, or only entries with a setting still open, it leaves the place open, writes a comment into the file and says what is left to decide. `Kit.propose(application, folder, catalogue)` does the same in code.
+
 So a place where the application runs is itself a weave file that wraps the application and sets what that leaves open. A place that is set is open no more: nobody further out can set it again. An offer that keeps another contract than the place asks for, a name the catalogue does not have and a place that does not exist are mistakes at the start. What no weave file sets, the registry may still fill in code.
+
+A weave file can also be a contract only. It says what holds and has no inside, so nobody can run it, and applications implement it:
+
+```yaml
+# example/pickup-point/weave.yaml
+contract: true
+openapi: ../desk/openapi.yaml
+```
+
+```yaml
+# example/desk/weave.yaml
+implements: ../pickup-point/weave.yaml
+```
+
+A part can be asked for by its contract alone. Its name is then an open place, and a weave file further out chooses with `set` which application keeps the contract:
+
+```yaml
+parts:
+  library: { use: ../library/weave.yaml, at: /library }
+  point: { contract: ../pickup-point/weave.yaml, at: /point }
+```
+
+```yaml
+set:
+  branch.point: ../desk/weave.yaml
+```
+
+The contract says enough to see how the parts fit before anybody implements it. Whoever is chosen has to keep the contract, whether or not it says so with `implements`.
+
+Who writes `implements` is checked before the start: the application has to offer at least the calls and messages of the contract, and may need at most the messages the contract needs or listens to. The fields are compared too: the application has to give every field the contract promises, in the same type, may not require more from a caller than the contract does, and a message of the contract has to carry what the application requires in it. Fields are compared by name, type and format, not yet by their limits such as an enum or a length.
 
 Everything is offered unless the weave file hides it:
 

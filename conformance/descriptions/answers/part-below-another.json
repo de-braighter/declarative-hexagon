@@ -1,0 +1,6 @@
+{
+  "raised" : {
+    "file" : "conformance/descriptions/fixtures/part-below-another/weave.yaml",
+    "problems" : [ "/lending/desk of part desk and /lending of part library would answer the same requests" ]
+  }
+}

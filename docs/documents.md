@@ -104,6 +104,8 @@ A build that knows the shape reads a value that the item leaves out as no value.
 [43 cases](../conformance/documents/check-cases.json) say what `check` refuses. The Java module does not read them yet: it judges against the contract, with words of its own, and it does not refuse a value that may be none in a comparison before the trial does.
 The builder for Node.js also knows the definitions that compute, which portloom's own runtime took. A host of this project builds with the core.
 
+[`node/documents-office`](../node/documents-office) turns the model into a file of Word or of Excel, with `renderDocx` and `renderXlsx`. No route answers such a file yet.
+
 ## A document computes nothing
 
 A definition reads paths and compares them. It has no arithmetic and no sum: `quantity * price` is refused with its place.
@@ -117,7 +119,10 @@ An amount of the format `money` is shown with two decimals, rounded half up from
 - The Spring starter registers no documents yet, so a Spring application whose weave file names documents is refused at its start.
 - No file is written yet and no route answers a document: the application holds the model, and a renderer is the next step of the issue above.
 - The standard store holds texts, numbers and truth values only, so a resource of it has no list for a table. The check reads lists of a contract all the same, for a resource that another driven adapter holds.
-- The text of a day and the grouping of a number follow the locale data of Java. A theme can name `group` and `decimal`, the signs of a number; without them these follow Java too. An independent comparison found that 9 of 55 locales group a four-digit amount in another way than Node.js does, such as `es` and `it`, so a document that both must write alike needs a locale that both know alike, such as `en`, `de` or `fr`.
+- A number and a day are written from one table, [`schema/document-locales.json`](../schema/document-locales.json), which every implementation reads. No text follows the locale data of the Java or the Node.js that builds the document, so both write alike. The table was generated once from every locale that CLDR 48.0 holds, as ICU 78.3 reads it: 3,974 tags with the other names of a language and of a region, such as `iw` of `he` and `826` of `GB`.
+- A locale that the table does not hold is refused, such as `xx` and `und`. So is a text that is no tag of a language of two or three letters with parts of one to eight signs, such as `x-private`. A tag falls back to the nearest tag without its last part, so `de-AT-x-own` is written as `de-AT`. An extension such as `-u-nu-latn` is therefore ignored: it does not change the digits.
+- A day is written in the calendar of ISO 8601 also where a locale counts in another one, such as `th` or `fa`.
+- The locale `blo` is left out of the table, since the table's form cannot write its percentages below zero as CLDR does.
 - A label that is a whole number, such as a year, must stand in a list of `{Label: expression}`, since a map of JavaScript does not keep such a label in its place.
 - The smallest number that a double holds, 5e-324, is written as 4.9e-324.
 - Only the ISO form of a day is read, such as `2026-12-21`. A time after it is left out, and a day that no calendar holds is refused.

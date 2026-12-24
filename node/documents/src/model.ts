@@ -91,8 +91,7 @@ export type Page = { size: PageSize; landscape: boolean; margin: Margin };
 
 /**
  * `group` and `decimal` are the signs between thousands and before decimals. Where a theme names
- * them, every runtime shows the same number; where it does not, the locale data of the runtime
- * decides, and two runtimes may differ.
+ * none, those of its locale stand, as the table of the locale forms holds them.
  */
 export type Theme = {
   font: string;

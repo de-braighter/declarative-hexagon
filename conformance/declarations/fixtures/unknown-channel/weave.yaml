@@ -1,0 +1,4 @@
+asyncapi: asyncapi.yaml
+resources:
+  /notes:
+    receive: { note.nowhere: create, note.known: update }

@@ -54,7 +54,8 @@ public final class Weaver {
   }
 
   /** A weave file and the files it is made of, read and not yet built. */
-  private record Read(Path file, String name, Declarations declarations, Map<String, Read> parts) {}
+  /** @param open whether this is the contract of a part that is asked for and that nobody has chosen yet */
+  private record Read(Path file, String name, Declarations declarations, Map<String, Read> parts, boolean open) {}
 
   private final Registry registry;
   private final Declarations declarations;
@@ -123,7 +124,7 @@ public final class Weaver {
    */
   public static Application application(Path weaveFile, Catalogue catalogue, Function<String, Registry> registries)
       throws IOException {
-    Read read = read(weaveFile, "", new ArrayDeque<>());
+    Read read = tree(weaveFile);
     List<String> problems = new ArrayList<>();
     claims(read, problems);
     raise(weaveFile, problems);
@@ -154,7 +155,7 @@ public final class Weaver {
 
   /** The same for a weave file that fills open places with set, see {@link #application(Path, Catalogue, Function)}. */
   public static void check(Path weaveFile, Catalogue catalogue, Function<String, Registry> registries) throws IOException {
-    Read read = read(weaveFile, "", new ArrayDeque<>());
+    Read read = tree(weaveFile);
     List<String> problems = new ArrayList<>();
     claims(read, problems);
     raise(weaveFile, problems);
@@ -195,16 +196,19 @@ public final class Weaver {
       List<String> problems) {
     Map<String, String> set = read.declarations().set();
     String where = read.name().isEmpty() ? "" : "in part " + read.name() + ": ";
-    if (catalogue == null && !set.isEmpty()) {
+    if (catalogue == null && set.keySet().stream().anyMatch(place -> Description.CONTRACTS.contains(Description.contract(place)))) {
       problems.add(where + "set needs a catalogue to choose from, so start with application(weaveFile, catalogue, registries)");
       return;
     }
     set.forEach((place, name) -> {
-      Catalogue.Offer offer = catalogue.offers.get(name);
+      if (!Description.CONTRACTS.contains(Description.contract(place))) return;
+      List<String> found = new ArrayList<>();
+      Catalogue.Offer offer = catalogue.find(name, found);
+      found.forEach(problem -> problems.add(where + "set: " + place + ": " + problem));
       String contract = Description.contract(place);
       if (offer == null) {
-        problems.add(where + "set: the catalogue has no '" + name + "' for " + place + ", known are " + catalogue.offers.keySet());
-      } else if (!offer.contract().equals(contract)) {
+        problems.add(where + "set: the catalogue has no '" + name + "' for " + place + ", known are " + catalogue.names());
+      } else if (offer.contract() != null && !offer.contract().equals(contract)) {
         problems.add(where + "set: " + place + " takes a " + contract + ", and '" + name + "' is a " + offer.contract());
       }
     });
@@ -212,8 +216,8 @@ public final class Weaver {
     here.putAll(set);
     if (!read.declarations().resources().isEmpty()) {
       for (String contract : Description.CONTRACTS) {
-        Catalogue.Offer offer = here.containsKey(contract) ? catalogue.offers.get(here.get(contract)) : null;
-        if (offer != null && offer.contract().equals(contract)) {
+        Catalogue.Offer offer = here.containsKey(contract) ? catalogue.find(here.get(contract), new ArrayList<>()) : null;
+        if (offer != null && offer.aspect() != null && contract.equals(offer.contract())) {
           chosen.computeIfAbsent(read.name(), name -> new ArrayList<>()).add(offer.aspect().apply(read.name()));
         }
       }
@@ -233,7 +237,7 @@ public final class Weaver {
    * it needs. It takes no registry, because the files say it all. Throws if the files contain any mistake.
    */
   public static Description describe(Path weaveFile) throws IOException {
-    Read read = read(weaveFile, "", new ArrayDeque<>());
+    Read read = tree(weaveFile);
     List<String> problems = new ArrayList<>();
     claims(read, problems);
     raise(weaveFile, problems);
@@ -241,13 +245,52 @@ public final class Weaver {
   }
 
   private static Description description(Read read) {
+    return description(read, List.of());
+  }
+
+  /** @param implementing the applications whose contract this one is, so that a circle of them is seen */
+  private static Description description(Read read, List<Path> implementing) {
     raise(read.file(), read.declarations().problems());
     Map<String, Description> parts = new LinkedHashMap<>();
-    read.parts().forEach((name, part) -> parts.put(name, description(part)));
+    read.parts().forEach((name, part) -> parts.put(name, description(part, implementing)));
     List<String> problems = new ArrayList<>();
     Description description = Description.of(read.declarations(), parts, problems);
+    for (Path contract : read.declarations().keeps()) {
+      Path target = contract.toAbsolutePath().normalize();
+      if (!Files.isRegularFile(target)) {
+        problems.add("implements: there is no weave file at " + target);
+        continue;
+      }
+      List<Path> chain = new ArrayList<>(implementing);
+      chain.add(read.file());
+      if (chain.contains(target)) {
+        problems.add("implements " + read.file().getParent().relativize(target) + ": leads back to itself");
+        continue;
+      }
+      try {
+        Deque<Path> around = new ArrayDeque<>();
+        around.push(read.file());
+        description.breaks(description(read(target, "", around), chain))
+            .forEach(broken -> problems.add("implements " + read.file().getParent().relativize(target) + ": " + broken));
+      } catch (IOException e) {
+        problems.add("implements: " + target + " cannot be read");
+      }
+    }
     raise(read.file(), problems);
     return description;
+  }
+
+  /** A contract says what holds and has no inside, so neither it nor an application made of it can run. */
+  private static void runnable(Read read) {
+    if (read.open()) {
+      raise(read.file(), List.of("part '" + read.name() + "' is still open: it asks for an application that keeps this contract."
+          + " Choose one with set"));
+    }
+    if (read.declarations().contract()) {
+      raise(read.file(), List.of((read.name().isEmpty() ? "this" : "part '" + read.name() + "'")
+          + " is a contract: it says what holds and has no inside, so it cannot run. Run an application that implements it"));
+    }
+    read.parts().values().forEach(Weaver::runnable);
   }
 
   private static void check(Read read, Function<String, Registry> registries) {
@@ -263,6 +306,7 @@ public final class Weaver {
 
   /** Checks every file, and says with a mistake which places nobody has filled. */
   private static void checked(Read read, Function<String, Registry> registries) {
+    runnable(read);
     try {
       check(read, registries);
     } catch (IllegalArgumentException e) {
@@ -279,7 +323,7 @@ public final class Weaver {
    * adapter of the name the weave file asks for, or nobody who carries messages.
    */
   public static Set<String> open(Path weaveFile, Function<String, Registry> registries) throws IOException {
-    Read read = read(weaveFile, "", new ArrayDeque<>());
+    Read read = tree(weaveFile);
     Set<String> open = new TreeSet<>();
     open(read, registries, open);
     return open;
@@ -303,6 +347,49 @@ public final class Weaver {
 
   private static final String NO_PAGES = "the pages of a part are not served yet, so its registry must have none";
 
+  /** Reads a weave file with everything it is made of, and puts in the applications that set chooses. */
+  private static Read tree(Path weaveFile) throws IOException {
+    Read read = read(weaveFile, "", new ArrayDeque<>());
+    choose(read);
+    return read;
+  }
+
+  /**
+   * Puts an application where a part is only asked for. The innermost file that sets it decides, and the
+   * application has to keep the contract whether or not it says so with implements.
+   */
+  private static void choose(Read read) throws IOException {
+    for (Read part : read.parts().values()) choose(part);
+    List<String> problems = new ArrayList<>();
+    for (var set : read.declarations().set().entrySet()) {
+      String place = set.getKey();
+      if (Description.CONTRACTS.contains(Description.contract(place))) continue;
+      Read around = read;
+      String[] names = place.split("\\.");
+      for (int i = 0; i < names.length - 1 && around != null; i++) around = around.parts().get(names[i]);
+      Read asked = around == null ? null : around.parts().get(names[names.length - 1]);
+      // What is no open part is reported with the other places that do not exist.
+      if (asked == null || !asked.open()) continue;
+      Path target = read.file().resolveSibling(set.getValue()).toAbsolutePath().normalize();
+      if (!Files.isRegularFile(target)) {
+        problems.add("set: " + place + ": there is no weave file at " + target);
+        continue;
+      }
+      Deque<Path> files = new ArrayDeque<>();
+      files.push(read.file());
+      Read chosen = read(target, asked.name(), files);
+      choose(chosen);
+      if (chosen.declarations().contract()) {
+        problems.add("set: " + place + ": " + set.getValue() + " is a contract itself, and a contract cannot run");
+        continue;
+      }
+      List<String> breaks = description(chosen).breaks(description(asked));
+      breaks.forEach(broken -> problems.add("set: " + place + ": " + set.getValue() + " does not keep the contract: " + broken));
+      if (breaks.isEmpty()) around.parts().put(names[names.length - 1], chosen);
+    }
+    raise(read.file(), problems);
+  }
+
   /** Reads a weave file and, through it, the files it is made of. */
   private static Read read(Path weaveFile, String name, Deque<Path> around) throws IOException {
     Path file = weaveFile.toAbsolutePath().normalize();
@@ -317,12 +404,17 @@ public final class Weaver {
       } else if (!Files.isRegularFile(target)) {
         problems.add("parts." + part.getKey() + ": there is no weave file at " + target);
       } else {
-        parts.put(part.getKey(), read(target, name.isEmpty() ? part.getKey() : name + "." + part.getKey(), around));
+        Read inside = read(target, name.isEmpty() ? part.getKey() : name + "." + part.getKey(), around);
+        if (part.getValue().open() && !inside.declarations().contract()) {
+          problems.add("parts." + part.getKey() + ": contract names " + target + ", which is no contract. Take it with use");
+        }
+        parts.put(part.getKey(), part.getValue().open()
+            ? new Read(inside.file(), inside.name(), inside.declarations(), inside.parts(), true) : inside);
       }
     }
     around.pop();
     raise(weaveFile, problems);
-    return new Read(file, name, declarations, parts);
+    return new Read(file, name, declarations, parts, false);
   }
 
   /**

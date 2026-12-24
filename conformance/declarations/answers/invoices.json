@@ -1,0 +1,407 @@
+{
+  "model" : {
+    "title" : "Invoices",
+    "ui" : null,
+    "documents" : "documents.yaml",
+    "parts" : { },
+    "hide" : [ ],
+    "required" : { },
+    "channels" : { },
+    "resources" : {
+      "/customers" : {
+        "name" : "Customer",
+        "http" : true,
+        "operations" : [ "Create", "List", "Read" ],
+        "schema" : {
+          "type" : "object",
+          "required" : [ "id", "name" ],
+          "properties" : {
+            "id" : {
+              "type" : "string",
+              "readOnly" : true
+            },
+            "name" : {
+              "type" : "string",
+              "minLength" : 1
+            },
+            "email" : {
+              "type" : "string"
+            }
+          },
+          "components" : {
+            "parameters" : {
+              "id" : {
+                "name" : "id",
+                "in" : "path",
+                "required" : true,
+                "schema" : {
+                  "type" : "string"
+                }
+              }
+            },
+            "schemas" : {
+              "Customer" : {
+                "type" : "object",
+                "required" : [ "id", "name" ],
+                "properties" : {
+                  "id" : {
+                    "type" : "string",
+                    "readOnly" : true
+                  },
+                  "name" : {
+                    "type" : "string",
+                    "minLength" : 1
+                  },
+                  "email" : {
+                    "type" : "string"
+                  }
+                }
+              },
+              "Invoice" : {
+                "type" : "object",
+                "required" : [ "id", "number", "date", "customer", "total" ],
+                "properties" : {
+                  "id" : {
+                    "type" : "string",
+                    "readOnly" : true
+                  },
+                  "number" : {
+                    "type" : "string",
+                    "minLength" : 1
+                  },
+                  "date" : {
+                    "type" : "string",
+                    "format" : "date"
+                  },
+                  "customer" : {
+                    "type" : "string",
+                    "minLength" : 1
+                  },
+                  "note" : {
+                    "type" : "string"
+                  },
+                  "total" : {
+                    "type" : "number",
+                    "minimum" : 0
+                  }
+                }
+              }
+            },
+            "requestBodies" : {
+              "Customer" : {
+                "required" : true,
+                "content" : {
+                  "application/json" : {
+                    "schema" : {
+                      "$ref" : "#/components/schemas/Customer"
+                    }
+                  }
+                }
+              },
+              "Invoice" : {
+                "required" : true,
+                "content" : {
+                  "application/json" : {
+                    "schema" : {
+                      "$ref" : "#/components/schemas/Invoice"
+                    }
+                  }
+                }
+              }
+            },
+            "responses" : {
+              "Customer" : {
+                "description" : "OK",
+                "content" : {
+                  "application/json" : {
+                    "schema" : {
+                      "$ref" : "#/components/schemas/Customer"
+                    }
+                  }
+                }
+              },
+              "Customers" : {
+                "description" : "OK",
+                "content" : {
+                  "application/json" : {
+                    "schema" : {
+                      "type" : "array",
+                      "items" : {
+                        "$ref" : "#/components/schemas/Customer"
+                      }
+                    }
+                  }
+                }
+              },
+              "Invoice" : {
+                "description" : "OK",
+                "content" : {
+                  "application/json" : {
+                    "schema" : {
+                      "$ref" : "#/components/schemas/Invoice"
+                    }
+                  }
+                }
+              },
+              "Invoices" : {
+                "description" : "OK",
+                "content" : {
+                  "application/json" : {
+                    "schema" : {
+                      "type" : "array",
+                      "items" : {
+                        "$ref" : "#/components/schemas/Invoice"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "properties" : [ "email", "id", "name" ],
+        "parameters" : { },
+        "countsTotal" : false,
+        "versioning" : {
+          "answered" : false,
+          "expected" : false
+        },
+        "access" : {
+          "Create" : {
+            "open" : true,
+            "alternatives" : [ ]
+          },
+          "List" : {
+            "open" : true,
+            "alternatives" : [ ]
+          },
+          "Read" : {
+            "open" : true,
+            "alternatives" : [ ]
+          }
+        },
+        "delegates" : {
+          "driving" : "rest",
+          "usecase" : "crud",
+          "driven" : "sql"
+        },
+        "table" : "customers",
+        "columns" : {
+          "email" : "email",
+          "id" : "id",
+          "name" : "name"
+        },
+        "state" : null,
+        "actions" : { },
+        "receive" : { },
+        "send" : { },
+        "hooks" : { }
+      },
+      "/invoices" : {
+        "name" : "Invoice",
+        "http" : true,
+        "operations" : [ "Create", "List", "Read" ],
+        "schema" : {
+          "type" : "object",
+          "required" : [ "id", "number", "date", "customer", "total" ],
+          "properties" : {
+            "id" : {
+              "type" : "string",
+              "readOnly" : true
+            },
+            "number" : {
+              "type" : "string",
+              "minLength" : 1
+            },
+            "date" : {
+              "type" : "string",
+              "format" : "date"
+            },
+            "customer" : {
+              "type" : "string",
+              "minLength" : 1
+            },
+            "note" : {
+              "type" : "string"
+            },
+            "total" : {
+              "type" : "number",
+              "minimum" : 0
+            }
+          },
+          "components" : {
+            "parameters" : {
+              "id" : {
+                "name" : "id",
+                "in" : "path",
+                "required" : true,
+                "schema" : {
+                  "type" : "string"
+                }
+              }
+            },
+            "schemas" : {
+              "Customer" : {
+                "type" : "object",
+                "required" : [ "id", "name" ],
+                "properties" : {
+                  "id" : {
+                    "type" : "string",
+                    "readOnly" : true
+                  },
+                  "name" : {
+                    "type" : "string",
+                    "minLength" : 1
+                  },
+                  "email" : {
+                    "type" : "string"
+                  }
+                }
+              },
+              "Invoice" : {
+                "type" : "object",
+                "required" : [ "id", "number", "date", "customer", "total" ],
+                "properties" : {
+                  "id" : {
+                    "type" : "string",
+                    "readOnly" : true
+                  },
+                  "number" : {
+                    "type" : "string",
+                    "minLength" : 1
+                  },
+                  "date" : {
+                    "type" : "string",
+                    "format" : "date"
+                  },
+                  "customer" : {
+                    "type" : "string",
+                    "minLength" : 1
+                  },
+                  "note" : {
+                    "type" : "string"
+                  },
+                  "total" : {
+                    "type" : "number",
+                    "minimum" : 0
+                  }
+                }
+              }
+            },
+            "requestBodies" : {
+              "Customer" : {
+                "required" : true,
+                "content" : {
+                  "application/json" : {
+                    "schema" : {
+                      "$ref" : "#/components/schemas/Customer"
+                    }
+                  }
+                }
+              },
+              "Invoice" : {
+                "required" : true,
+                "content" : {
+                  "application/json" : {
+                    "schema" : {
+                      "$ref" : "#/components/schemas/Invoice"
+                    }
+                  }
+                }
+              }
+            },
+            "responses" : {
+              "Customer" : {
+                "description" : "OK",
+                "content" : {
+                  "application/json" : {
+                    "schema" : {
+                      "$ref" : "#/components/schemas/Customer"
+                    }
+                  }
+                }
+              },
+              "Customers" : {
+                "description" : "OK",
+                "content" : {
+                  "application/json" : {
+                    "schema" : {
+                      "type" : "array",
+                      "items" : {
+                        "$ref" : "#/components/schemas/Customer"
+                      }
+                    }
+                  }
+                }
+              },
+              "Invoice" : {
+                "description" : "OK",
+                "content" : {
+                  "application/json" : {
+                    "schema" : {
+                      "$ref" : "#/components/schemas/Invoice"
+                    }
+                  }
+                }
+              },
+              "Invoices" : {
+                "description" : "OK",
+                "content" : {
+                  "application/json" : {
+                    "schema" : {
+                      "type" : "array",
+                      "items" : {
+                        "$ref" : "#/components/schemas/Invoice"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "properties" : [ "customer", "date", "id", "note", "number", "total" ],
+        "parameters" : { },
+        "countsTotal" : false,
+        "versioning" : {
+          "answered" : false,
+          "expected" : false
+        },
+        "access" : {
+          "Create" : {
+            "open" : true,
+            "alternatives" : [ ]
+          },
+          "List" : {
+            "open" : true,
+            "alternatives" : [ ]
+          },
+          "Read" : {
+            "open" : true,
+            "alternatives" : [ ]
+          }
+        },
+        "delegates" : {
+          "driving" : "rest",
+          "usecase" : "crud",
+          "driven" : "sql"
+        },
+        "table" : "invoices",
+        "columns" : {
+          "customer" : "customer",
+          "date" : "date",
+          "id" : "id",
+          "note" : "note",
+          "number" : "number",
+          "total" : "total"
+        },
+        "state" : null,
+        "actions" : { },
+        "receive" : { },
+        "send" : { },
+        "hooks" : { }
+      }
+    }
+  },
+  "problems" : [ ]
+}

@@ -92,10 +92,21 @@
       "items": { "type": "string", "minLength": 1 },
       "uniqueItems": true
     },
+    "contract": {
+      "description": "Whether this file is a contract only. A contract says what holds, the calls and the messages, and has no inside: nobody can run it. Applications implement it.",
+      "type": "boolean"
+    },
+    "implements": {
+      "description": "The weave files of the contracts this application keeps. It has to offer at least the calls and messages of each, and may need at most the messages the contract needs or listens to. Checked before the start.",
+      "oneOf": [
+        { "type": "string", "minLength": 1 },
+        { "type": "array", "items": { "type": "string", "minLength": 1 }, "minItems": 1, "uniqueItems": true }
+      ]
+    },
     "set": {
-      "description": "What fills an open place of the application: the place, such as store, broker, http or library.store for the store of the part library, and the name of an offer in the catalogue. The offer has to keep the contract the place asks for. A place that is set is open no more, so a file further out cannot set it again.",
+      "description": "What fills an open place of the application: the place, such as store, broker, http or library.store for the store of the part library, and the name of an offer in the catalogue. For a part that is only asked for, the place is the name of the part, such as desk, and the value is the path of the weave file of an application that keeps its contract, relative to this file. The offer has to keep the contract the place asks for. A place that is set is open no more, so a file further out cannot set it again.",
       "type": "object",
-      "propertyNames": { "pattern": "^([a-z][a-z0-9-]*\\.)*(http|broker|store)$" },
+      "propertyNames": { "pattern": "^[a-z][a-z0-9-]*(\\.[a-z][a-z0-9-]*)*$" },
       "additionalProperties": { "type": "string", "minLength": 1 }
     },
     "parts": {
@@ -107,11 +118,16 @@
       },
       "additionalProperties": {
         "type": "object",
-        "required": ["use"],
+        "oneOf": [{ "required": ["use"] }, { "required": ["contract"] }],
         "additionalProperties": false,
         "properties": {
           "use": {
             "description": "Path of the weave file of the part, relative to this file.",
+            "type": "string",
+            "minLength": 1
+          },
+          "contract": {
+            "description": "Instead of use: path of the weave file of a contract, relative to this file. The part is then only asked for, and its name is an open place. A weave file chooses with set which application keeps the contract.",
             "type": "string",
             "minLength": 1
           },

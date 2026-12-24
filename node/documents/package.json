@@ -9,6 +9,7 @@
     ".": "./src/index.ts"
   },
   "scripts": {
-    "cases": "node test/cases.ts --write"
+    "cases": "node test/cases.ts --write",
+    "locales": "node test/locale-table.ts --write"
   }
 }
