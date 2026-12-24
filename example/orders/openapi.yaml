@@ -64,8 +64,8 @@ components:
       additionalProperties: false
       properties:
         sku: { type: string, minLength: 1 }
-        quantity: { type: integer, minimum: 1 }
-        unitPrice: { type: number, minimum: 0 }
+        quantity: { type: integer, minimum: 1, maximum: 100000 }
+        unitPrice: { type: number, minimum: 0, maximum: 1000000 }
     # What the rules read and answer. They know no minItems, so the list stands here without it.
     Lines: { type: array, items: { $ref: "#/components/schemas/Line" } }
     Decision:

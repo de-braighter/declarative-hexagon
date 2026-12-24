@@ -82,6 +82,7 @@ scenarios:
       with: { lines: [ { sku: SCREW, quantity: 10, unitPrice: 0.1 }, { sku: DRILL, quantity: 7, unitPrice: 19.95 } ] }
       then: { customer: Post, total: 140.65 }
     - { as: Clara, do: update, item: tools, with: { lines: [ { sku: SCREW, quantity: 0, unitPrice: 0.1 } ] }, refused: { status: 400, property: lines, at: /lines/0/quantity } }
+    - { as: Clara, do: update, item: tools, with: { lines: [ { sku: SCREW, quantity: 1, unitPrice: 1000001 } ] }, refused: { status: 400, property: lines, at: /lines/0/unitPrice } }
     - { as: Clara, do: update, item: tools, with: { lines: [] }, refused: { status: 400, property: lines } }
 
   Nobody rejects an order that has changed since they read it:
