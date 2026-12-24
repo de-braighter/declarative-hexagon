@@ -1,5 +1,5 @@
 import { InvalidRule, require } from "./invalid.ts";
-import { Rational } from "./rational.ts";
+import { MAX_NUMBER_DIGITS, Rational } from "./rational.ts";
 import { isList, type Value } from "./value.ts";
 
 /** The tags of the exact encoding, as Java's ExactValues writes them, after a leading version byte of 1. */
@@ -142,7 +142,12 @@ function readList(reader: Reader, nesting: number): Value {
   return items;
 }
 
+/** A sign and the most digits of a number (BOUNDS.md, W1): a longer text is refused before it is read at all. */
+const MAX_INTEGER_TEXT = MAX_NUMBER_DIGITS + 1;
+
 function integerOf(text: string): bigint {
+  // A crafted text of many digits would otherwise cost the reduction of the rational before the bound refuses it.
+  require(text.length <= MAX_INTEGER_TEXT, `number beyond ${MAX_NUMBER_DIGITS} digits`);
   require(INTEGER.test(text), "invalid checkpoint number");
   return BigInt(text);
 }

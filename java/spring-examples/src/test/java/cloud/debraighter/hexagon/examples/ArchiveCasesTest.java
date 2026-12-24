@@ -18,6 +18,7 @@ import org.junit.jupiter.api.Test;
  */
 class ArchiveCasesTest {
   private static final int ARCHIVE_LINES = 1362;
+  private static final int FINDING_LINES = 5;
   private static final long MAX_NANOSECONDS_PER_LINE = 2_000_000_000L;
   private static final List<String> ANSWERS = List.of("expected", "invalid", "decision", "releaseFile", "left");
 
@@ -26,8 +27,17 @@ class ArchiveCasesTest {
 
   @Test
   void theArchiveAnswersEachLineAsItWasWritten() throws Exception {
-    List<String> lines = Files.readAllLines(RuleExampleData.FIXTURES.resolve("archive.jsonl"));
-    assertEquals(ARCHIVE_LINES, lines.size());
+    judge("archive.jsonl", ARCHIVE_LINES);
+  }
+
+  @Test
+  void theArchiveAnswersEachFindingAsItWasWritten() throws Exception {
+    judge("archive-findings.jsonl", FINDING_LINES);
+  }
+
+  private static void judge(String file, int count) throws Exception {
+    List<String> lines = Files.readAllLines(RuleExampleData.FIXTURES.resolve(file));
+    assertEquals(count, lines.size());
     List<String> differences = new ArrayList<>();
     Exception[] failure = new Exception[1];
     Thread runner = new Thread(null, () -> {

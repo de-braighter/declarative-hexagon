@@ -53,11 +53,7 @@ function entryOf(decision: Decision, documentId: string): string {
   return exactTextOf(entry);
 }
 
-interface Encoded {
-  readonly sources: string;
-  readonly entry: string;
-  readonly id: string;
-}
+type Encoded = { readonly sources: string; readonly entry: string; readonly id: string };
 
 /** The two texts of a decision, refused where a read would refuse them, so no record is unreadable (ARCHIVE.md C1). */
 function encodedOf(decision: Decision): Encoded {
@@ -93,9 +89,21 @@ function readVerified(files: ArchiveFiles, folder: string, id: string): string {
   return text;
 }
 
+/** As Java, a failure of the file system in a record, an error that carries its code, is one refusal (§5). */
+function isCreated(files: ArchiveFiles, folder: string, id: string, text: string): boolean {
+  try {
+    return files.create(folder, id, text);
+  } catch (failure) {
+    if (!(failure instanceof Error && "code" in failure)) {
+      throw failure;
+    }
+    return refuse("Could not preserve decision evidence");
+  }
+}
+
 function save(files: ArchiveFiles, folder: string, text: string): string {
   const id = hashOf(text);
-  if (!files.create(folder, id, text)) {
+  if (!isCreated(files, folder, id, text)) {
     readVerified(files, folder, id);
   }
   return id;

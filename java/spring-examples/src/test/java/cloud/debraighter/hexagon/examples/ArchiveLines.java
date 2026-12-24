@@ -78,7 +78,10 @@ final class ArchiveLines {
         mappingOf(row.required("inputs")), textOrNull(row, "allow"), mappingOf(row.required("store")));
   }
 
-  /** Writes a line's archive into a directory: a text, bytes as `{"base64": …}`, or a folder as `{"folder": true}`. */
+  /**
+   * Writes a line's archive into a directory: a text, bytes as `{"base64": …}`, a folder as `{"folder": true}`, or a
+   * symbolic link as `{"link": target}`, whose target is named from the link's folder.
+   */
   static void materialize(JsonNode row, Path directory) throws IOException {
     for (var file : row.path("files").properties()) {
       Path path = directory.resolve(file.getKey());
@@ -88,7 +91,9 @@ final class ArchiveLines {
         continue;
       }
       Files.createDirectories(path.getParent());
-      if (content.isTextual()) {
+      if (content.has("link")) {
+        Files.createSymbolicLink(path, Path.of(content.required("link").textValue()));
+      } else if (content.isTextual()) {
         Files.writeString(path, content.textValue(), StandardCharsets.UTF_8);
       } else {
         Files.write(path, java.util.Base64.getDecoder().decode(content.required("base64").textValue()));

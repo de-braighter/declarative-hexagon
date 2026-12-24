@@ -8,7 +8,7 @@ import { booleanOf, type RecordValue, type Value } from "./value.ts";
 import { runVersioned, selectorOf } from "./versioned-plan.ts";
 import { loadVersioned } from "./versioned-rules.ts";
 
-/** An archived decision reproduced, as Java's VersionedReplay.Replay holds it. */
+/** The replay of an archived decision, as Java's VersionedReplay.Replay holds it. */
 export interface Replay {
   readonly release: string;
   readonly result: RecordValue;
@@ -32,7 +32,7 @@ export function selectedOf(result: Value, path: string): Value {
   return segmentsOf(path).reduce((selected, segment) => fieldOf(Operation.field, selected, segment), result);
 }
 
-function reproduced(evidence: Evidence): Replay {
+function replayOf(evidence: Evidence): Replay {
   const release = loadVersioned(evidence.documents);
   require(release.release === evidence.release, "Archived release does not match the policy fingerprint");
   const actual = runVersioned(selectorOf(release, evidence.selector), evidence.facts);
@@ -54,5 +54,5 @@ export function replayDecision(files: ArchiveFiles, id: string, trusted?: Readon
   const evidence = readDecision(files, id);
   require(trusted === undefined ||
     trusted.has(evidence.release), `Archived release is not trusted: ${evidence.release}`);
-  return reproduced(evidence);
+  return replayOf(evidence);
 }
