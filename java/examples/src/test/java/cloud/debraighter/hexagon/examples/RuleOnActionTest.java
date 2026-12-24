@@ -171,6 +171,26 @@ class RuleOnActionTest {
   }
 
   @Test
+  void whatNobodySendsOrFillsIsNoSource() throws Exception {
+    assertRefused(write(CONTRACT.replace("reason: { type: string,", "reason: { readOnly: true, type: string,"), WEAVE),
+        "expected a required input of the action 'decline', got 'input.reason'");
+    assertRefused(write(CONTRACT.replace("[id, amount, status]", "[id, amount, status, slip]"), WEAVE.replace("input.reason }", "stored.slip }").replaceFirst("(?s)        checks:.*", "")),
+        "nothing fills 'stored.slip' when an item is created");
+  }
+
+  @Test
+  void aSentenceWithoutAVerdictIsRefused() throws Exception {
+    String contract = CONTRACT.replace("[id, amount, status]", "[id, amount, status, slip]");
+    String weave = WEAVE.replaceFirst("(?s)    hooks:.*", """
+            hooks: { usecase.beforeCreate: slip, usecase.beforeUpdate: slip }
+            ruleBindings: { slip: { rule: slip, inputs: { amount: proposed.amount }, store: { slip: $ }, refusal: { message: Never } } }
+        """);
+    Path file = write(contract, weave);
+    Files.writeString(directory.resolve("rules.yaml"), "slip: { inputs: { amount: number }, returns: string, result: \"'none'\" }");
+    assertRefused(file, "refusal: the rule only stores and never says no");
+  }
+
+  @Test
   void anInputOfAnOptionalBodyMayBeMissing() throws Exception {
     String weave = WEAVE.replace("beforeDecline", "beforePay").replace("input.reason", "input.slip").replace("property: reason", "property: slip")
         .replaceFirst("(?s)        checks:.*", "");

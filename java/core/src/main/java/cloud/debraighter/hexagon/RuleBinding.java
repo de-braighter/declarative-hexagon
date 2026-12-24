@@ -129,6 +129,11 @@ public record RuleBinding(String name, Map<String, Source> inputs, Plan plan, Ru
     return inputs.values().stream().anyMatch(source -> source.kind() == Kind.JSON_LOGIC);
   }
 
+  /** The properties of the stored item that the rule reads. */
+  Set<String> storedProperties() {
+    return properties(Kind.STORED);
+  }
+
   /** The properties of the proposal that the rule reads. */
   public Set<String> proposedProperties() {
     return properties(Kind.PROPOSED);
