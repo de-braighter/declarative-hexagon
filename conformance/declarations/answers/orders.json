@@ -591,7 +591,10 @@
             "outputs" : {
               "total" : "total"
             },
-            "usesStored" : true
+            "usesStored" : true,
+            "refusal" : {
+              "message" : "Only a submitted order can change, and an express delivery needs the confirmation of its fee"
+            }
           },
           "place" : {
             "rule" : "placed",
@@ -604,7 +607,11 @@
             "outputs" : {
               "total" : "total"
             },
-            "usesStored" : false
+            "usesStored" : false,
+            "refusal" : {
+              "property" : "feeConfirmed",
+              "message" : "Please confirm the fee of the express delivery"
+            }
           },
           "wellFounded" : {
             "rule" : "wellFounded",
@@ -614,7 +621,11 @@
             },
             "allow" : "$",
             "outputs" : { },
-            "usesStored" : true
+            "usesStored" : true,
+            "refusal" : {
+              "property" : "reason",
+              "message" : "An order of 1000 or more needs a reason of at least 20 characters"
+            }
           }
         }
       }
