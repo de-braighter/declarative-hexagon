@@ -16,7 +16,6 @@ import com.fasterxml.jackson.databind.node.ObjectNode;
 import com.networknt.schema.JsonSchema;
 import com.networknt.schema.JsonSchemaFactory;
 import com.networknt.schema.SchemaValidatorsConfig;
-import com.networknt.schema.SpecVersion.VersionFlag;
 import com.networknt.schema.ValidationMessage;
 import java.math.BigDecimal;
 import java.util.Comparator;
@@ -27,6 +26,8 @@ import java.util.stream.Collectors;
 
 /** The driving adapter for every resource, speaking REST: check the call against the contract and hand it on. */
 public class RestDelegate extends Part {
+  /** Schemas of 2020-12 with networknt's formats, but for those whose checks grow beyond the length of a text. */
+  private static final JsonSchemaFactory SCHEMAS = LinearFormats.schemaFactory();
   private final Part useCase;
   private final JsonSchema requestSchema;
   private final JsonSchema parameterSchema;
@@ -227,6 +228,6 @@ public class RestDelegate extends Part {
 
   private static JsonSchema compile(ObjectNode schema) {
     var config = SchemaValidatorsConfig.builder().formatAssertionsEnabled(true).build();
-    return JsonSchemaFactory.getInstance(VersionFlag.V202012).getSchema(schema, config);
+    return SCHEMAS.getSchema(schema, config);
   }
 }

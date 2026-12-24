@@ -110,6 +110,36 @@ PROBES = {
     'byte': ['YQ==', '!!'],
 }
 
+# Texts of some thousand signs, on which networknt's patterns overflowed Java's stack (from about 1,600 signs) or took
+# time that grows with the square of a text; the scans of both builds answer them at once.
+LONG = 5000
+LONG_PROBES = {
+    'style': ['a:' + ' ' * LONG + 'x', ':' * LONG + ';x', ' ' * LONG + 'x', 'a:' * LONG + ';;'],
+    'utcMillisec': ['1' * LONG, '1' * LONG + 'x', '1' * LONG + '.' + '1' * LONG],
+    'email': ['@' * LONG + ' ', 'a@' * LONG + ' x', 'a@' + 'b.' * LONG + 'de', 'a@' + '\u00e9.' * LONG + 'com',
+              'a@\u00e9' + '\u0301' * LONG + '.com', 'a@b' + '\u00ad' * LONG + '.com'],
+    'hostname': ['a.' * LONG + 'a', 'a.' * LONG, 'a' * LONG],
+    'jsonPointer': ['/a' * LONG, '/' + 'a' * LONG, '/' * LONG + '~'],
+    'relativeJsonPointer': ['0' + '/a' * LONG, '1' * LONG + '#', '0' + '/' * LONG + '#'],
+    'uriTemplate': ['a' * LONG, '{' + 'a' * LONG + '}', '{' + 'a' * LONG, '%41' * LONG, '{' + 'a.' * LONG + 'a}'],
+    'color': ['rgb(' + '1%' * LONG + ',1%,1%)', 'rgb(' + ' ' * LONG + '1,2,3)', 'rgb(' + '1%' * LONG + 'x'],
+}
+
+# Domains of an email beyond ASCII where the tables of Unicode 3.2 that Java's IDN reads decide: signs unassigned in
+# 3.2, the bidi rule, foldings that today's lower case does not make, and decompositions corrected after 3.2.
+IDN_PROBES = [
+    'a@\u1e9e.de', 'a@\u0221.com', 'a@\u0237.com', 'a@b\U0001f600', 'a@\u05d0\u05b0.com', 'a@\u0627\u064b.com',
+    'a@\u05de\u05d1\u05d7\u05df1.com', 'a@a\u05d3\u05d5\u05d2\u05de\u05d4.com', 'a@\u05d3\u05d5\u05d2\u05de\u05d4.com',
+    'a@\u05d0\u10ad\u05d0', 'a@\u10ad.ge', 'a@\u13a0.us', 'a@\u05d0\u0345\u05d0', 'a@\u1f80.gr', 'a@\u0131.tr',
+    'a@xn--bch\u0131er-kva.ch', 'a@x\U0002f868.cn', 'a@x\U0002f9bf.cn', 'a@\ufb4a\u0629', 'a@\ufed9\U0001d400\u0308\u05e0',
+    'a@b\u00ad.de', 'a@\u00adb.de', 'a@\u200b.de', 'a@' + '\u00fc' * 1001 + '.de', 'a@' + 'a' * 1000 + '\u00fc.de',
+    'a@' + '\u4e00' * 64 + '.cn', 'a@' + '\u00fc' * 59 + '.de',
+]
+for prop, values in LONG_PROBES.items():
+    PROBES[prop] = PROBES[prop] + values
+PROBES['email'] = PROBES['email'] + IDN_PROBES
+
+
 def contract():
     lines = ['openapi: 3.1.0', 'info: { title: Forms, version: 1.0.0 }', '', 'paths:', '  /forms:', '    post:',
              '      requestBody: { required: true, content: { application/json: { schema: { $ref: "#/components/schemas/Form" } } } }',
