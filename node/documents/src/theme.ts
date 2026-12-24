@@ -4,7 +4,7 @@ import { allowOnly, BandKey, Expressions, type Options, type Source } from "./co
 import { readDefinition } from "./definition.ts";
 import { formOfLocale } from "./locale-forms.ts";
 import type { Theme } from "./model.ts";
-import { type Entries, isRecord } from "./record.ts";
+import { type Entries, isRecord, refuseTooDeep } from "./record.ts";
 
 const DEFAULT_THEME: Theme = {
   font: "Arial",
@@ -64,6 +64,8 @@ function themeOf(entries: Entries): Theme {
  */
 export function openDefinition(source: Source, themeFile: Source | undefined, options: Options): Opened {
   const expressions = options.expressions ?? Expressions.computed;
+  refuseTooDeep(source.definition, "definition");
+  refuseTooDeep(themeFile?.definition, "theme");
   const own = source.definition;
   if (!isRecord(own)) {
     throw new Error("a document needs title and body");

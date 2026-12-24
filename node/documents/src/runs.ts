@@ -1,11 +1,13 @@
 // The runs of a line of text: its words with their look, and the values filled in.
-import { shownValueOf } from "./cells.ts";
+import { closedLengthOf, shownValueOf } from "./cells.ts";
 import type { Context } from "./context.ts";
 import type { Scope } from "./expression.ts";
 import { PageMark, type Run } from "./model.ts";
 
 /** Splits a line into its placeholders, its marks of a look and the words between them. */
 const PARTS = /(\{[^}]*\}|\*\*|\*)/;
+/** Past the last closing bracket a line holds no placeholder, only marks of a look and words. */
+const LOOK_PARTS = /(\*\*|\*)/;
 const BOLD = "**";
 const ITALIC = "*";
 /**
@@ -49,11 +51,16 @@ function runOf(part: string, look: Look, scope: Scope, context: Context): Run {
   return { text, ...lookOf(look) };
 }
 
+function wordsAndMarksOf(text: string): string[] {
+  const closedLength = closedLengthOf(text);
+  return [...text.slice(0, closedLength).split(PARTS), ...text.slice(closedLength).split(LOOK_PARTS)];
+}
+
 /** The look is read before a value is filled in, so data never becomes markup. */
 export function runsOf(text: string, scope: Scope, context: Context): Run[] {
   const runs: Run[] = [];
   const look: Look = { bold: false, italic: false };
-  for (const part of text.split(PARTS)) {
+  for (const part of wordsAndMarksOf(text)) {
     if (part === BOLD) {
       look.bold = !look.bold;
     } else if (part === ITALIC) {

@@ -1,5 +1,5 @@
 // Reads the expressions of a definition against what is known of the data, without the data.
-import { hasPlaceholder, labelledOf, PLACEHOLDER } from "./cells.ts";
+import { hasPlaceholder, labelledOf, placeholdersOf } from "./cells.ts";
 import { type Expressions, readExpression } from "./context.ts";
 import { type Binary, type Call, type Expression, ExpressionKind, textOf } from "./expression.ts";
 import { type Known, knownOfRow, mayBeAbsent, shapeOfPath } from "./known.ts";
@@ -105,7 +105,7 @@ export function knownOfRows(source: unknown, expressions: Expressions, known?: K
 
 /** Reads each {expression} of a text. In a header or a footer, {page} and {pages} are marks. */
 export function readText(text: unknown, expressions: Expressions, known?: Known): void {
-  for (const [, source = ""] of String(text).matchAll(PLACEHOLDER)) {
+  for (const source of placeholdersOf(String(text))) {
     if (!(known?.band && PAGE_MARKS.includes(source))) {
       shapeOfExpression(source, expressions, known);
     }
@@ -122,7 +122,7 @@ export function readValue(source: unknown, expressions: Expressions, known?: Kno
     shapeOfExpression(text, expressions, known);
     return;
   }
-  for (const [, inner = ""] of text.matchAll(PLACEHOLDER)) {
+  for (const inner of placeholdersOf(text)) {
     shapeOfExpression(inner, expressions, known);
   }
 }

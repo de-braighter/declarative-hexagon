@@ -5,9 +5,13 @@ import java.math.RoundingMode;
 import java.time.LocalDate;
 import java.time.DateTimeException;
 import java.time.ZoneOffset;
+import java.util.ArrayList;
+import java.util.Collections;
+import java.util.IdentityHashMap;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 import java.util.regex.Pattern;
 
 /** Turns a value of the data into a cell of the model, and a cell into the text that a document shows. */
@@ -16,6 +20,8 @@ final class Values {
   /** A key that JavaScript takes for the index of a list: a whole number below 2^32 - 1, written without a leading zero. */
   private static final Pattern INDEX = Pattern.compile("0|[1-9]\\d{0,9}");
   private static final long MOST_INDEXES = 4294967295L;
+  /** How deep the maps and lists of a definition, a theme, a shape or the data may lie in one another. */
+  private static final int MOST_NESTED = 100;
   private static final int PERCENT_DIGITS = 1;
   private static final Pattern ISO_DAY = Pattern.compile("\\d{4}-\\d\\d-\\d\\d");
   /** A day, and after it a time that is left out, so no time zone moves the day. */
@@ -25,7 +31,6 @@ final class Values {
   /** The white space that the reference trims: that of JavaScript, which holds the no-break space. */
   static final String SPACE = "\\t\\n\\u000B\\f\\r \\u00A0\\u1680\\u2000-\\u200A\\u2028\\u2029\\u202F\\u205F\\u3000\\uFEFF";
   private static final Pattern LEADING_SPACE = Pattern.compile("^[" + SPACE + "]+");
-  private static final Pattern TRAILING_SPACE = Pattern.compile("[" + SPACE + "]+$");
   /** The reference writes a number plainly from this power of ten on, and below the upper one. */
   private static final int LEAST_PLAIN_POWER = -6;
   private static final int MOST_PLAIN_POWER = 21;
@@ -83,8 +88,19 @@ final class Values {
     return trimmedEnd(LEADING_SPACE.matcher(text).replaceFirst(""));
   }
 
+  /** Read from the end sign by sign: a pattern would try each run of spaces inside the text once per space. */
   static String trimmedEnd(String text) {
-    return TRAILING_SPACE.matcher(text).replaceFirst("");
+    int end = text.length();
+    while (end > 0 && isSpace(text.charAt(end - 1))) end--;
+    return text.substring(0, end);
+  }
+
+  /** The signs of {@link #SPACE}. */
+  private static boolean isSpace(char sign) {
+    return switch (sign) {
+      case '\t', '\n', '\u000B', '\f', '\r', ' ', '\u00A0', '\u1680', '\u2028', '\u2029', '\u202F', '\u205F', '\u3000', '\uFEFF' -> true;
+      default -> sign >= '\u2000' && sign <= '\u200A';
+    };
   }
 
   static String shown(Cell cell, Map<String, Object> theme) {
@@ -191,6 +207,28 @@ final class Values {
         .forEach(key -> ordered.put(key, null));
     map.forEach((key, member) -> ordered.put(String.valueOf(key), ordered(member)));
     return ordered;
+  }
+
+  /**
+   * Refuses a value whose maps and lists lie deeper in one another than a reader may follow. It walks level by
+   * level, so a value of any depth is refused by these words and not by the stack. A map or a list is walked once,
+   * where it is first met: a value that holds one twice, or itself, costs no more and is not refused for that.
+   */
+  static void refuseTooDeep(Object value, String what) {
+    Set<Object> met = Collections.newSetFromMap(new IdentityHashMap<>());
+    List<Object> level = newContainers(List.of(value == null ? "" : value), met);
+    for (int depth = 1; !level.isEmpty(); depth++) {
+      if (depth > MOST_NESTED) throw new IllegalArgumentException(what + ": nested too deep");
+      List<Object> members = new ArrayList<>();
+      for (Object container : level) members.addAll(container instanceof Map<?, ?> map ? map.values() : (List<?>) container);
+      level = newContainers(members, met);
+    }
+  }
+
+  private static List<Object> newContainers(List<?> values, Set<Object> met) {
+    List<Object> containers = new ArrayList<>();
+    for (Object value : values) if ((value instanceof Map || value instanceof List) && met.add(value)) containers.add(value);
+    return containers;
   }
 
   private static boolean isIndex(String key) {

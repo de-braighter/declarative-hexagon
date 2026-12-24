@@ -56,4 +56,5 @@ class ShapeTest {
     String mistake = assertThrows(IllegalArgumentException.class, () -> Documents.check(definition("x"), shape, null, null)).getMessage();
     assertEquals("shape.9: expected text, number, boolean, day, each with ? where the data may hold none, an object of members, [row] or any", mistake);
   }
+
 }

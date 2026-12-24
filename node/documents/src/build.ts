@@ -6,7 +6,7 @@ import { BandKey, type Context, inPlace, type Options, type Source } from "./con
 import type { Scope } from "./expression.ts";
 import type { Band, DocumentModel } from "./model.ts";
 import { pageOf } from "./page.ts";
-import { type Entries, isRecord } from "./record.ts";
+import { type Entries, isRecord, refuseTooDeep } from "./record.ts";
 import { completedBy } from "./shape.ts";
 import { openDefinition } from "./theme.ts";
 
@@ -41,6 +41,7 @@ export function build(
   options: Options = {},
 ): DocumentModel {
   const { expressions, own, base, themeEntries, theme } = openDefinition(source, themeFile, options);
+  refuseTooDeep(data, "data");
   const given = data ?? (isRecord(own.data) ? own.data : {});
   // With a shape, a value that the data may leave out reads as no value, as the shape says.
   const completed = options.shape === undefined ? given : completedBy(given, options.shape);

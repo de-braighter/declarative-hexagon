@@ -5,6 +5,8 @@ export const MAX_REPETITIONS = 600;
 export const MAX_DECIMAL_PLACES = 18;
 /** The most digits before or after the point of a number, so that a fact such as 1E+999999999 is refused. */
 export const MAX_DIGITS = 1000;
+/** The most digits of the numerator and of the denominator of any number that an operation yields (BOUNDS.md, W1). */
+export const MAX_NUMBER_DIGITS = 10_000;
 
 /** The two roundings the language offers. */
 export const RoundingMode = { halfUp: "HALF_UP", halfEven: "HALF_EVEN" } as const;
@@ -12,6 +14,8 @@ export type RoundingMode = (typeof RoundingMode)[keyof typeof RoundingMode];
 
 const DECIMAL = /^([+-]?)(\d*)(?:\.(\d*))?(?:[eE]([+-]?\d+))?$/;
 const TEN = 10n;
+const NUMBER_LIMIT = TEN ** BigInt(MAX_NUMBER_DIGITS);
+const BEYOND_DIGITS = `number beyond ${MAX_NUMBER_DIGITS} digits`;
 
 const absoluteOf = (value: bigint): bigint => (value < 0n ? -value : value);
 
@@ -36,6 +40,8 @@ export class Rational {
     const common = divisor === 0n ? 1n : divisor;
     this.numerator = (sign * numerator) / common;
     this.denominator = (sign * denominator) / common;
+    // A comparison with 10^10000 counts the digits without writing the number out.
+    require(absoluteOf(this.numerator) < NUMBER_LIMIT && this.denominator < NUMBER_LIMIT, BEYOND_DIGITS);
   }
 
   /** Reads a decimal text such as `-12.5` or `25E-2` exactly, as Java's BigDecimal does. */
@@ -98,6 +104,10 @@ export class Rational {
     const count = boundedIntegerOf(exponent, -MAX_REPETITIONS, MAX_REPETITIONS, "invalid power");
     require(this.numerator !== 0n || count > 0, "undefined power");
     const times = BigInt(Math.abs(count));
+    // A power that must pass the bound is refused before it is computed: a base of d digits is at least 10^(d-1).
+    const isSurelyBeyond = (part: bigint): boolean =>
+      (absoluteOf(part).toString().length - 1) * Math.abs(count) >= MAX_NUMBER_DIGITS;
+    require(!isSurelyBeyond(this.numerator) && !isSurelyBeyond(this.denominator), BEYOND_DIGITS);
     return count >= 0
       ? new Rational(this.numerator ** times, this.denominator ** times)
       : new Rational(this.denominator ** times, this.numerator ** times);
