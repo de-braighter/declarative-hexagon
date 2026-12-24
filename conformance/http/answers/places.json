@@ -1,0 +1,55 @@
+[ {
+  "status" : 400,
+  "headers" : {
+    "Content-Type" : "application/problem+json"
+  },
+  "body" : "{\"status\":400,\"detail\":\": has a missing property 'reason' which is dependent required because 'discount' is present\",\"errors\":[{\"property\":\"discount\",\"message\":\"has a missing property 'reason' which is dependent required because 'discount' is present\",\"at\":\"\"}]}"
+}, {
+  "status" : 400,
+  "headers" : {
+    "Content-Type" : "application/problem+json"
+  },
+  "body" : "{\"status\":400,\"detail\":\": property 'a/b~c' is not defined in the schema and the schema does not allow additional properties\",\"errors\":[{\"property\":\"a/b~c\",\"message\":\"property 'a/b~c' is not defined in the schema and the schema does not allow additional properties\",\"at\":\"/a~1b~0c\"}]}"
+}, {
+  "status" : 201,
+  "headers" : {
+    "Content-Type" : "application/json"
+  },
+  "body" : "{\"discount\":10,\"reason\":\"old\",\"id\":\"{1}\"}"
+}, {
+  "status" : 400,
+  "headers" : {
+    "Content-Type" : "application/problem+json"
+  },
+  "body" : "{\"status\":400,\"detail\":\": has an error with dependencies {code=[reason]}\",\"errors\":[{\"property\":\"code\",\"message\":\"has an error with dependencies {code=[reason]}\",\"at\":\"/code\"}]}"
+}, {
+  "status" : 400,
+  "headers" : {
+    "Content-Type" : "application/problem+json"
+  },
+  "body" : "{\"status\":400,\"detail\":\": property 'a/much~longer/name' is not defined in the schema and the schema does not allow additional properties; : property 'a/much~longer/name' name is not valid: must be at most 12 characters long\",\"errors\":[{\"property\":\"a/much~longer/name\",\"message\":\"property 'a/much~longer/name' is not defined in the schema and the schema does not allow additional properties\",\"at\":\"/a~1much~0longer~1name\"},{\"property\":\"a/much~longer/name\",\"message\":\"property 'a/much~longer/name' name is not valid: must be at most 12 characters long\",\"at\":\"/a~1much~0longer~1name\"}]}"
+}, {
+  "status" : 400,
+  "headers" : {
+    "Content-Type" : "application/problem+json"
+  },
+  "body" : "{\"status\":400,\"detail\":\"/x~1y~0z: must have a minimum value of 0\",\"errors\":[{\"property\":\"x/y~z\",\"message\":\"must have a minimum value of 0\",\"at\":\"/x~1y~0z\"}]}"
+}, {
+  "status" : 201,
+  "headers" : {
+    "Content-Type" : "application/json"
+  },
+  "body" : "{\"constructor\":2,\"id\":\"{2}\"}"
+}, {
+  "status" : 400,
+  "headers" : {
+    "Content-Type" : "application/problem+json"
+  },
+  "body" : "{\"status\":400,\"detail\":\"The request body is not valid JSON\"}"
+}, {
+  "status" : 400,
+  "headers" : {
+    "Content-Type" : "application/problem+json"
+  },
+  "body" : "{\"status\":400,\"detail\":\"'/x~1y~0z' has a number of more than 1000 digits\",\"errors\":[{\"property\":\"x/y~z\",\"message\":\"has a number of more than 1000 digits\",\"at\":\"/x~1y~0z\"}]}"
+} ]

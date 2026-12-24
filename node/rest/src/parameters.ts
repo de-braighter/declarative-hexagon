@@ -13,6 +13,7 @@ import {
   writtenOf,
 } from "@de-braighter/hexagon-core";
 import { invalidProblemOf, invalidPropertyProblemOf } from "@de-braighter/hexagon-flow";
+import { Judged } from "./mistake.ts";
 import { checkNumbers } from "./numbers.ts";
 import { parameterValueOf } from "./parameter-value.ts";
 import type { Check } from "./schema-check.ts";
@@ -60,7 +61,7 @@ export const parametersOf = (
   for (const [name, text] of integerTexts) {
     noteIntegerText(parameters, name, text);
   }
-  checkNumbers(parameters, declared);
+  checkNumbers(parameters, declared, Judged.parameters);
   check(parameters);
   return parameters;
 };

@@ -49,7 +49,7 @@
       "type": "object",
       "additionalProperties": false,
       "required": ["name", "label", "schema", "required"],
-      "dependentRequired": { "from": ["show"], "show": ["from"] },
+      "dependentRequired": { "from": ["show"], "show": ["from"], "entry": ["fields"], "fields": ["entry"], "closed": ["fields"] },
       "properties": {
         "name": { "type": "string" },
         "label": { "type": "string" },
@@ -70,13 +70,21 @@
             "exclusiveMaximum": { "type": "number" },
             "minLength": { "type": "integer" },
             "maxLength": { "type": "integer" },
+            "minItems": { "type": "integer" },
             "default": true
           }
         },
         "required": { "type": "boolean" },
         "readOnly": { "description": "The person cannot enter it. A parameter of a list does not say it.", "type": "boolean" },
         "from": { "description": "The path of the resource whose item the id stands for.", "type": "string", "pattern": "^/" },
-        "show": { "description": "The property of the other item that a person knows it by.", "type": "string" }
+        "show": { "description": "The property of the other item that a person knows it by.", "type": "string" },
+        "closed": { "description": "Of a list that a person can enter: the application refuses an entry with other names than these fields, so a page leaves out what an old entry still has. Without this word, other names go back as they were.", "const": true },
+        "entry": { "description": "Of a list that a person can enter: the words for one entry.", "type": "string" },
+        "fields": {
+          "description": "Of a list that a person can enter: the single values of an entry. A list or an object without fields is shown and not entered, and goes back as it was when the item is saved.",
+          "type": "array",
+          "items": { "$ref": "#/$defs/field" }
+        }
       }
     },
     "action": {

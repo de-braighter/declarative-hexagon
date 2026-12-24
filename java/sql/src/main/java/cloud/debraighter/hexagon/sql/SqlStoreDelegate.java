@@ -80,25 +80,36 @@ public class SqlStoreDelegate extends Part implements StoredSnapshot.Reader {
       if (!Dialect.TYPES.contains(Resource.type(schema))) {
         problems.add("property '" + property + "' is not a string, integer, number, boolean, list or object");
       } else if (Nested.is(Resource.type(schema))) {
-        oneSided(property, schema, resource.schema(), new HashSet<>(), problems);
+        oneSided(property, false, schema, resource.schema(), new HashSet<>(), problems);
       }
     });
     return problems;
   }
 
-  /** What is read-only or write-only is kept out of a request or an answer by its property, and never inside one. */
-  private static void oneSided(String where, JsonNode schema, JsonNode root, Set<JsonNode> seen, List<String> problems) {
-    JsonNode found = Nested.resolved(schema, root);
-    if (!seen.add(found)) return;
-    if (found.has("items")) oneSided(where + "[]", found.get("items"), root, seen, problems);
-    found.path("properties").properties().forEach(inner -> {
-      String place = where + "." + inner.getKey();
-      JsonNode declared = Nested.resolved(inner.getValue(), root);
-      for (String word : List.of("readOnly", "writeOnly")) {
-        if (declared.path(word).asBoolean()) problems.add("'" + place + "' must not be " + word + " inside a list or an object");
-      }
-      oneSided(place, declared, root, seen, problems);
-    });
+  /**
+   * What is read-only or write-only is kept out of a request or an answer by its property, and never inside one.
+   *
+   * @param inside whether this is a part of the property and not the property itself
+   */
+  private static void oneSided(String where, boolean inside, JsonNode schema, JsonNode root, Set<Object> seen, List<String> problems) {
+    if (!schema.isObject() || !seen.add(List.of(inside, schema))) return;
+    for (String word : List.of("readOnly", "writeOnly")) {
+      if (inside && schema.path(word).asBoolean()) problems.add("'" + where + "' must not be " + word + " inside a list or an object");
+    }
+    String reference = schema.path("$ref").asText();
+    if (reference.startsWith("#/")) oneSided(where, inside, root.at(reference.substring(1)), root, seen, problems);
+    for (String word : List.of("allOf", "anyOf", "oneOf")) {
+      for (JsonNode one : schema.path(word)) oneSided(where, inside, one, root, seen, problems);
+    }
+    for (String word : List.of("if", "then", "else")) oneSided(where, inside, schema.path(word), root, seen, problems);
+    schema.path("dependentSchemas").forEach(one -> oneSided(where, inside, one, root, seen, problems));
+    oneSided(where + "[]", true, schema.path("contains"), root, seen, problems);
+    oneSided(where + "[]", true, schema.path("items"), root, seen, problems);
+    for (JsonNode one : schema.path("prefixItems")) oneSided(where + "[]", true, one, root, seen, problems);
+    oneSided(where + ".*", true, schema.path("additionalProperties"), root, seen, problems);
+    for (String word : List.of("properties", "patternProperties")) {
+      schema.path(word).properties().forEach(one -> oneSided(where + "." + one.getKey(), true, one.getValue(), root, seen, problems));
+    }
   }
 
   @Override

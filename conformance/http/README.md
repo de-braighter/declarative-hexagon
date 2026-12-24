@@ -17,8 +17,8 @@ Every build must answer the same requests to a woven resource with the same stat
 ## What the cases hold
 
 The fixture `fixtures/notes/` declares one resource with a text, an integer, a decimal, a boolean and a date, and every list parameter: `q`, `sort`, `limit`, `offset` and a filter per property.
-The cases hold CRUD, read-only members, the order of members, mistakes of the schema, bodies that are no JSON object, numbers at Jackson's limit of 1000 digits and beyond a long, methods and `Allow`, paths with escapes, the decoding of a query as `java.net.URLDecoder` reads it, filters, search, sort and paging, the check of the origin, and texts with controls, emoji and lone surrogates.
-The fixture `fixtures/formats/` names one property per format of a string; `formats_cases.py` writes it and 473 probes, one case `formats-<property>` per format, each probe chosen to try one branch of the Java code that judges it.
+The cases hold CRUD, read-only members, the order of members, mistakes of the schema, the place of each mistake, bodies that are no JSON object, numbers at Jackson's limit of 1000 digits and beyond a long, methods and `Allow`, paths with escapes, the decoding of a query as `java.net.URLDecoder` reads it, filters, search, sort and paging, the check of the origin, and texts with controls, emoji and lone surrogates.
+The fixture `fixtures/formats/` names one property per format of a string; `formats_cases.py` writes it and 492 probes, one case `formats-<property>` per format, each probe chosen to try one branch of the Java code that judges it.
 
 ## Answers that the cases settled
 

@@ -45,7 +45,8 @@ The contract is checked inside too. A refusal names the property as always, and 
 
 - Nobody can search or sort by such a property.
 - `readOnly` and `writeOnly` have no effect inside of it, so the application does not start with them there.
-- An integer inside may have at most 64 bits, as everywhere. The schemas behind `allOf`, `anyOf` and `oneOf` are not asked for this.
+- An integer inside may have at most 64 bits, as everywhere. The schemas behind `allOf`, `anyOf`, `oneOf`, `prefixItems` and `patternProperties` are not asked for this.
+- An entry may hold names that the contract does not know, unless its schema says `additionalProperties: false`. They are kept.
 - Whoever writes to the table without the application has to write the JSON as the application does, in one line without spaces. Otherwise an action finds a list that it does not know, and answers 409.
 
 ## When the contract changes
@@ -95,7 +96,7 @@ If one part of an application has an open question, all parts stay as they are. 
 
 An instance may lose its connections to PostgreSQL, and the data may change before it has new ones. It then answers no more calls about this data, and has to be started again. The instances find each other by locks of their sessions, so a pooler between them and the database must not share sessions, as PgBouncer does in its transaction mode.
 
-The verbs treat a list or an object as one value, and none reaches inside. If the lines of an order get a new required property, the application does not start while old orders lack it. If they lose one, the start says how many items still have it.
+The verbs treat a list or an object as one value, and none reaches inside. If the lines of an order get a new required property, the application does not start while old orders lack it. If they lose one and allow no others (`additionalProperties: false`), the start says how many items still have it.
 
 There is no verb for a value that has to be computed from others, or for a change of the type. Add a property with a new name, let the application fill it, and give up the old one later.
 

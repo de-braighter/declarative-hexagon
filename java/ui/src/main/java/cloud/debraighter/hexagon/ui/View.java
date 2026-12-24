@@ -1,6 +1,7 @@
 package cloud.debraighter.hexagon.ui;
 
 import cloud.debraighter.hexagon.Declarations;
+import cloud.debraighter.hexagon.Nested;
 import cloud.debraighter.hexagon.Operation;
 import cloud.debraighter.hexagon.Resource;
 import cloud.debraighter.hexagon.SearchParameters;
@@ -9,6 +10,7 @@ import com.fasterxml.jackson.databind.node.ArrayNode;
 import com.fasterxml.jackson.databind.node.JsonNodeFactory;
 import com.fasterxml.jackson.databind.node.ObjectNode;
 import java.util.HashSet;
+import java.util.LinkedHashMap;
 import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Map;
@@ -21,7 +23,8 @@ import java.util.Set;
 final class View {
   /** What a page can use of the schema of a value. */
   private static final List<String> SCHEMA = List.of("type", "enum", "format", "description", "pattern",
-      "minimum", "maximum", "exclusiveMinimum", "exclusiveMaximum", "minLength", "maxLength", "default");
+      "minimum", "maximum", "exclusiveMinimum", "exclusiveMaximum", "minLength", "maxLength", "minItems", "default");
+  private static final Set<String> PLAIN = Set.of("string", "integer", "number", "boolean");
   /** The items on one page, if the contract allows as many. */
   private static final int PAGE = 20;
   private static final Set<String> PAGING = Set.of(SearchParameters.LIMIT, SearchParameters.OFFSET);
@@ -119,10 +122,33 @@ final class View {
     ArrayNode fields = JsonNodeFactory.instance.arrayNode();
     properties.forEach((name, property) -> {
       if (name.equals(without)) return;
-      fields.add(field(where, name, property, own.path(name))
-          .put("required", required.contains(name)).put("readOnly", property.path("readOnly").asBoolean()));
+      ObjectNode field = field(where, name, property, own.path(name))
+          .put("required", required.contains(name)).put("readOnly", property.path("readOnly").asBoolean());
+      entries(where + ": fields: " + name, property, schema, own.path(name), field);
+      fields.add(field);
     });
     return fields;
+  }
+
+  /** A page can enter a list whose entries are objects of single values. What else a list may hold it only shows. */
+  private void entries(String where, ObjectNode property, JsonNode root, JsonNode own, ObjectNode field) {
+    JsonNode entry = Nested.resolved(property.path("items"), root);
+    Map<String, ObjectNode> inside = new LinkedHashMap<>();
+    entry.path("properties").properties().forEach(one -> {
+      if (Nested.resolved(one.getValue(), root) instanceof ObjectNode known) inside.put(one.getKey(), known);
+    });
+    boolean entered = Resource.type(property).equals("array") && !inside.isEmpty()
+        && inside.values().stream().allMatch(one -> PLAIN.contains(Resource.type(one)));
+    if (!entered) {
+      if (own.has("fields") || own.has("entry")) problems.add(where + ": only a list of objects with single values has fields and an entry");
+      return;
+    }
+    String reference = property.path("items").path("$ref").asText();
+    String name = reference.isEmpty() ? "Entry" : words(reference.substring(reference.lastIndexOf('/') + 1));
+    field.put("entry", own.path("entry").asText(name));
+    JsonNode others = entry.path("additionalProperties");
+    if (others.isBoolean() && !others.asBoolean() && entry.path("patternProperties").isEmpty()) field.put("closed", true);
+    field.set("fields", fields(where, inside, entry, own.path("fields"), null));
   }
 
   /** @param own the differences, or null if there cannot be any */

@@ -3,7 +3,7 @@ import { HttpStatus, Problem, type PropertyError } from "@de-braighter/hexagon-f
 import type { ErrorObject, ValidateFunction } from "ajv";
 import { Ajv2020 } from "ajv/dist/2020.js";
 import { formatsByName } from "./formats.ts";
-import type { Mistake } from "./mistake.ts";
+import { Judged, type Mistake } from "./mistake.ts";
 import { pointerOf } from "./pointer.ts";
 
 /**
@@ -24,10 +24,6 @@ export type Check = (value: Json) => void;
 
 /** Mistakes that a check finds beside the schema, such as the bounds of a number judged on every digit. */
 export type MoreMistakes = (value: Json) => readonly Mistake[];
-
-/** What a check judges. Only a mistake in a body has a place to name. */
-export const Judged = { body: "body", parameters: "parameters" } as const;
-export type Judged = (typeof Judged)[keyof typeof Judged];
 
 const NO_MORE_MISTAKES: MoreMistakes = () => [];
 
@@ -74,10 +70,18 @@ const mistakeOf = (mistake: ErrorObject): Mistake => {
   return property === undefined ? { path, message } : { path, property, at: placeOf(mistake), message };
 };
 
+/** A property that asks for another one is there, so its mistake lies in the object that holds both. */
+const DEPENDENT_REQUIRED = "dependentRequired";
+
+/** The keywords of a property that asks for another one. The mistake is of the one that asks. */
+const ASKING_FOR_ANOTHER: ReadonlySet<string> = new Set([DEPENDENT_REQUIRED, "dependencies"]);
+
 /** A missing or an unknown property is reported at its own place, although no value stands there. */
 const placeOf = (mistake: ErrorObject): string => {
   const named = namedPropertyOf(mistake);
-  return named === undefined ? mistake.instancePath : mistake.instancePath + pointerOf([named]);
+  return named === undefined || mistake.keyword === DEPENDENT_REQUIRED
+    ? mistake.instancePath
+    : mistake.instancePath + pointerOf([named]);
 };
 
 const propertyErrorsOf = ({ property, message, at }: Mistake, judged: Judged): PropertyError[] => {
@@ -97,13 +101,12 @@ const propertyOf = (mistake: ErrorObject): string | undefined => {
 
 const namedPropertyOf = (mistake: ErrorObject): string | undefined => {
   // ajv types the parameters of a mistake by its keyword; read as a record they are only looked at, never trusted.
-  const { missingProperty, additionalProperty, unevaluatedProperty } = mistake.params as Record<
-    string,
-    unknown
-  >;
-  return [missingProperty, additionalProperty, unevaluatedProperty, mistake.propertyName].find(
-    (named) => typeof named === "string",
-  );
+  const params = mistake.params as Record<string, unknown>;
+  const { property, missingProperty, additionalProperty, unevaluatedProperty } = params;
+  const named = ASKING_FOR_ANOTHER.has(mistake.keyword)
+    ? property
+    : (missingProperty ?? additionalProperty ?? unevaluatedProperty ?? mistake.propertyName);
+  return typeof named === "string" ? named : undefined;
 };
 
 const byPropertyPlaceAndMessage = (first: PropertyError, second: PropertyError): number =>

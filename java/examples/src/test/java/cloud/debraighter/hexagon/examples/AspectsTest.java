@@ -147,6 +147,35 @@ class AspectsTest {
     assertEquals("Lamp", woven.useCases().call(Operation.READ, id).path("name").asText());
   }
 
+  /** What the tables here cannot keep is no matter of a store of the application's own. */
+  @Test
+  void anotherStoreMayKeepWhatIsReadOnlyInsideAList() throws Exception {
+    Files.writeString(directory.resolve("openapi.yaml"), """
+        openapi: 3.1.0
+        info: { title: Baskets, version: 1.0.0 }
+        paths:
+          /baskets:
+            post:
+              requestBody: { required: true, content: { application/json: { schema: { $ref: "#/components/schemas/Basket" } } } }
+              responses: { "201": { description: Created, content: { application/json: { schema: { $ref: "#/components/schemas/Basket" } } } } }
+        components:
+          schemas:
+            Basket:
+              type: object
+              properties:
+                id: { type: string, readOnly: true }
+                lines: { type: array, items: { type: object, properties: { sku: { type: string }, weight: { type: number, readOnly: true } } } }
+        """);
+    Registry registry = new Registry(RestDelegate.aspect(), CrudDelegate.aspect())
+        .driven("own", resource -> new Own(resource, Hook.Layer.DRIVEN, items));
+    var woven = weave("/baskets", "openapi: openapi.yaml\nresources: { /baskets: { driven: own } }", registry);
+    try (Server server = new Server(0, Map.of("/baskets", woven))) {
+      Http.Answer made = new Http(server.uri()).send("POST", "/baskets", "{\"lines\":[{\"sku\":\"PEN\",\"weight\":2}]}");
+      assertEquals(201, made.status());
+      assertEquals("[{\"sku\":\"PEN\",\"weight\":2}]", made.body().path("lines").toString());
+    }
+  }
+
   @Test
   void approvalAlone() throws Exception {
     Files.writeString(directory.resolve("openapi.yaml"), """

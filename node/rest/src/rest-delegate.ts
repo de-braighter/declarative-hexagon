@@ -17,10 +17,11 @@ import {
   withoutMember,
 } from "@de-braighter/hexagon-flow";
 import { boundMistakesOf, boundsByPropertyOf } from "./exact-bounds.ts";
+import { Judged } from "./mistake.ts";
 import { checkNumbers } from "./numbers.ts";
 import { parametersOf } from "./parameters.ts";
 import { parameterSchemaOf, requestSchemaOf } from "./request-schema.ts";
-import { checkOf, Judged } from "./schema-check.ts";
+import { checkOf } from "./schema-check.ts";
 
 /** The driving adapter of a resource, speaking REST: it checks each call against the contract and hands it on. */
 export const restDelegateOf = (resource: Resource, useCase: Part): Part => {
@@ -69,7 +70,7 @@ const itemReaderOf = (resource: Resource): ((body: JsonObject) => JsonObject) =>
     .filter(([, schema]) => memberOf(schema, "readOnly") === true)
     .map(([name]) => name);
   return (body) => {
-    checkNumbers(body, resource.properties);
+    checkNumbers(body, resource.properties, Judged.body);
     checkItem(body);
     return readOnlyNames.reduce(withoutMember, body);
   };

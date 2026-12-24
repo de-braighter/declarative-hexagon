@@ -169,6 +169,12 @@ final class Browser implements AutoCloseable {
       call(session, "Page.navigate", "url", address);
     }
 
+    /** Runs a script before those of every page that this tab opens from now on. */
+    void before(String script) {
+      call(session, "Page.enable");
+      call(session, "Page.addScriptToEvaluateOnNewDocument", "source", script);
+    }
+
     /** The value of an expression, or null while the page is changing. */
     JsonNode value(String expression) {
       JsonNode answer = sent(session, "Runtime.evaluate", JSON.createObjectNode().put("expression", expression)
@@ -192,6 +198,25 @@ final class Browser implements AutoCloseable {
     /** The whole page. */
     Thing page() {
       return new Thing(call(session, "DOM.getDocument", "depth", 0).path("root").get("backendNodeId").asInt(), null);
+    }
+
+    /** One key, where the page has the focus. */
+    void press(String key, int code) {
+      press(key, code, false);
+    }
+
+    void press(String key, int code, boolean shift) {
+      ObjectNode sent = JSON.createObjectNode().put("key", key).put("code", key).put("windowsVirtualKeyCode", code).put("modifiers", shift ? 8 : 0);
+      if (key.equals("Enter")) sent.put("text", "\r");
+      for (String type : List.of("keyDown", "keyUp")) {
+        JsonNode answer = sent(session, "Input.dispatchKeyEvent", sent.deepCopy().put("type", type)).orTimeout(20, TimeUnit.SECONDS).join();
+        if (answer.has("error")) throw new AssertionError(answer.toString());
+      }
+    }
+
+    /** Writes where the page has the focus. */
+    void write(String text) {
+      call(session, "Input.insertText", "text", text);
     }
 
     /** A thing as somebody finds it who does not see the page: by its role and its name. */
