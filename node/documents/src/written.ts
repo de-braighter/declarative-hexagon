@@ -14,23 +14,34 @@ function localDigitsOf(text: string, form: LocaleForm): string {
   return text.replace(/\d/g, (digit) => digits[Number(digit)] ?? digit);
 }
 
+/** The sizes of the groups of a number, which a percentage may have of its own. */
+type Sizes = { first: number; next: number; least: number };
+const sizesOfNumber = (form: LocaleForm): Sizes => form;
+const sizesOfPercent = (form: LocaleForm): Sizes => ({
+  first: form.percentFirst,
+  next: form.percentNext,
+  least: form.percentLeast,
+});
+
 /** The digits before the decimal point in groups, from the right: one of `first`, then of `next`. */
-function groupsOf(whole: string, form: LocaleForm): string[] {
-  if (whole.length < form.first + form.least) {
+function groupsOf(whole: string, { first, next, least }: Sizes): string[] {
+  if (whole.length < first + least) {
     return [whole];
   }
-  const groups = [whole.slice(-form.first)];
-  let rest = whole.slice(0, -form.first);
-  while (rest.length > form.next) {
-    groups.unshift(rest.slice(-form.next));
-    rest = rest.slice(0, -form.next);
+  const groups = [whole.slice(-first)];
+  let rest = whole.slice(0, -first);
+  while (rest.length > next) {
+    groups.unshift(rest.slice(-next));
+    rest = rest.slice(0, -next);
   }
   return [rest, ...groups];
 }
 
-function writtenDecimal(value: number, digits: Digits, form: LocaleForm, signs: Signs): string {
+type Writing = { digits: Digits; sizes: Sizes; form: LocaleForm; signs: Signs };
+
+function writtenDecimal(value: number, { digits, sizes, form, signs }: Writing): string {
   const { whole, fraction } = decimalOf(value, digits);
-  const grouped = groupsOf(whole, form)
+  const grouped = groupsOf(whole, sizes)
     .map((group) => localDigitsOf(group, form))
     .join(signs.group ?? form.group);
   return fraction === ""
@@ -42,12 +53,13 @@ function writtenDecimal(value: number, digits: Digits, form: LocaleForm, signs: 
 const signOf = (value: number, form: LocaleForm): string => (value < 0 ? form.minus : "");
 
 export const writtenNumber = (value: number, digits: Digits, form: LocaleForm, signs: Signs = {}): string =>
-  signOf(value, form) + writtenDecimal(value, digits, form, signs);
+  signOf(value, form) + writtenDecimal(value, { digits, sizes: sizesOfNumber(form), form, signs });
 
 /** A share as a percentage: 0.125 is written as 12.5 with the sign of the locale. */
 export function writtenPercent(share: number, most: number, form: LocaleForm, signs: Signs = {}): string {
   const digits = { least: 0, most, shift: PERCENT_SHIFT };
-  return signOf(share, form) + form.percent + writtenDecimal(share, digits, form, signs) + form.percentEnd;
+  const written = writtenDecimal(share, { digits, sizes: sizesOfPercent(form), form, signs });
+  return signOf(share, form) + form.percent + written + form.percentEnd;
 }
 
 /** The day in the calendar of ISO 8601, whatever calendar the locale counts in. */

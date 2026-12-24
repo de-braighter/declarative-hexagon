@@ -24,14 +24,22 @@ final class LocaleForms {
   /**
    * {@code digits} are the ten digits from zero, each a code point. {@code first} is the size of the group before
    * the decimal point and {@code next} that of each group before it. A number is grouped once the digits before its
-   * first group are {@code least} at least. {@code day} holds {d}, {m} and {y}.
+   * first group are {@code least} at least. A percentage has sizes of its own, since some locales group it in
+   * another way. {@code day} holds {d}, {m} and {y}.
    */
-  record Form(int[] digits, String group, String decimal, int first, int next, int least, String minus, String percent, String percentEnd, String day) {}
+  record Form(int[] digits, String group, String decimal, Sizes sizes, String minus, String percent, String percentEnd, Sizes percentSizes, String day) {}
+
+  /** The sizes of the groups of a number. */
+  record Sizes(int first, int next, int least) {}
+
+  private static Sizes sizes(JsonNode form, String first, String next, String least) {
+    return new Sizes(form.get(first).asInt(), form.get(next).asInt(), form.get(least).asInt());
+  }
 
   private static Form form(JsonNode form) {
     return new Form(form.get("digits").asText().codePoints().toArray(), form.get("group").asText(), form.get("decimal").asText(),
-        form.get("first").asInt(), form.get("next").asInt(), form.get("least").asInt(), form.get("minus").asText(),
-        form.get("percent").asText(), form.get("percentEnd").asText(), form.get("day").asText());
+        sizes(form, "first", "next", "least"), form.get("minus").asText(), form.get("percent").asText(), form.get("percentEnd").asText(),
+        sizes(form, "percentFirst", "percentNext", "percentLeast"), form.get("day").asText());
   }
 
   private static Map<String, Form> read() {

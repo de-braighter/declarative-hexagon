@@ -42,8 +42,9 @@ One input changed since: the example of an invoice named a theme file, which no 
 
 Both are written from [`schema/document-locales.json`](../../schema/document-locales.json) alone; `src/locale-forms.json` is its copy, and a test holds the two equal.
 `Intl` of JavaScript and the locale data of Java differ, since each runtime ships its own version of CLDR, so neither may write a text of a document.
-`test/locale-table.ts` generated the table from CLDR 48.0, as ICU 78.3 of Node.js 22 holds it. It probes each locale, writes sample numbers, shares and days from the form it found, and leaves a locale out whose texts differ from those of `Intl`: three of 1,040, those of `tok`.
-A locale whose parent writes alike is left out too, since a tag falls back to its parent.
+`test/locale-table.ts` generated the table from CLDR 48.0, as ICU 78.3 of Node.js 22 holds it. `test/locale-candidates.ts` asks that data for every tag that a language, a script and a region can form, since no runtime lists its locales.
+It probes each locale, writes sample numbers, shares and days from the form it found, and leaves a locale out whose texts differ from those of `Intl`: four of 3,978, those of `blo`.
+A locale whose parent writes alike is left out too, since a tag falls back to its parent. A run takes about a minute.
 A new run with another Node.js changes the table where CLDR changed; read its diff and that of `text-cases.json` before it is taken.
 
 ## What it does not do

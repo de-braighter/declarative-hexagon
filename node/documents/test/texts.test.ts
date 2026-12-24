@@ -44,7 +44,6 @@ describe("the digits of a number", () => {
     const { whole } = decimalOf(1.2345678901234566e25, TWO);
     assert.equal(whole, "12345678901234566000000000");
     assert.deepEqual(decimalOf(1e-7, { least: 0, most: 9 }), {
-      negative: false,
       whole: "0",
       fraction: "0000001",
     });

@@ -16,7 +16,9 @@ export const DAY_OPTIONS = {
 const A_DAY = new Date(Date.UTC(2026, 2, 5));
 const DAY_MARKS: Readonly<Record<string, string>> = { day: "{d}", month: "{m}", year: "{y}" };
 const MOST_UNGROUPED_DIGITS = 9;
+const LARGE = 1234567.891;
 const NARROW_SPACE = "\u202f";
+const PERCENT_SCALE = 100;
 
 type Parts = Intl.NumberFormatPart[];
 
@@ -34,14 +36,22 @@ function affixesOf(parts: Parts): { start: string; end: string } {
 }
 
 /** The fewest digits before the first group of a number that is grouped. */
-function leastOf(locale: string, first: number): number {
+function leastOf(locale: string, first: number, options: Intl.NumberFormatOptions, shift: number): number {
   for (let least = 1; least <= MOST_UNGROUPED_DIGITS; least += 1) {
-    const value = Number("1".repeat(first + least));
-    if (partsOf(locale, value).some((part) => part.type === "group")) {
+    const value = Number("1".repeat(first + least)) / shift;
+    if (partsOf(locale, value, options).some((part) => part.type === "group")) {
       return least;
     }
   }
   throw new Error(`${locale} groups no number`);
+}
+
+/** The sizes of the groups of a large number: the one before the decimal point, and those before it. */
+function groupsOf(locale: string, value: number, options: Intl.NumberFormatOptions, shift: number) {
+  const parts = partsOf(locale, value, options);
+  const sizes = parts.filter((part) => part.type === "integer").map((part) => [...part.value].length);
+  const first = sizes.at(-1) ?? 0;
+  return { parts, first, next: sizes.at(-2) ?? first, least: leastOf(locale, first, options, shift) };
 }
 
 function dayOf(locale: string): string {
@@ -50,7 +60,8 @@ function dayOf(locale: string): string {
     if (part.type !== "literal" && DAY_MARKS[part.type] === undefined) {
       throw new Error(`${locale} writes a day with ${part.type}`);
     }
-    // Node.js writes a plain space where CLDR names a narrow one, and so does every document.
+    // `format` of JavaScript writes a plain space where the data names a narrow one, and a
+    // document does as `format` does.
     return DAY_MARKS[part.type] ?? part.value.replaceAll(NARROW_SPACE, " ");
   };
   return parts.map(markOf).join("");
@@ -59,20 +70,22 @@ function dayOf(locale: string): string {
 /** The form that the locale data of this Node.js gives a locale. */
 export function probedFormOf(locale: string): LocaleForm {
   const plain = new Intl.NumberFormat(locale, { useGrouping: false }).format(1234567890);
-  const large = partsOf(locale, 1234567.891);
-  const sizes = large.filter((part) => part.type === "integer").map((part) => [...part.value].length);
-  const first = sizes.at(-1) ?? 0;
+  const large = groupsOf(locale, LARGE, TWO_DECIMALS, 1);
+  const share = groupsOf(locale, LARGE, PERCENT, PERCENT_SCALE);
   const percent = affixesOf(partsOf(locale, 0.125, PERCENT));
   return {
     digits: [...plain].at(-1) + [...plain].slice(0, -1).join(""),
-    group: signOf(large, "group"),
-    decimal: signOf(large, "decimal"),
-    first,
-    next: sizes.at(-2) ?? first,
-    least: leastOf(locale, first),
+    group: signOf(large.parts, "group"),
+    decimal: signOf(large.parts, "decimal"),
+    first: large.first,
+    next: large.next,
+    least: large.least,
     minus: affixesOf(partsOf(locale, -1.5)).start,
     percent: percent.start,
     percentEnd: percent.end,
+    percentFirst: share.first,
+    percentNext: share.next,
+    percentLeast: share.least,
     day: dayOf(locale),
   };
 }

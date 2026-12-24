@@ -2,7 +2,7 @@
 // is rounded and no runtime writes it in its own way.
 
 /** The digits before and after the decimal point; `whole` holds one digit at least. */
-export type Decimal = { negative: boolean; whole: string; fraction: string };
+export type Decimal = { whole: string; fraction: string };
 
 const HALF = "5";
 
@@ -14,11 +14,10 @@ function shortestDecimalOf(value: number, shift: number): Decimal {
   const [mantissa = "0", exponent = "0"] = Math.abs(value).toExponential().split("e");
   const digits = mantissa.replace(".", "");
   const point = (value === 0 ? 0 : Number(exponent) + shift) + 1;
-  const negative = value < 0;
   if (point <= 0) {
-    return { negative, whole: "0", fraction: "0".repeat(-point) + digits };
+    return { whole: "0", fraction: "0".repeat(-point) + digits };
   }
-  return { negative, whole: digits.slice(0, point).padEnd(point, "0"), fraction: digits.slice(point) };
+  return { whole: digits.slice(0, point).padEnd(point, "0"), fraction: digits.slice(point) };
 }
 
 /** Rounds half away from zero. The digits are rounded as one whole number. */
@@ -31,7 +30,7 @@ function roundedTo(decimal: Decimal, most: number): Decimal {
     .toString()
     .padStart(most + 1, "0");
   const point = kept.length - most;
-  return { negative: decimal.negative, whole: kept.slice(0, point), fraction: kept.slice(point) };
+  return { whole: kept.slice(0, point), fraction: kept.slice(point) };
 }
 
 /** `least` and `most` are the fewest and the most digits after the decimal point. */

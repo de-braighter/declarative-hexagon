@@ -27,7 +27,7 @@ class TextCasesTest {
   private static final Path CASES_FILE = Path.of("../../conformance/documents/text-cases.json");
   private static final List<String> LOOK = List.of("locale", "group", "decimal", "currency");
   private static final Function<String, byte[]> NO_IMAGE = path -> { throw new IllegalArgumentException("no image " + path); };
-  private static final int CASES = 103;
+  private static final int CASES = 126;
 
   private static JsonNode file() throws IOException {
     return JSON.readTree(CASES_FILE.toFile());

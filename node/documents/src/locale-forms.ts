@@ -6,8 +6,8 @@ import table from "./locale-forms.json" with { type: "json" };
 /**
  * `digits` are the ten digits from zero. `first` is the size of the group before the decimal
  * point and `next` that of each group before it. A number is grouped once the digits before its
- * first group are `least` at least. `day` holds {d}, {m} and {y} where the day, the month and the
- * year stand.
+ * first group are `least` at least. A percentage has group sizes of its own, since some locales
+ * group it in another way. `day` holds {d}, {m} and {y} where the day, the month and the year stand.
  */
 export type LocaleForm = {
   digits: string;
@@ -19,6 +19,9 @@ export type LocaleForm = {
   minus: string;
   percent: string;
   percentEnd: string;
+  percentFirst: number;
+  percentNext: number;
+  percentLeast: number;
   day: string;
 };
 

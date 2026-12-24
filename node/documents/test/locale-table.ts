@@ -1,14 +1,14 @@
 // Writes the table of the forms of the locales: schema/document-locales.json and its copy in
 // src/. `npm run locales` runs it. It is run when the table shall follow a newer CLDR, and the
 // diff of the table is then reviewed as a change of behaviour.
-import { readFileSync, writeFileSync } from "node:fs";
+import { writeFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import type { LocaleForm } from "../src/locale-forms.ts";
 import { writtenDay, writtenNumber, writtenPercent } from "../src/written.ts";
+import { candidateLocales } from "./locale-candidates.ts";
 import { probedFormOf, probedTexts } from "./locale-probe.ts";
 
 const at = (path: string): string => fileURLToPath(new URL(path, import.meta.url));
-const TAGS = at("./locale-tags.txt");
 const TARGETS = [at("../../../schema/document-locales.json"), at("../src/locale-forms.json")];
 const TWO = { least: 2, most: 2 };
 const WHOLE = { least: 0, most: 0 };
@@ -16,7 +16,7 @@ const NUMBERS = [
   0, 1, -1, 0.5, 12, 1234.5, 12345.678, -1234567.891, 1.005, 2.675, 999.995, 123456789012345.67,
 ];
 const NUMBERS_BEYOND = [1e21, 1.2345678901234566e25, 0.000001, 4.35, 1e-7];
-const SHARES = [0, 0.125, -0.5, 1, 0.9995, 12.3456, 0.00049];
+const SHARES = [0, 0.125, -0.5, 1, 0.9995, 12.3456, 0.00049, 123.45678, 1234.5678, 12345.678, 1234567.891];
 const DAYS = ["2026-03-05", "2026-12-21", "0999-12-31", "9999-01-01"].map(
   (day) => new Date(`${day}T00:00:00Z`),
 );
@@ -82,8 +82,7 @@ function tableOf(locales: readonly string[]) {
   return { forms, locales: Object.fromEntries(withoutRepeats(namesByLocale)), differences };
 }
 
-const candidates = readFileSync(TAGS, "utf8").trim().split("\n");
-const supported = candidates.filter((locale) => Intl.NumberFormat.supportedLocalesOf([locale]).length > 0);
+const supported = candidateLocales();
 const { forms, locales, differences } = tableOf(supported);
 const source = `CLDR ${process.versions.cldr}, read through ICU ${process.versions.icu} of Node.js`;
 console.log(
