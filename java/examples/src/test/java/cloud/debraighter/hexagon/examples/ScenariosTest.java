@@ -102,6 +102,21 @@ class ScenariosTest {
     assertTrue(failure.startsWith("step 5 (") && failure.contains("must list [a, b], and lists [b, a]"), failure);
   }
 
+  /** A list may come in pages, and an item on the second one is an item too. */
+  @Test
+  void aListIsReadToItsEnd() throws IOException {
+    Files.writeString(directory.resolve("openapi.yaml"), Files.readString(EXAMPLES.resolve("tasks/openapi.yaml")).replace(
+        "get: { responses: { \"200\": { $ref: \"#/components/responses/Tasks\" }",
+        "get: { parameters: [ { name: limit, in: query, schema: { type: integer, minimum: 1, maximum: 9, default: 1 } },"
+            + " { name: offset, in: query, schema: { type: integer, minimum: 0, default: 0 } } ],"
+            + " responses: { \"200\": { $ref: \"#/components/responses/Tasks\" }"));
+    Path weave = Files.copy(TASKS, directory.resolve("weave.yaml"));
+    String[] steps = {"{ do: create, at: /tasks, with: { title: A }, name: a }", "{ do: create, at: /tasks, with: { title: B }, name: b }",
+        "{ do: list, at: /tasks, then: [a, b] }", "{ do: list, at: /tasks, with: { limit: 1, offset: 1 } }", "{ do: list, at: /tasks, then: [a] }"};
+    String failure = failure(weave, steps);
+    assertTrue(failure.startsWith("step 5 (") && failure.contains("must list [a], and lists [a, b]"), failure);
+  }
+
   /** The form still holds the title, so what is wrong is that the item is gone. */
   @Test
   void whoHasSeenAnItemRemembersItWhenItIsGone() throws IOException {

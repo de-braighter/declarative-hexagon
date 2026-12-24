@@ -40,7 +40,7 @@
         "type": "object"
       },
       "set": {
-        "description": "Settings of this entry. In a text, {part} stands for the name of the part. A secret is given as { secret: NAME }, the name under which the place where it runs keeps it.",
+        "description": "Settings of this entry. In a text, {part} stands for the name of the part, such as library, or lending.library for a part of a part. A secret is given as { secret: NAME }, the name under which the place where it runs keeps it.",
         "type": "object"
       },
       "blocked": {
