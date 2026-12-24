@@ -1,31 +1,19 @@
-import { type Data, sequenceIn, textIn } from "./document.ts";
+import { type Data, textIn } from "./document.ts";
 import { require } from "./invalid.ts";
+import { KINDS, labelsOf } from "./schema-shape.ts";
 import { enumerationType, Kind, scalarType, type Type } from "./type.ts";
 
-/** Resolves a schema reference such as `shop#/components/schemas/Article`; none is offered yet. */
+/** Resolves a schema reference such as `shop#/components/schemas/Article`; `schemaTypesOf` offers one. */
 export type SchemaTypes = (reference: string) => Type;
 
 export const noSchemas: SchemaTypes = (reference) => {
   require(false, `unknown schema reference '${reference}'`);
 };
 
-const KINDS: ReadonlyMap<string, Kind> = new Map(Object.values(Kind).map((kind) => [kind, kind]));
-
-function labelsOf(data: Data): readonly string[] {
-  const choices: string[] = [];
-  for (const choice of sequenceIn(data, "enumeration")) {
-    const label = textIn(choice, "enumeration");
-    require(!choices.includes(label), `duplicate enumeration label '${label}'`);
-    choices.push(label);
-  }
-  require(choices.length > 0, "empty enumeration");
-  return choices;
-}
-
 /** The type that an input or a `returns` declares: a scalar, an enumeration or a schema reference. */
 export function contractOf(data: Data, schemas: SchemaTypes): Type {
   if (Array.isArray(data)) {
-    return enumerationType(labelsOf(data));
+    return enumerationType(labelsOf(data, "enumeration"));
   }
   const name = textIn(data, "type");
   if (name.includes("#")) {

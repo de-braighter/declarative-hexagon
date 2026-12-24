@@ -1,7 +1,7 @@
 import type { SchemaTypes } from "./contract.ts";
 import { type Data, documentOf, mappingIn } from "./document.ts";
 import { InvalidRule, require } from "./invalid.ts";
-import { shapeOf } from "./schema-shape.ts";
+import { type SchemaWalk, shapeOf } from "./schema-shape.ts";
 import type { Type } from "./type.ts";
 
 const OPENAPI_VERSION = "3.1.";
@@ -26,7 +26,7 @@ function stepOf(selected: Data, escaped: string): Data {
 }
 
 /** The type at a JSON pointer of the document, refusing a reference that leads back to itself. */
-function resolvedOf(root: Root, pointer: string, references: Set<string>): Type {
+function typeAt(root: Root, pointer: string, references: Set<string>, walk: SchemaWalk): Type {
   require(!references.has(pointer), `recursive schema reference '${pointer}'`);
   references.add(pointer);
   try {
@@ -35,10 +35,17 @@ function resolvedOf(root: Root, pointer: string, references: Set<string>): Type 
     for (const escaped of pointer === "" ? [] : pointer.slice(1).split("/")) {
       selected = stepOf(selected, escaped);
     }
-    return shapeOf(mappingIn(selected, pointer), (next) => resolvedOf(root, next, references));
+    return shapeOf(mappingIn(selected, pointer), walk);
   } finally {
     references.delete(pointer);
   }
+}
+
+/** The type of a pointer of the document, read by a walk of its own. */
+function typeOfPointer(root: Root, pointer: string): Type {
+  const references = new Set<string>();
+  const walk: SchemaWalk = { typeAt: (next) => typeAt(root, next, references, walk), nesting: 0, parts: 0 };
+  return typeAt(root, pointer, references, walk);
 }
 
 function rootOf(source: string): Root {
@@ -56,7 +63,7 @@ function rootOf(source: string): Root {
  */
 export function schemaTypesOf(sourcesByName: ReadonlyMap<string, string>): SchemaTypes {
   const rootsByName = new Map<string, Root>();
-  const rootNamed = (name: string): Root => {
+  const rootOfName = (name: string): Root => {
     const known = rootsByName.get(name);
     if (known !== undefined) {
       return known;
@@ -72,10 +79,13 @@ export function schemaTypesOf(sourcesByName: ReadonlyMap<string, string>): Schem
     const name = reference.slice(0, marker);
     require(sourcesByName.has(name), `unknown schema reference '${reference}'`);
     try {
-      return resolvedOf(rootNamed(name), reference.slice(marker + 1), new Set());
+      return typeOfPointer(rootOfName(name), reference.slice(marker + 1));
     } catch (failure) {
-      const message = failure instanceof Error ? failure.message : String(failure);
-      throw new InvalidRule(`schema reference '${reference}': ${message}`);
+      // Java wraps only its refusals, so any other failure stays what it is.
+      if (!(failure instanceof InvalidRule)) {
+        throw failure;
+      }
+      throw new InvalidRule(`schema reference '${reference}': ${failure.message}`);
     }
   };
 }

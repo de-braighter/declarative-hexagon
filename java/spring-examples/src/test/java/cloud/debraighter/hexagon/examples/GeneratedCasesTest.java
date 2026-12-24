@@ -36,7 +36,7 @@ class GeneratedCasesTest {
   private static final String PACKAGE = "generated.cases";
   private static final int GENERATED_CASES = 5000;
   private static final int SHARED_DOCUMENTS = 35;
-  private static final int SHARED_SCHEMAS = 66;
+  private static final int SHARED_SCHEMAS = 76;
   private static final int BOUNDS_CASES = 352;
   private static final Pattern FROZEN_BOUNDS_HASH = Pattern.compile("sha256 of `bounds\\.jsonl` is `([0-9a-f]{64})`");
   // A case that hangs is stopped and counted as a difference (BOUNDS.md, section 5).
