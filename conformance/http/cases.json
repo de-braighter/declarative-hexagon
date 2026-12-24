@@ -1217,6 +1217,11 @@
         {
           "method": "POST",
           "path": "/parcels",
+          "body": "{\"ratio\":1.0000000000000000000001}"
+        },
+        {
+          "method": "POST",
+          "path": "/parcels",
           "body": "{\"serial\":1.5}",
           "words": false
         }

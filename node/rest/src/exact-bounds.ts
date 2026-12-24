@@ -1,7 +1,9 @@
 import {
+  elementTextsOf,
   isObject,
   type Json,
   type JsonObject,
+  memberOf,
   membersOf,
   objectOfMembers,
   SchemaType,
@@ -73,7 +75,7 @@ const boundsOf = (property: JsonObject): readonly Bound[] => {
     return written;
   }
   return [
-    { keyword: WHOLE, text: SchemaType.integer },
+    ...(mayBeDecimal(property) ? [] : [{ keyword: WHOLE, text: SchemaType.integer } as const]),
     ...written,
     ...(written.some(isLower) ? [] : [{ keyword: NumberBound.minimum, text: LEAST_LONG }]),
     ...(written.some(isUpper) ? [] : [{ keyword: NumberBound.maximum, text: MOST_LONG }]),
@@ -133,6 +135,10 @@ const messageOf = (bound: Bound): string => {
       return `must be multiple of ${bound.text}`;
   }
 };
+
+/** Of the types [integer, number], the second one takes a decimal. */
+const mayBeDecimal = (property: JsonObject): boolean =>
+  elementTextsOf(memberOf(property, "type")).includes(SchemaType.number);
 
 const isBound = (name: string): boolean => Object.values<string>(NumberBound).includes(name);
 const isNumeric = (property: JsonObject): boolean =>
