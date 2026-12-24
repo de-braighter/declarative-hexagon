@@ -83,6 +83,15 @@ public final class ExactValues {
   /** The lists and records that a checkpoint may nest, its own record counted; Jackson reads JSON to the same depth. */
   static final int MAX_CHECKPOINT_NESTING = 1_000;
 
+  // A sign and the most digits of a number (BOUNDS.md, W1). A longer text is refused before it is read, since a
+  // crafted text of many digits would otherwise cost the reduction of the rational before the bound refuses it.
+  private static final int MAX_INTEGER_TEXT = Kernel.MAX_NUMBER_DIGITS + 1;
+
+  private static BigInteger integer(String text) {
+    check(text.length() <= MAX_INTEGER_TEXT, "number beyond " + Kernel.MAX_NUMBER_DIGITS + " digits");
+    return new BigInteger(text);
+  }
+
   // `enclosing` counts the lists and records around the value, so a deep text is refused instead of overflowing the stack.
   private static Object readValue(DataInputStream in, int enclosing) throws IOException {
     int tag = in.readUnsignedByte();
@@ -91,7 +100,7 @@ public final class ExactValues {
       case 0 -> null;
       case 1 -> false;
       case 2 -> true;
-      case 3 -> new Kernel.Rational(new BigInteger(readText(in)), new BigInteger(readText(in)));
+      case 3 -> new Kernel.Rational(integer(readText(in)), integer(readText(in)));
       case 4 -> readText(in);
       case 5 -> {
         int count = readCount(in);
