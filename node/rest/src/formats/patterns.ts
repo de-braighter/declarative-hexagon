@@ -1,11 +1,9 @@
 import { BY_CODE_POINTS, JavaClass, wholeOf } from "./java-text.ts";
 
-const { control, hexDigit, space, word } = JavaClass;
+const { hexDigit, space } = JavaClass;
 
 const OCTET = "([0-9]|[1-9][0-9]|1[0-9][0-9]|2[0-4][0-9]|25[0-5])";
 const LABEL = "([a-zA-Z0-9]|[a-zA-Z0-9][a-zA-Z0-9\\-]{0,61}[a-zA-Z0-9])";
-const ESCAPE = `%${hexDigit}{2}`;
-const VARIABLE = `((${word}|${ESCAPE})(\\.?(${word}|${ESCAPE}))*(:[1-9][0-9]{0,3}|\\*)?)`;
 const COLOR_BYTE = "\\b([0-9]|[1-9][0-9]|1[0-9][0-9]|2[0-4][0-9]|25[0-5])\\b";
 const COLOR_SHARE = "([0-9]?[0-9]%|100%)+";
 const COLOR_NAMES =
@@ -17,14 +15,13 @@ const COLOR_NAMES =
  * matches, as Java's `Matcher.matches` asks. The last six formats here, and style, stand in no draft of JSON Schema, but
  * networknt asserts them, so the Node.js build does too. Where networknt's pattern backtracks for a time that grows
  * with the square of a text, the one here is written so it cannot, and matches the same texts: utc-millisec is
- * `[0-9]+(\.?[0-9]+)?` there.
+ * `[0-9]+(\.?[0-9]+)?` there. Style and uri-template are scans of their own.
  */
 const PATTERNS_BY_FORMAT: Readonly<Record<string, string>> = {
   hostname: `${LABEL}(\\.${LABEL})*`,
   ipv4: `(${OCTET}\\.){3}${OCTET}`,
   "json-pointer": "(/([^/#~]|[~](?=[01]))*)*",
   "relative-json-pointer": "(0|([1-9][0-9]*))(#|(/([^/#~]|[~](?=[01]))*)*)",
-  "uri-template": `([^${control}"'%<>\\^\`\\{|\\}]|${ESCAPE}|\\{[+#./;?&=,!@|]?${VARIABLE}(,${VARIABLE})*\\})*`,
   uuid: `${hexDigit}{8}-${hexDigit}{4}-${hexDigit}{4}-${hexDigit}{4}-${hexDigit}{12}`,
   alpha: "[a-zA-Z]+",
   alphanumeric: "[a-zA-Z0-9]+",

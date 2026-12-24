@@ -20,12 +20,12 @@ const IPV6_TAG = "IPv6:";
 /** networknt's pattern of the split at the `@`; it stays the definition, and the tests compare `atOf` with it. */
 export const EMAIL_PATTERN = wholeOf(`(${anyButLineEnd}+)@(${JavaClass.notSpace}+)`, BY_CODE_POINTS);
 const LINE_END = /[\n\r\u0085\u2028\u2029]/;
-const BLANK = new RegExp(`^${JavaClass.space}$`);
+const BLANKS_OF_JAVA = new Set([" ", "\t", "\n", "\u000B", "\f", "\r"]);
 
 /** The place of the last of Java's blanks in a text, or -1. */
 const lastBlankOf = (text: string): number => {
   let place = text.length - 1;
-  while (place >= 0 && !BLANK.test(text.charAt(place))) {
+  while (place >= 0 && !BLANKS_OF_JAVA.has(text.charAt(place))) {
     place -= 1;
   }
   return place;
