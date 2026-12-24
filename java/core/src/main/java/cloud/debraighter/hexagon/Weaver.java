@@ -673,9 +673,13 @@ public final class Weaver {
             new Hook.Point(Hook.Layer.USECASE, Hook.Phase.AFTER, operation), send, Weaver::both));
       }
       Part store = checked.driven() == null ? null : checked.driven().apply(resource);
+      Part actions = ownUseCases || resource.actions().isEmpty() ? null : registry.actions.apply(resource, store);
+      if (resource.hasRulesOnActions() && !(actions instanceof RulesOnActions)) {
+        throw new IllegalArgumentException("the use cases for actions in the registry do not ask rules");
+      }
       Part useCases = ownUseCases || resource.actions().isEmpty() ? checked.useCase().apply(resource, store)
-          : checked.useCase() != null ? new UseCases(resource, checked.useCase().apply(resource, store), registry.actions.apply(resource, store))
-          : registry.actions.apply(resource, store);
+          : checked.useCase() != null ? new UseCases(resource, checked.useCase().apply(resource, store), actions)
+          : actions;
       if (!resource.receive().isEmpty()) {
         registry.messaging.receive(resource.on(inside), channels(), useCases);
       }
@@ -695,7 +699,7 @@ public final class Weaver {
       if (rule != null) {
         if (registry.hooks.containsKey(name)) {
           problems.add(resource.path() + ": hook '" + name + "' has a rule binding and a registered hook");
-        } else {
+        } else if (!point.operation().action) { // An action asks its rule itself, once the state allows it.
           Hook<ObjectNode, ObjectNode> check = call -> {
             if (rule.usesStored() && call.stored() == null) {
               throw new IllegalStateException("The stored facts needed by rule '" + rule.name() + "' were not supplied");

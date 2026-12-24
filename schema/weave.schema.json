@@ -293,11 +293,11 @@
                 "minLength": 1
               },
               "inputs": {
-                "description": "Rule input to a proposed property, stored property, fixed context fact or explicit JsonLogic calculation.",
+                "description": "Rule input to a proposed property, stored property, input of an action, fixed context fact or explicit JsonLogic calculation.",
                 "type": "object",
                 "additionalProperties": {
                   "oneOf": [
-                    { "type": "string", "pattern": "^(proposed|stored|context)\\.[^.]+$" },
+                    { "type": "string", "pattern": "^(proposed|stored|input|context)\\.[^.]+$" },
                     {
                       "type": "object",
                       "required": ["jsonLogic", "inputs"],
@@ -329,6 +329,20 @@
                   "pattern": "^[^.]+(\\.[^.]+)*$"
                 }
               },
+              "refusal": {
+                "description": "What a person hears when the rule says no. Default: the name of the rule, at every value that it reads from the caller.",
+                "type": "object",
+                "additionalProperties": false,
+                "required": ["message"],
+                "properties": {
+                  "property": {
+                    "description": "The property of the item or the input of the action that the refusal is about.",
+                    "type": "string",
+                    "minLength": 1
+                  },
+                  "message": { "type": "string", "minLength": 1 }
+                }
+              },
               "checks": {
                 "description": "Independent examples evaluated at startup and generation. Approved examples list exactly the mapped outputs.",
                 "type": "array",
@@ -336,9 +350,11 @@
                 "items": {
                   "type": "object",
                   "additionalProperties": false,
-                  "required": ["proposed", "allowed"],
+                  "required": ["allowed"],
+                  "oneOf": [{ "required": ["proposed"] }, { "required": ["input"] }],
                   "properties": {
                     "proposed": {"type": "object"},
+                    "input": { "description": "Of an action, which proposes no item.", "type": "object" },
                     "stored": {"type": "object"},
                     "allowed": {"type": "boolean"},
                     "outputs": {"type": "object"}
