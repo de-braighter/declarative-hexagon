@@ -58,6 +58,13 @@ final class Tool {
     } else if (operation == Operation.READ && versioned) {
       words.add("It also answers the version, which a change of the item needs.");
     }
+    if (operation == Operation.CREATE && !resource.operations().contains(Operation.DELETE)) {
+      words.add("Nothing deletes it again, so create nothing only to try it out.");
+    }
+    // The same for everybody, so nobody learns here what others may do.
+    if (operation == Operation.LIST && resource.operations().stream().anyMatch(one -> !resource.access(one).open())) {
+      words.add("What has no tool here does not exist, or this person may not do it.");
+    }
     if (versioned && operation.onItem && operation != Operation.READ) words.add("Read the item first, for its version.");
     return String.join(" ", words);
   }
