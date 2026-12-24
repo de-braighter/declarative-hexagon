@@ -27,7 +27,7 @@ export const selfContainedOf = (
     files.set(target, known);
     return known;
   };
-  return inline({ home, keepOwn, readFile: cachedRead, problems, around: [] }, home, value);
+  return inline({ home, keepOwn, readFile: cachedRead, problems, around: [], document: value }, home, value);
 };
 
 /** What every step of one inlining shares. */
@@ -38,6 +38,8 @@ interface Inlining {
   readonly problems: string[];
   /** The places being followed, so that a circle is seen. */
   readonly around: string[];
+  /** The document of the home file, where a reference that the reader follows itself must lead somewhere. */
+  readonly document: Json;
 }
 
 const inline = (inlining: Inlining, file: string, value: Json): Json => {
@@ -49,6 +51,9 @@ const inline = (inlining: Inlining, file: string, value: Json): Json => {
   }
   const reference = memberOf(value, "$ref");
   if (typeof reference !== "string" || isOwn(inlining, file, reference)) {
+    if (typeof reference === "string") {
+      checkOwn(inlining, file, reference);
+    }
     return Object.fromEntries(
       Object.entries(value).map(([name, member]) => [name, inline(inlining, file, member)]),
     );
@@ -58,6 +63,17 @@ const inline = (inlining: Inlining, file: string, value: Json): Json => {
 
 const isOwn = (inlining: Inlining, file: string, reference: string): boolean =>
   inlining.keepOwn && file === inlining.home && reference.startsWith("#");
+
+/** A reference that the reader follows itself must lead somewhere, or the reader meets nothing there. */
+const checkOwn = (inlining: Inlining, file: string, reference: string): void => {
+  const where = `$ref ${reference} in ${basename(file)}`;
+  const fragment = reference.slice(1);
+  if (fragment !== "" && !fragment.startsWith("/")) {
+    inlining.problems.push(`${where}: what follows # must be empty or start with /`);
+  } else if (valueAt(inlining.document, fragment) === undefined) {
+    inlining.problems.push(`${where}: nothing is there`);
+  }
+};
 
 const follow = (inlining: Inlining, file: string, value: JsonObject, reference: string): Json => {
   const where = `$ref ${reference} in ${basename(file)}`;

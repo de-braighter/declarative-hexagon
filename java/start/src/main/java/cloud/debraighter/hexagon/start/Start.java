@@ -106,6 +106,25 @@ public final class Start {
         });
   }
 
+  /**
+   * The same from a catalogue file. The file says what there is to choose and how it is set, and this gives
+   * its blueprints their code: a database of H2 with an address, a user and a password.
+   *
+   * @param database kept apart from the databases of other runs in the same process
+   */
+  public static Catalogue catalogue(Path file, String database, Broker broker) throws IOException {
+    return Catalogue.read(file)
+        .offer("rest", Description.HTTP, part -> RestDelegate.aspect())
+        .offer("broker in the process", Description.BROKER, part -> MessageDelegate.aspect(broker))
+        .blueprint("h2 database", (part, settings) -> {
+          JdbcDataSource dataSource = new JdbcDataSource();
+          dataSource.setURL("jdbc:h2:" + settings.get("address") + "-" + database + ";DB_CLOSE_DELAY=-1");
+          dataSource.setUser(settings.get("user"));
+          dataSource.setPassword(settings.get("password"));
+          return SqlStoreDelegate.aspect(dataSource);
+        });
+  }
+
   /** The use cases every example needs, without anything that fills an open place. */
   public static Registry useCases() {
     return new Registry(CrudDelegate.aspect(), ApprovalDelegate.aspect(), new DeclaredDocuments().aspect());

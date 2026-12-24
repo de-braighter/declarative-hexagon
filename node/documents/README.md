@@ -39,6 +39,6 @@ One input changed since: the example of an invoice named a theme file, which no 
 ## What it does not do
 
 - It reads no weave file and no contract. A host hands it the shape of the data.
-- It writes no file. Word, Excel and PDF are a package of their own, `node/documents-office`, which is not built yet.
+- It writes no file. [`node/documents-office`](../documents-office) turns the model into a file of Word or of Excel.
 - It is not published as a package.
 - With a shape that is open in any part (`any`), `check` builds nothing on trial. It then judges the core and the paths that the shape knows, and not the keys of a block.

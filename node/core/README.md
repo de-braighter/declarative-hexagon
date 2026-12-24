@@ -2,6 +2,7 @@
 
 Reads a weave file and the contracts it names, and checks that they fit together, as the Java build's `Declarations` does.
 `declarationsOf(weaveFile)` answers the resources, the channels and every problem; a weave file of a wrong form throws `Refused`, a file that cannot be read `Unreadable`.
+`describe(weaveFile)` reads the files a weave file is made of and says what the application offers and needs, as `Weaver.describe` does; it throws `Raised` with the problems of the first file that has any.
 `modelOf` writes the declarations in the form of the shared cases in [`conformance/declarations`](../../conformance/declarations), which the test reads.
 
 The rules stand behind a port, `CompileRules`. Without the package of the rules, `compileNoRules` refuses a weave file that names rules.
@@ -13,5 +14,4 @@ The rules stand behind a port, `CompileRules`. Without the package of the rules,
 
 ## What it leaves out
 
-- The checks across parts: a part that would be its own part, a part without a weave file, two parts that answer the same requests, and whether an entry of `hide` matches anything. They follow in a later step of S1.
 - The words of a mistake that a schema finds: ajv words it otherwise than networknt for Java, so a case compares only that the file is refused.

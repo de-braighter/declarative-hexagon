@@ -16,9 +16,9 @@ Some fixtures hold how Java reads YAML, which every build must follow: scalars a
 ## What the cases leave out
 
 - Weave files that name `rules`: compiling and binding rules belongs to the module of rules, and their examples join these cases when it stands.
-- The checks across parts: a file that would be its own part, a part without a weave file, and two parts that answer the same requests. They are made where the parts are woven.
+- The checks across parts: a file that would be its own part, a part without a weave file, and two parts that answer the same requests. [The cases of the description](../descriptions/README.md) hold them.
 - Everything that needs a registry, such as a hook that is not registered.
-- Whether an entry of `hide` matches anything: that is checked where the parts are woven.
+- Whether an entry of `hide` matches anything: the cases of the description hold it.
 - A contract that breaks the schema of OpenAPI in any other way than a field at the wrong place: two validators word such a mistake differently.
 - Four inputs where the Java build throws instead of naming a problem (#58); their cases follow the fix.
 

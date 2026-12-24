@@ -1,0 +1,6 @@
+{
+  "raised" : {
+    "file" : "conformance/descriptions/fixtures/set-unknown-place/weave.yaml",
+    "problems" : [ "set: there is no open place 'lending.kitchen.store', open are [broker, lending.desk.store, lending.library.store]" ]
+  }
+}

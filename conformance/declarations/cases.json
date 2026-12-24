@@ -1,5 +1,5 @@
 {
-  "javaCommit": "b8b48d1",
+  "javaCommit": "89c2ccd",
   "cases": [
     {
       "name": "desk: an application of actions and messages",
@@ -252,6 +252,34 @@
         "weave": "conformance/declarations/fixtures/messages-list/weave.yaml"
       },
       "answer": "answers/messages-list.json"
+    },
+    {
+      "name": "dangling-property: a property whose own reference leads nowhere is a problem, not a crash",
+      "input": {
+        "weave": "conformance/declarations/fixtures/dangling-property/weave.yaml"
+      },
+      "answer": "answers/dangling-property.json"
+    },
+    {
+      "name": "list-param-dangling: a list parameter whose own reference leads nowhere is a problem, not a crash",
+      "input": {
+        "weave": "conformance/declarations/fixtures/list-param-dangling/weave.yaml"
+      },
+      "answer": "answers/list-param-dangling.json"
+    },
+    {
+      "name": "unknown-channel: a first receive that the AsyncAPI contract does not know is a problem, not a crash",
+      "input": {
+        "weave": "conformance/declarations/fixtures/unknown-channel/weave.yaml"
+      },
+      "answer": "answers/unknown-channel.json"
+    },
+    {
+      "name": "empty-send: an empty name in send is a problem, not a crash",
+      "input": {
+        "weave": "conformance/declarations/fixtures/empty-send/weave.yaml"
+      },
+      "answer": "answers/empty-send.json"
     }
   ]
 }
