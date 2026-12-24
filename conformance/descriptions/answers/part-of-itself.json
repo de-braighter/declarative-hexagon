@@ -1,0 +1,6 @@
+{
+  "raised" : {
+    "file" : "conformance/descriptions/fixtures/part-of-itself/weave.yaml",
+    "problems" : [ "parts.me: the file would be a part of itself" ]
+  }
+}

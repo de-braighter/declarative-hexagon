@@ -1,0 +1,6 @@
+{
+  "raised" : {
+    "file" : "conformance/descriptions/fixtures/implements-broken/weave.yaml",
+    "problems" : [ "implements ../../../../example/pickup-point/weave.yaml: the contract offers POST /pickups/{id}/collect, and this application does not", "implements ../../../../example/pickup-point/weave.yaml: the contract sends desk.book-returned, and this application does not" ]
+  }
+}

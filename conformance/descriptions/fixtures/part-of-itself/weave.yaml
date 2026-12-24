@@ -1,0 +1,3 @@
+# A weave file that names itself as its part.
+parts:
+  me: { use: weave.yaml, at: /me }

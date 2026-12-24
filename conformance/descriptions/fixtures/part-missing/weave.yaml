@@ -1,0 +1,4 @@
+# A part whose weave file is not there.
+parts:
+  library: { use: ../../../../example/library/weave.yaml, at: /library }
+  gone: { use: nowhere/weave.yaml, at: /gone }

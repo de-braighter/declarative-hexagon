@@ -1,0 +1,22 @@
+{
+  "description" : {
+    "calls" : [ "GET /pickups", "GET /pickups/{id}", "POST /pickups/{id}/collect", "POST /pickups/{id}/return" ],
+    "sends" : [ "desk.book-returned" ],
+    "needs" : [ {
+      "address" : "desk.book-returned",
+      "by" : "/pickups",
+      "call" : "POST /pickups/{id}/return",
+      "explicit" : null
+    }, {
+      "address" : "loan.approved",
+      "by" : "/pickups",
+      "call" : "POST /pickups",
+      "explicit" : null
+    } ],
+    "wired" : [ ],
+    "hidden" : [ ],
+    "open" : [ "broker", "http", "store" ],
+    "required" : [ "loan.approved" ],
+    "optional" : [ "desk.book-returned" ]
+  }
+}

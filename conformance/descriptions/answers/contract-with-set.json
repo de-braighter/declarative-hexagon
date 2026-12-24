@@ -1,0 +1,6 @@
+{
+  "raised" : {
+    "file" : "conformance/descriptions/fixtures/contract-with-set/weave.yaml",
+    "problems" : [ "set: a contract has no inside, so it has no place to fill" ]
+  }
+}

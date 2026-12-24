@@ -26,6 +26,7 @@ A case is data, never code: an input and the answer that both builds must give f
 - A case is added first, and both builds must then pass it. A case that one build fails is a fault of that build, not of the case.
 - A case must not name two answers. Where a platform makes the builds differ, such as the locale data of Java and Node.js, the case file must say so in the case.
 - A build reads the cases from this folder, never from a copy.
+- Every edge case that is settled becomes a case here, so that no build answers it alone. A build that throws on an input is wrong: it must name a problem, and a case holds that problem.
 
 ## Whole applications
 

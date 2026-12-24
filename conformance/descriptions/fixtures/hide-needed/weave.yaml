@@ -1,0 +1,15 @@
+# yaml-language-server: $schema=../../schema/weave.schema.json
+openapi: ../../../../example/desk/openapi.yaml
+asyncapi: ../../../../example/desk/asyncapi.yaml
+
+hide: [loan.approved]
+resources:
+  /pickups:
+    state: status
+    actions:
+      collect: { from: waiting, to: collected }
+      return: { from: collected, to: returned }
+    receive:
+      loan.approved: create
+    send:
+      return: desk.book-returned

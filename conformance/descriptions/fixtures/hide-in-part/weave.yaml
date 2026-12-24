@@ -1,0 +1,3 @@
+# What a part hides stays hidden one level up.
+parts:
+  lending: { use: ../hide-members/weave.yaml, at: /lending }

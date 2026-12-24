@@ -1,0 +1,5 @@
+# Entries of hide that match no call and no message.
+parts:
+  library: { use: ../../../../example/library/weave.yaml, at: /library }
+  desk: { use: ../../../../example/desk/weave.yaml, at: /desk }
+hide: ["POST /library/loans/{id}/retrun", loan.aproved]

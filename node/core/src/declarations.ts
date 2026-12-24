@@ -35,6 +35,12 @@ export interface Declarations {
   readonly parts: ReadonlyMap<string, Mount>;
   /** What the application does not offer to the outside: a path, a call or the address of a message. */
   readonly hide: readonly string[];
+  /** What fills an open place, by the place. */
+  readonly set: ReadonlyMap<string, string>;
+  /** Whether the file is a contract only: it says what holds and has no inside, so nobody can run it. */
+  readonly isContract: boolean;
+  /** The weave files of the contracts this application says it implements, as absolute paths. */
+  readonly implements: readonly string[];
   /** By path and address, whether somebody outside must send a received message. */
   readonly required: ReadonlyMap<string, ReadonlyMap<string, boolean>>;
   /** Everything that does not fit together. */
@@ -72,6 +78,9 @@ export const declarationsOf = (
     ...optionalFile("documents", fileBesideOf(FileKey.documents)),
     parts: mountsOf(weaveFile, file),
     hide: file.hide,
+    set: new Map([...file.set].sort(([first], [second]) => (first < second ? -1 : 1))),
+    isContract: file.isContract,
+    implements: file.implements.map((contract) => resolve(dirname(weaveFile), contract)),
     required: new Map(
       [...resources.values()].filter(isRequiring).map((resource) => [resource.path, resource.required]),
     ),

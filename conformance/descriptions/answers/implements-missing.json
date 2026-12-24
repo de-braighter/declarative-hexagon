@@ -1,0 +1,6 @@
+{
+  "raised" : {
+    "file" : "conformance/descriptions/fixtures/implements-missing/weave.yaml",
+    "problems" : [ "implements: there is no weave file at conformance/descriptions/fixtures/implements-missing/nowhere/weave.yaml" ]
+  }
+}

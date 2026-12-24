@@ -245,9 +245,14 @@ public final class Weaver {
   }
 
   private static Description description(Read read) {
+    return description(read, List.of());
+  }
+
+  /** @param implementing the applications whose contract this one is, so that a circle of them is seen */
+  private static Description description(Read read, List<Path> implementing) {
     raise(read.file(), read.declarations().problems());
     Map<String, Description> parts = new LinkedHashMap<>();
-    read.parts().forEach((name, part) -> parts.put(name, description(part)));
+    read.parts().forEach((name, part) -> parts.put(name, description(part, implementing)));
     List<String> problems = new ArrayList<>();
     Description description = Description.of(read.declarations(), parts, problems);
     for (Path contract : read.declarations().keeps()) {
@@ -256,10 +261,16 @@ public final class Weaver {
         problems.add("implements: there is no weave file at " + target);
         continue;
       }
+      List<Path> chain = new ArrayList<>(implementing);
+      chain.add(read.file());
+      if (chain.contains(target)) {
+        problems.add("implements " + read.file().getParent().relativize(target) + ": leads back to itself");
+        continue;
+      }
       try {
         Deque<Path> around = new ArrayDeque<>();
         around.push(read.file());
-        description.breaks(description(read(target, "", around)))
+        description.breaks(description(read(target, "", around), chain))
             .forEach(broken -> problems.add("implements " + read.file().getParent().relativize(target) + ": " + broken));
       } catch (IOException e) {
         problems.add("implements: " + target + " cannot be read");

@@ -1,0 +1,4 @@
+# Two parts without a place of their own, which both offer the same paths.
+parts:
+  one: { use: ../../../../example/library/weave.yaml }
+  two: { use: ../../../../example/library/weave.yaml }

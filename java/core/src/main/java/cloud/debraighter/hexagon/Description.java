@@ -71,6 +71,14 @@ public record Description(SortedSet<String> calls, SortedSet<String> sends, List
   private record Sent(String address, String by) {}
 
   /**
+   * Whether the message is the receiver's own: sent by the resource that receives it, or by the part it lies in.
+   * A resource's own message never feeds it, and a part has judged that already, so one level up it holds too.
+   */
+  private static boolean isOwn(Sent sent, Need need) {
+    return need.by().equals(sent.by()) || need.by().startsWith(sent.by() + " ");
+  }
+
+  /**
    * The addresses that somebody outside must send. A message is required exactly when what it does cannot
    * be done by a call the application offers, unless the weave file says otherwise.
    */
@@ -174,7 +182,7 @@ public record Description(SortedSet<String> calls, SortedSet<String> sends, List
       resource.send().values().forEach(address -> sent.add(new Sent(address, resource.path())));
       Map<String, Boolean> says = declarations.required().getOrDefault(resource.path(), Map.of());
       resource.receive().forEach((address, does) -> received.add(new Need(address, resource.path(),
-          call(resource.path(), Operation.named(Character.toUpperCase(does.charAt(0)) + does.substring(1))), says.get(address))));
+          call(resource.path(), Operation.named(Operation.capitalized(does))), says.get(address))));
     });
     declarations.channels().forEach((address, channel) -> {
       if (channel.payload() != null) shapes.put(address, Shape.of(channel.payload()));
@@ -208,7 +216,7 @@ public record Description(SortedSet<String> calls, SortedSet<String> sends, List
     List<String> wired = new ArrayList<>();
     List<Need> needs = new ArrayList<>();
     for (Need need : received) {
-      List<Sent> senders = sent.stream().filter(one -> one.address().equals(need.address()) && !one.by().equals(need.by())).toList();
+      List<Sent> senders = sent.stream().filter(one -> one.address().equals(need.address()) && !isOwn(one, need)).toList();
       senders.forEach(sender -> wired.add(sender.by() + " -> " + need.address() + " -> " + need.by()));
       if (senders.isEmpty()) needs.add(need);
     }
