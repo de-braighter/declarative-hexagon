@@ -43,3 +43,14 @@ The base contract lies in `fixtures/bind/base/`; the versioned cases borrow `exa
 
 - **The order was broken.** The answers of the first 95 cases were written by Java and Node ran on them before a blind review of the case list. This is recorded as it happened. Node passed every case: 135 of 135 with the 40 earlier cases. Cases that a review adds are frozen before Node runs on them.
 - Hashes of the run: `bind_cases.py` 9f5d0fba…, `cases.json` 962a4db3….
+
+## Amendments
+
+### Amendment 1: the blind review and its cases (2026-12-24)
+
+- **Why.** A blind review ([review-bind-1.md](review-bind-1.md)), which did not read Node, found 25 checks of `Rules.bind` that no case reached by the binding alone, 16 that need a fixture of their own, 4 behind the weave schema and 4 that no weave file reaches.
+- **What changes.** `bind_more.py` adds 54 cases, b096 to b149; 21 of them read the new contract `fixtures/bind/extra/`, so `base/` and its answers stay unchanged.
+  Three labels of the first list were wrong, as the review found, and now say what Java's answer tests: b025, b061, b083. Their weave files and answers did not change.
+- **Not added.** An archive without pins and pins without rules are refused by the weave schema first, so `pins require a rule library` stays unreached. A resource without update, and a selector whose version differs in case alone, need a contract and pins of their own and stay open.
+- **Freeze.** The answers were written by Java and reviewed before Node ran on them.
+  sha256 of `bind_cases.py`, `bind_more.py` and `cases.json` together: 48a1052741d51b71…; of every `answers/bind-*.json` in order: 153eed96acc280b0…; of every file under `fixtures/bind/` in order: f03e0a420b301268….

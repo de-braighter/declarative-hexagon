@@ -1,0 +1,38 @@
+{
+  "openapi": "../extra/openapi.yaml",
+  "rules": "../extra/rules.yaml",
+  "context": {
+    "day": 99,
+    "limit": 24,
+    "word": "A"
+  },
+  "resources": {
+    "/items": {
+      "hooks": {
+        "usecase.beforeCreate": "check"
+      },
+      "ruleBindings": {
+        "check": {
+          "rule": "doubled",
+          "inputs": {
+            "months": "proposed.months"
+          },
+          "store": {
+            "small": "$"
+          },
+          "checks": [
+            {
+              "proposed": {
+                "months": 2000000000
+              },
+              "allowed": true,
+              "outputs": {
+                "small": 4000000000
+              }
+            }
+          ]
+        }
+      }
+    }
+  }
+}

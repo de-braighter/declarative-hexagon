@@ -450,7 +450,7 @@
       "answer": "answers/bind-b024.json"
     },
     {
-      "name": "bind: a proposed source that may be null",
+      "name": "bind: a proposed source of a union type with null",
       "input": {
         "weave": "conformance/declarations/fixtures/bind/b025/weave.yaml"
       },
@@ -702,7 +702,7 @@
       "answer": "answers/bind-b060.json"
     },
     {
-      "name": "bind: a required output that create does not give",
+      "name": "bind: a required output that create gives, the other not",
       "input": {
         "weave": "conformance/declarations/fixtures/bind/b061/weave.yaml"
       },
@@ -856,7 +856,7 @@
       "answer": "answers/bind-b082.json"
     },
     {
-      "name": "bind: an example of an output with a fraction",
+      "name": "bind: an output of a fraction into an integer",
       "input": {
         "weave": "conformance/declarations/fixtures/bind/b083/weave.yaml"
       },
@@ -945,6 +945,384 @@
         "weave": "conformance/declarations/fixtures/bind/b095/weave.yaml"
       },
       "answer": "answers/bind-b095.json"
+    },
+    {
+      "name": "bind: a hook without a binding and a binding without a hook",
+      "input": {
+        "weave": "conformance/declarations/fixtures/bind/b096/weave.yaml"
+      },
+      "answer": "answers/bind-b096.json"
+    },
+    {
+      "name": "bind: a binding on a point of the use case and one of the driven part",
+      "input": {
+        "weave": "conformance/declarations/fixtures/bind/b097/weave.yaml"
+      },
+      "answer": "answers/bind-b097.json"
+    },
+    {
+      "name": "bind: two bindings that both fail",
+      "input": {
+        "weave": "conformance/declarations/fixtures/bind/b098/weave.yaml"
+      },
+      "answer": "answers/bind-b098.json"
+    },
+    {
+      "name": "bind: a stored source with a use case of its own",
+      "input": {
+        "weave": "conformance/declarations/fixtures/bind/b099/weave.yaml"
+      },
+      "answer": "answers/bind-b099.json"
+    },
+    {
+      "name": "bind: a stored source on beforeCreate and beforeUpdate",
+      "input": {
+        "weave": "conformance/declarations/fixtures/bind/b100/weave.yaml"
+      },
+      "answer": "answers/bind-b100.json"
+    },
+    {
+      "name": "bind: a stored source with a driven afterRead hook",
+      "input": {
+        "weave": "conformance/declarations/fixtures/bind/b101/weave.yaml"
+      },
+      "answer": "answers/bind-b101.json"
+    },
+    {
+      "name": "bind: a JsonLogic source of a stored property on beforeCreate",
+      "input": {
+        "weave": "conformance/declarations/fixtures/bind/b102/weave.yaml"
+      },
+      "answer": "answers/bind-b102.json"
+    },
+    {
+      "name": "bind: outputs with a use case of its own",
+      "input": {
+        "weave": "conformance/declarations/fixtures/bind/b103/weave.yaml"
+      },
+      "answer": "answers/bind-b103.json"
+    },
+    {
+      "name": "bind: outputs with a driven beforeRead hook",
+      "input": {
+        "weave": "conformance/declarations/fixtures/bind/b104/weave.yaml"
+      },
+      "answer": "answers/bind-b104.json"
+    },
+    {
+      "name": "bind: required outputs that only update gives",
+      "input": {
+        "weave": "conformance/declarations/fixtures/bind/b105/weave.yaml"
+      },
+      "answer": "answers/bind-b105.json"
+    },
+    {
+      "name": "bind: create gives one required output, update the other",
+      "input": {
+        "weave": "conformance/declarations/fixtures/bind/b106/weave.yaml"
+      },
+      "answer": "answers/bind-b106.json"
+    },
+    {
+      "name": "bind: a wrong allow and wrong inputs",
+      "input": {
+        "weave": "conformance/declarations/fixtures/bind/b107/weave.yaml"
+      },
+      "answer": "answers/bind-b107.json"
+    },
+    {
+      "name": "bind: a wrong source and a wrong output",
+      "input": {
+        "weave": "conformance/declarations/fixtures/bind/b108/weave.yaml"
+      },
+      "answer": "answers/bind-b108.json"
+    },
+    {
+      "name": "bind: a context source above the rule's bounds",
+      "input": {
+        "weave": "conformance/declarations/fixtures/bind/b109/weave.yaml"
+      },
+      "answer": "answers/bind-b109.json"
+    },
+    {
+      "name": "bind: a context source outside an enumeration",
+      "input": {
+        "weave": "conformance/declarations/fixtures/bind/b110/weave.yaml"
+      },
+      "answer": "answers/bind-b110.json"
+    },
+    {
+      "name": "bind: a context source of a number for a Boolean",
+      "input": {
+        "weave": "conformance/declarations/fixtures/bind/b111/weave.yaml"
+      },
+      "answer": "answers/bind-b111.json"
+    },
+    {
+      "name": "bind: a context source of a number for a text",
+      "input": {
+        "weave": "conformance/declarations/fixtures/bind/b112/weave.yaml"
+      },
+      "answer": "answers/bind-b112.json"
+    },
+    {
+      "name": "bind: a context source of a fraction for an integer",
+      "input": {
+        "weave": "conformance/declarations/fixtures/bind/b113/weave.yaml"
+      },
+      "answer": "answers/bind-b113.json"
+    },
+    {
+      "name": "bind: a context source of a Boolean",
+      "input": {
+        "weave": "conformance/declarations/fixtures/bind/b114/weave.yaml"
+      },
+      "answer": "answers/bind-b114.json"
+    },
+    {
+      "name": "bind: a proposed source that is write-only",
+      "input": {
+        "weave": "conformance/declarations/fixtures/bind/b115/weave.yaml"
+      },
+      "answer": "answers/bind-b115.json"
+    },
+    {
+      "name": "bind: a stored source that is read-only",
+      "input": {
+        "weave": "conformance/declarations/fixtures/bind/b116/weave.yaml"
+      },
+      "answer": "answers/bind-b116.json"
+    },
+    {
+      "name": "bind: a stored source that is not required",
+      "input": {
+        "weave": "conformance/declarations/fixtures/bind/b117/weave.yaml"
+      },
+      "answer": "answers/bind-b117.json"
+    },
+    {
+      "name": "bind: a source of a number for a number",
+      "input": {
+        "weave": "conformance/declarations/fixtures/bind/b118/weave.yaml"
+      },
+      "answer": "answers/bind-b118.json"
+    },
+    {
+      "name": "bind: a source without the rule's bounds",
+      "input": {
+        "weave": "conformance/declarations/fixtures/bind/b119/weave.yaml"
+      },
+      "answer": "answers/bind-b119.json"
+    },
+    {
+      "name": "bind: a JsonLogic source of a context fraction",
+      "input": {
+        "weave": "conformance/declarations/fixtures/bind/b120/weave.yaml"
+      },
+      "answer": "answers/bind-b120.json"
+    },
+    {
+      "name": "bind: a JsonLogic source of a context Boolean",
+      "input": {
+        "weave": "conformance/declarations/fixtures/bind/b121/weave.yaml"
+      },
+      "answer": "answers/bind-b121.json"
+    },
+    {
+      "name": "bind: a JsonLogic source of a property of a union type",
+      "input": {
+        "weave": "conformance/declarations/fixtures/bind/b122/weave.yaml"
+      },
+      "answer": "answers/bind-b122.json"
+    },
+    {
+      "name": "bind: a JsonLogic source of a property of two kinds",
+      "input": {
+        "weave": "conformance/declarations/fixtures/bind/b123/weave.yaml"
+      },
+      "answer": "answers/bind-b123.json"
+    },
+    {
+      "name": "bind: a JsonLogic source of a read-only property",
+      "input": {
+        "weave": "conformance/declarations/fixtures/bind/b124/weave.yaml"
+      },
+      "answer": "answers/bind-b124.json"
+    },
+    {
+      "name": "bind: an output into a property named state without a state",
+      "input": {
+        "weave": "conformance/declarations/fixtures/bind/b125/weave.yaml"
+      },
+      "answer": "answers/bind-b125.json"
+    },
+    {
+      "name": "bind: an output of a label into a text",
+      "input": {
+        "weave": "conformance/declarations/fixtures/bind/b126/weave.yaml"
+      },
+      "answer": "answers/bind-b126.json"
+    },
+    {
+      "name": "bind: an example whose output exceeds an int32",
+      "input": {
+        "weave": "conformance/declarations/fixtures/bind/b127/weave.yaml"
+      },
+      "answer": "answers/bind-b127.json"
+    },
+    {
+      "name": "bind: pins without rules",
+      "input": {
+        "weave": "conformance/declarations/fixtures/bind/b128/weave.yaml"
+      },
+      "answer": "answers/bind-b128.json"
+    },
+    {
+      "name": "bind: a source that is nullable",
+      "input": {
+        "weave": "conformance/declarations/fixtures/bind/b129/weave.yaml"
+      },
+      "answer": "answers/bind-b129.json"
+    },
+    {
+      "name": "bind: a source above an exclusive minimum",
+      "input": {
+        "weave": "conformance/declarations/fixtures/bind/b130/weave.yaml"
+      },
+      "answer": "answers/bind-b130.json"
+    },
+    {
+      "name": "bind: a source of other lengths than the rule's",
+      "input": {
+        "weave": "conformance/declarations/fixtures/bind/b131/weave.yaml"
+      },
+      "answer": "answers/bind-b131.json"
+    },
+    {
+      "name": "bind: a source within the rule's lengths",
+      "input": {
+        "weave": "conformance/declarations/fixtures/bind/b132/weave.yaml"
+      },
+      "answer": "answers/bind-b132.json"
+    },
+    {
+      "name": "bind: an enumeration wider than the rule's",
+      "input": {
+        "weave": "conformance/declarations/fixtures/bind/b133/weave.yaml"
+      },
+      "answer": "answers/bind-b133.json"
+    },
+    {
+      "name": "bind: an enumeration as narrow as the rule's",
+      "input": {
+        "weave": "conformance/declarations/fixtures/bind/b134/weave.yaml"
+      },
+      "answer": "answers/bind-b134.json"
+    },
+    {
+      "name": "bind: a record input",
+      "input": {
+        "weave": "conformance/declarations/fixtures/bind/b135/weave.yaml"
+      },
+      "answer": "answers/bind-b135.json"
+    },
+    {
+      "name": "bind: a rule without returns",
+      "input": {
+        "weave": "conformance/declarations/fixtures/bind/b136/weave.yaml"
+      },
+      "answer": "answers/bind-b136.json"
+    },
+    {
+      "name": "bind: a result path that may be null",
+      "input": {
+        "weave": "conformance/declarations/fixtures/bind/b137/weave.yaml"
+      },
+      "answer": "answers/bind-b137.json"
+    },
+    {
+      "name": "bind: an output of an integer into a number",
+      "input": {
+        "weave": "conformance/declarations/fixtures/bind/b138/weave.yaml"
+      },
+      "answer": "answers/bind-b138.json"
+    },
+    {
+      "name": "bind: an output of a fraction into a number",
+      "input": {
+        "weave": "conformance/declarations/fixtures/bind/b139/weave.yaml"
+      },
+      "answer": "answers/bind-b139.json"
+    },
+    {
+      "name": "bind: an output into an integer that may be null",
+      "input": {
+        "weave": "conformance/declarations/fixtures/bind/b140/weave.yaml"
+      },
+      "answer": "answers/bind-b140.json"
+    },
+    {
+      "name": "bind: an output into a record",
+      "input": {
+        "weave": "conformance/declarations/fixtures/bind/b141/weave.yaml"
+      },
+      "answer": "answers/bind-b141.json"
+    },
+    {
+      "name": "bind: an output into a list",
+      "input": {
+        "weave": "conformance/declarations/fixtures/bind/b142/weave.yaml"
+      },
+      "answer": "answers/bind-b142.json"
+    },
+    {
+      "name": "bind: an output into an int64",
+      "input": {
+        "weave": "conformance/declarations/fixtures/bind/b143/weave.yaml"
+      },
+      "answer": "answers/bind-b143.json"
+    },
+    {
+      "name": "bind: an output into a date",
+      "input": {
+        "weave": "conformance/declarations/fixtures/bind/b144/weave.yaml"
+      },
+      "answer": "answers/bind-b144.json"
+    },
+    {
+      "name": "bind: an output into a text of a pattern",
+      "input": {
+        "weave": "conformance/declarations/fixtures/bind/b145/weave.yaml"
+      },
+      "answer": "answers/bind-b145.json"
+    },
+    {
+      "name": "bind: a JsonLogic document with a byte order mark",
+      "input": {
+        "weave": "conformance/declarations/fixtures/bind/b146/weave.yaml"
+      },
+      "answer": "answers/bind-b146.json"
+    },
+    {
+      "name": "bind: a JsonLogic document of an unknown operator",
+      "input": {
+        "weave": "conformance/declarations/fixtures/bind/b147/weave.yaml"
+      },
+      "answer": "answers/bind-b147.json"
+    },
+    {
+      "name": "bind: a JsonLogic document with data after its value",
+      "input": {
+        "weave": "conformance/declarations/fixtures/bind/b148/weave.yaml"
+      },
+      "answer": "answers/bind-b148.json"
+    },
+    {
+      "name": "bind: a JsonLogic document that is not UTF-8",
+      "input": {
+        "weave": "conformance/declarations/fixtures/bind/b149/weave.yaml"
+      },
+      "answer": "answers/bind-b149.json"
     }
   ]
 }

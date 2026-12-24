@@ -84,7 +84,7 @@ def source_cases():
         ("a context source of a text for an integer", by("context.word")),
         ("a context source of a text for an enumeration", by("context.word", "named", "kind")),
         ("a source of a property that is not there", by("proposed.unknown")),
-        ("a proposed source that may be null", by("proposed.nick", "titled", "title")),
+        ("a proposed source of a union type with null", by("proposed.nick", "titled", "title")),
         ("a proposed source that is read-only", by("proposed.total")),
         ("a stored source that is write-only", one(changed(FITTING, inputs={"months": "stored.secret"}),
                                                      hooks={"usecase.beforeUpdate": "check"})),
@@ -143,7 +143,7 @@ def output_cases():
         ("an output into an int32", by({"small": "total", "total": "total"})),
         ("an output of a path that is not there", by({"total": "nothing"})),
         ("an output of the root of a record", by({"total": "$"})),
-        ("a required output that create does not give", one(changed(STORING, store={"label": "label"}))),
+        ("a required output that create gives, the other not", one(changed(STORING, store={"label": "label"}))),
         ("outputs with a driven read hook", one(STORING, hooks={"usecase.beforeCreate": "check",
                                                                "driven.afterRead": "reader"})),
         ("an action that sets an output of a rule", weave({"check": STORING}, resource={
@@ -182,7 +182,7 @@ def example_cases():
             "flag": logic("logic.json", {"months": "proposed.months"})}, checks=[approved, rejected]))),
         ("an example whose guard fails", by([{"proposed": {"months": -1}, "allowed": True}],
                                             changed(FITTING, rule="bounded"))),
-        ("an example of an output with a fraction", one(changed(STORING, rule="halved", allow=None,
+        ("an output of a fraction into an integer", one(changed(STORING, rule="halved", allow=None,
                                                                  store={"total": "$"}, checks=[
             {"proposed": {"months": 3}, "allowed": True, "outputs": {"total": 1}}]))),
     ]
@@ -230,7 +230,8 @@ def all_cases():
 
 
 def main():
-    cases = all_cases()
+    from bind_more import more_cases
+    cases = all_cases() + more_cases()
     entries = []
     for index, (label, text) in enumerate(cases, start=1):
         folder = FIXTURES / f"b{index:03d}"
