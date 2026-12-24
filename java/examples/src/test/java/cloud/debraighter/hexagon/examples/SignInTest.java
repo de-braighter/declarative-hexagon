@@ -12,6 +12,7 @@ import cloud.debraighter.hexagon.security.OpenIdSignIn;
 import cloud.debraighter.hexagon.security.Provider;
 import cloud.debraighter.hexagon.start.Start;
 import com.nimbusds.jose.JOSEException;
+import com.nimbusds.jose.JOSEObjectType;
 import com.nimbusds.jose.JWSAlgorithm;
 import com.nimbusds.jose.JWSHeader;
 import com.nimbusds.jose.crypto.MACSigner;
@@ -79,6 +80,7 @@ class SignInTest {
   private String challenge;
   private String lastToken;
   private Map<String, String> tokenRequest;
+  private boolean keys = true;
   private String discoveredIssuer;
   private String discoveredTokens;
   private final List<String> answers = new ArrayList<>();
@@ -98,7 +100,10 @@ class SignInTest {
         {"issuer":"%1$s","authorization_endpoint":"%2$s/authorize","token_endpoint":"%3$s/token","jwks_uri":"%2$s/keys",
         "end_session_endpoint":"%2$s/logout","response_types_supported":["code"],"subject_types_supported":["public"],
         "id_token_signing_alg_values_supported":["RS256","HS256","none"]}""".formatted(discoveredIssuer, issuer, discoveredTokens == null ? issuer : discoveredTokens)));
-    provider.createContext("/keys", exchange -> answer(exchange, new JWKSet(published.toPublicJWK()).toString()));
+    provider.createContext("/keys", exchange -> {
+      if (keys) answer(exchange, new JWKSet(published.toPublicJWK()).toString());
+      else exchange.close();
+    });
     provider.createContext("/token", this::token);
     provider.start();
     int port;
@@ -107,7 +112,7 @@ class SignInTest {
     }
     URI address = URI.create("http://localhost:" + port);
     application = Start.start(Path.of("../../example/expenses/weave.yaml"), port, UUID.randomUUID().toString(),
-        new InMemoryBroker(), new OpenIdSignIn(new Provider(URI.create(issuer), CLIENT, SECRET, "realm_access.roles", address)));
+        new InMemoryBroker(), new OpenIdSignIn(new Provider(URI.create(issuer), CLIENT, SECRET, "realm_access.roles", address)), true);
   }
 
   @AfterEach
@@ -347,5 +352,116 @@ class SignInTest {
     String everything = answers + log.toString(StandardCharsets.UTF_8);
     assertTrue(log.toString(StandardCharsets.UTF_8).contains("A sign-in has failed"));
     assertEquals("", secrets.stream().filter(everything::contains).collect(Collectors.joining(", ")));
+  }
+
+  // An agent brings an access token of the same provider.
+
+  /** The claims of a token that counts, which a test may spoil. */
+  private JWTClaimsSet.Builder access() {
+    return new JWTClaimsSet.Builder().subject("4711").claim("name", "Sam Staff").claim("azp", "an-agent").claim("typ", "Bearer")
+        .claim("realm_access", Map.of("roles", List.of("STAFF"))).issuer(issuer).audience(List.of("account", application.uri() + "/mcp"))
+        .issueTime(new Date()).expirationTime(Date.from(Instant.now().plusSeconds(300)));
+  }
+
+  private static String signed(JWTClaimsSet.Builder claims, RSAKey key, String name, String type) throws JOSEException {
+    var jwt = new SignedJWT(new JWSHeader.Builder(JWSAlgorithm.RS256).keyID(name).type(new JOSEObjectType(type)).build(), claims.build());
+    jwt.sign(new RSASSASigner(key));
+    return jwt.serialize();
+  }
+
+  private static String signed(JWTClaimsSet.Builder claims) throws JOSEException {
+    return signed(claims, published, "published", "JWT");
+  }
+
+  private HttpResponse<String> ask(String path, String method, String... headers) throws Exception {
+    var message = Mcp.message(method, Mcp.JSON.createObjectNode());
+    var request = HttpRequest.newBuilder(application.uri().resolve(path)).POST(BodyPublishers.ofString(message.toString()));
+    new Mcp(null, null).headers(message).forEach((name, value) -> {
+      if (!name.equals("host")) request.header(name, value);
+    });
+    if (headers.length > 0) request.headers(headers);
+    return BROWSER.send(request.build(), BodyHandlers.ofString());
+  }
+
+  private List<String> tools(String... headers) throws Exception {
+    var answer = ask("/mcp", "tools/list", headers);
+    assertEquals(200, answer.statusCode(), answer::body);
+    return Mcp.JSON.readTree(answer.body()).path("result").path("tools").findValuesAsText("name").stream()
+        .filter(name -> name.matches("(expenses|policies)_.*")).toList();
+  }
+
+  @Test
+  void anAgentActsForThePersonOfItsToken() throws Exception {
+    String token = signed(access());
+    List<String> own = List.of("expenses_list", "expenses_create", "expenses_read", "expenses_update", "expenses_delete", "policies_list", "policies_read");
+    assertEquals(own, tools("Authorization", "Bearer " + token));
+    assertEquals(own, tools("Authorization", "bearer " + token, "Cookie", session()), "a cookie beside it changes nothing");
+    assertEquals(own, tools("Authorization", "Bearer " + signed(access(), published, "published", "at+jwt")));
+    assertEquals(3, tools("Authorization", "Bearer " + signed(access().claim("realm_access", null))).size(), "somebody without a role");
+    assertEquals(401, send("GET", "/expenses", "Authorization", "Bearer " + token).statusCode(), "it counts for agents only");
+  }
+
+  enum Access { MISSING, NO_TOKEN, BASIC, IN_THE_QUERY, COOKIE, OTHER_KEY, UNKNOWN_KEY, NONE, HS256_WITH_PUBLIC_KEY, OTHER_ISSUER, OTHER_AUDIENCE,
+    NO_AUDIENCE, EXPIRED, NOT_YET, ENDLESS, ID_TOKEN, ID_TOKEN_FOR_HERE, ID_TOKEN_BY_TYPE, OF_A_PROGRAM, OF_A_SERVICE_ACCOUNT, OF_NOBODY, OTHER_TYPE }
+
+  @ParameterizedTest
+  @EnumSource(Access.class)
+  void whatIsNoTokenForHereOpensNothing(Access wrong) throws Exception {
+    Date before = Date.from(Instant.now().minusSeconds(3600));
+    Date later = Date.from(Instant.now().plusSeconds(3600));
+    String right = signed(access());
+    String session = session(); // with a real ID token
+    String token = switch (wrong) {
+      case MISSING, IN_THE_QUERY, COOKIE -> null;
+      case NO_TOKEN -> "abc";
+      case BASIC -> right;
+      case OTHER_KEY -> signed(access(), unknown, "published", "JWT");
+      case UNKNOWN_KEY -> signed(access(), unknown, "unknown", "JWT");
+      case NONE -> new PlainJWT(access().build()).serialize();
+      case HS256_WITH_PUBLIC_KEY -> {
+        var jwt = new SignedJWT(new JWSHeader.Builder(JWSAlgorithm.HS256).keyID("published").build(), access().build());
+        jwt.sign(new MACSigner(published.toRSAPublicKey().getEncoded()));
+        yield jwt.serialize();
+      }
+      case OTHER_ISSUER -> signed(access().issuer("http://localhost:1"));
+      case OTHER_AUDIENCE -> signed(access().audience(List.of(application.uri().toString(), CLIENT, application.uri() + "/mcp/")));
+      case NO_AUDIENCE -> signed(access().audience((String) null));
+      case EXPIRED -> signed(access().expirationTime(before));
+      case NOT_YET -> signed(access().notBeforeTime(later));
+      case ENDLESS -> signed(access().expirationTime(null));
+      case ID_TOKEN -> lastToken;
+      case ID_TOKEN_FOR_HERE -> signed(access().claim("typ", null).claim("nonce", "n"));
+      case ID_TOKEN_BY_TYPE -> signed(access().claim("typ", "ID"));
+      case OF_A_PROGRAM -> signed(access().subject("an-agent"));
+      case OF_A_SERVICE_ACCOUNT -> signed(access().claim("preferred_username", "service-account-an-agent"));
+      case OF_NOBODY -> signed(access().subject(null));
+      case OTHER_TYPE -> signed(access(), published, "published", "logout+jwt");
+    };
+    String[] headers = wrong == Access.COOKIE ? new String[] {"Cookie", session}
+        : token == null ? new String[0] : new String[] {"Authorization", (wrong == Access.BASIC ? "Basic " : "Bearer ") + token};
+    for (int time = 0; time < 3; time++) {
+      var answer = ask(wrong == Access.IN_THE_QUERY ? "/mcp?access_token=" + right : "/mcp", "tools/list", headers);
+      assertEquals(401, answer.statusCode(), answer::body);
+      assertFalse(answer.body().contains("policies"));
+      assertTrue(answer.headers().firstValue("WWW-Authenticate").orElseThrow()
+          .endsWith("resource_metadata=\"" + application.uri() + "/.well-known/oauth-protected-resource/mcp\""));
+    }
+    assertEquals(200, ask("/mcp", "tools/list", "Authorization", "Bearer " + right).statusCode(), "and nobody else is kept out");
+  }
+
+  @Test
+  void anAgentFindsTheWayToTheProvider() throws Exception {
+    var answer = send("GET", "/.well-known/oauth-protected-resource/mcp");
+    assertEquals(200, answer.statusCode());
+    var said = Mcp.JSON.readTree(answer.body());
+    assertEquals(application.uri() + "/mcp", said.get("resource").asText());
+    assertEquals(issuer, said.path("authorization_servers").path(0).asText());
+    assertEquals(405, send("PUT", "/.well-known/oauth-protected-resource/mcp").statusCode());
+  }
+
+  @Test
+  void withoutTheKeysOfTheProviderNobodyCanSayWhetherATokenCounts() throws Exception {
+    keys = false;
+    for (int time = 0; time < 4; time++) assertEquals(503, ask("/mcp", "tools/list", "Authorization", "Bearer " + signed(access())).statusCode());
   }
 }

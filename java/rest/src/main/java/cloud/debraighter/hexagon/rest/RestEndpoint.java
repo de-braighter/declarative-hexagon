@@ -25,6 +25,7 @@ import com.fasterxml.jackson.databind.node.ObjectNode;
 import java.io.IOException;
 import java.io.UncheckedIOException;
 import java.net.URLDecoder;
+import java.net.URI;
 import java.nio.charset.StandardCharsets;
 import java.util.ArrayList;
 import java.util.HashMap;
@@ -166,6 +167,16 @@ public final class RestEndpoint {
     @Override
     public Person person(SignIn.Request request) {
       return signIn == null ? null : signIn.agent(request);
+    }
+
+    @Override
+    public String issuer() {
+      return signIn == null ? null : signIn.issuer();
+    }
+
+    @Override
+    public URI address() {
+      return signIn == null ? null : signIn.address();
     }
 
     @Override

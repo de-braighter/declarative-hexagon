@@ -48,6 +48,6 @@ The server listens on its own machine and speaks http. A proxy on the same machi
 
 - Sessions live in the memory of the process. A restart ends them, and two instances do not share them.
 - A role that is taken away at the provider counts until the session ends.
-- There are no tokens for programs. Only a page with a session gets in.
+- A page needs a session. A token counts for [agents](agents.md#in-the-name-of-a-person) only.
 - Who may see which item is a rule of the application.
 - In a [Spring Boot application](spring.md#who-may-do-what), Spring Security takes this place.

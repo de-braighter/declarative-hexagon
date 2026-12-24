@@ -3,6 +3,7 @@ package cloud.debraighter.hexagon;
 import com.fasterxml.jackson.databind.node.ArrayNode;
 import com.fasterxml.jackson.databind.node.ObjectNode;
 import java.io.IOException;
+import java.net.URI;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
@@ -40,6 +41,12 @@ public interface Door {
      * somebody else could make a browser send it.
      */
     Person person(SignIn.Request request);
+
+    /** The provider that gives a program the token of a person, or null. See {@link SignIn#issuer}. */
+    String issuer();
+
+    /** Where the outside reaches the application, or null if only this machine does. */
+    URI address();
 
     /**
      * Does one call for a person. Throws a {@link Problem} if the contract, a role, the state or a rule says no.
