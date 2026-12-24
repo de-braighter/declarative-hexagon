@@ -60,7 +60,7 @@ class RuleKernelTest {
       }
       assertEquals(2784, cases);
       assertEquals(92, checkBatches(plans, classes, collectionCases));
-      assertEquals(1031, checkOperations(plans, classes));
+      assertEquals(1034, checkOperations(plans, classes));
       checkBatchRejections(plans, classes);
       System.out.println("Java interpreter and generated Java matched " + cases
           + " exploration cases and all 92 collection partitions.");
@@ -175,8 +175,10 @@ class RuleKernelTest {
 
   private static void check(Kernel.Plan plan, Class<?> generated, Map<String, ?> facts,
                             Object expected, String label) throws Exception {
-    assertEquals(expected, canonical(plan.run(facts)), "runtime: " + label);
-    assertEquals(expected, canonical(invoke(generated, facts)), "generated: " + label);
+    // Compared as JSON text, so the order of a record's fields counts (L16).
+    String text = JSON.writeValueAsString(expected);
+    assertEquals(text, JSON.writeValueAsString(canonical(plan.run(facts))), "runtime: " + label);
+    assertEquals(text, JSON.writeValueAsString(canonical(invoke(generated, facts))), "generated: " + label);
   }
 
 }

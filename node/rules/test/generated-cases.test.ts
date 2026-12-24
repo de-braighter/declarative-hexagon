@@ -1,0 +1,30 @@
+import assert from "node:assert/strict";
+import { describe, it } from "node:test";
+import { differencesOf, documentsText, frozenHashOf, generatedText, hashOf } from "./generated-cases.ts";
+
+const GENERATED_CASES = 5000;
+const frozenHash = frozenHashOf();
+
+// The cases must not run before LAWS.md freezes them (section 4), so the test waits for the amendment.
+describe("the generated cases of the rules", { skip: frozenHash === null ? "not frozen yet" : false }, () => {
+  const text = generatedText();
+
+  it("reads the file that the amendment froze", () => {
+    assert.equal(hashOf(text), frozenHash);
+    assert.equal(text.split("\n").filter((line) => line.length > 0).length, GENERATED_CASES);
+  });
+
+  it("answers every generated case as the oracle does, each within its time", () => {
+    assert.deepEqual(differencesOf(text), []);
+  });
+});
+
+const SHARED_DOCUMENTS = 31;
+
+describe("the shared documents at the edges of the subset of YAML", () => {
+  it("answers each document as Java does", () => {
+    const text = documentsText();
+    assert.equal(text.split("\n").filter((line) => line.length > 0).length, SHARED_DOCUMENTS);
+    assert.deepEqual(differencesOf(text), []);
+  });
+});

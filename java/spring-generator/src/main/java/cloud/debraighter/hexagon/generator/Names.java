@@ -65,6 +65,15 @@ final class Names {
   }
 
   static String string(String text) {
-    return '"' + text.replace("\\", "\\\\").replace("\"", "\\\"").replace("\n", "\\n").replace("\r", "\\r") + '"';
+    String escaped = text.replace("\\", "\\\\").replace("\"", "\\\"").replace("\n", "\\n").replace("\r", "\\r");
+    StringBuilder literal = new StringBuilder("\"");
+    // A surrogate and a control unit are written as Unicode escapes, so a lone surrogate survives the UTF-8 source
+    // file (finding F3) and javac reads back the same code units; other text stays readable, umlauts too.
+    escaped.chars().forEach(unit -> literal.append(isPlain(unit) ? Character.toString(unit) : "\\u%04X".formatted(unit)));
+    return literal.append('"').toString();
+  }
+
+  private static boolean isPlain(int unit) {
+    return !Character.isSurrogate((char) unit) && !Character.isISOControl(unit) && unit != 0x2028 && unit != 0x2029;
   }
 }
