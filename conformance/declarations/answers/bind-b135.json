@@ -422,5 +422,5 @@
       }
     }
   },
-  "problems" : [ "/items: rule binding 'check': incompatible source 'proposed.title' for OBJECT" ]
+  "problems" : [ "/items: rule binding 'check': source 'proposed.title' is of the type string, the rule takes object" ]
 }

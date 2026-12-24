@@ -1,0 +1,220 @@
+{
+  "model" : {
+    "title" : "Offers",
+    "ui" : null,
+    "documents" : null,
+    "parts" : { },
+    "hide" : [ ],
+    "required" : { },
+    "channels" : { },
+    "resources" : {
+      "/offers" : {
+        "name" : "Offer",
+        "http" : true,
+        "operations" : [ "Create", "Update" ],
+        "schema" : {
+          "type" : "object",
+          "required" : [ "id", "name", "lines", "total" ],
+          "properties" : {
+            "id" : {
+              "type" : "string",
+              "readOnly" : true
+            },
+            "name" : {
+              "type" : "string"
+            },
+            "lines" : {
+              "type" : "array",
+              "minItems" : 1,
+              "items" : {
+                "$ref" : "#/components/schemas/Line"
+              }
+            },
+            "gifts" : {
+              "type" : "array",
+              "items" : {
+                "$ref" : "#/components/schemas/Line"
+              }
+            },
+            "total" : {
+              "type" : "number",
+              "readOnly" : true
+            },
+            "copy" : {
+              "type" : "array",
+              "readOnly" : true,
+              "items" : {
+                "$ref" : "#/components/schemas/Line"
+              }
+            }
+          },
+          "components" : {
+            "schemas" : {
+              "Offer" : {
+                "type" : "object",
+                "required" : [ "id", "name", "lines", "total" ],
+                "properties" : {
+                  "id" : {
+                    "type" : "string",
+                    "readOnly" : true
+                  },
+                  "name" : {
+                    "type" : "string"
+                  },
+                  "lines" : {
+                    "type" : "array",
+                    "minItems" : 1,
+                    "items" : {
+                      "$ref" : "#/components/schemas/Line"
+                    }
+                  },
+                  "gifts" : {
+                    "type" : "array",
+                    "items" : {
+                      "$ref" : "#/components/schemas/Line"
+                    }
+                  },
+                  "total" : {
+                    "type" : "number",
+                    "readOnly" : true
+                  },
+                  "copy" : {
+                    "type" : "array",
+                    "readOnly" : true,
+                    "items" : {
+                      "$ref" : "#/components/schemas/Line"
+                    }
+                  }
+                }
+              },
+              "Line" : {
+                "type" : "object",
+                "required" : [ "quantity", "unitPrice" ],
+                "additionalProperties" : false,
+                "patternProperties" : {
+                  "^x" : {
+                    "type" : "string"
+                  }
+                },
+                "properties" : {
+                  "quantity" : {
+                    "type" : "integer",
+                    "minimum" : 1
+                  },
+                  "unitPrice" : {
+                    "type" : "number",
+                    "minimum" : 0
+                  },
+                  "note" : {
+                    "type" : [ "string", "null" ],
+                    "maxLength" : 80
+                  }
+                }
+              },
+              "Known" : {
+                "type" : "object",
+                "required" : [ "quantity", "unitPrice" ],
+                "additionalProperties" : false,
+                "properties" : {
+                  "quantity" : {
+                    "type" : "integer",
+                    "minimum" : 1
+                  },
+                  "unitPrice" : {
+                    "type" : "number",
+                    "minimum" : 0
+                  },
+                  "note" : {
+                    "type" : [ "string", "null" ],
+                    "maxLength" : 80
+                  }
+                }
+              },
+              "Whole" : {
+                "type" : "integer"
+              },
+              "Positive" : {
+                "type" : "integer",
+                "minimum" : 1
+              },
+              "Circle" : {
+                "$ref" : "#/components/schemas/Circle"
+              },
+              "Lines" : {
+                "type" : "array",
+                "items" : {
+                  "$ref" : "#/components/schemas/Known"
+                }
+              }
+            },
+            "requestBodies" : {
+              "Offer" : {
+                "required" : true,
+                "content" : {
+                  "application/json" : {
+                    "schema" : {
+                      "$ref" : "#/components/schemas/Offer"
+                    }
+                  }
+                }
+              }
+            },
+            "responses" : {
+              "Offer" : {
+                "description" : "OK",
+                "content" : {
+                  "application/json" : {
+                    "schema" : {
+                      "$ref" : "#/components/schemas/Offer"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "properties" : [ "copy", "gifts", "id", "lines", "name", "total" ],
+        "parameters" : { },
+        "countsTotal" : false,
+        "versioning" : {
+          "answered" : false,
+          "expected" : false
+        },
+        "access" : {
+          "Create" : {
+            "open" : true,
+            "alternatives" : [ ]
+          },
+          "Update" : {
+            "open" : true,
+            "alternatives" : [ ]
+          }
+        },
+        "delegates" : {
+          "driving" : "rest",
+          "usecase" : "crud",
+          "driven" : "sql"
+        },
+        "table" : "offers",
+        "columns" : {
+          "copy" : "copy",
+          "gifts" : "gifts",
+          "id" : "id",
+          "lines" : "lines",
+          "name" : "name",
+          "total" : "total"
+        },
+        "state" : null,
+        "actions" : { },
+        "receive" : { },
+        "send" : { },
+        "hooks" : {
+          "usecase.beforeCreate" : "total",
+          "usecase.beforeUpdate" : "total"
+        },
+        "ruleBindings" : { }
+      }
+    }
+  },
+  "problems" : [ "/offers: rule binding 'total': source 'proposed.lines' allows fields at /* that the rule does not know" ]
+}

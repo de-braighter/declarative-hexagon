@@ -283,5 +283,5 @@
       }
     }
   },
-  "problems" : [ "/items: rule binding 'check': incompatible source 'proposed.nick' for STRING" ]
+  "problems" : [ "/items: rule binding 'check': source 'proposed.nick' may be null, and a rule takes no null for a whole input" ]
 }

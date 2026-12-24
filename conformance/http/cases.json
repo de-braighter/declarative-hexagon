@@ -1247,6 +1247,29 @@
       ]
     },
     {
+      "name": "places",
+      "weave": "conformance/http/fixtures/places/weave.yaml",
+      "requests": [
+        {
+          "method": "POST",
+          "path": "/offers",
+          "body": "{\"discount\":10}",
+          "words": false
+        },
+        {
+          "method": "POST",
+          "path": "/offers",
+          "body": "{\"a/b~c\":1}",
+          "words": false
+        },
+        {
+          "method": "POST",
+          "path": "/offers",
+          "body": "{\"discount\":10,\"reason\":\"old\"}"
+        }
+      ]
+    },
+    {
       "name": "unsupported-kinds",
       "weave": "conformance/http/fixtures/kinds/weave.yaml",
       "refused": true

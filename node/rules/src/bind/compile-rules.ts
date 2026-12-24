@@ -73,7 +73,7 @@ export const compileRules: CompileRules = (files: RuleFiles): Rules => {
     throw failure;
   }
   return {
-    bind: (entry, parts, hooks, bindings, state) =>
-      bindingsOf(rules, { entry, parts, hooks, state }, bindings),
+    bind: (entry, parts, hooks, bindings, state, transitions) =>
+      bindingsOf(rules, { entry, parts, hooks, state, transitions }, bindings),
   };
 };

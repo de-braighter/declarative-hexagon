@@ -16,7 +16,9 @@ export {
   optionalOf,
   requiredOf,
 } from "./description.ts";
+export { hookPointOf, Layer } from "./hook-point.ts";
 export {
+  elementTextsOf,
   isDecimalAt,
   isList,
   isObject,
@@ -26,6 +28,7 @@ export {
   memberOf,
   membersOf,
   textAt,
+  valueAt,
 } from "./json.ts";
 export { modelOf } from "./model.ts";
 export { type Operation, OperationSet, Operations, operationNamed, segmentOf } from "./operation.ts";
