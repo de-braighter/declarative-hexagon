@@ -6,6 +6,8 @@ const KEPT_TYPES: ReadonlySet<string> = new Set([
   SchemaType.integer,
   SchemaType.number,
   SchemaType.boolean,
+  SchemaType.array,
+  SchemaType.object,
 ]);
 
 /**
@@ -19,7 +21,10 @@ export const startProblemsOf = (resources: readonly Resource[]): readonly string
 const kindProblemsOf = (resource: Resource): readonly string[] =>
   [...resource.properties]
     .filter(([, schema]) => !KEPT_TYPES.has(typeOf(schema)))
-    .map(([name]) => `${resource.path}: property '${name}' is not a string, integer, number or boolean`);
+    .map(
+      ([name]) =>
+        `${resource.path}: property '${name}' is not a string, integer, number, boolean, list or object`,
+    );
 
 const signInProblemsOf = (resource: Resource): readonly string[] => {
   const closed = resource.operations
@@ -32,6 +37,17 @@ const signInProblemsOf = (resource: Resource): readonly string[] => {
         `${resource.path}: the contract asks for a person, but the application has no sign-in, see [${closed.join(", ")}]`,
       ];
 };
+
+/**
+ * The lists and objects of the contract. The Java build keeps them and checks what lies inside; this build
+ * refuses to start with one until it does the same.
+ */
+export const nestedRefusalsOf = (resource: Resource): readonly string[] =>
+  [...resource.properties]
+    .filter(([, schema]) => NESTED_TYPES.has(typeOf(schema)))
+    .map(([name]) => `${resource.path}: the list or object '${name}'`);
+
+const NESTED_TYPES: ReadonlySet<string> = new Set([SchemaType.array, SchemaType.object]);
 
 /**
  * The formats of the contract that this build does not check yet. Java's validator asserts each of them, so an
