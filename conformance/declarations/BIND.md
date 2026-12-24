@@ -54,3 +54,11 @@ The base contract lies in `fixtures/bind/base/`; the versioned cases borrow `exa
 - **Not added.** An archive without pins and pins without rules are refused by the weave schema first, so `pins require a rule library` stays unreached. A resource without update, and a selector whose version differs in case alone, need a contract and pins of their own and stay open.
 - **Freeze.** The answers were written by Java and reviewed before Node ran on them.
   sha256 of `bind_cases.py`, `bind_more.py` and `cases.json` together: 48a1052741d51b71…; of every `answers/bind-*.json` in order: 153eed96acc280b0…; of every file under `fixtures/bind/` in order: f03e0a420b301268….
+
+### Amendment 2: the run on the frozen cases (2026-12-24)
+
+- **Run.** Node ran on the 54 cases of Amendment 1 after their freeze. Two differed from Java; the stop rule held the merge until both were fixed.
+- **G1.** Node's UTF-8 decoder dropped a leading byte order mark of a JsonLogic document, which Java refuses as `Invalid JsonLogic document: a byte order mark` (b146). The decoder now keeps it, and the reader refuses it by Java's message.
+- **G2.** For data after the value of a JsonLogic document, Node answered `Unexpected data after JsonLogic document`; Java answers `Invalid JsonLogic document` (b148). Gson's strict reader refuses a second value by a syntax error, so Java's own check of data after the value never answers. Node now answers as Java does.
+- **G3**, found while fixing G1. The reader of the rules file dropped a byte order mark in the same way. Java refuses such a file. Case b150 was added, answered by Java and frozen (answer sha256 123058ce…, weave file e8f98f3f…). Node failed it before the fix and passes it after.
+- **Result.** Node passes 190 of 190 declarations cases, 150 of them of rule bindings, with no difference from Java.

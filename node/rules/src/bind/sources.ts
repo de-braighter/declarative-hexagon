@@ -41,7 +41,8 @@ const KINDS_BY_SCHEMA_TYPE: ReadonlyMap<string, Kind> = new Map([
   ["integer", Kind.integer],
   ["number", Kind.number],
 ]);
-const UTF8 = new TextDecoder("utf-8", { fatal: true });
+// The decoder keeps a byte order mark, so the document's reader refuses it as Java's does.
+const UTF8 = new TextDecoder("utf-8", { fatal: true, ignoreBOM: true });
 
 const propertyOf = (source: string): string => source.slice(source.indexOf(".") + 1);
 

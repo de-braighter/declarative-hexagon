@@ -10,7 +10,8 @@ import type { CompiledRules } from "./binding-of.ts";
 
 const SCHEMA_PREFIX = "schema:";
 /** Java reads every file of the rules as UTF-8 and refuses one that is not. */
-const UTF8 = new TextDecoder("utf-8", { fatal: true });
+// The decoder keeps a byte order mark, so the YAML reader refuses it as Java's does.
+const UTF8 = new TextDecoder("utf-8", { fatal: true, ignoreBOM: true });
 
 function textAt(file: string): string {
   try {
