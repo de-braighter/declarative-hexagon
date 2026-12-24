@@ -57,7 +57,7 @@ describe("the shared documents at the edges of the subset of YAML", () => {
   });
 });
 
-const SHARED_SCHEMAS = 76;
+const SHARED_SCHEMAS = 78;
 
 describe("the shared schemas of OpenAPI that rules read", () => {
   it("answers each schema as Java does", () => {
