@@ -16,7 +16,9 @@ export {
   optionalOf,
   requiredOf,
 } from "./description.ts";
+export { carryIntegerTexts, integerTextAt, noteIntegerText } from "./integer-texts.ts";
 export {
+  elementTextsOf,
   isDecimalAt,
   isList,
   isObject,

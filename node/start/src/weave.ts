@@ -8,7 +8,7 @@ import {
 import { crudOf, memoryStoreOf } from "@de-braighter/hexagon-flow";
 import { restDelegateOf, type Served } from "@de-braighter/hexagon-rest";
 import { compileRules } from "@de-braighter/hexagon-rules";
-import { formatRefusalsOf, startProblemsOf } from "./start-problems.ts";
+import { formatRefusalsOf, nestedRefusalsOf, startProblemsOf } from "./start-problems.ts";
 
 /** What the weave file asks of this build, and what it cannot do yet, as texts for the person who starts it. */
 export interface ServedApplication {
@@ -61,6 +61,7 @@ const resourceRefusalsOf = (resource: Resource): readonly string[] => [
   ...(resource.actions.size > 0 ? [`${resource.path}: actions`] : []),
   ...(resource.hookNames.size > 0 ? [`${resource.path}: hooks`] : []),
   ...(resource.ruleBindings.size > 0 ? [`${resource.path}: rule bindings`] : []),
+  ...nestedRefusalsOf(resource),
   ...formatRefusalsOf(resource),
 ];
 

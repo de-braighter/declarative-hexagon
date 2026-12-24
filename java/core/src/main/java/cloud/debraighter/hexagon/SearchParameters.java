@@ -50,6 +50,9 @@ public final class SearchParameters {
       if (!properties.containsKey(sortProperty(value.asText()))) {
         return "allows '" + value.asText() + "', which is not a property";
       }
+      if (Nested.is(Resource.type(properties.get(sortProperty(value.asText()))))) {
+        return "allows '" + value.asText() + "', which is a list or an object and has no order";
+      }
     }
     return null;
   }

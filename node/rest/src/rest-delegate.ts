@@ -20,7 +20,7 @@ import { boundMistakesOf, boundsByPropertyOf } from "./exact-bounds.ts";
 import { checkNumbers } from "./numbers.ts";
 import { parametersOf } from "./parameters.ts";
 import { parameterSchemaOf, requestSchemaOf } from "./request-schema.ts";
-import { checkOf } from "./schema-check.ts";
+import { checkOf, Judged } from "./schema-check.ts";
 
 /** The driving adapter of a resource, speaking REST: it checks each call against the contract and hands it on. */
 export const restDelegateOf = (resource: Resource, useCase: Part): Part => {
@@ -28,6 +28,7 @@ export const restDelegateOf = (resource: Resource, useCase: Part): Part => {
   const checkCondition = conditionCheckOf(resource);
   const checkParameters = checkOf(
     parameterSchemaOf(resource.parameters, memberOf(resource.schema, "components")),
+    Judged.parameters,
   );
   const declaredParameters = declaredParametersOf(resource);
   return {
@@ -59,8 +60,10 @@ export const restDelegateOf = (resource: Resource, useCase: Part): Part => {
 /** The item of a body, once the contract accepts it. Clients may send back what they received, but read-only values are not theirs to set. */
 const itemReaderOf = (resource: Resource): ((body: JsonObject) => JsonObject) => {
   const boundsByProperty = boundsByPropertyOf(resource.properties);
-  const checkItem = checkOf(requestSchemaOf(resource.schema, resource.properties, new Set()), (body) =>
-    isObject(body) ? boundMistakesOf(body, boundsByProperty) : [],
+  const checkItem = checkOf(
+    requestSchemaOf(resource.schema, resource.properties, new Set()),
+    Judged.body,
+    (body) => (isObject(body) ? boundMistakesOf(body, boundsByProperty) : []),
   );
   const readOnlyNames = [...resource.properties]
     .filter(([, schema]) => memberOf(schema, "readOnly") === true)

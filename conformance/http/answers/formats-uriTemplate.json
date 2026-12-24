@@ -9,7 +9,7 @@
   "headers" : {
     "Content-Type" : "application/problem+json"
   },
-  "body" : "{\"status\":400,\"detail\":\"/uriTemplate: does not match the uri-template pattern must be a valid RFC 6570 URI Template\",\"errors\":[{\"property\":\"uriTemplate\",\"message\":\"does not match the uri-template pattern must be a valid RFC 6570 URI Template\"}]}"
+  "body" : "{\"status\":400,\"detail\":\"/uriTemplate: does not match the uri-template pattern must be a valid RFC 6570 URI Template\",\"errors\":[{\"property\":\"uriTemplate\",\"message\":\"does not match the uri-template pattern must be a valid RFC 6570 URI Template\",\"at\":\"/uriTemplate\"}]}"
 }, {
   "status" : 201,
   "headers" : {
@@ -27,7 +27,7 @@
   "headers" : {
     "Content-Type" : "application/problem+json"
   },
-  "body" : "{\"status\":400,\"detail\":\"/uriTemplate: does not match the uri-template pattern must be a valid RFC 6570 URI Template\",\"errors\":[{\"property\":\"uriTemplate\",\"message\":\"does not match the uri-template pattern must be a valid RFC 6570 URI Template\"}]}"
+  "body" : "{\"status\":400,\"detail\":\"/uriTemplate: does not match the uri-template pattern must be a valid RFC 6570 URI Template\",\"errors\":[{\"property\":\"uriTemplate\",\"message\":\"does not match the uri-template pattern must be a valid RFC 6570 URI Template\",\"at\":\"/uriTemplate\"}]}"
 }, {
   "status" : 201,
   "headers" : {
@@ -45,7 +45,7 @@
   "headers" : {
     "Content-Type" : "application/problem+json"
   },
-  "body" : "{\"status\":400,\"detail\":\"/uriTemplate: does not match the uri-template pattern must be a valid RFC 6570 URI Template\",\"errors\":[{\"property\":\"uriTemplate\",\"message\":\"does not match the uri-template pattern must be a valid RFC 6570 URI Template\"}]}"
+  "body" : "{\"status\":400,\"detail\":\"/uriTemplate: does not match the uri-template pattern must be a valid RFC 6570 URI Template\",\"errors\":[{\"property\":\"uriTemplate\",\"message\":\"does not match the uri-template pattern must be a valid RFC 6570 URI Template\",\"at\":\"/uriTemplate\"}]}"
 }, {
   "status" : 201,
   "headers" : {
@@ -57,7 +57,7 @@
   "headers" : {
     "Content-Type" : "application/problem+json"
   },
-  "body" : "{\"status\":400,\"detail\":\"/uriTemplate: does not match the uri-template pattern must be a valid RFC 6570 URI Template\",\"errors\":[{\"property\":\"uriTemplate\",\"message\":\"does not match the uri-template pattern must be a valid RFC 6570 URI Template\"}]}"
+  "body" : "{\"status\":400,\"detail\":\"/uriTemplate: does not match the uri-template pattern must be a valid RFC 6570 URI Template\",\"errors\":[{\"property\":\"uriTemplate\",\"message\":\"does not match the uri-template pattern must be a valid RFC 6570 URI Template\",\"at\":\"/uriTemplate\"}]}"
 }, {
   "status" : 201,
   "headers" : {
@@ -69,7 +69,7 @@
   "headers" : {
     "Content-Type" : "application/problem+json"
   },
-  "body" : "{\"status\":400,\"detail\":\"/uriTemplate: does not match the uri-template pattern must be a valid RFC 6570 URI Template\",\"errors\":[{\"property\":\"uriTemplate\",\"message\":\"does not match the uri-template pattern must be a valid RFC 6570 URI Template\"}]}"
+  "body" : "{\"status\":400,\"detail\":\"/uriTemplate: does not match the uri-template pattern must be a valid RFC 6570 URI Template\",\"errors\":[{\"property\":\"uriTemplate\",\"message\":\"does not match the uri-template pattern must be a valid RFC 6570 URI Template\",\"at\":\"/uriTemplate\"}]}"
 }, {
   "status" : 201,
   "headers" : {
@@ -87,13 +87,13 @@
   "headers" : {
     "Content-Type" : "application/problem+json"
   },
-  "body" : "{\"status\":400,\"detail\":\"/uriTemplate: does not match the uri-template pattern must be a valid RFC 6570 URI Template\",\"errors\":[{\"property\":\"uriTemplate\",\"message\":\"does not match the uri-template pattern must be a valid RFC 6570 URI Template\"}]}"
+  "body" : "{\"status\":400,\"detail\":\"/uriTemplate: does not match the uri-template pattern must be a valid RFC 6570 URI Template\",\"errors\":[{\"property\":\"uriTemplate\",\"message\":\"does not match the uri-template pattern must be a valid RFC 6570 URI Template\",\"at\":\"/uriTemplate\"}]}"
 }, {
   "status" : 400,
   "headers" : {
     "Content-Type" : "application/problem+json"
   },
-  "body" : "{\"status\":400,\"detail\":\"/uriTemplate: does not match the uri-template pattern must be a valid RFC 6570 URI Template\",\"errors\":[{\"property\":\"uriTemplate\",\"message\":\"does not match the uri-template pattern must be a valid RFC 6570 URI Template\"}]}"
+  "body" : "{\"status\":400,\"detail\":\"/uriTemplate: does not match the uri-template pattern must be a valid RFC 6570 URI Template\",\"errors\":[{\"property\":\"uriTemplate\",\"message\":\"does not match the uri-template pattern must be a valid RFC 6570 URI Template\",\"at\":\"/uriTemplate\"}]}"
 }, {
   "status" : 201,
   "headers" : {

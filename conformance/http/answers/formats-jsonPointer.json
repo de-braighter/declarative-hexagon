@@ -21,13 +21,13 @@
   "headers" : {
     "Content-Type" : "application/problem+json"
   },
-  "body" : "{\"status\":400,\"detail\":\"/jsonPointer: does not match the json-pointer pattern must be a valid RFC 6901 JSON Pointer\",\"errors\":[{\"property\":\"jsonPointer\",\"message\":\"does not match the json-pointer pattern must be a valid RFC 6901 JSON Pointer\"}]}"
+  "body" : "{\"status\":400,\"detail\":\"/jsonPointer: does not match the json-pointer pattern must be a valid RFC 6901 JSON Pointer\",\"errors\":[{\"property\":\"jsonPointer\",\"message\":\"does not match the json-pointer pattern must be a valid RFC 6901 JSON Pointer\",\"at\":\"/jsonPointer\"}]}"
 }, {
   "status" : 400,
   "headers" : {
     "Content-Type" : "application/problem+json"
   },
-  "body" : "{\"status\":400,\"detail\":\"/jsonPointer: does not match the json-pointer pattern must be a valid RFC 6901 JSON Pointer\",\"errors\":[{\"property\":\"jsonPointer\",\"message\":\"does not match the json-pointer pattern must be a valid RFC 6901 JSON Pointer\"}]}"
+  "body" : "{\"status\":400,\"detail\":\"/jsonPointer: does not match the json-pointer pattern must be a valid RFC 6901 JSON Pointer\",\"errors\":[{\"property\":\"jsonPointer\",\"message\":\"does not match the json-pointer pattern must be a valid RFC 6901 JSON Pointer\",\"at\":\"/jsonPointer\"}]}"
 }, {
   "status" : 201,
   "headers" : {
@@ -39,7 +39,7 @@
   "headers" : {
     "Content-Type" : "application/problem+json"
   },
-  "body" : "{\"status\":400,\"detail\":\"/jsonPointer: does not match the json-pointer pattern must be a valid RFC 6901 JSON Pointer\",\"errors\":[{\"property\":\"jsonPointer\",\"message\":\"does not match the json-pointer pattern must be a valid RFC 6901 JSON Pointer\"}]}"
+  "body" : "{\"status\":400,\"detail\":\"/jsonPointer: does not match the json-pointer pattern must be a valid RFC 6901 JSON Pointer\",\"errors\":[{\"property\":\"jsonPointer\",\"message\":\"does not match the json-pointer pattern must be a valid RFC 6901 JSON Pointer\",\"at\":\"/jsonPointer\"}]}"
 }, {
   "status" : 201,
   "headers" : {
@@ -57,7 +57,7 @@
   "headers" : {
     "Content-Type" : "application/problem+json"
   },
-  "body" : "{\"status\":400,\"detail\":\"/jsonPointer: does not match the json-pointer pattern must be a valid RFC 6901 JSON Pointer\",\"errors\":[{\"property\":\"jsonPointer\",\"message\":\"does not match the json-pointer pattern must be a valid RFC 6901 JSON Pointer\"}]}"
+  "body" : "{\"status\":400,\"detail\":\"/jsonPointer: does not match the json-pointer pattern must be a valid RFC 6901 JSON Pointer\",\"errors\":[{\"property\":\"jsonPointer\",\"message\":\"does not match the json-pointer pattern must be a valid RFC 6901 JSON Pointer\",\"at\":\"/jsonPointer\"}]}"
 }, {
   "status" : 201,
   "headers" : {

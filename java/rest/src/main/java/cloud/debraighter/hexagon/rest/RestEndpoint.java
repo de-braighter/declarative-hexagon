@@ -429,7 +429,10 @@ public final class RestEndpoint {
     ObjectNode body = JSON.createObjectNode().put("status", status).put("detail", detail);
     if (!errors.isEmpty()) {
       var list = body.putArray("errors");
-      errors.forEach(error -> list.addObject().put("property", error.property()).put("message", error.message()));
+      errors.forEach(error -> {
+        ObjectNode one = list.addObject().put("property", error.property()).put("message", error.message());
+        if (error.at() != null) one.put("at", error.at());
+      });
     }
     return new Answer(status, "application/problem+json", headers, JSON.writeValueAsBytes(body));
   }

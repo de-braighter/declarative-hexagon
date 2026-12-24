@@ -15,25 +15,25 @@
   "headers" : {
     "Content-Type" : "application/problem+json"
   },
-  "body" : "{\"status\":400,\"detail\":\"/uuid: does not match the uuid pattern must be a valid RFC 4122 UUID\",\"errors\":[{\"property\":\"uuid\",\"message\":\"does not match the uuid pattern must be a valid RFC 4122 UUID\"}]}"
+  "body" : "{\"status\":400,\"detail\":\"/uuid: does not match the uuid pattern must be a valid RFC 4122 UUID\",\"errors\":[{\"property\":\"uuid\",\"message\":\"does not match the uuid pattern must be a valid RFC 4122 UUID\",\"at\":\"/uuid\"}]}"
 }, {
   "status" : 400,
   "headers" : {
     "Content-Type" : "application/problem+json"
   },
-  "body" : "{\"status\":400,\"detail\":\"/uuid: does not match the uuid pattern must be a valid RFC 4122 UUID\",\"errors\":[{\"property\":\"uuid\",\"message\":\"does not match the uuid pattern must be a valid RFC 4122 UUID\"}]}"
+  "body" : "{\"status\":400,\"detail\":\"/uuid: does not match the uuid pattern must be a valid RFC 4122 UUID\",\"errors\":[{\"property\":\"uuid\",\"message\":\"does not match the uuid pattern must be a valid RFC 4122 UUID\",\"at\":\"/uuid\"}]}"
 }, {
   "status" : 400,
   "headers" : {
     "Content-Type" : "application/problem+json"
   },
-  "body" : "{\"status\":400,\"detail\":\"/uuid: does not match the uuid pattern must be a valid RFC 4122 UUID\",\"errors\":[{\"property\":\"uuid\",\"message\":\"does not match the uuid pattern must be a valid RFC 4122 UUID\"}]}"
+  "body" : "{\"status\":400,\"detail\":\"/uuid: does not match the uuid pattern must be a valid RFC 4122 UUID\",\"errors\":[{\"property\":\"uuid\",\"message\":\"does not match the uuid pattern must be a valid RFC 4122 UUID\",\"at\":\"/uuid\"}]}"
 }, {
   "status" : 400,
   "headers" : {
     "Content-Type" : "application/problem+json"
   },
-  "body" : "{\"status\":400,\"detail\":\"/uuid: does not match the uuid pattern must be a valid RFC 4122 UUID\",\"errors\":[{\"property\":\"uuid\",\"message\":\"does not match the uuid pattern must be a valid RFC 4122 UUID\"}]}"
+  "body" : "{\"status\":400,\"detail\":\"/uuid: does not match the uuid pattern must be a valid RFC 4122 UUID\",\"errors\":[{\"property\":\"uuid\",\"message\":\"does not match the uuid pattern must be a valid RFC 4122 UUID\",\"at\":\"/uuid\"}]}"
 }, {
   "status" : 201,
   "headers" : {
@@ -45,5 +45,5 @@
   "headers" : {
     "Content-Type" : "application/problem+json"
   },
-  "body" : "{\"status\":400,\"detail\":\"/uuid: does not match the uuid pattern must be a valid RFC 4122 UUID\",\"errors\":[{\"property\":\"uuid\",\"message\":\"does not match the uuid pattern must be a valid RFC 4122 UUID\"}]}"
+  "body" : "{\"status\":400,\"detail\":\"/uuid: does not match the uuid pattern must be a valid RFC 4122 UUID\",\"errors\":[{\"property\":\"uuid\",\"message\":\"does not match the uuid pattern must be a valid RFC 4122 UUID\",\"at\":\"/uuid\"}]}"
 } ]

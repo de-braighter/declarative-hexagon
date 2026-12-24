@@ -4,8 +4,16 @@ import java.util.List;
 
 /** A failure the caller should hear about. The HTTP server turns it into problem+json. */
 public class Problem extends RuntimeException {
-  /** What is wrong with one property of the request, or with one query parameter. */
-  public record Error(String property, String message) {}
+  /**
+   * What is wrong with one property of the request, or with one query parameter.
+   *
+   * @param at the place in the body as a JSON pointer, which may lie inside the property, or null
+   */
+  public record Error(String property, String message, String at) {
+    public Error(String property, String message) {
+      this(property, message, null);
+    }
+  }
 
   public final int status;
   /** Empty if the failure is not about single properties. */
@@ -28,6 +36,11 @@ public class Problem extends RuntimeException {
   /** A mistake in one property of the request, or in one query parameter. */
   public static Problem invalid(String property, String message) {
     return new Problem(400, "'" + property + "' " + message, List.of(new Error(property, message)));
+  }
+
+  /** A mistake inside a property of the request. */
+  public static Problem invalid(String property, String at, String message) {
+    return new Problem(400, "'" + at + "' " + message, List.of(new Error(property, message, at)));
   }
 
   public static Problem notFound(String id) {

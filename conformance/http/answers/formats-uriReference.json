@@ -33,19 +33,19 @@
   "headers" : {
     "Content-Type" : "application/problem+json"
   },
-  "body" : "{\"status\":400,\"detail\":\"/uriReference: does not match the uri-reference pattern must be a valid RFC 3986 URI-reference\",\"errors\":[{\"property\":\"uriReference\",\"message\":\"does not match the uri-reference pattern must be a valid RFC 3986 URI-reference\"}]}"
+  "body" : "{\"status\":400,\"detail\":\"/uriReference: does not match the uri-reference pattern must be a valid RFC 3986 URI-reference\",\"errors\":[{\"property\":\"uriReference\",\"message\":\"does not match the uri-reference pattern must be a valid RFC 3986 URI-reference\",\"at\":\"/uriReference\"}]}"
 }, {
   "status" : 400,
   "headers" : {
     "Content-Type" : "application/problem+json"
   },
-  "body" : "{\"status\":400,\"detail\":\"/uriReference: does not match the uri-reference pattern must be a valid RFC 3986 URI-reference\",\"errors\":[{\"property\":\"uriReference\",\"message\":\"does not match the uri-reference pattern must be a valid RFC 3986 URI-reference\"}]}"
+  "body" : "{\"status\":400,\"detail\":\"/uriReference: does not match the uri-reference pattern must be a valid RFC 3986 URI-reference\",\"errors\":[{\"property\":\"uriReference\",\"message\":\"does not match the uri-reference pattern must be a valid RFC 3986 URI-reference\",\"at\":\"/uriReference\"}]}"
 }, {
   "status" : 400,
   "headers" : {
     "Content-Type" : "application/problem+json"
   },
-  "body" : "{\"status\":400,\"detail\":\"/uriReference: does not match the uri-reference pattern must be a valid RFC 3986 URI-reference\",\"errors\":[{\"property\":\"uriReference\",\"message\":\"does not match the uri-reference pattern must be a valid RFC 3986 URI-reference\"}]}"
+  "body" : "{\"status\":400,\"detail\":\"/uriReference: does not match the uri-reference pattern must be a valid RFC 3986 URI-reference\",\"errors\":[{\"property\":\"uriReference\",\"message\":\"does not match the uri-reference pattern must be a valid RFC 3986 URI-reference\",\"at\":\"/uriReference\"}]}"
 }, {
   "status" : 201,
   "headers" : {
@@ -81,7 +81,7 @@
   "headers" : {
     "Content-Type" : "application/problem+json"
   },
-  "body" : "{\"status\":400,\"detail\":\"/uriReference: does not match the uri-reference pattern must be a valid RFC 3986 URI-reference\",\"errors\":[{\"property\":\"uriReference\",\"message\":\"does not match the uri-reference pattern must be a valid RFC 3986 URI-reference\"}]}"
+  "body" : "{\"status\":400,\"detail\":\"/uriReference: does not match the uri-reference pattern must be a valid RFC 3986 URI-reference\",\"errors\":[{\"property\":\"uriReference\",\"message\":\"does not match the uri-reference pattern must be a valid RFC 3986 URI-reference\",\"at\":\"/uriReference\"}]}"
 }, {
   "status" : 201,
   "headers" : {
@@ -93,25 +93,25 @@
   "headers" : {
     "Content-Type" : "application/problem+json"
   },
-  "body" : "{\"status\":400,\"detail\":\"/uriReference: does not match the uri-reference pattern must be a valid RFC 3986 URI-reference\",\"errors\":[{\"property\":\"uriReference\",\"message\":\"does not match the uri-reference pattern must be a valid RFC 3986 URI-reference\"}]}"
+  "body" : "{\"status\":400,\"detail\":\"/uriReference: does not match the uri-reference pattern must be a valid RFC 3986 URI-reference\",\"errors\":[{\"property\":\"uriReference\",\"message\":\"does not match the uri-reference pattern must be a valid RFC 3986 URI-reference\",\"at\":\"/uriReference\"}]}"
 }, {
   "status" : 400,
   "headers" : {
     "Content-Type" : "application/problem+json"
   },
-  "body" : "{\"status\":400,\"detail\":\"/uriReference: does not match the uri-reference pattern must be a valid RFC 3986 URI-reference\",\"errors\":[{\"property\":\"uriReference\",\"message\":\"does not match the uri-reference pattern must be a valid RFC 3986 URI-reference\"}]}"
+  "body" : "{\"status\":400,\"detail\":\"/uriReference: does not match the uri-reference pattern must be a valid RFC 3986 URI-reference\",\"errors\":[{\"property\":\"uriReference\",\"message\":\"does not match the uri-reference pattern must be a valid RFC 3986 URI-reference\",\"at\":\"/uriReference\"}]}"
 }, {
   "status" : 400,
   "headers" : {
     "Content-Type" : "application/problem+json"
   },
-  "body" : "{\"status\":400,\"detail\":\"/uriReference: does not match the uri-reference pattern must be a valid RFC 3986 URI-reference\",\"errors\":[{\"property\":\"uriReference\",\"message\":\"does not match the uri-reference pattern must be a valid RFC 3986 URI-reference\"}]}"
+  "body" : "{\"status\":400,\"detail\":\"/uriReference: does not match the uri-reference pattern must be a valid RFC 3986 URI-reference\",\"errors\":[{\"property\":\"uriReference\",\"message\":\"does not match the uri-reference pattern must be a valid RFC 3986 URI-reference\",\"at\":\"/uriReference\"}]}"
 }, {
   "status" : 400,
   "headers" : {
     "Content-Type" : "application/problem+json"
   },
-  "body" : "{\"status\":400,\"detail\":\"/uriReference: does not match the uri-reference pattern must be a valid RFC 3986 URI-reference\",\"errors\":[{\"property\":\"uriReference\",\"message\":\"does not match the uri-reference pattern must be a valid RFC 3986 URI-reference\"}]}"
+  "body" : "{\"status\":400,\"detail\":\"/uriReference: does not match the uri-reference pattern must be a valid RFC 3986 URI-reference\",\"errors\":[{\"property\":\"uriReference\",\"message\":\"does not match the uri-reference pattern must be a valid RFC 3986 URI-reference\",\"at\":\"/uriReference\"}]}"
 }, {
   "status" : 201,
   "headers" : {
@@ -141,7 +141,7 @@
   "headers" : {
     "Content-Type" : "application/problem+json"
   },
-  "body" : "{\"status\":400,\"detail\":\"/uriReference: does not match the uri-reference pattern must be a valid RFC 3986 URI-reference\",\"errors\":[{\"property\":\"uriReference\",\"message\":\"does not match the uri-reference pattern must be a valid RFC 3986 URI-reference\"}]}"
+  "body" : "{\"status\":400,\"detail\":\"/uriReference: does not match the uri-reference pattern must be a valid RFC 3986 URI-reference\",\"errors\":[{\"property\":\"uriReference\",\"message\":\"does not match the uri-reference pattern must be a valid RFC 3986 URI-reference\",\"at\":\"/uriReference\"}]}"
 }, {
   "status" : 201,
   "headers" : {
@@ -153,13 +153,13 @@
   "headers" : {
     "Content-Type" : "application/problem+json"
   },
-  "body" : "{\"status\":400,\"detail\":\"/uriReference: does not match the uri-reference pattern must be a valid RFC 3986 URI-reference\",\"errors\":[{\"property\":\"uriReference\",\"message\":\"does not match the uri-reference pattern must be a valid RFC 3986 URI-reference\"}]}"
+  "body" : "{\"status\":400,\"detail\":\"/uriReference: does not match the uri-reference pattern must be a valid RFC 3986 URI-reference\",\"errors\":[{\"property\":\"uriReference\",\"message\":\"does not match the uri-reference pattern must be a valid RFC 3986 URI-reference\",\"at\":\"/uriReference\"}]}"
 }, {
   "status" : 400,
   "headers" : {
     "Content-Type" : "application/problem+json"
   },
-  "body" : "{\"status\":400,\"detail\":\"/uriReference: does not match the uri-reference pattern must be a valid RFC 3986 URI-reference\",\"errors\":[{\"property\":\"uriReference\",\"message\":\"does not match the uri-reference pattern must be a valid RFC 3986 URI-reference\"}]}"
+  "body" : "{\"status\":400,\"detail\":\"/uriReference: does not match the uri-reference pattern must be a valid RFC 3986 URI-reference\",\"errors\":[{\"property\":\"uriReference\",\"message\":\"does not match the uri-reference pattern must be a valid RFC 3986 URI-reference\",\"at\":\"/uriReference\"}]}"
 }, {
   "status" : 201,
   "headers" : {
@@ -201,13 +201,13 @@
   "headers" : {
     "Content-Type" : "application/problem+json"
   },
-  "body" : "{\"status\":400,\"detail\":\"/uriReference: does not match the uri-reference pattern must be a valid RFC 3986 URI-reference\",\"errors\":[{\"property\":\"uriReference\",\"message\":\"does not match the uri-reference pattern must be a valid RFC 3986 URI-reference\"}]}"
+  "body" : "{\"status\":400,\"detail\":\"/uriReference: does not match the uri-reference pattern must be a valid RFC 3986 URI-reference\",\"errors\":[{\"property\":\"uriReference\",\"message\":\"does not match the uri-reference pattern must be a valid RFC 3986 URI-reference\",\"at\":\"/uriReference\"}]}"
 }, {
   "status" : 400,
   "headers" : {
     "Content-Type" : "application/problem+json"
   },
-  "body" : "{\"status\":400,\"detail\":\"/uriReference: does not match the uri-reference pattern must be a valid RFC 3986 URI-reference\",\"errors\":[{\"property\":\"uriReference\",\"message\":\"does not match the uri-reference pattern must be a valid RFC 3986 URI-reference\"}]}"
+  "body" : "{\"status\":400,\"detail\":\"/uriReference: does not match the uri-reference pattern must be a valid RFC 3986 URI-reference\",\"errors\":[{\"property\":\"uriReference\",\"message\":\"does not match the uri-reference pattern must be a valid RFC 3986 URI-reference\",\"at\":\"/uriReference\"}]}"
 }, {
   "status" : 201,
   "headers" : {

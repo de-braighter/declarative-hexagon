@@ -20,7 +20,7 @@
         "description": "The value for every row that has none, by table.column. Makes the column if there is none.",
         "type": "object",
         "propertyNames": { "$ref": "#/$defs/column" },
-        "additionalProperties": { "type": ["string", "number", "boolean"] }
+        "additionalProperties": { "type": ["string", "number", "boolean", "array", "object"] }
       },
       "values": {
         "description": "The new text by the old one, by table.column. Two texts may change places.",

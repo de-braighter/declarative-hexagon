@@ -1,4 +1,13 @@
-import { EVERYBODY, type Json, type Resource, SchemaType, textAt, typeOf } from "@de-braighter/hexagon-core";
+import {
+  EVERYBODY,
+  elementTextsOf,
+  type Json,
+  memberOf,
+  type Resource,
+  SchemaType,
+  textAt,
+  typeOf,
+} from "@de-braighter/hexagon-core";
 import { UNCHECKED_FORMATS } from "@de-braighter/hexagon-rest";
 
 /** The types of a property that a store of rows can keep, as the Java build's store of SQL names them. */
@@ -7,6 +16,8 @@ const KEPT_TYPES: ReadonlySet<string> = new Set([
   SchemaType.integer,
   SchemaType.number,
   SchemaType.boolean,
+  SchemaType.array,
+  SchemaType.object,
 ]);
 
 /**
@@ -20,7 +31,10 @@ export const startProblemsOf = (resources: readonly Resource[]): readonly string
 const kindProblemsOf = (resource: Resource): readonly string[] =>
   [...resource.properties]
     .filter(([, schema]) => !KEPT_TYPES.has(typeOf(schema)))
-    .map(([name]) => `${resource.path}: property '${name}' is not a string, integer, number or boolean`);
+    .map(
+      ([name]) =>
+        `${resource.path}: property '${name}' is not a string, integer, number, boolean, list or object`,
+    );
 
 const signInProblemsOf = (resource: Resource): readonly string[] => {
   const closed = resource.operations
@@ -33,6 +47,23 @@ const signInProblemsOf = (resource: Resource): readonly string[] => {
         `${resource.path}: the contract asks for a person, but the application has no sign-in, see [${closed.join(", ")}]`,
       ];
 };
+
+/**
+ * The lists and objects of the contract. The Java build keeps them and checks what lies inside; this build
+ * refuses to start with one until it does the same.
+ */
+export const nestedRefusalsOf = (resource: Resource): readonly string[] =>
+  [...resource.properties]
+    .filter(([, schema]) => typesOf(schema).some((type) => NESTED_TYPES.has(type)))
+    .map(([name]) => `${resource.path}: the list or object '${name}'`);
+
+/** Every type that a schema names, since a value may be of any of them. */
+const typesOf = (schema: Json): readonly string[] => [
+  typeOf(schema),
+  ...elementTextsOf(memberOf(schema, "type")),
+];
+
+const NESTED_TYPES: ReadonlySet<string> = new Set([SchemaType.array, SchemaType.object]);
 
 /**
  * The formats of the contract that this build does not check yet. Java's validator asserts each of them, so an

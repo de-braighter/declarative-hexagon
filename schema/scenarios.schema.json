@@ -30,11 +30,11 @@
         "at": { "description": "The path of a resource, to create an item there or to list the items.", "type": "string" },
         "item": { "description": "The name of an item from a step before.", "type": "string" },
         "with": {
-          "description": "What is entered: the properties of an item, the input of an action or the search of a list. An update keeps what is not named, and null empties it. { item: name } stands for the id of an item.",
+          "description": "What is entered: the properties of an item, the input of an action or the search of a list. An update keeps what is not named, and null empties it. { item: name } stands for the id of an item, also inside an entry of a list.",
           "type": "object",
           "additionalProperties": {
             "anyOf": [
-              { "type": ["string", "number", "boolean", "null"] },
+              { "type": ["string", "number", "boolean", "null", "array"] },
               { "type": "object", "additionalProperties": false, "required": ["item"], "properties": { "item": { "type": "string" } } }
             ]
           }
@@ -48,14 +48,14 @@
           ]
         },
         "refused": {
-          "description": "That the application says no, by the status of its answer, and if wanted at which property.",
+          "description": "That the application says no, by the status of its answer, and if wanted at which property, and where in it as a JSON pointer such as /lines/1/quantity.",
           "anyOf": [
             { "$ref": "#/$defs/status" },
             {
               "type": "object",
               "additionalProperties": false,
               "required": ["status", "property"],
-              "properties": { "status": { "$ref": "#/$defs/status" }, "property": { "type": "string" } }
+              "properties": { "status": { "$ref": "#/$defs/status" }, "property": { "type": "string" }, "at": { "type": "string", "pattern": "^/" } }
             }
           ]
         }

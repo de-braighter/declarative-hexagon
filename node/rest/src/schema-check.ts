@@ -4,6 +4,7 @@ import type { ErrorObject, ValidateFunction } from "ajv";
 import { Ajv2020 } from "ajv/dist/2020.js";
 import { formatsByName } from "./formats.ts";
 import type { Mistake } from "./mistake.ts";
+import { pointerOf } from "./pointer.ts";
 
 /**
  * Each call reports every mistake, and a format of the contract is asserted, as the Java build's validator does.
@@ -12,6 +13,8 @@ import type { Mistake } from "./mistake.ts";
 const validators = new Ajv2020({
   allErrors: true,
   strict: false,
+  // A property may be named as a member that every object of JavaScript inherits, such as constructor.
+  ownProperties: true,
   logger: false,
   formats: formatsByName,
 });
@@ -22,13 +25,21 @@ export type Check = (value: Json) => void;
 /** Mistakes that a check finds beside the schema, such as the bounds of a number judged on every digit. */
 export type MoreMistakes = (value: Json) => readonly Mistake[];
 
+/** What a check judges. Only a mistake in a body has a place to name. */
+export const Judged = { body: "body", parameters: "parameters" } as const;
+export type Judged = (typeof Judged)[keyof typeof Judged];
+
 const NO_MORE_MISTAKES: MoreMistakes = () => [];
 
-export const checkOf = (schema: JsonObject, moreMistakesOf: MoreMistakes = NO_MORE_MISTAKES): Check => {
+export const checkOf = (
+  schema: JsonObject,
+  judged: Judged,
+  moreMistakesOf: MoreMistakes = NO_MORE_MISTAKES,
+): Check => {
   const validate: ValidateFunction = validators.compile(schema);
   return (value) => {
     const mistakes = [
-      ...(validate(value) ? [] : (validate.errors ?? []).map(mistakeOf)),
+      ...(validate(value) ? [] : (validate.errors ?? []).filter(isOwnMistake).map(mistakeOf)),
       ...moreMistakesOf(value),
     ];
     if (mistakes.length === 0) {
@@ -38,39 +49,66 @@ export const checkOf = (schema: JsonObject, moreMistakesOf: MoreMistakes = NO_MO
       .map((mistake) => `${mistake.path}: ${mistake.message}`)
       .sort()
       .join("; ");
-    const errors = mistakes.flatMap(propertyErrorsOf).sort(byPropertyAndMessage);
+    const errors = mistakes
+      .flatMap((mistake) => propertyErrorsOf(mistake, judged))
+      .sort(byPropertyPlaceAndMessage);
     throw new Problem(HttpStatus.badRequest, detail, errors);
   };
 };
 
 /** One problem as its detail and its errors name it. */
 export const problemOfMistake = (mistake: Mistake): Problem =>
-  new Problem(HttpStatus.badRequest, `${mistake.path}: ${mistake.message}`, propertyErrorsOf(mistake));
+  new Problem(
+    HttpStatus.badRequest,
+    `${mistake.path}: ${mistake.message}`,
+    propertyErrorsOf(mistake, Judged.body),
+  );
+
+/** ajv adds one that says no more than those of the name itself. */
+const isOwnMistake = (mistake: ErrorObject): boolean => mistake.keyword !== "propertyNames";
 
 const mistakeOf = (mistake: ErrorObject): Mistake => {
   const property = propertyOf(mistake);
   const message = mistake.message ?? "is wrong";
   const path = mistake.instancePath || "/";
-  return property === undefined ? { path, message } : { path, property, message };
+  return property === undefined ? { path, message } : { path, property, at: placeOf(mistake), message };
 };
 
-/** A missing or an unknown property is reported at the item that should or should not have it. */
-const propertyErrorsOf = (mistake: Mistake): PropertyError[] =>
-  mistake.property === undefined ? [] : [{ property: mistake.property, message: mistake.message }];
+/** A missing or an unknown property is reported at its own place, although no value stands there. */
+const placeOf = (mistake: ErrorObject): string => {
+  const named = namedPropertyOf(mistake);
+  return named === undefined ? mistake.instancePath : mistake.instancePath + pointerOf([named]);
+};
 
-const propertyOf = (mistake: ErrorObject): string | undefined => {
-  // ajv types the parameters of a mistake by its keyword; read as a record they are only looked at, never trusted.
-  const { missingProperty, additionalProperty } = mistake.params as Record<string, unknown>;
-  for (const named of [missingProperty, additionalProperty]) {
-    if (typeof named === "string") {
-      return named;
-    }
+const propertyErrorsOf = ({ property, message, at }: Mistake, judged: Judged): PropertyError[] => {
+  if (property === undefined) {
+    return [];
   }
-  const first = mistake.instancePath.split("/")[1];
-  return first === undefined || first === "" ? undefined : first.replaceAll("~1", "/").replaceAll("~0", "~");
+  return [
+    at === undefined || judged === Judged.parameters ? { property, message } : { property, message, at },
+  ];
 };
 
-const byPropertyAndMessage = (first: PropertyError, second: PropertyError): number =>
-  first.property === second.property
-    ? Number(first.message > second.message) - Number(first.message < second.message)
-    : Number(first.property > second.property) - Number(first.property < second.property);
+/** The property of the item, also if the mistake lies somewhere inside it. */
+const propertyOf = (mistake: ErrorObject): string | undefined => {
+  const first = mistake.instancePath.split("/")[1];
+  return first === undefined ? namedPropertyOf(mistake) : first.replaceAll("~1", "/").replaceAll("~0", "~");
+};
+
+const namedPropertyOf = (mistake: ErrorObject): string | undefined => {
+  // ajv types the parameters of a mistake by its keyword; read as a record they are only looked at, never trusted.
+  const { missingProperty, additionalProperty, unevaluatedProperty } = mistake.params as Record<
+    string,
+    unknown
+  >;
+  return [missingProperty, additionalProperty, unevaluatedProperty, mistake.propertyName].find(
+    (named) => typeof named === "string",
+  );
+};
+
+const byPropertyPlaceAndMessage = (first: PropertyError, second: PropertyError): number =>
+  orderOf(first.property, second.property) ||
+  orderOf(first.at ?? "", second.at ?? "") ||
+  orderOf(first.message, second.message);
+
+const orderOf = (first: string, second: string): number => Number(first > second) - Number(first < second);

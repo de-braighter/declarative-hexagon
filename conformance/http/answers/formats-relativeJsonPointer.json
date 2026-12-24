@@ -21,25 +21,25 @@
   "headers" : {
     "Content-Type" : "application/problem+json"
   },
-  "body" : "{\"status\":400,\"detail\":\"/relativeJsonPointer: does not match the relative-json-pointer pattern must be a valid IETF Relative JSON Pointer\",\"errors\":[{\"property\":\"relativeJsonPointer\",\"message\":\"does not match the relative-json-pointer pattern must be a valid IETF Relative JSON Pointer\"}]}"
+  "body" : "{\"status\":400,\"detail\":\"/relativeJsonPointer: does not match the relative-json-pointer pattern must be a valid IETF Relative JSON Pointer\",\"errors\":[{\"property\":\"relativeJsonPointer\",\"message\":\"does not match the relative-json-pointer pattern must be a valid IETF Relative JSON Pointer\",\"at\":\"/relativeJsonPointer\"}]}"
 }, {
   "status" : 400,
   "headers" : {
     "Content-Type" : "application/problem+json"
   },
-  "body" : "{\"status\":400,\"detail\":\"/relativeJsonPointer: does not match the relative-json-pointer pattern must be a valid IETF Relative JSON Pointer\",\"errors\":[{\"property\":\"relativeJsonPointer\",\"message\":\"does not match the relative-json-pointer pattern must be a valid IETF Relative JSON Pointer\"}]}"
+  "body" : "{\"status\":400,\"detail\":\"/relativeJsonPointer: does not match the relative-json-pointer pattern must be a valid IETF Relative JSON Pointer\",\"errors\":[{\"property\":\"relativeJsonPointer\",\"message\":\"does not match the relative-json-pointer pattern must be a valid IETF Relative JSON Pointer\",\"at\":\"/relativeJsonPointer\"}]}"
 }, {
   "status" : 400,
   "headers" : {
     "Content-Type" : "application/problem+json"
   },
-  "body" : "{\"status\":400,\"detail\":\"/relativeJsonPointer: does not match the relative-json-pointer pattern must be a valid IETF Relative JSON Pointer\",\"errors\":[{\"property\":\"relativeJsonPointer\",\"message\":\"does not match the relative-json-pointer pattern must be a valid IETF Relative JSON Pointer\"}]}"
+  "body" : "{\"status\":400,\"detail\":\"/relativeJsonPointer: does not match the relative-json-pointer pattern must be a valid IETF Relative JSON Pointer\",\"errors\":[{\"property\":\"relativeJsonPointer\",\"message\":\"does not match the relative-json-pointer pattern must be a valid IETF Relative JSON Pointer\",\"at\":\"/relativeJsonPointer\"}]}"
 }, {
   "status" : 400,
   "headers" : {
     "Content-Type" : "application/problem+json"
   },
-  "body" : "{\"status\":400,\"detail\":\"/relativeJsonPointer: does not match the relative-json-pointer pattern must be a valid IETF Relative JSON Pointer\",\"errors\":[{\"property\":\"relativeJsonPointer\",\"message\":\"does not match the relative-json-pointer pattern must be a valid IETF Relative JSON Pointer\"}]}"
+  "body" : "{\"status\":400,\"detail\":\"/relativeJsonPointer: does not match the relative-json-pointer pattern must be a valid IETF Relative JSON Pointer\",\"errors\":[{\"property\":\"relativeJsonPointer\",\"message\":\"does not match the relative-json-pointer pattern must be a valid IETF Relative JSON Pointer\",\"at\":\"/relativeJsonPointer\"}]}"
 }, {
   "status" : 201,
   "headers" : {
@@ -57,11 +57,11 @@
   "headers" : {
     "Content-Type" : "application/problem+json"
   },
-  "body" : "{\"status\":400,\"detail\":\"/relativeJsonPointer: does not match the relative-json-pointer pattern must be a valid IETF Relative JSON Pointer\",\"errors\":[{\"property\":\"relativeJsonPointer\",\"message\":\"does not match the relative-json-pointer pattern must be a valid IETF Relative JSON Pointer\"}]}"
+  "body" : "{\"status\":400,\"detail\":\"/relativeJsonPointer: does not match the relative-json-pointer pattern must be a valid IETF Relative JSON Pointer\",\"errors\":[{\"property\":\"relativeJsonPointer\",\"message\":\"does not match the relative-json-pointer pattern must be a valid IETF Relative JSON Pointer\",\"at\":\"/relativeJsonPointer\"}]}"
 }, {
   "status" : 400,
   "headers" : {
     "Content-Type" : "application/problem+json"
   },
-  "body" : "{\"status\":400,\"detail\":\"/relativeJsonPointer: does not match the relative-json-pointer pattern must be a valid IETF Relative JSON Pointer\",\"errors\":[{\"property\":\"relativeJsonPointer\",\"message\":\"does not match the relative-json-pointer pattern must be a valid IETF Relative JSON Pointer\"}]}"
+  "body" : "{\"status\":400,\"detail\":\"/relativeJsonPointer: does not match the relative-json-pointer pattern must be a valid IETF Relative JSON Pointer\",\"errors\":[{\"property\":\"relativeJsonPointer\",\"message\":\"does not match the relative-json-pointer pattern must be a valid IETF Relative JSON Pointer\",\"at\":\"/relativeJsonPointer\"}]}"
 } ]

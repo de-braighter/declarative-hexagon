@@ -1,15 +1,18 @@
 import {
+  integerTextAt,
+  isObject,
   type Json,
   type JsonObject,
   memberOf,
   membersOf,
+  noteIntegerText,
   noteWritten,
   objectOfMembers,
   type Resource,
   textAt,
   writtenOf,
 } from "@de-braighter/hexagon-core";
-import { invalidProblemOf, invalidPropertyProblemOf, noteIntegerText } from "@de-braighter/hexagon-flow";
+import { invalidProblemOf, invalidPropertyProblemOf } from "@de-braighter/hexagon-flow";
 import { checkNumbers } from "./numbers.ts";
 import { parameterValueOf } from "./parameter-value.ts";
 import type { Check } from "./schema-check.ts";
@@ -47,6 +50,7 @@ export const parametersOf = (
     } else if (memberOf(schema, "default") !== undefined) {
       members.push([name, memberOf(schema, "default") ?? null]);
       noteDecimal(decimalTexts, name, defaultTextOf(schema));
+      noteDecimal(integerTexts, name, isObject(schema) ? integerTextAt(schema, "default") : undefined);
     } else if (memberOf(parameter, "required") === true) {
       throw invalidPropertyProblemOf(name, "is required");
     }
@@ -68,6 +72,4 @@ const noteDecimal = (decimalTexts: Map<string, string>, name: string, text: stri
 };
 
 const defaultTextOf = (schema: Json | undefined): string | undefined =>
-  typeof schema === "object" && schema !== null && !Array.isArray(schema)
-    ? writtenOf(schema).decimalTexts.get("default")
-    : undefined;
+  isObject(schema) ? writtenOf(schema).decimalTexts.get("default") : undefined;
