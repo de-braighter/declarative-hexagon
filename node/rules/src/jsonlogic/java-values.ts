@@ -27,11 +27,12 @@ export function isTruthy(value: LogicValue): boolean {
 
 /** Java's `Objects.equals` on these values: `Double.equals` tells 0 from -0 and holds `NaN` equal to itself. */
 export function isJavaEqual(left: LogicValue, right: LogicValue): boolean {
-  if (left === right) {
-    return true;
-  }
+  // Numbers come first: JavaScript's identity holds 0 and -0 equal, where Double.equals does not.
   if (typeof left === "number" && typeof right === "number") {
     return Object.is(left, right);
+  }
+  if (left === right) {
+    return true;
   }
   if (left === null || right === null) {
     return false;

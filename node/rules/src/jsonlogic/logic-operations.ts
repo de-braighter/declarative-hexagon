@@ -77,7 +77,8 @@ export function isStrictlyEqual(values: readonly LogicValue[]): boolean {
   if (typeof left === "number" && typeof right === "number") {
     return left === right;
   }
-  return left !== null && isJavaEqual(left, right);
+  // Java's `left == right` first holds two nulls equal; `equals` then decides every other pair.
+  return isJavaEqual(left, right);
 }
 
 /** `and` answers the first false value, `or` the first true one; each answers its last value otherwise. */

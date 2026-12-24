@@ -132,3 +132,13 @@ The freeze records the file's SHA-256 and that of each generator file and of the
   - `generator/jsonlogic.py` `2091f14c7a2d9db62e9cd78a0d6d06dc75b213374c771b6e1d2cfba11ba626c2`, `jsonlogic_draws.py` `450f539a8dd6a3eb20fe72ecc87da253a2e5303b3f9847cbefb4b4223acc939d`, `jsonlogic_grammar.py` `b70be8a539dc262569e317907e3e7951ea720e74bfb9ba816f96555639e0648b`, `jsonlogic_java.py` `8458a24c576f5c6e620f46d29abf2b72fdaac744b44b648b44f551df8948e294`, `jsonlogic_lines.py` `c6058842375213f9db5c59b89f9e22093669d28709dd9e27e2cf965645158d50`, `jsonlogic_loads.py` `f17631d8adbcad6fa0274d8982cfb6027415bc87b0761361228a58b020d38568`, `jsonlogic_numbers.py` `7f4d14000f57afb375ee0f54790e980d90dfd009dc8a7387a4241b0a56097c05`, `jsonlogic_places.py` `9b57aa21a25d33e04c9136a4b1762d4e3583cabb74a407452a1934fb3ca9fcb6`, `jsonlogic_places_more.py` `fdc468ba3a768d4024affb885efc9888739032c3233b60fd8a35cc16318a1a14`, `jsonlogic_values.py` `1785ba362d84c8f37ae06e25a07c4de876c01e36043826ab15b74d3d0ae8523e`.
   - The writer `WriteJsonLogicAnswers.java` `2e7928b9779c783ac6f2ff59afaeddeb8bccf7d534d0f84212891b619ea99a8b` and its reading `JsonLogicLines.java` `3a45795fb09136153107ed53430eb1f9466b7107f9e2570a7edc526f45be052f`, as commit `e36325a` holds them.
   - Python 3.13.18; OpenJDK 21.0.13.1; `gson-2.14.0.jar` `2cbd119bf1961c28788310963dc80ba65f58cdeec1dd139c8bdb1240faa2c36f`; `json-logic-java-1.1.0.jar` `2c40eb5a07c0070d972fec77a8bf4c37cd181eb06e7e59a7ba28df0e78bee0fa`.
+
+### Amendment 2: the run (2026-12-24)
+
+- **Node, first run on the frozen file.** 5 differences, all faults of Node's port, recorded as finding F7:
+  - `{"===":[[0],[-0]]}` and `{"!==":[[0],[-0]]}` (j1582, j1584): the port's Java equality tested JavaScript's identity before numbers, and that holds `0` and `-0` equal, where `Double.equals` does not.
+  - Composition 7 (j3288 to j3290): the port's `===` held two nulls unequal, where Java's `left == right` holds them equal, so `{"!==":[null,null]}` was true and chose the wrong branch.
+- **The fix.** `isJavaEqual` compares two numbers first, and `===` decides every pair by it. No line was changed.
+- **Node, second run.** 0 differences on 4,110 lines; no line took longer than 2 seconds.
+- **Java.** `JsonLogicCasesTest` answers every line as the writer wrote it, each within 2 seconds. Both Java paths call the same provider, so this one test judges both.
+- **H1, H2 and H3 hold on these lines.** H2 held from the writer's last run before the freeze, after G1.

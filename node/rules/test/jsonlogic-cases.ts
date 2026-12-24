@@ -43,7 +43,9 @@ export function typeOf(text: string): Type {
 
 function inputsOf(row: Row): ReadonlyMap<string, Type> {
   const inputs = row.get("inputs");
-  return new Map(inputs instanceof Map ? [...inputs].map(([name, text]) => [name, typeOf(String(text))]) : []);
+  return new Map(
+    inputs instanceof Map ? [...inputs].map(([name, text]) => [name, typeOf(String(text))]) : [],
+  );
 }
 
 /** A fact `{"$number": "n/d"}` is the rational it writes (JSONLOGIC.md J3); every other fact is read as data. */
@@ -65,7 +67,11 @@ function factsOf(row: Row): ReadonlyMap<string, Value> {
 
 function providerOf(row: Row): JsonLogicProvider | string {
   try {
-    return jsonLogicProviderOf(textAt(row, "document") ?? "", inputsOf(row), typeOf(textAt(row, "returns") ?? ""));
+    return jsonLogicProviderOf(
+      textAt(row, "document") ?? "",
+      inputsOf(row),
+      typeOf(textAt(row, "returns") ?? ""),
+    );
   } catch (failure) {
     return failure instanceof InvalidRule ? COMPILE_REFUSED : `crash: ${String(failure)}`;
   }
