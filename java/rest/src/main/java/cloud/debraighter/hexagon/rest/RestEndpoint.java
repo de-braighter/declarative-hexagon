@@ -26,6 +26,8 @@ import java.io.IOException;
 import java.io.UncheckedIOException;
 import java.net.URLDecoder;
 import java.net.URI;
+import java.nio.ByteBuffer;
+import java.nio.charset.CharacterCodingException;
 import java.nio.charset.StandardCharsets;
 import java.util.ArrayList;
 import java.util.HashMap;
@@ -405,11 +407,17 @@ public final class RestEndpoint {
     return URLDecoder.decode(text, StandardCharsets.UTF_8);
   }
 
+  /**
+   * The body as a JSON object. Bytes that are no UTF-8 are refused before Jackson reads them, since Jackson takes
+   * some of them, such as the overlong C0 AF for a slash, and makes others into lone surrogates. A number whose
+   * exponent no int holds is refused as Jackson refuses one of too many digits.
+   */
   private static ObjectNode object(byte[] body) {
     try {
+      StandardCharsets.UTF_8.newDecoder().decode(ByteBuffer.wrap(body));
       if (JSON.readTree(body) instanceof ObjectNode object) return object;
       throw Problem.invalid("The request body must be a JSON object");
-    } catch (JsonProcessingException e) {
+    } catch (CharacterCodingException | JsonProcessingException | NumberFormatException e) {
       throw Problem.invalid("The request body is not valid JSON");
     } catch (IOException e) {
       throw new UncheckedIOException(e);

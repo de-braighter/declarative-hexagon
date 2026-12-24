@@ -1,0 +1,119 @@
+[ {
+  "status" : 400,
+  "headers" : {
+    "Content-Type" : "application/problem+json"
+  },
+  "body" : "{\"status\":400,\"detail\":\"The contract has no query parameter 'colour'\"}"
+}, {
+  "status" : 400,
+  "headers" : {
+    "Content-Type" : "application/problem+json"
+  },
+  "body" : "{\"status\":400,\"detail\":\"'rank' is given more than once\"}"
+}, {
+  "status" : 400,
+  "headers" : {
+    "Content-Type" : "application/problem+json"
+  },
+  "body" : "{\"status\":400,\"detail\":\"'rank' must be of type integer\",\"errors\":[{\"property\":\"rank\",\"message\":\"must be of type integer\"}]}"
+}, {
+  "status" : 400,
+  "headers" : {
+    "Content-Type" : "application/problem+json"
+  },
+  "body" : "{\"status\":400,\"detail\":\"'rank' must be of type integer\",\"errors\":[{\"property\":\"rank\",\"message\":\"must be of type integer\"}]}"
+}, {
+  "status" : 400,
+  "headers" : {
+    "Content-Type" : "application/problem+json"
+  },
+  "body" : "{\"status\":400,\"detail\":\"'rank' must be of type integer\",\"errors\":[{\"property\":\"rank\",\"message\":\"must be of type integer\"}]}"
+}, {
+  "status" : 400,
+  "headers" : {
+    "Content-Type" : "application/problem+json"
+  },
+  "body" : "{\"status\":400,\"detail\":\"'rank' must be of type integer\",\"errors\":[{\"property\":\"rank\",\"message\":\"must be of type integer\"}]}"
+}, {
+  "status" : 400,
+  "headers" : {
+    "Content-Type" : "application/problem+json"
+  },
+  "body" : "{\"status\":400,\"detail\":\"'done' must be of type boolean\",\"errors\":[{\"property\":\"done\",\"message\":\"must be of type boolean\"}]}"
+}, {
+  "status" : 400,
+  "headers" : {
+    "Content-Type" : "application/problem+json"
+  },
+  "body" : "{\"status\":400,\"detail\":\"'done' must be of type boolean\",\"errors\":[{\"property\":\"done\",\"message\":\"must be of type boolean\"}]}"
+}, {
+  "status" : 400,
+  "headers" : {
+    "Content-Type" : "application/problem+json"
+  },
+  "body" : "{\"status\":400,\"detail\":\"'price' must be of type number\",\"errors\":[{\"property\":\"price\",\"message\":\"must be of type number\"}]}"
+}, {
+  "status" : 200,
+  "headers" : {
+    "Content-Type" : "application/json",
+    "X-Total-Count" : "0"
+  },
+  "body" : "[]"
+}, {
+  "status" : 200,
+  "headers" : {
+    "Content-Type" : "application/json",
+    "X-Total-Count" : "0"
+  },
+  "body" : "[]"
+}, {
+  "status" : 400,
+  "headers" : {
+    "Content-Type" : "application/problem+json"
+  },
+  "body" : "{\"status\":400,\"detail\":\"/limit: must have a maximum value of 50\",\"errors\":[{\"property\":\"limit\",\"message\":\"must have a maximum value of 50\"}]}"
+}, {
+  "status" : 400,
+  "headers" : {
+    "Content-Type" : "application/problem+json"
+  },
+  "body" : "{\"status\":400,\"detail\":\"'limit' must be of type integer\",\"errors\":[{\"property\":\"limit\",\"message\":\"must be of type integer\"}]}"
+}, {
+  "status" : 400,
+  "headers" : {
+    "Content-Type" : "application/problem+json"
+  },
+  "body" : "{\"status\":400,\"detail\":\"/offset: must have a minimum value of 0\",\"errors\":[{\"property\":\"offset\",\"message\":\"must have a minimum value of 0\"}]}"
+}, {
+  "status" : 400,
+  "headers" : {
+    "Content-Type" : "application/problem+json"
+  },
+  "body" : "{\"status\":400,\"detail\":\"/limit: must have a minimum value of 0\",\"errors\":[{\"property\":\"limit\",\"message\":\"must have a minimum value of 0\"}]}"
+}, {
+  "status" : 400,
+  "headers" : {
+    "Content-Type" : "application/problem+json"
+  },
+  "body" : "{\"status\":400,\"detail\":\"/sort: does not have a value in the enumeration [\\\"title\\\", \\\"-title\\\", \\\"rank\\\", \\\"-rank\\\", \\\"price\\\", \\\"-price\\\", \\\"done\\\", \\\"-done\\\"]\",\"errors\":[{\"property\":\"sort\",\"message\":\"does not have a value in the enumeration [\\\"title\\\", \\\"-title\\\", \\\"rank\\\", \\\"-rank\\\", \\\"price\\\", \\\"-price\\\", \\\"done\\\", \\\"-done\\\"]\"}]}"
+}, {
+  "status" : 200,
+  "headers" : {
+    "Content-Type" : "application/json",
+    "X-Total-Count" : "0"
+  },
+  "body" : "[]"
+}, {
+  "status" : 200,
+  "headers" : {
+    "Content-Type" : "application/json",
+    "X-Total-Count" : "0"
+  },
+  "body" : "[]"
+}, {
+  "status" : 400,
+  "headers" : {
+    "Content-Type" : "application/problem+json"
+  },
+  "body" : "{\"status\":400,\"detail\":\"'rank' must be of type integer\",\"errors\":[{\"property\":\"rank\",\"message\":\"must be of type integer\"}]}"
+} ]

@@ -60,7 +60,7 @@ function encodedOf(decision: Decision): Encoded {
   const sources = exactTextOf(decision.documents);
   const entry = entryOf(decision, hashOf(sources));
   const id = hashOf(entry);
-  evidenceOf(id, recordIn(decodedOf(entry)), decodedOf(sources));
+  evidenceOf(id, recordIn(textOfEscapes(entry)), textOfEscapes(sources));
   return { sources, entry, id };
 }
 
@@ -148,7 +148,7 @@ function textsIn(value: Value | undefined): ReadonlyMap<string, string> {
   return texts;
 }
 
-function decodedOf(text: string): Value {
+function textOfEscapes(text: string): Value {
   try {
     return valueOfExactText(text);
   } catch (failure) {
@@ -180,12 +180,12 @@ function evidenceOf(id: string, entry: RecordValue, sources: Value): Evidence {
 
 /** Reads and verifies a decision and its release documents (A3, A4). */
 export function readDecision(files: ArchiveFiles, id: string): Evidence {
-  const entry = recordIn(decodedOf(readVerified(files, DECISIONS, id)));
+  const entry = recordIn(textOfEscapes(readVerified(files, DECISIONS, id)));
   if (entry.get("format") !== FORMAT) {
     refuse("Unsupported decision archive format");
   }
   const documentId = textIn(entry, "documents");
-  return evidenceOf(id, entry, decodedOf(readVerified(files, RELEASES, documentId)));
+  return evidenceOf(id, entry, textOfEscapes(readVerified(files, RELEASES, documentId)));
 }
 
 /** The result with its evidence identifier as the member `evidence`, as a binding sees it. */

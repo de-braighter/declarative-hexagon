@@ -32,10 +32,36 @@ final class NodeProcess implements AutoCloseable {
 
   static NodeProcess start(Path weave) throws IOException {
     String node = System.getenv().getOrDefault("HEXAGON_NODE", "node");
-    Process process = new ProcessBuilder(node, START.toString(), "--weave", weave.toString(), "--port", "0")
-        .redirectError(ProcessBuilder.Redirect.INHERIT)
-        .start();
-    return new NodeProcess(process, addressOf(process));
+    Process process = new ProcessBuilder(node, START.toString(), "--weave", weave.toString(), "--port", "0").start();
+    StringBuffer errors = new StringBuffer();
+    Thread.ofVirtual().start(() -> copyErrors(process, errors));
+    try {
+      return new NodeProcess(process, addressOf(process));
+    } catch (IOException failure) {
+      awaitEnd(process);
+      throw new IOException(failure.getMessage() + "\n" + errors, failure);
+    }
+  }
+
+  /** A process that failed to start ends on its own; its errors are complete once it has. */
+  private static void awaitEnd(Process process) {
+    try {
+      process.waitFor(SECONDS_TO_STOP, TimeUnit.SECONDS);
+    } catch (InterruptedException interrupted) {
+      Thread.currentThread().interrupt();
+    }
+  }
+
+  /** What the process writes to its errors goes to the test's own, and is kept, so a failed start can name it. */
+  private static void copyErrors(Process process, StringBuffer errors) {
+    try (var lines = new BufferedReader(new InputStreamReader(process.getErrorStream(), StandardCharsets.UTF_8))) {
+      lines.lines().forEach(line -> {
+        System.err.println(line);
+        errors.append(line).append('\n');
+      });
+    } catch (IOException ignored) {
+      // the process ended; what it wrote is kept
+    }
   }
 
   /**

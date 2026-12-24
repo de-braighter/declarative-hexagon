@@ -1,0 +1,43 @@
+[ {
+  "status" : 400,
+  "headers" : {
+    "Content-Type" : "application/problem+json"
+  },
+  "body" : "{\"status\":400,\"detail\":\": property 'colour' is not defined in the schema and the schema does not allow additional properties\",\"errors\":[{\"property\":\"colour\",\"message\":\"property 'colour' is not defined in the schema and the schema does not allow additional properties\"}]}"
+}, {
+  "status" : 400,
+  "headers" : {
+    "Content-Type" : "application/problem+json"
+  },
+  "body" : "{\"status\":400,\"detail\":\": required property 'title' not found\",\"errors\":[{\"property\":\"title\",\"message\":\"required property 'title' not found\"}]}"
+}, {
+  "status" : 400,
+  "headers" : {
+    "Content-Type" : "application/problem+json"
+  },
+  "body" : "{\"status\":400,\"detail\":\"/title: must be at least 1 characters long\",\"errors\":[{\"property\":\"title\",\"message\":\"must be at least 1 characters long\"}]}"
+}, {
+  "status" : 400,
+  "headers" : {
+    "Content-Type" : "application/problem+json"
+  },
+  "body" : "{\"status\":400,\"detail\":\"/title: integer found, string expected\",\"errors\":[{\"property\":\"title\",\"message\":\"integer found, string expected\"}]}"
+}, {
+  "status" : 400,
+  "headers" : {
+    "Content-Type" : "application/problem+json"
+  },
+  "body" : "{\"status\":400,\"detail\":\"/made: does not match the date pattern must be a valid RFC 3339 full-date\",\"errors\":[{\"property\":\"made\",\"message\":\"does not match the date pattern must be a valid RFC 3339 full-date\"}]}"
+}, {
+  "status" : 201,
+  "headers" : {
+    "Content-Type" : "application/json"
+  },
+  "body" : "{\"title\":\"Lamp\",\"made\":\"2024-02-29\",\"id\":\"{1}\"}"
+}, {
+  "status" : 400,
+  "headers" : {
+    "Content-Type" : "application/problem+json"
+  },
+  "body" : "{\"status\":400,\"detail\":\"/done: string found, boolean expected\",\"errors\":[{\"property\":\"done\",\"message\":\"string found, boolean expected\"}]}"
+} ]

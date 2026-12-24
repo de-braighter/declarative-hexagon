@@ -1,0 +1,13 @@
+{
+  "name": "@de-braighter/hexagon-flow",
+  "private": true,
+  "description": "Carries a call through the parts of a resource: the use cases of CRUD and a store in memory.",
+  "license": "Apache-2.0",
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "dependencies": {
+    "@de-braighter/hexagon-core": "*"
+  }
+}

@@ -1,0 +1,19 @@
+openapi: 3.1.0
+info: { title: Parcels, version: 1.0.0 }
+
+paths:
+  /parcels:
+    post:
+      requestBody: { required: true, content: { application/json: { schema: { $ref: "#/components/schemas/Parcel" } } } }
+      responses: { "201": { description: Created, content: { application/json: { schema: { $ref: "#/components/schemas/Parcel" } } } } }
+
+components:
+  schemas:
+    Parcel:
+      type: object
+      required: [id]
+      properties:
+        id: { type: string, readOnly: true }
+        total: { type: number, minimum: 0 }
+        weight: { type: number, multipleOf: 0.01, exclusiveMaximum: 100 }
+        count: { type: integer, exclusiveMinimum: 0, maximum: 10, multipleOf: 2 }

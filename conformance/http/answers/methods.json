@@ -1,0 +1,39 @@
+[ {
+  "status" : 405,
+  "headers" : {
+    "Content-Type" : "application/problem+json",
+    "Allow" : "GET, POST"
+  },
+  "body" : "{\"status\":405,\"detail\":\"The contract does not offer PATCH /notes\"}"
+}, {
+  "status" : 405,
+  "headers" : {
+    "Content-Type" : "application/problem+json",
+    "Allow" : "GET, POST"
+  },
+  "body" : "{\"status\":405,\"detail\":\"The contract does not offer PUT /notes\"}"
+}, {
+  "status" : 405,
+  "headers" : {
+    "Content-Type" : "application/problem+json",
+    "Allow" : "GET, PUT, DELETE"
+  },
+  "body" : "{\"status\":405,\"detail\":\"The contract does not offer POST /notes/x\"}"
+}, {
+  "status" : 405,
+  "headers" : {
+    "Allow" : "GET, POST"
+  }
+}, {
+  "status" : 405,
+  "headers" : {
+    "Allow" : "GET, PUT, DELETE"
+  }
+}, {
+  "status" : 405,
+  "headers" : {
+    "Content-Type" : "application/problem+json",
+    "Allow" : "GET, POST"
+  },
+  "body" : "{\"status\":405,\"detail\":\"The contract does not offer OPTIONS /notes\"}"
+} ]

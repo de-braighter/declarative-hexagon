@@ -1,0 +1,68 @@
+[ {
+  "status" : 201,
+  "headers" : {
+    "Content-Type" : "application/json"
+  },
+  "body" : "{\"title\":\"a\",\"rank\":1,\"price\":2.5,\"done\":true,\"tag\":\"x\",\"id\":\"{1}\"}"
+}, {
+  "status" : 201,
+  "headers" : {
+    "Content-Type" : "application/json"
+  },
+  "body" : "{\"title\":\"b\",\"rank\":2,\"price\":2.5,\"done\":false,\"id\":\"{2}\"}"
+}, {
+  "status" : 201,
+  "headers" : {
+    "Content-Type" : "application/json"
+  },
+  "body" : "{\"title\":\"c\",\"price\":3,\"id\":\"{3}\"}"
+}, {
+  "status" : 200,
+  "headers" : {
+    "Content-Type" : "application/json",
+    "X-Total-Count" : "1"
+  },
+  "body" : "[{\"id\":\"{1}\",\"title\":\"a\",\"rank\":1,\"price\":2.5,\"done\":true,\"tag\":\"x\"}]"
+}, {
+  "status" : 200,
+  "headers" : {
+    "Content-Type" : "application/json",
+    "X-Total-Count" : "2"
+  },
+  "body" : "[{\"id\":\"{1}\",\"title\":\"a\",\"rank\":1,\"price\":2.5,\"done\":true,\"tag\":\"x\"},{\"id\":\"{2}\",\"title\":\"b\",\"rank\":2,\"price\":2.5,\"done\":false}]"
+}, {
+  "status" : 200,
+  "headers" : {
+    "Content-Type" : "application/json",
+    "X-Total-Count" : "2"
+  },
+  "body" : "[{\"id\":\"{1}\",\"title\":\"a\",\"rank\":1,\"price\":2.5,\"done\":true,\"tag\":\"x\"},{\"id\":\"{2}\",\"title\":\"b\",\"rank\":2,\"price\":2.5,\"done\":false}]"
+}, {
+  "status" : 200,
+  "headers" : {
+    "Content-Type" : "application/json",
+    "X-Total-Count" : "1"
+  },
+  "body" : "[{\"id\":\"{2}\",\"title\":\"b\",\"rank\":2,\"price\":2.5,\"done\":false}]"
+}, {
+  "status" : 200,
+  "headers" : {
+    "Content-Type" : "application/json",
+    "X-Total-Count" : "1"
+  },
+  "body" : "[{\"id\":\"{1}\",\"title\":\"a\",\"rank\":1,\"price\":2.5,\"done\":true,\"tag\":\"x\"}]"
+}, {
+  "status" : 200,
+  "headers" : {
+    "Content-Type" : "application/json",
+    "X-Total-Count" : "0"
+  },
+  "body" : "[]"
+}, {
+  "status" : 200,
+  "headers" : {
+    "Content-Type" : "application/json",
+    "X-Total-Count" : "1"
+  },
+  "body" : "[{\"id\":\"{2}\",\"title\":\"b\",\"rank\":2,\"price\":2.5,\"done\":false}]"
+} ]
