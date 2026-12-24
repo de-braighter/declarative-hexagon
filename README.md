@@ -14,6 +14,7 @@ The idea is explained in the [concept](docs/concept.md), with the [measured comp
 | [`schema/weave.schema.json`](schema/weave.schema.json) | The form of the weave file as JSON Schema, for editors and for every language |
 | [`schema/migrations.schema.json`](schema/migrations.schema.json) | The form of the file that says what has happened to the data |
 | [`schema/scenarios.schema.json`](schema/scenarios.schema.json) | The form of the file that says what people do with an application |
+| [`schema/view.schema.json`](schema/view.schema.json) | What the application tells a page, so that anybody can write another one |
 | [`schema/openapi`](schema/openapi) | The schemas of OpenAPI 3.0 and 3.1, against which every contract is checked at the start |
 | [`node`](node) | The Node.js build, growing module by module beside Java, with the same contracts and weave files |
 | [`conformance`](conformance) | The cases that the Java and the Node.js build both read, once |

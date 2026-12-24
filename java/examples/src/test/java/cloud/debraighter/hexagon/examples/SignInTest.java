@@ -6,6 +6,7 @@ import static org.junit.jupiter.api.Assertions.assertNotEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
+import cloud.debraighter.hexagon.mcp.McpDoor;
 import cloud.debraighter.hexagon.messages.InMemoryBroker;
 import cloud.debraighter.hexagon.rest.Server;
 import cloud.debraighter.hexagon.security.OpenIdSignIn;
@@ -112,7 +113,7 @@ class SignInTest {
     }
     URI address = URI.create("http://localhost:" + port);
     application = Start.start(Path.of("../../example/expenses/weave.yaml"), port, UUID.randomUUID().toString(),
-        new InMemoryBroker(), new OpenIdSignIn(new Provider(URI.create(issuer), CLIENT, SECRET, "realm_access.roles", address)), true);
+        new InMemoryBroker(), new OpenIdSignIn(new Provider(URI.create(issuer), CLIENT, SECRET, "realm_access.roles", address)), List.of(McpDoor.aspect()));
   }
 
   @AfterEach

@@ -3,10 +3,12 @@ package cloud.debraighter.hexagon.examples;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
+import cloud.debraighter.hexagon.Aspect;
 import cloud.debraighter.hexagon.library.Library;
 import cloud.debraighter.hexagon.messages.InMemoryBroker;
 import cloud.debraighter.hexagon.start.Scenarios;
 import cloud.debraighter.hexagon.start.Start;
+import cloud.debraighter.hexagon.ui.UiPages;
 import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
@@ -20,7 +22,10 @@ import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.CsvSource;
 import org.junit.jupiter.params.provider.ValueSource;
 
-/** The page keeps the same promises as the service, in a real browser. */
+/**
+ * The page keeps the same promises as the service, in a real browser. The variable PAGE may hold the folder
+ * of another page, and then the same is asked of that one.
+ */
 @EnabledIfEnvironmentVariable(named = Browser.PROGRAM, matches = ".+")
 class PageScenariosTest {
   private static final Path EXAMPLES = Path.of("../../example").toAbsolutePath();
@@ -87,7 +92,9 @@ class PageScenariosTest {
   }
 
   private static List<Scenarios.Result> results(Path scenarios, String example) throws IOException {
+    String folder = System.getenv("PAGE");
+    Aspect page = folder == null ? UiPages.aspect() : UiPages.aspect(Path.of(folder));
     return Scenarios.read(scenarios).run(
-        EXAMPLES.resolve(example + "/weave.yaml"), name -> Library.code(Start.registry(name, new InMemoryBroker())), new PageVisit(browser));
+        EXAMPLES.resolve(example + "/weave.yaml"), name -> Library.code(Start.registry(name, new InMemoryBroker())).with(page), new PageVisit(browser));
   }
 }

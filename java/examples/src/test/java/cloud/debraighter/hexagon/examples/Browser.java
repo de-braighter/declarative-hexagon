@@ -9,11 +9,13 @@ import java.net.http.HttpClient;
 import java.net.http.WebSocket;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Collections;
 import java.util.Comparator;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.CompletionStage;
 import java.util.concurrent.ConcurrentHashMap;
@@ -39,6 +41,7 @@ final class Browser implements AutoCloseable {
   private final WebSocket socket;
   private final AtomicInteger count = new AtomicInteger();
   private final Map<Integer, CompletableFuture<JsonNode>> answers = new ConcurrentHashMap<>();
+  private final Map<String, Set<String>> requests = new ConcurrentHashMap<>();
 
   Browser() throws IOException {
     profile = Files.createTempDirectory("chrome");
@@ -70,6 +73,7 @@ final class Browser implements AutoCloseable {
           JsonNode answer = JSON.readTree(message.toString());
           CompletableFuture<JsonNode> waiting = answer.has("id") ? answers.remove(answer.get("id").asInt()) : null;
           if (waiting != null) waiting.complete(answer);
+          else count(answer);
         } catch (IOException e) {
           throw new IllegalStateException(e);
         }
@@ -77,6 +81,17 @@ final class Browser implements AutoCloseable {
       }
       from.request(1);
       return null;
+    }
+  }
+
+  /** The requests of every tab that are on their way. The events come in the order in which things happen. */
+  private void count(JsonNode event) {
+    Set<String> open = requests.computeIfAbsent(event.path("sessionId").asText(), session -> ConcurrentHashMap.newKeySet());
+    String request = event.path("params").path("requestId").asText();
+    switch (event.path("method").asText()) {
+      case "Network.requestWillBeSent" -> open.add(request);
+      case "Network.loadingFinished", "Network.loadingFailed" -> open.remove(request);
+      default -> { }
     }
   }
 
@@ -127,6 +142,7 @@ final class Browser implements AutoCloseable {
       Tab tab = new Tab(target);
       call(tab.session, "Emulation.setFocusEmulationEnabled", "enabled", true); // several tabs are in use at once
       call(tab.session, "Accessibility.enable");
+      call(tab.session, "Network.enable");
       tab.go(address);
       return tab;
     }
@@ -162,26 +178,76 @@ final class Browser implements AutoCloseable {
           ? null : result.path("result").get("value");
     }
 
-    /** The only visible thing with this role and name inside a part of the page, or null. */
-    Thing find(String part, String role, String name) {
-      JsonNode root = call(session, "Runtime.evaluate", "expression", "document.querySelector(" + quoted(part) + ")").path("result");
-      if (!root.has("objectId")) return null;
-      ObjectNode asked = JSON.createObjectNode().put("objectId", root.get("objectId").asText()).put("role", role).put("accessibleName", name);
-      JsonNode found = sent(session, "Accessibility.queryAXTree", asked).orTimeout(20, TimeUnit.SECONDS).join().path("result").path("nodes");
-      Thing thing = null;
-      for (JsonNode node : found) {
-        if (node.path("ignored").asBoolean()) continue;
-        if (thing != null) throw new AssertionError("There are several: " + role + " '" + name + "'");
-        thing = new Thing(node.get("backendDOMNodeId").asInt());
-      }
-      return thing;
+    /** Waits until the page has asked for all it needs and has had time to show it. */
+    void settle() {
+      Set<String> open = requests.computeIfAbsent(session, key -> ConcurrentHashMap.newKeySet());
+      until(() -> {
+        for (int i = 0; i < 3; i++) {
+          if (value("new Promise(done => setTimeout(() => done(true), 5))") == null || !open.isEmpty()) return null;
+        }
+        return true;
+      }, "the page does not come to rest");
     }
 
+    /** The whole page. */
+    Thing page() {
+      return new Thing(call(session, "DOM.getDocument", "depth", 0).path("root").get("backendNodeId").asInt(), null);
+    }
+
+    /** A thing as somebody finds it who does not see the page: by its role and its name. */
     final class Thing {
       private final int node;
+      private final JsonNode heard;
 
-      private Thing(int node) {
+      private Thing(int node, JsonNode heard) {
         this.node = node;
+        this.heard = heard;
+      }
+
+      /** Everything of these roles inside, in the order of the page. */
+      List<Thing> all(String... roles) {
+        ObjectNode asked = JSON.createObjectNode().put("backendNodeId", node);
+        JsonNode nodes = sent(session, "Accessibility.queryAXTree", asked).orTimeout(20, TimeUnit.SECONDS).join().path("result").path("nodes");
+        List<Thing> things = new ArrayList<>();
+        for (JsonNode one : nodes) {
+          if (!one.path("ignored").asBoolean() && Arrays.asList(roles).contains(one.path("role").path("value").asText())) {
+            things.add(new Thing(one.get("backendDOMNodeId").asInt(), one));
+          }
+        }
+        return things;
+      }
+
+      /** The only thing with this name and one of these roles inside, or null. */
+      Thing find(String name, String... roles) {
+        List<Thing> found = all(roles).stream().filter(one -> one.name().equals(name)).toList();
+        if (found.size() > 1) throw new AssertionError("There are several: " + String.join(" or ", roles) + " '" + name + "'");
+        return found.isEmpty() ? null : found.getFirst();
+      }
+
+      String role() {
+        return heard.path("role").path("value").asText();
+      }
+
+      String name() {
+        return heard.path("name").path("value").asText();
+      }
+
+      String description() {
+        return heard.path("description").path("value").asText();
+      }
+
+      boolean is(String property) {
+        for (JsonNode one : heard.path("properties")) {
+          if (one.path("name").asText().equals(property)) return one.path("value").path("value").asText().equals("true");
+        }
+        return false;
+      }
+
+      /** What is read out for it. */
+      String text() {
+        StringBuilder text = new StringBuilder();
+        all("StaticText").forEach(one -> text.append(one.name()));
+        return text.toString();
       }
 
       /** Calls a function of JavaScript with this element. */
