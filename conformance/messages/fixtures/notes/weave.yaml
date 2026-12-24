@@ -1,0 +1,15 @@
+# yaml-language-server: $schema=../../../../schema/weave.schema.json
+# A resource that receives each change by a message and sends on two channels, so that the cases can ask each edge
+# of the messages: what a received payload keeps, what a refused one leaves, and what a sent one carries.
+openapi: openapi.yaml
+asyncapi: asyncapi.yaml
+
+resources:
+  /notes:
+    receive:
+      note.created: create
+      note.changed: update
+      note.removed: delete
+    send:
+      create: note.announced
+      update: note.tagged

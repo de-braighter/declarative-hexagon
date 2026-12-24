@@ -1,0 +1,17 @@
+[ {
+  "published" : {
+    "note.announced" : [ "{\"id\":\"n1\",\"title\":\"Lamp\"}" ],
+    "note.created" : [ "{\"id\":\"n1\",\"title\":\"Lamp\"}" ]
+  },
+  "failures" : [ ]
+}, {
+  "published" : {
+    "note.created" : [ "{\"id\":\"n1\",\"title\":\"Chair\"}" ]
+  },
+  "failures" : [ "note.created: /notes: Unique index or primary key violation: \"PUBLIC.CONSTRAINT_6 INDEX PUBLIC.PRIMARY_KEY_6 ON PUBLIC.notes(id) VALUES ( /* 1 */ 'n1' )\"; SQL statement:\ninsert into \"notes\" (\"id\", \"title\", \"rank\", \"price\", \"tag\", \"stamp\") values (?, ?, ?, ?, ?, ?) [23505-240]" ]
+}, {
+  "status" : 200,
+  "body" : "{\"id\":\"n1\",\"title\":\"Lamp\"}",
+  "published" : { },
+  "failures" : [ ]
+} ]

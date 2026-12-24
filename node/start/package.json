@@ -1,7 +1,7 @@
 {
   "name": "@de-braighter/hexagon-start",
   "private": true,
-  "description": "Starts an application from a weave file: REST, the use cases of CRUD and a store in memory.",
+  "description": "Starts an application from a weave file: REST, messages, the use cases of CRUD and a store in memory.",
   "license": "Apache-2.0",
   "type": "module",
   "bin": {
@@ -10,6 +10,7 @@
   "dependencies": {
     "@de-braighter/hexagon-core": "*",
     "@de-braighter/hexagon-flow": "*",
+    "@de-braighter/hexagon-messages": "*",
     "@de-braighter/hexagon-rest": "*",
     "@de-braighter/hexagon-rules": "*"
   }

@@ -1,0 +1,42 @@
+openapi: 3.1.0
+info: { title: Notes, version: 1.0.0 }
+
+paths:
+  /notes:
+    get:
+      parameters:
+        - { name: sort, in: query, schema: { type: string, enum: [title, -title] } }
+      responses:
+        "200":
+          description: OK
+          content: { application/json: { schema: { type: array, items: { $ref: "#/components/schemas/Note" } } } }
+    post:
+      requestBody: { $ref: "#/components/requestBodies/Note" }
+      responses: { "201": { $ref: "#/components/responses/Note" } }
+  /notes/{id}:
+    parameters: [ { name: id, in: path, required: true, schema: { type: string } } ]
+    get: { responses: { "200": { $ref: "#/components/responses/Note" } } }
+    put:
+      requestBody: { $ref: "#/components/requestBodies/Note" }
+      responses: { "200": { $ref: "#/components/responses/Note" } }
+    delete: { responses: { "204": { description: Deleted } } }
+
+components:
+  schemas:
+    Note:
+      type: object
+      required: [id, title]
+      properties:
+        id: { type: string, readOnly: true }
+        title: { type: string, minLength: 1 }
+        rank: { type: integer }
+        price: { type: number }
+        tag: { type: string }
+        stamp: { type: string, readOnly: true }
+      examples:
+        - { title: Lamp, rank: 2, tag: home }
+        - { title: Chair, tag: home }
+  requestBodies:
+    Note: { required: true, content: { application/json: { schema: { $ref: "#/components/schemas/Note" } } } }
+  responses:
+    Note: { description: OK, content: { application/json: { schema: { $ref: "#/components/schemas/Note" } } } }

@@ -1,17 +1,24 @@
 import { existsSync } from "node:fs";
 import { parseArgs } from "node:util";
 
-/** What a start needs: the weave file, and the port to listen on, where 0 lets the system choose. */
+/** Where the messages go: a broker inside the process, or the broker of a test that started the process. */
+export const BrokerChoice = { memory: "memory", stdio: "stdio" } as const;
+export type BrokerChoice = (typeof BrokerChoice)[keyof typeof BrokerChoice];
+
+/** What a start needs: the weave file, the port to listen on, where 0 lets the system choose, and the broker. */
 export interface StartArguments {
   readonly weave: string;
   readonly port: number;
+  readonly broker: BrokerChoice;
 }
+
+const BROKERS: readonly BrokerChoice[] = Object.values(BrokerChoice);
 
 const HIGHEST_PORT = 65_535;
 
 const DIGITS = /^\d+$/;
 
-const USAGE = "Usage: hexagon-start --weave <weave.yaml> [--port <number>]";
+const USAGE = "Usage: hexagon-start --weave <weave.yaml> [--port <number>] [--broker memory|stdio]";
 
 /**
  * The arguments of the command line, or the text that tells the person what is wrong with them.
@@ -21,16 +28,24 @@ export const startArgumentsOf = (commandLine: readonly string[]): StartArguments
   try {
     const { values } = parseArgs({
       args: [...commandLine],
-      options: { weave: { type: "string" }, port: { type: "string", default: "0" } },
+      options: {
+        weave: { type: "string" },
+        port: { type: "string", default: "0" },
+        broker: { type: "string", default: BrokerChoice.memory },
+      },
       strict: true,
     });
-    return argumentsOfValues(values.weave, values.port);
+    return argumentsOfValues(values.weave, values.port, values.broker);
   } catch (error) {
     return `${String(error instanceof Error ? error.message : error)}\n${USAGE}`;
   }
 };
 
-const argumentsOfValues = (weave: string | undefined, portText: string): StartArguments | string => {
+const argumentsOfValues = (
+  weave: string | undefined,
+  portText: string,
+  brokerText: string,
+): StartArguments | string => {
   if (weave === undefined || weave === "") {
     return `The weave file is missing.\n${USAGE}`;
   }
@@ -42,5 +57,9 @@ const argumentsOfValues = (weave: string | undefined, portText: string): StartAr
   if (!Number.isInteger(port) || port > HIGHEST_PORT) {
     return `The port must be a whole number from 0 to ${HIGHEST_PORT}, not ${portText}.\n${USAGE}`;
   }
-  return { weave, port };
+  const broker = BROKERS.find((choice) => choice === brokerText);
+  if (broker === undefined) {
+    return `The broker must be ${BROKERS.join(" or ")}, not ${brokerText}.\n${USAGE}`;
+  }
+  return { weave, port, broker };
 };

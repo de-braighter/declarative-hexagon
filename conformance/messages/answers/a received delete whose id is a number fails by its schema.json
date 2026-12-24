@@ -1,0 +1,6 @@
+[ {
+  "published" : {
+    "note.removed" : [ "{\"id\":7}" ]
+  },
+  "failures" : [ "note.removed: note.removed: $.id: integer found, string expected" ]
+} ]

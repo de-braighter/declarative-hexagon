@@ -1,0 +1,16 @@
+[ {
+  "published" : {
+    "note.created" : [ "{\"id\":\"n1\"}" ]
+  },
+  "failures" : [ "note.created: note.created: $: required property 'title' not found" ]
+}, {
+  "published" : {
+    "note.created" : [ "{\"id\":\"n2\",\"title\":5}" ]
+  },
+  "failures" : [ "note.created: note.created: $.title: integer found, string expected" ]
+}, {
+  "status" : 200,
+  "body" : "[]",
+  "published" : { },
+  "failures" : [ ]
+} ]

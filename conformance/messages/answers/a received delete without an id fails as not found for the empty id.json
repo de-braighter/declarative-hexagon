@@ -1,0 +1,17 @@
+[ {
+  "published" : {
+    "note.announced" : [ "{\"id\":\"n1\",\"title\":\"Lamp\"}" ],
+    "note.created" : [ "{\"id\":\"n1\",\"title\":\"Lamp\"}" ]
+  },
+  "failures" : [ ]
+}, {
+  "published" : {
+    "note.removed" : [ "{}" ]
+  },
+  "failures" : [ "note.removed: No item with id " ]
+}, {
+  "status" : 200,
+  "body" : "[{\"id\":\"n1\",\"title\":\"Lamp\"}]",
+  "published" : { },
+  "failures" : [ ]
+} ]

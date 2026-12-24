@@ -1,0 +1,12 @@
+[ {
+  "published" : {
+    "note.announced" : [ "{\"id\":\"n1\",\"title\":\"Lamp\"}" ],
+    "note.created" : [ "{\"id\":\"n1\",\"title\":\"Lamp\",\"stamp\":\"set by a sender\",\"colour\":\"red\"}" ]
+  },
+  "failures" : [ ]
+}, {
+  "status" : 200,
+  "body" : "{\"id\":\"n1\",\"title\":\"Lamp\"}",
+  "published" : { },
+  "failures" : [ ]
+} ]

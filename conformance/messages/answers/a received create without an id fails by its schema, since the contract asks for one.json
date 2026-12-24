@@ -1,0 +1,11 @@
+[ {
+  "published" : {
+    "note.created" : [ "{\"title\":\"Chair\"}" ]
+  },
+  "failures" : [ "note.created: note.created: $: required property 'id' not found" ]
+}, {
+  "status" : 200,
+  "body" : "[]",
+  "published" : { },
+  "failures" : [ ]
+} ]

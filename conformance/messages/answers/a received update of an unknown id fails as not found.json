@@ -1,0 +1,11 @@
+[ {
+  "published" : {
+    "note.changed" : [ "{\"id\":\"unknown\",\"title\":\"Chair\"}" ]
+  },
+  "failures" : [ "note.changed: No item with id unknown" ]
+}, {
+  "status" : 200,
+  "body" : "[]",
+  "published" : { },
+  "failures" : [ ]
+} ]

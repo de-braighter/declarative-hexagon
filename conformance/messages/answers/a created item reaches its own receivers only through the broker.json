@@ -1,0 +1,19 @@
+[ {
+  "status" : 201,
+  "body" : "{\"title\":\"Lamp\",\"id\":\"{0}\"}",
+  "published" : {
+    "note.announced" : [ "{\"title\":\"Lamp\",\"id\":\"{0}\"}" ]
+  },
+  "failures" : [ ]
+}, {
+  "published" : {
+    "note.changed" : [ "{\"id\":\"{0}\",\"title\":\"Desk\",\"tag\":\"office\"}" ],
+    "note.tagged" : [ "{\"id\":\"{0}\",\"tag\":\"office\"}" ]
+  },
+  "failures" : [ ]
+}, {
+  "status" : 200,
+  "body" : "{\"id\":\"{0}\",\"title\":\"Desk\",\"tag\":\"office\"}",
+  "published" : { },
+  "failures" : [ ]
+} ]

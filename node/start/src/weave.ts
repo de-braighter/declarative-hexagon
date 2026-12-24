@@ -5,23 +5,22 @@ import {
   type ReadApplication,
   type Resource,
 } from "@de-braighter/hexagon-core";
-import { crudOf, memoryStoreOf } from "@de-braighter/hexagon-flow";
-import { restDelegateOf, type Served } from "@de-braighter/hexagon-rest";
+import { crudOf, memoryStoreOf, type Part } from "@de-braighter/hexagon-flow";
+import { type Broker, type Messaging, receiveMessages, sendingOf } from "@de-braighter/hexagon-messages";
+import { checkOf, Judged, restDelegateOf, type Served } from "@de-braighter/hexagon-rest";
 import { compileRules } from "@de-braighter/hexagon-rules";
 import { formatRefusalsOf, nestedRefusalsOf, startProblemsOf } from "./start-problems.ts";
 
-/** What the weave file asks of this build, and what it cannot do yet, as texts for the person who starts it. */
+/** The resources of the weave file that this build serves over HTTP, by path. */
 export interface ServedApplication {
   readonly servedByPath: ReadonlyMap<string, Served>;
-  /** What the application does that this build leaves out for now, such as sending messages. */
-  readonly omissions: readonly string[];
 }
 
 /**
- * The resources of a weave file, each with its parts: REST, the use cases of CRUD and a store in memory. Raises
- * the problems of the files, and refuses what this build cannot serve yet, so nobody takes it for the whole.
+ * The resources of a weave file, each with its parts: REST, messages, the use cases of CRUD and a store in memory.
+ * Raises the problems of the files, and refuses what this build cannot serve yet, so nobody takes it for the whole.
  */
-export const servedApplicationOf = (weaveFile: string): ServedApplication => {
+export const servedApplicationOf = (weaveFile: string, broker: Broker): ServedApplication => {
   describe(weaveFile, compileRules);
   const application = applicationOf(weaveFile, "", [], compileRules);
   const problems = startProblemsOf([...application.declarations.resources.values()]);
@@ -35,19 +34,26 @@ export const servedApplicationOf = (weaveFile: string): ServedApplication => {
     );
   }
   const servedByPath = new Map<string, Served>();
-  const omissions: string[] = [];
+  const messaging: Messaging = {
+    channels: application.declarations.channels,
+    broker,
+    // A message is judged as the body of a request is.
+    schemaCheckOf: (schema) => checkOf(schema, Judged.body),
+  };
   for (const resource of application.declarations.resources.values()) {
-    if (resource.send.size > 0 || resource.receive.size > 0) {
-      omissions.push(`${resource.path}: sends and receives no messages, since this build has no broker yet`);
-    }
+    const useCases = useCasesOf(resource, messaging);
+    receiveMessages(resource, useCases, messaging);
     if (resource.http) {
-      servedByPath.set(resource.path, {
-        resource,
-        adapter: restDelegateOf(resource, crudOf(resource, memoryStoreOf(resource))),
-      });
+      servedByPath.set(resource.path, { resource, adapter: restDelegateOf(resource, useCases) });
     }
   }
-  return { servedByPath, omissions };
+  return { servedByPath };
+};
+
+/** The use cases of CRUD over a store in memory, and after them the messages that the resource sends. */
+const useCasesOf = (resource: Resource, messaging: Messaging): Part => {
+  const useCases = crudOf(resource, memoryStoreOf(resource));
+  return resource.send.size === 0 ? useCases : sendingOf(resource, useCases, messaging);
 };
 
 const refusalsOf = (application: ReadApplication): readonly string[] => [
