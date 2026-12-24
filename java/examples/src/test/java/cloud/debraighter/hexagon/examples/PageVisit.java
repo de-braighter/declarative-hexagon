@@ -398,18 +398,21 @@ final class PageVisit implements Scenarios.Way {
           + " const headers = {};"
           + " let body = " + (sends ? input : "undefined") + ";"
           + (step.item() == null ? "" : " const now = await fetch(" + quoted(step.at() + "/" + ids.get(step.item())) + ");"
+              + " const item = await now.text();"
               + " if (now.status === 404) return 404;"
               + " if (now.headers.has('etag')) headers['If-Match'] = now.headers.get('etag');"
-              + (operation == Operation.UPDATE ? " if (now.ok) body = { ...await now.json(), ...body };"
+              + (operation == Operation.UPDATE ? " if (now.ok) body = { ...JSON.parse(item), ...body };"
                   + " for (const name of " + without + ") delete body[name];" : ""))
           + " if (body) { headers['Content-Type'] = 'application/json'; body = JSON.stringify(body); }"
-          + " return (await fetch(" + quoted(path) + ", { method: " + quoted(operation.method.toUpperCase()) + ", headers, body })).status;"
+          + " const answer = await fetch(" + quoted(path) + ", { method: " + quoted(operation.method.toUpperCase()) + ", headers, body });"
+          + " await answer.text();"
+          + " return answer.status;"
           + " })()").asInt();
     }
 
-    /** What the service answers to this person who asks for the item. */
+    /** What the service answers to this person who asks for the item. The browser counts a request as open until its answer is read. */
     private int status(Step step, Tab tab) {
-      return tab.value("fetch(" + quoted(step.at() + "/" + ids.get(step.item())) + ").then(answer => answer.status)").asInt();
+      return tab.value("fetch(" + quoted(step.at() + "/" + ids.get(step.item())) + ").then(answer => answer.text().then(() => answer.status))").asInt();
     }
 
     /** A page that was open before shows any reason in the same way, so whether the item is gone needs a question of its own. */
