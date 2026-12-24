@@ -19,7 +19,7 @@ describe("the generated cases of the rules", { skip: frozenHash === null ? "not 
   });
 });
 
-const SHARED_DOCUMENTS = 25;
+const SHARED_DOCUMENTS = 31;
 
 describe("the shared documents at the edges of the subset of YAML", () => {
   it("answers each document as Java does", () => {

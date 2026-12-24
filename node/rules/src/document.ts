@@ -1,4 +1,14 @@
-import { type Document, isScalar, parseDocument, Scalar, visit } from "yaml";
+import {
+  type Document,
+  isCollection,
+  isPair,
+  isScalar,
+  parseDocument,
+  Scalar,
+  visit,
+  type YAMLMap,
+  type YAMLSeq,
+} from "yaml";
 import { InvalidRule, require } from "./invalid.ts";
 import { checkSource, MAX_COLLECTION_ALIASES } from "./source.ts";
 
@@ -49,11 +59,38 @@ function checkScalars(document: Document, source: string): void {
       const [start, end] = node.range ?? [0, 0];
       require(!isFlowScalar(node) || !/[\r\n]/.test(source.slice(start, end)), "a scalar over several lines");
     },
+    Map(_key, node) {
+      checkFlowChildren(node, source);
+    },
+    Seq(_key, node) {
+      checkFlowChildren(node, source);
+    },
     Alias(_key, node) {
       aliases += isScalar(node.resolve(document)) ? 0 : 1;
     },
   });
   require(aliases <= MAX_COLLECTION_ALIASES, `more than ${MAX_COLLECTION_ALIASES} aliases to collections`);
+}
+
+/** Refuses a flow collection over several lines, which YAML 1.1 and 1.2 indent apart. */
+function checkFlowLines(node: unknown, source: string): void {
+  if (isCollection(node) && node.flow) {
+    const [start, end] = node.range ?? [0, 0];
+    require(!/[\r\n]/.test(source.slice(start, end)), "a flow collection over several lines");
+  }
+}
+
+/**
+ * Checks the flow collections that a block collection holds. A flow collection at the root, as in a JSON
+ * document, may span lines: both readers indent it alike.
+ */
+function checkFlowChildren(node: YAMLMap | YAMLSeq, source: string): void {
+  if (node.flow) {
+    return;
+  }
+  for (const item of node.items) {
+    checkFlowLines(isPair(item) ? item.value : item, source);
+  }
 }
 
 function parsedOf(source: string): unknown {

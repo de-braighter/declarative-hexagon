@@ -29,7 +29,7 @@ import static cloud.debraighter.hexagon.examples.RuleExampleData.*;
 class GeneratedCasesTest {
   private static final String PACKAGE = "generated.cases";
   private static final int GENERATED_CASES = 5000;
-  private static final int SHARED_DOCUMENTS = 25;
+  private static final int SHARED_DOCUMENTS = 31;
   private static final long NANOSECONDS_PER_CASE = 2_000_000_000L;
   private static final Pattern FROZEN_HASH = Pattern.compile("sha256 of `generated\\.jsonl` is `([0-9a-f]{64})`");
   private static final int LONGEST_NUMBER_TEXT = 1_000_000;

@@ -23,3 +23,9 @@
 {"id": "d022", "law": "yaml", "label": "a document one code point beyond is refused", "document": "r:\n  inputs: {}\n  result: \"1\"\n#@pad@\n", "rule": "r", "facts": {}, "pad": {"text": "x", "times": 3145697}, "invalid": "compile"}
 {"id": "d023", "law": "yaml", "label": "a supplementary character counts as one code point", "document": "r:\n  inputs: {}\n  result: \"1\"\n#@pad@\n", "rule": "r", "facts": {}, "pad": {"text": "\ud83d\ude00", "times": 3145696}, "expected": {"$number": "1"}}
 {"id": "d024", "law": "yaml", "label": "a field named 1 keeps its place among the others (L16)", "document": "r:\n  inputs: {}\n  result:\n    b: \"1\"\n    \"1\": \"2\"\n    a: \"3\"\n", "rule": "r", "facts": {}, "expected": {"b": {"$number": "1"}, "1": {"$number": "2"}, "a": {"$number": "3"}}}
+{"id": "d025", "law": "yaml", "label": "a raw tab as separation is refused", "document": "r:\n  inputs:\t{}\n  result: 1 + 2\n", "rule": "r", "facts": {}, "invalid": "compile"}
+{"id": "d026", "law": "yaml", "label": "control: a space as separation", "document": "r:\n  inputs: {}\n  result: 1 + 2\n", "rule": "r", "facts": {}, "expected": {"$number": "3"}}
+{"id": "d027", "law": "yaml", "label": "a carriage return without a line feed is refused", "document": "r:\r  inputs: {}\r  result: 1 + 2\r", "rule": "r", "facts": {}, "invalid": "compile"}
+{"id": "d028", "law": "yaml", "label": "control: carriage returns with line feeds", "document": "r:\r\n  inputs: {}\r\n  result: 1 + 2\r\n", "rule": "r", "facts": {}, "expected": {"$number": "3"}}
+{"id": "d029", "law": "yaml", "label": "a flow mapping over two lines is refused", "document": "r:\n  inputs: {}\n  result: {a: \"1\",\n    b: \"3\"}\n", "rule": "r", "facts": {}, "invalid": "compile"}
+{"id": "d030", "law": "yaml", "label": "control: the flow mapping on one line", "document": "r:\n  inputs: {}\n  result: {a: \"1\", b: \"3\"}\n", "rule": "r", "facts": {}, "expected": {"a": {"$number": "1"}, "b": {"$number": "3"}}}

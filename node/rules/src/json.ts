@@ -34,7 +34,6 @@ class JsonReader {
   }
 
   private value(depth: number): Json {
-    require(depth <= MAX_JSON_DEPTH, `JSON nested beyond ${MAX_JSON_DEPTH} levels`);
     this.skipSpace();
     const first = this.text[this.position];
     if (first === "{") {
@@ -65,7 +64,7 @@ class JsonReader {
   }
 
   private array(depth: number): readonly Json[] {
-    this.position += 1;
+    this.open(depth);
     const items: Json[] = [];
     if (this.isClosedBy("]")) {
       return items;
@@ -78,7 +77,7 @@ class JsonReader {
   }
 
   private object(depth: number): ReadonlyMap<string, Json> {
-    this.position += 1;
+    this.open(depth);
     const members = new Map<string, Json>();
     if (this.isClosedBy("}")) {
       return members;
@@ -91,6 +90,12 @@ class JsonReader {
     } while (this.isFollowedBy(","));
     require(this.isClosedBy("}"), `expected } at ${this.position}`);
     return members;
+  }
+
+  /** Takes the sign that opens a container, which counts as one level, as Jackson counts it. */
+  private open(depth: number): void {
+    require(depth <= MAX_JSON_DEPTH, `JSON nested beyond ${MAX_JSON_DEPTH} levels`);
+    this.position += 1;
   }
 
   /** Whether the next sign after white space is this one; it is taken if so. */

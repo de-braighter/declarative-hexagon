@@ -12,6 +12,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.Set;
 import java.util.regex.Pattern;
+import org.yaml.snakeyaml.DumperOptions;
 import org.yaml.snakeyaml.LoaderOptions;
 import org.yaml.snakeyaml.Yaml;
 import org.yaml.snakeyaml.nodes.AnchorNode;
@@ -26,8 +27,10 @@ final class RuleYaml {
   /** The most code points of a document, and of aliases to a collection, as SnakeYAML's defaults set them. */
   static final int MAX_DOCUMENT_CODE_POINTS = 3_145_728;
   static final int MAX_COLLECTION_ALIASES = 50;
-  // A backslash before a slash or a tab: YAML 1.2 reads it as an escape, YAML 1.1 refuses it.
-  private static final Pattern DIVERGENT_ESCAPE = Pattern.compile("\\\\[/\t]");
+  // A backslash before a slash: YAML 1.2 reads it as an escape, YAML 1.1 refuses it.
+  private static final Pattern DIVERGENT_ESCAPE = Pattern.compile("\\\\/");
+  // A carriage return that no line feed follows ends a line in YAML 1.1 only.
+  private static final Pattern LONE_CARRIAGE_RETURN = Pattern.compile("\r(?!\n)");
 
   private RuleYaml() {}
 
@@ -54,13 +57,14 @@ final class RuleYaml {
     require(source.codePoints().allMatch(RuleYaml::isAdmitted), "special characters are not allowed");
     require(source.codePointCount(0, source.length()) <= MAX_DOCUMENT_CODE_POINTS,
         "a document beyond " + MAX_DOCUMENT_CODE_POINTS + " code points");
-    require(!DIVERGENT_ESCAPE.matcher(source).find(), "a backslash before a slash or a tab");
+    require(!DIVERGENT_ESCAPE.matcher(source).find(), "a backslash before a slash");
+    require(!LONE_CARRIAGE_RETURN.matcher(source).find(), "a carriage return without a line feed");
   }
 
-  // SnakeYAML's printable ranges, without NEL, U+2028, U+2029 and the byte order mark, which YAML 1.1 and 1.2
+  // SnakeYAML's printable ranges, without a raw tab (the escape \t stays), NEL, U+2028, U+2029 and the byte order mark, which YAML 1.1 and 1.2
   // read apart.
   private static boolean isAdmitted(int point) {
-    return point == '\t' || point == '\n' || point == '\r' || point >= 0x20 && point <= 0x7E
+    return point == '\n' || point == '\r' || point >= 0x20 && point <= 0x7E
         || point >= 0xA0 && point <= 0xD7FF && point != 0x2028 && point != 0x2029
         || point >= 0xE000 && point <= 0xFFFD && point != 0xFEFF || point >= 0x10000 && point <= 0x10FFFF;
   }
@@ -90,6 +94,25 @@ final class RuleYaml {
     require(!flow || scalar.getStartMark().getLine() == scalar.getEndMark().getLine(), "a scalar over several lines");
   }
 
+  /** A flow collection must stay on one line, since YAML 1.1 and 1.2 indent its continuation apart. */
+  private static void checkFlowLines(Node node) {
+    Node actual = node instanceof AnchorNode anchor ? anchor.getRealNode() : node;
+    require(!isFlow(actual) || actual.getStartMark().getLine() == actual.getEndMark().getLine(),
+        "a flow collection over several lines");
+  }
+
+  private static boolean isFlow(Node node) {
+    return node instanceof CollectionNode<?> collection && collection.getFlowStyle() == DumperOptions.FlowStyle.FLOW;
+  }
+
+  // Checks the flow collections that a block collection holds. A flow collection at the root, as in a JSON
+  // document, may span lines: both readers indent it alike.
+  private static void checkFlowChildren(Node node) {
+    if (isFlow(node)) return;
+    if (node instanceof SequenceNode sequence) sequence.getValue().forEach(RuleYaml::checkFlowLines);
+    if (node instanceof MappingNode mapping) mapping.getValue().forEach(pair -> checkFlowLines(pair.getValueNode()));
+  }
+
   private static Object value(Node node, Set<Node> active) {
     require(node != null, "empty document");
     Node actual = node instanceof AnchorNode anchor ? anchor.getRealNode() : node;
@@ -99,6 +122,7 @@ final class RuleYaml {
         checkLines(scalar);
         return scalar.getValue();
       }
+      checkFlowChildren(actual);
       if (actual instanceof SequenceNode sequence) {
         List<Object> entries = new ArrayList<>();
         for (Node item : sequence.getValue()) entries.add(value(item, active));

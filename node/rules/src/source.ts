@@ -6,7 +6,6 @@ export const MAX_DOCUMENT_CODE_POINTS = 3_145_728;
 /** The most aliases to a collection that a rule document may hold, as SnakeYAML's `maxAliasesForCollections`. */
 export const MAX_COLLECTION_ALIASES = 50;
 
-const TAB = 0x9;
 const LINE_FEED = 0xa;
 const CARRIAGE_RETURN = 0xd;
 
@@ -21,17 +20,17 @@ const PRINTABLE_RANGES: readonly (readonly [number, number])[] = [
   [0x10000, 0x10ffff],
 ];
 
-// A backslash before a slash or a tab: YAML 1.2 reads it as an escape, YAML 1.1 refuses it.
-const DIVERGENT_ESCAPE = /\\[/\t]/;
+// A backslash before a slash: YAML 1.2 reads it as an escape, YAML 1.1 refuses it.
+const DIVERGENT_ESCAPE = /\\\//;
+// A carriage return that no line feed follows ends a line in YAML 1.1 only.
+const LONE_CARRIAGE_RETURN = /\r(?!\n)/;
 
 const isInRange = (point: number) => (range: readonly [number, number]) =>
   point >= range[0] && point <= range[1];
 
+// A raw tab is refused: YAML 1.2 admits it as separation where YAML 1.1 refuses it; the escape \t stays.
 const isAdmitted = (point: number): boolean =>
-  point === TAB ||
-  point === LINE_FEED ||
-  point === CARRIAGE_RETURN ||
-  PRINTABLE_RANGES.some(isInRange(point));
+  point === LINE_FEED || point === CARRIAGE_RETURN || PRINTABLE_RANGES.some(isInRange(point));
 
 /** Refuses a document outside the subset of YAML that every build reads alike, before any reader sees it. */
 export function checkSource(source: string): void {
@@ -41,5 +40,6 @@ export function checkSource(source: string): void {
     count += 1;
   }
   require(count <= MAX_DOCUMENT_CODE_POINTS, `a document beyond ${MAX_DOCUMENT_CODE_POINTS} code points`);
-  require(!DIVERGENT_ESCAPE.test(source), "a backslash before a slash or a tab");
+  require(!DIVERGENT_ESCAPE.test(source), "a backslash before a slash");
+  require(!LONE_CARRIAGE_RETURN.test(source), "a carriage return without a line feed");
 }

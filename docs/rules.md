@@ -72,9 +72,11 @@ White space is what Java's `Character.isWhitespace` admits. Every YAML scalar is
 
 A rule document is YAML in a subset that YAML 1.1 and 1.2 read alike. Every build refuses at compile a document that leaves it:
 
-- A character other than tab, line feed, carriage return and the printable ranges of SnakeYAML. NEL, U+2028, U+2029 and a byte order mark are refused too.
-- A backslash before a slash or a tab, anywhere in the document.
+- A character other than line feed, carriage return and the printable ranges of SnakeYAML. A raw tab, NEL, U+2028, U+2029 and a byte order mark are refused too; the escape `\t` stays.
+- A carriage return that no line feed follows.
+- A backslash before a slash, anywhere in the document.
 - A plain, single-quoted or double-quoted scalar over several lines. A block scalar (`|` or `>`) may span lines.
+- A flow collection over several lines inside a block collection. A flow collection at the root, as in a JSON document, may span lines.
 - More than 50 aliases to a collection; aliases to a text do not count.
 - More than 3,145,728 code points.
 
