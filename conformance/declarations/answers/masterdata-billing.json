@@ -252,7 +252,8 @@
           "product.updated" : "update"
         },
         "send" : { },
-        "hooks" : { }
+        "hooks" : { },
+        "ruleBindings" : { }
       }
     }
   },

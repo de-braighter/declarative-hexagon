@@ -67,7 +67,8 @@
         "actions" : { },
         "receive" : { },
         "send" : { },
-        "hooks" : { }
+        "hooks" : { },
+        "ruleBindings" : { }
       }
     }
   },

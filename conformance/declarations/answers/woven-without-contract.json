@@ -189,7 +189,8 @@
         },
         "receive" : { },
         "send" : { },
-        "hooks" : { }
+        "hooks" : { },
+        "ruleBindings" : { }
       }
     }
   },

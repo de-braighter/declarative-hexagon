@@ -298,7 +298,8 @@
         "send" : {
           "Return" : "desk.book-returned"
         },
-        "hooks" : { }
+        "hooks" : { },
+        "ruleBindings" : { }
       }
     }
   },

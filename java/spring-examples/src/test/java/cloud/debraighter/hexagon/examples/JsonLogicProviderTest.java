@@ -63,6 +63,12 @@ class JsonLogicProviderTest {
     }
     var overflow = new JsonLogicProvider("{\"+\":[9007199254740991,1]}", Map.of(), INTEGER);
     assertThrows(IllegalArgumentException.class, () -> overflow.run(Map.of()));
+    for (String document : List.of("{\"cat\":[null]}", "{\"substr\":[\"ab\",5]}", "{\"substr\":[\"abc\",-9,1]}",
+        "{\"*\":[[],1]}", "{\"merge\":[1]}")) {
+      var failing = new JsonLogicProvider(document, Map.of(), STRING);
+      var error = assertThrows(IllegalArgumentException.class, () -> failing.run(Map.of()), document);
+      assertEquals(document.contains("merge") ? "JsonLogic result must be a scalar" : "JsonLogic evaluation failed", error.getMessage());
+    }
     var wrongType = new JsonLogicProvider("{\"var\":\"code\"}", Map.of("code", STRING), BOOLEAN);
     assertThrows(IllegalArgumentException.class, () -> wrongType.run(Map.of("code", "MAN-004")));
   }

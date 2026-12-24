@@ -1,0 +1,80 @@
+[ {
+  "status" : 201,
+  "headers" : {
+    "Content-Type" : "application/json"
+  },
+  "body" : "{\"title\":\"a\",\"price\":2.5,\"id\":\"{1}\"}"
+}, {
+  "status" : 201,
+  "headers" : {
+    "Content-Type" : "application/json"
+  },
+  "body" : "{\"title\":\"b\",\"price\":100,\"id\":\"{2}\"}"
+}, {
+  "status" : 201,
+  "headers" : {
+    "Content-Type" : "application/json"
+  },
+  "body" : "{\"title\":\"c\",\"price\":0.1,\"id\":\"{3}\"}"
+}, {
+  "status" : 201,
+  "headers" : {
+    "Content-Type" : "application/json"
+  },
+  "body" : "{\"title\":\"d\",\"rank\":2,\"id\":\"{4}\"}"
+}, {
+  "status" : 201,
+  "headers" : {
+    "Content-Type" : "application/json"
+  },
+  "body" : "{\"title\":\"e\",\"rank\":1000,\"id\":\"{5}\"}"
+}, {
+  "status" : 400,
+  "headers" : {
+    "Content-Type" : "application/problem+json"
+  },
+  "body" : "{\"status\":400,\"detail\":\"/rank: number found, integer expected\",\"errors\":[{\"property\":\"rank\",\"message\":\"number found, integer expected\"}]}"
+}, {
+  "status" : 400,
+  "headers" : {
+    "Content-Type" : "application/problem+json"
+  },
+  "body" : "{\"status\":400,\"detail\":\"'rank' is out of range\",\"errors\":[{\"property\":\"rank\",\"message\":\"is out of range\"}]}"
+}, {
+  "status" : 201,
+  "headers" : {
+    "Content-Type" : "application/json"
+  },
+  "body" : "{\"title\":\"h\",\"rank\":9223372036854775807,\"id\":\"{6}\"}"
+}, {
+  "status" : 400,
+  "headers" : {
+    "Content-Type" : "application/problem+json"
+  },
+  "body" : "{\"status\":400,\"detail\":\"/rank: must have a maximum value of 9223372036854775807\",\"errors\":[{\"property\":\"rank\",\"message\":\"must have a maximum value of 9223372036854775807\"}]}"
+}, {
+  "status" : 201,
+  "headers" : {
+    "Content-Type" : "application/json"
+  },
+  "body" : "{\"title\":\"j\",\"price\":0,\"id\":\"{7}\"}"
+}, {
+  "status" : 201,
+  "headers" : {
+    "Content-Type" : "application/json"
+  },
+  "body" : "{\"title\":\"k\",\"price\":0.0000001,\"id\":\"{8}\"}"
+}, {
+  "status" : 201,
+  "headers" : {
+    "Content-Type" : "application/json"
+  },
+  "body" : "{\"title\":\"l\",\"price\":123456789012345678901234567890.5,\"id\":\"{9}\"}"
+}, {
+  "status" : 200,
+  "headers" : {
+    "Content-Type" : "application/json",
+    "X-Total-Count" : "9"
+  },
+  "body" : "[{\"id\":\"{7}\",\"title\":\"j\",\"price\":0},{\"id\":\"{8}\",\"title\":\"k\",\"price\":0.0000001},{\"id\":\"{3}\",\"title\":\"c\",\"price\":0.1},{\"id\":\"{1}\",\"title\":\"a\",\"price\":2.5},{\"id\":\"{2}\",\"title\":\"b\",\"price\":100},{\"id\":\"{9}\",\"title\":\"l\",\"price\":123456789012345678901234567890.5}]"
+} ]

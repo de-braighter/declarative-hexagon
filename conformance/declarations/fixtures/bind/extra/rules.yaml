@@ -1,0 +1,51 @@
+plain:
+  inputs: {months: integer}
+  result: months <= 24
+
+choosy:
+  inputs: {kind: [A]}
+  returns: boolean
+  result: kind == 'A'
+
+lengthy:
+  inputs: {title: openapi#/components/schemas/ShortTitle}
+  returns: boolean
+  result: title != ''
+
+whole:
+  inputs: {verdict: openapi#/components/schemas/Verdict}
+  returns: boolean
+  result: verdict.allowed
+
+maybe:
+  inputs: {months: integer}
+  returns: openapi#/components/schemas/MaybeVerdict
+  result:
+    allowed: months <= 24
+    total: months * 2
+    label: "'A' if months <= 12 else 'B'"
+
+halved:
+  inputs: {months: integer}
+  returns: number
+  result: months / 3
+
+doubled:
+  inputs: {months: integer}
+  returns: integer
+  result: months * 2
+
+text:
+  inputs: {months: integer}
+  returns: string
+  result: "'A' if months <= 12 else 'B'"
+
+bounded:
+  inputs: {months: openapi#/components/schemas/Months}
+  returns: boolean
+  result: months <= 24
+
+flagged:
+  inputs: {flag: boolean}
+  returns: boolean
+  result: flag

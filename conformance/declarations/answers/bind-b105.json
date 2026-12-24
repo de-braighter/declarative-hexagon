@@ -1,0 +1,287 @@
+{
+  "model" : {
+    "title" : "Bindings",
+    "ui" : null,
+    "documents" : null,
+    "parts" : { },
+    "hide" : [ ],
+    "required" : { },
+    "channels" : { },
+    "resources" : {
+      "/items" : {
+        "name" : "Item",
+        "http" : true,
+        "operations" : [ "Create", "List", "Read", "Update" ],
+        "schema" : {
+          "type" : "object",
+          "required" : [ "id", "months", "title", "kind", "price", "flag", "secret", "total", "label", "wide", "nick" ],
+          "properties" : {
+            "id" : {
+              "type" : "string",
+              "readOnly" : true
+            },
+            "months" : {
+              "type" : "integer",
+              "minimum" : 1,
+              "maximum" : 48
+            },
+            "wideMonths" : {
+              "type" : "integer",
+              "minimum" : 1,
+              "maximum" : 60
+            },
+            "title" : {
+              "type" : "string",
+              "minLength" : 1,
+              "maxLength" : 20
+            },
+            "kind" : {
+              "type" : "string",
+              "enum" : [ "A", "B" ]
+            },
+            "price" : {
+              "type" : "number",
+              "minimum" : 0
+            },
+            "flag" : {
+              "type" : "boolean"
+            },
+            "nick" : {
+              "type" : [ "string", "null" ]
+            },
+            "secret" : {
+              "type" : "integer",
+              "minimum" : 1,
+              "maximum" : 48,
+              "writeOnly" : true
+            },
+            "loose" : {
+              "type" : "integer",
+              "minimum" : 1,
+              "maximum" : 48
+            },
+            "total" : {
+              "type" : "integer",
+              "readOnly" : true
+            },
+            "small" : {
+              "type" : "integer",
+              "format" : "int32",
+              "readOnly" : true
+            },
+            "label" : {
+              "type" : "string",
+              "enum" : [ "A", "B" ],
+              "readOnly" : true
+            },
+            "narrowLabel" : {
+              "type" : "string",
+              "enum" : [ "A" ],
+              "readOnly" : true
+            },
+            "mixed" : {
+              "enum" : [ "A", 1 ],
+              "readOnly" : true
+            },
+            "note" : {
+              "type" : "string",
+              "readOnly" : true
+            },
+            "written" : {
+              "type" : "integer",
+              "readOnly" : true,
+              "writeOnly" : true
+            },
+            "wide" : {
+              "type" : "integer",
+              "minimum" : 1,
+              "maximum" : 60
+            },
+            "state" : {
+              "type" : "string",
+              "readOnly" : true
+            }
+          },
+          "components" : {
+            "schemas" : {
+              "Item" : {
+                "type" : "object",
+                "required" : [ "id", "months", "title", "kind", "price", "flag", "secret", "total", "label", "wide", "nick" ],
+                "properties" : {
+                  "id" : {
+                    "type" : "string",
+                    "readOnly" : true
+                  },
+                  "months" : {
+                    "type" : "integer",
+                    "minimum" : 1,
+                    "maximum" : 48
+                  },
+                  "wideMonths" : {
+                    "type" : "integer",
+                    "minimum" : 1,
+                    "maximum" : 60
+                  },
+                  "title" : {
+                    "type" : "string",
+                    "minLength" : 1,
+                    "maxLength" : 20
+                  },
+                  "kind" : {
+                    "type" : "string",
+                    "enum" : [ "A", "B" ]
+                  },
+                  "price" : {
+                    "type" : "number",
+                    "minimum" : 0
+                  },
+                  "flag" : {
+                    "type" : "boolean"
+                  },
+                  "nick" : {
+                    "type" : [ "string", "null" ]
+                  },
+                  "secret" : {
+                    "type" : "integer",
+                    "minimum" : 1,
+                    "maximum" : 48,
+                    "writeOnly" : true
+                  },
+                  "loose" : {
+                    "type" : "integer",
+                    "minimum" : 1,
+                    "maximum" : 48
+                  },
+                  "total" : {
+                    "type" : "integer",
+                    "readOnly" : true
+                  },
+                  "small" : {
+                    "type" : "integer",
+                    "format" : "int32",
+                    "readOnly" : true
+                  },
+                  "label" : {
+                    "type" : "string",
+                    "enum" : [ "A", "B" ],
+                    "readOnly" : true
+                  },
+                  "narrowLabel" : {
+                    "type" : "string",
+                    "enum" : [ "A" ],
+                    "readOnly" : true
+                  },
+                  "mixed" : {
+                    "enum" : [ "A", 1 ],
+                    "readOnly" : true
+                  },
+                  "note" : {
+                    "type" : "string",
+                    "readOnly" : true
+                  },
+                  "written" : {
+                    "type" : "integer",
+                    "readOnly" : true,
+                    "writeOnly" : true
+                  },
+                  "wide" : {
+                    "type" : "integer",
+                    "minimum" : 1,
+                    "maximum" : 60
+                  },
+                  "state" : {
+                    "type" : "string",
+                    "readOnly" : true
+                  }
+                }
+              },
+              "Verdict" : {
+                "type" : "object",
+                "additionalProperties" : false,
+                "required" : [ "allowed", "total", "label" ],
+                "properties" : {
+                  "allowed" : {
+                    "type" : "boolean"
+                  },
+                  "total" : {
+                    "type" : "integer"
+                  },
+                  "label" : {
+                    "type" : "string",
+                    "enum" : [ "A", "B" ]
+                  }
+                }
+              },
+              "Months" : {
+                "type" : "integer",
+                "minimum" : 1,
+                "maximum" : 48
+              }
+            }
+          }
+        },
+        "properties" : [ "flag", "id", "kind", "label", "loose", "mixed", "months", "narrowLabel", "nick", "note", "price", "secret", "small", "state", "title", "total", "wide", "wideMonths", "written" ],
+        "parameters" : { },
+        "countsTotal" : false,
+        "versioning" : {
+          "answered" : false,
+          "expected" : false
+        },
+        "access" : {
+          "Create" : {
+            "open" : true,
+            "alternatives" : [ ]
+          },
+          "List" : {
+            "open" : true,
+            "alternatives" : [ ]
+          },
+          "Read" : {
+            "open" : true,
+            "alternatives" : [ ]
+          },
+          "Update" : {
+            "open" : true,
+            "alternatives" : [ ]
+          }
+        },
+        "delegates" : {
+          "driving" : "rest",
+          "usecase" : "crud",
+          "driven" : "sql"
+        },
+        "table" : "items",
+        "columns" : {
+          "flag" : "flag",
+          "id" : "id",
+          "kind" : "kind",
+          "label" : "label",
+          "loose" : "loose",
+          "mixed" : "mixed",
+          "months" : "months",
+          "narrowLabel" : "narrow_label",
+          "nick" : "nick",
+          "note" : "note",
+          "price" : "price",
+          "secret" : "secret",
+          "small" : "small",
+          "state" : "state",
+          "title" : "title",
+          "total" : "total",
+          "wide" : "wide",
+          "wideMonths" : "wide_months",
+          "written" : "written"
+        },
+        "state" : null,
+        "actions" : { },
+        "receive" : { },
+        "send" : { },
+        "hooks" : {
+          "usecase.beforeUpdate" : "check"
+        },
+        "ruleBindings" : { }
+      }
+    }
+  },
+  "problems" : [ "/items: required managed outputs must be initialized on create: [label, total]" ]
+}

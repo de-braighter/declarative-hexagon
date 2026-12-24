@@ -1,10 +1,16 @@
 {
   "name": "@de-braighter/hexagon-start",
   "private": true,
-  "description": "Starts an application from a weave file. For now it answers every request with 501.",
+  "description": "Starts an application from a weave file: REST, the use cases of CRUD and a store in memory.",
   "license": "Apache-2.0",
   "type": "module",
   "bin": {
     "hexagon-start": "./src/main.ts"
+  },
+  "dependencies": {
+    "@de-braighter/hexagon-core": "*",
+    "@de-braighter/hexagon-flow": "*",
+    "@de-braighter/hexagon-rest": "*",
+    "@de-braighter/hexagon-rules": "*"
   }
 }
