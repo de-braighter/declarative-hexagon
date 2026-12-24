@@ -246,6 +246,7 @@ class NestedTest {
     for (String entry : List.of(
         "{ properties: { sku: { $ref: \"#/components/schemas/Text\", readOnly: true } } }",
         "{ allOf: [ { properties: { sku: { readOnly: true } } } ] }",
+        "{ if: { properties: { sku: { const: PEN } } }, then: { properties: { size: { readOnly: true } } } }",
         "{ additionalProperties: { writeOnly: true } }")) {
       Path weave = weave(CONTRACT.replace("items: { $ref: \"#/components/schemas/Line\" }", "items: " + entry)
           .replace("  schemas:\n", "  schemas:\n    Text: { type: string }\n"), "");

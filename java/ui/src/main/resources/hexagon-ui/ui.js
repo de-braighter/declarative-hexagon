@@ -6,7 +6,6 @@ import {
   complaint,
   element,
   formOf,
-  keepsNumbers,
   has,
   isNumber,
   listed,
@@ -173,7 +172,7 @@ const ask = async (question, fields, verb, submit) => {
 
 const drawItem = async (page, id) => {
   const path = `${page.path}/${encodeURIComponent(id)}`,
-    [item, tag] = await tagged(path),
+    [item, tag, canKeep] = await tagged(path),
     text = textsOf(app);
   /** The application compares the tag, so nobody overwrites what they have not seen. */
   const change = (method, address, values) => call(method, address, values, page.versioned ? tag : undefined);
@@ -232,6 +231,7 @@ const drawItem = async (page, id) => {
         verb: "Save",
         renew: draw,
         submit: async (values) => {
+          if (!canKeep) throw new Refused("This browser would round the long numbers here. Please update it to save.");
           await change("PUT", path, { ...kept, ...values });
           say("Saved");
           await draw();
@@ -301,7 +301,6 @@ async function draw() {
 }
 
 title.textContent = app.title;
-if (!keepsNumbers) notice.textContent = "This browser rounds long numbers when you save. Please update it.";
 addEventListener("hashchange", draw);
 // The notice belongs to what was done before.
 addEventListener(

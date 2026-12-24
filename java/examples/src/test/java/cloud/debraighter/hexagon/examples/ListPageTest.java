@@ -15,6 +15,7 @@ import java.io.IOException;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.util.ArrayList;
 import java.util.List;
 import org.junit.jupiter.api.AfterAll;
 import org.junit.jupiter.api.BeforeAll;
@@ -184,6 +185,95 @@ class ListPageTest {
     }
   }
 
+  /** With a second resource to choose from, of which one part of the list holds a single item. */
+  private static String withProducts(String contract) {
+    return contract.replace("components:\n  schemas:\n", """
+          /products:
+            get:
+              parameters: [ { name: limit, in: query, schema: { type: integer, maximum: 1 } }, { name: offset, in: query, schema: { type: integer } }, { name: q, in: query, schema: { type: string } } ]
+              responses: { "200": { description: OK, content: { application/json: { schema: { type: array, items: { $ref: "#/components/schemas/Product" } } } } } }
+            post:
+              requestBody: { required: true, content: { application/json: { schema: { $ref: "#/components/schemas/Product" } } } }
+              responses: { "201": { description: OK, content: { application/json: { schema: { $ref: "#/components/schemas/Product" } } } } }
+        components:
+          schemas:
+            Product: { type: object, required: [id], properties: { id: { type: string, readOnly: true }, name: { type: string } } }
+        """);
+  }
+
+  /** The numbers are the ones that a browser would round, and the choice is one that the search does not find. */
+  @Test
+  void whatSomebodyEntersIsSentAsItStandsThere() throws Exception {
+    String contract = withProducts(CONTRACT.replace("title: { type: string }", "title: { type: string }\n        share: { type: number }\n        count: { type: integer }\n        ref: { type: string }\n        open: { type: boolean }"));
+    Path weave = weave("pages: { /baskets: { fields: { ref: { from: /products } } } }", contract);
+    Files.writeString(weave, Files.readString(weave).replace("/baskets: {}", "/baskets: {}, /products: {}"));
+    try (Server server = Start.start(weave, 0, "jdbc:h2:mem:" + directory.getFileName(), new InMemoryBroker())) {
+      Http http = new Http(server.uri());
+      List<String> ids = new ArrayList<>();
+      for (String name : List.of("Pen", "Ink", "Cap")) ids.add(http.send("POST", "/products", "{\"name\":\"" + name + "\"}").body().path("id").asText());
+      JsonNode made = http.send("POST", "/baskets", "{\"ref\":\"" + ids.getLast() + "\",\"lines\":[{\"sku\":\"PEN\",\"quantity\":2}]}").body();
+      String path = "/baskets/" + made.path("id").asText();
+      Browser.Person person = browser.new Person();
+      Browser.Tab tab = person.open("http://localhost:" + server.uri().getPort() + "/ui/#" + path);
+      Browser.until(() -> tab.page().find("Share (optional)", "spinbutton"), "there is no form").type("007.1234567890123456789");
+      tab.page().find("Count (optional)", "spinbutton").type("9007199254740993");
+      Browser.Tab.Thing open = tab.page().find("Open", "checkbox");
+      open.click();
+      open.click();
+      // The search has begun and its answer is late, so nobody may lose the choice by saving now.
+      Browser.Tab.Thing search = tab.page().find("Search Ref", "searchbox");
+      search.with("function () { window.ask = window.fetch; window.fetch = async (...all) => { if (all[1]?.method !== 'PUT') await new Promise((go) => setTimeout(go, 300)); return window.ask(...all); }; }");
+      search.type("Pen");
+      tab.settle();
+      tab.page().find("Save", "button").click();
+      saved(tab);
+      String after = text(server, path);
+      for (String expected : List.of("\"share\":7.1234567890123456789", "\"count\":9007199254740993", "\"ref\":\"" + ids.getLast() + "\"", "\"open\":false")) {
+        assertTrue(after.contains(expected), after);
+      }
+
+      // Whoever takes the choice away and searches on has taken it away.
+      drawnAnew(tab);
+      tab.settle();
+      tab.page().find("Ref (optional)", "combobox").with("function () { this.value = ''; this.dispatchEvent(new Event('input', { bubbles: true })); }");
+      tab.page().find("Search Ref", "searchbox").type("Ink");
+      Browser.until(() -> tab.page().find("Ref (optional)", "combobox").with("function () { return [...this.options].map((one) => one.text).join(); }")
+          .asText().equals("Choose,Ink") ? true : null, "the search does not answer");
+      tab.page().find("Save", "button").click();
+      drawnAnew(tab);
+      assertTrue(!http.send("GET", path, "").body().has("ref"), "the choice is back");
+      person.leave();
+    }
+  }
+
+  /** Only a new form has an empty search. */
+  private static void drawnAnew(Browser.Tab tab) {
+    Browser.until(() -> tab.page().find("Search Ref", "searchbox") instanceof Browser.Tab.Thing search
+        && search.with("function () { return this.value; }").asText().isEmpty() ? true : null, "it is not drawn anew");
+  }
+
+  @Test
+  void aBrowserThatRoundsSavesNoLongNumber() throws Exception {
+    String contract = CONTRACT.replace("tags: { type: array, items: { type: string } }", "tags: { type: array, items: { type: integer } }");
+    try (Server server = Start.start(weave("{}", contract), 0, "jdbc:h2:mem:" + directory.getFileName(), new InMemoryBroker())) {
+      Http http = new Http(server.uri());
+      Browser.Person person = browser.new Person();
+      for (String tag : List.of("5", "9007199254740993")) {
+        JsonNode made = http.send("POST", "/baskets", "{\"title\":\"Nr. 12345678901234567890\",\"tags\":[" + tag + "],\"lines\":[{\"sku\":\"PEN\",\"quantity\":2}]}").body();
+        String path = "/baskets/" + made.path("id").asText();
+        Browser.Tab tab = person.open("about:blank");
+        tab.before("delete JSON.rawJSON");
+        tab.go("http://localhost:" + server.uri().getPort() + "/ui/#" + path);
+        Browser.until(() -> tab.page().find("Title (optional)", "textbox"), "there is no form").type("New");
+        tab.page().find("Save", "button").click();
+        if (tag.equals("5")) saved(tab);
+        else Browser.until(() -> tab.page().all("alert").stream().anyMatch(one -> one.text().contains("would round")) ? true : null, "it does not say why");
+        assertEquals(tag.equals("5") ? "New" : "Nr. 12345678901234567890", http.send("GET", path, "").body().path("title").asText());
+      }
+      person.leave();
+    }
+  }
+
   /** As it is sent, because whoever reads the numbers may round them. */
   private static String text(Server server, String path) throws IOException {
     try (var answer = server.uri().resolve(path).toURL().openStream()) {
@@ -215,20 +305,7 @@ class ListPageTest {
 
   @Test
   void anEntryThatIsStillOnItsWayIsNotLost() throws Exception {
-    String products = """
-          /products:
-            get:
-              parameters: [ { name: limit, in: query, schema: { type: integer, maximum: 1 } }, { name: offset, in: query, schema: { type: integer } }, { name: q, in: query, schema: { type: string } } ]
-              responses: { "200": { description: OK, content: { application/json: { schema: { type: array, items: { $ref: "#/components/schemas/Product" } } } } } }
-            post:
-              requestBody: { required: true, content: { application/json: { schema: { $ref: "#/components/schemas/Product" } } } }
-              responses: { "201": { description: OK, content: { application/json: { schema: { $ref: "#/components/schemas/Product" } } } } }
-        components:
-          schemas:
-            Product: { type: object, required: [id], properties: { id: { type: string, readOnly: true }, name: { type: string } } }
-        """;
-    Path weave = weave("pages: { /baskets: { fields: { lines: { fields: { sku: { from: /products } } } } } }",
-        CONTRACT.replace("components:\n  schemas:\n", products));
+    Path weave = weave("pages: { /baskets: { fields: { lines: { fields: { sku: { from: /products } } } } } }", withProducts(CONTRACT));
     Files.writeString(weave, Files.readString(weave).replace("/baskets: {}", "/baskets: {}, /products: {}"));
     try (Server server = Start.start(weave, 0, "jdbc:h2:mem:" + directory.getFileName(), new InMemoryBroker())) {
       Http http = new Http(server.uri());
