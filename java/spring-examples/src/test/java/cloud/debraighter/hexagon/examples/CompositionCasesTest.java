@@ -22,14 +22,19 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 class CompositionCasesTest {
   private static final int GENERATED_COMPOSITIONS = 2344;
   private static final int TYPE_COMPOSITIONS = 20;
+  private static final int BOUND_COMPOSITIONS = 5;
   private static final int RENEWAL_COMPOSITIONS = 5760;
   private static final String COMPILE_REFUSED = "invalid at compile";
   /** The longest time one answer may take, as LAWS.md 3.3 bounds a decision; a slower answer is a difference. */
   private static final long MAX_NANOSECONDS_PER_ANSWER = 2_000_000_000L;
   @TempDir Path directory;
 
-  /** A line with its linked composition and the class generated for it, or the refusal of compile. */
-  private record Line(JsonNode row, RuleComposition composition, String className, String refusal) {}
+  /**
+   * A line with its linked composition and the class generated for it, or the refusal of compile. A refusal of the
+   * generator alone is the answer of the generated path, so it differs from the interpreter's answer.
+   */
+  private record Line(JsonNode row, RuleComposition composition, String className, String refusal,
+      String generatorRefusal) {}
 
   @Test
   void bothPathsAnswerTheGeneratedCompositions() throws Exception {
@@ -39,6 +44,11 @@ class CompositionCasesTest {
   @Test
   void bothPathsAnswerTheTypesOfLinksAsTheInterpreterWroteThem() throws Exception {
     answerOwnLines("composition-types.jsonl", TYPE_COMPOSITIONS);
+  }
+
+  @Test
+  void bothPathsAnswerTheBoundOfReachedRules() throws Exception {
+    answerOwnLines("composition-bounds.jsonl", BOUND_COMPOSITIONS);
   }
 
   private void answerOwnLines(String file, int count) throws Exception {
@@ -64,7 +74,7 @@ class CompositionCasesTest {
       for (var graph : graphs.entrySet()) {
         String packageName = "generated.renewal." + policy;
         CompositionSource.write(graph.getValue(), packageName, "C_" + graph.getKey(), sources);
-        byName.put(graph.getKey(), new Line(null, graph.getValue(), packageName + ".C_" + graph.getKey(), null));
+        byName.put(graph.getKey(), new Line(null, graph.getValue(), packageName + ".C_" + graph.getKey(), null, null));
       }
       linked.put(policy, byName);
     }
@@ -72,7 +82,7 @@ class CompositionCasesTest {
     for (String text : lines) {
       JsonNode row = JSON.readTree(text);
       Line graph = linked.get(row.required("library").asText()).get(row.required("composition").asText());
-      cases.add(new Line(row, graph.composition(), graph.className(), null));
+      cases.add(new Line(row, graph.composition(), graph.className(), null, null));
     }
     assertEquals(List.of(), differencesOf(cases, sources), "differences");
   }
@@ -93,10 +103,14 @@ class CompositionCasesTest {
           row.required("compositions").asText()), library);
       var composition = graphs.get(row.required("composition").asText());
       String packageName = "generated.compositions." + id;
-      CompositionSource.write(composition, packageName, "Composition", sources);
-      return new Line(row, composition, packageName + ".Composition", null);
+      try {
+        CompositionSource.write(composition, packageName, "Composition", sources);
+      } catch (IllegalArgumentException refused) {
+        return new Line(row, composition, null, null, "refused by the generator: " + refused.getMessage());
+      }
+      return new Line(row, composition, packageName + ".Composition", null, null);
     } catch (IllegalArgumentException refused) {
-      return new Line(row, null, null, COMPILE_REFUSED);
+      return new Line(row, null, null, COMPILE_REFUSED, null);
     }
   }
 
@@ -108,8 +122,9 @@ class CompositionCasesTest {
             : JSON.writeValueAsString(line.row().required("expected"));
         Map<String, Object> facts = JSON.convertValue(line.row().required("facts"), FACTS);
         String interpreted = line.refusal() != null ? line.refusal() : answerOf(() -> line.composition().run(facts));
-        String generated = line.refusal() != null ? line.refusal() : answerOf(() -> loader.loadClass(line.className())
-            .getMethod("run", Map.class).invoke(null, facts));
+        String generated = line.refusal() != null ? line.refusal()
+            : line.generatorRefusal() != null ? line.generatorRefusal()
+            : answerOf(() -> loader.loadClass(line.className()).getMethod("run", Map.class).invoke(null, facts));
         String id = line.row().required("id").asText();
         if (!expected.equals(interpreted)) differences.add(id + " interpreter: expected " + expected + ", answered " + interpreted);
         if (!expected.equals(generated)) differences.add(id + " generated: expected " + expected + ", answered " + generated);

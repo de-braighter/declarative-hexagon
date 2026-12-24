@@ -9,7 +9,13 @@ export {
   Stage,
 } from "./answer.ts";
 export { compile } from "./compile.ts";
-export { type Composition, compositionsOf, linkComposition, runComposition } from "./compositions.ts";
+export {
+  type Composition,
+  compositionsOf,
+  linkComposition,
+  MAX_REACHED_RULES,
+  runComposition,
+} from "./compositions.ts";
 export { noSchemas, type SchemaTypes } from "./contract.ts";
 export { MAX_DEPTH } from "./depth.ts";
 export { identityOf } from "./identity.ts";

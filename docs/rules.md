@@ -338,6 +338,7 @@ The edges of linking are fixed as follows, and `conformance/rules/compositions.j
 - A result links to an input only when both types are equal in every member: the fields of a record in any order, the labels of an enumeration in their order, `minimum` and `maximum` as written, so `0` and `0.0` differ, and `required`, `nullable`, open records, `minLength` and `maxLength`. An array whose schema holds more than `type` and `items` cannot be read page by page, so it differs from a plain one.
 - A rule that the root does not reach neither links nor runs. Every rule that it reaches runs, even where the root's conditional does not read its result.
 - A missing fact, a fact more, a result given as a fact and a fact of another type are refused when the composition runs.
+- One composition reaches at most 1,000 rules. A larger graph is refused when it is linked, so neither the linker nor the generated class meets the limits of its stack or of javac.
 The caller supplies exactly the declared external facts. The linker provides intermediate results and executes each reachable rule once per request.
 Every rule performs its input, guard and result checks. A new request recalculates all values.
 Several composed results in the same generated package share their rule classes. Different rule releases use separate packages or source roots.

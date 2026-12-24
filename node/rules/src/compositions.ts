@@ -17,6 +17,8 @@ export interface Composition {
 }
 
 const DEFINITION_MEMBERS = ["inputs", "root"];
+/** The most rules that one composition may reach, as Java's RuleComposition bounds them. */
+export const MAX_REACHED_RULES = 1_000;
 
 /** The depth-first walk of the linker: it orders the rules and fixes the type of each fact at its first read. */
 class Linker {
@@ -41,16 +43,17 @@ class Linker {
     const isEveryFactRead = this.sources.size === this.external.size;
     require(isEveryFactRead, "unused external source");
     this.requireNamesApartInCase();
-    return { root, inputs: this.sources, order: [...this.ordered.values()] };
+    return { root, inputs: new Map(this.sources), order: [...this.ordered.values()] };
   }
 
-  // The generated Java path writes one class per rule, and names that differ in case alone would clash there, so
+  // The generated Java path writes one class per rule and refuses two whose names differ in case alone, so
   // every path refuses them (COMPOSITIONS.md P10). A name is ASCII, so lower case needs no locale.
   private requireNamesApartInCase(): void {
-    const folded = new Set<string>();
+    const namesByFolded = new Map<string, string>();
     for (const name of this.ordered.keys()) {
-      require(!folded.has(name.toLowerCase()), `rule names that differ in case alone: '${name}'`);
-      folded.add(name.toLowerCase());
+      const other = namesByFolded.get(name.toLowerCase());
+      require(other === undefined, `rule names that differ in case alone: '${other}' and '${name}'`);
+      namesByFolded.set(name.toLowerCase(), name);
     }
   }
 
@@ -61,6 +64,9 @@ class Linker {
     }
     require(!this.visiting.has(name), `cycle at rule '${name}'`);
     this.visiting.add(name);
+    // Counted before the walk goes deeper, so a long chain is refused before it can overflow the stack.
+    const reached = this.visiting.size + this.ordered.size;
+    require(reached <= MAX_REACHED_RULES, `a composition reaches more than ${MAX_REACHED_RULES} rules`);
     const rule = this.library.get(name);
     require(rule !== undefined, `unknown rule '${name}'`);
     require(rule.name === name, `library key does not match rule name '${name}'`);
@@ -107,7 +113,7 @@ function externalOf(inputs: readonly Data[]): Set<string> {
   return external;
 }
 
-function definitionOf(name: string, value: Data, library: ReadonlyMap<string, Plan>): Composition {
+function compositionOf(name: string, value: Data, library: ReadonlyMap<string, Plan>): Composition {
   checkName(name);
   const definition = mappingIn(value, name);
   const members = [...definition.keys()].sort();
@@ -129,7 +135,7 @@ export function compositionsOf(
   const compositions = new Map<string, Composition>();
   for (const [name, value] of definitions) {
     try {
-      compositions.set(name, definitionOf(name, value, library));
+      compositions.set(name, compositionOf(name, value, library));
     } catch (failure) {
       throw failure instanceof InvalidRule
         ? new InvalidRule(`Composition '${name}': ${failure.message}`)

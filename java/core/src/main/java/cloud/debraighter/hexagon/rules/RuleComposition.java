@@ -10,11 +10,15 @@ import java.util.Collections;
 import java.util.LinkedHashMap;
 import java.util.LinkedHashSet;
 import java.util.List;
+import java.util.Locale;
 import java.util.Map;
 import java.util.Set;
 
 /** A checked graph of complete rules with explicitly declared external inputs. */
 public final class RuleComposition {
+  /** The most rules that one composition may reach; docs/rules.md states it, and Node refuses past it too. */
+  public static final int MAX_REACHED_RULES = 1_000;
+
   private final String root;
   private final Map<String, Type> inputs;
   private final List<Plan> order;
@@ -106,24 +110,31 @@ public final class RuleComposition {
       Plan checked = ordered.get(name);
       if (checked != null) return checked;
       require(visiting.add(name), "cycle at rule '" + name + "'");
+      // Counted before the walk goes deeper, so a long chain is refused before it can overflow the stack.
+      require(visiting.size() + ordered.size() <= MAX_REACHED_RULES,
+          "a composition reaches more than " + MAX_REACHED_RULES + " rules");
       Plan rule = library.get(name);
       require(rule != null, "unknown rule '" + name + "'");
       require(name.equals(rule.name()), "library key does not match rule name '" + name + "'");
-      rule.inputs().forEach((input, expected) -> {
+      // A loop, not forEach with a lambda, so each level of a deep graph costs two frames of the stack, not five.
+      for (var entry : rule.inputs().entrySet()) {
+        String input = entry.getKey();
+        Type expected = entry.getValue();
         Type supplied = external.contains(input) ? externalType(input, expected) : declaredResult(visit(input));
         require(expected.equals(supplied), "incompatible source '" + input + "' for rule '" + name + "'");
-      });
+      }
       visiting.remove(name);
       ordered.put(name, rule);
       return rule;
     }
 
-    // The generated path writes one class per rule, and two names that differ in case alone would clash on a file
-    // system that ignores case, so every path refuses them (COMPOSITIONS.md P10).
+    // The generated path writes one class per rule, and CompositionSource refuses two classes whose names differ in
+    // case alone, so every path refuses such rules (COMPOSITIONS.md P10).
     private void requireNamesApartInCase() {
-      Set<String> folded = new LinkedHashSet<>();
+      Map<String, String> namesByFolded = new LinkedHashMap<>();
       for (String name : ordered.keySet()) {
-        require(folded.add(name.toLowerCase(java.util.Locale.ROOT)), "rule names that differ in case alone: '" + name + "'");
+        String other = namesByFolded.putIfAbsent(name.toLowerCase(Locale.ROOT), name);
+        require(other == null, "rule names that differ in case alone: '" + other + "' and '" + name + "'");
       }
     }
 
