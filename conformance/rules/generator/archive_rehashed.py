@@ -1,0 +1,111 @@
+"""The rehashed group of ARCHIVE.md §5: decision and release files that the generator writes by its own encoder,
+each named by its SHA-256, so only the canonical read and the checks of A4 can refuse them (A4)."""
+import base64
+from fractions import Fraction
+
+from archive_evidence import answer_of, entry_of, exact_of, hash_of, read_answer
+from exact_text import (FALSE, LIST, NULL, RATIONAL, RECORD, TEXT, TRUE, VERSION, count_bytes, exact_text, raw_text,
+                        text_bytes, units_of, value_bytes)
+
+EACH = 5
+DEEP = 1_000
+
+
+def record_bytes(members):
+    """A record of members in the order given, so a test may write them out of order or twice."""
+    body = b"".join(text_bytes(name) + data for name, data in members)
+    return bytes([RECORD]) + count_bytes(len(members)) + body
+
+
+def sorted_members(entry):
+    return sorted(((name, value_bytes(value)) for name, value in entry.items()), key=lambda m: units_of(m[0]))
+
+
+def entry_text(members, version=VERSION, tail=b""):
+    return raw_text(bytes([version]) + record_bytes(members) + tail)
+
+
+def with_member(entry, name, data):
+    members = [(each, value) for each, value in sorted_members(entry) if each != name]
+    return sorted(members + [(name, data)], key=lambda m: units_of(m[0]))
+
+
+def rational_bytes(numerator, denominator):
+    return bytes([RATIONAL]) + text_bytes(numerator) + text_bytes(denominator)
+
+
+def deep_list(depth):
+    data = bytes([LIST]) + count_bytes(0)
+    for _ in range(depth):
+        data = bytes([LIST]) + count_bytes(1) + data
+    return data
+
+
+def canonical_refusals(entry):
+    """Texts that no value reads to canonically, each by its label (§2)."""
+    members = sorted_members(entry)
+    plain = entry_text(members)
+    facts = lambda data: entry_text(with_member(entry, "facts", data))
+    fact = lambda data: facts(record_bytes([("f", data)]))
+    return [
+        ("Base64 without its padding", plain.rstrip("=") if plain.endswith("=") else plain[:-4] + plain[-4:-1]),
+        ("Base64 of the URL alphabet", base64.urlsafe_b64encode(base64.b64decode(plain) + b"\xfb\xff").decode()),
+        ("Base64 with a line break", plain[:8] + "\n" + plain[8:]),
+        ("a version byte of 2", entry_text(members, version=2)),
+        ("an unknown tag", fact(bytes([7]))),
+        ("a trailing byte", entry_text(members, tail=b"\x00")),
+        ("a negative count", fact(bytes([LIST]) + count_bytes(-1))),
+        ("a count above the bytes left", fact(bytes([LIST]) + count_bytes(1 << 20))),
+        ("a duplicate member", facts(record_bytes([("f", bytes([TRUE])), ("f", bytes([TRUE]))]))),
+        ("members out of order", facts(record_bytes([("b", bytes([TRUE])), ("a", bytes([TRUE]))]))),
+        ("members in code point order, not UTF-16 order",
+         facts(record_bytes([("\uffff", bytes([NULL])), ("\U0001f600", bytes([NULL]))]))),
+        ("a rational not in lowest terms", fact(rational_bytes("2", "4"))),
+        ("a rational with a sign +", fact(rational_bytes("+1", "3"))),
+        ("a rational with a leading zero", fact(rational_bytes("01", "3"))),
+        ("a rational of -0", fact(rational_bytes("-0", "1"))),
+        ("a negative denominator", fact(rational_bytes("1", "-3"))),
+        ("a zero denominator", fact(rational_bytes("1", "0"))),
+        ("a list inside 1,000 others", fact(deep_list(DEEP))),
+    ]
+
+
+def member_refusals(entry):
+    """Canonical texts whose entry A4 refuses, by their label."""
+    member = lambda name, value: exact_text({**entry, name: value})
+    return [
+        ("an entry that is a list", exact_text([entry["format"]])),
+        ("another format", member("format", "hexagon-decision/2")),
+        ("no format", exact_text({name: value for name, value in entry.items() if name != "format"})),
+        ("documents that are no text", member("documents", Fraction(1))),
+        ("documents in upper case", member("documents", entry["documents"].upper())),
+        ("a release that is no text", member("release", None)),
+        ("a selector that is no text", member("selector", True)),
+        ("facts that are a list", member("facts", [])),
+        ("inputs that hold a number", member("inputs", {"x": Fraction(1)})),
+        ("a store that is a text", member("store", "allowed")),
+        ("an allow that is a Boolean", member("allow", True)),
+    ]
+
+
+def controls(entry, evidence):
+    """Canonical texts that read, with the answer the generator states (A3, A4)."""
+    answer = read_answer(evidence)
+    extra = exact_text({**entry, "note": "an extra member"})
+    without = exact_text({name: value for name, value in entry.items() if name not in ("result", "allow")})
+    any_result = exact_text({**entry, "result": [Fraction(1, 3), {"x": None}]})
+    return [
+        ("an extra member", extra, answer),
+        ("no result and no allow", without, {**answer, "result": None, "allow": None}),
+        ("a result of a list", any_result, {**answer, "result": answer_of([Fraction(1, 3), {"x": None}])}),
+    ]
+
+
+def release_refusals(evidence):
+    """Release files that A4 refuses, each with the decision file that names it."""
+    documents = exact_of(evidence["documents"])
+    return [
+        ("a release file of a list", exact_text(list(documents.values()))),
+        ("a release file that holds a number", exact_text({**documents, "rules": Fraction(1)})),
+        ("a release file in another version", raw_text(b"\x02" + base64.b64decode(exact_text(documents))[1:])),
+    ]

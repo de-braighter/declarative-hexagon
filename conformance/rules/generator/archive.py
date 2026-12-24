@@ -6,6 +6,9 @@ import json
 import pathlib
 import random
 
+from archive_evidence import files_of
+from archive_refusals import refused_records
+
 SEED = 20261226
 HERE = pathlib.Path(__file__).resolve().parent
 TARGET = HERE.parent / "archive.jsonl"
@@ -75,10 +78,23 @@ def repeats(chance, earlier):
             for row in chance.sample(earlier, REPEATS)]
 
 
+IDENTITIES = 30
+
+
+def identities(chance, earlier):
+    """`identify` of a recorded evidence answers its identifier, which the generator computes itself (A1)."""
+    rows = []
+    for row in chance.sample(earlier, IDENTITIES):
+        line = {key: value for key, value in row.items() if key not in ("altered",)}
+        rows.append({**line, "law": "A1", "group": "identities", "label": f"the identity of {row['label']}",
+                     "oracle": "generator", "call": "identify", "expected": files_of(row)[2]})
+    return rows
+
+
 def main():
     chance = random.Random(SEED)
     rows = records(chance)
-    rows += repeats(chance, rows)
+    rows += repeats(chance, rows) + identities(chance, rows) + refused_records(chance, rows)
     lines = [json.dumps({"id": f"a{index:04d}", **row}, ensure_ascii=True) for index, row in enumerate(rows)]
     TARGET.write_text("\n".join(lines) + "\n", encoding="utf-8")
     print(len(lines), "record lines")

@@ -24,7 +24,8 @@ import java.util.List;
  * from java/spring-examples with the test classpath after every pass of the generator; no test runs it.
  */
 public class WriteArchiveAnswers {
-  private static final ObjectMapper ASCII = JsonMapper.builder().enable(JsonWriteFeature.ESCAPE_NON_ASCII).build();
+  private static final ObjectMapper ASCII = JsonMapper.builder(JSON.getFactory().copy())
+      .enable(JsonWriteFeature.ESCAPE_NON_ASCII).build();
 
   public static void main(String[] arguments) throws Exception {
     Path file = RuleExampleData.FIXTURES.resolve("archive.jsonl");
@@ -45,6 +46,9 @@ public class WriteArchiveAnswers {
 
   static ObjectNode answered(ObjectNode row) throws IOException {
     JsonNode stated = row.get("class");
+    boolean generated = row.required("oracle").textValue().equals("generator");
+    // The generator states the answer of its value lines; Java must give the same one (ARCHIVE.md H2).
+    JsonNode statedValue = generated ? row.get("expected") : null;
     for (String field : List.of("expected", "invalid", "decision", "releaseFile")) row.remove(field);
     if (row.required("call").textValue().equals("record")) row.remove("evidence");
     Path directory = Files.createTempDirectory("archive");
@@ -53,6 +57,9 @@ public class WriteArchiveAnswers {
     String answerClass = answer.has("invalid") ? answer.get("invalid").textValue() : "value";
     if (stated != null && !stated.textValue().equals(answerClass)) {
       throw new IllegalStateException("Java answers " + answer + ", the generator " + stated);
+    }
+    if (statedValue != null && !statedValue.equals(answer.get("expected"))) {
+      throw new IllegalStateException("Java answers " + answer + ", the generator " + statedValue);
     }
     return row.setAll(answer);
   }
@@ -63,7 +70,8 @@ public class WriteArchiveAnswers {
     String call = row.required("call").textValue();
     return switch (call) {
       case "record" -> recordAnswer(row, directory, answer);
-      case "list" -> answer.set("expected", JSON.valueToTree(archive.decisions()));
+      case "identify" -> identifyAnswer(row, answer);
+      case "list" -> listAnswer(archive, answer);
       case "read" -> readAnswer(row, archive, answer);
       case "replay" -> replayAnswer(row, archive, answer);
       default -> throw new IllegalStateException("unknown call " + call);
@@ -89,6 +97,22 @@ public class WriteArchiveAnswers {
       throw new IllegalStateException("a file is not named by its SHA-256");
     }
     return answer.put("decision", decision).put("releaseFile", release).put("evidence", id);
+  }
+
+  private static ObjectNode identifyAnswer(JsonNode row, ObjectNode answer) {
+    try {
+      return answer.put("expected", identifierOf(row));
+    } catch (IllegalArgumentException | IllegalStateException refused) {
+      return answer.put("invalid", "identify");
+    }
+  }
+
+  private static ObjectNode listAnswer(DecisionArchive archive, ObjectNode answer) {
+    try {
+      return answer.set("expected", JSON.valueToTree(archive.decisions()));
+    } catch (IOException refused) {
+      return answer.put("invalid", "list");
+    }
   }
 
   private static ObjectNode readAnswer(JsonNode row, DecisionArchive archive, ObjectNode answer) {

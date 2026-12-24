@@ -21,7 +21,7 @@ The archive is evidence of a decision that may later be audited, also in the med
   - 6 a record, as its count and its members, each a text and a value, sorted by UTF-16 code units, not by code points.
 
   A count is a signed 32-bit integer, big-endian. The generator holds an encoder of its own of this form, written from this paragraph.
-- **A canonical read.** A text is read only when it is exactly the text that ExactValues writes of the value it reads to. That refuses, among others: Base64 that is not standard or lacks its padding; a version byte other than 1; an unknown tag; trailing bytes; a count that is negative or above the bytes left; a duplicate member; members out of order; a rational not in lowest terms, with a sign `+`, a leading zero or `-0`; a number of 10,000 digits or more; and a list or record inside 1,000 others.
+- **A canonical read.** A text is read only when it is exactly the text that ExactValues writes of the value it reads to. That refuses, among others: Base64 that is not standard or lacks its padding; a version byte other than 1; an unknown tag; trailing bytes; a count that is negative or above the bytes left; a duplicate member; members out of order; a rational not in lowest terms, with a sign `+`, a leading zero, `-0`, or a denominator that is not positive; and a list or record inside 1,000 others. The read sets no bound on the digits of a number: the size of the file bounds them.
 - A **record** stores one decision. Its **evidence** is `release`, `documents` (the release documents by name), `selector`, `facts`, `result`, `inputs` (a description by input name), `allow` (a result path, or none) and `store` (a result path by property).
 - The **release file** is `releases/<id>`, the exact text of the documents as a record of texts, named by the SHA-256 of its UTF-8 bytes in lower-case hex.
 - The **decision file** is `decisions/<id>`, the exact text of the entry, named by the SHA-256 of its bytes: that name is the **evidence identifier**. The entry is a record of `format` (`hexagon-decision/1`), `release`, `documents` (the release file's identifier), `selector`, `facts`, `result`, `inputs`, `allow` and `store`.
@@ -88,7 +88,7 @@ Such a stop is a finding before the freeze, recorded here.
 | changed names | generator: `invalid` at `read` | 40 | identifiers of 63 or 65 digits, in upper case, a path, the empty text; a missing or folder decision or release file (A4) |
 | rehashed | generator | 120 | a decision or release file re-encoded and renamed to its SHA-256, at least 5 for each refusal of a canonical read and of A4's members, and controls that read (A4) |
 | listings | generator | 30 | folders with valid, invalid and temporary names, a folder named as an identifier, `decisions` as a file, empty, or missing (A5) |
-| replays | java | 150 | a replay of each recorded archive, and at least 5 for each refusal of A6 and of C4, C6, C7, with controls (A6) |
+| replays | java; generator: `invalid` at `replay` | 150 | a replay of each recorded archive, and with a drawn set of trusted releases; and archives the generator writes with one member changed, at least 5 for each refusal of A6 and for C4 and C7 (A6) |
 
 The facts and results of the records come from `versions.jsonl`, frozen as VERSIONS.md Amendment 1 states; its run lines have Python's oracle.
 
@@ -103,6 +103,7 @@ The facts and results of the records come from `versions.jsonl`, frozen as VERSI
 - It does not claim that the archive is authentic: as docs/rules.md states, it relies on identifiers kept elsewhere and on the file system's access control.
 - It does not test concurrent records from two processes, a crash between the two files, or durability. Java moves a file into place without an atomic move and syncs no folder; Node links it into place.
 - It does not test symbolic links.
+- C6 has no line: no result of `versions.jsonl` holds a null, so no recorded replay reads one. It holds by the law and by Java's code.
 - It covers only the drawn lines. For the group whose oracle is `java`, a defect that Java and Node share is not found there.
 - It does not judge how a binding feeds a record, nor the system property `hexagon.archive.dir`; that is slice S3 of the plan of DH-Node.
 - **Provenance.** Version 1 was written at 13:30 UTC. Before the review ended, a Node port (`archive.ts`, `archive-files.ts`) and a first generator with 180 lines of `archive.jsonl` had been written, by the same author, from Java's sources and this file; the reviewer read none of them. No Node line had run. The freeze records the hashes and versions.

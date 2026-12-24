@@ -21,7 +21,14 @@ import java.util.TreeMap;
 
 /** The reading of a line of archive.jsonl and Java's answer to it, shared by the writer and the test. */
 final class ArchiveLines {
-  static final ObjectMapper JSON = new ObjectMapper();
+  /** Lines hold values nested past the bound of ExactValues' read, which is near Jackson's default bound. */
+  private static final int LINE_NESTING = 4_000;
+  static final ObjectMapper JSON = new ObjectMapper(com.fasterxml.jackson.core.JsonFactory.builder()
+      .streamReadConstraints(com.fasterxml.jackson.core.StreamReadConstraints.builder()
+          .maxNestingDepth(LINE_NESTING).build())
+      .streamWriteConstraints(com.fasterxml.jackson.core.StreamWriteConstraints.builder()
+          .maxNestingDepth(LINE_NESTING).build())
+      .build());
   private static final String NUMBER = "$number";
 
   private ArchiveLines() {}
@@ -50,7 +57,8 @@ final class ArchiveLines {
 
   @SuppressWarnings("unchecked")
   static <V> Map<String, V> mappingOf(JsonNode node) {
-    return node == null || node.isNull() ? Map.of() : (Map<String, V>) valueOf(node);
+    // A null stays null, so a record of a null mapping reaches the archive's own check (ARCHIVE.md C1).
+    return node == null || node.isNull() ? null : (Map<String, V>) valueOf(node);
   }
 
   static String textOrNull(JsonNode row, String name) {
@@ -64,14 +72,28 @@ final class ArchiveLines {
         mappingOf(row.required("inputs")), textOrNull(row, "allow"), mappingOf(row.required("store")));
   }
 
-  /** Writes a line's archive files and folders into a directory. */
+  static String identifierOf(JsonNode row) {
+    return DecisionArchive.identify(row.required("release").textValue(), mappingOf(row.required("documents")),
+        row.required("selector").textValue(), mappingOf(row.required("facts")), valueOf(row.get("result")),
+        mappingOf(row.required("inputs")), textOrNull(row, "allow"), mappingOf(row.required("store")));
+  }
+
+  /** Writes a line's archive into a directory: a text, bytes as `{"base64": …}`, or a folder as `{"folder": true}`. */
   static void materialize(JsonNode row, Path directory) throws IOException {
     for (var file : row.path("files").properties()) {
       Path path = directory.resolve(file.getKey());
+      JsonNode content = file.getValue();
+      if (content.path("folder").asBoolean(false)) {
+        Files.createDirectories(path);
+        continue;
+      }
       Files.createDirectories(path.getParent());
-      Files.writeString(path, file.getValue().textValue(), StandardCharsets.UTF_8);
+      if (content.isTextual()) {
+        Files.writeString(path, content.textValue(), StandardCharsets.UTF_8);
+      } else {
+        Files.write(path, java.util.Base64.getDecoder().decode(content.required("base64").textValue()));
+      }
     }
-    for (JsonNode folder : row.path("folders")) Files.createDirectories(directory.resolve(folder.textValue()));
   }
 
   static Object canonical(Object value) {
