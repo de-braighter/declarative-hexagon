@@ -155,12 +155,13 @@ Each binding supplies exactly the declared argument names. The supported points 
 
 | Source | Meaning |
 | --- | --- |
-| `proposed.<property>` | A required writable scalar field of the validated proposal. |
-| `stored.<property>` | A required readable scalar field from the existing row identified by the request. Only before-update with CRUD and SQL delegates may use this source. |
+| `proposed.<property>` | A required writable field of the validated proposal, which may be a list or an object. |
+| `stored.<property>` | A required readable field from the existing row identified by the request. Only before-update with CRUD and SQL delegates may use this source. |
 | `context.<name>` | A fixed scalar fact declared in the top-level `context` map in Weave. |
 | `{jsonLogic: document.json, inputs: {code: proposed.code}}` | A named rule input computed by an explicit JsonLogic provider over checked scalar sources. |
 
 Each field must be non-null and supply values within the rule's declared input contract, including any enumeration and value bounds.
+For a list or an object this holds down to the last field: what the rule needs must be required, of a type that fits, and within its bounds. If the rule names all fields, the contract must not allow others.
 Context values are checked against the contract at load time. They are fixed for each loaded release.
 Invalid rules or bindings stop the application or generation. Request schema errors return HTTP 400 before the rule runs.
 
@@ -168,6 +169,30 @@ A binding may declare independent startup examples with `checks`. Each example s
 The expected outputs of an approved example cover every mapped property. A refusal has no outputs.
 Both runtime startup and code generation execute the same checked binding against these examples. The examples do not record operational decision evidence.
 The [binding example tests](../java/spring-examples/src/test/java/cloud/debraighter/hexagon/examples/BindingExamplesTest.java) catch a type-correct swap of previous duration with proposed duration, and a change in the output mapping.
+
+### A value that follows from a list
+
+The total of an order follows from its lines, so nobody should enter it. The contract declares it `readOnly`, and a rule adds it up.
+
+```yaml
+total:
+  inputs: { lines: "openapi#/components/schemas/Lines" }
+  returns: number
+  fold: lines
+  seed: 0
+  step: acc + item.quantity * item.unitPrice
+```
+
+```yaml
+hooks: { usecase.beforeCreate: total, usecase.beforeUpdate: total }
+ruleBindings:
+  total:
+    rule: total
+    inputs: { lines: proposed.lines }
+    store: { total: $ }
+```
+
+The schemas that a rule can refer to know no limit such as `minItems`. A contract that limits its list names the form of the list a second time without the limit, here as `Lines`, with the same schema for an entry.
 
 ## Binding and storing the result
 

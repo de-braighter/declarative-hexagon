@@ -14,7 +14,6 @@ import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.node.ObjectNode;
 import com.fasterxml.jackson.databind.node.JsonNodeFactory;
 import java.io.IOException;
-import java.math.BigDecimal;
 import java.nio.file.Path;
 import java.util.LinkedHashMap;
 import java.util.List;
@@ -271,41 +270,9 @@ final class Rules {
             && !schema.path(stored ? "writeOnly" : "readOnly").asBoolean()
             && required(entry, property),
         "expected a required " + (stored ? "readable" : "writable") + " non-null source, got '" + source + "'");
-    String kind = schema.path("type").asText();
-    boolean compatible = switch (expected.kind()) {
-      case INTEGER -> kind.equals("integer");
-      case NUMBER -> kind.equals("number") || kind.equals("integer");
-      case STRING -> kind.equals("string");
-      case BOOLEAN -> kind.equals("boolean");
-      default -> false;
-    };
-    require(compatible, "incompatible source '" + source + "' for " + expected.kind());
-    require(satisfies(schema, expected), "source '" + source + "' allows values outside the rule input contract");
+    String unfit = RuleFit.problem(schema, expected, entry.schema());
+    require(unfit == null, "source '" + source + "' " + unfit);
     return new RuleBinding.Source(stored ? RuleBinding.Kind.STORED : RuleBinding.Kind.PROPOSED, property, null);
-  }
-
-  private static boolean satisfies(JsonNode schema, Type expected) {
-    if (!expected.choices().isEmpty() && (!schema.path("enum").isArray()
-        || schema.path("enum").isEmpty()
-        || !schema.path("enum").valueStream().allMatch(label -> label.isTextual()
-            && expected.choices().contains(label.asText())))) {
-      return false;
-    }
-    if (!bound(schema, "minimum", "exclusiveMinimum", expected.minimum(), true)
-        || !bound(schema, "maximum", "exclusiveMaximum", expected.maximum(), false)) {
-      return false;
-    }
-    if (expected.minLength() != null && schema.path("minLength").asInt(0) < expected.minLength()) return false;
-    return expected.maxLength() == null
-        || schema.has("maxLength") && schema.path("maxLength").asInt() <= expected.maxLength();
-  }
-
-  private static boolean bound(JsonNode schema, String inclusive, String exclusive, String expected, boolean lower) {
-    if (expected == null) return true;
-    BigDecimal limit = new BigDecimal(expected);
-    return java.util.stream.Stream.of(schema.path(inclusive), schema.path(exclusive))
-        .filter(JsonNode::isNumber).anyMatch(value ->
-            lower ? value.decimalValue().compareTo(limit) >= 0 : value.decimalValue().compareTo(limit) <= 0);
   }
 
   private static void require(boolean condition, String message) {
