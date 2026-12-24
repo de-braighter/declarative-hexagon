@@ -7,6 +7,7 @@
 import { readFileSync, writeFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import { build, check, Expressions, jsonOf, readImage } from "../src/index.ts";
+import { textCasesText } from "./text-cases.ts";
 
 type Input = {
   name: string;
@@ -93,4 +94,5 @@ export const stored = (file: string): string => readFileSync(at(file), "utf8");
 if (process.argv.includes("--write")) {
   writeFileSync(at("cases.json"), casesText());
   writeFileSync(at("check-cases.json"), checkCasesText());
+  writeFileSync(at("text-cases.json"), textCasesText());
 }
