@@ -1,6 +1,7 @@
 /**
  * The texts of the whole numbers that a JavaScript number cannot hold exactly, such as 9223372036854775807, by
- * their holder and key. The Java build holds them as a long, so they must come back as they were sent.
+ * their holder and key. The Java build holds every digit, so a value must come back as it was sent, and a bound
+ * of a contract must hold as it is written.
  */
 const integerTextsByHolder = new WeakMap<object, Map<string, string>>();
 

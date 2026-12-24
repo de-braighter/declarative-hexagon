@@ -78,3 +78,16 @@ The base contract lies in `fixtures/bind/base/`; the versioned cases borrow `exa
 - The two limits of Amendment 3 are closed in slice S1 by the 32 cases of `fixtures/reader/`, which `reader_cases.py` lists. Core keeps the order of the file and a name `__proto__` (int-keys, proto-store, store-proto-order). It knows a decimal as Java does, in a bound and an example value too (readonly-decimal, enum-decimal, enum-compare, bounded-precise, check-precise).
 - Java answered the first ten cases before Node ran on them. Node failed four of the first nine before the first fix. A review of that fix then ran both builds on 22 fixtures of its own and found nine more differences. Those fixtures joined the cases, answered by Java; Node passes all 32 after the second fix.
 - A context fact keeps how the file writes it: `24.0` is a number to a JsonLogic input, as in Java, and `24.000000000000000001` is no whole number (context-precise, which Node failed before the fix).
+
+### Amendment 5: lists in rules and rules before an action (2026-12-24)
+
+- **Why.** Java's `Rules.bind` changed: a rule may read a list, and it may stand before an action. `fit_cases.py` and `action_cases.py` write 68 cases for both, and nine answers of the earlier cases changed with the messages of Java: b005, b025, b032, b034, b097, b108, b116, b130 and b135.
+  b116 was accepted before. Nothing fills its read-only source, so the start refuses it now; `action-filled-before` holds the source that is accepted.
+- **Order.** The first 60 answers were written by Java and reviewed before Node ran on them. A review of the code, by a reader who had not written it, then found the points below. Their cases were written with the fixes.
+- **G7, in both.** An action writes its input into the item as it came, but only the property was judged. A rule could meet a text longer than it takes, or a null behind two references (action-filled-longer, action-filled-null).
+- **G8, in both.** A state that a client may write is reached without the action that fills a property (action-filled-writable).
+- **G9, in both.** A length that is no whole number, or is beyond 32 bits, counted as a limit, although it limits no request (fit-length-text, b151). The answer of b151 changed for this reason.
+- **G10, in Java.** The order of the required fields of a rule changed with each start of the JVM, so the first problem of two did too (fit-none-required).
+- **G11, in Node.** A bound beyond 2^53 was read as a double (fit-long, fit-long-wider).
+- **The refusal** of a binding is part of the recorded model now, so a build that loses it fails.
+- **Limit.** A bound of more than 1000 digits stops the start of the Node build with a message of its own, where Java compares it.

@@ -41,7 +41,7 @@ describe("servedApplicationOf", () => {
   it("refuses a list and an object, which the Java build keeps", () => {
     assert.throws(
       () => servedApplicationOf(NESTED),
-      /cannot serve this yet:\n- \/boxes: the list or object 'tags'\n- \/boxes: the list or object 'address'$/,
+      /cannot serve this yet:\n- \/boxes: the list or object 'tags'\n- \/boxes: the list or object 'note'\n- \/boxes: the list or object 'address'$/,
     );
   });
 });

@@ -1,4 +1,13 @@
-import { EVERYBODY, type Json, type Resource, SchemaType, textAt, typeOf } from "@de-braighter/hexagon-core";
+import {
+  EVERYBODY,
+  elementTextsOf,
+  type Json,
+  memberOf,
+  type Resource,
+  SchemaType,
+  textAt,
+  typeOf,
+} from "@de-braighter/hexagon-core";
 
 /** The types of a property that a store of rows can keep, as the Java build's store of SQL names them. */
 const KEPT_TYPES: ReadonlySet<string> = new Set([
@@ -44,8 +53,14 @@ const signInProblemsOf = (resource: Resource): readonly string[] => {
  */
 export const nestedRefusalsOf = (resource: Resource): readonly string[] =>
   [...resource.properties]
-    .filter(([, schema]) => NESTED_TYPES.has(typeOf(schema)))
+    .filter(([, schema]) => typesOf(schema).some((type) => NESTED_TYPES.has(type)))
     .map(([name]) => `${resource.path}: the list or object '${name}'`);
+
+/** Every type that a schema names, since a value may be of any of them. */
+const typesOf = (schema: Json): readonly string[] => [
+  typeOf(schema),
+  ...elementTextsOf(memberOf(schema, "type")),
+];
 
 const NESTED_TYPES: ReadonlySet<string> = new Set([SchemaType.array, SchemaType.object]);
 

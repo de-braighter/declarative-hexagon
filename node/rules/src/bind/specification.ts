@@ -1,4 +1,4 @@
-import { type Json, membersOf } from "@de-braighter/hexagon-core";
+import { type Json, membersOf, type Refusal } from "@de-braighter/hexagon-core";
 import { isObject, jsonAt, textAt } from "./json-values.ts";
 
 /** What a rule can look at: the item as it should become, the item as it is, and what the caller gives to an action. */
@@ -13,12 +13,6 @@ export interface Example {
   readonly facts: Facts;
   readonly allowed: boolean;
   readonly outputs: { readonly [name: string]: Json };
-}
-
-/** What a person hears when the rule says no, and the property or the input that it is about, if any. */
-export interface Refusal {
-  readonly property?: string;
-  readonly message: string;
 }
 
 /** A binding of the weave file, as Java's Rules.Binding reads it once the weave file's schema has checked its form. */

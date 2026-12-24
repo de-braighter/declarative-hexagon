@@ -105,6 +105,22 @@ assert NEEDS_BODY != NEEDS_SLIP and AFTER_PAY != READS_SLIP
 ASIDE = ", aside: { type: string }"
 assert ASIDE in CONTRACT
 
+FILLING = NEEDS_BODY.replace(ASIDE, "")
+SLIP = "slip: { type: string, readOnly: true }"
+GIVEN_SLIP = "{ slip: { type: string } }"
+SCHEMAS = "  schemas:\n"
+assert all(FILLING.count(one) == 1 for one in (SLIP, GIVEN_SLIP, SCHEMAS))
+NULL_SLIP = (FILLING.replace(SLIP, 'slip: { $ref: "#/components/schemas/Paper" }')
+             .replace(GIVEN_SLIP, '{ slip: { $ref: "#/components/schemas/Given" } }')
+             .replace(SCHEMAS, SCHEMAS + """    Paper: { $ref: "#/components/schemas/Text", readOnly: true }
+    Text: { type: string }
+    Given: { $ref: "#/components/schemas/Perhaps" }
+    Perhaps: { type: [string, "null"] }
+"""))
+SHORT_SLIP = (FILLING.replace(SLIP, "slip: { type: string, readOnly: true, maxLength: 10 }")
+              .replace(SCHEMAS, SCHEMAS + "    Short: { type: string, maxLength: 10 }\n"))
+SHORT_RULES = RULES.replace("reason: string", 'reason: "openapi#/components/schemas/Short"')
+
 
 def weave(old, new, text=WEAVE, contract=CONTRACT):
     assert old in text, old
@@ -149,6 +165,9 @@ def cases():
         ("never-filled", "a stored value that nothing fills", (NEEDS_SLIP, READS_SLIP)),
         ("default", "a default fills nothing", (NEEDS_SLIP.replace("slip: { type: string, readOnly: true }", "slip: { type: string, readOnly: true, default: none }"), READS_SLIP)),
         ("filled-before", "a stored value that an earlier action has set", (NEEDS_BODY.replace(ASIDE, ""), AFTER_PAY)),
+        ("filled-writable", "a state that a client may write fills nothing", (NEEDS_BODY.replace(ASIDE, "").replace("status: { type: string, readOnly: true,", "status: { type: string,"), AFTER_PAY)),
+        ("filled-null", "a stored value set by an input that may be null, behind two references", (NULL_SLIP, AFTER_PAY)),
+        ("filled-longer", "a stored value set by an input without the bound of the rule", (SHORT_SLIP, AFTER_PAY.replace("../rules.yaml", "rules.yaml"), SHORT_RULES)),
         ("filled-sometimes", "a stored value that only one of two ways sets", (NEEDS_BODY.replace(ASIDE, ""), AFTER_PAY.replace("from: paid, to: declined", "from: [paid, open], to: declined"))),
         ("filled-optional", "a stored value set by an input of an optional body", (NEEDS_SLIP.replace(ASIDE, ""), AFTER_PAY)),
         ("filled-handwritten", "handwritten code may fill what nothing else does", (NEEDS_SLIP, READS_SLIP.replace(hook, hook + ", usecase.afterCreate: own"))),
@@ -160,11 +179,13 @@ def main():
     FIXTURES.mkdir(parents=True, exist_ok=True)
     (FIXTURES / "rules.yaml").write_text(RULES, encoding="utf-8")
     entries = []
-    for name, label, (openapi, text) in cases():
+    for name, label, (openapi, text, *rules) in cases():
         folder = FIXTURES / name
         folder.mkdir(exist_ok=True)
         (folder / "openapi.yaml").write_text(openapi, encoding="utf-8")
         (folder / "weave.yaml").write_text(text, encoding="utf-8")
+        for own in rules:
+            (folder / "rules.yaml").write_text(own, encoding="utf-8")
         entries.append({"name": f"{PREFIX}{name}: {label}",
                         "input": {"weave": f"conformance/declarations/fixtures/action/{name}/weave.yaml"},
                         "answer": f"answers/action-{name}.json"})

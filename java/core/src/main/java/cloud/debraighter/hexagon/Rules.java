@@ -22,6 +22,7 @@ import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
+import java.util.TreeMap;
 import java.util.TreeSet;
 
 /** Links a declared rule to the facts available at a hook. */
@@ -77,7 +78,7 @@ final class Rules {
       require(hooks.containsValue(name), "rule binding '" + name + "' has no hook");
       List<Operation<?, ?>> actions = actions(name, hooks);
       try {
-        RuleBinding checked = bind(entry, binding, state, actions);
+        RuleBinding checked = bind(entry, binding, state, actions, transitions);
         require(actions.isEmpty() || delegates.usecase().equals(Registry.CRUD),
             "a rule on an action requires the default CRUD delegate");
         if (checked.usesStored()) {
@@ -175,7 +176,8 @@ final class Rules {
   /** The states that an item reaches only with this property, because an action on the way there has set it. */
   private static Set<String> filled(String property, JsonNode states, Collection<Resource.Transition> transitions) {
     Set<String> filled = new HashSet<>();
-    if (states == null) return filled;
+    // Whoever may write the state reaches each one without an action.
+    if (states == null || !states.path("readOnly").asBoolean()) return filled;
     states.path("enum").forEach(one -> filled.add(one.asText()));
     filled.remove(states.path("default").asText());
     boolean changed = true;
@@ -193,10 +195,12 @@ final class Rules {
   private static boolean sets(Resource.Transition transition, String property) {
     String input = transition.set().get(property);
     return input != null && transition.input() != null && transition.input().required()
-        && required(transition.input().schema(), input) && !RuleFit.nullable(transition.input().properties().get(input));
+        && required(transition.input().schema(), input)
+        && !RuleFit.nullable(Nested.resolved(transition.input().properties().get(input), transition.input().schema()));
   }
 
-  private RuleBinding bind(Contract.Entry entry, Binding binding, String state, List<Operation<?, ?>> actions) {
+  private RuleBinding bind(Contract.Entry entry, Binding binding, String state, List<Operation<?, ?>> actions,
+      Map<String, Resource.Transition> transitions) {
     int selected = (binding.rule() == null ? 0 : 1) + (binding.composition() == null ? 0 : 1)
         + (binding.selector() == null ? 0 : 1);
     require(selected == 1, "expected exactly one rule, composition or selector");
@@ -239,7 +243,7 @@ final class Rules {
     }
     require(inputs.keySet().equals(binding.inputs().keySet()), "expected inputs " + new TreeSet<>(inputs.keySet()));
     Map<String, RuleBinding.Source> sources = new LinkedHashMap<>();
-    binding.inputs().forEach((argument, source) -> sources.put(argument, source(entry, source, inputs.get(argument), actions)));
+    binding.inputs().forEach((argument, source) -> sources.put(argument, source(entry, source, inputs.get(argument), actions, transitions)));
     require(actions.isEmpty() || binding.store().isEmpty(), "a rule on an action only decides. What the action keeps stands under its 'set'");
     require(binding.refusal() == null || allow != null, "refusal: the rule only stores and never says no. Name its verdict with allow");
     checkRefusal(entry, binding.refusal(), actions);
@@ -262,8 +266,9 @@ final class Rules {
     require(known, "refusal: '" + property + "' is no " + (actions.isEmpty() ? "property that a caller can write" : "input of the action"));
   }
 
-  private RuleBinding.Source source(Contract.Entry entry, JsonNode specification, Type expected, List<Operation<?, ?>> actions) {
-    if (specification.isTextual()) return source(entry, specification.asText(), expected, actions);
+  private RuleBinding.Source source(Contract.Entry entry, JsonNode specification, Type expected, List<Operation<?, ?>> actions,
+      Map<String, Resource.Transition> transitions) {
+    if (specification.isTextual()) return source(entry, specification.asText(), expected, actions, transitions);
     String location = specification.path("jsonLogic").asText();
     Map<String, Type> contracts = new LinkedHashMap<>();
     Map<String, RuleBinding.Source> arguments = new LinkedHashMap<>();
@@ -271,7 +276,7 @@ final class Rules {
       String source = argument.getValue().asText();
       Type contract = providerInputType(entry, source);
       contracts.put(argument.getKey(), contract);
-      arguments.put(argument.getKey(), source(entry, source, contract, actions));
+      arguments.put(argument.getKey(), source(entry, source, contract, actions, transitions));
     });
     try {
       JsonLogicProvider provider = JsonLogicProvider.load(weave.resolveSibling(location), contracts, expected);
@@ -342,7 +347,8 @@ final class Rules {
     return schema.path("required").valueStream().anyMatch(name -> name.asText().equals(property));
   }
 
-  private RuleBinding.Source source(Contract.Entry entry, String source, Type expected, List<Operation<?, ?>> actions) {
+  private RuleBinding.Source source(Contract.Entry entry, String source, Type expected, List<Operation<?, ?>> actions,
+      Map<String, Resource.Transition> transitions) {
     require(source.matches("(proposed|stored|input|context)\\.[^.]+"), "invalid rule input source '" + source + "'");
     int separator = source.indexOf('.');
     String property = source.substring(separator + 1);
@@ -366,7 +372,19 @@ final class Rules {
         "expected a required " + (stored ? "readable" : "writable") + " non-null source, got '" + source + "'");
     String unfit = RuleFit.problem(schema, expected, entry.schema());
     require(unfit == null, "source '" + source + "' " + unfit);
+    if (stored) checkSet(transitions, source, property, expected);
     return new RuleBinding.Source(stored ? RuleBinding.Kind.STORED : RuleBinding.Kind.PROPOSED, property, null);
+  }
+
+  /** An action writes its input into the item as it came, so the rule meets what the input allows. */
+  private static void checkSet(Map<String, Resource.Transition> transitions, String source, String property, Type expected) {
+    new TreeMap<>(transitions).forEach((action, transition) -> {
+      String name = transition.set().get(property);
+      JsonNode schema = name == null || transition.input() == null ? null : transition.input().properties().get(name);
+      if (schema == null) return; // Said elsewhere.
+      String unfit = RuleFit.problem(schema, expected, transition.input().schema());
+      require(unfit == null, "source '" + source + "': the action '" + action + "' sets it from the input '" + name + "', which " + unfit);
+    });
   }
 
   private static void checkInput(Resource.Input input, Operation<?, ?> action, String source, String property, Type expected) {

@@ -136,7 +136,9 @@ public final class Kernel {
     public Type {
       Objects.requireNonNull(kind);
       fields = immutableMap(fields);
-      required = required == null ? Set.of() : Set.copyOf(required);
+      required = required == null ? Set.of()
+          // In the order of the file, so the first problem of two is the same one at every start.
+          : java.util.Collections.unmodifiableSet(new java.util.LinkedHashSet<>(required));
       choices = choices == null ? List.of() : List.copyOf(choices);
     }
 

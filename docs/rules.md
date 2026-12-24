@@ -216,6 +216,7 @@ ruleBindings:
 
 The rule comes last. Who may not do it hears 403, a wrong form is 400, a missing version 428, an unknown item 404, an old version 412, and a state that does not allow the action 409. Only then the rule answers 422.
 It judges the stored item, and the write takes place only if this item is still the same. So nobody can change the amount between the decision and the write.
+Where an action sets a property that a rule reads as `stored`, the start judges the input of that action too: it may allow only what the rule takes. An action counts as filling a property only if no client can write the state, so the state is read-only.
 An action proposes no item, so `proposed` does not exist there, and the rule only decides: `store` is refused. What the action keeps stands under its `set`.
 A binding stands either before actions or before a creation and an update, because their inputs differ. Two bindings may name the same rule.
 A handwritten hook at `usecase.before<Action>` runs earlier, before the item is loaded.
