@@ -1,0 +1,635 @@
+{
+  "model" : {
+    "title" : "Orders",
+    "ui" : "ui.yaml",
+    "documents" : null,
+    "parts" : { },
+    "hide" : [ ],
+    "required" : { },
+    "channels" : { },
+    "resources" : {
+      "/orders" : {
+        "name" : "Order",
+        "http" : true,
+        "operations" : [ "Create", "List", "Read", "Reject", "Update" ],
+        "schema" : {
+          "type" : "object",
+          "required" : [ "id", "customer", "deliveryType", "feeConfirmed", "currency", "lines", "total", "status" ],
+          "properties" : {
+            "id" : {
+              "type" : "string",
+              "readOnly" : true
+            },
+            "customer" : {
+              "type" : "string",
+              "minLength" : 1
+            },
+            "deliveryType" : {
+              "type" : "string",
+              "enum" : [ "STANDARD", "EXPRESS" ]
+            },
+            "feeConfirmed" : {
+              "type" : "boolean",
+              "description" : "An express delivery costs a fee"
+            },
+            "currency" : {
+              "type" : "string",
+              "enum" : [ "CHF", "EUR" ]
+            },
+            "lines" : {
+              "type" : "array",
+              "minItems" : 1,
+              "items" : {
+                "$ref" : "#/components/schemas/Line"
+              }
+            },
+            "total" : {
+              "type" : "number",
+              "readOnly" : true
+            },
+            "status" : {
+              "type" : "string",
+              "readOnly" : true,
+              "enum" : [ "SUBMITTED", "REJECTED" ],
+              "default" : "SUBMITTED"
+            },
+            "rejectionReason" : {
+              "type" : "string",
+              "readOnly" : true
+            }
+          },
+          "components" : {
+            "securitySchemes" : {
+              "signIn" : {
+                "type" : "http",
+                "scheme" : "bearer"
+              }
+            },
+            "parameters" : {
+              "id" : {
+                "name" : "id",
+                "in" : "path",
+                "required" : true,
+                "schema" : {
+                  "type" : "string"
+                }
+              },
+              "ifMatch" : {
+                "name" : "If-Match",
+                "in" : "header",
+                "required" : true,
+                "schema" : {
+                  "type" : "string"
+                }
+              }
+            },
+            "headers" : {
+              "tag" : {
+                "description" : "The version of the order",
+                "schema" : {
+                  "type" : "string"
+                }
+              },
+              "total" : {
+                "description" : "The number of all orders that match",
+                "schema" : {
+                  "type" : "integer"
+                }
+              }
+            },
+            "schemas" : {
+              "Order" : {
+                "type" : "object",
+                "required" : [ "id", "customer", "deliveryType", "feeConfirmed", "currency", "lines", "total", "status" ],
+                "properties" : {
+                  "id" : {
+                    "type" : "string",
+                    "readOnly" : true
+                  },
+                  "customer" : {
+                    "type" : "string",
+                    "minLength" : 1
+                  },
+                  "deliveryType" : {
+                    "type" : "string",
+                    "enum" : [ "STANDARD", "EXPRESS" ]
+                  },
+                  "feeConfirmed" : {
+                    "type" : "boolean",
+                    "description" : "An express delivery costs a fee"
+                  },
+                  "currency" : {
+                    "type" : "string",
+                    "enum" : [ "CHF", "EUR" ]
+                  },
+                  "lines" : {
+                    "type" : "array",
+                    "minItems" : 1,
+                    "items" : {
+                      "$ref" : "#/components/schemas/Line"
+                    }
+                  },
+                  "total" : {
+                    "type" : "number",
+                    "readOnly" : true
+                  },
+                  "status" : {
+                    "type" : "string",
+                    "readOnly" : true,
+                    "enum" : [ "SUBMITTED", "REJECTED" ],
+                    "default" : "SUBMITTED"
+                  },
+                  "rejectionReason" : {
+                    "type" : "string",
+                    "readOnly" : true
+                  }
+                }
+              },
+              "Line" : {
+                "type" : "object",
+                "required" : [ "sku", "quantity", "unitPrice" ],
+                "additionalProperties" : false,
+                "properties" : {
+                  "sku" : {
+                    "type" : "string",
+                    "minLength" : 1
+                  },
+                  "quantity" : {
+                    "type" : "integer",
+                    "minimum" : 1,
+                    "maximum" : 100000
+                  },
+                  "unitPrice" : {
+                    "type" : "number",
+                    "minimum" : 0,
+                    "maximum" : 1000000
+                  }
+                }
+              },
+              "Lines" : {
+                "type" : "array",
+                "items" : {
+                  "$ref" : "#/components/schemas/Line"
+                }
+              },
+              "Decision" : {
+                "type" : "object",
+                "required" : [ "allowed", "total" ],
+                "properties" : {
+                  "allowed" : {
+                    "type" : "boolean"
+                  },
+                  "total" : {
+                    "type" : "number"
+                  }
+                }
+              }
+            },
+            "requestBodies" : {
+              "Order" : {
+                "required" : true,
+                "content" : {
+                  "application/json" : {
+                    "schema" : {
+                      "$ref" : "#/components/schemas/Order"
+                    }
+                  }
+                }
+              },
+              "Rejection" : {
+                "required" : true,
+                "content" : {
+                  "application/json" : {
+                    "schema" : {
+                      "type" : "object",
+                      "required" : [ "reason" ],
+                      "properties" : {
+                        "reason" : {
+                          "type" : "string",
+                          "minLength" : 5,
+                          "maxLength" : 500
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            },
+            "responses" : {
+              "Order" : {
+                "description" : "OK",
+                "content" : {
+                  "application/json" : {
+                    "schema" : {
+                      "$ref" : "#/components/schemas/Order"
+                    }
+                  }
+                }
+              },
+              "ReadOrder" : {
+                "description" : "OK",
+                "headers" : {
+                  "ETag" : {
+                    "$ref" : "#/components/headers/tag"
+                  }
+                },
+                "content" : {
+                  "application/json" : {
+                    "schema" : {
+                      "$ref" : "#/components/schemas/Order"
+                    }
+                  }
+                }
+              },
+              "Orders" : {
+                "description" : "OK",
+                "headers" : {
+                  "X-Total-Count" : {
+                    "$ref" : "#/components/headers/total"
+                  }
+                },
+                "content" : {
+                  "application/json" : {
+                    "schema" : {
+                      "type" : "array",
+                      "items" : {
+                        "$ref" : "#/components/schemas/Order"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "properties" : [ "currency", "customer", "deliveryType", "feeConfirmed", "id", "lines", "rejectionReason", "status", "total" ],
+        "parameters" : {
+          "limit" : {
+            "name" : "limit",
+            "in" : "query",
+            "schema" : {
+              "type" : "integer",
+              "minimum" : 1,
+              "maximum" : 100,
+              "default" : 20
+            }
+          },
+          "offset" : {
+            "name" : "offset",
+            "in" : "query",
+            "schema" : {
+              "type" : "integer",
+              "minimum" : 0,
+              "default" : 0
+            }
+          },
+          "sort" : {
+            "name" : "sort",
+            "in" : "query",
+            "schema" : {
+              "type" : "string",
+              "enum" : [ "customer", "-customer", "total", "-total" ]
+            }
+          },
+          "status" : {
+            "name" : "status",
+            "in" : "query",
+            "schema" : {
+              "type" : "string",
+              "enum" : [ "SUBMITTED", "REJECTED" ]
+            }
+          }
+        },
+        "countsTotal" : true,
+        "versioning" : {
+          "answered" : true,
+          "expected" : true
+        },
+        "access" : {
+          "Create" : {
+            "open" : false,
+            "alternatives" : [ [ "ORDER_CREATOR" ] ]
+          },
+          "List" : {
+            "open" : false,
+            "alternatives" : [ [ ] ]
+          },
+          "Read" : {
+            "open" : false,
+            "alternatives" : [ [ ] ]
+          },
+          "Reject" : {
+            "open" : false,
+            "alternatives" : [ [ "ORDER_APPROVER" ] ]
+          },
+          "Update" : {
+            "open" : false,
+            "alternatives" : [ [ "ORDER_CREATOR" ] ]
+          }
+        },
+        "delegates" : {
+          "driving" : "rest",
+          "usecase" : "crud",
+          "driven" : "sql"
+        },
+        "table" : "orders",
+        "columns" : {
+          "currency" : "currency",
+          "customer" : "customer",
+          "deliveryType" : "delivery_type",
+          "feeConfirmed" : "fee_confirmed",
+          "id" : "id",
+          "lines" : "lines",
+          "rejectionReason" : "rejection_reason",
+          "status" : "status",
+          "total" : "total"
+        },
+        "state" : "status",
+        "actions" : {
+          "reject" : {
+            "from" : [ "SUBMITTED" ],
+            "to" : "REJECTED",
+            "set" : {
+              "rejectionReason" : "reason"
+            },
+            "input" : {
+              "required" : true,
+              "schema" : {
+                "type" : "object",
+                "required" : [ "reason" ],
+                "properties" : {
+                  "reason" : {
+                    "type" : "string",
+                    "minLength" : 5,
+                    "maxLength" : 500
+                  }
+                },
+                "components" : {
+                  "securitySchemes" : {
+                    "signIn" : {
+                      "type" : "http",
+                      "scheme" : "bearer"
+                    }
+                  },
+                  "parameters" : {
+                    "id" : {
+                      "name" : "id",
+                      "in" : "path",
+                      "required" : true,
+                      "schema" : {
+                        "type" : "string"
+                      }
+                    },
+                    "ifMatch" : {
+                      "name" : "If-Match",
+                      "in" : "header",
+                      "required" : true,
+                      "schema" : {
+                        "type" : "string"
+                      }
+                    }
+                  },
+                  "headers" : {
+                    "tag" : {
+                      "description" : "The version of the order",
+                      "schema" : {
+                        "type" : "string"
+                      }
+                    },
+                    "total" : {
+                      "description" : "The number of all orders that match",
+                      "schema" : {
+                        "type" : "integer"
+                      }
+                    }
+                  },
+                  "schemas" : {
+                    "Order" : {
+                      "type" : "object",
+                      "required" : [ "id", "customer", "deliveryType", "feeConfirmed", "currency", "lines", "total", "status" ],
+                      "properties" : {
+                        "id" : {
+                          "type" : "string",
+                          "readOnly" : true
+                        },
+                        "customer" : {
+                          "type" : "string",
+                          "minLength" : 1
+                        },
+                        "deliveryType" : {
+                          "type" : "string",
+                          "enum" : [ "STANDARD", "EXPRESS" ]
+                        },
+                        "feeConfirmed" : {
+                          "type" : "boolean",
+                          "description" : "An express delivery costs a fee"
+                        },
+                        "currency" : {
+                          "type" : "string",
+                          "enum" : [ "CHF", "EUR" ]
+                        },
+                        "lines" : {
+                          "type" : "array",
+                          "minItems" : 1,
+                          "items" : {
+                            "$ref" : "#/components/schemas/Line"
+                          }
+                        },
+                        "total" : {
+                          "type" : "number",
+                          "readOnly" : true
+                        },
+                        "status" : {
+                          "type" : "string",
+                          "readOnly" : true,
+                          "enum" : [ "SUBMITTED", "REJECTED" ],
+                          "default" : "SUBMITTED"
+                        },
+                        "rejectionReason" : {
+                          "type" : "string",
+                          "readOnly" : true
+                        }
+                      }
+                    },
+                    "Line" : {
+                      "type" : "object",
+                      "required" : [ "sku", "quantity", "unitPrice" ],
+                      "additionalProperties" : false,
+                      "properties" : {
+                        "sku" : {
+                          "type" : "string",
+                          "minLength" : 1
+                        },
+                        "quantity" : {
+                          "type" : "integer",
+                          "minimum" : 1,
+                          "maximum" : 100000
+                        },
+                        "unitPrice" : {
+                          "type" : "number",
+                          "minimum" : 0,
+                          "maximum" : 1000000
+                        }
+                      }
+                    },
+                    "Lines" : {
+                      "type" : "array",
+                      "items" : {
+                        "$ref" : "#/components/schemas/Line"
+                      }
+                    },
+                    "Decision" : {
+                      "type" : "object",
+                      "required" : [ "allowed", "total" ],
+                      "properties" : {
+                        "allowed" : {
+                          "type" : "boolean"
+                        },
+                        "total" : {
+                          "type" : "number"
+                        }
+                      }
+                    }
+                  },
+                  "requestBodies" : {
+                    "Order" : {
+                      "required" : true,
+                      "content" : {
+                        "application/json" : {
+                          "schema" : {
+                            "$ref" : "#/components/schemas/Order"
+                          }
+                        }
+                      }
+                    },
+                    "Rejection" : {
+                      "required" : true,
+                      "content" : {
+                        "application/json" : {
+                          "schema" : {
+                            "type" : "object",
+                            "required" : [ "reason" ],
+                            "properties" : {
+                              "reason" : {
+                                "type" : "string",
+                                "minLength" : 5,
+                                "maxLength" : 500
+                              }
+                            }
+                          }
+                        }
+                      }
+                    }
+                  },
+                  "responses" : {
+                    "Order" : {
+                      "description" : "OK",
+                      "content" : {
+                        "application/json" : {
+                          "schema" : {
+                            "$ref" : "#/components/schemas/Order"
+                          }
+                        }
+                      }
+                    },
+                    "ReadOrder" : {
+                      "description" : "OK",
+                      "headers" : {
+                        "ETag" : {
+                          "$ref" : "#/components/headers/tag"
+                        }
+                      },
+                      "content" : {
+                        "application/json" : {
+                          "schema" : {
+                            "$ref" : "#/components/schemas/Order"
+                          }
+                        }
+                      }
+                    },
+                    "Orders" : {
+                      "description" : "OK",
+                      "headers" : {
+                        "X-Total-Count" : {
+                          "$ref" : "#/components/headers/total"
+                        }
+                      },
+                      "content" : {
+                        "application/json" : {
+                          "schema" : {
+                            "type" : "array",
+                            "items" : {
+                              "$ref" : "#/components/schemas/Order"
+                            }
+                          }
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "receive" : { },
+        "send" : { },
+        "hooks" : {
+          "usecase.beforeCreate" : "place",
+          "usecase.beforeReject" : "wellFounded",
+          "usecase.beforeUpdate" : "change"
+        },
+        "ruleBindings" : {
+          "change" : {
+            "rule" : "changed",
+            "inputs" : {
+              "deliveryType" : "proposed.deliveryType",
+              "feeConfirmed" : "proposed.feeConfirmed",
+              "lines" : "proposed.lines",
+              "status" : "stored.status"
+            },
+            "allow" : "allowed",
+            "outputs" : {
+              "total" : "total"
+            },
+            "usesStored" : true,
+            "refusal" : {
+              "message" : "Only a submitted order can change, and an express delivery needs the confirmation of its fee"
+            }
+          },
+          "place" : {
+            "rule" : "placed",
+            "inputs" : {
+              "deliveryType" : "proposed.deliveryType",
+              "feeConfirmed" : "proposed.feeConfirmed",
+              "lines" : "proposed.lines"
+            },
+            "allow" : "allowed",
+            "outputs" : {
+              "total" : "total"
+            },
+            "usesStored" : false,
+            "refusal" : {
+              "property" : "feeConfirmed",
+              "message" : "Please confirm the fee of the express delivery"
+            }
+          },
+          "wellFounded" : {
+            "rule" : "wellFounded",
+            "inputs" : {
+              "orderTotal" : "stored.total",
+              "reason" : "input.reason"
+            },
+            "allow" : "$",
+            "outputs" : { },
+            "usesStored" : true,
+            "refusal" : {
+              "property" : "reason",
+              "message" : "An order of 1000 or more needs a reason of at least 20 characters"
+            }
+          }
+        }
+      }
+    }
+  },
+  "problems" : [ ]
+}

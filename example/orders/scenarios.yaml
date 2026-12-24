@@ -1,0 +1,98 @@
+# yaml-language-server: $schema=../../schema/scenarios.schema.json
+# What the application promises, in the words of the people who use it:
+# Start --scenarios example/orders/scenarios.yaml example/orders/weave.yaml
+persons: persons.yaml
+
+scenarios:
+  An order is placed and rejected with a good reason:
+    - as: Clara
+      do: create
+      at: /orders
+      with: { customer: Post, deliveryType: STANDARD, feeConfirmed: false, currency: CHF, lines: [ { sku: FIBER-CORE, quantity: 2, unitPrice: 3500 } ] }
+      name: order
+      then: { status: SUBMITTED, total: 7000 }
+    - { as: Clara, do: reject, item: order, with: { reason: An attempt by the person who has placed it }, refused: 403 }
+    - { as: Martin, do: reject, item: order, with: { reason: no }, refused: { status: 400, property: reason } }
+    - { as: Martin, do: reject, item: order, with: { reason: Too expensive }, refused: { status: 422, property: reason } }
+    - as: Martin
+      do: reject
+      item: order
+      with: { reason: The supplier cannot promise a delivery in the fourth quarter }
+      then: { status: REJECTED, total: 7000, rejectionReason: The supplier cannot promise a delivery in the fourth quarter }
+    - { as: Martin, do: read, item: order }
+    - { as: Martin, do: reject, item: order, with: { reason: The supplier cannot promise a delivery }, refused: 409 }
+    - { as: Martin, do: reject, item: order, with: { reason: Too expensive }, refused: 409 }
+    - { as: Clara, do: read, item: order }
+    - { as: Clara, do: update, item: order, with: { customer: Bahn }, refused: 422 }   # what is rejected stays as it is
+
+  Only who creates orders can place one:
+    - as: Martin
+      do: create
+      at: /orders
+      with: { customer: Post, deliveryType: STANDARD, feeConfirmed: false, currency: CHF, lines: [ { sku: PEN, quantity: 1, unitPrice: 1 } ] }
+      refused: 403
+
+  An express delivery needs the confirmation of its fee:
+    - as: Clara
+      do: create
+      at: /orders
+      with: { customer: Post, deliveryType: EXPRESS, feeConfirmed: false, currency: CHF, lines: [ { sku: PEN, quantity: 1, unitPrice: 1 } ] }
+      refused: { status: 422, property: feeConfirmed }
+    - as: Clara
+      do: create
+      at: /orders
+      with: { customer: Post, deliveryType: EXPRESS, feeConfirmed: true, currency: CHF, lines: [ { sku: PEN, quantity: 1, unitPrice: 1 } ] }
+      name: express
+    - { as: Clara, do: update, item: express, with: { feeConfirmed: false }, refused: 422 }
+
+  A short reason is enough below 1000:
+    - as: Clara
+      do: create
+      at: /orders
+      with: { customer: Post, deliveryType: STANDARD, feeConfirmed: false, currency: EUR, lines: [ { sku: CABLE, quantity: 1, unitPrice: 999.99 } ] }
+      name: below
+    - { as: Martin, do: reject, item: below, with: { reason: Too expensive }, then: { status: REJECTED } }
+    - as: Clara
+      do: create
+      at: /orders
+      with: { customer: Post, deliveryType: STANDARD, feeConfirmed: false, currency: EUR, lines: [ { sku: CABLE, quantity: 4, unitPrice: 250 } ] }
+      name: exact
+    - { as: Martin, do: reject, item: exact, with: { reason: Too expensive }, refused: { status: 422, property: reason } }
+
+  The total follows from the lines:
+    - as: Clara
+      do: create
+      at: /orders
+      with:
+        customer: Post
+        deliveryType: STANDARD
+        feeConfirmed: false
+        currency: CHF
+        lines: [ { sku: SCREW, quantity: 3, unitPrice: 0.1 }, { sku: NUT, quantity: 1, unitPrice: 0.2 }, { sku: DRILL, quantity: 7, unitPrice: 19.95 } ]
+      name: tools
+      then: { total: 140.15 }
+    - as: Clara
+      do: read
+      item: tools
+      then:
+        lines: [ { sku: SCREW, quantity: 3, unitPrice: 0.1 }, { sku: NUT, quantity: 1, unitPrice: 0.2 }, { sku: DRILL, quantity: 7, unitPrice: 19.95 } ]
+    - as: Clara
+      do: update
+      item: tools
+      with: { lines: [ { sku: SCREW, quantity: 10, unitPrice: 0.1 }, { sku: DRILL, quantity: 7, unitPrice: 19.95 } ] }
+      then: { customer: Post, total: 140.65 }
+    - { as: Clara, do: update, item: tools, with: { lines: [ { sku: SCREW, quantity: 0, unitPrice: 0.1 } ] }, refused: { status: 400, property: lines, at: /lines/0/quantity } }
+    - { as: Clara, do: update, item: tools, with: { lines: [ { sku: SCREW, quantity: 1, unitPrice: 1000001 } ] }, refused: { status: 400, property: lines, at: /lines/0/unitPrice } }
+    - { as: Clara, do: update, item: tools, with: { lines: [] }, refused: { status: 400, property: lines } }
+
+  Nobody rejects an order that has changed since they read it:
+    - as: Clara
+      do: create
+      at: /orders
+      with: { customer: Post, deliveryType: STANDARD, feeConfirmed: false, currency: CHF, lines: [ { sku: PEN, quantity: 1, unitPrice: 1 } ] }
+      name: order
+    - { as: Martin, do: read, item: order }
+    - { as: Clara, do: update, item: order, with: { lines: [ { sku: PEN, quantity: 9, unitPrice: 1 } ] }, then: { total: 9 } }
+    - { as: Martin, do: reject, item: order, with: { reason: Too expensive }, refused: 412 }
+    - { as: Martin, do: read, item: order, then: { total: 9 } }
+    - { as: Martin, do: reject, item: order, with: { reason: Too expensive } }

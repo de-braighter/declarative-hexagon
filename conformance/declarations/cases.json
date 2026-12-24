@@ -65,6 +65,13 @@
       "answer": "answers/masterdata-warehouse.json"
     },
     {
+      "name": "orders: a rule that reads a list, and rules before actions",
+      "input": {
+        "weave": "example/orders/weave.yaml"
+      },
+      "answer": "answers/orders.json"
+    },
+    {
       "name": "tasks: protection against changes by several people at once",
       "input": {
         "weave": "example/tasks/weave.yaml"

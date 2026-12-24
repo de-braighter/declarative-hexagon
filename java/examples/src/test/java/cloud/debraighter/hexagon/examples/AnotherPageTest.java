@@ -116,7 +116,7 @@ class AnotherPageTest {
 
   /** So whoever writes a page can rely on the schema. */
   @ParameterizedTest
-  @ValueSource(strings = {"desk", "expenses", "invoices", "library", "renewal", "shop", "tasks", "versioned-renewal"})
+  @ValueSource(strings = {"desk", "expenses", "invoices", "library", "orders", "renewal", "shop", "tasks", "versioned-renewal"})
   void theSchemaDescribesTheViewOfEveryExample(String example) throws Exception {
     try (var application = Weaver.application(EXAMPLES.resolve(example + "/weave.yaml"), part -> {
       String name = "view-" + example + part;

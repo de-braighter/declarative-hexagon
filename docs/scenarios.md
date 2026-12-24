@@ -48,7 +48,7 @@ A wrong name would make a scenario pass or fail for the wrong reason. So the per
 List<Scenarios.Result> results = Scenarios.read(file).run(weaveFile, database -> Library.code(Start.registry(database, new InMemoryBroker())));
 ```
 
-The scenarios of the [library](../example/library/scenarios.yaml) run like this. Those of [expenses](../example/expenses/scenarios.yaml) and [tasks](../example/tasks/scenarios.yaml) need no code.
+The scenarios of the [library](../example/library/scenarios.yaml) run like this. Those of [expenses](../example/expenses/scenarios.yaml), [tasks](../example/tasks/scenarios.yaml) and [orders](../example/orders/scenarios.yaml) need no code.
 
 ## On the page
 

@@ -1,0 +1,96 @@
+# An order has lines. Its total follows from them, so the contract declares it read-only and a rule adds it up.
+openapi: 3.1.0
+info: { title: Orders, version: 1.0.0 }
+security: [ { signIn: [] } ]
+
+paths:
+  /orders:
+    get:
+      parameters:
+        - { name: status, in: query, schema: { type: string, enum: [SUBMITTED, REJECTED] } }
+        - { name: sort, in: query, schema: { type: string, enum: [customer, -customer, total, -total] } }
+        - { name: limit, in: query, schema: { type: integer, minimum: 1, maximum: 100, default: 20 } }
+        - { name: offset, in: query, schema: { type: integer, minimum: 0, default: 0 } }
+      responses: { "200": { $ref: "#/components/responses/Orders" } }
+    post:
+      security: [ { signIn: [ORDER_CREATOR] } ]
+      requestBody: { $ref: "#/components/requestBodies/Order" }
+      responses: { "201": { $ref: "#/components/responses/Order" } }
+  /orders/{id}:
+    parameters: [ { $ref: "#/components/parameters/id" } ]
+    get: { responses: { "200": { $ref: "#/components/responses/ReadOrder" } } }
+    put:
+      security: [ { signIn: [ORDER_CREATOR] } ]
+      parameters: [ { $ref: "#/components/parameters/ifMatch" } ]
+      requestBody: { $ref: "#/components/requestBodies/Order" }
+      responses: { "200": { $ref: "#/components/responses/Order" } }
+  /orders/{id}/reject:
+    parameters: [ { $ref: "#/components/parameters/id" } ]
+    post:
+      security: [ { signIn: [ORDER_APPROVER] } ]
+      parameters: [ { $ref: "#/components/parameters/ifMatch" } ]
+      requestBody: { $ref: "#/components/requestBodies/Rejection" }
+      responses: { "200": { $ref: "#/components/responses/Order" } }
+
+components:
+  securitySchemes:
+    signIn: { type: http, scheme: bearer }
+
+  parameters:
+    id: { name: id, in: path, required: true, schema: { type: string } }
+    ifMatch: { name: If-Match, in: header, required: true, schema: { type: string } }
+
+  headers:
+    tag: { description: The version of the order, schema: { type: string } }
+    total: { description: The number of all orders that match, schema: { type: integer } }
+
+  schemas:
+    Order:
+      type: object
+      required: [id, customer, deliveryType, feeConfirmed, currency, lines, total, status]
+      properties:
+        id: { type: string, readOnly: true }
+        customer: { type: string, minLength: 1 }
+        deliveryType: { type: string, enum: [STANDARD, EXPRESS] }
+        feeConfirmed: { type: boolean, description: An express delivery costs a fee }
+        currency: { type: string, enum: [CHF, EUR] }
+        lines: { type: array, minItems: 1, items: { $ref: "#/components/schemas/Line" } }
+        total: { type: number, readOnly: true }
+        status: { type: string, readOnly: true, enum: [SUBMITTED, REJECTED], default: SUBMITTED }
+        rejectionReason: { type: string, readOnly: true }
+    Line:
+      type: object
+      required: [sku, quantity, unitPrice]
+      additionalProperties: false
+      properties:
+        sku: { type: string, minLength: 1 }
+        quantity: { type: integer, minimum: 1, maximum: 100000 }
+        unitPrice: { type: number, minimum: 0, maximum: 1000000 }
+    # What the rules read and answer. They know no minItems, so the list stands here without it.
+    Lines: { type: array, items: { $ref: "#/components/schemas/Line" } }
+    Decision:
+      type: object
+      required: [allowed, total]
+      properties: { allowed: { type: boolean }, total: { type: number } }
+
+  requestBodies:
+    Order: { required: true, content: { application/json: { schema: { $ref: "#/components/schemas/Order" } } } }
+    Rejection:
+      required: true
+      content:
+        application/json:
+          schema:
+            type: object
+            required: [reason]
+            properties: { reason: { type: string, minLength: 5, maxLength: 500 } }
+
+  responses:
+    Order: { description: OK, content: { application/json: { schema: { $ref: "#/components/schemas/Order" } } } }
+    ReadOrder:
+      description: OK
+      headers: { ETag: { $ref: "#/components/headers/tag" } }
+      content: { application/json: { schema: { $ref: "#/components/schemas/Order" } } }
+    Orders:
+      description: OK
+      headers: { X-Total-Count: { $ref: "#/components/headers/total" } }
+      content: { application/json: { schema: { type: array, items: { $ref: "#/components/schemas/Order" } } } }
