@@ -18,6 +18,7 @@ export type { Part, Snapshot, SnapshotReader, Store } from "./part.ts";
 export {
   changedProblemOf,
   conflictProblemOf,
+  invalidPlaceProblemOf,
   invalidProblemOf,
   invalidPropertyProblemOf,
   notFoundProblemOf,
