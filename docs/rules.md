@@ -488,7 +488,7 @@ The archive requires a compatible runtime. Application migrations supply newly r
 ### Edge cases of the archive
 
 Java and Node answer these alike. The shared cases in `conformance/rules/archive.jsonl` check each one, and [ARCHIVE.md](../conformance/rules/ARCHIVE.md) §2 states the format of the files.
-The person's choice of C1 to C8 is provisional until confirmed.
+stibe confirmed C1 to C8 on 2026-12-24 (21:59 Zurich time), as the recommended choice "as Java, with two alignments".
 
 - **C1.** A record refuses evidence that a read would refuse before it writes anything, such as a null mapping, a description that is no text or values nested too deep.
 - **C2.** A read refuses an `allow` that is neither a text nor null, by its name.

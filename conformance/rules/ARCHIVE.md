@@ -149,3 +149,7 @@ An independent code review of the pull request read the code of both builds and 
 - **The re-check of the fixes.** A second review confirmed the fixes and the length check in both decoders, a sign and 10,000 digits still decoding. It found that the fix of F10 had moved the write of the temporary file out of the block that removes it, so a write that fails, such as on a full disk, left the file behind where Java removes it. The write is back inside that block. No line can fill a disk.
 - **Plausible, not tested.** A file system without hard links would make every record of Node refuse, where Java's move works. No machine of the project has such a file system.
 - **The run.** Java's `ArchiveCasesTest` and Node's `archive.test.ts` answer every line of both files as written. The full builds pass: Maven with 1,413 tests and Node with 156. `archive-findings.jsonl` has 5 lines.
+
+### Amendment 4: the person's decision (2026-12-24)
+
+- stibe chose "as Java, with two alignments" on the card at 21:59 Zurich time. C1 to C8 hold as frozen; no statement and no line changes. The word provisional in §4.1 and Amendment 1 no longer holds.
