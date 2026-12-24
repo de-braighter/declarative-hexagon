@@ -283,5 +283,5 @@
       }
     }
   },
-  "problems" : [ "/items: rule binding 'check': nothing fills 'stored.total' when an item is created" ]
+  "problems" : [ "/items: nothing fills 'stored.total' before rule binding 'check' reads it" ]
 }

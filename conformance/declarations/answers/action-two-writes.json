@@ -1,0 +1,360 @@
+{
+  "model" : {
+    "title" : "Claims",
+    "ui" : null,
+    "documents" : null,
+    "parts" : { },
+    "hide" : [ ],
+    "required" : { },
+    "channels" : { },
+    "resources" : {
+      "/claims" : {
+        "name" : "Claim",
+        "http" : true,
+        "operations" : [ "Create", "Decline", "Pay", "Read", "Update" ],
+        "schema" : {
+          "type" : "object",
+          "required" : [ "id", "amount", "status" ],
+          "properties" : {
+            "id" : {
+              "type" : "string",
+              "readOnly" : true
+            },
+            "amount" : {
+              "type" : "number"
+            },
+            "status" : {
+              "type" : "string",
+              "readOnly" : true,
+              "enum" : [ "open", "declined", "paid" ],
+              "default" : "open"
+            },
+            "note" : {
+              "type" : "string",
+              "readOnly" : true
+            },
+            "slip" : {
+              "type" : "string",
+              "readOnly" : true
+            }
+          },
+          "components" : {
+            "parameters" : {
+              "id" : {
+                "name" : "id",
+                "in" : "path",
+                "required" : true,
+                "schema" : {
+                  "type" : "string"
+                }
+              },
+              "ifMatch" : {
+                "name" : "If-Match",
+                "in" : "header",
+                "required" : true,
+                "schema" : {
+                  "type" : "string"
+                }
+              }
+            },
+            "schemas" : {
+              "Claim" : {
+                "type" : "object",
+                "required" : [ "id", "amount", "status" ],
+                "properties" : {
+                  "id" : {
+                    "type" : "string",
+                    "readOnly" : true
+                  },
+                  "amount" : {
+                    "type" : "number"
+                  },
+                  "status" : {
+                    "type" : "string",
+                    "readOnly" : true,
+                    "enum" : [ "open", "declined", "paid" ],
+                    "default" : "open"
+                  },
+                  "note" : {
+                    "type" : "string",
+                    "readOnly" : true
+                  },
+                  "slip" : {
+                    "type" : "string",
+                    "readOnly" : true
+                  }
+                }
+              }
+            },
+            "requestBodies" : {
+              "Claim" : {
+                "required" : true,
+                "content" : {
+                  "application/json" : {
+                    "schema" : {
+                      "$ref" : "#/components/schemas/Claim"
+                    }
+                  }
+                }
+              }
+            },
+            "responses" : {
+              "Claim" : {
+                "description" : "OK",
+                "content" : {
+                  "application/json" : {
+                    "schema" : {
+                      "$ref" : "#/components/schemas/Claim"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "properties" : [ "amount", "id", "note", "slip", "status" ],
+        "parameters" : { },
+        "countsTotal" : false,
+        "versioning" : {
+          "answered" : true,
+          "expected" : true
+        },
+        "access" : {
+          "Create" : {
+            "open" : true,
+            "alternatives" : [ ]
+          },
+          "Decline" : {
+            "open" : true,
+            "alternatives" : [ ]
+          },
+          "Pay" : {
+            "open" : true,
+            "alternatives" : [ ]
+          },
+          "Read" : {
+            "open" : true,
+            "alternatives" : [ ]
+          },
+          "Update" : {
+            "open" : true,
+            "alternatives" : [ ]
+          }
+        },
+        "delegates" : {
+          "driving" : "rest",
+          "usecase" : "crud",
+          "driven" : "sql"
+        },
+        "table" : "claims",
+        "columns" : {
+          "amount" : "amount",
+          "id" : "id",
+          "note" : "note",
+          "slip" : "slip",
+          "status" : "status"
+        },
+        "state" : "status",
+        "actions" : {
+          "decline" : {
+            "from" : [ "open" ],
+            "to" : "declined",
+            "set" : {
+              "note" : "reason",
+              "slip" : "aside"
+            },
+            "input" : {
+              "required" : true,
+              "schema" : {
+                "type" : "object",
+                "required" : [ "reason" ],
+                "properties" : {
+                  "reason" : {
+                    "type" : "string",
+                    "minLength" : 5
+                  },
+                  "aside" : {
+                    "type" : "string"
+                  }
+                },
+                "components" : {
+                  "parameters" : {
+                    "id" : {
+                      "name" : "id",
+                      "in" : "path",
+                      "required" : true,
+                      "schema" : {
+                        "type" : "string"
+                      }
+                    },
+                    "ifMatch" : {
+                      "name" : "If-Match",
+                      "in" : "header",
+                      "required" : true,
+                      "schema" : {
+                        "type" : "string"
+                      }
+                    }
+                  },
+                  "schemas" : {
+                    "Claim" : {
+                      "type" : "object",
+                      "required" : [ "id", "amount", "status" ],
+                      "properties" : {
+                        "id" : {
+                          "type" : "string",
+                          "readOnly" : true
+                        },
+                        "amount" : {
+                          "type" : "number"
+                        },
+                        "status" : {
+                          "type" : "string",
+                          "readOnly" : true,
+                          "enum" : [ "open", "declined", "paid" ],
+                          "default" : "open"
+                        },
+                        "note" : {
+                          "type" : "string",
+                          "readOnly" : true
+                        },
+                        "slip" : {
+                          "type" : "string",
+                          "readOnly" : true
+                        }
+                      }
+                    }
+                  },
+                  "requestBodies" : {
+                    "Claim" : {
+                      "required" : true,
+                      "content" : {
+                        "application/json" : {
+                          "schema" : {
+                            "$ref" : "#/components/schemas/Claim"
+                          }
+                        }
+                      }
+                    }
+                  },
+                  "responses" : {
+                    "Claim" : {
+                      "description" : "OK",
+                      "content" : {
+                        "application/json" : {
+                          "schema" : {
+                            "$ref" : "#/components/schemas/Claim"
+                          }
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "pay" : {
+            "from" : [ "open" ],
+            "to" : "paid",
+            "set" : {
+              "slip" : "slip"
+            },
+            "input" : {
+              "required" : false,
+              "schema" : {
+                "type" : "object",
+                "required" : [ "slip" ],
+                "properties" : {
+                  "slip" : {
+                    "type" : "string"
+                  }
+                },
+                "components" : {
+                  "parameters" : {
+                    "id" : {
+                      "name" : "id",
+                      "in" : "path",
+                      "required" : true,
+                      "schema" : {
+                        "type" : "string"
+                      }
+                    },
+                    "ifMatch" : {
+                      "name" : "If-Match",
+                      "in" : "header",
+                      "required" : true,
+                      "schema" : {
+                        "type" : "string"
+                      }
+                    }
+                  },
+                  "schemas" : {
+                    "Claim" : {
+                      "type" : "object",
+                      "required" : [ "id", "amount", "status" ],
+                      "properties" : {
+                        "id" : {
+                          "type" : "string",
+                          "readOnly" : true
+                        },
+                        "amount" : {
+                          "type" : "number"
+                        },
+                        "status" : {
+                          "type" : "string",
+                          "readOnly" : true,
+                          "enum" : [ "open", "declined", "paid" ],
+                          "default" : "open"
+                        },
+                        "note" : {
+                          "type" : "string",
+                          "readOnly" : true
+                        },
+                        "slip" : {
+                          "type" : "string",
+                          "readOnly" : true
+                        }
+                      }
+                    }
+                  },
+                  "requestBodies" : {
+                    "Claim" : {
+                      "required" : true,
+                      "content" : {
+                        "application/json" : {
+                          "schema" : {
+                            "$ref" : "#/components/schemas/Claim"
+                          }
+                        }
+                      }
+                    }
+                  },
+                  "responses" : {
+                    "Claim" : {
+                      "description" : "OK",
+                      "content" : {
+                        "application/json" : {
+                          "schema" : {
+                            "$ref" : "#/components/schemas/Claim"
+                          }
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "receive" : { },
+        "send" : { },
+        "hooks" : {
+          "usecase.beforeCreate" : "wellFounded",
+          "usecase.beforeDecline" : "wellFounded"
+        },
+        "ruleBindings" : { }
+      }
+    }
+  },
+  "problems" : [ "/claims: rule binding 'wellFounded' stands before an action and before another write. They have different inputs, so each needs a binding of its own, which may name the same rule" ]
+}

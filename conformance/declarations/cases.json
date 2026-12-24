@@ -1,5 +1,5 @@
 {
-  "javaCommit": "dbdf42a",
+  "javaCommit": "d68d09c",
   "cases": [
     {
       "name": "desk: an application of actions and messages",
@@ -1806,6 +1806,237 @@
         "weave": "conformance/declarations/fixtures/fit/ref-circle/weave.yaml"
       },
       "answer": "answers/fit-ref-circle.json"
+    },
+    {
+      "name": "action: decide: a rule decides whether an action may run",
+      "input": {
+        "weave": "conformance/declarations/fixtures/action/decide/weave.yaml"
+      },
+      "answer": "answers/action-decide.json"
+    },
+    {
+      "name": "action: proposed: a proposal before an action",
+      "input": {
+        "weave": "conformance/declarations/fixtures/action/proposed/weave.yaml"
+      },
+      "answer": "answers/action-proposed.json"
+    },
+    {
+      "name": "action: unknown-input: an input that the action does not take",
+      "input": {
+        "weave": "conformance/declarations/fixtures/action/unknown-input/weave.yaml"
+      },
+      "answer": "answers/action-unknown-input.json"
+    },
+    {
+      "name": "action: optional-input: an input that may be missing",
+      "input": {
+        "weave": "conformance/declarations/fixtures/action/optional-input/weave.yaml"
+      },
+      "answer": "answers/action-optional-input.json"
+    },
+    {
+      "name": "action: optional-body: an input of a body that may be missing",
+      "input": {
+        "weave": "conformance/declarations/fixtures/action/optional-body/weave.yaml"
+      },
+      "answer": "answers/action-optional-body.json"
+    },
+    {
+      "name": "action: read-only-input: an input that nobody can send",
+      "input": {
+        "weave": "conformance/declarations/fixtures/action/read-only-input/weave.yaml"
+      },
+      "answer": "answers/action-read-only-input.json"
+    },
+    {
+      "name": "action: optional-stored: a stored value that may be missing",
+      "input": {
+        "weave": "conformance/declarations/fixtures/action/optional-stored/weave.yaml"
+      },
+      "answer": "answers/action-optional-stored.json"
+    },
+    {
+      "name": "action: input-type: an input of another type",
+      "input": {
+        "weave": "conformance/declarations/fixtures/action/input-type/weave.yaml"
+      },
+      "answer": "answers/action-input-type.json"
+    },
+    {
+      "name": "action: store: a rule on an action that stores",
+      "input": {
+        "weave": "conformance/declarations/fixtures/action/store/weave.yaml"
+      },
+      "answer": "answers/action-store.json"
+    },
+    {
+      "name": "action: refusal-unknown: a refusal at an input that is not there",
+      "input": {
+        "weave": "conformance/declarations/fixtures/action/refusal-unknown/weave.yaml"
+      },
+      "answer": "answers/action-refusal-unknown.json"
+    },
+    {
+      "name": "action: refusal-plain: a refusal at nothing",
+      "input": {
+        "weave": "conformance/declarations/fixtures/action/refusal-plain/weave.yaml"
+      },
+      "answer": "answers/action-refusal-plain.json"
+    },
+    {
+      "name": "action: refusal-create: a refusal before a creation",
+      "input": {
+        "weave": "conformance/declarations/fixtures/action/refusal-create/weave.yaml"
+      },
+      "answer": "answers/action-refusal-create.json"
+    },
+    {
+      "name": "action: refusal-read-only: a refusal at a read-only property",
+      "input": {
+        "weave": "conformance/declarations/fixtures/action/refusal-read-only/weave.yaml"
+      },
+      "answer": "answers/action-refusal-read-only.json"
+    },
+    {
+      "name": "action: input-create: an input of an action before a creation",
+      "input": {
+        "weave": "conformance/declarations/fixtures/action/input-create/weave.yaml"
+      },
+      "answer": "answers/action-input-create.json"
+    },
+    {
+      "name": "action: two-actions: a rule before two actions of different inputs",
+      "input": {
+        "weave": "conformance/declarations/fixtures/action/two-actions/weave.yaml"
+      },
+      "answer": "answers/action-two-actions.json"
+    },
+    {
+      "name": "action: two-writes: a rule before an action and before a creation",
+      "input": {
+        "weave": "conformance/declarations/fixtures/action/two-writes/weave.yaml"
+      },
+      "answer": "answers/action-two-writes.json"
+    },
+    {
+      "name": "action: after: a rule after an action",
+      "input": {
+        "weave": "conformance/declarations/fixtures/action/after/weave.yaml"
+      },
+      "answer": "answers/action-after.json"
+    },
+    {
+      "name": "action: no-action: a rule before an action that does not exist",
+      "input": {
+        "weave": "conformance/declarations/fixtures/action/no-action/weave.yaml"
+      },
+      "answer": "answers/action-no-action.json"
+    },
+    {
+      "name": "action: before-delete: a rule before a deletion",
+      "input": {
+        "weave": "conformance/declarations/fixtures/action/before-delete/weave.yaml"
+      },
+      "answer": "answers/action-before-delete.json"
+    },
+    {
+      "name": "action: example-proposed: an example with a proposal before an action",
+      "input": {
+        "weave": "conformance/declarations/fixtures/action/example-proposed/weave.yaml"
+      },
+      "answer": "answers/action-example-proposed.json"
+    },
+    {
+      "name": "action: example-input: an example with an input before a creation",
+      "input": {
+        "weave": "conformance/declarations/fixtures/action/example-input/weave.yaml"
+      },
+      "answer": "answers/action-example-input.json"
+    },
+    {
+      "name": "action: example-verdict: an example with the wrong verdict",
+      "input": {
+        "weave": "conformance/declarations/fixtures/action/example-verdict/weave.yaml"
+      },
+      "answer": "answers/action-example-verdict.json"
+    },
+    {
+      "name": "action: own-use-case: a rule before an action of a use case of its own",
+      "input": {
+        "weave": "conformance/declarations/fixtures/action/own-use-case/weave.yaml"
+      },
+      "answer": "answers/action-own-use-case.json"
+    },
+    {
+      "name": "action: unused-input: an input that nothing reads",
+      "input": {
+        "weave": "conformance/declarations/fixtures/action/unused-input/weave.yaml"
+      },
+      "answer": "answers/action-unused-input.json"
+    },
+    {
+      "name": "action: used-input: an input that only the rule reads",
+      "input": {
+        "weave": "conformance/declarations/fixtures/action/used-input/weave.yaml"
+      },
+      "answer": "answers/action-used-input.json"
+    },
+    {
+      "name": "action: hook-uses-input: an input that handwritten code may read",
+      "input": {
+        "weave": "conformance/declarations/fixtures/action/hook-uses-input/weave.yaml"
+      },
+      "answer": "answers/action-hook-uses-input.json"
+    },
+    {
+      "name": "action: never-filled: a stored value that nothing fills",
+      "input": {
+        "weave": "conformance/declarations/fixtures/action/never-filled/weave.yaml"
+      },
+      "answer": "answers/action-never-filled.json"
+    },
+    {
+      "name": "action: default: a default fills nothing",
+      "input": {
+        "weave": "conformance/declarations/fixtures/action/default/weave.yaml"
+      },
+      "answer": "answers/action-default.json"
+    },
+    {
+      "name": "action: filled-before: a stored value that an earlier action has set",
+      "input": {
+        "weave": "conformance/declarations/fixtures/action/filled-before/weave.yaml"
+      },
+      "answer": "answers/action-filled-before.json"
+    },
+    {
+      "name": "action: filled-sometimes: a stored value that only one of two ways sets",
+      "input": {
+        "weave": "conformance/declarations/fixtures/action/filled-sometimes/weave.yaml"
+      },
+      "answer": "answers/action-filled-sometimes.json"
+    },
+    {
+      "name": "action: filled-optional: a stored value set by an input of an optional body",
+      "input": {
+        "weave": "conformance/declarations/fixtures/action/filled-optional/weave.yaml"
+      },
+      "answer": "answers/action-filled-optional.json"
+    },
+    {
+      "name": "action: filled-handwritten: handwritten code may fill what nothing else does",
+      "input": {
+        "weave": "conformance/declarations/fixtures/action/filled-handwritten/weave.yaml"
+      },
+      "answer": "answers/action-filled-handwritten.json"
+    },
+    {
+      "name": "action: filled-own-driving: a driving part of its own may fill what nothing else does",
+      "input": {
+        "weave": "conformance/declarations/fixtures/action/filled-own-driving/weave.yaml"
+      },
+      "answer": "answers/action-filled-own-driving.json"
     }
   ]
 }

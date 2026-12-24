@@ -34,7 +34,7 @@ function checkApproved(binding: BoundRule, example: Example, actual: ReadonlyMap
 function checkExample(binding: BoundRule, example: Example): void {
   let actual: ReadonlyMap<string, Value>;
   try {
-    actual = outputsOf(binding, example.proposed, example.stored);
+    actual = outputsOf(binding, example.facts);
   } catch (failure) {
     if (failure instanceof Rejection) {
       const isExpected = !example.allowed && Object.keys(example.outputs).length === 0;
@@ -49,10 +49,24 @@ function checkExample(binding: BoundRule, example: Example): void {
   checkApproved(binding, example, actual);
 }
 
+/** An example must say what the rule stands before: a proposal of an item, or the input of an action. */
+function checkGiven({ facts }: Example, isBeforeAction: boolean): void {
+  if (isBeforeAction) {
+    require(facts.input !== undefined, "expected 'input', as an action proposes no item");
+  } else {
+    require(facts.proposed !== undefined, "expected 'proposed'");
+  }
+}
+
 /** Runs every example of a binding; a failed one is named by its number, from 1. */
-export function checkExamples(binding: BoundRule, examples: readonly Example[]): void {
+export function checkExamples(
+  binding: BoundRule,
+  examples: readonly Example[],
+  isBeforeAction: boolean,
+): void {
   for (const [index, example] of examples.entries()) {
     try {
+      checkGiven(example, isBeforeAction);
       checkExample(binding, example);
     } catch (failure) {
       throw failure instanceof InvalidRule

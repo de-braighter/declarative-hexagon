@@ -70,10 +70,16 @@ export interface Resource {
   readonly ruleBindings: ReadonlyMap<string, RuleBinding>;
 }
 
+/** As in the Java build, only a rule at this point asks for the revision that its stored item had. */
+const BEFORE_UPDATE = "usecase.beforeUpdate";
+
 /** Whether the store has to keep a revision of every item, for its rules or for the ETag. */
 export const tracksRevision = (resource: Resource): boolean =>
   resource.versioning.answered ||
-  [...resource.ruleBindings.values()].some((binding) => binding.usesStored || binding.outputs.size > 0);
+  [...resource.ruleBindings].some(
+    ([name, binding]) =>
+      binding.outputs.size > 0 || (binding.usesStored && resource.hookNames.get(BEFORE_UPDATE) === name),
+  );
 
 export const snakeCaseOf = (name: string): string =>
   name

@@ -12,6 +12,7 @@ Every build must read a weave file and the contracts it names into the same mode
 
 The examples come from `example/`, the cases of mistakes from `fixtures/`, and the cases of rule bindings from `fixtures/bind/`, which `bind_cases.py` writes and [BIND.md](BIND.md) records, which borrow the contracts of `example/` where they can.
 The cases of `fixtures/fit/`, which `fit_cases.py` writes, hold when a list of an item fits a rule: what lies inside it, its bounds, its references and what may be null.
+The cases of `fixtures/action/`, which `action_cases.py` writes, hold what a rule before an action may read, what must have filled it, and what it may say.
 Some fixtures hold how Java reads YAML, which every build must follow: scalars as YAML 1.1 reads them (`on` and `off` are booleans, `1_000` a number), and an alias in a weave file or an AsyncAPI contract as the name of its anchor, while one in an OpenAPI contract stands for what it names.
 The cases of `fixtures/reader/`, which `reader_cases.py` writes, hold how Java keeps what a value of JavaScript loses:
 - names in the order of the file, a name that looks like an integer or `__proto__` included;
