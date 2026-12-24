@@ -75,6 +75,8 @@ function checkScalars(document: Document, source: string): void {
 }
 
 /** Refuses collections nested deeper than SnakeYAML's default admits, as Java reads them (BOUNDS.md, §3.3). */
+// A nesting of many thousand levels overflows the stack of the yaml package before this check runs. The
+// package reports that as an error of the parse, so the document is still refused at compile.
 function checkNesting(ancestors: readonly unknown[]): void {
   const depth = ancestors.filter(isCollection).length + 1;
   require(depth <= MAX_COLLECTION_NESTING, `collections nested deeper than ${MAX_COLLECTION_NESTING} levels`);

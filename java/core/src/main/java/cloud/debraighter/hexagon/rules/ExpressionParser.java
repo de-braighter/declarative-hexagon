@@ -290,10 +290,15 @@ final class ExpressionParser {
     String body = templates.get(name);
     int depth = last;
     // A template sees only its own argument. It cannot invoke another template.
-    Parsed once = parsed(body, Map.of(ARGUMENT, expression("ref", argument.type(), ARGUMENT)), Map.of(), depth, nesting + 1);
+    // A field keeps its last step in the body, so has(x) and isNull(x) still see a field there.
+    boolean field = argument.op().equals("field");
+    Expr evaluated = field ? argument.args().get(0) : argument;
+    Expr standIn = expression("ref", evaluated.type(), ARGUMENT);
+    if (field) standIn = expression("field", argument.type(), argument.token(), standIn);
+    Parsed once = parsed(body, Map.of(ARGUMENT, standIn), Map.of(), depth, nesting + 1);
     measure(1 + Math.max(depth, once.depth()));
     if (once.argumentReads() <= 1) return parsed(body, Map.of(ARGUMENT, argument), Map.of(), depth, nesting + 1).expr();
-    return expression("template", once.expr().type(), name, argument, once.expr());
+    return expression("template", once.expr().type(), name, evaluated, once.expr());
   }
 
   private Expr rounding() {

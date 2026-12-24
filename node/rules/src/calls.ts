@@ -83,12 +83,28 @@ function templateOf(parser: Parser, name: string, argument: Expression): Express
       { names: new Map([[ARGUMENT, value]]), templates: NO_TEMPLATES, argumentDepth },
       nesting,
     );
-  const once = read(referenceOf(ARGUMENT, argument.type));
+  const [evaluated, standIn] = splitOf(argument);
+  const once = read(standIn);
   measure(parser.depths, 1 + Math.max(argumentDepth, once.depth));
   if ((once.reads.get(ARGUMENT) ?? 0) <= 1) {
     return read(argument).expression;
   }
-  return expressionOf(Operation.template, once.expression.type, name, argument, once.expression);
+  return expressionOf(Operation.template, once.expression.type, name, evaluated, once.expression);
+}
+
+/**
+ * What a template node evaluates once, and what stands for `x` in its body. A field keeps its last step
+ * in the body, so `has(x)` and `isNull(x)` still see a field there.
+ */
+function splitOf(argument: Expression): [Expression, Expression] {
+  const [owner] = argument.arguments;
+  if (argument.operation !== Operation.field || owner === undefined) {
+    return [argument, referenceOf(ARGUMENT, argument.type)];
+  }
+  return [
+    owner,
+    expressionOf(Operation.field, argument.type, argument.token, referenceOf(ARGUMENT, owner.type)),
+  ];
 }
 
 /** A call of a built-in operation or a template, after its name and the opening parenthesis. */

@@ -46,7 +46,7 @@ describe("the cases of the bounds of work", { skip: boundsSkip }, () => {
   });
 });
 
-const SHARED_DOCUMENTS = 31;
+const SHARED_DOCUMENTS = 35;
 
 describe("the shared documents at the edges of the subset of YAML", () => {
   it("answers each document as Java does", () => {
