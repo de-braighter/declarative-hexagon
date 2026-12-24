@@ -31,7 +31,9 @@ const BOUNDS_CASES = 352;
 const frozenBoundsHash = frozenBoundsHashOf();
 
 // The cases of the bounds must not run before BOUNDS.md freezes them (section 4).
-describe("the cases of the bounds of work", { skip: frozenBoundsHash === null ? "not frozen yet" : false }, () => {
+const boundsSkip = frozenBoundsHash === null ? "not frozen yet" : false;
+
+describe("the cases of the bounds of work", { skip: boundsSkip }, () => {
   const text = boundsText();
 
   it("reads the file that the amendment froze", () => {
