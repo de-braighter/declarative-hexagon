@@ -2,6 +2,7 @@
 import process from "node:process";
 import { memoryBrokerOf, stdioBrokerOf } from "@de-braighter/hexagon-messages";
 import { addressOf, endpointOf, startHttpServer } from "@de-braighter/hexagon-rest";
+import { DatabaseKind, databaseOf } from "@de-braighter/hexagon-sql";
 import { BrokerChoice, startArgumentsOf } from "./arguments.ts";
 import { servedApplicationOf } from "./weave.ts";
 
@@ -18,11 +19,26 @@ if (typeof argumentsOrProblem === "string") {
 }
 const stdioBroker =
   argumentsOrProblem.broker === BrokerChoice.stdio ? stdioBrokerOf(process.stdin, process.stdout) : undefined;
-const application = (() => {
+/** What is worth knowing about the data goes to the errors, since the output belongs to a launcher and a broker. */
+const says = (line: string): void => {
+  process.stderr.write(`${line}\n`);
+};
+const application = await (async () => {
   try {
-    return servedApplicationOf(argumentsOrProblem.weave, stdioBroker ?? memoryBrokerOf());
+    const database = databaseOf(process.env);
+    says(
+      database.kind === DatabaseKind.memory
+        ? "The data lives in memory and is gone when the application ends"
+        : "The data goes to PostgreSQL",
+    );
+    return await servedApplicationOf(
+      argumentsOrProblem.weave,
+      stdioBroker ?? memoryBrokerOf(),
+      database,
+      says,
+    );
   } catch (error) {
-    process.stderr.write(`${error instanceof Error ? error.message : String(error)}\n`);
+    says(error instanceof Error ? error.message : String(error));
     return process.exit(EXIT_ON_WRONG_FILES);
   }
 })();
@@ -30,4 +46,7 @@ const server = await startHttpServer(endpointOf(application.servedByPath), argum
 process.stdout.write(`${LISTENING} ${addressOf(server)}\n`);
 // The test hears every subscription before the address, so it may publish as soon as it knows where to call.
 stdioBroker?.open();
-process.once("SIGTERM", () => server.close());
+process.once("SIGTERM", () => {
+  server.close();
+  void application.close();
+});

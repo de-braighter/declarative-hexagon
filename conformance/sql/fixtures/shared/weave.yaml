@@ -1,0 +1,7 @@
+# yaml-language-server: $schema=../../../../schema/weave.schema.json
+# Two resources that share a table and give one column two types, which no store can keep.
+openapi: openapi.yaml
+
+resources:
+  /lamps: { table: things }
+  /chairs: { table: things }

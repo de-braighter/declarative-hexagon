@@ -1,7 +1,7 @@
 # Declarative Hexagon in Node.js
 
 The Node.js implementation of the same idea, with the same contracts, weave files and cases as [Java](../java).
-It grows module by module; the plan names the order. Today it holds the frame; `core`, which reads a weave file and its contracts as Java does; `rules`; `documents`; `flow`, which carries a call through CRUD to a store in memory; `rest`, which speaks HTTP as Java does; `messages`, which receives and sends the messages of the AsyncAPI contract through a broker; and `start`, which serves the resources of a weave file without actions, hooks or parts.
+It grows module by module; the plan names the order. Today it holds the frame; `core`, which reads a weave file and its contracts as Java does; `rules`; `documents`; `flow`, which carries a call through CRUD to a store in memory; `rest`, which speaks HTTP as Java does; `messages`, which receives and sends the messages of the AsyncAPI contract through a broker; `sql`, which keeps the data in PostgreSQL in the tables that Java makes; and `start`, which serves the resources of a weave file without actions, hooks or parts.
 
 You need Node.js 24.
 
@@ -12,6 +12,7 @@ npm run check   # types, format and lint
 npm test
 node start/src/main.ts --weave ../example/masterdata/catalog/weave.yaml --port 8080
 # --broker stdio joins the broker of a test that started the process, see conformance/messages
+# DATABASE_URL=jdbc:postgresql://host/name keeps the data in PostgreSQL, see conformance/sql
 ```
 
 ## One package per aspect

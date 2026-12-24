@@ -1,0 +1,13 @@
+[ {
+  "started" : true
+}, {
+  "status" : 400,
+  "body" : "{\"status\":400,\"detail\":\"/rank: must have a maximum value of 9223372036854775807\",\"errors\":[{\"property\":\"rank\",\"message\":\"must have a maximum value of 9223372036854775807\",\"at\":\"/rank\"}]}"
+}, {
+  "status" : 201,
+  "body" : "{\"title\":\"edge\",\"rank\":-9223372036854775808,\"id\":\"{0}\"}"
+}, {
+  "status" : 200,
+  "total" : "1",
+  "body" : "[{\"id\":\"{0}\",\"title\":\"edge\",\"rank\":-9223372036854775808}]"
+} ]

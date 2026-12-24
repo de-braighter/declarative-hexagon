@@ -1,0 +1,481 @@
+{
+  "javaCommit": "6413cfb",
+  "cases": [
+    {
+      "name": "the catalog gets one table and a record of it",
+      "weave": "example/masterdata/catalog/weave.yaml",
+      "steps": [
+        {
+          "tables": true
+        }
+      ]
+    },
+    {
+      "name": "each kind of value keeps to its column and comes back as it went in",
+      "weave": "conformance/http/fixtures/notes/weave.yaml",
+      "steps": [
+        {
+          "request": {
+            "method": "POST",
+            "path": "/notes",
+            "body": "{\"title\":\"Lamp\",\"rank\":-3,\"price\":12345678901234567.890,\"done\":true,\"tag\":\"home\",\"made\":\"2026-12-24\"}"
+          }
+        },
+        {
+          "request": {
+            "method": "GET",
+            "path": "/notes/{0}"
+          }
+        },
+        {
+          "request": {
+            "method": "POST",
+            "path": "/notes",
+            "body": "{\"title\":\"Chair\",\"price\":1.50,\"done\":false}"
+          }
+        },
+        {
+          "request": {
+            "method": "GET",
+            "path": "/notes/{1}"
+          }
+        },
+        {
+          "tables": true
+        }
+      ]
+    },
+    {
+      "name": "a list puts empty values first upwards and last downwards, and sorts texts by their code",
+      "weave": "conformance/http/fixtures/notes/weave.yaml",
+      "steps": [
+        {
+          "request": {
+            "method": "POST",
+            "path": "/notes",
+            "body": "{\"title\":\"b\",\"rank\":2}"
+          }
+        },
+        {
+          "request": {
+            "method": "POST",
+            "path": "/notes",
+            "body": "{\"title\":\"B\",\"rank\":3}"
+          }
+        },
+        {
+          "request": {
+            "method": "POST",
+            "path": "/notes",
+            "body": "{\"title\":\"a\",\"rank\":1}"
+          }
+        },
+        {
+          "request": {
+            "method": "POST",
+            "path": "/notes",
+            "body": "{\"title\":\"Ä\"}"
+          }
+        },
+        {
+          "request": {
+            "method": "GET",
+            "path": "/notes?sort=title"
+          }
+        },
+        {
+          "request": {
+            "method": "GET",
+            "path": "/notes?sort=-title"
+          }
+        },
+        {
+          "request": {
+            "method": "GET",
+            "path": "/notes?sort=rank"
+          }
+        },
+        {
+          "request": {
+            "method": "GET",
+            "path": "/notes?sort=-rank"
+          }
+        }
+      ]
+    },
+    {
+      "name": "a search finds a text in any case and in every language",
+      "weave": "conformance/http/fixtures/notes/weave.yaml",
+      "steps": [
+        {
+          "request": {
+            "method": "POST",
+            "path": "/notes",
+            "body": "{\"title\":\"Äpfel und Birnen\"}"
+          }
+        },
+        {
+          "request": {
+            "method": "POST",
+            "path": "/notes",
+            "body": "{\"title\":\"Straße\",\"tag\":\"LAMP\"}"
+          }
+        },
+        {
+          "request": {
+            "method": "POST",
+            "path": "/notes",
+            "body": "{\"title\":\"İstanbul\"}"
+          }
+        },
+        {
+          "request": {
+            "method": "POST",
+            "path": "/notes",
+            "body": "{\"title\":\"ΣΟΦΙΑ\"}"
+          }
+        },
+        {
+          "request": {
+            "method": "GET",
+            "path": "/notes?q=%C3%A4PFEL"
+          }
+        },
+        {
+          "request": {
+            "method": "GET",
+            "path": "/notes?q=lamp"
+          }
+        },
+        {
+          "request": {
+            "method": "GET",
+            "path": "/notes?q=STRASSE"
+          }
+        },
+        {
+          "request": {
+            "method": "GET",
+            "path": "/notes?q=BIRN"
+          }
+        },
+        {
+          "request": {
+            "method": "GET",
+            "path": "/notes?q=%CF%83%CE%BF%CF%86"
+          }
+        },
+        {
+          "request": {
+            "method": "GET",
+            "path": "/notes?q=%C4%B0"
+          }
+        },
+        {
+          "request": {
+            "method": "GET",
+            "path": "/notes?q=_"
+          }
+        }
+      ]
+    },
+    {
+      "name": "a page holds what limit and offset ask for, and the count holds every match",
+      "weave": "conformance/http/fixtures/notes/weave.yaml",
+      "steps": [
+        {
+          "request": {
+            "method": "POST",
+            "path": "/notes",
+            "body": "{\"title\":\"one\",\"tag\":\"x\"}"
+          }
+        },
+        {
+          "request": {
+            "method": "POST",
+            "path": "/notes",
+            "body": "{\"title\":\"two\",\"tag\":\"x\"}"
+          }
+        },
+        {
+          "request": {
+            "method": "POST",
+            "path": "/notes",
+            "body": "{\"title\":\"three\",\"tag\":\"x\"}"
+          }
+        },
+        {
+          "request": {
+            "method": "POST",
+            "path": "/notes",
+            "body": "{\"title\":\"four\"}"
+          }
+        },
+        {
+          "request": {
+            "method": "GET",
+            "path": "/notes?sort=title&limit=2&offset=1&tag=x"
+          }
+        },
+        {
+          "request": {
+            "method": "GET",
+            "path": "/notes?limit=0"
+          }
+        },
+        {
+          "request": {
+            "method": "GET",
+            "path": "/notes?offset=9&sort=title"
+          }
+        }
+      ]
+    },
+    {
+      "name": "a filter compares a number by its value and a boolean as it is",
+      "weave": "conformance/http/fixtures/notes/weave.yaml",
+      "steps": [
+        {
+          "request": {
+            "method": "POST",
+            "path": "/notes",
+            "body": "{\"title\":\"one\",\"rank\":2,\"price\":1.5,\"done\":true}"
+          }
+        },
+        {
+          "request": {
+            "method": "POST",
+            "path": "/notes",
+            "body": "{\"title\":\"two\",\"rank\":3,\"price\":2,\"done\":false}"
+          }
+        },
+        {
+          "request": {
+            "method": "GET",
+            "path": "/notes?rank=2"
+          }
+        },
+        {
+          "request": {
+            "method": "GET",
+            "path": "/notes?price=1.50"
+          }
+        },
+        {
+          "request": {
+            "method": "GET",
+            "path": "/notes?price=2.0"
+          }
+        },
+        {
+          "request": {
+            "method": "GET",
+            "path": "/notes?done=false"
+          }
+        },
+        {
+          "request": {
+            "method": "GET",
+            "path": "/notes?rank=2&done=false"
+          }
+        }
+      ]
+    },
+    {
+      "name": "a whole number that its column cannot hold answers 400 and stores nothing",
+      "weave": "conformance/http/fixtures/notes/weave.yaml",
+      "steps": [
+        {
+          "request": {
+            "method": "POST",
+            "path": "/notes",
+            "body": "{\"title\":\"big\",\"rank\":9223372036854775808}"
+          }
+        },
+        {
+          "request": {
+            "method": "POST",
+            "path": "/notes",
+            "body": "{\"title\":\"edge\",\"rank\":-9223372036854775808}"
+          }
+        },
+        {
+          "request": {
+            "method": "GET",
+            "path": "/notes"
+          }
+        }
+      ]
+    },
+    {
+      "name": "a store that keeps revisions refuses a write with a tag that is no longer the item's",
+      "weave": "conformance/sql/fixtures/tagged/weave.yaml",
+      "steps": [
+        {
+          "request": {
+            "method": "POST",
+            "path": "/things",
+            "body": "{\"name\":\"Lamp\",\"size\":3,\"weight\":0.25}"
+          }
+        },
+        {
+          "request": {
+            "method": "GET",
+            "path": "/things/{0}"
+          }
+        },
+        {
+          "request": {
+            "method": "PUT",
+            "path": "/things/{0}",
+            "body": "{\"name\":\"Lamp\",\"size\":4}",
+            "headers": {
+              "If-Match": "\"another\""
+            }
+          }
+        },
+        {
+          "request": {
+            "method": "PUT",
+            "path": "/things/{0}",
+            "body": "{\"name\":\"Lamp\",\"size\":4}",
+            "headers": {
+              "If-Match": "{etag}"
+            }
+          }
+        },
+        {
+          "request": {
+            "method": "DELETE",
+            "path": "/things/{0}",
+            "headers": {
+              "If-Match": "W/\"weak\""
+            }
+          }
+        },
+        {
+          "request": {
+            "method": "DELETE",
+            "path": "/things/{0}",
+            "headers": {
+              "If-Match": "*"
+            }
+          }
+        },
+        {
+          "request": {
+            "method": "GET",
+            "path": "/things/{0}"
+          }
+        },
+        {
+          "request": {
+            "method": "DELETE",
+            "path": "/things/{0}",
+            "headers": {
+              "If-Match": "*"
+            }
+          }
+        },
+        {
+          "tables": true
+        }
+      ]
+    },
+    {
+      "name": "a second start finds its tables and the items",
+      "weave": "conformance/http/fixtures/notes/weave.yaml",
+      "steps": [
+        {
+          "request": {
+            "method": "POST",
+            "path": "/notes",
+            "body": "{\"title\":\"Lamp\",\"price\":0.10}"
+          }
+        },
+        {
+          "restart": true
+        },
+        {
+          "request": {
+            "method": "GET",
+            "path": "/notes/{0}"
+          }
+        },
+        {
+          "request": {
+            "method": "GET",
+            "path": "/notes"
+          }
+        },
+        {
+          "tables": true
+        }
+      ]
+    },
+    {
+      "name": "a revision stays across a second start",
+      "weave": "conformance/sql/fixtures/tagged/weave.yaml",
+      "steps": [
+        {
+          "request": {
+            "method": "POST",
+            "path": "/things",
+            "body": "{\"name\":\"Lamp\"}"
+          }
+        },
+        {
+          "request": {
+            "method": "GET",
+            "path": "/things/{0}"
+          }
+        },
+        {
+          "restart": true
+        },
+        {
+          "request": {
+            "method": "PUT",
+            "path": "/things/{0}",
+            "body": "{\"name\":\"Chair\"}",
+            "headers": {
+              "If-Match": "{etag}"
+            }
+          }
+        },
+        {
+          "request": {
+            "method": "GET",
+            "path": "/things/{0}"
+          }
+        }
+      ]
+    },
+    {
+      "name": "a table that somebody else made stops the start",
+      "weave": "conformance/http/fixtures/notes/weave.yaml",
+      "setup": [
+        "create table notes (id varchar)"
+      ],
+      "steps": [
+        {
+          "tables": true
+        }
+      ]
+    },
+    {
+      "name": "two resources that give one column two types do not start",
+      "weave": "conformance/sql/fixtures/shared/weave.yaml",
+      "steps": []
+    },
+    {
+      "name": "a name that PostgreSQL would cut off stops the start",
+      "weave": "conformance/sql/fixtures/long/weave.yaml",
+      "steps": [
+        {
+          "tables": true
+        }
+      ]
+    }
+  ]
+}

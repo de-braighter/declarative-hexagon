@@ -1,0 +1,7 @@
+[ {
+  "refused" : [ "The table 'notes' is there already, and not made by this application. Give the application a database or a schema of its own, or another name for the table in the weave file" ]
+}, {
+  "columns" : [ "notes id character varying null" ],
+  "keys" : [ ],
+  "record" : [ [ "no such table" ], [ "no such table" ], [ "no such table" ] ]
+} ]

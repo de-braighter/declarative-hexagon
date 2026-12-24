@@ -1,0 +1,19 @@
+[ {
+  "started" : true
+}, {
+  "status" : 201,
+  "body" : "{\"title\":\"Lamp\",\"price\":0.1,\"id\":\"{0}\"}"
+}, {
+  "started" : true
+}, {
+  "status" : 200,
+  "body" : "{\"id\":\"{0}\",\"title\":\"Lamp\",\"price\":0.1}"
+}, {
+  "status" : 200,
+  "total" : "1",
+  "body" : "[{\"id\":\"{0}\",\"title\":\"Lamp\",\"price\":0.1}]"
+}, {
+  "columns" : [ "__hexagon_columns table_name character varying null", "__hexagon_columns column_name character varying null", "__hexagon_columns type character varying null", "__hexagon_columns served boolean null", "__hexagon_migrations position integer null", "__hexagon_migrations name character varying null", "__hexagon_migrations fingerprint character varying null", "__hexagon_tables table_name character varying null", "__hexagon_tables checked character varying null", "notes done boolean null", "notes id character varying C", "notes made character varying C", "notes price numeric null", "notes rank bigint null", "notes tag character varying C", "notes title character varying C" ],
+  "keys" : [ "__hexagon_columns table_name", "__hexagon_columns column_name", "__hexagon_migrations position", "__hexagon_tables table_name", "notes id" ],
+  "record" : [ [ "notes done boolean t", "notes id string t", "notes made string t", "notes price number t", "notes rank integer t", "notes tag string t", "notes title string t" ], [ "notes 7de1353e247c0b1333b5e0290d32b63ca6254f88777ca0d8381d540a34599a9d" ], [ ] ]
+} ]

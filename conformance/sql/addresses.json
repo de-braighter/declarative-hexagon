@@ -1,0 +1,21 @@
+{
+  "about": "What each build makes of the environment's DATABASE_URL, DATABASE_USER and DATABASE_PASSWORD before it opens a database. The answer is the kind of the database or the words of the refusal. A member node names an answer of the Node.js build that differs, as the README says why.",
+  "cases": [
+    { "name": "no address keeps the data in memory", "environment": {}, "answer": "memory" },
+    { "name": "a blank address keeps the data in memory", "environment": { "DATABASE_URL": " \t\u3000" }, "answer": "memory" },
+    { "name": "a space that does not break is no blank", "environment": { "DATABASE_URL": "\u00a0" }, "answer": "refused: DATABASE_URL must start with jdbc:h2:file: or jdbc:postgresql:, or be the word memory" },
+    { "name": "the word memory", "environment": { "DATABASE_URL": "memory" }, "answer": "memory" },
+    { "name": "a database of H2 in memory", "environment": { "DATABASE_URL": "jdbc:h2:mem:other" }, "answer": "memory" },
+    { "name": "a user without an address", "environment": { "DATABASE_USER": "hexagon" }, "answer": "refused: There are settings for a database, but DATABASE_URL is missing" },
+    { "name": "an empty password without an address", "environment": { "DATABASE_PASSWORD": "" }, "answer": "refused: There are settings for a database, but DATABASE_URL is missing" },
+    { "name": "an address of another database", "environment": { "DATABASE_URL": "jdbc:mysql://host/name" }, "answer": "refused: DATABASE_URL must start with jdbc:h2:file: or jdbc:postgresql:, or be the word memory" },
+    { "name": "a word in another case", "environment": { "DATABASE_URL": "Memory" }, "answer": "refused: DATABASE_URL must start with jdbc:h2:file: or jdbc:postgresql:, or be the word memory" },
+    { "name": "a user before the host", "environment": { "DATABASE_URL": "jdbc:postgresql://someone:secret@host/name" }, "answer": "refused: DATABASE_URL must not hold a user before the host. Name them in DATABASE_USER and DATABASE_PASSWORD" },
+    { "name": "a sign @ after the settings start is no user", "environment": { "DATABASE_URL": "jdbc:postgresql://host/name?ApplicationName=a@b" }, "answer": "postgresql" },
+    { "name": "a database of PostgreSQL", "environment": { "DATABASE_URL": "jdbc:postgresql://host:5433/name?currentSchema=shop", "DATABASE_USER": "hexagon", "DATABASE_PASSWORD": "secret" }, "answer": "postgresql" },
+    { "name": "a database of PostgreSQL on this machine", "environment": { "DATABASE_URL": "jdbc:postgresql:name" }, "answer": "postgresql" },
+    { "name": "a file with settings", "environment": { "DATABASE_URL": "jdbc:h2:file:./data;MODE=PostgreSQL" }, "answer": "refused: DATABASE_URL must be the path of a file only, without settings after a semicolon" },
+    { "name": "a file of H2", "environment": { "DATABASE_URL": "jdbc:h2:file:./data" }, "answer": "file", "node": "refused: DATABASE_URL names a file of H2, which the Node.js build cannot open. Name a database of PostgreSQL, or write DATABASE_URL=memory" },
+    { "name": "a setting of the driver that Node.js does not read", "environment": { "DATABASE_URL": "jdbc:postgresql://host/name?tcpKeepAlive=true" }, "answer": "postgresql", "node": "refused: DATABASE_URL names the setting 'tcpKeepAlive', which the Node.js build does not read" }
+  ]
+}

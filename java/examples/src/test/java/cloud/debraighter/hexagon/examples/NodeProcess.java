@@ -8,6 +8,7 @@ import java.io.Writer;
 import java.net.URI;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Path;
+import java.util.Map;
 import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.ExecutionException;
 import java.util.concurrent.TimeUnit;
@@ -39,9 +40,16 @@ final class NodeProcess implements AutoCloseable {
    * @param broker the test's broker, which the process joins, or null for a process with a broker of its own
    */
   static NodeProcess start(Path weave, InMemoryBroker broker) throws IOException {
+    return start(weave, broker, Map.of());
+  }
+
+  /** @param environment variables that the process gets beside the test's own, such as DATABASE_URL */
+  static NodeProcess start(Path weave, InMemoryBroker broker, Map<String, String> environment) throws IOException {
     String node = System.getenv().getOrDefault("HEXAGON_NODE", "node");
-    Process process = new ProcessBuilder(node, START.toString(), "--weave", weave.toString(), "--port", "0",
-        "--broker", broker == null ? "memory" : "stdio").start();
+    ProcessBuilder builder = new ProcessBuilder(node, START.toString(), "--weave", weave.toString(), "--port", "0",
+        "--broker", broker == null ? "memory" : "stdio");
+    builder.environment().putAll(environment);
+    Process process = builder.start();
     StringBuffer errors = new StringBuffer();
     Thread.ofVirtual().start(() -> copyErrors(process, errors));
     NodeBroker joined = broker == null ? null : new NodeBroker(broker, process.getOutputStream());
