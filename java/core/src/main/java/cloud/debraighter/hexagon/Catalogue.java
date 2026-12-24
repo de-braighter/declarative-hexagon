@@ -132,6 +132,24 @@ public final class Catalogue {
     return this;
   }
 
+  /**
+   * What the catalogue has for a contract: every name, and what is still missing before it can be chosen.
+   * Nothing is missing for an offer that can be chosen as it is. A blocked entry is not among them.
+   */
+  public Map<String, List<String>> offering(String contract) {
+    Map<String, List<String>> offering = new TreeMap<>();
+    for (String name : names()) {
+      if (entries.containsKey(name) && entries.get(name).blocked() != null) continue;
+      List<String> missing = new ArrayList<>();
+      Offer offer = find(name, missing);
+      if (offer != null && contract.equals(offer.contract())) {
+        String prefix = "catalogue " + (file == null ? "" : file.getFileName()) + ": " + name + ": ";
+        offering.put(name, missing.stream().map(problem -> problem.startsWith(prefix) ? problem.substring(prefix.length()) : problem).toList());
+      }
+    }
+    return offering;
+  }
+
   /** Every name a weave file can choose. */
   Set<String> names() {
     Set<String> names = new TreeSet<>(offers.keySet());

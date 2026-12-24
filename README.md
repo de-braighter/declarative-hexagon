@@ -287,6 +287,14 @@ database in memory:        # the place where it runs fills the rest
 - A name may carry a version. An entry can be `blocked` with a reason, and whoever still uses it is told at the start.
 - Only a blueprint needs code: `Catalogue.read(file).blueprint("h2 database", (part, settings) -> ...)`.
 
+The kit puts the two together. It reads what an application leaves open and what the catalogue has, and writes the weave file of a place where the application runs:
+
+```bash
+Start --kit example/lending/weave.yaml example/lending-local/catalogue.yaml /tmp/lending-here/weave.yaml
+```
+
+It sets every open place for which the catalogue has exactly one entry ready. Where there are several, none, or only entries with a setting still open, it leaves the place open, writes a comment into the file and says what is left to decide. `Kit.propose(application, folder, catalogue)` does the same in code.
+
 So a place where the application runs is itself a weave file that wraps the application and sets what that leaves open. A place that is set is open no more: nobody further out can set it again. An offer that keeps another contract than the place asks for, a name the catalogue does not have and a place that does not exist are mistakes at the start. What no weave file sets, the registry may still fill in code.
 
 A weave file can also be a contract only. It says what holds and has no inside, so nobody can run it, and applications implement it:
