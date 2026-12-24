@@ -142,6 +142,7 @@ public final class Weaver {
     Description description = description(read);
     List<Storage> storages = new ArrayList<>();
     try {
+      fits(read, once);
       prepare(read, once, storages, problems);
       raise(weaveFile, problems);
       storages.forEach(Storage::commit);
@@ -484,8 +485,6 @@ public final class Weaver {
     Map<String, Application> parts = new TreeMap<>();
     read.parts().forEach((name, partRead) -> {
       Application part = build(partRead, registries, inside);
-      if (!part.files().isEmpty()) problems.add("parts." + name + ": " + NO_PAGES);
-      if (part.signIn() != null) problems.add("parts." + name + ": a sign-in in a part is not supported yet");
       String at = read.declarations().parts().get(name).at();
       if (at == null) {
         resources.putAll(part.resources());
@@ -494,19 +493,42 @@ public final class Weaver {
         parts.put(at, part);
       }
     });
-    Set<String> beside = new TreeSet<>(own.files().keySet());
-    if (own.signIn() != null) beside.addAll(own.signIn().paths());
-    parts.keySet().forEach(at -> beside.stream().filter(path -> path.equals(at) || path.startsWith(at + "/"))
-        .forEach(path -> problems.add(at + ": the application serves " + path + " itself, so no part can have this place")));
     raise(read.file(), problems);
     return new Application(resources, own.files(), own.signIn(), parts, Set.of(), List.of());
+  }
+
+  /** What only the place where the application runs can get wrong. It is asked before any store changes. */
+  private static void fits(Read read, Function<String, Registry> registries) {
+    Weaver weaver = weaver(read, registries);
+    if (weaver != null) {
+      Map<String, Pages.File> files = weaver.files();
+      weaver.checkSignIn(files);
+      SignIn signIn = weaver.registry.signIn;
+      if (!read.name().isEmpty() && signIn != null) weaver.problems.add("a sign-in in a part is not supported yet");
+      Set<String> beside = new TreeSet<>(files.keySet());
+      if (signIn != null) beside.addAll(signIn.paths());
+      places(read).forEach(at -> beside.stream().filter(path -> path.equals(at) || path.startsWith(at + "/"))
+          .forEach(path -> weaver.problems.add(at + ": the application serves " + path + " itself, so no part can have this place")));
+      raise(read.file(), weaver.problems);
+    }
+    read.parts().values().forEach(part -> fits(part, registries));
+  }
+
+  /** Where the parts stand. The parts of a part without a place of its own stand beside it. */
+  private static Set<String> places(Read read) {
+    Set<String> places = new TreeSet<>();
+    read.parts().forEach((name, part) -> {
+      String at = read.declarations().parts().get(name).at();
+      if (at == null) places.addAll(places(part));
+      else places.add(at);
+    });
+    return places;
   }
 
   private Application build(Path weaveFile) {
     List<Checked> checked = check();
     Map<String, Pages.File> files = files();
     documents();
-    checkSignIn(files);
     raise(weaveFile, problems);
     Map<String, Woven> woven = new TreeMap<>();
     checked.forEach(resource -> {
@@ -572,7 +594,8 @@ public final class Weaver {
         storage.prepare(read.declarations().migrations(), weaver.storedBy(driven)).forEach(problem -> problems.add(where + problem));
       });
     }
-    read.parts().values().forEach(part -> prepare(part, registries, open, problems));
+    // Always in the same order, so that two starts do not wait for each other.
+    new TreeMap<>(read.parts()).values().forEach(part -> prepare(part, registries, open, problems));
   }
 
   private List<Checked> check() {

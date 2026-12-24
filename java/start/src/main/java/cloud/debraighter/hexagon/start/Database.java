@@ -12,7 +12,10 @@ import java.sql.SQLException;
 import java.sql.Statement;
 import java.util.List;
 import java.util.Map;
+import java.util.concurrent.atomic.AtomicReference;
 import java.util.function.Consumer;
+import java.util.logging.Level;
+import java.util.logging.Logger;
 import javax.sql.DataSource;
 import org.h2.jdbcx.JdbcDataSource;
 import org.postgresql.ds.PGSimpleDataSource;
@@ -113,10 +116,17 @@ public record Database(String address, String user, String password, String part
         }
       }
     };
+    // The driver writes an address that it does not understand into the log, whole, before it refuses it.
+    Logger driver = Logger.getLogger("org.postgresql");
+    Level before = driver.getLevel();
+    driver.setLevel(Level.OFF);
     try {
       server.setUrl(address);
     } catch (IllegalArgumentException e) {
-      throw new IllegalArgumentException(ADDRESS + " is no address that the driver of PostgreSQL understands"); // the cause repeats it
+      throw new IllegalArgumentException(ADDRESS + " is no address that the driver of PostgreSQL understands. It looks like "
+          + POSTGRESQL + "//host/name"); // the cause repeats it
+    } finally {
+      driver.setLevel(before);
     }
     if (user != null) server.setUser(user);
     if (password != null) server.setPassword(password);
@@ -155,7 +165,14 @@ public record Database(String address, String user, String password, String part
     if (address.startsWith(POSTGRESQL)) {
       DataSource server = postgresql();
       // The first call opens the pool, so an application that keeps nothing itself needs no connection.
-      HikariDataSource pool = new HikariDataSource();
+      AtomicReference<OwnTables> known = new AtomicReference<>();
+      HikariDataSource pool = new HikariDataSource() {
+        @Override
+        public Connection getConnection() throws SQLException {
+          known.get().stillKnown(); // the pool would try again and again
+          return super.getConnection();
+        }
+      };
       OwnTables tables = new OwnTables(server, says) {
         @Override
         public void close() {
@@ -163,6 +180,7 @@ public record Database(String address, String user, String password, String part
           super.close();
         }
       };
+      known.set(tables);
       pool.setMinimumIdle(1);
       pool.setDataSource(new PGSimpleDataSource() {
         @Override

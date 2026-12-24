@@ -79,7 +79,7 @@ public final class Documents {
     if (base.containsKey("size") && !(base.get("size") instanceof Number size && size.doubleValue() >= SMALLEST_SIZE && size.doubleValue() <= LARGEST_SIZE)) {
       throw new IllegalArgumentException("theme: size must be a number from " + Values.text(SMALLEST_SIZE) + " to " + Values.text(LARGEST_SIZE));
     }
-    Values.locale(base.containsKey("locale") ? base.get("locale") : look.get("locale"));
+    LocaleForms.of(base.containsKey("locale") ? base.get("locale") : look.get("locale"));
     base.forEach((key, value) -> { if (!LAYOUT.contains(key)) look.put(key, value); });
     Definitions.read(own, base, null);
     Scope root = new Scope(data != null ? data : own.get("data") instanceof Map<?, ?> inline ? Values.object(inline) : Map.of(), null);

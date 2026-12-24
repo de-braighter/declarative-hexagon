@@ -113,4 +113,18 @@ class SetTest {
     Weaver.check(weave, catalogue, part -> Start.useCases().with(cloud.debraighter.hexagon.rest.RestDelegate.aspect())
         .with(cloud.debraighter.hexagon.messages.MessageDelegate.aspect(broker)));
   }
+
+  /** The part a-b, and the part b of the part a. */
+  @Test
+  void twoPlacesNeverShareAStore() throws Exception {
+    Path tasks = EXAMPLES.resolve("tasks/weave.yaml");
+    Files.writeString(directory.resolve("a.yaml"), "parts:\n  b: { use: " + tasks + ", at: /b }\n");
+    Path weave = weave("parts:\n  a: { use: a.yaml, at: /a }\n  a-b: { use: " + tasks + ", at: /ab }\n"
+        + "set: { http: rest, a.b.store: database in memory, a-b.store: database in memory }\n");
+    try (Server server = new Server(0, Weaver.application(weave, catalogue, SetTest::code))) {
+      Http http = new Http(server.uri());
+      assertEquals(201, http.send("POST", "/a/b/tasks", "{\"title\":\"Plants\"}").status());
+      assertEquals(0, http.send("GET", "/ab/tasks", "").body().size());
+    }
+  }
 }

@@ -108,7 +108,7 @@ public final class Start {
         .offer("broker in the process", Description.BROKER, part -> MessageDelegate.aspect(broker))
         .offer("database in memory", Description.STORE, part -> {
           JdbcDataSource dataSource = new JdbcDataSource();
-          dataSource.setURL("jdbc:h2:mem:" + database + "-" + part.replace('.', '-') + ";DB_CLOSE_DELAY=-1");
+          dataSource.setURL("jdbc:h2:mem:" + database + "-" + part + ";DB_CLOSE_DELAY=-1");
           return SqlStoreDelegate.aspect(dataSource);
         });
   }

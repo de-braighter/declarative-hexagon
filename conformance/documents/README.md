@@ -8,6 +8,8 @@ They lie here once, and no implementation holds a copy.
 | `inputs.json` | A definition with its data, its theme and its images, one case per line. Written by hand |
 | `cases.json` | Each input with the `model`, or the `error`, that it must answer. Generated |
 | `check-inputs.json` | A definition with the shape of its data. Written by hand |
+| `text-inputs.json` | Values with their formats, and themes that name a locale. Written by hand |
+| `text-cases.json` | Each theme, and one locale of each form of [`schema/document-locales.json`](../../schema/document-locales.json), with the text of each value or the refusal of the locale. Generated |
 | `check-cases.json` | Each of them with the refusal of the check, or `null` where the definition is taken. Generated. Node.js alone reads them so far |
 
 `core: true` marks a case that computes nothing. A host of this project builds with the core, where a rule computes and the document shows.
