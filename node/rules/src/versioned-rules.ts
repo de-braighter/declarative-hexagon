@@ -26,7 +26,7 @@ function requiredDocument(documents: ReadonlyMap<string, string>, name: string):
   return text;
 }
 
-/** The schema documents by their names, each as its text; any other document than rules and pins is refused. */
+/** The schema documents of a library by their names, each as its text and as the data it reads to. */
 interface Schemas {
   readonly texts: ReadonlyMap<string, string>;
   readonly data: ReadonlyMap<string, Data>;

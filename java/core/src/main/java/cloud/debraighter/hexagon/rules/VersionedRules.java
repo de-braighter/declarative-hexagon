@@ -15,10 +15,10 @@ import java.util.Set;
 
 /** A policy release with verified, externally trusted pins for immutable predicate versions. */
 public final class VersionedRules {
+  private static final String SCHEMA_PREFIX = "schema:";
   private final Map<String, String> documents;
   private final Map<String, Plan> definitions;
   private final Map<String, String> pins;
-  private static final String SCHEMA_PREFIX = "schema:";
   private final String release;
   private final String sourceFingerprint;
 
