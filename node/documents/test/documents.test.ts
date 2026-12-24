@@ -28,15 +28,15 @@ describe("the shared cases", () => {
   it("hold a model, a refusal and a refusal of the core, so every kind of answer is compared", () => {
     const all = cases("cases.json"),
       core = all.filter((one) => one.core);
-    assert.equal(all.length, 96);
-    assert.equal(core.length, 76);
+    assert.equal(all.length, 104);
+    assert.equal(core.length, 84);
     assert.ok(
       core.some((one) => one.model !== undefined) &&
         core.some((one) => one.error !== undefined) &&
         all.some((one) => one.coreError !== undefined),
     );
     const checks = cases("check-cases.json");
-    assert.equal(checks.length, 76);
+    assert.equal(checks.length, 83);
     assert.ok(checks.some((one) => one.error === null) && checks.some((one) => one.error !== null));
   });
 });
@@ -141,5 +141,26 @@ describe("a definition that computes, judged against a shape", () => {
     assert.throws(() => judged("{total * 2}"), /"total \* 2": "total" may hold no value/);
     assert.throws(() => judged("{round(total, 1)}"), /"total" may hold no value/);
     judge(source({ body: [{ if: "total", text: "{total * 2}" }] }), undefined, { shape });
+  });
+});
+
+/** A text of opening brackets alone was read once per bracket, so a long one stalled a commit. */
+const MANY_BRACKETS = "{".repeat(200_000);
+/** Generous for a slow runner: the old search took minutes for this text. */
+const MOST_MILLISECONDS = 5_000;
+
+describe("a text of many opening brackets", () => {
+  it("is read in a time that grows with its length, in a text, a title, a field and a band", () => {
+    const definition = {
+      title: MANY_BRACKETS,
+      body: [MANY_BRACKETS, { fields: [`{name} ${MANY_BRACKETS}`] }],
+      header: `*${MANY_BRACKETS}*`,
+    };
+    const source = { definition, image: noImage };
+    const start = performance.now();
+    check(source, { name: "text" });
+    const model = build(source, { name: "N" }, undefined, { expressions: Expressions.core });
+    assert.ok(performance.now() - start < MOST_MILLISECONDS);
+    assert.equal(model.title, MANY_BRACKETS);
   });
 });

@@ -16,6 +16,8 @@ final class Values {
   /** A key that JavaScript takes for the index of a list: a whole number below 2^32 - 1, written without a leading zero. */
   private static final Pattern INDEX = Pattern.compile("0|[1-9]\\d{0,9}");
   private static final long MOST_INDEXES = 4294967295L;
+  /** How deep the maps and lists of a definition, a theme, a shape or the data may lie in one another. */
+  private static final int MOST_NESTED = 100;
   private static final int PERCENT_DIGITS = 1;
   private static final Pattern ISO_DAY = Pattern.compile("\\d{4}-\\d\\d-\\d\\d");
   /** A day, and after it a time that is left out, so no time zone moves the day. */
@@ -191,6 +193,26 @@ final class Values {
         .forEach(key -> ordered.put(key, null));
     map.forEach((key, member) -> ordered.put(String.valueOf(key), ordered(member)));
     return ordered;
+  }
+
+  /**
+   * Refuses a value whose maps and lists lie deeper in one another than a reader may follow. It walks level by
+   * level, so a value of any depth is refused by these words and not by the stack.
+   */
+  static void refuseTooDeep(Object value, String what) {
+    List<Object> level = containers(List.of(value == null ? "" : value));
+    for (int depth = 1; !level.isEmpty(); depth++) {
+      if (depth > MOST_NESTED) throw new IllegalArgumentException(what + ": nested too deep");
+      List<Object> members = new java.util.ArrayList<>();
+      for (Object container : level) members.addAll(container instanceof Map<?, ?> map ? map.values() : (List<?>) container);
+      level = containers(members);
+    }
+  }
+
+  private static List<Object> containers(List<?> values) {
+    List<Object> containers = new java.util.ArrayList<>();
+    for (Object value : values) if (value instanceof Map || value instanceof List) containers.add(value);
+    return containers;
   }
 
   private static boolean isIndex(String key) {

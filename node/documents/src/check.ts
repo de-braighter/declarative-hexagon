@@ -2,7 +2,7 @@
 // shape of its data, and by building it from data that is made of the shape.
 import { build, Expressions, judge, type Options, type Source } from "./build.ts";
 import { BandKey } from "./context.ts";
-import { type Entries, isRecord, messageOf } from "./record.ts";
+import { type Entries, isRecord, messageOf, refuseTooDeep } from "./record.ts";
 import { isCertain, isObjectShape, readShape, sampleOfObject } from "./shape.ts";
 
 const SHOWN = "with every block shown: ";
@@ -65,6 +65,7 @@ function tryOut(what: string, run: () => unknown): void {
  * @throws Error with the place in the definition
  */
 export function check(source: Source, shape: unknown, themeFile?: Source): void {
+  refuseTooDeep(shape, "shape");
   const known = readShape(shape);
   if (!isObjectShape(known)) {
     throw new Error("shape: the data of a document is an object of members");

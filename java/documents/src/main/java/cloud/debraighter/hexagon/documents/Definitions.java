@@ -112,7 +112,7 @@ final class Definitions {
   }
 
   private static Void text(Object template, Known known) {
-    Matcher matcher = Documents.FILLED.matcher(Values.text(template));
+    Matcher matcher = Documents.placeholders(Values.text(template));
     while (matcher.find()) {
       boolean mark = known != null && known.band() && MARKS.contains(matcher.group(1));
       if (!mark) expression(matcher.group(1), known);
@@ -127,7 +127,7 @@ final class Definitions {
       return;
     }
     // A bracket that is never closed is a text, as the build shows it.
-    Matcher matcher = Documents.FILLED.matcher(Values.text(source));
+    Matcher matcher = Documents.placeholders(Values.text(source));
     while (matcher.find()) expression(matcher.group(1), known);
   }
 

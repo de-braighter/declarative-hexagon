@@ -34,8 +34,8 @@ class ConformanceTest {
   private static final Path CASES_FILE = Path.of("../../conformance/documents/cases.json");
   private static final Path DEFINITION_SCHEMA = Path.of("../../schema/document.schema.json");
   private static final Path MODEL_SCHEMA = Path.of("../../schema/document-model.schema.json");
-  private static final int CASES = 96;
-  private static final int CORE_CASES = 76;
+  private static final int CASES = 104;
+  private static final int CORE_CASES = 84;
 
   private static List<Map<String, Object>> cases() throws IOException {
     return JSON.readValue(CASES_FILE.toFile(), new TypeReference<>() {});

@@ -29,6 +29,8 @@ public final class Documents {
   private static final Pattern PLACED = Pattern.compile("^(body|header|footer)\\b");
   static final Pattern FILLED = Pattern.compile("\\{([^}]*)\\}");
   private static final Pattern INLINE = Pattern.compile("\\{[^}]*\\}|\\*\\*|\\*");
+  /** Past the last closing bracket a line holds no placeholder, only marks of a look and words. */
+  private static final Pattern LOOK = Pattern.compile("\\*\\*|\\*");
   /** What a line may hold: every sign but those that end a line for the reference. */
   private static final String IN_LINE = "[^\\n\\r\\u2028\\u2029]";
   private static final Pattern HEADING = Pattern.compile("^(#{1,3}) (" + IN_LINE + "+)$");
@@ -69,6 +71,7 @@ public final class Documents {
     Map<String, Object> own = opened.own();
     Map<String, Object> base = opened.base();
     Map<String, Object> look = opened.look();
+    Values.refuseTooDeep(data, "data");
     Scope root = new Scope(data != null ? data : own.get("data") instanceof Map<?, ?> inline ? Values.object(inline) : Map.of(), null);
     Context context = new Context(look, images, null);
     String title = at("title", () -> filled(own.get("title") == null ? "" : Values.text(own.get("title")), root, context));
@@ -108,6 +111,8 @@ public final class Documents {
   private record Opened(Map<String, Object> own, Map<String, Object> base, Map<String, Object> look) {}
 
   private static Opened opened(Object written, Object themeFile, Shape shape) {
+    Values.refuseTooDeep(written, "definition");
+    Values.refuseTooDeep(themeFile, "theme");
     Object definition = Values.ordered(written);
     Object theme = Values.ordered(themeFile);
     if (!(definition instanceof Map<?, ?> given)) throw new IllegalArgumentException("a document needs title and body");
@@ -138,6 +143,7 @@ public final class Documents {
    * @throws IllegalArgumentException with the place in the definition
    */
   static void check(Object written, Shape shape) {
+    Values.refuseTooDeep(written, "definition");
     Object definition = Values.ordered(written);
     if (!(definition instanceof Map<?, ?> given)) throw new IllegalArgumentException("a document needs title and body");
     Map<String, Object> own = Values.object(given);
@@ -260,9 +266,10 @@ public final class Documents {
       if (piece.length() > 0) parts.set(parts.size() - 1, Values.trimmed(piece.toString()));
       piece.setLength(0);
     };
+    int closed = closedLength(line);
     for (int at = 0; at < line.length(); at++) {
       char sign = line.charAt(at);
-      int end = sign == '{' ? line.indexOf('}', at) : -1;
+      int end = sign == '{' && at < closed ? line.indexOf('}', at) : -1;
       if (sign == '|') {
         close.run();
         parts.add("");
@@ -513,20 +520,39 @@ public final class Documents {
   }
 
   private static String filled(String template, Scope scope, Context context) {
-    return FILLED.matcher(template).replaceAll(match -> Matcher.quoteReplacement(fill(match.group(1), scope, context)));
+    int closed = closedLength(template);
+    return FILLED.matcher(template.substring(0, closed)).replaceAll(match -> Matcher.quoteReplacement(fill(match.group(1), scope, context)))
+        + template.substring(closed);
   }
 
   /** The runs of one line. Neighbours of one look are one run, so the model does not show where a value was filled in. */
   private static List<Object> runs(String line, Scope scope, Context context) {
     List<Object> runs = new ArrayList<>();
     boolean[] look = new boolean[2]; // bold, italic
-    Matcher matcher = INLINE.matcher(line);
+    int closed = closedLength(line);
+    runs(runs, look, INLINE, line.substring(0, closed), scope, context);
+    runs(runs, look, LOOK, line.substring(closed), scope, context);
+    return runs;
+  }
+
+  /** Where the last closing bracket of a text ends. No placeholder starts past it, and a search there would read the rest once for each opening bracket. */
+  static int closedLength(String text) {
+    return text.lastIndexOf('}') + 1;
+  }
+
+  /** The placeholders of a text, found in its closed part alone. */
+  static Matcher placeholders(String text) {
+    return FILLED.matcher(text.substring(0, closedLength(text)));
+  }
+
+  private static void runs(List<Object> runs, boolean[] look, Pattern marks, String line, Scope scope, Context context) {
+    Matcher matcher = marks.matcher(line);
     int from = 0;
     while (true) {
       boolean found = matcher.find();
       String plain = line.substring(from, found ? matcher.start() : line.length());
       if (!plain.isEmpty()) push(runs, plain, null, look);
-      if (!found) return runs;
+      if (!found) return;
       String mark = matcher.group();
       from = matcher.end();
       if (mark.equals("**")) look[0] = !look[0];

@@ -10,7 +10,18 @@ import { isRecord, isWholeNumber } from "./record.ts";
 export type Labelled = { label: string; source: string };
 
 /** A value in a text, written as {expression}. */
-export const PLACEHOLDER = /\{([^}]*)\}/g;
+const PLACEHOLDER = /\{([^}]*)\}/g;
+/**
+ * Where the last closing bracket of a text ends. No placeholder starts past it, and a search there
+ * would read the rest of the text once for each opening bracket.
+ */
+export const closedLengthOf = (text: string): number => text.lastIndexOf("}") + 1;
+
+/** The expressions of the placeholders of a text, in their order. */
+export function placeholdersOf(text: string): string[] {
+  const closed = text.slice(0, closedLengthOf(text));
+  return Array.from(closed.matchAll(PLACEHOLDER), ([, source = ""]) => source);
+}
 export const hasPlaceholder = (source: string): boolean => source.includes("{");
 
 function refuseAWholeNumber(label: string): void {
@@ -57,8 +68,11 @@ export function shownValueOf(source: string, scope: Scope, context: Context): st
 }
 
 /** A text with each {expression} replaced by what it shows. */
-export const filledText = (text: string, scope: Scope, context: Context): string =>
-  text.replace(PLACEHOLDER, (_whole, source: string) => shownValueOf(source, scope, context));
+export function filledText(text: string, scope: Scope, context: Context): string {
+  const closedLength = closedLengthOf(text);
+  const shownOf = (_whole: string, source: string): string => shownValueOf(source, scope, context);
+  return text.slice(0, closedLength).replace(PLACEHOLDER, shownOf) + text.slice(closedLength);
+}
 
 /** The cell of an expression, or of a text with placeholders, which is a text. */
 export function cellOfSource(source: string, scope: Scope, context: Context): Cell {
