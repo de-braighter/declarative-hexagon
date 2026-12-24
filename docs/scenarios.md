@@ -66,7 +66,7 @@ The same file describes what people do on the [page](ui.md). A test plays the sc
 CHROME=/usr/bin/google-chrome mvn test -pl examples -am -Dtest=PageScenariosTest -Dsurefire.failIfNoSpecifiedTests=false   # in java/
 ```
 
-Without the variable `CHROME` this test does not run. The [driver](../java/examples/src/test/java/cloud/debraighter/hexagon/examples/PageVisit.java) is part of the tests and knows the names of the open page. For a page of your own, implement `Scenarios.Way`.
+Without the variable `CHROME` this test does not run. The [driver](../java/examples/src/test/java/cloud/debraighter/hexagon/examples/PageVisit.java) is part of the tests. It goes by the names that a view declares, so it also drives [another page](ui.md#another-page) with `PAGE=folder`. For a page that names things differently, implement `Scenarios.Way`.
 
 ## Limits
 
