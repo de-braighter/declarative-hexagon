@@ -4,7 +4,7 @@
 <rect width="1240" height="790" fill="#ffffff"/>
 <text x="24" y="40" font-size="24" fill="#1f2937" font-weight="700" text-anchor="start">Pattern: events</text>
 <text x="24" y="66" font-size="14" fill="#4b5563" font-weight="400" text-anchor="start">The same use case, driven by a call or by a message. And after a change, a message goes out. Adapters are added, the use case stays.</text>
-<polygon points="470,330 545,170 695,170 770,330 695,490 545,490" fill="#e4f5ee" stroke="#047857" stroke-width="2"/>
+<polygon points="460,330 540,191.44 700,191.44 780,330 700,468.56 540,468.56" fill="#e4f5ee" stroke="#047857" stroke-width="2"/>
 <text x="620" y="118" font-size="17" fill="#047857" font-weight="700" text-anchor="middle">Use case</text>
 <text x="620" y="138" font-size="12.5" fill="#4b5563" font-weight="400" text-anchor="middle">approve</text>
 <text x="620" y="262" font-size="14" fill="#1f2937" font-weight="600" text-anchor="middle">one use case</text>
@@ -47,16 +47,16 @@
 <text x="1150" y="431" font-size="16" fill="#ffffff" font-weight="700" text-anchor="middle">Broker</text>
 <line x1="152" y1="235" x2="183" y2="235" stroke="#6b7280" stroke-width="1.5" marker-end="url(#a)"/>
 <line x1="152" y1="425" x2="183" y2="425" stroke="#6b7280" stroke-width="1.5" marker-end="url(#a)"/>
-<line x1="395" y1="260" x2="462" y2="323" stroke="#6b7280" stroke-width="1.5" marker-end="url(#a)"/>
-<line x1="395" y1="400" x2="462" y2="337" stroke="#6b7280" stroke-width="1.5" marker-end="url(#a)"/>
-<line x1="778" y1="323" x2="843" y2="260" stroke="#6b7280" stroke-width="1.5" marker-end="url(#a)"/>
-<line x1="778" y1="337" x2="843" y2="400" stroke="#6b7280" stroke-width="1.5" marker-end="url(#a)"/>
+<line x1="395" y1="260" x2="452" y2="323" stroke="#6b7280" stroke-width="1.5" marker-end="url(#a)"/>
+<line x1="395" y1="400" x2="452" y2="337" stroke="#6b7280" stroke-width="1.5" marker-end="url(#a)"/>
+<line x1="788" y1="323" x2="843" y2="260" stroke="#6b7280" stroke-width="1.5" marker-end="url(#a)"/>
+<line x1="788" y1="337" x2="843" y2="400" stroke="#6b7280" stroke-width="1.5" marker-end="url(#a)"/>
 <line x1="1055" y1="235" x2="1086" y2="235" stroke="#6b7280" stroke-width="1.5" marker-end="url(#a)"/>
 <line x1="1055" y1="425" x2="1086" y2="425" stroke="#6b7280" stroke-width="1.5" marker-end="url(#a)"/>
-<circle cx="470" cy="330" r="7" fill="#ffffff" stroke="#047857" stroke-width="2"/>
-<circle cx="770" cy="330" r="7" fill="#ffffff" stroke="#047857" stroke-width="2"/>
-<text x="484" y="334.5" font-size="12" fill="#047857" font-weight="600" text-anchor="start">driving port</text>
-<text x="756" y="334.5" font-size="12" fill="#047857" font-weight="600" text-anchor="end">driven port</text>
+<circle cx="460" cy="330" r="7" fill="#ffffff" stroke="#047857" stroke-width="2"/>
+<circle cx="780" cy="330" r="7" fill="#ffffff" stroke="#047857" stroke-width="2"/>
+<text x="474" y="334.5" font-size="12" fill="#047857" font-weight="600" text-anchor="start">driving port</text>
+<text x="766" y="334.5" font-size="12" fill="#047857" font-weight="600" text-anchor="end">driven port</text>
 <rect x="24" y="555" width="580" height="215" rx="12" fill="#f3f4f6"/>
 <text x="42" y="583" font-size="14" fill="#1f2937" font-weight="700" text-anchor="start">Declared in weave.yaml: only what differs</text>
 <text x="42" y="609" font-size="12.5" fill="#111827" font-weight="400" text-anchor="start" class="m" xml:space="preserve">openapi:  openapi.yaml       # calls</text>
