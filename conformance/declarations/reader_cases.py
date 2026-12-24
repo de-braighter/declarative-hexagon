@@ -56,6 +56,8 @@ def cases():
          weave(fitting, contract=contract(ID, "id: { type: string, readOnly: 1 }"))),
         ("context-decimal", "a context fact 24.0 is a decimal, not an integer",
          weave(FITTING.format(source="context.limit"), limit="24.0")),
+        ("context-precise", "a context fact of 24.000000000000000001 is no whole number",
+         weave(FITTING.format(source="context.limit"), limit="24.000000000000000001")),
         ("context-huge", "a context fact of 20 digits keeps every digit",
          weave(FITTING.format(source="context.limit"), limit="12345678901234567890")),
     ]

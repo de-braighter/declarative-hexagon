@@ -1,4 +1,10 @@
-import { textAt as coreTextAt, type Entry, isTrueAt, type Json } from "@de-braighter/hexagon-core";
+import {
+  textAt as coreTextAt,
+  type Entry,
+  isDecimalAt,
+  isTrueAt,
+  type Json,
+} from "@de-braighter/hexagon-core";
 import { InvalidRule } from "../invalid.ts";
 import { Rational } from "../rational.ts";
 import { Kind } from "../type.ts";
@@ -77,6 +83,10 @@ export function isRequiredIn(entry: Entry, property: string): boolean {
   const required = jsonAt(entry.schema, "required");
   return Array.isArray(required) && required.some((name: Json) => textOfJson(name) === property);
 }
+
+/** The type of a fixed fact of the weave file, as Java names it: 24.0 is a decimal, so a number. */
+export const kindAt = (holder: Json | undefined, name: string): Kind =>
+  isDecimalAt(holder, name) ? Kind.number : kindOf(jsonAt(holder, name) ?? null);
 
 /** The type a fixed fact of the weave file has, as Java names it for a JsonLogic input. */
 export function kindOf(fact: Json): Kind {

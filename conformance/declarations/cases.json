@@ -1437,6 +1437,13 @@
       "answer": "answers/reader-context-decimal.json"
     },
     {
+      "name": "reader: context-precise: a context fact of 24.000000000000000001 is no whole number",
+      "input": {
+        "weave": "conformance/declarations/fixtures/reader/context-precise/weave.yaml"
+      },
+      "answer": "answers/reader-context-precise.json"
+    },
+    {
       "name": "reader: context-huge: a context fact of 20 digits keeps every digit",
       "input": {
         "weave": "conformance/declarations/fixtures/reader/context-huge/weave.yaml"

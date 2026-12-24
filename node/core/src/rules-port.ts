@@ -1,5 +1,5 @@
 import type { Entry } from "./contract-entry.ts";
-import type { Json } from "./json.ts";
+import type { Json, JsonObject } from "./json.ts";
 import type { Parts, RuleBinding } from "./resource.ts";
 import { Refused } from "./weave-file.ts";
 
@@ -11,7 +11,8 @@ export interface RuleFiles {
   readonly archive?: string;
   /** The schemas that rules may name, by their name, such as openapi. */
   readonly schemas: ReadonlyMap<string, string>;
-  readonly context: ReadonlyMap<string, Json>;
+  /** The fixed facts of the weave file, as it holds them. */
+  readonly context: JsonObject;
   readonly weave: string;
 }
 

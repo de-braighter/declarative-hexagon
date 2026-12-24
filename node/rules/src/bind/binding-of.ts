@@ -1,4 +1,4 @@
-import type { Entry, Json } from "@de-braighter/hexagon-core";
+import type { Entry, JsonObject } from "@de-braighter/hexagon-core";
 import type { Composition } from "../compositions.ts";
 import { require } from "../invalid.ts";
 import type { Plan } from "../plan.ts";
@@ -15,7 +15,7 @@ export interface CompiledRules {
   readonly definitions: ReadonlyMap<string, Plan>;
   readonly compositions: ReadonlyMap<string, Composition>;
   readonly versions?: VersionedRules;
-  readonly context: ReadonlyMap<string, Json>;
+  readonly context: JsonObject;
   readonly weave: string;
   readonly archive?: string;
 }

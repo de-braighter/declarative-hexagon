@@ -1,6 +1,16 @@
 import type { ValidateFunction } from "ajv";
 import { Ajv2020 } from "ajv/dist/2020.js";
-import { elementTextsOf, isList, type Json, memberOf, membersOf, textAt, textOf } from "./json.ts";
+import {
+  elementTextsOf,
+  isList,
+  isObject,
+  type Json,
+  type JsonObject,
+  memberOf,
+  membersOf,
+  textAt,
+  textOf,
+} from "./json.ts";
 import { schemaOf } from "./openapi.ts";
 import { WEAVE, yamlOf } from "./yaml-file.ts";
 
@@ -59,7 +69,8 @@ export type FileKey = (typeof FileKey)[keyof typeof FileKey];
 
 export interface WeaveFile {
   readonly files: Partial<Record<FileKey, string>>;
-  readonly context: ReadonlyMap<string, Json>;
+  /** The fixed facts, as the file holds them, so a fact written as 24.0 stays a decimal. */
+  readonly context: JsonObject;
   readonly delegates?: Delegates;
   /** Every resource that the file weaves, also one that says nothing. */
   readonly resources: ReadonlyMap<string, Special>;
@@ -103,7 +114,7 @@ export const weaveFileOf = (file: string): WeaveFile => {
   }
   return {
     files,
-    context: new Map(membersOf(memberOf(tree, "context"))),
+    context: contextOf(memberOf(tree, "context")),
     ...delegatesPart(memberOf(tree, "delegates")),
     resources: new Map(
       membersOf(memberOf(tree, "resources")).map(([path, special]) => [path, specialOf(special)]),
@@ -169,3 +180,5 @@ const transitionOf = (value: Json): Transition => {
 };
 
 const useOf = (value: Json): Use => ({ use: textAt(value, "use"), ...optionalText(value, "at") });
+
+const contextOf = (value: Json | undefined): JsonObject => (isObject(value) ? value : {});
