@@ -67,7 +67,11 @@ public final class InventedPersons implements SignIn {
   @Override
   public Person person(Request request) {
     refuseProxies(request);
-    String name = chosen(request);
+    return person(chosen(request));
+  }
+
+  /** The person with this name, or null. */
+  Person person(String name) {
     Set<String> own = name == null ? null : roles.get(name);
     if (own == null) return null;
     return new Person() {

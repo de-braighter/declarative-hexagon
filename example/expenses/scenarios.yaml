@@ -1,0 +1,54 @@
+# yaml-language-server: $schema=../../schema/scenarios.schema.json
+# What the application promises, in the words of the people who use it:
+# Start --scenarios example/expenses/scenarios.yaml example/expenses/weave.yaml
+persons: persons.yaml
+
+scenarios:
+  An expense goes from staff to lead to finance:
+    - { as: Sam, do: create, at: /expenses, with: { title: Train, amount: 12.5 }, name: train, then: { status: open } }
+    - { as: Sam, do: approve, item: train, refused: 403 }
+    - { as: Lea, do: approve, item: train, then: { status: approved } }
+    - { as: Lea, do: pay, item: train, refused: 403 }        # paying needs both roles
+    - { as: Fay, do: pay, item: train, refused: 403 }
+    - { as: Kim, do: pay, item: train, then: { status: paid, amount: 12.5 } }
+
+  Nobody pays what is not approved:
+    - { as: Sam, do: create, at: /expenses, with: { title: Hotel, amount: 90 }, name: hotel }
+    - { as: Kim, do: pay, item: hotel, refused: 409 }
+    - { as: Lea, do: approve, item: hotel }
+    - { as: Lea, do: approve, item: hotel, refused: 409 }    # once is enough
+    - { as: Kim, do: pay, item: hotel }
+    - { as: Kim, do: pay, item: hotel, refused: 409 }
+    - { as: Lea, do: approve, item: hotel, refused: 409 }
+
+  Staff corrects an expense and takes it back:
+    - { as: Sam, do: create, at: /expenses, with: { title: Taxi, amount: 30 }, name: taxi }
+    - { as: Lea, do: update, item: taxi, with: { amount: 3 }, refused: 403 }
+    - { as: Sam, do: update, item: taxi, with: { amount: 35 }, then: { title: Taxi, amount: 35, status: open } }
+    - { as: Fay, do: delete, item: taxi, refused: 403 }
+    - { as: Sam, do: delete, item: taxi }
+    - { as: Sam, do: read, item: taxi, refused: 404 }
+    - { as: Lea, do: list, at: /expenses, then: [] }
+
+  An expense has a title and an amount:
+    - { as: Sam, do: create, at: /expenses, with: { amount: 5 }, refused: { status: 400, property: title } }
+    - { as: Sam, do: create, at: /expenses, with: { title: "", amount: 5 }, refused: { status: 400, property: title } }
+    - { as: Sam, do: create, at: /expenses, with: { title: Nothing, amount: 0 }, refused: { status: 400, property: amount } }
+    - { as: Sam, do: create, at: /expenses, with: { title: Cent, amount: 0.01 }, name: cent }
+    - { as: Sam, do: update, item: cent, with: { amount: -1 }, refused: { status: 400, property: amount } }
+
+  Everybody who works here sees the expenses:
+    - { as: Sam, do: create, at: /expenses, with: { title: Train, amount: 12.5 }, name: train }
+    - { as: Lea, do: create, at: /expenses, with: { title: Car, amount: 1 }, refused: 403 }
+    - { as: Lea, do: list, at: /expenses, then: [train] }
+    - { as: Fay, do: list, at: /expenses, then: [train] }
+    - { as: Guest, do: list, at: /expenses, refused: 403 }
+    - { as: Guest, do: read, item: train, then: { title: Train } }   # reading one needs no role
+    - { do: read, item: train, refused: 401 }
+    - { do: list, at: /expenses, refused: 401 }
+
+  Everybody may read the policies:
+    - { as: Sam, do: create, at: /policies, with: { title: Mine }, refused: 403 }
+    - { as: Lea, do: create, at: /policies, with: { title: Second class }, name: rule }
+    - { do: list, at: /policies, then: [rule] }
+    - { do: read, item: rule, then: { title: Second class } }

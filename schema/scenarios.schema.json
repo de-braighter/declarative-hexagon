@@ -1,0 +1,67 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/de-braighter/declarative-hexagon/schema/scenarios.schema.json",
+  "title": "Scenarios",
+  "description": "What people do with an application, and what comes of it. The same in every language.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["scenarios"],
+  "properties": {
+    "persons": {
+      "description": "Path of a file with the persons and their roles, relative to this file. Without it nobody signs in.",
+      "type": "string",
+      "minLength": 1
+    },
+    "scenarios": {
+      "description": "The steps by the name of the scenario. Each one begins with an empty application.",
+      "type": "object",
+      "minProperties": 1,
+      "additionalProperties": { "type": "array", "minItems": 1, "items": { "$ref": "#/$defs/step" } }
+    }
+  },
+  "$defs": {
+    "step": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["do"],
+      "properties": {
+        "as": { "description": "Who acts, a name of the persons. Without it somebody who is not signed in.", "type": "string" },
+        "do": { "description": "create, list, read, update, delete or an action of the contract.", "type": "string" },
+        "at": { "description": "The path of a resource, to create an item there or to list the items.", "type": "string" },
+        "item": { "description": "The name of an item from a step before.", "type": "string" },
+        "with": {
+          "description": "What is entered: the properties of an item, the input of an action or the search of a list. An update keeps what is not named, and null empties it. { item: name } stands for the id of an item.",
+          "type": "object",
+          "additionalProperties": {
+            "anyOf": [
+              { "type": ["string", "number", "boolean", "null"] },
+              { "type": "object", "additionalProperties": false, "required": ["item"], "properties": { "item": { "type": "string" } } }
+            ]
+          }
+        },
+        "name": { "description": "A name for the new item, for the steps after this one.", "type": "string" },
+        "then": {
+          "description": "What the answer holds: some properties of the item, where null means that there is none, or the names of all items of a list. Their order counts if the step sorts.",
+          "anyOf": [
+            { "type": "array", "items": { "type": "string" } },
+            { "type": "object", "minProperties": 1 }
+          ]
+        },
+        "refused": {
+          "description": "That the application says no, by the status of its answer, and if wanted at which property.",
+          "anyOf": [
+            { "$ref": "#/$defs/status" },
+            {
+              "type": "object",
+              "additionalProperties": false,
+              "required": ["status", "property"],
+              "properties": { "status": { "$ref": "#/$defs/status" }, "property": { "type": "string" } }
+            }
+          ]
+        }
+      },
+      "not": { "anyOf": [ { "required": ["at", "item"] }, { "required": ["refused", "then"] }, { "required": ["refused", "name"] } ] }
+    },
+    "status": { "type": "integer", "minimum": 400, "maximum": 499 }
+  }
+}
