@@ -43,4 +43,17 @@ class ShapeTest {
     assertEquals("body[1]: \"number.year\" is not in the shape of the data", mistakeOf("{number.year}"));
     assertEquals("body[1]: \"customer\" is not a list in the shape of the data", mistakeOf(Map.of("each", "customer", "body", List.of("x"))));
   }
+
+  /** JavaScript moves a key that is a whole number before the others, so the reference meets the mistakes in that order. */
+  @Test
+  void aKeyThatIsAWholeNumberIsReadBeforeTheOthersAsTheReferenceReadsIt() {
+    Map<String, Object> shape = new java.util.LinkedHashMap<>();
+    shape.put("b", "worse");
+    shape.put("10", "bad");
+    shape.put("9", "bad");
+    shape.put("01", "bad");
+    assertEquals(List.of("9", "10", "b", "01"), List.copyOf(((Map<?, ?>) Values.ordered(shape)).keySet()));
+    String mistake = assertThrows(IllegalArgumentException.class, () -> Documents.check(definition("x"), shape, null, null)).getMessage();
+    assertEquals("shape.9: expected text, number, boolean, day, each with ? where the data may hold none, an object of members, [row] or any", mistake);
+  }
 }

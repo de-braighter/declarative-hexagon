@@ -107,7 +107,9 @@ public final class Documents {
   /** A definition as far as it is read without data: its own entries, those of its theme, and the look. */
   private record Opened(Map<String, Object> own, Map<String, Object> base, Map<String, Object> look) {}
 
-  private static Opened opened(Object definition, Object theme, Shape shape) {
+  private static Opened opened(Object written, Object themeFile, Shape shape) {
+    Object definition = Values.ordered(written);
+    Object theme = Values.ordered(themeFile);
     if (!(definition instanceof Map<?, ?> given)) throw new IllegalArgumentException("a document needs title and body");
     Map<String, Object> own = Values.object(given);
     only(own, concat(List.of("title", "theme", "data", "body"), LAYOUT), "document");
@@ -135,7 +137,8 @@ public final class Documents {
    * @param shape what the data of the document holds, or null to judge the computation alone
    * @throws IllegalArgumentException with the place in the definition
    */
-  static void check(Object definition, Shape shape) {
+  static void check(Object written, Shape shape) {
+    Object definition = Values.ordered(written);
     if (!(definition instanceof Map<?, ?> given)) throw new IllegalArgumentException("a document needs title and body");
     Map<String, Object> own = Values.object(given);
     only(own, concat(List.of("title", "theme", "data", "body"), LAYOUT), "document");
@@ -183,7 +186,7 @@ public final class Documents {
     }
     only(page, List.of("size", "landscape", "margin"), "page");
     if (!"A4".equals(page.get("size")) && !"LETTER".equals(page.get("size"))) {
-      throw new IllegalArgumentException("size \"" + page.get("size") + "\" is unknown, allowed: A4, LETTER");
+      throw new IllegalArgumentException("size \"" + Values.text(page.get("size")) + "\" is unknown, allowed: A4, LETTER");
     }
     List<?> sides = page.get("margin") instanceof List<?> list ? list : java.util.Collections.singletonList(page.get("margin"));
     if (!MARGIN_FORMS.contains(sides.size()) || sides.stream().anyMatch(side -> !(side instanceof Number number) || number.doubleValue() < 0)) {
@@ -434,6 +437,18 @@ public final class Documents {
     return block("fields", "rows", rows);
   }
 
+  /** The cells of one row. The columns that show a path are read first, as the reference reads them, so both meet the mistakes of a row in one order. */
+  private static List<Cell> cellsOfRow(List<Named> columns, Scope row, Context context) {
+    Cell[] cells = new Cell[columns.size()];
+    for (int i = 0; i < cells.length; i++) if (showsAPath(columns.get(i))) cells[i] = cell(columns.get(i).source(), row, context);
+    for (int i = 0; i < cells.length; i++) if (cells[i] == null) cells[i] = cell(columns.get(i).source(), row, context);
+    return new ArrayList<>(List.of(cells));
+  }
+
+  private static boolean showsAPath(Named column) {
+    return !column.source().contains("{") && Expression.read(column.source()).expression() instanceof Expression.Path;
+  }
+
   /** The table as one block, or none: an empty list without columns names no column, and a table of none is no table. */
   private static List<Object> table(Map<String, Object> item, Scope scope, Context context) {
     String list = Values.text(item.get("table"));
@@ -447,7 +462,7 @@ public final class Documents {
     List<List<Cell>> rows = new ArrayList<>();
     for (Map<String, Object> values : data) {
       Scope row = new Scope(values, scope);
-      rows.add(new ArrayList<>(columns.stream().map(column -> cell(column.source(), row, context)).toList()));
+      rows.add(cellsOfRow(columns, row, context));
     }
     // One column has one number format: a single decimal makes the whole column decimal.
     for (int i = 0; i < columns.size(); i++) {

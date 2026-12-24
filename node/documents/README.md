@@ -36,7 +36,7 @@ The package has no dependency at run time and its sources use no global of Node.
 Its code was written anew here in small named parts, and its behaviour was kept: the 96 cases are answered byte for byte as before, and 70,000 mutated definitions gave the same model or the same refusal from the old build and the new one.
 One input changed since: the example of an invoice named a theme file, which no definition can.
 
-`check`, `judge` with a shape and the 43 cases of the check are new here. They were drafted for portloom and never released there.
+`check`, `judge` with a shape and the cases of the check are new here. They were drafted for portloom and never released there.
 
 ## The text of a number and a day
 

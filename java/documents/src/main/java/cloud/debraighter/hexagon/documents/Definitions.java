@@ -122,12 +122,13 @@ final class Definitions {
 
   /** What a field, a column or a total shows. It is no text of the page, so {page} is a path here, as it is for the build. */
   private static void value(Object source, Known known) {
-    Matcher matcher = Documents.FILLED.matcher(Values.text(source));
-    if (!matcher.find()) {
+    if (!Values.text(source).contains("{")) {
       expression(source, known);
       return;
     }
-    do expression(matcher.group(1), known); while (matcher.find());
+    // A bracket that is never closed is a text, as the build shows it.
+    Matcher matcher = Documents.FILLED.matcher(Values.text(source));
+    while (matcher.find()) expression(matcher.group(1), known);
   }
 
   private static void values(Object given, Known known) {

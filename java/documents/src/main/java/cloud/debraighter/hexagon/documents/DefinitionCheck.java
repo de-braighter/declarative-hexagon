@@ -35,7 +35,8 @@ final class DefinitionCheck {
   static void tryOut(String what, Runnable build) {
     try {
       build.run();
-    } catch (IllegalArgumentException e) {
+    } catch (RuntimeException e) {
+      // Whatever a trial fails with, also a loader of images, is a refusal of that trial.
       throw new IllegalArgumentException(what + e.getMessage(), e);
     }
   }

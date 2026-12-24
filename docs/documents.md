@@ -101,7 +101,9 @@ a value by its kind (`text`, `number`, `boolean`, `day`), with `?` where the dat
 
 A build that knows the shape reads a value that the item leaves out as no value. Without a shape, a path that the item lacks is refused, since it may be a typing mistake.
 
-[43 cases](../conformance/documents/check-cases.json) say what `check` refuses, and both implementations answer them word for word: in Java `Documents.check(definition, shape, theme, images)` takes the same shape.
+[76 cases](../conformance/documents/check-cases.json) say what `check` refuses, and both implementations answer them word for word: in Java `Documents.check(definition, shape, theme, images)` takes the same shape.
+The cases cannot hold a key that is a whole number out of its place, since JavaScript moves such a key before the others when it reads a file. Java reads a definition and a shape in that order too, and a test of its own holds that.
+An expression may nest brackets, calls and signs 100 deep; deeper, both refuse it with the same words.
 The start of a Java application still judges against the contract, whose shape names no value that may be none. There the trial with the required properties alone finds a comparison of such a value, and not the reading before it.
 The builder for Node.js also knows the definitions that compute, which portloom's own runtime took. A host of this project builds with the core.
 

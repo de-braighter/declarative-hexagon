@@ -41,15 +41,19 @@ final class DataShape implements Shape {
   }
 
   /** Reads a shape where it enters, such as from a file, and names the place of what is none. */
-  static DataShape read(Object raw, String where) {
+  static DataShape read(Object written, String where) {
+    return readOrdered(Values.ordered(written), where);
+  }
+
+  private static DataShape readOrdered(Object raw, String where) {
     if (raw instanceof String text && (text.equals(OPEN) || SAMPLES.containsKey(kind(text)))) return new DataShape(text, null, null);
     if (raw instanceof List<?> list) {
       if (list.size() != 1) throw new IllegalArgumentException(where + ": a list is written as [row], with the shape of one row");
-      return new DataShape(null, null, read(list.get(0), where + "[]"));
+      return new DataShape(null, null, readOrdered(list.get(0), where + "[]"));
     }
     if (!(raw instanceof Map<?, ?> map)) throw new IllegalArgumentException(where + EXPECTED);
     Map<String, DataShape> members = new LinkedHashMap<>();
-    map.forEach((name, member) -> members.put(String.valueOf(name), read(member, where + "." + name)));
+    map.forEach((name, member) -> members.put(String.valueOf(name), readOrdered(member, where + "." + name)));
     return new DataShape(null, members, null);
   }
 

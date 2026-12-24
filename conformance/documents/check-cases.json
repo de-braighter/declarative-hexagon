@@ -1200,5 +1200,571 @@
    "total": "number"
   },
   "error": "with every block shown: footer[1]: format \"money\" needs a number, not \"Text\""
+ },
+ {
+  "name": "check-field-with-a-bracket-never-closed",
+  "definition": {
+   "title": "T",
+   "body": [
+    {
+     "fields": {
+      "Note": "see {name"
+     }
+    }
+   ]
+  },
+  "shape": {
+   "name": "text"
+  },
+  "error": null
+ },
+ {
+  "name": "check-row-reads-its-paths-first",
+  "definition": {
+   "title": "T",
+   "body": [
+    {
+     "table": "lines",
+     "columns": {
+      "A": "'x' | money",
+      "B": "text | money"
+     }
+    }
+   ]
+  },
+  "shape": {
+   "lines": [
+    {
+     "text": "text"
+    }
+   ]
+  },
+  "error": "body[1]: format \"money\" needs a number, not \"Text\""
+ },
+ {
+  "name": "check-page-size-is-no-text",
+  "definition": {
+   "title": "T",
+   "theme": {
+    "page": {
+     "size": [
+      "A4"
+     ]
+    }
+   },
+   "body": "x"
+  },
+  "shape": {
+   "name": "text"
+  },
+  "error": "page: size \"A4\" is unknown, allowed: A4, LETTER"
+ },
+ {
+  "name": "check-brackets-nested-too-deep",
+  "definition": {
+   "title": "T",
+   "body": "{((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((name))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))}"
+  },
+  "shape": {
+   "name": "text"
+  },
+  "error": "body[1]: expression \"((((((((((((((((((((((((((((((((((((((((…\": nested too deep"
+ },
+ {
+  "name": "check-brackets-nested-as-deep-as-allowed",
+  "definition": {
+   "title": "T",
+   "body": "{(((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((name)))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))}"
+  },
+  "shape": {
+   "name": "text"
+  },
+  "error": null
+ },
+ {
+  "name": "check-signs-nested-too-deep",
+  "definition": {
+   "title": "T",
+   "body": "{----------------------------------------------------------------------------------------------------1}"
+  },
+  "shape": {
+   "name": "text"
+  },
+  "error": "body[1]: expression \"----------------------------------------…\": nested too deep"
+ },
+ {
+  "name": "check-fault-for-the-least-data",
+  "definition": {
+   "title": "T",
+   "body": [
+    {
+     "table": "qty",
+     "totals": {
+      "Value": "1"
+     }
+    }
+   ]
+  },
+  "shape": {
+   "qty": [
+    "number"
+   ]
+  },
+  "error": "for data that holds only what it must: body[1]: totals: there is no column \"Value\""
+ },
+ {
+  "name": "check-optional-value-on-the-right",
+  "definition": {
+   "title": "T",
+   "body": [
+    {
+     "if": "1 < total",
+     "text": "x"
+    }
+   ]
+  },
+  "shape": {
+   "total": "number?"
+  },
+  "error": "body[1]: \"1 < total\": \"total\" may hold no value; show the block only if it holds one, with if: total"
+ },
+ {
+  "name": "check-comparison-of-a-comparison-is-read",
+  "definition": {
+   "title": "T",
+   "body": [
+    {
+     "if": "nota > 1 > 2",
+     "text": "x"
+    }
+   ]
+  },
+  "shape": {
+   "name": "text"
+  },
+  "error": "body[1]: \"nota\" is not in the shape of the data"
+ },
+ {
+  "name": "check-optional-value-in-a-comparison-of-a-comparison",
+  "definition": {
+   "title": "T",
+   "body": [
+    {
+     "if": "total > 1 == flag",
+     "text": "x"
+    }
+   ]
+  },
+  "shape": {
+   "total": "number?",
+   "flag": "boolean"
+  },
+  "error": "body[1]: \"total > 1\": \"total\" may hold no value; show the block only if it holds one, with if: total"
+ },
+ {
+  "name": "check-two-conditions-hold-two-values",
+  "definition": {
+   "title": "T",
+   "body": [
+    {
+     "if": "a",
+     "body": [
+      {
+       "if": "b",
+       "body": [
+        {
+         "if": "a > 1",
+         "text": "x"
+        },
+        {
+         "if": "b > 1",
+         "text": "x"
+        }
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  "shape": {
+   "a": "number?",
+   "b": "number?"
+  },
+  "error": null
+ },
+ {
+  "name": "check-condition-with-a-format-holds-its-value",
+  "definition": {
+   "title": "T",
+   "body": [
+    {
+     "if": "total | money",
+     "body": [
+      {
+       "if": "total > 1",
+       "text": "x"
+      }
+     ]
+    }
+   ]
+  },
+  "shape": {
+   "total": "number?"
+  },
+  "error": null
+ },
+ {
+  "name": "check-condition-in-brackets-holds-its-value",
+  "definition": {
+   "title": "T",
+   "body": [
+    {
+     "if": "(total)",
+     "body": [
+      {
+       "if": "total > 1",
+       "text": "x"
+      }
+     ]
+    }
+   ]
+  },
+  "shape": {
+   "total": "number?"
+  },
+  "error": null
+ },
+ {
+  "name": "check-page-mark-in-a-row-of-a-band",
+  "definition": {
+   "title": "T",
+   "header": [
+    {
+     "each": "lines",
+     "text": "{t} {page}"
+    }
+   ],
+   "body": "x"
+  },
+  "shape": {
+   "lines": [
+    {
+     "t": "text"
+    }
+   ]
+  },
+  "error": null
+ },
+ {
+  "name": "check-open-part-in-a-list-builds-no-trial",
+  "definition": {
+   "title": "T",
+   "body": "{name | money}"
+  },
+  "shape": {
+   "name": "text",
+   "rows": [
+    {
+     "x": "any"
+    }
+   ]
+  },
+  "error": null
+ },
+ {
+  "name": "check-open-part-in-an-object-builds-no-trial",
+  "definition": {
+   "title": "T",
+   "body": "{name | money}"
+  },
+  "shape": {
+   "name": "text",
+   "o": {
+    "x": "any"
+   }
+  },
+  "error": null
+ },
+ {
+  "name": "check-fault-in-a-row-of-the-full-data",
+  "definition": {
+   "title": "T",
+   "body": [
+    {
+     "each": "lines",
+     "text": "{t | money}"
+    }
+   ]
+  },
+  "shape": {
+   "lines": [
+    {
+     "t": "text"
+    }
+   ]
+  },
+  "error": "body[1]: format \"money\" needs a number, not \"Text\""
+ },
+ {
+  "name": "check-fault-in-a-hidden-block-of-a-body",
+  "definition": {
+   "title": "T",
+   "body": [
+    {
+     "body": [
+      {
+       "if": "name == 'zzz'",
+       "text": "{name | money}"
+      }
+     ]
+    }
+   ]
+  },
+  "shape": {
+   "name": "text"
+  },
+  "error": "with every block shown: body[1].body[1]: format \"money\" needs a number, not \"Text\""
+ },
+ {
+  "name": "check-fault-in-a-hidden-block-of-a-row",
+  "definition": {
+   "title": "T",
+   "body": [
+    {
+     "row": [
+      [
+       {
+        "if": "name == 'zzz'",
+        "text": "{name | money}"
+       }
+      ],
+      "x"
+     ]
+    }
+   ]
+  },
+  "shape": {
+   "name": "text"
+  },
+  "error": "with every block shown: body[1].row[1][1]: format \"money\" needs a number, not \"Text\""
+ },
+ {
+  "name": "check-fault-in-a-hidden-block-of-a-first-page",
+  "definition": {
+   "title": "T",
+   "header": {
+    "first": [
+     {
+      "if": "name == 'zzz'",
+      "text": "{name | money}"
+     }
+    ],
+    "rest": "x"
+   },
+   "body": "x"
+  },
+  "shape": {
+   "name": "text"
+  },
+  "error": "with every block shown: header[1]: format \"money\" needs a number, not \"Text\""
+ },
+ {
+  "name": "check-fault-in-a-hidden-block-of-the-other-pages",
+  "definition": {
+   "title": "T",
+   "footer": {
+    "first": "x",
+    "rest": [
+     {
+      "if": "name == 'zzz'",
+      "text": "{name | money}"
+     }
+    ]
+   },
+   "body": "x"
+  },
+  "shape": {
+   "name": "text"
+  },
+  "error": "with every block shown: footer[1]: format \"money\" needs a number, not \"Text\""
+ },
+ {
+  "name": "check-each-of-an-open-part",
+  "definition": {
+   "title": "T",
+   "body": [
+    {
+     "each": "a",
+     "text": "{b.c}"
+    },
+    {
+     "table": "a.rows",
+     "columns": {
+      "A": "x"
+     }
+    }
+   ]
+  },
+  "shape": {
+   "a": "any"
+  },
+  "error": null
+ },
+ {
+  "name": "check-shape-of-a-kind-with-two-marks",
+  "definition": {
+   "title": "T",
+   "body": "x"
+  },
+  "shape": {
+   "a": "text??"
+  },
+  "error": "shape.a: expected text, number, boolean, day, each with ? where the data may hold none, an object of members, [row] or any"
+ },
+ {
+  "name": "check-shape-of-an-open-part-with-a-mark",
+  "definition": {
+   "title": "T",
+   "body": "x"
+  },
+  "shape": {
+   "a": "any?"
+  },
+  "error": "shape.a: expected text, number, boolean, day, each with ? where the data may hold none, an object of members, [row] or any"
+ },
+ {
+  "name": "check-shape-names-the-row-of-a-list",
+  "definition": {
+   "title": "T",
+   "body": "x"
+  },
+  "shape": {
+   "a": [
+    {
+     "b": "nope"
+    }
+   ]
+  },
+  "error": "shape.a[].b: expected text, number, boolean, day, each with ? where the data may hold none, an object of members, [row] or any"
+ },
+ {
+  "name": "check-shape-of-a-number-is-no-kind",
+  "definition": {
+   "title": "T",
+   "body": "x"
+  },
+  "shape": {
+   "a": 1
+  },
+  "error": "shape.a: expected text, number, boolean, day, each with ? where the data may hold none, an object of members, [row] or any"
+ },
+ {
+  "name": "check-shape-of-an-empty-list",
+  "definition": {
+   "title": "T",
+   "body": "x"
+  },
+  "shape": {
+   "a": []
+  },
+  "error": "shape.a: a list is written as [row], with the shape of one row"
+ },
+ {
+  "name": "check-trial-number-is-one",
+  "definition": {
+   "title": "T",
+   "body": [
+    {
+     "if": "n == 1",
+     "text": "{name | money}"
+    }
+   ]
+  },
+  "shape": {
+   "n": "number",
+   "name": "text"
+  },
+  "error": "body[1]: format \"money\" needs a number, not \"Text\""
+ },
+ {
+  "name": "check-trial-truth-value-is-true",
+  "definition": {
+   "title": "T",
+   "body": [
+    {
+     "if": "flag",
+     "text": "{name | money}"
+    }
+   ]
+  },
+  "shape": {
+   "flag": "boolean",
+   "name": "text"
+  },
+  "error": "body[1]: format \"money\" needs a number, not \"Text\""
+ },
+ {
+  "name": "check-trial-text-and-day",
+  "definition": {
+   "title": "T",
+   "body": [
+    {
+     "if": "name == 'Text'",
+     "text": "{day | money}"
+    }
+   ]
+  },
+  "shape": {
+   "day": "day",
+   "name": "text"
+  },
+  "error": "body[1]: format \"money\" needs a number, not \"2026-01-31\""
+ },
+ {
+  "name": "check-full-data-holds-every-optional-value",
+  "definition": {
+   "title": "T",
+   "body": [
+    {
+     "if": "total == 1",
+     "text": "{name | money}"
+    }
+   ]
+  },
+  "shape": {
+   "total": "number?",
+   "name": "text"
+  },
+  "error": "body[1]: format \"money\" needs a number, not \"Text\""
+ },
+ {
+  "name": "check-list-of-values-reads-value",
+  "definition": {
+   "title": "T",
+   "body": [
+    {
+     "each": "tags",
+     "text": "{value} {valu}"
+    }
+   ]
+  },
+  "shape": {
+   "tags": [
+    "text"
+   ]
+  },
+  "error": "body[1]: \"valu\" is not in the shape of the data"
+ },
+ {
+  "name": "check-theme-of-none",
+  "definition": {
+   "title": "T",
+   "body": "x"
+  },
+  "shape": {
+   "name": "text"
+  },
+  "theme": null,
+  "error": null
  }
 ]
