@@ -21,9 +21,11 @@ import java.util.HashSet;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Objects;
 import java.util.Set;
 import java.util.TreeMap;
 import java.util.TreeSet;
+import java.util.stream.Collectors;
 
 /** Links a declared rule to the facts available at a hook. */
 final class Rules {
@@ -78,7 +80,7 @@ final class Rules {
       require(hooks.containsValue(name), "rule binding '" + name + "' has no hook");
       List<Operation<?, ?>> actions = actions(name, hooks);
       try {
-        RuleBinding checked = bind(entry, binding, state, actions, transitions);
+        RuleBinding checked = bind(entry, binding, state, actions, earlier(entry, state, transitions, actions));
         require(actions.isEmpty() || delegates.usecase().equals(Registry.CRUD),
             "a rule on an action requires the default CRUD delegate");
         if (checked.usesStored()) {
@@ -161,11 +163,34 @@ final class Rules {
         boolean always = !entry.properties().get(property).path("readOnly").asBoolean() || property.equals("id") || property.equals(state)
             || create != null && create.outputs().containsKey(property);
         if (always) continue;
-        Set<String> filled = filled(property, entry.properties().get(state), transitions.values());
+        Set<String> filled = writable(entry, state) ? Set.of() : filled(property, entry.properties().get(state), transitions.values());
         require(!actions.isEmpty() && actions.stream().allMatch(action -> isFilled(filled, transitions.get(action.segment()))),
             "nothing fills 'stored." + property + "' before rule binding '" + name + "' reads it");
       }
     });
+  }
+
+  /** Whether a client reaches each state without an action. On create the application gives the first one. */
+  private static boolean writable(Contract.Entry entry, String state) {
+    return state != null && entry.operations().contains(Operation.UPDATE)
+        && entry.properties().containsKey(state) && !entry.properties().get(state).path("readOnly").asBoolean();
+  }
+
+  /** The actions that an item may have gone through when a rule before one of these actions is asked. */
+  private static Map<String, Resource.Transition> earlier(Contract.Entry entry, String state,
+      Map<String, Resource.Transition> transitions, List<Operation<?, ?>> actions) {
+    if (actions.isEmpty() || writable(entry, state)) return transitions;
+    Set<String> leading = new HashSet<>();
+    actions.stream().map(action -> transitions.get(action.segment())).filter(Objects::nonNull).forEach(one -> leading.addAll(one.from()));
+    boolean changed = true;
+    while (changed) {
+      changed = false;
+      for (Resource.Transition one : transitions.values()) {
+        if (leading.contains(one.to())) changed |= leading.addAll(one.from());
+      }
+    }
+    return transitions.entrySet().stream().filter(one -> leading.contains(one.getValue().to()))
+        .collect(Collectors.toMap(Map.Entry::getKey, Map.Entry::getValue));
   }
 
   /** What is wrong with an action that nobody has declared is said elsewhere. */
@@ -176,8 +201,7 @@ final class Rules {
   /** The states that an item reaches only with this property, because an action on the way there has set it. */
   private static Set<String> filled(String property, JsonNode states, Collection<Resource.Transition> transitions) {
     Set<String> filled = new HashSet<>();
-    // Whoever may write the state reaches each one without an action.
-    if (states == null || !states.path("readOnly").asBoolean()) return filled;
+    if (states == null) return filled;
     states.path("enum").forEach(one -> filled.add(one.asText()));
     filled.remove(states.path("default").asText());
     boolean changed = true;

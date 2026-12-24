@@ -17,7 +17,7 @@ import { checkExamples } from "./examples.ts";
 import { isRequiredIn } from "./json-values.ts";
 import { readsStored, storedPropertiesOf } from "./sources.ts";
 import { specificationOf } from "./specification.ts";
-import { checkFilled } from "./stored-inputs.ts";
+import { checkFilled, earlierActionsOf } from "./stored-inputs.ts";
 
 const BEFORE_CREATE = "usecase.beforeCreate";
 const BEFORE_UPDATE = "usecase.beforeUpdate";
@@ -66,14 +66,9 @@ function checkedOf(
   actions: readonly Operation[],
 ): BoundRule {
   const specification = specificationOf(value);
-  const binding = boundRuleOf(
-    rules,
-    resource.entry,
-    specification,
-    resource.state,
-    actions,
-    resource.transitions,
-  );
+  const { entry, state, transitions } = resource;
+  const earlier = earlierActionsOf(entry, state, transitions, actions);
+  const binding = boundRuleOf(rules, entry, specification, state, actions, earlier);
   const isBeforeAction = actions.length > 0;
   const asksRules = !isBeforeAction || resource.parts.usecase === DefaultPart.usecase;
   require(asksRules, "a rule on an action requires the default CRUD delegate");

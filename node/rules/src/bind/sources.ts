@@ -44,7 +44,7 @@ export interface Surroundings {
   readonly weave: string;
   /** The actions that the rule stands before, or none. */
   readonly actions: readonly Operation[];
-  /** Every action of the resource, since one may set what the rule reads. */
+  /** The actions that may have come before, since one may have set what the rule reads. */
   readonly transitions: ReadonlyMap<string, Action>;
 }
 

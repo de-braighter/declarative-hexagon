@@ -8,9 +8,9 @@ const NULLS = new Set(["", "~", "null", "Null", "NULL"]);
 const TRUES = new Set(["true", "True", "TRUE", "yes", "Yes", "YES", "on", "On", "ON"]);
 const FALSES = new Set(["false", "False", "FALSE", "no", "No", "NO", "off", "Off", "OFF"]);
 
-const BINARY = /^([-+]?)0b([01_]+)$/;
-const HEXADECIMAL = /^([-+]?)0x([0-9a-fA-F_]+)$/;
-const OCTAL = /^([-+]?)0([0-7_]+)$/;
+const BINARY = /^([-+]?)0b(_*[01][01_]*)$/;
+const HEXADECIMAL = /^([-+]?)0x(_*[0-9a-fA-F][0-9a-fA-F_]*)$/;
+const OCTAL = /^([-+]?)0(_*[0-7][0-7_]*)$/;
 const DECIMAL = /^[-+]?(0|[1-9][0-9_]*)$/;
 /** YAML 1.1's float of SnakeYAML's resolver, which Jackson follows: a mantissa with a digit, then an exponent. */
 const FRACTION = /^[-+]?(\.[0-9]+|[0-9_]+(\.[0-9_]*)?)([eE][-+]?[0-9]+)?$/;

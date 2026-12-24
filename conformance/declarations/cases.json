@@ -1,5 +1,5 @@
 {
-  "javaCommit": "3ecb61c",
+  "javaCommit": "ae9b567",
   "cases": [
     {
       "name": "desk: an application of actions and messages",
@@ -1787,6 +1787,20 @@
       "answer": "answers/fit-length-text.json"
     },
     {
+      "name": "fit: length-decimal: a length written as a decimal, which is whole",
+      "input": {
+        "weave": "conformance/declarations/fixtures/fit/length-decimal/weave.yaml"
+      },
+      "answer": "answers/fit-length-decimal.json"
+    },
+    {
+      "name": "fit: length-fraction: a length with a fraction, which limits no request",
+      "input": {
+        "weave": "conformance/declarations/fixtures/fit/length-fraction/weave.yaml"
+      },
+      "answer": "answers/fit-length-fraction.json"
+    },
+    {
       "name": "fit: long: the bound of a long on both sides",
       "input": {
         "weave": "conformance/declarations/fixtures/fit/long/weave.yaml"
@@ -2058,6 +2072,27 @@
         "weave": "conformance/declarations/fixtures/action/filled-writable/weave.yaml"
       },
       "answer": "answers/action-filled-writable.json"
+    },
+    {
+      "name": "action: filled-first-state: a state that no operation of a client can write",
+      "input": {
+        "weave": "conformance/declarations/fixtures/action/filled-first-state/weave.yaml"
+      },
+      "answer": "answers/action-filled-first-state.json"
+    },
+    {
+      "name": "action: filled-later: an action after the rule may set what the rule does not take",
+      "input": {
+        "weave": "conformance/declarations/fixtures/action/filled-later/weave.yaml"
+      },
+      "answer": "answers/action-filled-later.json"
+    },
+    {
+      "name": "action: filled-again: an action that leads back may not set what the rule does not take",
+      "input": {
+        "weave": "conformance/declarations/fixtures/action/filled-again/weave.yaml"
+      },
+      "answer": "answers/action-filled-again.json"
     },
     {
       "name": "action: filled-null: a stored value set by an input that may be null, behind two references",

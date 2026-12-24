@@ -15,6 +15,11 @@ export const noteIntegerText = (holder: object, key: string, text: string): void
 export const integerTextAt = (holder: object, key: string): string | undefined =>
   integerTextsByHolder.get(holder)?.get(key);
 
+/** Drops the text of a key whose number was changed. */
+export const forgetIntegerText = (holder: object, key: string): void => {
+  integerTextsByHolder.get(holder)?.delete(key);
+};
+
 /** Carries the integer texts of one object to a copy of it, for the keys the copy still holds unchanged. */
 export const carryIntegerTexts = (from: object, to: object, keys: readonly string[]): void => {
   for (const key of keys) {

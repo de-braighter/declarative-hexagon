@@ -119,6 +119,18 @@ NULL_SLIP = (FILLING.replace(SLIP, 'slip: { $ref: "#/components/schemas/Paper" }
 """))
 SHORT_SLIP = (FILLING.replace(SLIP, "slip: { type: string, readOnly: true, maxLength: 10 }")
               .replace(SCHEMAS, SCHEMAS + "    Short: { type: string, maxLength: 10 }\n"))
+CLOSE_FROM = "pay: { from: open, to: paid, set: { slip: slip } }"
+PUT = CONTRACT[CONTRACT.index("    put:"):CONTRACT.index("  /claims/{id}/decline:")]
+WITHOUT_PUT = FILLING.replace(PUT, "").replace("status: { type: string, readOnly: true,", "status: { type: string,")
+PAY = "  /claims/{id}/pay:"
+BODY = '{ type: object, required: [last], properties: { last: { type: string } } }'
+LATER = SHORT_SLIP.replace(GIVEN_SLIP, "{ slip: { type: string, maxLength: 10 } }").replace(PAY, """  /claims/{id}/close:
+    parameters: [ { $ref: "#/components/parameters/id" } ]
+    post:
+      parameters: [ { $ref: "#/components/parameters/ifMatch" } ]
+      requestBody: { required: true, content: { application/json: { schema: """ + BODY + """ } } }
+      responses: { "200": { $ref: "#/components/responses/Claim" } }
+""" + PAY).replace("[open, declined, paid]", "[open, declined, paid, closed]")
 SHORT_RULES = RULES.replace("reason: string", 'reason: "openapi#/components/schemas/Short"')
 
 
@@ -166,6 +178,9 @@ def cases():
         ("default", "a default fills nothing", (NEEDS_SLIP.replace("slip: { type: string, readOnly: true }", "slip: { type: string, readOnly: true, default: none }"), READS_SLIP)),
         ("filled-before", "a stored value that an earlier action has set", (NEEDS_BODY.replace(ASIDE, ""), AFTER_PAY)),
         ("filled-writable", "a state that a client may write fills nothing", (NEEDS_BODY.replace(ASIDE, "").replace("status: { type: string, readOnly: true,", "status: { type: string,"), AFTER_PAY)),
+        ("filled-first-state", "a state that no operation of a client can write", (WITHOUT_PUT, AFTER_PAY)),
+        ("filled-later", "an action after the rule may set what the rule does not take", (LATER, AFTER_PAY.replace("../rules.yaml", "rules.yaml").replace(CLOSE_FROM, CLOSE_FROM + "\n      close: { from: declined, to: closed, set: { slip: last } }"), SHORT_RULES)),
+        ("filled-again", "an action that leads back may not set what the rule does not take", (LATER, AFTER_PAY.replace("../rules.yaml", "rules.yaml").replace(CLOSE_FROM, CLOSE_FROM + "\n      close: { from: declined, to: paid, set: { slip: last } }"), SHORT_RULES)),
         ("filled-null", "a stored value set by an input that may be null, behind two references", (NULL_SLIP, AFTER_PAY)),
         ("filled-longer", "a stored value set by an input without the bound of the rule", (SHORT_SLIP, AFTER_PAY.replace("../rules.yaml", "rules.yaml"), SHORT_RULES)),
         ("filled-sometimes", "a stored value that only one of two ways sets", (NEEDS_BODY.replace(ASIDE, ""), AFTER_PAY.replace("from: paid, to: declined", "from: [paid, open], to: declined"))),
