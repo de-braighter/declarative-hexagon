@@ -1,0 +1,40 @@
+{
+  "openapi": "../base/openapi.yaml",
+  "rules": "../base/rules.yaml",
+  "compositions": "../base/compositions.yaml",
+  "context": {
+    "day": 99,
+    "limit": 24,
+    "word": "A"
+  },
+  "resources": {
+    "/items": {
+      "hooks": {
+        "usecase.beforeCreate": "first",
+        "usecase.beforeUpdate": "second"
+      },
+      "ruleBindings": {
+        "first": {
+          "rule": "verdict",
+          "inputs": {
+            "months": "proposed.months"
+          },
+          "allow": "allowed",
+          "store": {
+            "label": "label"
+          }
+        },
+        "second": {
+          "rule": "verdict",
+          "inputs": {
+            "months": "proposed.months"
+          },
+          "allow": "allowed",
+          "store": {
+            "total": "total"
+          }
+        }
+      }
+    }
+  }
+}

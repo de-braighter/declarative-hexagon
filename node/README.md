@@ -1,7 +1,7 @@
 # Declarative Hexagon in Node.js
 
 The Node.js implementation of the same idea, with the same contracts, weave files and cases as [Java](../java).
-It grows module by module; the plan names the order. Today it holds the frame, `core`, which reads a weave file and its contracts as Java does, `documents`, and `start`, which answers every request with 501.
+It grows module by module; the plan names the order. Today it holds the frame; `core`, which reads a weave file and its contracts as Java does; `rules`; `documents`; `flow`, which carries a call through CRUD to a store in memory; `rest`, which speaks HTTP as Java does; and `start`, which serves the resources of a weave file without actions, hooks, parts or messages.
 
 You need Node.js 24.
 
@@ -10,7 +10,7 @@ cd node
 npm ci
 npm run check   # types, format and lint
 npm test
-node start/src/main.ts --weave ../example/shop/weave.yaml --port 8080
+node start/src/main.ts --weave ../example/masterdata/catalog/weave.yaml --port 8080
 ```
 
 ## One package per aspect

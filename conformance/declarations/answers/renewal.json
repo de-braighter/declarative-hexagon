@@ -1,0 +1,383 @@
+{
+  "model" : {
+    "title" : "Contract renewal decision",
+    "ui" : null,
+    "documents" : null,
+    "parts" : { },
+    "hide" : [ ],
+    "required" : { },
+    "channels" : { },
+    "resources" : {
+      "/contracts" : {
+        "name" : "Contract",
+        "http" : true,
+        "operations" : [ "Create", "Read", "Update" ],
+        "schema" : {
+          "type" : "object",
+          "additionalProperties" : false,
+          "required" : [ "id", "title", "months", "score", "overdueDays", "years", "listCents", "costCents", "signed", "agreedNetCents", "priceCapCents", "discountPct", "decision", "activated" ],
+          "properties" : {
+            "id" : {
+              "type" : "string",
+              "readOnly" : true
+            },
+            "title" : {
+              "type" : "string",
+              "minLength" : 1
+            },
+            "months" : {
+              "type" : "integer",
+              "minimum" : 1
+            },
+            "score" : {
+              "type" : "integer",
+              "minimum" : 0,
+              "maximum" : 100
+            },
+            "overdueDays" : {
+              "type" : "integer",
+              "minimum" : 0
+            },
+            "years" : {
+              "type" : "integer",
+              "minimum" : 0
+            },
+            "listCents" : {
+              "type" : "integer",
+              "minimum" : 1
+            },
+            "costCents" : {
+              "type" : "integer",
+              "minimum" : 0
+            },
+            "signed" : {
+              "type" : "boolean"
+            },
+            "agreedNetCents" : {
+              "type" : "integer",
+              "minimum" : 1,
+              "readOnly" : true
+            },
+            "priceCapCents" : {
+              "type" : "integer",
+              "minimum" : 1,
+              "readOnly" : true
+            },
+            "discountPct" : {
+              "type" : "integer",
+              "minimum" : 0,
+              "maximum" : 100,
+              "readOnly" : true
+            },
+            "decision" : {
+              "type" : "string",
+              "enum" : [ "Accept", "Review", "Decline" ],
+              "readOnly" : true
+            },
+            "activated" : {
+              "type" : "boolean",
+              "readOnly" : true
+            }
+          },
+          "components" : {
+            "requestBodies" : {
+              "Contract" : {
+                "required" : true,
+                "content" : {
+                  "application/json" : {
+                    "schema" : {
+                      "$ref" : "#/components/schemas/Contract"
+                    }
+                  }
+                }
+              }
+            },
+            "responses" : {
+              "Contract" : {
+                "description" : "The stored agreement",
+                "content" : {
+                  "application/json" : {
+                    "schema" : {
+                      "$ref" : "#/components/schemas/Contract"
+                    }
+                  }
+                }
+              }
+            },
+            "schemas" : {
+              "Contract" : {
+                "type" : "object",
+                "additionalProperties" : false,
+                "required" : [ "id", "title", "months", "score", "overdueDays", "years", "listCents", "costCents", "signed", "agreedNetCents", "priceCapCents", "discountPct", "decision", "activated" ],
+                "properties" : {
+                  "id" : {
+                    "type" : "string",
+                    "readOnly" : true
+                  },
+                  "title" : {
+                    "type" : "string",
+                    "minLength" : 1
+                  },
+                  "months" : {
+                    "type" : "integer",
+                    "minimum" : 1
+                  },
+                  "score" : {
+                    "type" : "integer",
+                    "minimum" : 0,
+                    "maximum" : 100
+                  },
+                  "overdueDays" : {
+                    "type" : "integer",
+                    "minimum" : 0
+                  },
+                  "years" : {
+                    "type" : "integer",
+                    "minimum" : 0
+                  },
+                  "listCents" : {
+                    "type" : "integer",
+                    "minimum" : 1
+                  },
+                  "costCents" : {
+                    "type" : "integer",
+                    "minimum" : 0
+                  },
+                  "signed" : {
+                    "type" : "boolean"
+                  },
+                  "agreedNetCents" : {
+                    "type" : "integer",
+                    "minimum" : 1,
+                    "readOnly" : true
+                  },
+                  "priceCapCents" : {
+                    "type" : "integer",
+                    "minimum" : 1,
+                    "readOnly" : true
+                  },
+                  "discountPct" : {
+                    "type" : "integer",
+                    "minimum" : 0,
+                    "maximum" : 100,
+                    "readOnly" : true
+                  },
+                  "decision" : {
+                    "type" : "string",
+                    "enum" : [ "Accept", "Review", "Decline" ],
+                    "readOnly" : true
+                  },
+                  "activated" : {
+                    "type" : "boolean",
+                    "readOnly" : true
+                  }
+                }
+              },
+              "Registration" : {
+                "type" : "object",
+                "additionalProperties" : false,
+                "required" : [ "allowed", "netCents", "discountPct", "decision", "activate" ],
+                "properties" : {
+                  "allowed" : {
+                    "type" : "boolean"
+                  },
+                  "netCents" : {
+                    "type" : "integer"
+                  },
+                  "discountPct" : {
+                    "type" : "integer"
+                  },
+                  "decision" : {
+                    "type" : "string",
+                    "enum" : [ "Accept", "Review", "Decline" ]
+                  },
+                  "activate" : {
+                    "type" : "boolean"
+                  }
+                }
+              },
+              "Quote" : {
+                "type" : "object",
+                "additionalProperties" : false,
+                "required" : [ "discountPct", "netCents", "decision" ],
+                "properties" : {
+                  "discountPct" : {
+                    "type" : "integer"
+                  },
+                  "netCents" : {
+                    "type" : "integer"
+                  },
+                  "decision" : {
+                    "type" : "string",
+                    "enum" : [ "Accept", "Review", "Decline" ]
+                  }
+                }
+              },
+              "Instructions" : {
+                "type" : "object",
+                "additionalProperties" : false,
+                "required" : [ "decision", "activate", "reviewCents" ],
+                "properties" : {
+                  "decision" : {
+                    "type" : "string",
+                    "enum" : [ "Accept", "Review", "Decline" ]
+                  },
+                  "activate" : {
+                    "type" : "boolean"
+                  },
+                  "reviewCents" : {
+                    "type" : "integer"
+                  }
+                }
+              },
+              "Renewal" : {
+                "type" : "object",
+                "additionalProperties" : false,
+                "required" : [ "quote", "instructions" ],
+                "properties" : {
+                  "quote" : {
+                    "$ref" : "#/components/schemas/Quote"
+                  },
+                  "instructions" : {
+                    "$ref" : "#/components/schemas/Instructions"
+                  }
+                }
+              },
+              "ProtectedRenewal" : {
+                "type" : "object",
+                "additionalProperties" : false,
+                "required" : [ "assessment", "allowed", "previousCapCents" ],
+                "properties" : {
+                  "assessment" : {
+                    "$ref" : "#/components/schemas/Renewal"
+                  },
+                  "allowed" : {
+                    "type" : "boolean"
+                  },
+                  "previousCapCents" : {
+                    "type" : "integer"
+                  }
+                }
+              },
+              "ManualRenewal" : {
+                "type" : "object",
+                "additionalProperties" : false,
+                "required" : [ "assessment", "allowed", "previousCapCents", "decision" ],
+                "properties" : {
+                  "assessment" : {
+                    "$ref" : "#/components/schemas/Renewal"
+                  },
+                  "allowed" : {
+                    "type" : "boolean"
+                  },
+                  "previousCapCents" : {
+                    "type" : "integer"
+                  },
+                  "decision" : {
+                    "type" : "string",
+                    "enum" : [ "Accept", "Review", "Decline" ]
+                  }
+                }
+              }
+            }
+          }
+        },
+        "properties" : [ "activated", "agreedNetCents", "costCents", "decision", "discountPct", "id", "listCents", "months", "overdueDays", "priceCapCents", "score", "signed", "title", "years" ],
+        "parameters" : { },
+        "countsTotal" : false,
+        "versioning" : {
+          "answered" : false,
+          "expected" : false
+        },
+        "access" : {
+          "Create" : {
+            "open" : true,
+            "alternatives" : [ ]
+          },
+          "Read" : {
+            "open" : true,
+            "alternatives" : [ ]
+          },
+          "Update" : {
+            "open" : true,
+            "alternatives" : [ ]
+          }
+        },
+        "delegates" : {
+          "driving" : "rest",
+          "usecase" : "crud",
+          "driven" : "sql"
+        },
+        "table" : "contracts",
+        "columns" : {
+          "activated" : "activated",
+          "agreedNetCents" : "agreed_net_cents",
+          "costCents" : "cost_cents",
+          "decision" : "decision",
+          "discountPct" : "discount_pct",
+          "id" : "id",
+          "listCents" : "list_cents",
+          "months" : "months",
+          "overdueDays" : "overdue_days",
+          "priceCapCents" : "price_cap_cents",
+          "score" : "score",
+          "signed" : "signed",
+          "title" : "title",
+          "years" : "years"
+        },
+        "state" : null,
+        "actions" : { },
+        "receive" : { },
+        "send" : { },
+        "hooks" : {
+          "usecase.beforeCreate" : "registerAgreement",
+          "usecase.beforeUpdate" : "activateRenewal"
+        },
+        "ruleBindings" : {
+          "activateRenewal" : {
+            "rule" : "protectedRenewal",
+            "inputs" : {
+              "costCents" : "proposed.costCents",
+              "listCents" : "proposed.listCents",
+              "months" : "proposed.months",
+              "operation" : "context.operation",
+              "overdueDays" : "proposed.overdueDays",
+              "previousCapCents" : "stored.priceCapCents",
+              "previousMonths" : "stored.months",
+              "score" : "proposed.score",
+              "signed" : "proposed.signed",
+              "years" : "proposed.years"
+            },
+            "allow" : "allowed",
+            "outputs" : {
+              "activated" : "assessment.instructions.activate",
+              "agreedNetCents" : "assessment.quote.netCents",
+              "decision" : "assessment.instructions.decision",
+              "discountPct" : "assessment.quote.discountPct",
+              "priceCapCents" : "assessment.quote.netCents"
+            },
+            "usesStored" : true
+          },
+          "registerAgreement" : {
+            "rule" : "registerAgreementResult",
+            "inputs" : {
+              "listCents" : "proposed.listCents",
+              "months" : "proposed.months",
+              "signed" : "proposed.signed"
+            },
+            "allow" : "allowed",
+            "outputs" : {
+              "activated" : "activate",
+              "agreedNetCents" : "netCents",
+              "decision" : "decision",
+              "discountPct" : "discountPct",
+              "priceCapCents" : "netCents"
+            },
+            "usesStored" : false
+          }
+        }
+      }
+    }
+  },
+  "problems" : [ ]
+}

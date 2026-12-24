@@ -1,0 +1,23 @@
+{
+  "openapi": "../base/openapi.yaml",
+  "rules": "../base/rules.yaml",
+  "compositions": "../base/compositions.yaml",
+  "context": {
+    "ratio": 2.5
+  },
+  "resources": {
+    "/items": {
+      "hooks": {
+        "usecase.beforeCreate": "check"
+      },
+      "ruleBindings": {
+        "check": {
+          "rule": "short",
+          "inputs": {
+            "months": "context.ratio"
+          }
+        }
+      }
+    }
+  }
+}

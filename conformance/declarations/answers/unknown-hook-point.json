@@ -191,7 +191,8 @@
         "send" : { },
         "hooks" : {
           "usecase.beforeDance" : "dance"
-        }
+        },
+        "ruleBindings" : { }
       }
     }
   },

@@ -1,0 +1,171 @@
+{
+  "model" : {
+    "title" : "Versioned contract renewal",
+    "ui" : null,
+    "documents" : null,
+    "parts" : { },
+    "hide" : [ ],
+    "required" : { },
+    "channels" : { },
+    "resources" : {
+      "/contracts" : {
+        "name" : "Contract",
+        "http" : true,
+        "operations" : [ "Create", "Read", "Update" ],
+        "schema" : {
+          "type" : "object",
+          "additionalProperties" : false,
+          "required" : [ "id", "title", "months", "pause", "agreedVersion", "lastRelease", "lastEvidence" ],
+          "properties" : {
+            "id" : {
+              "type" : "string",
+              "readOnly" : true
+            },
+            "title" : {
+              "type" : "string",
+              "minLength" : 1
+            },
+            "months" : {
+              "type" : "integer",
+              "minimum" : 1
+            },
+            "pause" : {
+              "type" : "integer",
+              "minimum" : 0
+            },
+            "agreedVersion" : {
+              "type" : "string",
+              "enum" : [ "V1", "V2", "V3" ],
+              "readOnly" : true
+            },
+            "lastRelease" : {
+              "type" : "string",
+              "minLength" : 64,
+              "maxLength" : 64,
+              "readOnly" : true
+            },
+            "lastEvidence" : {
+              "type" : "string",
+              "minLength" : 64,
+              "maxLength" : 64,
+              "readOnly" : true
+            }
+          },
+          "components" : {
+            "requestBodies" : {
+              "Contract" : {
+                "required" : true,
+                "content" : {
+                  "application/json" : {
+                    "schema" : {
+                      "$ref" : "#/components/schemas/Contract"
+                    }
+                  }
+                }
+              }
+            },
+            "responses" : {
+              "Contract" : {
+                "description" : "The saved agreement and its policy evidence identifiers",
+                "content" : {
+                  "application/json" : {
+                    "schema" : {
+                      "$ref" : "#/components/schemas/Contract"
+                    }
+                  }
+                }
+              }
+            },
+            "schemas" : {
+              "Contract" : {
+                "type" : "object",
+                "additionalProperties" : false,
+                "required" : [ "id", "title", "months", "pause", "agreedVersion", "lastRelease", "lastEvidence" ],
+                "properties" : {
+                  "id" : {
+                    "type" : "string",
+                    "readOnly" : true
+                  },
+                  "title" : {
+                    "type" : "string",
+                    "minLength" : 1
+                  },
+                  "months" : {
+                    "type" : "integer",
+                    "minimum" : 1
+                  },
+                  "pause" : {
+                    "type" : "integer",
+                    "minimum" : 0
+                  },
+                  "agreedVersion" : {
+                    "type" : "string",
+                    "enum" : [ "V1", "V2", "V3" ],
+                    "readOnly" : true
+                  },
+                  "lastRelease" : {
+                    "type" : "string",
+                    "minLength" : 64,
+                    "maxLength" : 64,
+                    "readOnly" : true
+                  },
+                  "lastEvidence" : {
+                    "type" : "string",
+                    "minLength" : 64,
+                    "maxLength" : 64,
+                    "readOnly" : true
+                  }
+                }
+              }
+            }
+          }
+        },
+        "properties" : [ "agreedVersion", "id", "lastEvidence", "lastRelease", "months", "pause", "title" ],
+        "parameters" : { },
+        "countsTotal" : false,
+        "versioning" : {
+          "answered" : false,
+          "expected" : false
+        },
+        "access" : {
+          "Create" : {
+            "open" : true,
+            "alternatives" : [ ]
+          },
+          "Read" : {
+            "open" : true,
+            "alternatives" : [ ]
+          },
+          "Update" : {
+            "open" : true,
+            "alternatives" : [ ]
+          }
+        },
+        "delegates" : {
+          "driving" : "rest",
+          "usecase" : "crud",
+          "driven" : "sql"
+        },
+        "table" : "contracts",
+        "columns" : {
+          "agreedVersion" : "agreed_version",
+          "id" : "id",
+          "lastEvidence" : "last_evidence",
+          "lastRelease" : "last_release",
+          "months" : "months",
+          "pause" : "pause",
+          "title" : "title"
+        },
+        "state" : null,
+        "actions" : { },
+        "receive" : { },
+        "send" : { },
+        "hooks" : {
+          "usecase.beforeCreate" : "check"
+        },
+        "ruleBindings" : { }
+      }
+    }
+  },
+  "problems" : [ "/contracts: rule binding 'check': versioned binding requires allow: allowed" ]
+}

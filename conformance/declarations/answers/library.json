@@ -527,7 +527,8 @@
         "actions" : { },
         "receive" : { },
         "send" : { },
-        "hooks" : { }
+        "hooks" : { },
+        "ruleBindings" : { }
       },
       "/loans" : {
         "name" : "Loan",
@@ -963,7 +964,8 @@
         },
         "hooks" : {
           "usecase.beforeCreate" : "atMostFourWeeks"
-        }
+        },
+        "ruleBindings" : { }
       },
       "/members" : {
         "name" : "Member",
@@ -1343,7 +1345,8 @@
         "actions" : { },
         "receive" : { },
         "send" : { },
-        "hooks" : { }
+        "hooks" : { },
+        "ruleBindings" : { }
       }
     }
   },

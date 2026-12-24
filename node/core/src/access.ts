@@ -1,5 +1,5 @@
 import { type ContractReading, listText, reportOnce, targetOf } from "./contract-document.ts";
-import { isList, isObject, type Json, memberOf, membersOf, sizeOf, textOf } from "./json.ts";
+import { isList, isObject, type Json, memberOf, membersOf, sizeOf, textAt, textOf } from "./json.ts";
 
 /** Who may call an operation, as security in the contract says. */
 export interface Access {
@@ -76,12 +76,12 @@ const checkScheme = (reading: ContractReading, where: string, name: string, name
   const scheme = targetOf(reading, memberOf(schemes, name));
   if (scheme === undefined) {
     reportOnce(reading, `${where}: the contract declares no security scheme '${name}'`);
-  } else if (textOf(memberOf(scheme, "type")) !== "http") {
+  } else if (textAt(scheme, "type") !== "http") {
     reportOnce(
       reading,
       `${where}: the security scheme '${name}' must be of type http, whose list may name roles`,
     );
-  } else if (namesRoles && textOf(memberOf(reading.document, "openapi")).startsWith("3.0")) {
+  } else if (namesRoles && textAt(reading.document, "openapi").startsWith("3.0")) {
     reportOnce(reading, `${where}: OpenAPI 3.0 allows no roles here, 3.1 does`);
   }
 };

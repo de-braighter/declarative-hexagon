@@ -56,7 +56,8 @@
           "note.known" : "create"
         },
         "send" : { },
-        "hooks" : { }
+        "hooks" : { },
+        "ruleBindings" : { }
       }
     }
   },

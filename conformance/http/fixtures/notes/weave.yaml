@@ -1,0 +1,6 @@
+# yaml-language-server: $schema=../../../../schema/weave.schema.json
+# A resource with every kind of value and every search parameter, so that the cases can ask each edge of REST.
+openapi: openapi.yaml
+
+resources:
+  /notes: {}

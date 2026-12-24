@@ -364,6 +364,18 @@ The `pins` document identifies the accepted immutable predicate definitions. Kee
 A release pipeline may call `VersionedRules.load(rules, pins, schemas, predecessorPins)` with independently retained pins to enforce continuity across releases.
 The scalar predicate hashes match the original exploration. A schema reference also pins the resolved type contract.
 
+The fingerprint and the release are defined exactly, so every build gives the same pins ([VERSIONS.md](../conformance/rules/VERSIONS.md) §3):
+
+- A rule's data is read as a rule document is read: every scalar stays its text, aliases are expanded. A fingerprint hashes that text, not its meaning, so an added space, `'é'` against `'\xe9'`, or `0` against `0.0` give another pin.
+- The data is written as canonical JSON: texts in double quotes, with `\"`, `\\`, `\b`, `\f`, `\n`, `\r` and `\t`, and every other UTF-16 code unit below U+0020 or above U+007E as `\u` and four lowercase hex digits; lists in order; members sorted by the code points of their names; no white space. The fingerprint is the SHA-256 of its UTF-8 bytes in lowercase hex.
+- An input or a `returns` whose text holds `#` is a reference. A rule with a reference is hashed as `{"rule": ..., "contracts": ...}` with the resolved contract of each reference. A contract keeps `minimum` and `maximum` as their text, reads `minLength` and `maxLength` as integers, sorts `required` by UTF-16 code units and keeps the order of an enumeration. An array is streamable only when its schema holds `type` and `items` alone.
+- The release is the SHA-256 of the canonical JSON of `{"rules", "pins", "schemas"}`: the rule document, the verified pins and every schema document by name, as data. The source fingerprint is that of the rule document.
+- A load reads every `schema:` document in the YAML subset, referenced or not, and so does `fingerprints`. Only a referenced schema must be OpenAPI 3.1. A load judges no selector; a selector is judged when a run asks for it.
+- A pin document that names a rule twice is refused. A pinned rule that no selector offers is accepted. A predecessor pin is compared as exact text, and one whose rule the successor lacks or holds unpinned is refused.
+- `fingerprints` answers each rule that returns a Boolean that is not nullable, and refuses the document when one rule does not compile.
+- A selector of one label is accepted. A selector cannot offer another selector, which cannot be pinned. Two versions, or a version and its selector, whose names differ in case alone are refused, since the generated path writes one class for each.
+- The versions' inputs are compared as types are compared for a composition, their order aside. A run's `facts` follow the selector's inputs, then those of the enumeration's first label.
+
 ```yaml
 openapi: openapi.yaml
 rules: rules.yaml
@@ -445,6 +457,20 @@ Append a saved evidence identifier to the argument to reproduce that decision. O
 The [versioned HTTP tests](../java/spring-examples/src/test/java/cloud/debraighter/hexagon/examples/VersionedRenewalTest.java) retain the original V2 acceptance and replay it after a calendar correction selects V3 for the same facts.
 The archive requires a compatible runtime. Application migrations supply newly required historical business facts.
 
+### Edge cases of the archive
+
+Java and Node answer these alike. The shared cases in `conformance/rules/archive.jsonl` check each one, and [ARCHIVE.md](../conformance/rules/ARCHIVE.md) §2 states the format of the files.
+The person's choice of C1 to C8 is provisional until confirmed.
+
+- **C1.** A record refuses evidence that a read would refuse before it writes anything, such as a null mapping, a description that is no text or values nested too deep.
+- **C2.** A read refuses an `allow` that is neither a text nor null, by its name.
+- **C3.** A changed file fails closed. Every later record of that release or evidence refuses, and nothing repairs the file.
+- **C4.** A record without `allow` replays as allowed and reads every store path.
+- **C5.** The documents, input descriptions and store paths are mappings without order.
+- **C6.** A store path that reads null refuses the replay.
+- **C7.** An empty set of trusted releases refuses every replay. Without a set, the release is not checked.
+- **C8.** Listing the decisions reads no file, so a changed file is still listed.
+
 ## Explicit JsonLogic
 
 Declare a JsonLogic document as the source of one argument to a rule or composition. The provider supplies a typed scalar to the existing expression language.
@@ -461,6 +487,20 @@ Both execution paths validate the declared provider sources and result. A provid
 The [JsonLogic Java library](https://github.com/jamsesso/json-logic-java) 1.1.0 executes the explicitly selected formula with its own JavaScript-style arithmetic. Inputs and results must cross the checked scalar boundary. Floating-point calculations retain the result of the external library, including binary rounding effects.
 Unsafe integers and non-finite or non-round-tripping decimals are rejected at that boundary. The pure operator set is checked at load time.
 The generated application adds the library and Gson dependency when it uses the provider.
+Node runs the same formulas by a port of its own that answers as this library does, with no dependency. `conformance/rules/jsonlogic.jsonl` holds their shared cases.
+
+### Edge cases of the library
+
+The library defines the answer at each place below. [JSONLOGIC.md](../conformance/rules/JSONLOGIC.md) §3.2 states each with its examples, Q1 to Q20.
+
+- A document is strict JSON as Gson reads it, nested at most 255 levels. A raw control character in a text is accepted. A number's scale must fit an `int`.
+- Every failure of the library during a run refuses the decision alike, such as `cat` of `null`, or `substr` with an index past the end or, with a length, before the start. A list or a mapping as result is refused.
+- Numbers are doubles. `==` tells `0` from `-0`, and `===` does not. A text becomes a number by Java's `Double.parseDouble`, and a number becomes text by `Double.toString`, such as `1.0E7`.
+- An operator that evaluates its arguments first takes the items of its one list argument. `-`, `/` and `%` use two arguments, and comparisons with three compare "between".
+- An empty list is false and a mapping is true. `and` and `or` answer the deciding operand. A text equals a Boolean by its truth, and two other false values are equal.
+- `var` evaluates its default first, reads a number key as Java's `int` cast, splits a path at each dot and answers the whole mapping for an empty key.
+- `missing` counts a fact of `null` as present. `substr` counts UTF-16 code units, and its end is an `int` sum that wraps.
+- A literal `-0` stays −0, while a fact `-0` binds as +0.
 
 ## Resume a chunked calculation
 

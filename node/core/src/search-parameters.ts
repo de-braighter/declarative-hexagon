@@ -1,5 +1,5 @@
-import { elementsOf, type Json, memberOf, sizeOf, textOf } from "./json.ts";
-import { typeOf } from "./schema-type.ts";
+import { elementsOf, type Json, memberOf, sizeOf, textAt, textOf } from "./json.ts";
+import { SchemaType, typeOf } from "./schema-type.ts";
 
 /**
  * What the query parameters of a list operation mean by default. The names say it all, so the contract needs no
@@ -17,7 +17,7 @@ export const searchProblemOf = (
   schema: Json | undefined,
   properties: ReadonlyMap<string, Json>,
 ): string | undefined => {
-  const type = textOf(memberOf(schema, "type"));
+  const type = textAt(schema, "type");
   const property = properties.get(name);
   if (NAMES.includes(name)) {
     return property === undefined
@@ -37,7 +37,7 @@ const knownProblemOf = (
   properties: ReadonlyMap<string, Json>,
 ): string | undefined => {
   if (name === SearchParameter.text) {
-    if (type !== "string") {
+    if (type !== SchemaType.string) {
       return "must be a string";
     }
     return searchableOf(properties).length === 0 ? "needs a string property to search in" : undefined;
@@ -45,7 +45,7 @@ const knownProblemOf = (
   if (name === SearchParameter.sort) {
     return sortProblemOf(schema, properties);
   }
-  return type === "integer" ? undefined : "must be an integer";
+  return type === SchemaType.integer ? undefined : "must be an integer";
 };
 
 const sortProblemOf = (
@@ -66,5 +66,5 @@ export const sortPropertyOf = (value: string): string => (value.startsWith("-") 
 /** The properties that q searches in. */
 export const searchableOf = (properties: ReadonlyMap<string, Json>): readonly string[] =>
   [...properties.entries()]
-    .filter(([name, property]) => name !== "id" && typeOf(property) === "string")
+    .filter(([name, property]) => name !== "id" && typeOf(property) === SchemaType.string)
     .map(([name]) => name);
