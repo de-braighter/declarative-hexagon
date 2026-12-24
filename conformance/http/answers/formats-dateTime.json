@@ -1,0 +1,331 @@
+[ {
+  "status" : 201,
+  "headers" : {
+    "Content-Type" : "application/json"
+  },
+  "body" : "{\"dateTime\":\"2024-02-29T10:00:00Z\",\"id\":\"{1}\"}"
+}, {
+  "status" : 400,
+  "headers" : {
+    "Content-Type" : "application/problem+json"
+  },
+  "body" : "{\"status\":400,\"detail\":\"/dateTime: does not match the date-time pattern must be a valid RFC 3339 date-time\",\"errors\":[{\"property\":\"dateTime\",\"message\":\"does not match the date-time pattern must be a valid RFC 3339 date-time\",\"at\":\"/dateTime\"}]}"
+}, {
+  "status" : 400,
+  "headers" : {
+    "Content-Type" : "application/problem+json"
+  },
+  "body" : "{\"status\":400,\"detail\":\"/dateTime: does not match the date-time pattern must be a valid RFC 3339 date-time\",\"errors\":[{\"property\":\"dateTime\",\"message\":\"does not match the date-time pattern must be a valid RFC 3339 date-time\",\"at\":\"/dateTime\"}]}"
+}, {
+  "status" : 400,
+  "headers" : {
+    "Content-Type" : "application/problem+json"
+  },
+  "body" : "{\"status\":400,\"detail\":\"/dateTime: does not match the date-time pattern must be a valid RFC 3339 date-time\",\"errors\":[{\"property\":\"dateTime\",\"message\":\"does not match the date-time pattern must be a valid RFC 3339 date-time\",\"at\":\"/dateTime\"}]}"
+}, {
+  "status" : 201,
+  "headers" : {
+    "Content-Type" : "application/json"
+  },
+  "body" : "{\"dateTime\":\"2024-02-29t10:00:00z\",\"id\":\"{2}\"}"
+}, {
+  "status" : 201,
+  "headers" : {
+    "Content-Type" : "application/json"
+  },
+  "body" : "{\"dateTime\":\"2024-02-29 10:00:00Z\",\"id\":\"{3}\"}"
+}, {
+  "status" : 400,
+  "headers" : {
+    "Content-Type" : "application/problem+json"
+  },
+  "body" : "{\"status\":400,\"detail\":\"/dateTime: does not match the date-time pattern must be a valid RFC 3339 date-time\",\"errors\":[{\"property\":\"dateTime\",\"message\":\"does not match the date-time pattern must be a valid RFC 3339 date-time\",\"at\":\"/dateTime\"}]}"
+}, {
+  "status" : 400,
+  "headers" : {
+    "Content-Type" : "application/problem+json"
+  },
+  "body" : "{\"status\":400,\"detail\":\"/dateTime: does not match the date-time pattern must be a valid RFC 3339 date-time\",\"errors\":[{\"property\":\"dateTime\",\"message\":\"does not match the date-time pattern must be a valid RFC 3339 date-time\",\"at\":\"/dateTime\"}]}"
+}, {
+  "status" : 400,
+  "headers" : {
+    "Content-Type" : "application/problem+json"
+  },
+  "body" : "{\"status\":400,\"detail\":\"/dateTime: does not match the date-time pattern must be a valid RFC 3339 date-time\",\"errors\":[{\"property\":\"dateTime\",\"message\":\"does not match the date-time pattern must be a valid RFC 3339 date-time\",\"at\":\"/dateTime\"}]}"
+}, {
+  "status" : 201,
+  "headers" : {
+    "Content-Type" : "application/json"
+  },
+  "body" : "{\"dateTime\":\"2024-02-29T10:00:00.123456789+05:30\",\"id\":\"{4}\"}"
+}, {
+  "status" : 400,
+  "headers" : {
+    "Content-Type" : "application/problem+json"
+  },
+  "body" : "{\"status\":400,\"detail\":\"/dateTime: does not match the date-time pattern must be a valid RFC 3339 date-time\",\"errors\":[{\"property\":\"dateTime\",\"message\":\"does not match the date-time pattern must be a valid RFC 3339 date-time\",\"at\":\"/dateTime\"}]}"
+}, {
+  "status" : 400,
+  "headers" : {
+    "Content-Type" : "application/problem+json"
+  },
+  "body" : "{\"status\":400,\"detail\":\"/dateTime: does not match the date-time pattern must be a valid RFC 3339 date-time\",\"errors\":[{\"property\":\"dateTime\",\"message\":\"does not match the date-time pattern must be a valid RFC 3339 date-time\",\"at\":\"/dateTime\"}]}"
+}, {
+  "status" : 201,
+  "headers" : {
+    "Content-Type" : "application/json"
+  },
+  "body" : "{\"dateTime\":\"0000-01-01T00:00:00Z\",\"id\":\"{5}\"}"
+}, {
+  "status" : 400,
+  "headers" : {
+    "Content-Type" : "application/problem+json"
+  },
+  "body" : "{\"status\":400,\"detail\":\"/dateTime: does not match the date-time pattern must be a valid RFC 3339 date-time\",\"errors\":[{\"property\":\"dateTime\",\"message\":\"does not match the date-time pattern must be a valid RFC 3339 date-time\",\"at\":\"/dateTime\"}]}"
+}, {
+  "status" : 400,
+  "headers" : {
+    "Content-Type" : "application/problem+json"
+  },
+  "body" : "{\"status\":400,\"detail\":\"/dateTime: does not match the date-time pattern must be a valid RFC 3339 date-time\",\"errors\":[{\"property\":\"dateTime\",\"message\":\"does not match the date-time pattern must be a valid RFC 3339 date-time\",\"at\":\"/dateTime\"}]}"
+}, {
+  "status" : 201,
+  "headers" : {
+    "Content-Type" : "application/json"
+  },
+  "body" : "{\"dateTime\":\"2024-02-29T10:00:00Zxyz\",\"id\":\"{6}\"}"
+}, {
+  "status" : 201,
+  "headers" : {
+    "Content-Type" : "application/json"
+  },
+  "body" : "{\"dateTime\":\"2024-02-29T10:00:00Zz\",\"id\":\"{7}\"}"
+}, {
+  "status" : 201,
+  "headers" : {
+    "Content-Type" : "application/json"
+  },
+  "body" : "{\"dateTime\":\"2024-02-29T10:00:00+05x30\",\"id\":\"{8}\"}"
+}, {
+  "status" : 400,
+  "headers" : {
+    "Content-Type" : "application/problem+json"
+  },
+  "body" : "{\"status\":400,\"detail\":\"/dateTime: does not match the date-time pattern must be a valid RFC 3339 date-time\",\"errors\":[{\"property\":\"dateTime\",\"message\":\"does not match the date-time pattern must be a valid RFC 3339 date-time\",\"at\":\"/dateTime\"}]}"
+}, {
+  "status" : 400,
+  "headers" : {
+    "Content-Type" : "application/problem+json"
+  },
+  "body" : "{\"status\":400,\"detail\":\"/dateTime: does not match the date-time pattern must be a valid RFC 3339 date-time\",\"errors\":[{\"property\":\"dateTime\",\"message\":\"does not match the date-time pattern must be a valid RFC 3339 date-time\",\"at\":\"/dateTime\"}]}"
+}, {
+  "status" : 400,
+  "headers" : {
+    "Content-Type" : "application/problem+json"
+  },
+  "body" : "{\"status\":400,\"detail\":\"/dateTime: does not match the date-time pattern must be a valid RFC 3339 date-time\",\"errors\":[{\"property\":\"dateTime\",\"message\":\"does not match the date-time pattern must be a valid RFC 3339 date-time\",\"at\":\"/dateTime\"}]}"
+}, {
+  "status" : 400,
+  "headers" : {
+    "Content-Type" : "application/problem+json"
+  },
+  "body" : "{\"status\":400,\"detail\":\"/dateTime: does not match the date-time pattern must be a valid RFC 3339 date-time\",\"errors\":[{\"property\":\"dateTime\",\"message\":\"does not match the date-time pattern must be a valid RFC 3339 date-time\",\"at\":\"/dateTime\"}]}"
+}, {
+  "status" : 400,
+  "headers" : {
+    "Content-Type" : "application/problem+json"
+  },
+  "body" : "{\"status\":400,\"detail\":\"/dateTime: does not match the date-time pattern must be a valid RFC 3339 date-time\",\"errors\":[{\"property\":\"dateTime\",\"message\":\"does not match the date-time pattern must be a valid RFC 3339 date-time\",\"at\":\"/dateTime\"}]}"
+}, {
+  "status" : 400,
+  "headers" : {
+    "Content-Type" : "application/problem+json"
+  },
+  "body" : "{\"status\":400,\"detail\":\"/dateTime: does not match the date-time pattern must be a valid RFC 3339 date-time\",\"errors\":[{\"property\":\"dateTime\",\"message\":\"does not match the date-time pattern must be a valid RFC 3339 date-time\",\"at\":\"/dateTime\"}]}"
+}, {
+  "status" : 201,
+  "headers" : {
+    "Content-Type" : "application/json"
+  },
+  "body" : "{\"dateTime\":\"2024-02-29T10:00:00+18:00\",\"id\":\"{9}\"}"
+}, {
+  "status" : 400,
+  "headers" : {
+    "Content-Type" : "application/problem+json"
+  },
+  "body" : "{\"status\":400,\"detail\":\"/dateTime: does not match the date-time pattern must be a valid RFC 3339 date-time\",\"errors\":[{\"property\":\"dateTime\",\"message\":\"does not match the date-time pattern must be a valid RFC 3339 date-time\",\"at\":\"/dateTime\"}]}"
+}, {
+  "status" : 400,
+  "headers" : {
+    "Content-Type" : "application/problem+json"
+  },
+  "body" : "{\"status\":400,\"detail\":\"/dateTime: does not match the date-time pattern must be a valid RFC 3339 date-time\",\"errors\":[{\"property\":\"dateTime\",\"message\":\"does not match the date-time pattern must be a valid RFC 3339 date-time\",\"at\":\"/dateTime\"}]}"
+}, {
+  "status" : 400,
+  "headers" : {
+    "Content-Type" : "application/problem+json"
+  },
+  "body" : "{\"status\":400,\"detail\":\"/dateTime: does not match the date-time pattern must be a valid RFC 3339 date-time\",\"errors\":[{\"property\":\"dateTime\",\"message\":\"does not match the date-time pattern must be a valid RFC 3339 date-time\",\"at\":\"/dateTime\"}]}"
+}, {
+  "status" : 201,
+  "headers" : {
+    "Content-Type" : "application/json"
+  },
+  "body" : "{\"dateTime\":\"2024-02-29T10:00:00+00:00\",\"id\":\"{10}\"}"
+}, {
+  "status" : 201,
+  "headers" : {
+    "Content-Type" : "application/json"
+  },
+  "body" : "{\"dateTime\":\"2024-02-29T10:00:00-00:30\",\"id\":\"{11}\"}"
+}, {
+  "status" : 400,
+  "headers" : {
+    "Content-Type" : "application/problem+json"
+  },
+  "body" : "{\"status\":400,\"detail\":\"/dateTime: does not match the date-time pattern must be a valid RFC 3339 date-time\",\"errors\":[{\"property\":\"dateTime\",\"message\":\"does not match the date-time pattern must be a valid RFC 3339 date-time\",\"at\":\"/dateTime\"}]}"
+}, {
+  "status" : 400,
+  "headers" : {
+    "Content-Type" : "application/problem+json"
+  },
+  "body" : "{\"status\":400,\"detail\":\"/dateTime: does not match the date-time pattern must be a valid RFC 3339 date-time\",\"errors\":[{\"property\":\"dateTime\",\"message\":\"does not match the date-time pattern must be a valid RFC 3339 date-time\",\"at\":\"/dateTime\"}]}"
+}, {
+  "status" : 400,
+  "headers" : {
+    "Content-Type" : "application/problem+json"
+  },
+  "body" : "{\"status\":400,\"detail\":\"/dateTime: does not match the date-time pattern must be a valid RFC 3339 date-time\",\"errors\":[{\"property\":\"dateTime\",\"message\":\"does not match the date-time pattern must be a valid RFC 3339 date-time\",\"at\":\"/dateTime\"}]}"
+}, {
+  "status" : 400,
+  "headers" : {
+    "Content-Type" : "application/problem+json"
+  },
+  "body" : "{\"status\":400,\"detail\":\"/dateTime: does not match the date-time pattern must be a valid RFC 3339 date-time\",\"errors\":[{\"property\":\"dateTime\",\"message\":\"does not match the date-time pattern must be a valid RFC 3339 date-time\",\"at\":\"/dateTime\"}]}"
+}, {
+  "status" : 400,
+  "headers" : {
+    "Content-Type" : "application/problem+json"
+  },
+  "body" : "{\"status\":400,\"detail\":\"/dateTime: does not match the date-time pattern must be a valid RFC 3339 date-time\",\"errors\":[{\"property\":\"dateTime\",\"message\":\"does not match the date-time pattern must be a valid RFC 3339 date-time\",\"at\":\"/dateTime\"}]}"
+}, {
+  "status" : 400,
+  "headers" : {
+    "Content-Type" : "application/problem+json"
+  },
+  "body" : "{\"status\":400,\"detail\":\"/dateTime: does not match the date-time pattern must be a valid RFC 3339 date-time\",\"errors\":[{\"property\":\"dateTime\",\"message\":\"does not match the date-time pattern must be a valid RFC 3339 date-time\",\"at\":\"/dateTime\"}]}"
+}, {
+  "status" : 400,
+  "headers" : {
+    "Content-Type" : "application/problem+json"
+  },
+  "body" : "{\"status\":400,\"detail\":\"/dateTime: does not match the date-time pattern must be a valid RFC 3339 date-time\",\"errors\":[{\"property\":\"dateTime\",\"message\":\"does not match the date-time pattern must be a valid RFC 3339 date-time\",\"at\":\"/dateTime\"}]}"
+}, {
+  "status" : 201,
+  "headers" : {
+    "Content-Type" : "application/json"
+  },
+  "body" : "{\"dateTime\":\"2016-12-31T23:59:60Z\",\"id\":\"{12}\"}"
+}, {
+  "status" : 201,
+  "headers" : {
+    "Content-Type" : "application/json"
+  },
+  "body" : "{\"dateTime\":\"2016-12-31T23:59:60\",\"id\":\"{13}\"}"
+}, {
+  "status" : 201,
+  "headers" : {
+    "Content-Type" : "application/json"
+  },
+  "body" : "{\"dateTime\":\"2016-12-31T23:59:60.5\",\"id\":\"{14}\"}"
+}, {
+  "status" : 201,
+  "headers" : {
+    "Content-Type" : "application/json"
+  },
+  "body" : "{\"dateTime\":\"2016-12-31T23:59:60+00:00\",\"id\":\"{15}\"}"
+}, {
+  "status" : 400,
+  "headers" : {
+    "Content-Type" : "application/problem+json"
+  },
+  "body" : "{\"status\":400,\"detail\":\"/dateTime: does not match the date-time pattern must be a valid RFC 3339 date-time\",\"errors\":[{\"property\":\"dateTime\",\"message\":\"does not match the date-time pattern must be a valid RFC 3339 date-time\",\"at\":\"/dateTime\"}]}"
+}, {
+  "status" : 201,
+  "headers" : {
+    "Content-Type" : "application/json"
+  },
+  "body" : "{\"dateTime\":\"2016-12-31T22:59:60-01:00\",\"id\":\"{16}\"}"
+}, {
+  "status" : 400,
+  "headers" : {
+    "Content-Type" : "application/problem+json"
+  },
+  "body" : "{\"status\":400,\"detail\":\"/dateTime: does not match the date-time pattern must be a valid RFC 3339 date-time\",\"errors\":[{\"property\":\"dateTime\",\"message\":\"does not match the date-time pattern must be a valid RFC 3339 date-time\",\"at\":\"/dateTime\"}]}"
+}, {
+  "status" : 400,
+  "headers" : {
+    "Content-Type" : "application/problem+json"
+  },
+  "body" : "{\"status\":400,\"detail\":\"/dateTime: does not match the date-time pattern must be a valid RFC 3339 date-time\",\"errors\":[{\"property\":\"dateTime\",\"message\":\"does not match the date-time pattern must be a valid RFC 3339 date-time\",\"at\":\"/dateTime\"}]}"
+}, {
+  "status" : 400,
+  "headers" : {
+    "Content-Type" : "application/problem+json"
+  },
+  "body" : "{\"status\":400,\"detail\":\"/dateTime: does not match the date-time pattern must be a valid RFC 3339 date-time\",\"errors\":[{\"property\":\"dateTime\",\"message\":\"does not match the date-time pattern must be a valid RFC 3339 date-time\",\"at\":\"/dateTime\"}]}"
+}, {
+  "status" : 201,
+  "headers" : {
+    "Content-Type" : "application/json"
+  },
+  "body" : "{\"dateTime\":\"1989-12-31T23:59:60Z\",\"id\":\"{17}\"}"
+}, {
+  "status" : 201,
+  "headers" : {
+    "Content-Type" : "application/json"
+  },
+  "body" : "{\"dateTime\":\"2015-06-30T23:59:60Z\",\"id\":\"{18}\"}"
+}, {
+  "status" : 400,
+  "headers" : {
+    "Content-Type" : "application/problem+json"
+  },
+  "body" : "{\"status\":400,\"detail\":\"/dateTime: does not match the date-time pattern must be a valid RFC 3339 date-time\",\"errors\":[{\"property\":\"dateTime\",\"message\":\"does not match the date-time pattern must be a valid RFC 3339 date-time\",\"at\":\"/dateTime\"}]}"
+}, {
+  "status" : 400,
+  "headers" : {
+    "Content-Type" : "application/problem+json"
+  },
+  "body" : "{\"status\":400,\"detail\":\"/dateTime: does not match the date-time pattern must be a valid RFC 3339 date-time\",\"errors\":[{\"property\":\"dateTime\",\"message\":\"does not match the date-time pattern must be a valid RFC 3339 date-time\",\"at\":\"/dateTime\"}]}"
+}, {
+  "status" : 400,
+  "headers" : {
+    "Content-Type" : "application/problem+json"
+  },
+  "body" : "{\"status\":400,\"detail\":\"/dateTime: does not match the date-time pattern must be a valid RFC 3339 date-time\",\"errors\":[{\"property\":\"dateTime\",\"message\":\"does not match the date-time pattern must be a valid RFC 3339 date-time\",\"at\":\"/dateTime\"}]}"
+}, {
+  "status" : 201,
+  "headers" : {
+    "Content-Type" : "application/json"
+  },
+  "body" : "{\"dateTime\":\"2015-06-30T23:59:60.999999999Z\",\"id\":\"{19}\"}"
+}, {
+  "status" : 400,
+  "headers" : {
+    "Content-Type" : "application/problem+json"
+  },
+  "body" : "{\"status\":400,\"detail\":\"/dateTime: does not match the date-time pattern must be a valid RFC 3339 date-time\",\"errors\":[{\"property\":\"dateTime\",\"message\":\"does not match the date-time pattern must be a valid RFC 3339 date-time\",\"at\":\"/dateTime\"}]}"
+}, {
+  "status" : 400,
+  "headers" : {
+    "Content-Type" : "application/problem+json"
+  },
+  "body" : "{\"status\":400,\"detail\":\"/dateTime: does not match the date-time pattern must be a valid RFC 3339 date-time\",\"errors\":[{\"property\":\"dateTime\",\"message\":\"does not match the date-time pattern must be a valid RFC 3339 date-time\",\"at\":\"/dateTime\"}]}"
+}, {
+  "status" : 400,
+  "headers" : {
+    "Content-Type" : "application/problem+json"
+  },
+  "body" : "{\"status\":400,\"detail\":\"/dateTime: does not match the date-time pattern must be a valid RFC 3339 date-time\",\"errors\":[{\"property\":\"dateTime\",\"message\":\"does not match the date-time pattern must be a valid RFC 3339 date-time\",\"at\":\"/dateTime\"}]}"
+} ]

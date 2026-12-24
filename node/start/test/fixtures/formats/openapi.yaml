@@ -42,7 +42,7 @@ components:
         done: { type: boolean }
         tag: { type: string }
         made: { type: string, format: date }
-        mail: { type: string, format: email }
+        mail: { type: string, format: idn-email }
       examples:
         - { title: Lamp, rank: 2 }
         - { title: Chair }

@@ -1,0 +1,139 @@
+[ {
+  "status" : 201,
+  "headers" : {
+    "Content-Type" : "application/json"
+  },
+  "body" : "{\"ipv6\":\"::1\",\"id\":\"{1}\"}"
+}, {
+  "status" : 201,
+  "headers" : {
+    "Content-Type" : "application/json"
+  },
+  "body" : "{\"ipv6\":\"::\",\"id\":\"{2}\"}"
+}, {
+  "status" : 400,
+  "headers" : {
+    "Content-Type" : "application/problem+json"
+  },
+  "body" : "{\"status\":400,\"detail\":\"/ipv6: does not match the ipv6 pattern must be a valid RFC 4291 IP address\",\"errors\":[{\"property\":\"ipv6\",\"message\":\"does not match the ipv6 pattern must be a valid RFC 4291 IP address\",\"at\":\"/ipv6\"}]}"
+}, {
+  "status" : 400,
+  "headers" : {
+    "Content-Type" : "application/problem+json"
+  },
+  "body" : "{\"status\":400,\"detail\":\"/ipv6: does not match the ipv6 pattern must be a valid RFC 4291 IP address\",\"errors\":[{\"property\":\"ipv6\",\"message\":\"does not match the ipv6 pattern must be a valid RFC 4291 IP address\",\"at\":\"/ipv6\"}]}"
+}, {
+  "status" : 201,
+  "headers" : {
+    "Content-Type" : "application/json"
+  },
+  "body" : "{\"ipv6\":\"::ffff:1.2.3.4\",\"id\":\"{3}\"}"
+}, {
+  "status" : 201,
+  "headers" : {
+    "Content-Type" : "application/json"
+  },
+  "body" : "{\"ipv6\":\"1:2:3:4:5:6:7:8\",\"id\":\"{4}\"}"
+}, {
+  "status" : 400,
+  "headers" : {
+    "Content-Type" : "application/problem+json"
+  },
+  "body" : "{\"status\":400,\"detail\":\"/ipv6: does not match the ipv6 pattern must be a valid RFC 4291 IP address\",\"errors\":[{\"property\":\"ipv6\",\"message\":\"does not match the ipv6 pattern must be a valid RFC 4291 IP address\",\"at\":\"/ipv6\"}]}"
+}, {
+  "status" : 400,
+  "headers" : {
+    "Content-Type" : "application/problem+json"
+  },
+  "body" : "{\"status\":400,\"detail\":\"/ipv6: does not match the ipv6 pattern must be a valid RFC 4291 IP address\",\"errors\":[{\"property\":\"ipv6\",\"message\":\"does not match the ipv6 pattern must be a valid RFC 4291 IP address\",\"at\":\"/ipv6\"}]}"
+}, {
+  "status" : 400,
+  "headers" : {
+    "Content-Type" : "application/problem+json"
+  },
+  "body" : "{\"status\":400,\"detail\":\"/ipv6: does not match the ipv6 pattern must be a valid RFC 4291 IP address\",\"errors\":[{\"property\":\"ipv6\",\"message\":\"does not match the ipv6 pattern must be a valid RFC 4291 IP address\",\"at\":\"/ipv6\"}]}"
+}, {
+  "status" : 201,
+  "headers" : {
+    "Content-Type" : "application/json"
+  },
+  "body" : "{\"ipv6\":\"FE80::1\",\"id\":\"{5}\"}"
+}, {
+  "status" : 201,
+  "headers" : {
+    "Content-Type" : "application/json"
+  },
+  "body" : "{\"ipv6\":\"1:2:3:4:5:6:7::\",\"id\":\"{6}\"}"
+}, {
+  "status" : 400,
+  "headers" : {
+    "Content-Type" : "application/problem+json"
+  },
+  "body" : "{\"status\":400,\"detail\":\"/ipv6: does not match the ipv6 pattern must be a valid RFC 4291 IP address\",\"errors\":[{\"property\":\"ipv6\",\"message\":\"does not match the ipv6 pattern must be a valid RFC 4291 IP address\",\"at\":\"/ipv6\"}]}"
+}, {
+  "status" : 201,
+  "headers" : {
+    "Content-Type" : "application/json"
+  },
+  "body" : "{\"ipv6\":\"1::\",\"id\":\"{7}\"}"
+}, {
+  "status" : 400,
+  "headers" : {
+    "Content-Type" : "application/problem+json"
+  },
+  "body" : "{\"status\":400,\"detail\":\"/ipv6: does not match the ipv6 pattern must be a valid RFC 4291 IP address\",\"errors\":[{\"property\":\"ipv6\",\"message\":\"does not match the ipv6 pattern must be a valid RFC 4291 IP address\",\"at\":\"/ipv6\"}]}"
+}, {
+  "status" : 400,
+  "headers" : {
+    "Content-Type" : "application/problem+json"
+  },
+  "body" : "{\"status\":400,\"detail\":\"/ipv6: does not match the ipv6 pattern must be a valid RFC 4291 IP address\",\"errors\":[{\"property\":\"ipv6\",\"message\":\"does not match the ipv6 pattern must be a valid RFC 4291 IP address\",\"at\":\"/ipv6\"}]}"
+}, {
+  "status" : 201,
+  "headers" : {
+    "Content-Type" : "application/json"
+  },
+  "body" : "{\"ipv6\":\"1:2:3:4:5:6:1.2.3.4\",\"id\":\"{8}\"}"
+}, {
+  "status" : 400,
+  "headers" : {
+    "Content-Type" : "application/problem+json"
+  },
+  "body" : "{\"status\":400,\"detail\":\"/ipv6: does not match the ipv6 pattern must be a valid RFC 4291 IP address\",\"errors\":[{\"property\":\"ipv6\",\"message\":\"does not match the ipv6 pattern must be a valid RFC 4291 IP address\",\"at\":\"/ipv6\"}]}"
+}, {
+  "status" : 400,
+  "headers" : {
+    "Content-Type" : "application/problem+json"
+  },
+  "body" : "{\"status\":400,\"detail\":\"/ipv6: does not match the ipv6 pattern must be a valid RFC 4291 IP address\",\"errors\":[{\"property\":\"ipv6\",\"message\":\"does not match the ipv6 pattern must be a valid RFC 4291 IP address\",\"at\":\"/ipv6\"}]}"
+}, {
+  "status" : 400,
+  "headers" : {
+    "Content-Type" : "application/problem+json"
+  },
+  "body" : "{\"status\":400,\"detail\":\"/ipv6: does not match the ipv6 pattern must be a valid RFC 4291 IP address\",\"errors\":[{\"property\":\"ipv6\",\"message\":\"does not match the ipv6 pattern must be a valid RFC 4291 IP address\",\"at\":\"/ipv6\"}]}"
+}, {
+  "status" : 400,
+  "headers" : {
+    "Content-Type" : "application/problem+json"
+  },
+  "body" : "{\"status\":400,\"detail\":\"/ipv6: does not match the ipv6 pattern must be a valid RFC 4291 IP address\",\"errors\":[{\"property\":\"ipv6\",\"message\":\"does not match the ipv6 pattern must be a valid RFC 4291 IP address\",\"at\":\"/ipv6\"}]}"
+}, {
+  "status" : 201,
+  "headers" : {
+    "Content-Type" : "application/json"
+  },
+  "body" : "{\"ipv6\":\"::0001\",\"id\":\"{9}\"}"
+}, {
+  "status" : 400,
+  "headers" : {
+    "Content-Type" : "application/problem+json"
+  },
+  "body" : "{\"status\":400,\"detail\":\"/ipv6: does not match the ipv6 pattern must be a valid RFC 4291 IP address\",\"errors\":[{\"property\":\"ipv6\",\"message\":\"does not match the ipv6 pattern must be a valid RFC 4291 IP address\",\"at\":\"/ipv6\"}]}"
+}, {
+  "status" : 400,
+  "headers" : {
+    "Content-Type" : "application/problem+json"
+  },
+  "body" : "{\"status\":400,\"detail\":\"/ipv6: does not match the ipv6 pattern must be a valid RFC 4291 IP address\",\"errors\":[{\"property\":\"ipv6\",\"message\":\"does not match the ipv6 pattern must be a valid RFC 4291 IP address\",\"at\":\"/ipv6\"}]}"
+} ]

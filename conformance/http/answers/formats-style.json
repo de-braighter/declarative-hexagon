@@ -1,0 +1,49 @@
+[ {
+  "status" : 201,
+  "headers" : {
+    "Content-Type" : "application/json"
+  },
+  "body" : "{\"style\":\"color: red;\",\"id\":\"{1}\"}"
+}, {
+  "status" : 201,
+  "headers" : {
+    "Content-Type" : "application/json"
+  },
+  "body" : "{\"style\":\"color:red\",\"id\":\"{2}\"}"
+}, {
+  "status" : 400,
+  "headers" : {
+    "Content-Type" : "application/problem+json"
+  },
+  "body" : "{\"status\":400,\"detail\":\"/style: does not match the style pattern \\\\s*(.+?):\\\\s*([^;]+);?\",\"errors\":[{\"property\":\"style\",\"message\":\"does not match the style pattern \\\\s*(.+?):\\\\s*([^;]+);?\",\"at\":\"/style\"}]}"
+}, {
+  "status" : 400,
+  "headers" : {
+    "Content-Type" : "application/problem+json"
+  },
+  "body" : "{\"status\":400,\"detail\":\"/style: does not match the style pattern \\\\s*(.+?):\\\\s*([^;]+);?\",\"errors\":[{\"property\":\"style\",\"message\":\"does not match the style pattern \\\\s*(.+?):\\\\s*([^;]+);?\",\"at\":\"/style\"}]}"
+}, {
+  "status" : 400,
+  "headers" : {
+    "Content-Type" : "application/problem+json"
+  },
+  "body" : "{\"status\":400,\"detail\":\"/style: does not match the style pattern \\\\s*(.+?):\\\\s*([^;]+);?\",\"errors\":[{\"property\":\"style\",\"message\":\"does not match the style pattern \\\\s*(.+?):\\\\s*([^;]+);?\",\"at\":\"/style\"}]}"
+}, {
+  "status" : 201,
+  "headers" : {
+    "Content-Type" : "application/json"
+  },
+  "body" : "{\"style\":\"a: b; c: d\",\"id\":\"{3}\"}"
+}, {
+  "status" : 201,
+  "headers" : {
+    "Content-Type" : "application/json"
+  },
+  "body" : "{\"style\":\" a : b \",\"id\":\"{4}\"}"
+}, {
+  "status" : 400,
+  "headers" : {
+    "Content-Type" : "application/problem+json"
+  },
+  "body" : "{\"status\":400,\"detail\":\"/style: does not match the style pattern \\\\s*(.+?):\\\\s*([^;]+);?\",\"errors\":[{\"property\":\"style\",\"message\":\"does not match the style pattern \\\\s*(.+?):\\\\s*([^;]+);?\",\"at\":\"/style\"}]}"
+} ]

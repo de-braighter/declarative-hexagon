@@ -1,0 +1,145 @@
+[ {
+  "status" : 201,
+  "headers" : {
+    "Content-Type" : "application/json"
+  },
+  "body" : "{\"duration\":\"P1D\",\"id\":\"{1}\"}"
+}, {
+  "status" : 201,
+  "headers" : {
+    "Content-Type" : "application/json"
+  },
+  "body" : "{\"duration\":\"PT1H\",\"id\":\"{2}\"}"
+}, {
+  "status" : 201,
+  "headers" : {
+    "Content-Type" : "application/json"
+  },
+  "body" : "{\"duration\":\"P1W\",\"id\":\"{3}\"}"
+}, {
+  "status" : 201,
+  "headers" : {
+    "Content-Type" : "application/json"
+  },
+  "body" : "{\"duration\":\"P1Y2M3DT4H5M6S\",\"id\":\"{4}\"}"
+}, {
+  "status" : 400,
+  "headers" : {
+    "Content-Type" : "application/problem+json"
+  },
+  "body" : "{\"status\":400,\"detail\":\"/duration: does not match the duration pattern must be a valid ISO 8601 duration\",\"errors\":[{\"property\":\"duration\",\"message\":\"does not match the duration pattern must be a valid ISO 8601 duration\",\"at\":\"/duration\"}]}"
+}, {
+  "status" : 400,
+  "headers" : {
+    "Content-Type" : "application/problem+json"
+  },
+  "body" : "{\"status\":400,\"detail\":\"/duration: does not match the duration pattern must be a valid ISO 8601 duration\",\"errors\":[{\"property\":\"duration\",\"message\":\"does not match the duration pattern must be a valid ISO 8601 duration\",\"at\":\"/duration\"}]}"
+}, {
+  "status" : 400,
+  "headers" : {
+    "Content-Type" : "application/problem+json"
+  },
+  "body" : "{\"status\":400,\"detail\":\"/duration: does not match the duration pattern must be a valid ISO 8601 duration\",\"errors\":[{\"property\":\"duration\",\"message\":\"does not match the duration pattern must be a valid ISO 8601 duration\",\"at\":\"/duration\"}]}"
+}, {
+  "status" : 400,
+  "headers" : {
+    "Content-Type" : "application/problem+json"
+  },
+  "body" : "{\"status\":400,\"detail\":\"/duration: does not match the duration pattern must be a valid ISO 8601 duration\",\"errors\":[{\"property\":\"duration\",\"message\":\"does not match the duration pattern must be a valid ISO 8601 duration\",\"at\":\"/duration\"}]}"
+}, {
+  "status" : 400,
+  "headers" : {
+    "Content-Type" : "application/problem+json"
+  },
+  "body" : "{\"status\":400,\"detail\":\"/duration: does not match the duration pattern must be a valid ISO 8601 duration\",\"errors\":[{\"property\":\"duration\",\"message\":\"does not match the duration pattern must be a valid ISO 8601 duration\",\"at\":\"/duration\"}]}"
+}, {
+  "status" : 400,
+  "headers" : {
+    "Content-Type" : "application/problem+json"
+  },
+  "body" : "{\"status\":400,\"detail\":\"/duration: does not match the duration pattern must be a valid ISO 8601 duration\",\"errors\":[{\"property\":\"duration\",\"message\":\"does not match the duration pattern must be a valid ISO 8601 duration\",\"at\":\"/duration\"}]}"
+}, {
+  "status" : 400,
+  "headers" : {
+    "Content-Type" : "application/problem+json"
+  },
+  "body" : "{\"status\":400,\"detail\":\"/duration: does not match the duration pattern must be a valid ISO 8601 duration\",\"errors\":[{\"property\":\"duration\",\"message\":\"does not match the duration pattern must be a valid ISO 8601 duration\",\"at\":\"/duration\"}]}"
+}, {
+  "status" : 201,
+  "headers" : {
+    "Content-Type" : "application/json"
+  },
+  "body" : "{\"duration\":\"p1d\",\"id\":\"{5}\"}"
+}, {
+  "status" : 201,
+  "headers" : {
+    "Content-Type" : "application/json"
+  },
+  "body" : "{\"duration\":\"pt1h\",\"id\":\"{6}\"}"
+}, {
+  "status" : 201,
+  "headers" : {
+    "Content-Type" : "application/json"
+  },
+  "body" : "{\"duration\":\"p\",\"id\":\"{7}\"}"
+}, {
+  "status" : 201,
+  "headers" : {
+    "Content-Type" : "application/json"
+  },
+  "body" : "{\"duration\":\"pt\",\"id\":\"{8}\"}"
+}, {
+  "status" : 400,
+  "headers" : {
+    "Content-Type" : "application/problem+json"
+  },
+  "body" : "{\"status\":400,\"detail\":\"/duration: does not match the duration pattern must be a valid ISO 8601 duration\",\"errors\":[{\"property\":\"duration\",\"message\":\"does not match the duration pattern must be a valid ISO 8601 duration\",\"at\":\"/duration\"}]}"
+}, {
+  "status" : 201,
+  "headers" : {
+    "Content-Type" : "application/json"
+  },
+  "body" : "{\"duration\":\"P0D\",\"id\":\"{9}\"}"
+}, {
+  "status" : 400,
+  "headers" : {
+    "Content-Type" : "application/problem+json"
+  },
+  "body" : "{\"status\":400,\"detail\":\"/duration: does not match the duration pattern must be a valid ISO 8601 duration\",\"errors\":[{\"property\":\"duration\",\"message\":\"does not match the duration pattern must be a valid ISO 8601 duration\",\"at\":\"/duration\"}]}"
+}, {
+  "status" : 201,
+  "headers" : {
+    "Content-Type" : "application/json"
+  },
+  "body" : "{\"duration\":\"PT1H1S\",\"id\":\"{10}\"}"
+}, {
+  "status" : 201,
+  "headers" : {
+    "Content-Type" : "application/json"
+  },
+  "body" : "{\"duration\":\"P1Y\",\"id\":\"{11}\"}"
+}, {
+  "status" : 201,
+  "headers" : {
+    "Content-Type" : "application/json"
+  },
+  "body" : "{\"duration\":\"p1w\",\"id\":\"{12}\"}"
+}, {
+  "status" : 201,
+  "headers" : {
+    "Content-Type" : "application/json"
+  },
+  "body" : "{\"duration\":\"P1DT1M\",\"id\":\"{13}\"}"
+}, {
+  "status" : 400,
+  "headers" : {
+    "Content-Type" : "application/problem+json"
+  },
+  "body" : "{\"status\":400,\"detail\":\"/duration: does not match the duration pattern must be a valid ISO 8601 duration\",\"errors\":[{\"property\":\"duration\",\"message\":\"does not match the duration pattern must be a valid ISO 8601 duration\",\"at\":\"/duration\"}]}"
+}, {
+  "status" : 400,
+  "headers" : {
+    "Content-Type" : "application/problem+json"
+  },
+  "body" : "{\"status\":400,\"detail\":\"/duration: does not match the duration pattern must be a valid ISO 8601 duration\",\"errors\":[{\"property\":\"duration\",\"message\":\"does not match the duration pattern must be a valid ISO 8601 duration\",\"at\":\"/duration\"}]}"
+} ]

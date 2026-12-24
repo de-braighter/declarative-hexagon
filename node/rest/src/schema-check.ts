@@ -2,7 +2,7 @@ import type { Json, JsonObject } from "@de-braighter/hexagon-core";
 import { HttpStatus, Problem, type PropertyError } from "@de-braighter/hexagon-flow";
 import type { ErrorObject, ValidateFunction } from "ajv";
 import { Ajv2020 } from "ajv/dist/2020.js";
-import { isFullDate } from "./full-date.ts";
+import { formatsByName } from "./formats.ts";
 import { Judged, type Mistake } from "./mistake.ts";
 import { pointerOf } from "./pointer.ts";
 
@@ -16,7 +16,7 @@ const validators = new Ajv2020({
   // A property may be named as a member that every object of JavaScript inherits, such as constructor.
   ownProperties: true,
   logger: false,
-  formats: { date: isFullDate },
+  formats: formatsByName,
 });
 
 /** A check of a value against the schema that refuses a mistake as a problem of the request. */
