@@ -34,7 +34,9 @@ function rationalOf(text: string): Rational {
     throw new Error(`a $number holds more than one /: ${text}`);
   }
   const [numerator = "", denominator = "1"] = parts;
-  return text.includes("/") ? new Rational(BigInt(numerator), BigInt(denominator)) : Rational.parse(text);
+  // As Java's harness reads it, by its integers: Rational.parse bounds the digits of a literal, which a fact of an
+  // archive does not have.
+  return new Rational(BigInt(numerator), BigInt(denominator));
 }
 
 /** A mapping of a line as the archive takes it; a null stays null, so the archive's own check sees it (C1). */
