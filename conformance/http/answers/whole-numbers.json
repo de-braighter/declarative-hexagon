@@ -59,6 +59,12 @@
   },
   "body" : "{\"status\":400,\"detail\":\"/serial: number found, integer expected\",\"errors\":[{\"property\":\"serial\",\"message\":\"number found, integer expected\",\"at\":\"/serial\"}]}"
 }, {
+  "status" : 201,
+  "headers" : {
+    "Content-Type" : "application/json"
+  },
+  "body" : "{\"ratio\":1.0000000000000000000001,\"id\":\"{6}\"}"
+}, {
   "status" : 400,
   "headers" : {
     "Content-Type" : "application/problem+json"

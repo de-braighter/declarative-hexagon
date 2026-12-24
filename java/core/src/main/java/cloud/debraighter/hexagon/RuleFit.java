@@ -4,7 +4,6 @@ import cloud.debraighter.hexagon.rules.Kernel.Type;
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.node.MissingNode;
 import java.math.BigDecimal;
-import java.math.BigInteger;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
@@ -103,12 +102,17 @@ final class RuleFit {
         && (expected.minLength() == null || expected.minLength() <= 0
             || all.stream().anyMatch(one -> length(one.path("minLength"), expected.minLength()) >= 0))
         && (expected.maxLength() == null
-            || all.stream().anyMatch(one -> one.path("maxLength").isIntegralNumber() && length(one.get("maxLength"), expected.maxLength()) <= 0));
+            || all.stream().anyMatch(one -> whole(one.path("maxLength")) && length(one.get("maxLength"), expected.maxLength()) <= 0));
   }
 
   /** How a length of the contract compares. One that is no whole number limits no request, so it is none. */
   private static int length(JsonNode length, int expected) {
-    return (length.isIntegralNumber() ? length.bigIntegerValue() : BigInteger.ZERO).compareTo(BigInteger.valueOf(expected));
+    return (whole(length) ? length.decimalValue() : BigDecimal.ZERO).compareTo(BigDecimal.valueOf(expected));
+  }
+
+  /** Whether a number is whole, also if it is written as 10.0. */
+  private static boolean whole(JsonNode number) {
+    return number.isNumber() && number.decimalValue().stripTrailingZeros().scale() <= 0;
   }
 
   private static boolean chosen(JsonNode labels, List<String> choices) {

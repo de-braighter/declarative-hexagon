@@ -129,6 +129,8 @@ def cases():
         ("several", "a field of several types", contract(QUANTITY, "quantity: { type: [integer, string], minimum: 1 }")),
         ("longer", "a longer text than the rule takes", contract(NOTE, 'note: { type: [string, "null"], maxLength: 81 }')),
         ("length-text", "a length written as a text, which limits no request", contract(NOTE, 'note: { type: [string, "null"], maxLength: "80" }')),
+        ("length-decimal", "a length written as a decimal, which is whole", contract(NOTE, 'note: { type: [string, "null"], maxLength: 80.0 }')),
+        ("length-fraction", "a length with a fraction, which limits no request", contract(NOTE, 'note: { type: [string, "null"], maxLength: 79.5 }')),
         ("long", "the bound of a long on both sides", quantities(*[LONG] * 2)),
         ("long-wider", "a bound that is wider by one than a double can say", quantities(
             "quantity: { type: integer, minimum: 1, maximum: 9007199254740993 }",

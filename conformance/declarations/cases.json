@@ -1780,6 +1780,20 @@
       "answer": "answers/fit-length-text.json"
     },
     {
+      "name": "fit: length-decimal: a length written as a decimal, which is whole",
+      "input": {
+        "weave": "conformance/declarations/fixtures/fit/length-decimal/weave.yaml"
+      },
+      "answer": "answers/fit-length-decimal.json"
+    },
+    {
+      "name": "fit: length-fraction: a length with a fraction, which limits no request",
+      "input": {
+        "weave": "conformance/declarations/fixtures/fit/length-fraction/weave.yaml"
+      },
+      "answer": "answers/fit-length-fraction.json"
+    },
+    {
       "name": "fit: long: the bound of a long on both sides",
       "input": {
         "weave": "conformance/declarations/fixtures/fit/long/weave.yaml"
