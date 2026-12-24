@@ -23,7 +23,7 @@ import java.util.Set;
 final class View {
   /** What a page can use of the schema of a value. */
   private static final List<String> SCHEMA = List.of("type", "enum", "format", "description", "pattern",
-      "minimum", "maximum", "exclusiveMinimum", "exclusiveMaximum", "minLength", "maxLength", "default");
+      "minimum", "maximum", "exclusiveMinimum", "exclusiveMaximum", "minLength", "maxLength", "minItems", "default");
   private static final Set<String> PLAIN = Set.of("string", "integer", "number", "boolean");
   /** The items on one page, if the contract allows as many. */
   private static final int PAGE = 20;
@@ -146,6 +146,8 @@ final class View {
     String reference = property.path("items").path("$ref").asText();
     String name = reference.isEmpty() ? "Entry" : words(reference.substring(reference.lastIndexOf('/') + 1));
     field.put("entry", own.path("entry").asText(name));
+    JsonNode others = entry.path("additionalProperties");
+    if (others.isBoolean() && !others.asBoolean() && entry.path("patternProperties").isEmpty()) field.put("closed", true);
     field.set("fields", fields(where, inside, entry, own.path("fields"), null));
   }
 

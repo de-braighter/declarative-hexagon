@@ -88,7 +88,7 @@ public class RestDelegate extends Part {
     JsonSchema schema = inputSchemas.get(call.operation().segment());
     if (schema != null && call.arguments() != null) {
       Resource.Input input = resource.actions().get(call.operation().segment()).input();
-      Numbers.check(call.arguments(), input.properties(), input.schema());
+      Numbers.check(call.arguments(), input.properties(), input.schema(), true);
       check(schema, call.arguments(), true);
     }
     checkCondition(call);
@@ -122,7 +122,7 @@ public class RestDelegate extends Part {
         throw Problem.invalid(name, "is required");
       }
     });
-    Numbers.check(parameters, declaredParameters, resource.schema());
+    Numbers.check(parameters, declaredParameters, resource.schema(), false);
     check(parameterSchema, parameters, false);
     return parameters;
   }
@@ -169,12 +169,14 @@ public class RestDelegate extends Part {
     var location = message.getInstanceLocation();
     StringBuilder at = new StringBuilder();
     for (int i = 0; i < location.getNameCount(); i++) at.append('/').append(Numbers.escaped(location.getName(i)));
-    if (message.getProperty() != null) at.append('/').append(Numbers.escaped(message.getProperty()));
+    // Of a property that asks for another one, the message names the one that is there.
+    boolean isPlace = message.getProperty() != null && !"dependentRequired".equals(message.getType());
+    if (isPlace) at.append('/').append(Numbers.escaped(message.getProperty()));
     return at.toString();
   }
 
   private ObjectNode item(JsonNode body) {
-    if (body instanceof ObjectNode given) Numbers.check(given, resource.properties(), resource.schema());
+    if (body instanceof ObjectNode given) Numbers.check(given, resource.properties(), resource.schema(), true);
     check(requestSchema, body, true);
     ObjectNode item = body.deepCopy();
     // Clients may send back what they received, but read-only values are not theirs to set.
