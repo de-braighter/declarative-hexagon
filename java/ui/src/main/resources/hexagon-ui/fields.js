@@ -32,6 +32,25 @@ export class Refused extends Error {
   }
 }
 
+/** Whether a number of the browser stands for exactly what the text says. It keeps 15 digits for sure. */
+const isExact = (number, text) => {
+  const digits = text
+    .replace(/e.*/i, "")
+    .replace(/\D/g, "")
+    .replace(/^0+|0+$/g, "");
+  if (number === 0) return digits === "";
+  return digits.length <= 15 && Number.isFinite(number) && Math.abs(number) > 1e-290;
+};
+/** Whether this browser can send a number again that it cannot calculate with. */
+export const keepsNumbers = typeof JSON.rawJSON === "function";
+/** What the application says. A number that the browser would round stays the text that it was. */
+const contentOf = async (answer) =>
+  JSON.parse(await answer.text(), (_, value, context) =>
+    keepsNumbers && typeof value === "number" && !isExact(value, context.source) ? JSON.rawJSON(context.source) : value,
+  );
+/** A value as text, also a number that is kept as it was. */
+const written = (value) => (typeof value === "object" ? JSON.stringify(value) : String(value));
+
 const send = async (method, path, body, tag) => {
   const headers = {
     ...(body !== undefined && { "Content-Type": "application/json" }),
@@ -50,12 +69,12 @@ const send = async (method, path, body, tag) => {
 /** @param tag the state of the item that the request is meant for, if the application asks for it */
 export const call = async (method, path, body, tag) => {
   const answer = await send(method, path, body, tag);
-  return answer.status === 204 ? undefined : answer.json();
+  return answer.status === 204 ? undefined : contentOf(answer);
 };
 /** An item, and the tag of its state. */
 export const tagged = async (path) => {
   const answer = await send("GET", path);
-  return [await answer.json(), answer.headers.get("ETag")];
+  return [await contentOf(answer), answer.headers.get("ETag")];
 };
 
 /** One part of a list, and whether there is more after it. */
@@ -66,7 +85,7 @@ export const listed = async (page, parameters = {}, offset = 0) => {
     query.set("offset", offset);
   }
   const answer = await send("GET", `${page.path}${query.size ? `?${query}` : ""}`);
-  const items = await answer.json(),
+  const items = await contentOf(answer),
     counted = answer.headers.get("X-Total-Count");
   const total = counted === null ? undefined : Number(counted),
     end = offset + items.length;
@@ -107,11 +126,10 @@ export const textsOf = (app) => {
     if (value === undefined || value === null) return "–";
     if (typeof value === "boolean") return value ? "Yes" : "No";
     if (field.fields && Array.isArray(value)) return String(value.length);
-    if (typeof value === "object") return JSON.stringify(value);
-    if (!field.from) return String(value);
+    if (!field.from || typeof value === "object") return written(value);
     const key = `${field.from}/${value}`;
     if (!names.has(key)) names.set(key, nameOf(app, field, value));
-    return String(await names.get(key));
+    return written(await names.get(key));
   };
 };
 
@@ -122,12 +140,24 @@ const option = (value, text, chosen) =>
     text,
   );
 
-/** Chooses an item of another resource. If the list is long, there is a search or a way to load more. */
-const chooser = async (app, field, attributes, chosen, open) => {
+/**
+ * Chooses an item of another resource. If the list is long, there is a search or a way to load more.
+ * @param within the id of the words that tell the same fields of several entries apart
+ */
+const chooser = async (app, field, attributes, chosen, open, within) => {
   const other = app.pages.find((page) => page.path === field.from);
   const select = element("select", attributes),
     empty = () => option(undefined, open ? "All" : "Choose");
-  const more = element("button", { type: "button", onclick: () => load(part.end) }, "Show more");
+  /** The name of a part that is there once in every entry begins with the words of the entry. */
+  const partNamed = (name) => ({
+    id: `${attributes.id}-${name}`,
+    "aria-labelledby": within && `${within} ${attributes.id}-${name}`,
+  });
+  const more = element(
+    "button",
+    { type: "button", ...partNamed("more"), onclick: () => load(part.end) },
+    "Show more",
+  );
   let part,
     asked = "";
   const load = async (offset) => {
@@ -137,7 +167,7 @@ const chooser = async (app, field, attributes, chosen, open) => {
       const current = kept || chosen;
       select.replaceChildren(empty());
       if (current && !part.items.some((item) => item.id === current)) {
-        select.append(option(current, await nameOf(app, field, current), current));
+        select.append(option(current, written(await nameOf(app, field, current)), current));
       }
       chosen = current;
     }
@@ -145,7 +175,7 @@ const chooser = async (app, field, attributes, chosen, open) => {
     select.append(
       ...part.items
         .filter((item) => !known.has(JSON.stringify(item.id)))
-        .map((item) => option(item.id, String(item[field.show] ?? item.id), chosen)),
+        .map((item) => option(item.id, written(item[field.show] ?? item.id), chosen)),
     );
     more.hidden = !part.more;
   };
@@ -155,6 +185,7 @@ const chooser = async (app, field, attributes, chosen, open) => {
     other.search.some((parameter) => parameter.name === "q") &&
     element("input", {
       type: "search",
+      ...partNamed("search"),
       "aria-label": `Search ${field.label}`,
       placeholder: "Search",
       oninput: (event) => {
@@ -169,7 +200,7 @@ const chooser = async (app, field, attributes, chosen, open) => {
 const TYPES = { date: "date", email: "email" };
 
 /** @param open whether nothing chosen is an answer too, as in a search */
-const controlOf = async (app, field, attributes, value, open) => {
+const controlOf = async (app, field, attributes, value, open, within) => {
   const { schema } = field;
   // Who may not see the other list types the id instead.
   if (
@@ -179,7 +210,7 @@ const controlOf = async (app, field, attributes, value, open) => {
       "list",
     )
   )
-    return chooser(app, field, attributes, value, open);
+    return chooser(app, field, attributes, value, open, within);
   const choices =
     schema.enum?.filter((one) => one !== null).map((one) => [one, String(one)]) ??
     (schema.type === "boolean" && open
@@ -197,11 +228,16 @@ const controlOf = async (app, field, attributes, value, open) => {
     );
     return [select, select];
   }
+  if (schema.type === "string" && /[\r\n]/.test(value)) {
+    const lines = element("textarea", { ...attributes, rows: 3 });
+    lines.value = value;
+    return [lines, lines];
+  }
   const type = schema.type === "boolean" ? "checkbox" : isNumber(field) ? "number" : (TYPES[schema.format] ?? "text");
   const input = element("input", {
     ...attributes,
     type,
-    value: type === "checkbox" ? undefined : value,
+    value: type === "checkbox" || value === undefined ? undefined : written(value),
     checked: type === "checkbox" && value === true,
     step: schema.type === "integer" ? 1 : type === "number" ? "any" : undefined,
     min: schema.minimum,
@@ -240,9 +276,10 @@ const tell = (problem, errors) => {
 
 /**
  * One value in a form.
+ * @param isKept whether the value comes from the application, so it goes back as it was if nobody changes it
  * @param within the id of the words that a field belongs to, because every entry of a list has the same fields
  */
-const partOf = async (app, field, value, search, within) => {
+const partOf = async (app, field, value, { search, isKept, within }) => {
   const id = `field-${(count += 1)}`;
   const attributes = {
     id,
@@ -251,7 +288,11 @@ const partOf = async (app, field, value, search, within) => {
     "aria-labelledby": within && `${within} ${id}-label`,
     "aria-describedby": `${id}-hint ${id}-problem`,
   };
-  const [control, shown] = await controlOf(app, field, attributes, value ?? undefined, search);
+  const [control, shown] = await controlOf(app, field, attributes, value ?? undefined, search, within);
+  const answer = () => (control.type === "checkbox" ? control.checked : control.value);
+  const before = answer(),
+    // What is not there and has to be there is not as good as it was.
+    canStay = isKept && !(value === undefined && field.required);
   const problem = element("p", { class: "problem", id: `${id}-problem` });
   const optional =
     !search &&
@@ -261,7 +302,8 @@ const partOf = async (app, field, value, search, within) => {
   const hint = field.schema.description && element("p", { class: "hint", id: `${id}-hint` }, field.schema.description);
   return {
     field,
-    value: () => valueOf(field, control),
+    value: () =>
+      canStay && answer() === before && !control.validity.badInput ? value : valueOf(field, control),
     show: (errors) => {
       if (tell(problem, errors)) control.setAttribute("aria-invalid", "true");
       else control.removeAttribute("aria-invalid");
@@ -289,6 +331,7 @@ const listOf = async (app, field, given) => {
   const id = `field-${(count += 1)}`,
     name = field.entry.toLowerCase();
   const rows = [],
+    coming = new Set(),
     entries = element("div", { class: "entries" });
   const problem = element("p", { class: "problem", id: `${id}-problem` });
   const add = element("button", { type: "button", onclick: () => more() }, `Add ${name}`);
@@ -297,10 +340,10 @@ const listOf = async (app, field, given) => {
       row.words.textContent = `${field.entry} ${at + 1}`;
       row.remove.textContent = `Remove ${name} ${at + 1}`;
     });
-  /** What an entry holds beside its fields stays with it. */
-  const rowOf = async (entry) => {
+  /** @param isKept whether the entry comes from the application. What it holds beside its fields then stays with it. */
+  const rowOf = async (entry, isKept) => {
     const words = element("legend", { id: `field-${(count += 1)}` });
-    const parts = await Promise.all(field.fields.map((one) => partOf(app, one, entry[one.name], false, words.id)));
+    const parts = await Promise.all(field.fields.map((one) => partOf(app, one, entry[one.name], { isKept, within: words.id })));
     const row = { entry, words, parts };
     row.remove = element("button", { type: "button", onclick: () => less(row) });
     row.shown = element(
@@ -318,9 +361,18 @@ const listOf = async (app, field, given) => {
     number();
   };
   const more = async () => {
-    const row = await rowOf({});
-    place(row);
-    row.shown.querySelector("input, select").focus();
+    const made = rowOf({}, false);
+    coming.add(made);
+    try {
+      const row = await made;
+      place(row);
+      row.shown.querySelector("input, select").focus();
+    } catch (error) {
+      if (!(error instanceof Refused)) throw error;
+      problem.replaceChildren(...complaint(error).filter(Boolean));
+    } finally {
+      coming.delete(made);
+    }
   };
   const less = (row) => {
     const at = rows.indexOf(row);
@@ -331,7 +383,8 @@ const listOf = async (app, field, given) => {
     if (rows.length === 0) add.focus();
   };
   // A list that has to be there begins with a first entry to fill in.
-  for (const row of await Promise.all((given ?? (field.required ? [{}] : [])).map(rowOf))) place(row);
+  const first = given?.map((entry) => rowOf(entry, true)) ?? (field.required ? [rowOf({}, false)] : []);
+  for (const row of await Promise.all(first)) place(row);
   const entered = (row, at) => {
     const known = new Set(field.fields.map((one) => one.name));
     const values = row.parts.map((part) => {
@@ -345,10 +398,9 @@ const listOf = async (app, field, given) => {
         );
       }
     });
-    return Object.fromEntries([
-      ...Object.entries(row.entry).filter(([one]) => !known.has(one)),
-      ...values.filter(([, value]) => value !== undefined),
-    ]);
+    // The contract refuses what a closed entry does not know, even if it has known it before.
+    const goes = ([name, value]) => value !== undefined && (known.has(name) || !field.closed);
+    return Object.fromEntries(Object.entries({ ...row.entry, ...Object.fromEntries(values) }).filter(goes));
   };
   const optional = !field.required && element("span", { class: "optional" }, " (optional)");
   const hint = field.schema.description && element("p", { class: "hint", id: `${id}-hint` }, field.schema.description);
@@ -364,8 +416,11 @@ const listOf = async (app, field, given) => {
   return {
     field,
     shown,
-    // None is something else than an empty list.
-    value: () => (rows.length === 0 && given === undefined && !field.required ? undefined : rows.map(entered)),
+    // An entry that is still on its way was wanted too.
+    ready: () => Promise.all(coming),
+    // None is something else than an empty list, and the only answer if the contract refuses an empty one.
+    value: () =>
+      rows.length === 0 && !field.required && (!given || field.schema.minItems > 0) ? undefined : rows.map(entered),
     show: (errors) => {
       const left = new Set(errors);
       rows.forEach((row, at) =>
@@ -428,14 +483,17 @@ export const tableOf = async (field, value, text) =>
 /**
  * A form that asks the application and shows what it refuses at the field. The browser checks nothing by
  * itself, so there is one source for every message.
+ * @param values what the fields begin with, if there is an item or a search already
  * @param renew what to do for the latest state of the item
  */
-export const formOf = async ({ app, fields, values = {}, verb, submit, renew, search = false, tools = [] }) => {
+export const formOf = async ({ app, fields, values, verb, submit, renew, search = false, tools = [] }) => {
   const parts = await Promise.all(
     fields
       .filter(canEnter)
       .map((field) =>
-        field.fields ? listOf(app, field, values[field.name]) : partOf(app, field, values[field.name], search),
+        field.fields
+          ? listOf(app, field, values?.[field.name])
+          : partOf(app, field, values?.[field.name], { search, isKept: Boolean(values) && !search }),
       ),
   );
   const general = element("p", { class: "problem", role: "alert" });
@@ -455,6 +513,7 @@ export const formOf = async ({ app, fields, values = {}, verb, submit, renew, se
     if (busy) return;
     busy = true;
     try {
+      await Promise.all(parts.map(({ ready }) => ready?.()));
       const given = parts.map(({ field, value }) => [field.name, value()]);
       show(new Refused(""));
       await submit(Object.fromEntries(given.filter(([, value]) => value !== undefined)));
