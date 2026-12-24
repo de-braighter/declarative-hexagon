@@ -26,7 +26,7 @@ An answer has the form of LAWS.md §1: a value as canonical JSON text, or `inval
 - **H2.** The bounds change no other answer. Every case of `generated.jsonl`, `checks.jsonl`, `cases.jsonl`, `documents.jsonl` and `invalid.jsonl` keeps its expected answer, and the examples in `example/` compile and run as before.
 
 Measured before this file, with Node instrumented outside the repository: the largest number that any operation of those files makes has 1,001 digits.
-The deepest compiled expression has 7 levels, with templates written out and parentheses not counted, so the count of section 3.2 may be higher by the parentheses. No case comes near a bound.
+Counted by the table of section 3.2, the deepest expression text has 12 levels in the shared case files and 10 in `example/`, as the blind review measured it. No case comes near a bound.
 
 ## 3. The bounds
 
@@ -69,8 +69,8 @@ Associativity decides the grouping, as docs/rules.md states it. `1 + 1 + 1` is `
 
 ### 3.3 The nesting of a document
 
-A document whose YAML collections nest more than 50 levels is `invalid` at `compile`. This is the default of SnakeYAML, which Java reads with; Node must refuse such a document too.
-No valid rule nests deeper than 5 levels, so the bound decides no answer that the shape of a rule would not; it keeps a build from reading a deep document past its stack.
+A rule document whose YAML collections nest more than 50 levels is `invalid` at `compile`. This is the default of SnakeYAML, which Java reads with; Node must refuse such a document too.
+No valid rule nests deeper than about 6 levels, as SnakeYAML counts them, so the bound decides no answer that the shape of a rule would not; it keeps a build from reading a deep document past its stack.
 
 ### 3.4 W3: a template evaluates its argument once
 
@@ -109,14 +109,14 @@ It must not change a module that `generate.py` reads, since the first amendment 
   - Nested calls of up to 5 levels, every laziness case and the folds of a single call each have a pair: the same rule with every call written out by hand, in parentheses, with one expected answer.
   - At least 50 cases.
 - **Python.** The freeze records the version of Python, since `random` does not promise the same draws across versions.
-- **The oracle.** Python's integers and `fractions.Fraction` compute every expected number from the construction of its case: the generator knows the value it builds, such as `10^9999`. It counts digits exactly, with `sys.set_int_max_str_digits(0)`, and only for numbers whose bit length leaves it in doubt. It counts the depth of each text by the table of 3.2, from the tree it prints.
+- **The oracle.** Python's integers and `fractions.Fraction` compute every expected number. It evaluates the tree it prints, by its own evaluator with W1 applied after each operation and W3's lazy argument. It counts digits exactly, with `sys.set_int_max_str_digits(0)`, and only for numbers whose bit length leaves it in doubt. It counts the depth of each text by the table of 3.2, from the tree it prints.
 
 Every case has the form of `generated.jsonl`: `id`, `law`, `label`, `document`, `rule`, `facts`, and `expected` or `invalid`. A long text may use the field `pad` of `documents.jsonl`.
 
 ## 5. Measure and decision
 
 - **Measure.** For each build and each Java path, the count of cases of `bounds.jsonl` whose answer differs from the expected answer, or that take longer than 2 seconds, by bound and by stage. The time is the wall time that the runner measures for one case, from reading its document to its answer, in one process. The runs of H2 count their differences as before; for `example/`, the measure is that the existing example tests of both builds pass unchanged.
-- **A case that hangs.** The Java runner stops a case after 10 seconds and counts it as a difference. Node cannot stop a running case from its own thread, so a hanging case fails the run by the time limit of the CI job; it is a difference too.
+- **A case that hangs.** The Java runner stops a case after 10 seconds and counts it as a difference. Node cannot stop a running case from its own thread, so a hanging case in Node ends the run by the time limit of the CI job, and the cases after it do not run. Such a run fails.
 - **Pass.** Zero differences in Node and in both Java paths on `bounds.jsonl`, and zero on every file of H2.
 - **Every case runs.** A crash of a build is a difference of its case and does not stop the run.
 - **A difference** is decided as in LAWS.md §5. The bounds of this file decide where docs/rules.md is silent. A case may only be corrected by an amendment that names the case and the reason. No case is removed to make a run pass.
@@ -128,6 +128,23 @@ Every case has the form of `generated.jsonl`: `id`, `law`, `label`, `document`, 
 - The digits of W1 bound each number. They do not bound a list or a text: a fold over a list of a request may still take as long as the list is long.
 - The bound on texts is that of the YAML subset (3,145,728 code points per document). No bound on the count of rules in a document is stated.
 - Compositions, versions and JsonLogic are not judged.
+- The bound of §3.3 covers rule documents only. Java reads OpenAPI documents with the same reader and its limit of 50, while a valid OpenAPI schema may nest deeper; how Node reads them belongs to the declarations, and that difference is left open for them.
 - The identity of a compiled plan, which Java digests from its expression tree for checkpoints, changes for a rule with a template that reads `x` more than once, since that call is now a node of its own. No answer changes with it; a checkpoint written before must be started again.
 
 ## Amendments
+
+### Amendment 1: the freeze (2026-12-24)
+
+The blind review of `review-bounds-1.md` and its re-check judged this file and the generator, and the re-check allows the freeze. Its should findings are taken in above.
+No build has run a case of `bounds.jsonl` before this amendment. The working tree held implementations of the bounds in Java and Node, which ran only the files of H2.
+
+- The sha256 of `bounds.jsonl` is `4f09ad6f2259deeec250ee905c8c5ae9b67518ae1da5acdb27f27a345e4a8c45`.
+- It holds 352 cases: W1 138, W2 151, W3 63; 192 values, 79 `invalid` at `evaluate`, 81 at `compile`.
+- Python 3.13.18 wrote it. The sha256 of each module of the generator:
+  - `bounds.py` `806e363e6604bea7b82fbe6edf151c8a92d866a44b605156b180026000b25dc5`
+  - `bounds_depth.py` `b1ec01d7f003728147f9dee416dd04d74b57425be52e7844d086f0ea63717c21`
+  - `bounds_digits.py` `37fac66c5699f78b205aa628208ac8006f15b15a4a1171e06f9a0c04c0972749`
+  - `bounds_row.py` `a9003409eedb5bb2f2ebeb8cf9c6637c52d967d897e4881f803c15809437952f`
+  - `bounds_templates.py` `17b77d2f915336efb8846174990e256e2806f05acf27901a85aa22afc1fa83ec`
+  - `bounds_tree.py` `7f83ba955b944182304793d16c008f4001792ab60283feba8c7f4a36bf0c33df`
+  - `bounds_value.py` `7c67d4b546cb369aa69a7bf3c0ac9c699ff153491c3ce08e7d51d8c57ce7a7dc`

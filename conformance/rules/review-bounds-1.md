@@ -82,3 +82,34 @@ I read BOUNDS.md, LAWS.md, docs/rules.md, the seven `bounds*.py` modules and `bo
 The bounds answer the question, and the oracle is right on every case I could re-derive. M1 and M2 leave inputs on which two correct builds may disagree. M3 breaks a rule that §4 states.
 
 The file may be frozen once M1 to M3 are fixed and `bounds.jsonl` is regenerated. The new rows need only a short re-check, not a second full review. I recommend fixing S1 to S7 before the freeze too, since most are corrections of the text, and after the freeze each would cost an amendment.
+
+## Re-check
+
+On 2026-12-24 I re-checked commit 4e7076b under the same rules: blind, and no build ran `bounds.jsonl`.
+
+### What I checked
+
+- **Reproducible.** `python3 bounds.py`, run from a copy of the generator under Python 3.13.18, wrote a file equal byte for byte to `bounds.jsonl`. Its sha256 is `4f09ad6f2259deeec250ee905c8c5ae9b67518ae1da5acdb27f27a345e4a8c45`. It holds 352 cases: W1 138, W2 151 and W3 63. Of these, 192 are values, 79 are `evaluate` and 81 are `compile`.
+- **Frozen modules unchanged.** `exact.py` and `case.py` still match amendment 1 of LAWS.md.
+- **Oracle.** I gave my independent checker the new depth of a template call, `has` and `isNull`, flat records, and a nesting bound of 50. It then agreed with all 345 rows it could run. The other seven are the texts of 10,000 and 100,000 levels, which my unbounded parser cannot reach, and the document nested 10,000 levels. All seven expect `compile`.
+- **YAML subset.** Every document is still inside the subset of docs/rules.md.
+
+### The findings
+
+- **M1 is fixed.** The table now says `1 + max(d(e), d(body))`. The generator's `depth_of` and the rows b0217, b0223 and b0224 match it: a body that ignores `x` gives a value at 200, and is `compile` at 201 and at 100,000 levels.
+- **M2 is fixed in substance.** §3.3 states the bound, and it is the default of SnakeYAML 2.7 that Java's `RuleYaml.read` keeps. I know of no valid place in a rule document that nests near 50.
+  - The claim of §3.3 is short by one. By SnakeYAML's count, a derived fold with a record seed nests 6 levels: the root, the rule, `derive`, its item, the fold and the seed. Write "about 6", or "fewer than 10".
+  - Rows b0236 and b0237, at 50 and 51, both give `compile` for a reason other than the bound: records are flat. So the pair tests that no build crashes, not where the bound lies. §4 now says so, and that is acceptable.
+- **M3 is fixed.** Every crafted invalid power now has a value beside it, from `9999 // k`. Drawn and huge cases are stated as having no control.
+- **S1, S2, S3, S5, S7 and the nits are taken in.** I checked by hand that b0017 to b0020 and b0134 to b0137 sit exactly where their labels say.
+
+### What is left (should, not blocking)
+
+- **S6 is half done.** §2 still says "7 levels, ... parentheses not counted". Replace it with the count by the table: 12 at most in the shared files and 10 in `example/`.
+- **S4 is half done.** §4 still says the oracle computes "from the construction". The generator still evaluates the tree, and has no self-check that nested `x + x` gives a · 2^n. The written-out pairs and my checker cover this. Either add the check, or write "evaluates the tree it builds".
+- **Node's time limit and §5's "Every case runs" now contradict each other.** A Node case that hangs ends the whole run by the time limit of the CI job, so the later cases never run. Run each case in a worker thread that can be ended, or say plainly that a hang ends the run, and that the run is repeated after the fix.
+- **The scope of §3.3 is unclear.** Java reads OpenAPI documents with the same `RuleYaml.read`, so the bound of 50 holds for them too. A valid OpenAPI schema can nest past 50. Say that §3.3 judges rule documents only, and name the OpenAPI documents in §6 until Node reads them.
+
+### Freeze verdict
+
+The must findings are fixed, and the oracle agrees with an independent checker on every row it can run. The pre-registration may be frozen: record the sha256 above, the seven `bounds*.py` modules and Python 3.13.18 in its first amendment. The four points left are best fixed in the same commit as the freeze, since they change text and no case.
