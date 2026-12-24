@@ -10,6 +10,7 @@ import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
+import cloud.debraighter.hexagon.Person;
 import cloud.debraighter.hexagon.Registry;
 import cloud.debraighter.hexagon.SignIn;
 import cloud.debraighter.hexagon.Weaver;
@@ -313,7 +314,9 @@ class McpTest {
         assertEquals(person == null ? 401 : 403, answer.path("structuredContent").path("status").asInt(), tool);
         assertEquals(before, as(nobody, "Sam").call("expenses_list", "{}"), tool);
         // Nothing is said about what else is wrong.
-        assertEquals(answer.path("structuredContent"), agent.call(tool, "{\"other\":1}").path("structuredContent"), tool);
+        for (String wrong : List.of("{\"other\":1}", "{\"values\":\"x\"}", "{\"id\":3,\"values\":[1]}", "{\"values\":null}")) {
+          assertEquals(answer.path("structuredContent"), agent.call(tool, wrong).path("structuredContent"), () -> tool + wrong);
+        }
       }
     }
   }
@@ -440,7 +443,7 @@ class McpTest {
   // Parts, hidden calls and other neighbours.
 
   @Test
-  void thePartsAreThereAndWhatIsHiddenIsNot() throws IOException {
+  void thePartsAreThere() throws IOException {
     var application = Weaver.application(EXAMPLES.resolve("lending/weave.yaml"), part -> {
       Registry code = Library.code(Start.registry(UUID.randomUUID() + part, new InMemoryBroker()));
       return part.isEmpty() ? code.with(McpDoor.aspect()) : part.equals("library") ? Library.code(Start.part(UUID.randomUUID() + part, new InMemoryBroker()))
@@ -461,6 +464,7 @@ class McpTest {
     Mcp agent = new Mcp(new RestEndpoint(application), null);
     assertTrue(agent.tools().containsKey("inside_tasks_update"));
     assertFalse(agent.tools().containsKey("inside_tasks_delete"));
+    assertTrue(agent.tools().get("inside_tasks_create").get("description").asText().contains("Nothing deletes it again"));
     String hidden = agent.ask("inside_tasks_delete", object().put("id", "1")).body().path("error").toString();
     assertEquals(agent.ask("inside_tasks_burn", object().put("id", "1")).body().path("error").toString().replace("burn", "delete"), hidden);
   }
@@ -489,6 +493,54 @@ class McpTest {
     assertEquals(429, answer.status());
     assertTrue(Integer.parseInt(answer.headers().get("Retry-After")) > 0);
     assertEquals(200, as(agent, "Sam").ask("policies_list", object()).status(), "somebody else does not");
+  }
+
+  /** The names of two persons can be the same, but not what they have left. */
+  @Test
+  void whoHasTheSameNameIsStillSomebodyElse() throws IOException {
+    SignIn twins = new SignIn() {
+      @Override
+      public Person person(Request request) {
+        return null;
+      }
+
+      @Override
+      public Person agent(Request request) {
+        return new Person() {
+          @Override
+          public String name() {
+            return "Sam";
+          }
+
+          @Override
+          public String id() {
+            return request.headers().get("authorization");
+          }
+
+          @Override
+          public boolean has(String role) {
+            return false;
+          }
+        };
+      }
+    };
+    RestEndpoint endpoint = new RestEndpoint(Weaver.application(EXAMPLES.resolve("expenses/weave.yaml"), registry().signIn(twins)));
+    Mcp busy = new Mcp(endpoint, "one");
+    for (int call = 0; call < 600; call++) busy.ask("policies_list", object());
+    assertEquals(429, busy.ask("policies_list", object()).status());
+    assertEquals(200, new Mcp(endpoint, "other").ask("policies_list", object()).status());
+  }
+
+  @Test
+  void aNumberThatNobodyCanCountToIsRefused(@TempDir Path directory) throws IOException {
+    String contract = Files.readString(EXAMPLES.resolve("library/openapi.yaml")).replace(", maximum: 9223372036854775807", "");
+    Files.writeString(directory.resolve("openapi.yaml"), contract);
+    for (String file : List.of("weave.yaml", "asyncapi.yaml")) Files.copy(EXAMPLES.resolve("library").resolve(file), directory.resolve(file));
+    Mcp agent = agent(directory.resolve("weave.yaml"), null);
+    for (String number : List.of("18446744073709551616", "9223372036854775808", "1e1000000")) {
+      JsonNode answer = agent.call("books_list", "{\"offset\":" + number + "}");
+      assertEquals(400, answer.path("structuredContent").path("status").asInt(), () -> number + answer);
+    }
   }
 
   @Test

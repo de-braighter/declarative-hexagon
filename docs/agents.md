@@ -44,7 +44,7 @@ The roles come from the same claim as at the [sign-in](sign-in.md), so it has to
 
 ## The protocol
 
-The version of 2026-07-28, and the versions 2025-11-25 and 2025-06-18 for the clients of today. The server remembers nothing between two requests. A person may do 600 calls in a minute.
+The version of 2026-07-28, and the versions 2025-11-25 and 2025-06-18 for the clients of today. The server remembers nothing between two requests. A person may do 600 calls in a minute. Where nobody has signed in, everybody together may.
 
 ## Limits
 
