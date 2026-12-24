@@ -23,7 +23,7 @@ import org.junit.jupiter.api.TestFactory;
 class CheckCasesTest {
   private static final ObjectMapper JSON = new ObjectMapper();
   private static final Path CASES_FILE = Path.of("../../conformance/documents/check-cases.json");
-  private static final int CASES = 76;
+  private static final int CASES = 83;
   /** Where a definition is stored, no file of an image is at hand. */
   private static final Function<String, byte[]> NO_IMAGE = path -> {
     throw new IllegalArgumentException("the image " + path + " cannot be read where a definition is stored");

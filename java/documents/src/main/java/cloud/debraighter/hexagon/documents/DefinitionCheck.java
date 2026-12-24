@@ -20,6 +20,7 @@ final class DefinitionCheck {
   private DefinitionCheck() {}
 
   static void check(Object definition, Object shape, Object theme, Function<String, byte[]> images) {
+    Values.refuseTooDeep(shape, "shape");
     DataShape known = DataShape.read(shape, "shape");
     if (!known.isObject()) throw new IllegalArgumentException("shape: the data of a document is an object of members");
     Documents.judge(definition, theme, known);
