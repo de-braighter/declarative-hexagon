@@ -28,6 +28,7 @@ public final class JsonLogicProvider {
       "if", "?:", "==", "!=", "===", "!==", "!", "!!", "and", "or",
       "map", "filter", "reduce", "all", "some", "none", "merge", "in",
       "cat", "substr", "missing", "missing_some");
+  private static final String BYTE_ORDER_MARK = "\uFEFF";
   private static final BigDecimal MAX_SAFE_INTEGER = new BigDecimal("9007199254740991");
 
   private final String document;
@@ -64,16 +65,29 @@ public final class JsonLogicProvider {
   public Object run(Map<String, ?> facts) {
     Map<String, Object> data = Kernel.bind(inputs, facts);
     data.replaceAll((name, value) -> inputValue(value));
-    try {
-      Object result = engine.apply(document, data);
-      if (result instanceof Number number) {
-        if (!Double.isFinite(number.doubleValue())) {
-          throw new IllegalArgumentException("JsonLogic result must be finite");
-        }
-        safeNumber(new BigDecimal(number.toString()));
+    Object result = evaluated(data);
+    if (result instanceof Number number) {
+      if (!Double.isFinite(number.doubleValue())) {
+        throw new IllegalArgumentException("JsonLogic result must be finite");
       }
-      return Kernel.complete(returns, Kernel.value(result));
-    } catch (JsonLogicException | ArithmeticException error) {
+      safeNumber(new BigDecimal(number.toString()));
+    }
+    if (result instanceof Iterable<?> || result instanceof Map<?, ?>) {
+      // A mapping of a reduce can hold itself, which Kernel.value would never finish reading.
+      throw new IllegalArgumentException("JsonLogic result must be a scalar");
+    }
+    return Kernel.complete(returns, Kernel.value(result));
+  }
+
+  /**
+   * The library's answer. Every failure of the library is one refusal (JSONLOGIC.md Q4): its own exceptions, and
+   * those of Java that it lets pass, such as a NullPointerException of {@code cat} on null, an index out of bounds
+   * of {@code substr}, or the stack's end on a mapping that holds itself.
+   */
+  private Object evaluated(Map<String, Object> data) {
+    try {
+      return engine.apply(document, data);
+    } catch (JsonLogicException | RuntimeException | StackOverflowError error) {
       throw new IllegalArgumentException("JsonLogic evaluation failed", error);
     }
   }
@@ -105,6 +119,10 @@ public final class JsonLogicProvider {
   }
 
   private static void validateDocument(String document) {
+    // Gson's reader skips a leading byte order mark, which JSONLOGIC.md 3.1 refuses (finding G1).
+    if (document.startsWith(BYTE_ORDER_MARK)) {
+      throw new IllegalArgumentException("Invalid JsonLogic document: a byte order mark");
+    }
     try (JsonReader reader = new JsonReader(new StringReader(document))) {
       reader.setStrictness(Strictness.STRICT);
       validateValue(reader);

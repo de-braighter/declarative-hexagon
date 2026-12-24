@@ -34,6 +34,7 @@ export { canonicalJsonOf, compareByCodePoints, fingerprintOf } from "./fingerpri
 export { identityOf } from "./identity.ts";
 export { InvalidRule } from "./invalid.ts";
 export { type Json, jsonOf, MAX_JSON_DEPTH } from "./json.ts";
+export { type JsonLogicProvider, jsonLogicProviderOf, runJsonLogic } from "./jsonlogic/provider.ts";
 export { checkpointAfter, isStreamable, resultOfCheckpoint, resultOfPages } from "./pages.ts";
 export type { Plan } from "./plan.ts";
 export {
@@ -53,6 +54,7 @@ export {
   MAX_COLLECTION_NESTING,
   MAX_DOCUMENT_CODE_POINTS,
 } from "./source.ts";
+export { Kind, scalarType, type Type } from "./type.ts";
 export { NumberText, ruleValueOf, type Value } from "./value.ts";
 export { runVersioned, selectorOf, type VersionedPlan } from "./versioned-plan.ts";
 export { fingerprintsOf, loadVersioned, type VersionedRules } from "./versioned-rules.ts";
