@@ -76,8 +76,14 @@ public final class Start {
   }
 
   static Server start(Path weaveFile, int port, Database database, Broker broker, SignIn signIn) throws IOException {
-    return new Server(port, Weaver.application(weaveFile,
-        part -> part.isEmpty() ? registry(database, broker).signIn(signIn) : registries(database, broker).apply(part)));
+    Weaver.Application application = Weaver.application(weaveFile,
+        part -> part.isEmpty() ? registry(database, broker).signIn(signIn) : registries(database, broker).apply(part));
+    try {
+      return new Server(port, application);
+    } catch (IOException | RuntimeException e) {
+      application.close();
+      throw e;
+    }
   }
 
   /**
@@ -102,7 +108,7 @@ public final class Start {
         .offer("broker in the process", Description.BROKER, part -> MessageDelegate.aspect(broker))
         .offer("database in memory", Description.STORE, part -> {
           JdbcDataSource dataSource = new JdbcDataSource();
-          dataSource.setURL("jdbc:h2:mem:" + database + "-" + part.replace('.', '-') + ";DB_CLOSE_DELAY=-1");
+          dataSource.setURL("jdbc:h2:mem:" + database + "-" + part + ";DB_CLOSE_DELAY=-1");
           return SqlStoreDelegate.aspect(dataSource);
         });
   }
@@ -179,6 +185,6 @@ public final class Start {
   private static Registry part(Database database, Broker broker) {
     return new Registry(
         RestDelegate.aspect(), MessageDelegate.aspect(broker), CrudDelegate.aspect(), ApprovalDelegate.aspect(),
-        database.aspect(), new DeclaredDocuments().aspect());
+        database.aspect(System.out::println), new DeclaredDocuments().aspect());
   }
 }

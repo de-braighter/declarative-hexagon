@@ -47,6 +47,11 @@
       "type": "string",
       "minLength": 1
     },
+    "migrations": {
+      "description": "Path of the file that says what has happened to the data when the contract changed, relative to this file.",
+      "type": "string",
+      "minLength": 1
+    },
     "documents": {
       "description": "Path of the file that declares the documents of the resources, relative to this file. Without it the application has none.",
       "type": "string",

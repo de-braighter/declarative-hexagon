@@ -12,21 +12,70 @@ DATABASE_URL=jdbc:postgresql://db.example/orders DATABASE_USER=orders DATABASE_P
 | `DATABASE_URL` | `jdbc:h2:file:` and the path of a file, or `jdbc:postgresql:` and what the [driver](https://jdbc.postgresql.org/documentation/use/) expects. The word `memory` says that the data may be lost |
 | `DATABASE_USER`, `DATABASE_PASSWORD` | Who the application is for the database, if it asks |
 
-A **file** belongs to one running application. What it has answered is kept, also when the process is killed. A loss of power may take the last moments with it. **PostgreSQL** serves several instances of an application at once, and is the choice for a server.
+A **file** belongs to one running application, which holds the file with the ending `.lock` beside it. What it has answered is kept, also when the process is killed. A loss of power may take the last moments with it. **PostgreSQL** serves several instances of an application at once, and is the choice for a server.
 
 When persons [sign in](sign-in.md) at a provider, the application does not start without `DATABASE_URL`. A forgotten setting would otherwise show only after the next restart.
 
 ## One application, one database
 
-The first start makes the tables, one for each resource, and records them in the table `__hexagon_columns`. Every later start compares that record with the contract. If they differ, the application does not start and says where. So two applications do not share a database, but they can share a server: with `?currentSchema=` in the address each one gets a schema of its own. The user of the application needs the right to make tables in it.
+The first start makes the tables, one for each resource, and records what it has made in tables whose names begin with `__hexagon`. Every later start compares that record with the contract. So two applications do not share a database, but they can share a server: with `?currentSchema=` in the address each one gets a schema of its own. The user of the application needs the right to make and change tables in it.
 
-An application [made of others](../README.md#applications-as-parts) keeps the data of each part apart. A part named `library` gets the file `data-library` beside `data`, or the schema `orders-library` beside `orders`. In PostgreSQL the user of the application then needs the right to make schemas.
+An application [made of others](../README.md#applications-as-parts) keeps the data of each part apart. A part named `library` gets the file `data-library` beside `data`, or the schema `orders-library` beside `orders`. In PostgreSQL the user of the application then needs the right to make schemas. Each part has migrations of its own, in its own weave file. The name of a part belongs to its data: whoever changes the name renames the file or the schema too.
 
 Lists have the same order in both databases. Texts sort by the codes of their letters, so `Zebra` stands before `apfel`. Items without a value come first upwards and last downwards.
+
+## When the contract changes
+
+The tables follow the contract at the next start. Most changes need no word:
+
+| The contract | The data |
+| :--- | :--- |
+| has a new resource, or a new property that is optional | A new table, or an empty column |
+| has a new property that is required and has a `default` | Every item gets the default |
+| says `number` instead of `integer` | The same values |
+| no longer knows a property or a resource | Stays in the database, and the start says so |
+| has another limit, such as `maxLength` | The start counts the items that break it, and serves them |
+
+What the application cannot know, it asks. It does not start, names every open question at once, and has changed nothing. The answers stand in a file beside the weave file, which names it with `migrations: migrations.yaml`:
+
+```yaml
+"2026-02-03 requests are leaves":
+  rename: { requests: leaves, leaves.days: duration }
+"2026-03-12 nobody waits any more":
+  values: { leaves.status: { waiting: open } }
+"2026-04-01 every leave has a priority":
+  fill: { leaves.priority: 5 }
+```
+
+| Verb | What it does | Needed when |
+| :--- | :--- | :--- |
+| `rename` | Gives a table or a column its new name | One name is gone while it holds data, and another one is new |
+| `fill` | Sets a value where there is none, and makes the column if it is missing | A new property is required and has no `default` |
+| `values` | Replaces texts by others | An `enum` no longer knows a word that items have |
+| `drop` | Deletes a table or a column with its data | A name comes back, and what it held before is of no use |
+| `keep` | Says that a name that is gone is no rename, or that data from before may come back | As for `rename` and `drop` |
+
+An entry names tables and columns as they are called at its place in the file, and its verbs run in the order of this table. A table takes its new name before its columns do. The [schema](../schema/migrations.schema.json) describes the form.
+
+Entries stay in the file, and new ones stand at the end. Each database remembers what has run in it, so one that comes from an older version catches up with every entry it lacks. A new database starts with the tables of today and runs none. An entry that has run must not change. An older version of the application does not start on a database that is ahead of it.
+
+`Start --check weave.yaml` finds mistakes in the file without a database: a name that does not exist at its place, a value of the wrong type or outside its `enum`, a required column that is dropped.
+
+Afterwards every item is read once and compared with the contract. Items that lack a required property, or have a word that an `enum` does not know, stand in the way of the start. An `ETag` from before a migration that has changed its table no longer matches.
+
+An empty table or column from before is not in the way when another one takes its name.
+
+A migration happens completely or not at all, also when the process is killed in the middle of it. PostgreSQL does it in one transaction. For a file, the application changes a copy, which then takes the place of the file; so there must be room for both, and the address must name the file itself and not a link to it. While another instance runs, nothing is changed, and the start says so: stop all instances first, then start the new version. Starts at the same moment wait for each other for up to a minute.
+
+If one part of an application has an open question, all parts stay as they are. Then one part changes after the other: when the process is killed between two of them, the next start of the same version does the rest.
+
+An instance may lose its connections to PostgreSQL, and the data may change before it has new ones. It then answers no more calls about this data, and has to be started again. The instances find each other by locks of their sessions, so a pooler between them and the database must not share sessions, as PgBouncer does in its transaction mode.
+
+There is no verb for a value that has to be computed from others, or for a change of the type. Add a property with a new name, let the application fill it, and give up the old one later.
 
 ## Limits
 
 - Backups are the matter of whoever runs the database.
 - The sessions of a [sign-in](sign-in.md) and the messages of the broker in `Start` stay in one process. A second instance shares the data, and not those.
-- The [Spring starter](spring.md) uses the `DataSource` of the application, H2 or PostgreSQL. It makes tables that are missing and compares nothing, because the application may care for its tables itself. The readable Spring code uses H2.
+- The [Spring starter](spring.md) uses the `DataSource` of the application, H2 or PostgreSQL. It makes tables that are missing and compares nothing, because the application may care for its tables itself. It refuses a weave file with `migrations`. The readable Spring code uses H2.
 - [Large runs in chunks](rules.md) keep their progress in H2.

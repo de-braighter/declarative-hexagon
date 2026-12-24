@@ -1,18 +1,24 @@
 package cloud.debraighter.hexagon.start;
 
 import cloud.debraighter.hexagon.Aspect;
+import cloud.debraighter.hexagon.sql.OwnTables;
 import cloud.debraighter.hexagon.sql.SqlStoreDelegate;
-import com.zaxxer.hikari.HikariConfig;
 import com.zaxxer.hikari.HikariDataSource;
 import java.nio.charset.StandardCharsets;
+import java.nio.file.Path;
 import java.sql.Connection;
-import java.sql.DriverManager;
 import java.sql.PreparedStatement;
 import java.sql.SQLException;
 import java.sql.Statement;
 import java.util.List;
 import java.util.Map;
+import java.util.concurrent.atomic.AtomicReference;
+import java.util.function.Consumer;
+import java.util.logging.Level;
+import java.util.logging.Logger;
+import javax.sql.DataSource;
 import org.h2.jdbcx.JdbcDataSource;
+import org.postgresql.ds.PGSimpleDataSource;
 
 /**
  * Where an application keeps its data. It belongs to the place where the application runs, so it comes
@@ -32,9 +38,11 @@ public record Database(String address, String user, String password, String part
   private static final String POSTGRESQL = "jdbc:postgresql:";
   /** H2 writes with a delay otherwise, and what it has answered would be gone when the process is killed. */
   private static final String WRITE_AT_ONCE = ";WRITE_DELAY=0";
+  private static final String KEEP_OPEN = ";DB_CLOSE_DELAY=-1";
   /** PostgreSQL cuts a longer name without a word, in bytes. */
   private static final int LONGEST_NAME = 63;
-  private static final String KEEP_OPEN = ";DB_CLOSE_DELAY=-1";
+  /** Has to be said, because H2 remembers the other word in the file. */
+  private static final String CLOSE_WITH_CONNECTION = ";DB_CLOSE_DELAY=0";
 
   public Database(String address, String user, String password) {
     this(address, user, password, null);
@@ -93,28 +101,56 @@ public record Database(String address, String user, String password, String part
         : new Database(address + "-" + name, user, password);
   }
 
-  /** The schema of the part, which is there afterwards. */
-  private String schema() {
-    try (Connection connection = DriverManager.getConnection(address, user, password)) {
-      if (connection.getSchema() == null) {
-        throw new IllegalArgumentException("The schema that " + ADDRESS + " names is not there. Make it first");
+  /** Opens a connection at each call, in the schema of the part. */
+  private DataSource postgresql() {
+    PGSimpleDataSource server = new PGSimpleDataSource() {
+      @Override
+      public Connection getConnection() throws SQLException {
+        Connection connection = super.getConnection();
+        try {
+          if (part != null) connection.setSchema(schema(connection));
+          return connection;
+        } catch (SQLException | RuntimeException e) {
+          connection.close();
+          throw e;
+        }
       }
-      String schema = connection.getSchema() + "-" + part;
-      if (schema.getBytes(StandardCharsets.UTF_8).length > LONGEST_NAME) {
-        throw new IllegalArgumentException("PostgreSQL has no room for the name of the schema " + schema);
-      }
-      // Whoever may not make a schema can still use one that is there.
-      if (exists(connection, schema)) return schema;
-      try (Statement statement = connection.createStatement()) {
-        statement.execute("create schema \"" + schema.replace("\"", "\"\"") + "\"");
-      } catch (SQLException e) {
-        // Another instance of the application may have been faster.
-        if (!exists(connection, schema)) throw e;
-      }
-      return schema;
-    } catch (SQLException e) {
-      throw new IllegalStateException("The schema of the part " + part + " could not be made: " + e.getMessage(), e);
+    };
+    // The driver writes an address that it does not understand into the log, whole, before it refuses it.
+    Logger driver = Logger.getLogger("org.postgresql");
+    Level before = driver.getLevel();
+    driver.setLevel(Level.OFF);
+    try {
+      server.setUrl(address);
+    } catch (IllegalArgumentException e) {
+      throw new IllegalArgumentException(ADDRESS + " is no address that the driver of PostgreSQL understands. It looks like "
+          + POSTGRESQL + "//host/name"); // the cause repeats it
+    } finally {
+      driver.setLevel(before);
     }
+    if (user != null) server.setUser(user);
+    if (password != null) server.setPassword(password);
+    return server;
+  }
+
+  /** The schema of the part, which is there afterwards. */
+  private String schema(Connection connection) throws SQLException {
+    if (connection.getSchema() == null) {
+      throw new IllegalArgumentException("The schema that " + ADDRESS + " names is not there. Make it first");
+    }
+    String schema = connection.getSchema() + "-" + part;
+    if (schema.getBytes(StandardCharsets.UTF_8).length > LONGEST_NAME) {
+      throw new IllegalArgumentException("PostgreSQL has no room for the name of the schema " + schema);
+    }
+    // Whoever may not make a schema can still use one that is there.
+    if (exists(connection, schema)) return schema;
+    try (Statement statement = connection.createStatement()) {
+      statement.execute("create schema \"" + schema.replace("\"", "\"\"") + "\"");
+    } catch (SQLException e) {
+      // Another instance of the application may have been faster.
+      if (!exists(connection, schema)) throw e;
+    }
+    return schema;
   }
 
   private static boolean exists(Connection connection, String schema) throws SQLException {
@@ -124,21 +160,57 @@ public record Database(String address, String user, String password, String part
     }
   }
 
-  Aspect aspect() {
+  /** @param says hears what is worth knowing about the data */
+  Aspect aspect(Consumer<String> says) {
     if (address.startsWith(POSTGRESQL)) {
-      HikariConfig pool = new HikariConfig();
-      pool.setJdbcUrl(address);
-      pool.setUsername(user);
-      pool.setPassword(password);
+      DataSource server = postgresql();
+      // The first call opens the pool, so an application that keeps nothing itself needs no connection.
+      AtomicReference<OwnTables> known = new AtomicReference<>();
+      HikariDataSource pool = new HikariDataSource() {
+        @Override
+        public Connection getConnection() throws SQLException {
+          known.get().stillKnown(); // the pool would try again and again
+          return super.getConnection();
+        }
+      };
+      OwnTables tables = new OwnTables(server, says) {
+        @Override
+        public void close() {
+          pool.close();
+          super.close();
+        }
+      };
+      known.set(tables);
       pool.setMinimumIdle(1);
-      if (part != null) pool.setSchema(schema());
-      return SqlStoreDelegate.lasting(new HikariDataSource(pool));
+      pool.setDataSource(new PGSimpleDataSource() {
+        @Override
+        public Connection getConnection() throws SQLException {
+          return tables.join(server.getConnection());
+        }
+      });
+      return SqlStoreDelegate.aspect(pool, tables);
     }
-    JdbcDataSource file = new JdbcDataSource();
-    file.setURL(address + (lasts() ? WRITE_AT_ONCE : "") + KEEP_OPEN);
-    if (user != null) file.setUser(user);
-    if (password != null) file.setPassword(password);
-    return lasts() ? SqlStoreDelegate.lasting(file) : SqlStoreDelegate.aspect(file);
+    if (!lasts()) {
+      DataSource memory = h2(address + KEEP_OPEN);
+      return SqlStoreDelegate.aspect(memory, new OwnTables(memory, says));
+    }
+    Path name = file(address.substring(FILE.length()));
+    return SqlStoreDelegate.aspect(h2(FILE + name + WRITE_AT_ONCE + KEEP_OPEN),
+        new FileStorage(name, path -> h2(FILE + path + WRITE_AT_ONCE + CLOSE_WITH_CONNECTION), says));
+  }
+
+  private DataSource h2(String address) {
+    JdbcDataSource database = new JdbcDataSource();
+    database.setURL(address);
+    if (user != null) database.setUser(user);
+    if (password != null) database.setPassword(password);
+    return database;
+  }
+
+  /** As H2 reads it: a path may start at the home of the user. */
+  private static Path file(String path) {
+    Path name = path.startsWith("~/") ? Path.of(System.getProperty("user.home"), path.substring(2)) : Path.of(path);
+    return name.toAbsolutePath().normalize();
   }
 
   /** Keeps the address and the password out of every log. */

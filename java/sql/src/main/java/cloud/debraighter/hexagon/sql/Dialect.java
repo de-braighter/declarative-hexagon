@@ -6,12 +6,12 @@ import javax.sql.DataSource;
 
 /** What two databases say in different words. Everything else in this module is the same SQL for both. */
 enum Dialect {
-  H2("decfloat", "varchar", "", ""),
+  H2("decfloat", "varchar", "", "", "random_uuid()"),
   /**
    * How PostgreSQL sorts and what it takes for a small letter depends on how it was installed. So both are
    * named: texts sort by their code, as in H2, and a search knows the letters of every language.
    */
-  POSTGRESQL("numeric", "varchar collate \"C\"", " collate \"C\"", " collate \"und-x-icu\"");
+  POSTGRESQL("numeric", "varchar collate \"C\"", " collate \"C\"", " collate \"und-x-icu\"", "gen_random_uuid()");
 
   /** The types of the contract that a column can hold. */
   static final Set<String> TYPES = Set.of("string", "integer", "number", "boolean");
@@ -22,12 +22,14 @@ enum Dialect {
   private final String text;
   private final String byCode;
   private final String everyLanguage;
+  private final String unique;
 
-  Dialect(String number, String text, String byCode, String everyLanguage) {
+  Dialect(String number, String text, String byCode, String everyLanguage, String unique) {
     this.number = number;
     this.text = text;
     this.byCode = byCode;
     this.everyLanguage = everyLanguage;
+    this.unique = unique;
   }
 
   static Dialect of(DataSource dataSource) {
@@ -64,6 +66,11 @@ enum Dialect {
 
   String lower(String text) {
     return "lower(" + text + everyLanguage + ")";
+  }
+
+  /** A new text for each row. */
+  String unique() {
+    return "cast(" + unique + " as varchar)";
   }
 
   boolean fits(String name) {
