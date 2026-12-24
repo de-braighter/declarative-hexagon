@@ -1,5 +1,5 @@
 {
-  "javaCommit": "89c2ccd",
+  "javaCommit": "09d12eb",
   "cases": [
     {
       "name": "desk: an application of actions and messages",
@@ -1365,6 +1365,34 @@
         "weave": "conformance/declarations/fixtures/bind/b155/weave.yaml"
       },
       "answer": "answers/bind-b155.json"
+    },
+    {
+      "name": "shop: the example with rules",
+      "input": {
+        "weave": "example/shop/weave.yaml"
+      },
+      "answer": "answers/shop.json"
+    },
+    {
+      "name": "renewal: the example with rules",
+      "input": {
+        "weave": "example/renewal/weave.yaml"
+      },
+      "answer": "answers/renewal.json"
+    },
+    {
+      "name": "chunks: the example with rules",
+      "input": {
+        "weave": "example/chunks/weave.yaml"
+      },
+      "answer": "answers/chunks.json"
+    },
+    {
+      "name": "versioned-renewal: the example with rules",
+      "input": {
+        "weave": "example/versioned-renewal/weave.yaml"
+      },
+      "answer": "answers/versioned-renewal.json"
     }
   ]
 }

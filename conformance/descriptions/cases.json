@@ -1,5 +1,5 @@
 {
-  "javaCommit": "89c2ccd",
+  "javaCommit": "09d12eb",
   "cases": [
     {
       "name": "pickup-point: a contract only, which leaves nothing open",
@@ -196,6 +196,34 @@
         "weave": "conformance/descriptions/fixtures/self-wire/weave.yaml"
       },
       "answer": "answers/self-wire.json"
+    },
+    {
+      "name": "shop: the example with rules",
+      "input": {
+        "weave": "example/shop/weave.yaml"
+      },
+      "answer": "answers/shop.json"
+    },
+    {
+      "name": "renewal: the example with rules",
+      "input": {
+        "weave": "example/renewal/weave.yaml"
+      },
+      "answer": "answers/renewal.json"
+    },
+    {
+      "name": "chunks: the example with rules",
+      "input": {
+        "weave": "example/chunks/weave.yaml"
+      },
+      "answer": "answers/chunks.json"
+    },
+    {
+      "name": "versioned-renewal: the example with rules",
+      "input": {
+        "weave": "example/versioned-renewal/weave.yaml"
+      },
+      "answer": "answers/versioned-renewal.json"
     }
   ]
 }
