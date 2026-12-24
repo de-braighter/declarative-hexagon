@@ -202,11 +202,13 @@ public final class Weaver {
     }
     set.forEach((place, name) -> {
       if (!Description.CONTRACTS.contains(Description.contract(place))) return;
-      Catalogue.Offer offer = catalogue.offers.get(name);
+      List<String> found = new ArrayList<>();
+      Catalogue.Offer offer = catalogue.find(name, found);
+      found.forEach(problem -> problems.add(where + "set: " + place + ": " + problem));
       String contract = Description.contract(place);
       if (offer == null) {
-        problems.add(where + "set: the catalogue has no '" + name + "' for " + place + ", known are " + catalogue.offers.keySet());
-      } else if (!offer.contract().equals(contract)) {
+        problems.add(where + "set: the catalogue has no '" + name + "' for " + place + ", known are " + catalogue.names());
+      } else if (offer.contract() != null && !offer.contract().equals(contract)) {
         problems.add(where + "set: " + place + " takes a " + contract + ", and '" + name + "' is a " + offer.contract());
       }
     });
@@ -214,8 +216,8 @@ public final class Weaver {
     here.putAll(set);
     if (!read.declarations().resources().isEmpty()) {
       for (String contract : Description.CONTRACTS) {
-        Catalogue.Offer offer = here.containsKey(contract) ? catalogue.offers.get(here.get(contract)) : null;
-        if (offer != null && offer.contract().equals(contract)) {
+        Catalogue.Offer offer = here.containsKey(contract) ? catalogue.find(here.get(contract), new ArrayList<>()) : null;
+        if (offer != null && offer.aspect() != null && contract.equals(offer.contract())) {
           chosen.computeIfAbsent(read.name(), name -> new ArrayList<>()).add(offer.aspect().apply(read.name()));
         }
       }
@@ -243,9 +245,14 @@ public final class Weaver {
   }
 
   private static Description description(Read read) {
+    return description(read, List.of());
+  }
+
+  /** @param implementing the applications whose contract this one is, so that a circle of them is seen */
+  private static Description description(Read read, List<Path> implementing) {
     raise(read.file(), read.declarations().problems());
     Map<String, Description> parts = new LinkedHashMap<>();
-    read.parts().forEach((name, part) -> parts.put(name, description(part)));
+    read.parts().forEach((name, part) -> parts.put(name, description(part, implementing)));
     List<String> problems = new ArrayList<>();
     Description description = Description.of(read.declarations(), parts, problems);
     for (Path contract : read.declarations().keeps()) {
@@ -254,10 +261,16 @@ public final class Weaver {
         problems.add("implements: there is no weave file at " + target);
         continue;
       }
+      List<Path> chain = new ArrayList<>(implementing);
+      chain.add(read.file());
+      if (chain.contains(target)) {
+        problems.add("implements " + read.file().getParent().relativize(target) + ": leads back to itself");
+        continue;
+      }
       try {
         Deque<Path> around = new ArrayDeque<>();
         around.push(read.file());
-        description.breaks(description(read(target, "", around)))
+        description.breaks(description(read(target, "", around), chain))
             .forEach(broken -> problems.add("implements " + read.file().getParent().relativize(target) + ": " + broken));
       } catch (IOException e) {
         problems.add("implements: " + target + " cannot be read");

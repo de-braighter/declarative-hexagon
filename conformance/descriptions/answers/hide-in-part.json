@@ -1,0 +1,12 @@
+{
+  "description" : {
+    "calls" : [ "GET /lending/desk/pickups", "GET /lending/desk/pickups/{id}", "GET /lending/library/books", "GET /lending/library/books/{id}", "GET /lending/library/loans", "GET /lending/library/loans/{id}", "POST /lending/desk/pickups/{id}/collect", "POST /lending/desk/pickups/{id}/return", "POST /lending/library/books", "POST /lending/library/loans", "POST /lending/library/loans/{id}/approve", "POST /lending/library/loans/{id}/reject", "POST /lending/library/loans/{id}/return", "PUT /lending/library/books/{id}" ],
+    "sends" : [ "desk.book-returned", "loan.approved", "loan.returned" ],
+    "needs" : [ ],
+    "wired" : [ ],
+    "hidden" : [ "DELETE /lending/library/books/{id}", "DELETE /lending/library/members/{id}", "GET /lending/library/members", "GET /lending/library/members/{id}", "POST /lending/library/members", "PUT /lending/library/members/{id}" ],
+    "open" : [ "broker", "http", "lending.desk.store", "lending.library.store" ],
+    "required" : [ ],
+    "optional" : [ ]
+  }
+}

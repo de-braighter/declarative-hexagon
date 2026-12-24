@@ -1,0 +1,26 @@
+{
+  "model" : {
+    "title" : null,
+    "ui" : null,
+    "documents" : null,
+    "parts" : { },
+    "hide" : [ ],
+    "required" : { },
+    "channels" : {
+      "note.known" : {
+        "receive" : true,
+        "send" : false,
+        "payload" : {
+          "type" : "object",
+          "properties" : {
+            "id" : {
+              "type" : "string"
+            }
+          }
+        }
+      }
+    },
+    "resources" : { }
+  },
+  "problems" : [ "/notes: without an OpenAPI contract it has to receive a message of the AsyncAPI contract" ]
+}

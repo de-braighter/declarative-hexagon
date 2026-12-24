@@ -1,0 +1,22 @@
+# yaml-language-server: $schema=../../schema/catalogue.schema.json
+# What the weave file beside this one can choose from with set, and how each of it is set.
+
+# A blueprint: the code knows how to build it, and it says which settings it has.
+h2 database:
+  offers: store
+  slots:
+    address: { type: text }
+    user: { type: text, default: sa }
+    password: { type: secret }
+
+# What holds for every project of the company. Nobody further out may change what is fixed.
+company database@2:
+  use: h2 database
+  fixed: { user: lending }
+
+# The place where it runs fills the rest. A secret is never written down, only where it comes from.
+database in memory:
+  use: company database@2
+  set:
+    address: "mem:lending-{part}"
+    password: { secret: LENDING_DATABASE_PASSWORD }
