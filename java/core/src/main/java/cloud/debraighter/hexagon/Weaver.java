@@ -202,11 +202,13 @@ public final class Weaver {
     }
     set.forEach((place, name) -> {
       if (!Description.CONTRACTS.contains(Description.contract(place))) return;
-      Catalogue.Offer offer = catalogue.offers.get(name);
+      List<String> found = new ArrayList<>();
+      Catalogue.Offer offer = catalogue.find(name, found);
+      found.forEach(problem -> problems.add(where + "set: " + place + ": " + problem));
       String contract = Description.contract(place);
       if (offer == null) {
-        problems.add(where + "set: the catalogue has no '" + name + "' for " + place + ", known are " + catalogue.offers.keySet());
-      } else if (!offer.contract().equals(contract)) {
+        problems.add(where + "set: the catalogue has no '" + name + "' for " + place + ", known are " + catalogue.names());
+      } else if (offer.contract() != null && !offer.contract().equals(contract)) {
         problems.add(where + "set: " + place + " takes a " + contract + ", and '" + name + "' is a " + offer.contract());
       }
     });
@@ -214,8 +216,8 @@ public final class Weaver {
     here.putAll(set);
     if (!read.declarations().resources().isEmpty()) {
       for (String contract : Description.CONTRACTS) {
-        Catalogue.Offer offer = here.containsKey(contract) ? catalogue.offers.get(here.get(contract)) : null;
-        if (offer != null && offer.contract().equals(contract)) {
+        Catalogue.Offer offer = here.containsKey(contract) ? catalogue.find(here.get(contract), new ArrayList<>()) : null;
+        if (offer != null && offer.aspect() != null && contract.equals(offer.contract())) {
           chosen.computeIfAbsent(read.name(), name -> new ArrayList<>()).add(offer.aspect().apply(read.name()));
         }
       }
