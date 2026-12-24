@@ -16,6 +16,8 @@ import com.fasterxml.jackson.databind.node.JsonNodeFactory;
 import java.io.IOException;
 import java.nio.file.Path;
 import java.util.ArrayList;
+import java.util.Collection;
+import java.util.HashSet;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
@@ -64,7 +66,7 @@ final class Rules {
 
   Map<String, RuleBinding> bind(
       Contract.Entry entry, Resource.Delegates delegates, Map<String, String> hooks,
-      Map<String, Binding> bindings, String state) {
+      Map<String, Binding> bindings, String state, Map<String, Resource.Transition> transitions) {
     hooks.forEach((point, name) -> {
       require(!(definitions.containsKey(name) || compositions.containsKey(name)) || bindings.containsKey(name),
           "hook '" + name + "' needs a rule binding");
@@ -109,7 +111,10 @@ final class Rules {
         throw new IllegalArgumentException("rule binding '" + name + "': " + error.getMessage(), error);
       }
     });
-    checkCreateOutputs(entry, hooks, result, state);
+    checkCreateOutputs(entry, hooks, result);
+    // Handwritten code may fill what no rule and no action does.
+    boolean declared = result.keySet().containsAll(hooks.values()) && delegates.driving().equals(Registry.REST);
+    if (declared && entry.operations().contains(Operation.CREATE)) checkStored(entry, hooks, result, state, transitions);
     return Map.copyOf(result);
   }
 
@@ -133,7 +138,7 @@ final class Rules {
   }
 
   private static void checkCreateOutputs(Contract.Entry entry, Map<String, String> hooks,
-      Map<String, RuleBinding> bindings, String state) {
+      Map<String, RuleBinding> bindings) {
     if (!entry.operations().contains(Operation.CREATE)) return;
     Set<String> required = new TreeSet<>();
     for (RuleBinding binding : bindings.values()) {
@@ -142,15 +147,52 @@ final class Rules {
     RuleBinding create = bindings.get(hooks.get("usecase.beforeCreate"));
     if (create != null) required.removeAll(create.outputs().keySet());
     require(required.isEmpty(), "required managed outputs must be initialized on create: " + required);
-    if (!bindings.keySet().containsAll(hooks.values())) return; // Handwritten code may fill what no rule does.
+  }
+
+  /** What a rule reads of the stored item must be there in every state in which it is asked. */
+  private static void checkStored(Contract.Entry entry, Map<String, String> hooks, Map<String, RuleBinding> bindings,
+      String state, Map<String, Resource.Transition> transitions) {
+    RuleBinding create = bindings.get(hooks.get("usecase.beforeCreate"));
     bindings.forEach((name, binding) -> {
+      List<Operation<?, ?>> actions = actions(name, hooks);
       for (String property : binding.storedProperties()) {
-        JsonNode schema = entry.properties().get(property);
-        require(!schema.path("readOnly").asBoolean() || schema.has("default") || property.equals("id") || property.equals(state)
-                || create != null && create.outputs().containsKey(property),
-            "rule binding '" + name + "': nothing fills 'stored." + property + "' when an item is created");
+        boolean always = !entry.properties().get(property).path("readOnly").asBoolean() || property.equals("id") || property.equals(state)
+            || create != null && create.outputs().containsKey(property);
+        if (always) continue;
+        Set<String> filled = filled(property, entry.properties().get(state), transitions.values());
+        require(!actions.isEmpty() && actions.stream().allMatch(action -> isFilled(filled, transitions.get(action.segment()))),
+            "nothing fills 'stored." + property + "' before rule binding '" + name + "' reads it");
       }
     });
+  }
+
+  /** What is wrong with an action that nobody has declared is said elsewhere. */
+  private static boolean isFilled(Set<String> filled, Resource.Transition transition) {
+    return transition == null || filled.containsAll(transition.from());
+  }
+
+  /** The states that an item reaches only with this property, because an action on the way there has set it. */
+  private static Set<String> filled(String property, JsonNode states, Collection<Resource.Transition> transitions) {
+    Set<String> filled = new HashSet<>();
+    if (states == null) return filled;
+    states.path("enum").forEach(one -> filled.add(one.asText()));
+    filled.remove(states.path("default").asText());
+    boolean changed = true;
+    while (changed) {
+      changed = false;
+      for (Resource.Transition one : transitions) {
+        // An action whose input is missing empties the property.
+        boolean stays = one.set().containsKey(property) ? sets(one, property) : filled.containsAll(one.from());
+        if (!stays) changed |= filled.remove(one.to());
+      }
+    }
+    return filled;
+  }
+
+  private static boolean sets(Resource.Transition transition, String property) {
+    String input = transition.set().get(property);
+    return input != null && transition.input() != null && transition.input().required()
+        && required(transition.input().schema(), input) && !RuleFit.nullable(transition.input().properties().get(input));
   }
 
   private RuleBinding bind(Contract.Entry entry, Binding binding, String state, List<Operation<?, ?>> actions) {
@@ -292,7 +334,11 @@ final class Rules {
   }
 
   private static boolean required(Contract.Entry entry, String property) {
-    return entry.schema().path("required").valueStream().anyMatch(name -> name.asText().equals(property));
+    return required(entry.schema(), property);
+  }
+
+  private static boolean required(JsonNode schema, String property) {
+    return schema.path("required").valueStream().anyMatch(name -> name.asText().equals(property));
   }
 
   private RuleBinding.Source source(Contract.Entry entry, String source, Type expected, List<Operation<?, ?>> actions) {

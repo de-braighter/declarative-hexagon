@@ -163,7 +163,8 @@ Each binding supplies exactly the declared argument names. The supported points 
 
 Each field must be non-null and supply values within the rule's declared input contract, including any enumeration and value bounds.
 For a list or an object this holds down to the last field: what the rule needs must be required, of a type that fits, and within its bounds. If the rule names all fields, the contract must not allow others.
-The start decides this from `type`, `properties`, `required`, `additionalProperties`, `items`, `enum` and the bounds. It refuses what it cannot decide, such as `allOf` or `const` alone, although a value might fit.
+The start decides this from `type`, `properties`, `required`, `additionalProperties`, `items`, `enum` and the bounds. It refuses what it cannot decide, such as `allOf` or `const` alone, although a value might fit. A limit beside a `$ref` counts inside a list or an object, and not beside the `$ref` of the property itself.
+What a rule reads of the stored item has to be there. A `readOnly` property needs a rule that stores it on creation, or an action that sets it on every way to the states in which the rule is asked. The start does not check this if handwritten hooks could fill it.
 It compares the contract of the item. If a message can create the item and its payload allows more, a value that the rule does not take fails the message.
 A number that a rule has stored may be longer than one that a rule can read. If another rule reads it, give the numbers of the request a `maximum`.
 Context values are checked against the contract at load time. They are fixed for each loaded release.

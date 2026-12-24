@@ -58,7 +58,8 @@ final class Numbers {
 
   private static JsonNode declared(JsonNode schema, String name) {
     JsonNode property = schema.path("properties").path(name);
-    return property.isMissingNode() ? schema.path("additionalProperties") : property;
+    // A name that is not declared may still match a pattern, which is not asked here.
+    return property.isMissingNode() && !schema.has("patternProperties") ? schema.path("additionalProperties") : property;
   }
 
   /** The value as the contract asks for it. The limits of the contract come after this. */

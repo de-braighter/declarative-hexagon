@@ -149,11 +149,12 @@ class ComputedTest {
   }
 
   @ParameterizedTest
-  @ValueSource(strings = {"{ type: integer, exclusiveMinimum: 0 }", "{ $ref: \"#/components/schemas/Whole\", minimum: 1 }"})
+  @ValueSource(strings = {"{ type: integer, exclusiveMinimum: 0 }", "{ $ref: \"#/components/schemas/Whole\", minimum: 1 }",
+      "{ $ref: \"#/components/schemas/Positive\", minimum: 0 }"})
   void aLimitInAnotherFormIsUnderstood(String quantity) throws Exception {
     String line = CONTRACT.substring(CONTRACT.indexOf("    Line:\n"), CONTRACT.indexOf("    Lines:"));
     String changed = CONTRACT.replace("Lines: { type: array, items: { $ref: \"#/components/schemas/Line\" } }",
-            "Whole: { type: integer }\n    Lines: { type: array, items: { $ref: \"#/components/schemas/Known\" } }")
+            "Whole: { type: integer }\n    Positive: { type: integer, minimum: 1 }\n    Lines: { type: array, items: { $ref: \"#/components/schemas/Known\" } }")
         .replace(line, line.replace("{ type: integer, minimum: 1 }", quantity) + line.replace("Line:", "Known:"));
     Weaver.check(write(changed, RULES, WEAVE), Start.registry("right", new InMemoryBroker()));
   }
