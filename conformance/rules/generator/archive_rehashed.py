@@ -8,6 +8,8 @@ from exact_text import (FALSE, LIST, NULL, RATIONAL, RECORD, TEXT, TRUE, VERSION
                         text_bytes, units_of, value_bytes)
 
 EACH = 5
+#: One digit past the bound of BOUNDS.md W1, which the exact read applies to every number it reads.
+DIGITS = 10_001
 DEEP = 1_000
 
 
@@ -66,6 +68,8 @@ def canonical_refusals(entry):
         ("a rational of -0", fact(rational_bytes("-0", "1"))),
         ("a negative denominator", fact(rational_bytes("1", "-3"))),
         ("a zero denominator", fact(rational_bytes("1", "0"))),
+        ("a numerator of 10,001 digits", fact(rational_bytes("1" * DIGITS, "1"))),
+        ("a denominator of 10,001 digits", fact(rational_bytes("1", "1" * DIGITS))),
         ("a list inside 1,000 others", fact(deep_list(DEEP))),
     ]
 

@@ -1,0 +1,54 @@
+package cloud.debraighter.hexagon.examples;
+
+import static cloud.debraighter.hexagon.examples.ArchiveLines.JSON;
+import static cloud.debraighter.hexagon.examples.ArchiveLines.materialize;
+import static org.junit.jupiter.api.Assertions.assertEquals;
+
+import com.fasterxml.jackson.databind.JsonNode;
+import com.fasterxml.jackson.databind.node.ObjectNode;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.util.ArrayList;
+import java.util.List;
+import org.junit.jupiter.api.Test;
+
+/**
+ * Java's archive answers every line of archive.jsonl as WriteArchiveAnswers wrote it, within the time of ARCHIVE.md
+ * §6. The lines of the generator's oracle state their answers themselves, so this test judges Java by them too.
+ */
+class ArchiveCasesTest {
+  private static final int ARCHIVE_LINES = 1267;
+  private static final long MAX_NANOSECONDS_PER_LINE = 2_000_000_000L;
+  private static final List<String> ANSWERS = List.of("expected", "invalid", "decision", "releaseFile");
+
+  @Test
+  void theArchiveAnswersEachLineAsItWasWritten() throws Exception {
+    List<String> lines = Files.readAllLines(RuleExampleData.FIXTURES.resolve("archive.jsonl"));
+    assertEquals(ARCHIVE_LINES, lines.size());
+    List<String> differences = new ArrayList<>();
+    for (String text : lines) {
+      JsonNode row = JSON.readTree(text);
+      Path directory = Files.createTempDirectory("archive");
+      long start = System.nanoTime();
+      materialize(row, directory);
+      ObjectNode answer = WriteArchiveAnswers.answerOf(row, directory);
+      long elapsed = System.nanoTime() - start;
+      if (!answer.equals(writtenOf(row)) || elapsed > MAX_NANOSECONDS_PER_LINE) {
+        differences.add(row.required("id").asText() + ": " + answer + " in " + elapsed / 1_000_000 + " ms");
+      }
+    }
+    assertEquals(List.of(), differences);
+  }
+
+  /** The answer a line holds: for a record its two files and its identifier, else its value or refusal. */
+  private static ObjectNode writtenOf(JsonNode row) {
+    ObjectNode written = JSON.createObjectNode();
+    for (String field : ANSWERS) {
+      if (row.has(field)) written.set(field, row.get(field));
+    }
+    if (row.required("call").asText().equals("record") && row.has("evidence")) {
+      written.set("evidence", row.get("evidence"));
+    }
+    return written;
+  }
+}
