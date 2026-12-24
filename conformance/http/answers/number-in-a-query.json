@@ -1,0 +1,13 @@
+[ {
+  "status" : 400,
+  "headers" : {
+    "Content-Type" : "application/problem+json"
+  },
+  "body" : "{\"status\":400,\"detail\":\"'price' has a number of more than 1000 digits\",\"errors\":[{\"property\":\"price\",\"message\":\"has a number of more than 1000 digits\"}]}"
+}, {
+  "status" : 400,
+  "headers" : {
+    "Content-Type" : "application/problem+json"
+  },
+  "body" : "{\"status\":400,\"detail\":\"'rank' must be of type integer\",\"errors\":[{\"property\":\"rank\",\"message\":\"must be of type integer\"}]}"
+} ]

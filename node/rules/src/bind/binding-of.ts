@@ -1,4 +1,11 @@
-import { type Entry, type JsonObject, type Operation, segmentOf } from "@de-braighter/hexagon-core";
+import {
+  type Action,
+  type Entry,
+  type JsonObject,
+  type Operation,
+  type Refusal,
+  segmentOf,
+} from "@de-braighter/hexagon-core";
 import type { Composition } from "../compositions.ts";
 import { require } from "../invalid.ts";
 import type { Plan } from "../plan.ts";
@@ -9,7 +16,7 @@ import { isBooleanAt } from "./json-values.ts";
 import { outputPropertyOf } from "./output-properties.ts";
 import { type RuleOutput, selectedTypeOf } from "./outputs.ts";
 import { type Source, sortedOf, sourceOf } from "./sources.ts";
-import type { Refusal, Specification } from "./specification.ts";
+import type { Specification } from "./specification.ts";
 
 /** The rules of one weave file, compiled, and what their bindings read: the context and the archive. */
 export interface CompiledRules {
@@ -129,6 +136,7 @@ export function boundRuleOf(
   specification: Specification,
   state: string | undefined,
   actions: readonly Operation[],
+  transitions: ReadonlyMap<string, Action>,
 ): BoundRule {
   const selection = selectionOf(rules, specification);
   const isVersioned = selection.runs.versioned !== undefined;
@@ -141,7 +149,7 @@ export function boundRuleOf(
   const isExact =
     expected.length === specification.inputs.size && expected.every((name) => specification.inputs.has(name));
   require(isExact, `expected inputs [${[...expected].sort().join(", ")}]`);
-  const around = { entry, context: rules.context, weave: rules.weave, actions };
+  const around = { entry, context: rules.context, weave: rules.weave, actions, transitions };
   const sources = new Map<string, Source>();
   for (const [argument, source] of specification.inputs) {
     sources.set(

@@ -27,7 +27,6 @@ The words of a schema validator are not compared, with one exception: a value of
 - The checks across parts: a file that would be its own part, a part without a weave file, and two parts that answer the same requests. [The cases of the description](../descriptions/README.md) hold them.
 - Everything that needs a registry, such as a hook that is not registered.
 - Whether an entry of `hide` matches anything: the cases of the description hold it.
-- A whole number of more than 15 digits: Node.js holds it as a double, Java exactly; no case reaches a difference yet.
 - A contract that breaks the schema of OpenAPI in any other way than a field at the wrong place: two validators word such a mistake differently.
 
 ## Who reads them

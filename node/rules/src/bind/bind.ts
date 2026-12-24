@@ -66,7 +66,14 @@ function checkedOf(
   actions: readonly Operation[],
 ): BoundRule {
   const specification = specificationOf(value);
-  const binding = boundRuleOf(rules, resource.entry, specification, resource.state, actions);
+  const binding = boundRuleOf(
+    rules,
+    resource.entry,
+    specification,
+    resource.state,
+    actions,
+    resource.transitions,
+  );
   const isBeforeAction = actions.length > 0;
   const asksRules = !isBeforeAction || resource.parts.usecase === DefaultPart.usecase;
   require(asksRules, "a rule on an action requires the default CRUD delegate");
@@ -138,6 +145,7 @@ export const ruleBindingOf = (binding: BoundRule): RuleBinding => ({
   inputs: inputDescriptionsOf(binding),
   allow: binding.allow,
   paths: outputPathsOf(binding),
+  ...(binding.refusal === undefined ? {} : { refusal: binding.refusal }),
 });
 
 /** The bindings of one resource, or the first problem, as Java's Rules.bind throws it. */

@@ -44,7 +44,7 @@
               "type" : "array",
               "readOnly" : true,
               "items" : {
-                "$ref" : "#/components/schemas/Line"
+                "type" : "integer"
               }
             }
           },
@@ -82,7 +82,7 @@
                     "type" : "array",
                     "readOnly" : true,
                     "items" : {
-                      "$ref" : "#/components/schemas/Line"
+                      "type" : "integer"
                     }
                   }
                 }
@@ -211,5 +211,5 @@
       }
     }
   },
-  "problems" : [ "/offers: rule binding 'total': output property 'copy': no schema field 'components'" ]
+  "problems" : [ "/offers: rule binding 'total': output property 'copy': expected a non-null scalar output contract" ]
 }

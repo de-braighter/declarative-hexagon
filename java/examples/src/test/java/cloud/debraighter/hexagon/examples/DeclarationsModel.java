@@ -86,6 +86,11 @@ final class DeclarationsModel {
       entry.put("allow", binding.allow());
       entry.set("outputs", JSON.objectNode().setAll(texts(binding.outputPaths())));
       entry.put("usesStored", binding.usesStored());
+      if (binding.refusal() != null) {
+        ObjectNode refusal = entry.putObject("refusal");
+        if (binding.refusal().property() != null) refusal.put("property", binding.refusal().property());
+        refusal.put("message", binding.refusal().message());
+      }
     });
     return node;
   }

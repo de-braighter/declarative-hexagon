@@ -1,5 +1,5 @@
 {
-  "javaCommit": "d68d09c",
+  "javaCommit": "3ecb61c",
   "cases": [
     {
       "name": "desk: an application of actions and messages",
@@ -1689,6 +1689,13 @@
       "answer": "answers/fit-not-required.json"
     },
     {
+      "name": "fit: none-required: two fields that the rule needs may be missing",
+      "input": {
+        "weave": "conformance/declarations/fixtures/fit/none-required/weave.yaml"
+      },
+      "answer": "answers/fit-none-required.json"
+    },
+    {
       "name": "fit: number: a number for an integer",
       "input": {
         "weave": "conformance/declarations/fixtures/fit/number/weave.yaml"
@@ -1724,6 +1731,13 @@
       "answer": "answers/fit-pattern.json"
     },
     {
+      "name": "fit: pattern-list: an object whose patterns are a list",
+      "input": {
+        "weave": "conformance/declarations/fixtures/fit/pattern-list/weave.yaml"
+      },
+      "answer": "answers/fit-pattern-list.json"
+    },
+    {
       "name": "fit: more: a field that the rule does not know",
       "input": {
         "weave": "conformance/declarations/fixtures/fit/more/weave.yaml"
@@ -1757,6 +1771,27 @@
         "weave": "conformance/declarations/fixtures/fit/longer/weave.yaml"
       },
       "answer": "answers/fit-longer.json"
+    },
+    {
+      "name": "fit: length-text: a length written as a text, which limits no request",
+      "input": {
+        "weave": "conformance/declarations/fixtures/fit/length-text/weave.yaml"
+      },
+      "answer": "answers/fit-length-text.json"
+    },
+    {
+      "name": "fit: long: the bound of a long on both sides",
+      "input": {
+        "weave": "conformance/declarations/fixtures/fit/long/weave.yaml"
+      },
+      "answer": "answers/fit-long.json"
+    },
+    {
+      "name": "fit: long-wider: a bound that is wider by one than a double can say",
+      "input": {
+        "weave": "conformance/declarations/fixtures/fit/long-wider/weave.yaml"
+      },
+      "answer": "answers/fit-long-wider.json"
     },
     {
       "name": "fit: exclusive: an integer above an exclusive bound",
@@ -2009,6 +2044,27 @@
         "weave": "conformance/declarations/fixtures/action/filled-before/weave.yaml"
       },
       "answer": "answers/action-filled-before.json"
+    },
+    {
+      "name": "action: filled-writable: a state that a client may write fills nothing",
+      "input": {
+        "weave": "conformance/declarations/fixtures/action/filled-writable/weave.yaml"
+      },
+      "answer": "answers/action-filled-writable.json"
+    },
+    {
+      "name": "action: filled-null: a stored value set by an input that may be null, behind two references",
+      "input": {
+        "weave": "conformance/declarations/fixtures/action/filled-null/weave.yaml"
+      },
+      "answer": "answers/action-filled-null.json"
+    },
+    {
+      "name": "action: filled-longer: a stored value set by an input without the bound of the rule",
+      "input": {
+        "weave": "conformance/declarations/fixtures/action/filled-longer/weave.yaml"
+      },
+      "answer": "answers/action-filled-longer.json"
     },
     {
       "name": "action: filled-sometimes: a stored value that only one of two ways sets",

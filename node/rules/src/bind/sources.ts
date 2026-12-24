@@ -1,6 +1,7 @@
 import { readFileSync } from "node:fs";
 import { dirname, resolve } from "node:path";
 import {
+  type Action,
   type Entry,
   type Json,
   type JsonObject,
@@ -43,6 +44,8 @@ export interface Surroundings {
   readonly weave: string;
   /** The actions that the rule stands before, or none. */
   readonly actions: readonly Operation[];
+  /** Every action of the resource, since one may set what the rule reads. */
+  readonly transitions: ReadonlyMap<string, Action>;
 }
 
 const SOURCE = /^(proposed|stored|input|context)\.[^.]+$/;
@@ -117,6 +120,9 @@ function namedSourceOf(around: Surroundings, source: string, expected: Type): So
   const isThere = isStored || around.actions.length === 0;
   require(isThere, `source '${source}' does not exist before an action, which proposes no item`);
   requireSchemaFits(around.entry, source, expected);
+  if (isStored) {
+    requireSetsFit(around.transitions, source, expected);
+  }
   return { kind: isStored ? SourceKind.stored : SourceKind.proposed, property, arguments: new Map() };
 }
 
@@ -133,6 +139,19 @@ function requireSchemaFits(entry: Entry, source: string, expected: Type): void {
   require(isOffered, `expected a required ${what} non-null source, got '${source}'`);
   const misfit = misfitOf(schema, expected, entry.schema);
   require(misfit === undefined, `source '${source}' ${misfit}`);
+}
+
+/** An action writes its input into the item as it came, so the rule meets what the input allows. */
+function requireSetsFit(transitions: ReadonlyMap<string, Action>, source: string, expected: Type): void {
+  for (const [action, { set, input }] of sortedOf(transitions)) {
+    const name = set.get(propertyOf(source));
+    const schema = name === undefined ? undefined : input?.properties.get(name);
+    if (input !== undefined && schema !== undefined) {
+      const misfit = misfitOf(schema, expected, input.schema);
+      const setting = `the action '${action}' sets it from the input '${name}'`;
+      require(misfit === undefined, `source '${source}': ${setting}, which ${misfit}`);
+    }
+  }
 }
 
 /** An input of an action that every call gives, and whose values the rule takes. */

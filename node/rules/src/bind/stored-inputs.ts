@@ -48,6 +48,10 @@ const startsWithin = (states: ReadonlySet<string>, transition: Action | undefine
 /** The states that an item reaches only with this property, because an action on the way there has set it. */
 function statesFilling({ entry, state, transitions }: Filling, property: string): ReadonlySet<string> {
   const schema = state === undefined ? undefined : entry.properties.get(state);
+  if (!isBooleanAt(schema, "readOnly")) {
+    // Whoever may write the state reaches each one without an action.
+    return new Set();
+  }
   const states = new Set(elementTextsOf(jsonAt(schema, "enum")));
   states.delete(textAt(schema, "default"));
   let count: number;
@@ -72,7 +76,7 @@ const alwaysSets = ({ set, input }: Action, property: string): boolean => {
     name !== undefined &&
     input !== undefined &&
     isAlwaysGiven(input, name) &&
-    !isNullable(input.properties.get(name))
+    !isNullable(input.properties.get(name), input.schema)
   );
 };
 
