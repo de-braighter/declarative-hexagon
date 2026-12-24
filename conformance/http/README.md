@@ -18,6 +18,7 @@ Every build must answer the same requests to a woven resource with the same stat
 
 The fixture `fixtures/notes/` declares one resource with a text, an integer, a decimal, a boolean and a date, and every list parameter: `q`, `sort`, `limit`, `offset` and a filter per property.
 The cases hold CRUD, read-only members, the order of members, mistakes of the schema, the place of each mistake, bodies that are no JSON object, numbers at Jackson's limit of 1000 digits and beyond a long, methods and `Allow`, paths with escapes, the decoding of a query as `java.net.URLDecoder` reads it, filters, search, sort and paging, the check of the origin, and texts with controls, emoji and lone surrogates.
+The fixture `fixtures/formats/` names one property per format of a string; `formats_cases.py` writes it and 492 probes, one case `formats-<property>` per format, each probe chosen to try one branch of the Java code that judges it.
 
 ## Answers that the cases settled
 
@@ -26,13 +27,17 @@ The cases hold CRUD, read-only members, the order of members, mistakes of the sc
 - The bounds of a number, `minimum`, `maximum`, the exclusive ones and `multipleOf`, are judged on every digit, so `-1e-400` is below a minimum of 0, and an integer has the bounds of a long where the contract sets none.
 - A whole number that no double holds, such as `9007199254740993.0` or a bound of 9223372036854775807, keeps every digit in both builds.
 - A target that java.net.URI refuses gets the JDK's own page of HTML, and so does a request with two Host headers, or one of HTTP/1.1 without any.
+- Every format judges as networknt 1.5.9 does, through the code it calls: ethlo ITU 1.14.0 for `date-time`, `java.net.URI` for `uri` and `uri-reference`, and Apache's `EmailValidator` with its lists of top-level domains for `email`. So `2016-12-31T23:59:60` is a date-time without an offset, `2024-02-29T10:00:00Zxyz` is one too, `a@b.c` is no email, and `http://` is a URI. The Node.js build ports that code in `node/rest/src/formats/`, and `node/rest/test/formats.test.ts` judges the probes there too.
+- The formats `alpha`, `alphanumeric`, `color`, `ip-address`, `phone`, `style` and `utc-millisec` stand in no draft of JSON Schema, but networknt asserts them, so both builds do. `int32` and `byte` it ignores, so both builds do.
 
 ## What the cases leave out
 
 - Actions, states, rules and hooks: S3's later steps add them, judged by the suites of the shop and of the tasks.
 - Lists and objects inside an item: the Java build keeps them, and the Node.js build refuses to start a contract that declares one, until it does so too.
 - Parts under `at`, a store in SQL, messages and the sign-in.
-- Formats of a string other than `date`: networknt asserts them, and the Node.js build refuses to start a contract that names one, until it checks them as Java does.
+- The formats `regex`, `idn-email`, `idn-hostname`, `iri` and `iri-reference`: their checks rest on Java's engine of regular expressions and its tables of Unicode, so the Node.js build refuses to start a contract that names one (stibe's decision of 2026-12-24).
+- A domain of an email beyond ASCII: Java converts it by IDNA 2003 with the tables of Unicode 3.2, and the Node.js build approximates that by lower case, the foldings lower case misses, NFKC and today's Unicode. The probes with umlauts, `ß` and Cyrillic agree; a sign unassigned in Unicode 3.2, such as `ẞ` in `a@ẞ.de`, or a label against the bidi rule, such as a Hebrew label that ends in a vowel mark, does not: Java refuses it and the Node.js build accepts it. A blind review found no other difference in about 90 real domains beyond ASCII.
+- The time a check takes: the patterns of networknt for `style` and the split of an email at its `@` backtrack for a time that grows with the square of a text, in Java and in JavaScript alike. The Node.js build judges them without the pattern, with the same answers, since one slow check would stop its only thread.
 - A method that Node.js cannot parse, such as `FOO` or a lowercase `get`, which the JDK's server takes, and bytes beyond ASCII in a target, which it reads as Latin-1: the HTTP parser of Node.js refuses these with a bare 400.
 - A request that Java's HTTP client cannot send, such as a path with `%2` or `%zz`.
 

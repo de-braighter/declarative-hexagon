@@ -12,8 +12,10 @@ import com.fasterxml.jackson.databind.node.JsonNodeFactory;
 import com.fasterxml.jackson.databind.node.ObjectNode;
 import java.math.BigDecimal;
 import java.nio.file.Path;
+import java.util.ArrayList;
 import java.util.Collections;
 import java.util.LinkedHashMap;
+import java.util.List;
 import java.util.Map;
 import java.util.Set;
 import java.util.TreeMap;
@@ -21,10 +23,26 @@ import java.util.TreeSet;
 
 /** Checked inputs, verdict and managed outputs shared by the weaver and code generator. */
 public record RuleBinding(String name, Map<String, Source> inputs, Plan plan, RuleComposition composition,
-    VersionedPlan versioned, String allow, Map<String, RuleOutput> outputs, Path archive) {
-  public enum Kind { PROPOSED, STORED, CONTEXT, JSON_LOGIC }
+    VersionedPlan versioned, String allow, Map<String, RuleOutput> outputs, Path archive, Refusal refusal) {
+  public enum Kind { PROPOSED, STORED, INPUT, CONTEXT, JSON_LOGIC }
 
-  /** A property of the proposal or stored item, or a fixed scalar fact from the weave file. */
+  /**
+   * What a person hears when the rule says no.
+   *
+   * @param property the property or the input that it is about, or null if it is about none
+   */
+  public record Refusal(String property, String message) {}
+
+  /**
+   * What a rule can look at.
+   *
+   * @param proposal the item as it should become, or null before an action
+   * @param stored the item as it is, or null
+   * @param input what the caller gives to an action, or null
+   */
+  record Facts(ObjectNode proposal, ObjectNode stored, ObjectNode input) {}
+
+  /** A property of the proposal or stored item, which may be a list, or a fixed scalar fact from the weave file. */
   public record Source(Kind kind, String property, Object value, JsonLogicProvider provider, Map<String, Source> arguments) {
     public Source {
       arguments = Collections.unmodifiableMap(new TreeMap<>(arguments));
@@ -34,15 +52,16 @@ public record RuleBinding(String name, Map<String, Source> inputs, Plan plan, Ru
       this(kind, property, value, null, Map.of());
     }
 
-    Object read(ObjectNode proposal, ObjectNode stored) {
+    Object read(Facts facts) {
       return switch (kind) {
-        case PROPOSED -> scalar(proposal == null ? null : proposal.path(property));
-        case STORED -> scalar(stored == null ? null : stored.path(property));
+        case PROPOSED -> fact(facts.proposal() == null ? null : facts.proposal().path(property));
+        case STORED -> fact(facts.stored() == null ? null : facts.stored().path(property));
+        case INPUT -> fact(facts.input() == null ? null : facts.input().path(property));
         case CONTEXT -> value;
         case JSON_LOGIC -> {
-          Map<String, Object> facts = new LinkedHashMap<>();
-          arguments.forEach((name, source) -> facts.put(name, source.read(proposal, stored)));
-          yield provider.run(facts);
+          Map<String, Object> values = new LinkedHashMap<>();
+          arguments.forEach((name, source) -> values.put(name, source.read(facts)));
+          yield provider.run(values);
         }
       };
     }
@@ -51,9 +70,9 @@ public record RuleBinding(String name, Map<String, Source> inputs, Plan plan, Ru
       return kind == Kind.STORED || arguments.values().stream().anyMatch(Source::usesStored);
     }
 
-    void proposedProperties(Set<String> properties) {
-      if (kind == Kind.PROPOSED) properties.add(property);
-      arguments.values().forEach(source -> source.proposedProperties(properties));
+    void properties(Kind of, Set<String> properties) {
+      if (kind == of) properties.add(property);
+      arguments.values().forEach(source -> source.properties(of, properties));
     }
 
     String description() {
@@ -80,7 +99,7 @@ public record RuleBinding(String name, Map<String, Source> inputs, Plan plan, Ru
 
   public RuleBinding(String name, Map<String, Source> inputs, Plan plan, RuleComposition composition,
       VersionedPlan versioned, String allow, Map<String, RuleOutput> outputs) {
-    this(name, inputs, plan, composition, versioned, allow, outputs, null);
+    this(name, inputs, plan, composition, versioned, allow, outputs, null, null);
   }
 
   public RuleBinding(String name, Map<String, Source> inputs, Plan plan, RuleComposition composition,
@@ -110,10 +129,32 @@ public record RuleBinding(String name, Map<String, Source> inputs, Plan plan, Ru
     return inputs.values().stream().anyMatch(source -> source.kind() == Kind.JSON_LOGIC);
   }
 
-  /** The properties of the proposal that the rule reads. Any of them may be the reason of a rejection. */
+  /** The properties of the stored item that the rule reads. */
+  Set<String> storedProperties() {
+    return properties(Kind.STORED);
+  }
+
+  /** The properties of the proposal that the rule reads. */
   public Set<String> proposedProperties() {
+    return properties(Kind.PROPOSED);
+  }
+
+  private Set<String> properties(Kind kind) {
     Set<String> properties = new TreeSet<>();
-    inputs.values().forEach(source -> source.proposedProperties(properties));
+    inputs.values().forEach(source -> source.properties(kind, properties));
+    return Collections.unmodifiableSet(properties);
+  }
+
+  /** What a caller hears when the rule says no. */
+  public String rejection() {
+    return refusal == null ? "Rule '" + name + "' rejected the proposal" : refusal.message();
+  }
+
+  /** What a rejection is about. If nobody has said it, any value that comes from the caller may be the reason. */
+  public Set<String> rejected() {
+    if (refusal != null) return refusal.property() == null ? Set.of() : Set.of(refusal.property());
+    Set<String> properties = new TreeSet<>(properties(Kind.PROPOSED));
+    properties.addAll(properties(Kind.INPUT));
     return Collections.unmodifiableSet(properties);
   }
 
@@ -144,13 +185,18 @@ public record RuleBinding(String name, Map<String, Source> inputs, Plan plan, Ru
 
   /** Evaluate the rule, check its verdict and project detached values for the write. */
   ObjectNode apply(ObjectNode proposal, ObjectNode stored) {
-    return apply(proposal, stored, true);
+    return apply(new Facts(proposal, stored, null), true);
+  }
+
+  /** Ends the call if the rule does not allow the action. */
+  void judge(ObjectNode stored, ObjectNode input) {
+    apply(new Facts(null, stored, input), true);
   }
 
   /** Startup examples execute the same binding without recording an operational decision. */
-  void check(ObjectNode proposal, ObjectNode stored, boolean expectedAllowed, ObjectNode expectedOutputs) {
+  void check(Facts facts, boolean expectedAllowed, ObjectNode expectedOutputs) {
     try {
-      ObjectNode actual = apply(proposal, stored, false);
+      ObjectNode actual = apply(facts, false);
       if (!expectedAllowed) throw new IllegalArgumentException("expected a rejected proposal");
       if (!actual.properties().stream().map(Map.Entry::getKey).collect(java.util.stream.Collectors.toSet())
           .equals(expectedOutputs.properties().stream().map(Map.Entry::getKey).collect(java.util.stream.Collectors.toSet()))) {
@@ -170,10 +216,10 @@ public record RuleBinding(String name, Map<String, Source> inputs, Plan plan, Ru
     }
   }
 
-  private ObjectNode apply(ObjectNode proposal, ObjectNode stored, boolean record) {
+  private ObjectNode apply(Facts given, boolean record) {
     Map<String, Object> facts = new LinkedHashMap<>();
     try {
-      inputs.forEach((argument, source) -> facts.put(argument, source.read(proposal, stored)));
+      inputs.forEach((argument, source) -> facts.put(argument, source.read(given)));
       Object result = evaluate(facts);
       if (archive != null) {
         String evidence = record
@@ -184,9 +230,7 @@ public record RuleBinding(String name, Map<String, Source> inputs, Plan plan, Ru
         result = DecisionArchive.withEvidence(result, evidence);
       }
       if (allow != null && !Kernel.bool(RuleOutput.select(result, allow))) {
-        String message = "Rule '" + name + "' rejected the proposal";
-        throw new Problem(422, message,
-            proposedProperties().stream().map(property -> new Problem.Error(property, message)).toList());
+        throw new Problem(422, rejection(), rejected().stream().map(property -> new Problem.Error(property, rejection())).toList());
       }
       ObjectNode values = JsonNodeFactory.instance.objectNode();
       for (var output : outputs.entrySet()) {
@@ -212,6 +256,24 @@ public record RuleBinding(String name, Map<String, Source> inputs, Plan plan, Ru
       case Boolean bool -> JsonNodeFactory.instance.booleanNode(bool);
       default -> throw new IllegalArgumentException("Missing or unsupported scalar rule output");
     };
+  }
+
+  /** A fact as a rule takes it. A list or an object goes in as a whole. */
+  static Object fact(JsonNode value) {
+    return value != null && value.isContainerNode() ? inside(value) : scalar(value);
+  }
+
+  private static Object inside(JsonNode value) {
+    if (value.isNull()) return null;
+    if (value.isArray()) {
+      List<Object> entries = new ArrayList<>();
+      value.forEach(entry -> entries.add(inside(entry)));
+      return entries;
+    }
+    if (!value.isObject()) return scalar(value);
+    Map<String, Object> fields = new LinkedHashMap<>();
+    value.properties().forEach(field -> fields.put(field.getKey(), inside(field.getValue())));
+    return fields;
   }
 
   static Object scalar(JsonNode value) {

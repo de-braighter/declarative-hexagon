@@ -6,6 +6,7 @@ import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.fasterxml.jackson.databind.node.JsonNodeFactory;
 import com.fasterxml.jackson.databind.node.ObjectNode;
+import com.fasterxml.jackson.databind.node.TextNode;
 import com.fasterxml.jackson.dataformat.yaml.YAMLMapper;
 import com.networknt.schema.JsonSchema;
 import com.networknt.schema.JsonSchemaFactory;
@@ -25,6 +26,7 @@ import java.util.Set;
 import java.util.TreeMap;
 import java.util.TreeSet;
 import java.util.function.Predicate;
+import java.util.stream.Collectors;
 import java.util.stream.Stream;
 
 /**
@@ -248,7 +250,7 @@ public record Declarations(Map<String, Resource> resources, Map<String, Channels
 
     Map<String, RuleBinding> ruleBindings = Map.of();
     try {
-      ruleBindings = rules.bind(entry, delegates, special.hooks(), special.ruleBindings(), special.state());
+      ruleBindings = rules.bind(entry, delegates, special.hooks(), special.ruleBindings(), special.state(), actions);
     } catch (IllegalArgumentException error) {
       problems.add(path + ": " + error.getMessage());
     }
@@ -357,8 +359,13 @@ public record Declarations(Map<String, Resource> resources, Map<String, Channels
         problems.add(where + ": set: '" + name + "' has other values than '" + target + "'");
       }
     });
-    boolean handwritten = !delegates.usecase().equals(Registry.CRUD) || special.hooks().keySet().stream().anyMatch(hookPoint);
-    inputs.keySet().stream().filter(name -> !handwritten && !transition.set().containsValue(name)).forEach(name ->
+    // A rule says what it reads, handwritten code does not.
+    Map<Boolean, List<String>> hooks = special.hooks().entrySet().stream().filter(hook -> hookPoint.test(hook.getKey()))
+        .map(Map.Entry::getValue).collect(Collectors.partitioningBy(special.ruleBindings()::containsKey));
+    boolean handwritten = !delegates.usecase().equals(Registry.CRUD) || !hooks.get(false).isEmpty();
+    Predicate<String> read = name -> hooks.get(true).stream()
+        .anyMatch(rule -> special.ruleBindings().get(rule).inputs().containsValue(TextNode.valueOf("input." + name)));
+    inputs.keySet().stream().filter(name -> !handwritten && !transition.set().containsValue(name) && !read.test(name)).forEach(name ->
         problems.add(where + ": nothing uses the input '" + name + "', neither set nor a hook"));
   }
 

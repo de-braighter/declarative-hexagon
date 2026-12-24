@@ -451,19 +451,9 @@
         "hooks" : {
           "usecase.beforeCreate" : "check"
         },
-        "ruleBindings" : {
-          "check" : {
-            "rule" : "lengthy",
-            "inputs" : {
-              "title" : "proposed.wrapTitle"
-            },
-            "allow" : "$",
-            "outputs" : { },
-            "usesStored" : false
-          }
-        }
+        "ruleBindings" : { }
       }
     }
   },
-  "problems" : [ ]
+  "problems" : [ "/items: rule binding 'check': source 'proposed.wrapTitle' allows values outside the rule input contract" ]
 }

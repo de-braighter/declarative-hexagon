@@ -32,7 +32,9 @@ describe("stdioBrokerOf", () => {
       '{"delivered":2,"failure":"cannot"}',
     ]);
   });
+});
 
+describe("stdioBrokerOf, when lines go wrong", () => {
   it("answers a delivery to a subscription it does not have as a failure, and skips a line that is no JSON", async () => {
     const input = new PassThrough();
     const output = new PassThrough();
@@ -51,7 +53,9 @@ describe("stdioBrokerOf", () => {
     input.end();
     await assert.rejects(publish, /has gone/);
   });
+});
 
+describe("stdioBrokerOf, when it publishes", () => {
   it("ends a publish only once the test's broker has answered it", async () => {
     const input = new PassThrough();
     const output = new PassThrough();

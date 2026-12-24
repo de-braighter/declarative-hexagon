@@ -1,0 +1,463 @@
+[ {
+  "status" : 201,
+  "headers" : {
+    "Content-Type" : "application/json"
+  },
+  "body" : "{\"uri\":\"https://example.com/a?b#c\",\"id\":\"{1}\"}"
+}, {
+  "status" : 201,
+  "headers" : {
+    "Content-Type" : "application/json"
+  },
+  "body" : "{\"uri\":\"urn:isbn:123\",\"id\":\"{2}\"}"
+}, {
+  "status" : 400,
+  "headers" : {
+    "Content-Type" : "application/problem+json"
+  },
+  "body" : "{\"status\":400,\"detail\":\"/uri: does not match the uri pattern must be a valid RFC 3986 URI\",\"errors\":[{\"property\":\"uri\",\"message\":\"does not match the uri pattern must be a valid RFC 3986 URI\",\"at\":\"/uri\"}]}"
+}, {
+  "status" : 400,
+  "headers" : {
+    "Content-Type" : "application/problem+json"
+  },
+  "body" : "{\"status\":400,\"detail\":\"/uri: does not match the uri pattern must be a valid RFC 3986 URI\",\"errors\":[{\"property\":\"uri\",\"message\":\"does not match the uri pattern must be a valid RFC 3986 URI\",\"at\":\"/uri\"}]}"
+}, {
+  "status" : 400,
+  "headers" : {
+    "Content-Type" : "application/problem+json"
+  },
+  "body" : "{\"status\":400,\"detail\":\"/uri: does not match the uri pattern must be a valid RFC 3986 URI\",\"errors\":[{\"property\":\"uri\",\"message\":\"does not match the uri pattern must be a valid RFC 3986 URI\",\"at\":\"/uri\"}]}"
+}, {
+  "status" : 400,
+  "headers" : {
+    "Content-Type" : "application/problem+json"
+  },
+  "body" : "{\"status\":400,\"detail\":\"/uri: does not match the uri pattern must be a valid RFC 3986 URI\",\"errors\":[{\"property\":\"uri\",\"message\":\"does not match the uri pattern must be a valid RFC 3986 URI\",\"at\":\"/uri\"}]}"
+}, {
+  "status" : 201,
+  "headers" : {
+    "Content-Type" : "application/json"
+  },
+  "body" : "{\"uri\":\"mailto:a@b.c\",\"id\":\"{3}\"}"
+}, {
+  "status" : 201,
+  "headers" : {
+    "Content-Type" : "application/json"
+  },
+  "body" : "{\"uri\":\"http://[::1]/\",\"id\":\"{4}\"}"
+}, {
+  "status" : 400,
+  "headers" : {
+    "Content-Type" : "application/problem+json"
+  },
+  "body" : "{\"status\":400,\"detail\":\"/uri: does not match the uri pattern must be a valid RFC 3986 URI\",\"errors\":[{\"property\":\"uri\",\"message\":\"does not match the uri pattern must be a valid RFC 3986 URI\",\"at\":\"/uri\"}]}"
+}, {
+  "status" : 201,
+  "headers" : {
+    "Content-Type" : "application/json"
+  },
+  "body" : "{\"uri\":\"x:\",\"id\":\"{5}\"}"
+}, {
+  "status" : 201,
+  "headers" : {
+    "Content-Type" : "application/json"
+  },
+  "body" : "{\"uri\":\"http://\",\"id\":\"{6}\"}"
+}, {
+  "status" : 201,
+  "headers" : {
+    "Content-Type" : "application/json"
+  },
+  "body" : "{\"uri\":\"http:\",\"id\":\"{7}\"}"
+}, {
+  "status" : 201,
+  "headers" : {
+    "Content-Type" : "application/json"
+  },
+  "body" : "{\"uri\":\"a:\",\"id\":\"{8}\"}"
+}, {
+  "status" : 400,
+  "headers" : {
+    "Content-Type" : "application/problem+json"
+  },
+  "body" : "{\"status\":400,\"detail\":\"/uri: does not match the uri pattern must be a valid RFC 3986 URI\",\"errors\":[{\"property\":\"uri\",\"message\":\"does not match the uri pattern must be a valid RFC 3986 URI\",\"at\":\"/uri\"}]}"
+}, {
+  "status" : 201,
+  "headers" : {
+    "Content-Type" : "application/json"
+  },
+  "body" : "{\"uri\":\"http://[::1]:8080/\",\"id\":\"{9}\"}"
+}, {
+  "status" : 400,
+  "headers" : {
+    "Content-Type" : "application/problem+json"
+  },
+  "body" : "{\"status\":400,\"detail\":\"/uri: does not match the uri pattern must be a valid RFC 3986 URI\",\"errors\":[{\"property\":\"uri\",\"message\":\"does not match the uri pattern must be a valid RFC 3986 URI\",\"at\":\"/uri\"}]}"
+}, {
+  "status" : 201,
+  "headers" : {
+    "Content-Type" : "application/json"
+  },
+  "body" : "{\"uri\":\"http://[::1%25eth0]/\",\"id\":\"{10}\"}"
+}, {
+  "status" : 201,
+  "headers" : {
+    "Content-Type" : "application/json"
+  },
+  "body" : "{\"uri\":\"http://[::1%eth0]/\",\"id\":\"{11}\"}"
+}, {
+  "status" : 400,
+  "headers" : {
+    "Content-Type" : "application/problem+json"
+  },
+  "body" : "{\"status\":400,\"detail\":\"/uri: does not match the uri pattern must be a valid RFC 3986 URI\",\"errors\":[{\"property\":\"uri\",\"message\":\"does not match the uri pattern must be a valid RFC 3986 URI\",\"at\":\"/uri\"}]}"
+}, {
+  "status" : 201,
+  "headers" : {
+    "Content-Type" : "application/json"
+  },
+  "body" : "{\"uri\":\"http://user@host:80/p?q#f\",\"id\":\"{12}\"}"
+}, {
+  "status" : 400,
+  "headers" : {
+    "Content-Type" : "application/problem+json"
+  },
+  "body" : "{\"status\":400,\"detail\":\"/uri: does not match the uri pattern must be a valid RFC 3986 URI\",\"errors\":[{\"property\":\"uri\",\"message\":\"does not match the uri pattern must be a valid RFC 3986 URI\",\"at\":\"/uri\"}]}"
+}, {
+  "status" : 201,
+  "headers" : {
+    "Content-Type" : "application/json"
+  },
+  "body" : "{\"uri\":\"http://h/p?a%5B1%5D=2\",\"id\":\"{13}\"}"
+}, {
+  "status" : 201,
+  "headers" : {
+    "Content-Type" : "application/json"
+  },
+  "body" : "{\"uri\":\"file:///a\",\"id\":\"{14}\"}"
+}, {
+  "status" : 201,
+  "headers" : {
+    "Content-Type" : "application/json"
+  },
+  "body" : "{\"uri\":\"mailto:\",\"id\":\"{15}\"}"
+}, {
+  "status" : 201,
+  "headers" : {
+    "Content-Type" : "application/json"
+  },
+  "body" : "{\"uri\":\"urn:\",\"id\":\"{16}\"}"
+}, {
+  "status" : 201,
+  "headers" : {
+    "Content-Type" : "application/json"
+  },
+  "body" : "{\"uri\":\"http://h:99999999999/\",\"id\":\"{17}\"}"
+}, {
+  "status" : 201,
+  "headers" : {
+    "Content-Type" : "application/json"
+  },
+  "body" : "{\"uri\":\"http://h:/\",\"id\":\"{18}\"}"
+}, {
+  "status" : 201,
+  "headers" : {
+    "Content-Type" : "application/json"
+  },
+  "body" : "{\"uri\":\"http://-h/\",\"id\":\"{19}\"}"
+}, {
+  "status" : 201,
+  "headers" : {
+    "Content-Type" : "application/json"
+  },
+  "body" : "{\"uri\":\"http://h-/\",\"id\":\"{20}\"}"
+}, {
+  "status" : 201,
+  "headers" : {
+    "Content-Type" : "application/json"
+  },
+  "body" : "{\"uri\":\"http://1.2.3.4/\",\"id\":\"{21}\"}"
+}, {
+  "status" : 201,
+  "headers" : {
+    "Content-Type" : "application/json"
+  },
+  "body" : "{\"uri\":\"http://1.2.3.400/\",\"id\":\"{22}\"}"
+}, {
+  "status" : 201,
+  "headers" : {
+    "Content-Type" : "application/json"
+  },
+  "body" : "{\"uri\":\"http://1.2.3/\",\"id\":\"{23}\"}"
+}, {
+  "status" : 201,
+  "headers" : {
+    "Content-Type" : "application/json"
+  },
+  "body" : "{\"uri\":\"http://a.1b/\",\"id\":\"{24}\"}"
+}, {
+  "status" : 201,
+  "headers" : {
+    "Content-Type" : "application/json"
+  },
+  "body" : "{\"uri\":\"http://%41/\",\"id\":\"{25}\"}"
+}, {
+  "status" : 400,
+  "headers" : {
+    "Content-Type" : "application/problem+json"
+  },
+  "body" : "{\"status\":400,\"detail\":\"/uri: does not match the uri pattern must be a valid RFC 3986 URI\",\"errors\":[{\"property\":\"uri\",\"message\":\"does not match the uri pattern must be a valid RFC 3986 URI\",\"at\":\"/uri\"}]}"
+}, {
+  "status" : 400,
+  "headers" : {
+    "Content-Type" : "application/problem+json"
+  },
+  "body" : "{\"status\":400,\"detail\":\"/uri: does not match the uri pattern must be a valid RFC 3986 URI\",\"errors\":[{\"property\":\"uri\",\"message\":\"does not match the uri pattern must be a valid RFC 3986 URI\",\"at\":\"/uri\"}]}"
+}, {
+  "status" : 400,
+  "headers" : {
+    "Content-Type" : "application/problem+json"
+  },
+  "body" : "{\"status\":400,\"detail\":\"/uri: does not match the uri pattern must be a valid RFC 3986 URI\",\"errors\":[{\"property\":\"uri\",\"message\":\"does not match the uri pattern must be a valid RFC 3986 URI\",\"at\":\"/uri\"}]}"
+}, {
+  "status" : 400,
+  "headers" : {
+    "Content-Type" : "application/problem+json"
+  },
+  "body" : "{\"status\":400,\"detail\":\"/uri: does not match the uri pattern must be a valid RFC 3986 URI\",\"errors\":[{\"property\":\"uri\",\"message\":\"does not match the uri pattern must be a valid RFC 3986 URI\",\"at\":\"/uri\"}]}"
+}, {
+  "status" : 201,
+  "headers" : {
+    "Content-Type" : "application/json"
+  },
+  "body" : "{\"uri\":\"a+b-c.d:x\",\"id\":\"{26}\"}"
+}, {
+  "status" : 400,
+  "headers" : {
+    "Content-Type" : "application/problem+json"
+  },
+  "body" : "{\"status\":400,\"detail\":\"/uri: does not match the uri pattern must be a valid RFC 3986 URI\",\"errors\":[{\"property\":\"uri\",\"message\":\"does not match the uri pattern must be a valid RFC 3986 URI\",\"at\":\"/uri\"}]}"
+}, {
+  "status" : 400,
+  "headers" : {
+    "Content-Type" : "application/problem+json"
+  },
+  "body" : "{\"status\":400,\"detail\":\"/uri: does not match the uri pattern must be a valid RFC 3986 URI\",\"errors\":[{\"property\":\"uri\",\"message\":\"does not match the uri pattern must be a valid RFC 3986 URI\",\"at\":\"/uri\"}]}"
+}, {
+  "status" : 201,
+  "headers" : {
+    "Content-Type" : "application/json"
+  },
+  "body" : "{\"uri\":\"http://h?q#\",\"id\":\"{27}\"}"
+}, {
+  "status" : 201,
+  "headers" : {
+    "Content-Type" : "application/json"
+  },
+  "body" : "{\"uri\":\"http:/\",\"id\":\"{28}\"}"
+}, {
+  "status" : 201,
+  "headers" : {
+    "Content-Type" : "application/json"
+  },
+  "body" : "{\"uri\":\"tel:+1\",\"id\":\"{29}\"}"
+}, {
+  "status" : 201,
+  "headers" : {
+    "Content-Type" : "application/json"
+  },
+  "body" : "{\"uri\":\"http://h/p;x\",\"id\":\"{30}\"}"
+}, {
+  "status" : 201,
+  "headers" : {
+    "Content-Type" : "application/json"
+  },
+  "body" : "{\"uri\":\"x:/a\",\"id\":\"{31}\"}"
+}, {
+  "status" : 400,
+  "headers" : {
+    "Content-Type" : "application/problem+json"
+  },
+  "body" : "{\"status\":400,\"detail\":\"/uri: does not match the uri pattern must be a valid RFC 3986 URI\",\"errors\":[{\"property\":\"uri\",\"message\":\"does not match the uri pattern must be a valid RFC 3986 URI\",\"at\":\"/uri\"}]}"
+}, {
+  "status" : 400,
+  "headers" : {
+    "Content-Type" : "application/problem+json"
+  },
+  "body" : "{\"status\":400,\"detail\":\"/uri: does not match the uri pattern must be a valid RFC 3986 URI\",\"errors\":[{\"property\":\"uri\",\"message\":\"does not match the uri pattern must be a valid RFC 3986 URI\",\"at\":\"/uri\"}]}"
+}, {
+  "status" : 201,
+  "headers" : {
+    "Content-Type" : "application/json"
+  },
+  "body" : "{\"uri\":\"http://a@b@c/\",\"id\":\"{32}\"}"
+}, {
+  "status" : 201,
+  "headers" : {
+    "Content-Type" : "application/json"
+  },
+  "body" : "{\"uri\":\"http://h:8a/\",\"id\":\"{33}\"}"
+}, {
+  "status" : 201,
+  "headers" : {
+    "Content-Type" : "application/json"
+  },
+  "body" : "{\"uri\":\"http://h:80:90/\",\"id\":\"{34}\"}"
+}, {
+  "status" : 400,
+  "headers" : {
+    "Content-Type" : "application/problem+json"
+  },
+  "body" : "{\"status\":400,\"detail\":\"/uri: does not match the uri pattern must be a valid RFC 3986 URI\",\"errors\":[{\"property\":\"uri\",\"message\":\"does not match the uri pattern must be a valid RFC 3986 URI\",\"at\":\"/uri\"}]}"
+}, {
+  "status" : 201,
+  "headers" : {
+    "Content-Type" : "application/json"
+  },
+  "body" : "{\"uri\":\"http://[::1.2.3.4]/\",\"id\":\"{35}\"}"
+}, {
+  "status" : 201,
+  "headers" : {
+    "Content-Type" : "application/json"
+  },
+  "body" : "{\"uri\":\"http://[1:2:3:4:5:6:7:8]/\",\"id\":\"{36}\"}"
+}, {
+  "status" : 400,
+  "headers" : {
+    "Content-Type" : "application/problem+json"
+  },
+  "body" : "{\"status\":400,\"detail\":\"/uri: does not match the uri pattern must be a valid RFC 3986 URI\",\"errors\":[{\"property\":\"uri\",\"message\":\"does not match the uri pattern must be a valid RFC 3986 URI\",\"at\":\"/uri\"}]}"
+}, {
+  "status" : 201,
+  "headers" : {
+    "Content-Type" : "application/json"
+  },
+  "body" : "{\"uri\":\"http://_h/\",\"id\":\"{37}\"}"
+}, {
+  "status" : 201,
+  "headers" : {
+    "Content-Type" : "application/json"
+  },
+  "body" : "{\"uri\":\"http://h_/\",\"id\":\"{38}\"}"
+}, {
+  "status" : 201,
+  "headers" : {
+    "Content-Type" : "application/json"
+  },
+  "body" : "{\"uri\":\"http://h.1/\",\"id\":\"{39}\"}"
+}, {
+  "status" : 201,
+  "headers" : {
+    "Content-Type" : "application/json"
+  },
+  "body" : "{\"uri\":\"http://1.h/\",\"id\":\"{40}\"}"
+}, {
+  "status" : 201,
+  "headers" : {
+    "Content-Type" : "application/json"
+  },
+  "body" : "{\"uri\":\"http://h..com/\",\"id\":\"{41}\"}"
+}, {
+  "status" : 201,
+  "headers" : {
+    "Content-Type" : "application/json"
+  },
+  "body" : "{\"uri\":\"http://h./\",\"id\":\"{42}\"}"
+}, {
+  "status" : 201,
+  "headers" : {
+    "Content-Type" : "application/json"
+  },
+  "body" : "{\"uri\":\"http://.h/\",\"id\":\"{43}\"}"
+}, {
+  "status" : 400,
+  "headers" : {
+    "Content-Type" : "application/problem+json"
+  },
+  "body" : "{\"status\":400,\"detail\":\"/uri: does not match the uri pattern must be a valid RFC 3986 URI\",\"errors\":[{\"property\":\"uri\",\"message\":\"does not match the uri pattern must be a valid RFC 3986 URI\",\"at\":\"/uri\"}]}"
+}, {
+  "status" : 201,
+  "headers" : {
+    "Content-Type" : "application/json"
+  },
+  "body" : "{\"uri\":\"http:?q\",\"id\":\"{44}\"}"
+}, {
+  "status" : 400,
+  "headers" : {
+    "Content-Type" : "application/problem+json"
+  },
+  "body" : "{\"status\":400,\"detail\":\"/uri: does not match the uri pattern must be a valid RFC 3986 URI\",\"errors\":[{\"property\":\"uri\",\"message\":\"does not match the uri pattern must be a valid RFC 3986 URI\",\"at\":\"/uri\"}]}"
+}, {
+  "status" : 201,
+  "headers" : {
+    "Content-Type" : "application/json"
+  },
+  "body" : "{\"uri\":\"h:x?a[\",\"id\":\"{45}\"}"
+}, {
+  "status" : 400,
+  "headers" : {
+    "Content-Type" : "application/problem+json"
+  },
+  "body" : "{\"status\":400,\"detail\":\"/uri: does not match the uri pattern must be a valid RFC 3986 URI\",\"errors\":[{\"property\":\"uri\",\"message\":\"does not match the uri pattern must be a valid RFC 3986 URI\",\"at\":\"/uri\"}]}"
+}, {
+  "status" : 400,
+  "headers" : {
+    "Content-Type" : "application/problem+json"
+  },
+  "body" : "{\"status\":400,\"detail\":\"/uri: does not match the uri pattern must be a valid RFC 3986 URI\",\"errors\":[{\"property\":\"uri\",\"message\":\"does not match the uri pattern must be a valid RFC 3986 URI\",\"at\":\"/uri\"}]}"
+}, {
+  "status" : 400,
+  "headers" : {
+    "Content-Type" : "application/problem+json"
+  },
+  "body" : "{\"status\":400,\"detail\":\"/uri: does not match the uri pattern must be a valid RFC 3986 URI\",\"errors\":[{\"property\":\"uri\",\"message\":\"does not match the uri pattern must be a valid RFC 3986 URI\",\"at\":\"/uri\"}]}"
+}, {
+  "status" : 400,
+  "headers" : {
+    "Content-Type" : "application/problem+json"
+  },
+  "body" : "{\"status\":400,\"detail\":\"/uri: does not match the uri pattern must be a valid RFC 3986 URI\",\"errors\":[{\"property\":\"uri\",\"message\":\"does not match the uri pattern must be a valid RFC 3986 URI\",\"at\":\"/uri\"}]}"
+}, {
+  "status" : 201,
+  "headers" : {
+    "Content-Type" : "application/json"
+  },
+  "body" : "{\"uri\":\"http://h/%E4\",\"id\":\"{46}\"}"
+}, {
+  "status" : 400,
+  "headers" : {
+    "Content-Type" : "application/problem+json"
+  },
+  "body" : "{\"status\":400,\"detail\":\"/uri: does not match the uri pattern must be a valid RFC 3986 URI\",\"errors\":[{\"property\":\"uri\",\"message\":\"does not match the uri pattern must be a valid RFC 3986 URI\",\"at\":\"/uri\"}]}"
+}, {
+  "status" : 400,
+  "headers" : {
+    "Content-Type" : "application/problem+json"
+  },
+  "body" : "{\"status\":400,\"detail\":\"/uri: does not match the uri pattern must be a valid RFC 3986 URI\",\"errors\":[{\"property\":\"uri\",\"message\":\"does not match the uri pattern must be a valid RFC 3986 URI\",\"at\":\"/uri\"}]}"
+}, {
+  "status" : 400,
+  "headers" : {
+    "Content-Type" : "application/problem+json"
+  },
+  "body" : "{\"status\":400,\"detail\":\"/uri: does not match the uri pattern must be a valid RFC 3986 URI\",\"errors\":[{\"property\":\"uri\",\"message\":\"does not match the uri pattern must be a valid RFC 3986 URI\",\"at\":\"/uri\"}]}"
+}, {
+  "status" : 400,
+  "headers" : {
+    "Content-Type" : "application/problem+json"
+  },
+  "body" : "{\"status\":400,\"detail\":\"/uri: does not match the uri pattern must be a valid RFC 3986 URI\",\"errors\":[{\"property\":\"uri\",\"message\":\"does not match the uri pattern must be a valid RFC 3986 URI\",\"at\":\"/uri\"}]}"
+}, {
+  "status" : 201,
+  "headers" : {
+    "Content-Type" : "application/json"
+  },
+  "body" : "{\"uri\":\"http://user:pw@[::1]:1/\",\"id\":\"{47}\"}"
+}, {
+  "status" : 400,
+  "headers" : {
+    "Content-Type" : "application/problem+json"
+  },
+  "body" : "{\"status\":400,\"detail\":\"/uri: does not match the uri pattern must be a valid RFC 3986 URI\",\"errors\":[{\"property\":\"uri\",\"message\":\"does not match the uri pattern must be a valid RFC 3986 URI\",\"at\":\"/uri\"}]}"
+} ]

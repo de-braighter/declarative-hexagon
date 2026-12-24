@@ -1,5 +1,5 @@
 {
-  "javaCommit": "09d12eb",
+  "javaCommit": "ae9b567",
   "cases": [
     {
       "name": "desk: an application of actions and messages",
@@ -1617,6 +1617,517 @@
         "weave": "conformance/declarations/fixtures/reader/sexagesimal/weave.yaml"
       },
       "answer": "answers/reader-sexagesimal.json"
+    },
+    {
+      "name": "fit: list: a rule reads the lines of an item",
+      "input": {
+        "weave": "conformance/declarations/fixtures/fit/list/weave.yaml"
+      },
+      "answer": "answers/fit-list.json"
+    },
+    {
+      "name": "fit: example: an example whose total is wrong",
+      "input": {
+        "weave": "conformance/declarations/fixtures/fit/example/weave.yaml"
+      },
+      "answer": "answers/fit-example.json"
+    },
+    {
+      "name": "fit: example-null: an example with a null that the rule does not take",
+      "input": {
+        "weave": "conformance/declarations/fixtures/fit/example-null/weave.yaml"
+      },
+      "answer": "answers/fit-example-null.json"
+    },
+    {
+      "name": "fit: text: a text for a list",
+      "input": {
+        "weave": "conformance/declarations/fixtures/fit/text/weave.yaml"
+      },
+      "answer": "answers/fit-text.json"
+    },
+    {
+      "name": "fit: optional: a list that may be missing",
+      "input": {
+        "weave": "conformance/declarations/fixtures/fit/optional/weave.yaml"
+      },
+      "answer": "answers/fit-optional.json"
+    },
+    {
+      "name": "fit: copy: a list as an output",
+      "input": {
+        "weave": "conformance/declarations/fixtures/fit/copy/weave.yaml"
+      },
+      "answer": "answers/fit-copy.json"
+    },
+    {
+      "name": "fit: null: a list that may be null",
+      "input": {
+        "weave": "conformance/declarations/fixtures/fit/null/weave.yaml"
+      },
+      "answer": "answers/fit-null.json"
+    },
+    {
+      "name": "fit: no-items: a list that says nothing about its entries",
+      "input": {
+        "weave": "conformance/declarations/fixtures/fit/no-items/weave.yaml"
+      },
+      "answer": "answers/fit-no-items.json"
+    },
+    {
+      "name": "fit: prefix: a list with entries of their own",
+      "input": {
+        "weave": "conformance/declarations/fixtures/fit/prefix/weave.yaml"
+      },
+      "answer": "answers/fit-prefix.json"
+    },
+    {
+      "name": "fit: not-required: a field that the rule needs may be missing",
+      "input": {
+        "weave": "conformance/declarations/fixtures/fit/not-required/weave.yaml"
+      },
+      "answer": "answers/fit-not-required.json"
+    },
+    {
+      "name": "fit: none-required: two fields that the rule needs may be missing",
+      "input": {
+        "weave": "conformance/declarations/fixtures/fit/none-required/weave.yaml"
+      },
+      "answer": "answers/fit-none-required.json"
+    },
+    {
+      "name": "fit: number: a number for an integer",
+      "input": {
+        "weave": "conformance/declarations/fixtures/fit/number/weave.yaml"
+      },
+      "answer": "answers/fit-number.json"
+    },
+    {
+      "name": "fit: integer: an integer for a number",
+      "input": {
+        "weave": "conformance/declarations/fixtures/fit/integer/weave.yaml"
+      },
+      "answer": "answers/fit-integer.json"
+    },
+    {
+      "name": "fit: unbounded: a number without the bound of the rule",
+      "input": {
+        "weave": "conformance/declarations/fixtures/fit/unbounded/weave.yaml"
+      },
+      "answer": "answers/fit-unbounded.json"
+    },
+    {
+      "name": "fit: open: an object that may hold other fields",
+      "input": {
+        "weave": "conformance/declarations/fixtures/fit/open/weave.yaml"
+      },
+      "answer": "answers/fit-open.json"
+    },
+    {
+      "name": "fit: pattern: an object that may hold fields of a pattern",
+      "input": {
+        "weave": "conformance/declarations/fixtures/fit/pattern/weave.yaml"
+      },
+      "answer": "answers/fit-pattern.json"
+    },
+    {
+      "name": "fit: pattern-list: an object whose patterns are a list",
+      "input": {
+        "weave": "conformance/declarations/fixtures/fit/pattern-list/weave.yaml"
+      },
+      "answer": "answers/fit-pattern-list.json"
+    },
+    {
+      "name": "fit: more: a field that the rule does not know",
+      "input": {
+        "weave": "conformance/declarations/fixtures/fit/more/weave.yaml"
+      },
+      "answer": "answers/fit-more.json"
+    },
+    {
+      "name": "fit: less: a field that the contract does not have",
+      "input": {
+        "weave": "conformance/declarations/fixtures/fit/less/weave.yaml"
+      },
+      "answer": "answers/fit-less.json"
+    },
+    {
+      "name": "fit: inner-null: a field that may be null",
+      "input": {
+        "weave": "conformance/declarations/fixtures/fit/inner-null/weave.yaml"
+      },
+      "answer": "answers/fit-inner-null.json"
+    },
+    {
+      "name": "fit: several: a field of several types",
+      "input": {
+        "weave": "conformance/declarations/fixtures/fit/several/weave.yaml"
+      },
+      "answer": "answers/fit-several.json"
+    },
+    {
+      "name": "fit: longer: a longer text than the rule takes",
+      "input": {
+        "weave": "conformance/declarations/fixtures/fit/longer/weave.yaml"
+      },
+      "answer": "answers/fit-longer.json"
+    },
+    {
+      "name": "fit: length-text: a length written as a text, which limits no request",
+      "input": {
+        "weave": "conformance/declarations/fixtures/fit/length-text/weave.yaml"
+      },
+      "answer": "answers/fit-length-text.json"
+    },
+    {
+      "name": "fit: length-decimal: a length written as a decimal, which is whole",
+      "input": {
+        "weave": "conformance/declarations/fixtures/fit/length-decimal/weave.yaml"
+      },
+      "answer": "answers/fit-length-decimal.json"
+    },
+    {
+      "name": "fit: length-fraction: a length with a fraction, which limits no request",
+      "input": {
+        "weave": "conformance/declarations/fixtures/fit/length-fraction/weave.yaml"
+      },
+      "answer": "answers/fit-length-fraction.json"
+    },
+    {
+      "name": "fit: long: the bound of a long on both sides",
+      "input": {
+        "weave": "conformance/declarations/fixtures/fit/long/weave.yaml"
+      },
+      "answer": "answers/fit-long.json"
+    },
+    {
+      "name": "fit: long-wider: a bound that is wider by one than a double can say",
+      "input": {
+        "weave": "conformance/declarations/fixtures/fit/long-wider/weave.yaml"
+      },
+      "answer": "answers/fit-long-wider.json"
+    },
+    {
+      "name": "fit: exclusive: an integer above an exclusive bound",
+      "input": {
+        "weave": "conformance/declarations/fixtures/fit/exclusive/weave.yaml"
+      },
+      "answer": "answers/fit-exclusive.json"
+    },
+    {
+      "name": "fit: exclusive-low: an integer above an exclusive bound that is too low",
+      "input": {
+        "weave": "conformance/declarations/fixtures/fit/exclusive-low/weave.yaml"
+      },
+      "answer": "answers/fit-exclusive-low.json"
+    },
+    {
+      "name": "fit: exclusive-decimal: an exclusive bound written as a decimal",
+      "input": {
+        "weave": "conformance/declarations/fixtures/fit/exclusive-decimal/weave.yaml"
+      },
+      "answer": "answers/fit-exclusive-decimal.json"
+    },
+    {
+      "name": "fit: exclusive-number: a number above an exclusive bound",
+      "input": {
+        "weave": "conformance/declarations/fixtures/fit/exclusive-number/weave.yaml"
+      },
+      "answer": "answers/fit-exclusive-number.json"
+    },
+    {
+      "name": "fit: ref-own: a bound beside a reference",
+      "input": {
+        "weave": "conformance/declarations/fixtures/fit/ref-own/weave.yaml"
+      },
+      "answer": "answers/fit-ref-own.json"
+    },
+    {
+      "name": "fit: ref-wider: a wider bound beside a reference",
+      "input": {
+        "weave": "conformance/declarations/fixtures/fit/ref-wider/weave.yaml"
+      },
+      "answer": "answers/fit-ref-wider.json"
+    },
+    {
+      "name": "fit: ref-circle: a reference to itself",
+      "input": {
+        "weave": "conformance/declarations/fixtures/fit/ref-circle/weave.yaml"
+      },
+      "answer": "answers/fit-ref-circle.json"
+    },
+    {
+      "name": "action: decide: a rule decides whether an action may run",
+      "input": {
+        "weave": "conformance/declarations/fixtures/action/decide/weave.yaml"
+      },
+      "answer": "answers/action-decide.json"
+    },
+    {
+      "name": "action: proposed: a proposal before an action",
+      "input": {
+        "weave": "conformance/declarations/fixtures/action/proposed/weave.yaml"
+      },
+      "answer": "answers/action-proposed.json"
+    },
+    {
+      "name": "action: unknown-input: an input that the action does not take",
+      "input": {
+        "weave": "conformance/declarations/fixtures/action/unknown-input/weave.yaml"
+      },
+      "answer": "answers/action-unknown-input.json"
+    },
+    {
+      "name": "action: optional-input: an input that may be missing",
+      "input": {
+        "weave": "conformance/declarations/fixtures/action/optional-input/weave.yaml"
+      },
+      "answer": "answers/action-optional-input.json"
+    },
+    {
+      "name": "action: optional-body: an input of a body that may be missing",
+      "input": {
+        "weave": "conformance/declarations/fixtures/action/optional-body/weave.yaml"
+      },
+      "answer": "answers/action-optional-body.json"
+    },
+    {
+      "name": "action: read-only-input: an input that nobody can send",
+      "input": {
+        "weave": "conformance/declarations/fixtures/action/read-only-input/weave.yaml"
+      },
+      "answer": "answers/action-read-only-input.json"
+    },
+    {
+      "name": "action: optional-stored: a stored value that may be missing",
+      "input": {
+        "weave": "conformance/declarations/fixtures/action/optional-stored/weave.yaml"
+      },
+      "answer": "answers/action-optional-stored.json"
+    },
+    {
+      "name": "action: input-type: an input of another type",
+      "input": {
+        "weave": "conformance/declarations/fixtures/action/input-type/weave.yaml"
+      },
+      "answer": "answers/action-input-type.json"
+    },
+    {
+      "name": "action: store: a rule on an action that stores",
+      "input": {
+        "weave": "conformance/declarations/fixtures/action/store/weave.yaml"
+      },
+      "answer": "answers/action-store.json"
+    },
+    {
+      "name": "action: refusal-unknown: a refusal at an input that is not there",
+      "input": {
+        "weave": "conformance/declarations/fixtures/action/refusal-unknown/weave.yaml"
+      },
+      "answer": "answers/action-refusal-unknown.json"
+    },
+    {
+      "name": "action: refusal-plain: a refusal at nothing",
+      "input": {
+        "weave": "conformance/declarations/fixtures/action/refusal-plain/weave.yaml"
+      },
+      "answer": "answers/action-refusal-plain.json"
+    },
+    {
+      "name": "action: refusal-create: a refusal before a creation",
+      "input": {
+        "weave": "conformance/declarations/fixtures/action/refusal-create/weave.yaml"
+      },
+      "answer": "answers/action-refusal-create.json"
+    },
+    {
+      "name": "action: refusal-read-only: a refusal at a read-only property",
+      "input": {
+        "weave": "conformance/declarations/fixtures/action/refusal-read-only/weave.yaml"
+      },
+      "answer": "answers/action-refusal-read-only.json"
+    },
+    {
+      "name": "action: input-create: an input of an action before a creation",
+      "input": {
+        "weave": "conformance/declarations/fixtures/action/input-create/weave.yaml"
+      },
+      "answer": "answers/action-input-create.json"
+    },
+    {
+      "name": "action: two-actions: a rule before two actions of different inputs",
+      "input": {
+        "weave": "conformance/declarations/fixtures/action/two-actions/weave.yaml"
+      },
+      "answer": "answers/action-two-actions.json"
+    },
+    {
+      "name": "action: two-writes: a rule before an action and before a creation",
+      "input": {
+        "weave": "conformance/declarations/fixtures/action/two-writes/weave.yaml"
+      },
+      "answer": "answers/action-two-writes.json"
+    },
+    {
+      "name": "action: after: a rule after an action",
+      "input": {
+        "weave": "conformance/declarations/fixtures/action/after/weave.yaml"
+      },
+      "answer": "answers/action-after.json"
+    },
+    {
+      "name": "action: no-action: a rule before an action that does not exist",
+      "input": {
+        "weave": "conformance/declarations/fixtures/action/no-action/weave.yaml"
+      },
+      "answer": "answers/action-no-action.json"
+    },
+    {
+      "name": "action: before-delete: a rule before a deletion",
+      "input": {
+        "weave": "conformance/declarations/fixtures/action/before-delete/weave.yaml"
+      },
+      "answer": "answers/action-before-delete.json"
+    },
+    {
+      "name": "action: example-proposed: an example with a proposal before an action",
+      "input": {
+        "weave": "conformance/declarations/fixtures/action/example-proposed/weave.yaml"
+      },
+      "answer": "answers/action-example-proposed.json"
+    },
+    {
+      "name": "action: example-input: an example with an input before a creation",
+      "input": {
+        "weave": "conformance/declarations/fixtures/action/example-input/weave.yaml"
+      },
+      "answer": "answers/action-example-input.json"
+    },
+    {
+      "name": "action: example-verdict: an example with the wrong verdict",
+      "input": {
+        "weave": "conformance/declarations/fixtures/action/example-verdict/weave.yaml"
+      },
+      "answer": "answers/action-example-verdict.json"
+    },
+    {
+      "name": "action: own-use-case: a rule before an action of a use case of its own",
+      "input": {
+        "weave": "conformance/declarations/fixtures/action/own-use-case/weave.yaml"
+      },
+      "answer": "answers/action-own-use-case.json"
+    },
+    {
+      "name": "action: unused-input: an input that nothing reads",
+      "input": {
+        "weave": "conformance/declarations/fixtures/action/unused-input/weave.yaml"
+      },
+      "answer": "answers/action-unused-input.json"
+    },
+    {
+      "name": "action: used-input: an input that only the rule reads",
+      "input": {
+        "weave": "conformance/declarations/fixtures/action/used-input/weave.yaml"
+      },
+      "answer": "answers/action-used-input.json"
+    },
+    {
+      "name": "action: hook-uses-input: an input that handwritten code may read",
+      "input": {
+        "weave": "conformance/declarations/fixtures/action/hook-uses-input/weave.yaml"
+      },
+      "answer": "answers/action-hook-uses-input.json"
+    },
+    {
+      "name": "action: never-filled: a stored value that nothing fills",
+      "input": {
+        "weave": "conformance/declarations/fixtures/action/never-filled/weave.yaml"
+      },
+      "answer": "answers/action-never-filled.json"
+    },
+    {
+      "name": "action: default: a default fills nothing",
+      "input": {
+        "weave": "conformance/declarations/fixtures/action/default/weave.yaml"
+      },
+      "answer": "answers/action-default.json"
+    },
+    {
+      "name": "action: filled-before: a stored value that an earlier action has set",
+      "input": {
+        "weave": "conformance/declarations/fixtures/action/filled-before/weave.yaml"
+      },
+      "answer": "answers/action-filled-before.json"
+    },
+    {
+      "name": "action: filled-writable: a state that a client may write fills nothing",
+      "input": {
+        "weave": "conformance/declarations/fixtures/action/filled-writable/weave.yaml"
+      },
+      "answer": "answers/action-filled-writable.json"
+    },
+    {
+      "name": "action: filled-first-state: a state that no operation of a client can write",
+      "input": {
+        "weave": "conformance/declarations/fixtures/action/filled-first-state/weave.yaml"
+      },
+      "answer": "answers/action-filled-first-state.json"
+    },
+    {
+      "name": "action: filled-later: an action after the rule may set what the rule does not take",
+      "input": {
+        "weave": "conformance/declarations/fixtures/action/filled-later/weave.yaml"
+      },
+      "answer": "answers/action-filled-later.json"
+    },
+    {
+      "name": "action: filled-again: an action that leads back may not set what the rule does not take",
+      "input": {
+        "weave": "conformance/declarations/fixtures/action/filled-again/weave.yaml"
+      },
+      "answer": "answers/action-filled-again.json"
+    },
+    {
+      "name": "action: filled-null: a stored value set by an input that may be null, behind two references",
+      "input": {
+        "weave": "conformance/declarations/fixtures/action/filled-null/weave.yaml"
+      },
+      "answer": "answers/action-filled-null.json"
+    },
+    {
+      "name": "action: filled-longer: a stored value set by an input without the bound of the rule",
+      "input": {
+        "weave": "conformance/declarations/fixtures/action/filled-longer/weave.yaml"
+      },
+      "answer": "answers/action-filled-longer.json"
+    },
+    {
+      "name": "action: filled-sometimes: a stored value that only one of two ways sets",
+      "input": {
+        "weave": "conformance/declarations/fixtures/action/filled-sometimes/weave.yaml"
+      },
+      "answer": "answers/action-filled-sometimes.json"
+    },
+    {
+      "name": "action: filled-optional: a stored value set by an input of an optional body",
+      "input": {
+        "weave": "conformance/declarations/fixtures/action/filled-optional/weave.yaml"
+      },
+      "answer": "answers/action-filled-optional.json"
+    },
+    {
+      "name": "action: filled-handwritten: handwritten code may fill what nothing else does",
+      "input": {
+        "weave": "conformance/declarations/fixtures/action/filled-handwritten/weave.yaml"
+      },
+      "answer": "answers/action-filled-handwritten.json"
+    },
+    {
+      "name": "action: filled-own-driving: a driving part of its own may fill what nothing else does",
+      "input": {
+        "weave": "conformance/declarations/fixtures/action/filled-own-driving/weave.yaml"
+      },
+      "answer": "answers/action-filled-own-driving.json"
     }
   ]
 }

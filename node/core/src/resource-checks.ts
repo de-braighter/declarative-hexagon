@@ -2,11 +2,10 @@ import type { Channel } from "./channels.ts";
 import { listText } from "./contract-document.ts";
 import type { Entry } from "./contract-entry.ts";
 import { hookPointOf, Layer, QUERY_HOOK } from "./hook-point.ts";
-import { elementTextsOf, isSameJson, isTrueAt, type Json, memberOf, sizeOf, textAt } from "./json.ts";
+import { elementTextsOf, memberOf, sizeOf, textAt } from "./json.ts";
 import { Operations, operationNamed, segmentOf } from "./operation.ts";
 import { DefaultPart, type Parts } from "./resource.ts";
-import { typeOf } from "./schema-type.ts";
-import type { Special, Transition } from "./weave-file.ts";
+import type { Special } from "./weave-file.ts";
 
 /** What every check of one resource reads. */
 export interface ResourceReading {
@@ -93,55 +92,6 @@ const checkStates = (reading: ResourceReading): void => {
       );
     }
   }
-};
-
-/** Every input has to arrive somewhere: in a property that only actions write, or in a hook. */
-export const checkInput = (
-  reading: ResourceReading,
-  action: string,
-  transition: Transition,
-  inputs: ReadonlyMap<string, Json>,
-): void => {
-  const where = `${reading.path}: action '${action}'`;
-  for (const [target, name] of transition.set) {
-    const problem = setProblemOf(reading, target, name, inputs.get(name));
-    if (problem !== undefined) {
-      reading.problems.push(`${where}: set: ${problem}`);
-    }
-  }
-  const operation = operationNamed(action);
-  const isHandwritten =
-    reading.parts.usecase !== DefaultPart.usecase ||
-    [...reading.special.hooks.keys()].some((key) => hookPointOf(key)?.operation.name === operation.name);
-  const used = new Set(transition.set.values());
-  for (const name of inputs.keys()) {
-    if (!isHandwritten && !used.has(name)) {
-      reading.problems.push(`${where}: nothing uses the input '${name}', neither set nor a hook`);
-    }
-  }
-};
-
-const setProblemOf = (
-  reading: ResourceReading,
-  target: string,
-  name: string,
-  input: Json | undefined,
-): string | undefined => {
-  const property = reading.entry.properties.get(target);
-  if (input === undefined) {
-    return `the request body of the contract has no property '${name}'`;
-  }
-  if (property === undefined) {
-    return `the contract has no property '${target}'`;
-  }
-  if (target === "id" || target === reading.special.state || !isTrueAt(property, "readOnly")) {
-    return `'${target}' must be a read-only property, but neither the id nor the state`;
-  }
-  const values = memberOf(property, "enum");
-  const isOtherEnum = values !== undefined && !isSameJson(values, memberOf(input, "enum"));
-  return typeOf(input) !== typeOf(property) || isOtherEnum
-    ? `'${name}' has other values than '${target}'`
-    : undefined;
 };
 
 /** Which operation sends to which channel, by the operation's name. */

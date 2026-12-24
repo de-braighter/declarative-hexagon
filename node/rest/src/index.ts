@@ -1,4 +1,5 @@
 export { type Endpoint, endpointOf } from "./endpoint.ts";
+export { UNCHECKED_FORMATS } from "./formats.ts";
 export { addressOf, LOOPBACK, startHttpServer } from "./http-server.ts";
 export { Judged } from "./mistake.ts";
 export type { Answer, Request } from "./request.ts";

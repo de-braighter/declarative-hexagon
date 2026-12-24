@@ -1,0 +1,109 @@
+[ {
+  "status" : 201,
+  "headers" : {
+    "Content-Type" : "application/json"
+  },
+  "body" : "{\"hostname\":\"example.com\",\"id\":\"{1}\"}"
+}, {
+  "status" : 201,
+  "headers" : {
+    "Content-Type" : "application/json"
+  },
+  "body" : "{\"hostname\":\"a\",\"id\":\"{2}\"}"
+}, {
+  "status" : 400,
+  "headers" : {
+    "Content-Type" : "application/problem+json"
+  },
+  "body" : "{\"status\":400,\"detail\":\"/hostname: does not match the hostname pattern must be a valid RFC 1123 host name\",\"errors\":[{\"property\":\"hostname\",\"message\":\"does not match the hostname pattern must be a valid RFC 1123 host name\",\"at\":\"/hostname\"}]}"
+}, {
+  "status" : 400,
+  "headers" : {
+    "Content-Type" : "application/problem+json"
+  },
+  "body" : "{\"status\":400,\"detail\":\"/hostname: does not match the hostname pattern must be a valid RFC 1123 host name\",\"errors\":[{\"property\":\"hostname\",\"message\":\"does not match the hostname pattern must be a valid RFC 1123 host name\",\"at\":\"/hostname\"}]}"
+}, {
+  "status" : 400,
+  "headers" : {
+    "Content-Type" : "application/problem+json"
+  },
+  "body" : "{\"status\":400,\"detail\":\"/hostname: does not match the hostname pattern must be a valid RFC 1123 host name\",\"errors\":[{\"property\":\"hostname\",\"message\":\"does not match the hostname pattern must be a valid RFC 1123 host name\",\"at\":\"/hostname\"}]}"
+}, {
+  "status" : 400,
+  "headers" : {
+    "Content-Type" : "application/problem+json"
+  },
+  "body" : "{\"status\":400,\"detail\":\"/hostname: does not match the hostname pattern must be a valid RFC 1123 host name\",\"errors\":[{\"property\":\"hostname\",\"message\":\"does not match the hostname pattern must be a valid RFC 1123 host name\",\"at\":\"/hostname\"}]}"
+}, {
+  "status" : 201,
+  "headers" : {
+    "Content-Type" : "application/json"
+  },
+  "body" : "{\"hostname\":\"xn--bcher-kva.example\",\"id\":\"{3}\"}"
+}, {
+  "status" : 201,
+  "headers" : {
+    "Content-Type" : "application/json"
+  },
+  "body" : "{\"hostname\":\"a.bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb.com\",\"id\":\"{4}\"}"
+}, {
+  "status" : 400,
+  "headers" : {
+    "Content-Type" : "application/problem+json"
+  },
+  "body" : "{\"status\":400,\"detail\":\"/hostname: does not match the hostname pattern must be a valid RFC 1123 host name\",\"errors\":[{\"property\":\"hostname\",\"message\":\"does not match the hostname pattern must be a valid RFC 1123 host name\",\"at\":\"/hostname\"}]}"
+}, {
+  "status" : 400,
+  "headers" : {
+    "Content-Type" : "application/problem+json"
+  },
+  "body" : "{\"status\":400,\"detail\":\"/hostname: does not match the hostname pattern must be a valid RFC 1123 host name\",\"errors\":[{\"property\":\"hostname\",\"message\":\"does not match the hostname pattern must be a valid RFC 1123 host name\",\"at\":\"/hostname\"}]}"
+}, {
+  "status" : 201,
+  "headers" : {
+    "Content-Type" : "application/json"
+  },
+  "body" : "{\"hostname\":\"1.2.3.4\",\"id\":\"{5}\"}"
+}, {
+  "status" : 400,
+  "headers" : {
+    "Content-Type" : "application/problem+json"
+  },
+  "body" : "{\"status\":400,\"detail\":\"/hostname: does not match the hostname pattern must be a valid RFC 1123 host name\",\"errors\":[{\"property\":\"hostname\",\"message\":\"does not match the hostname pattern must be a valid RFC 1123 host name\",\"at\":\"/hostname\"}]}"
+}, {
+  "status" : 400,
+  "headers" : {
+    "Content-Type" : "application/problem+json"
+  },
+  "body" : "{\"status\":400,\"detail\":\"/hostname: does not match the hostname pattern must be a valid RFC 1123 host name\",\"errors\":[{\"property\":\"hostname\",\"message\":\"does not match the hostname pattern must be a valid RFC 1123 host name\",\"at\":\"/hostname\"}]}"
+}, {
+  "status" : 201,
+  "headers" : {
+    "Content-Type" : "application/json"
+  },
+  "body" : "{\"hostname\":\"A.COM\",\"id\":\"{6}\"}"
+}, {
+  "status" : 201,
+  "headers" : {
+    "Content-Type" : "application/json"
+  },
+  "body" : "{\"hostname\":\"a-b.c-d\",\"id\":\"{7}\"}"
+}, {
+  "status" : 400,
+  "headers" : {
+    "Content-Type" : "application/problem+json"
+  },
+  "body" : "{\"status\":400,\"detail\":\"/hostname: does not match the hostname pattern must be a valid RFC 1123 host name\",\"errors\":[{\"property\":\"hostname\",\"message\":\"does not match the hostname pattern must be a valid RFC 1123 host name\",\"at\":\"/hostname\"}]}"
+}, {
+  "status" : 201,
+  "headers" : {
+    "Content-Type" : "application/json"
+  },
+  "body" : "{\"hostname\":\"0\",\"id\":\"{8}\"}"
+}, {
+  "status" : 400,
+  "headers" : {
+    "Content-Type" : "application/problem+json"
+  },
+  "body" : "{\"status\":400,\"detail\":\"/hostname: does not match the hostname pattern must be a valid RFC 1123 host name\",\"errors\":[{\"property\":\"hostname\",\"message\":\"does not match the hostname pattern must be a valid RFC 1123 host name\",\"at\":\"/hostname\"}]}"
+} ]

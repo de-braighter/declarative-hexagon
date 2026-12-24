@@ -38,7 +38,7 @@ describe("servedApplicationOf", () => {
     assert.throws(() => servedApplicationOf(SHOP, memoryBrokerOf()), /cannot serve this yet/);
   });
   it("refuses a format it does not check as Java does, rather than let it pass unchecked", () => {
-    assert.throws(() => servedApplicationOf(FORMATS, memoryBrokerOf()), /the format email of 'mail'/);
+    assert.throws(() => servedApplicationOf(FORMATS, memoryBrokerOf()), /the format idn-email of 'mail'/);
   });
   it("refuses a list and an object, which the Java build keeps", () => {
     assert.throws(

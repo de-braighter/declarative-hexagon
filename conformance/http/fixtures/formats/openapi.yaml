@@ -1,0 +1,39 @@
+openapi: 3.1.0
+info: { title: Forms, version: 1.0.0 }
+
+paths:
+  /forms:
+    post:
+      requestBody: { required: true, content: { application/json: { schema: { $ref: "#/components/schemas/Form" } } } }
+      responses: { "201": { description: Created, content: { application/json: { schema: { $ref: "#/components/schemas/Form" } } } } }
+
+components:
+  schemas:
+    Form:
+      type: object
+      required: [id]
+      properties:
+        id: { type: string, readOnly: true }
+        date: { type: string, format: date }
+        dateTime: { type: string, format: date-time }
+        time: { type: string, format: time }
+        duration: { type: string, format: duration }
+        email: { type: string, format: email }
+        hostname: { type: string, format: hostname }
+        ipv4: { type: string, format: ipv4 }
+        ipv6: { type: string, format: ipv6 }
+        uri: { type: string, format: uri }
+        uriReference: { type: string, format: uri-reference }
+        uriTemplate: { type: string, format: uri-template }
+        uuid: { type: string, format: uuid }
+        jsonPointer: { type: string, format: json-pointer }
+        relativeJsonPointer: { type: string, format: relative-json-pointer }
+        alpha: { type: string, format: alpha }
+        alphanumeric: { type: string, format: alphanumeric }
+        color: { type: string, format: color }
+        ipAddress: { type: string, format: ip-address }
+        phone: { type: string, format: phone }
+        style: { type: string, format: style }
+        utcMillisec: { type: string, format: utc-millisec }
+        int32: { type: string, format: int32 }
+        byte: { type: string, format: byte }

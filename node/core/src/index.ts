@@ -16,6 +16,7 @@ export {
   optionalOf,
   requiredOf,
 } from "./description.ts";
+export { hookPointOf, Layer } from "./hook-point.ts";
 export { carryIntegerTexts, integerTextAt, noteIntegerText } from "./integer-texts.ts";
 export {
   elementTextsOf,
@@ -27,7 +28,9 @@ export {
   type JsonObject,
   memberOf,
   membersOf,
+  sizeOf,
   textAt,
+  valueAt,
 } from "./json.ts";
 export { modelOf } from "./model.ts";
 export { type Operation, OperationSet, Operations, operationNamed, segmentOf } from "./operation.ts";
@@ -37,6 +40,7 @@ export {
   DefaultPart,
   type Parts,
   REVISION_COLUMN,
+  type Refusal,
   type Resource,
   type RuleBinding,
   tracksRevision,

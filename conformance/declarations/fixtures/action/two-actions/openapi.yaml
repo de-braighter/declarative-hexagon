@@ -1,0 +1,57 @@
+openapi: 3.1.0
+info: { title: Claims, version: 1.0.0 }
+paths:
+  /claims:
+    post:
+      requestBody: { $ref: "#/components/requestBodies/Claim" }
+      responses: { "201": { $ref: "#/components/responses/Claim" } }
+  /claims/{id}:
+    parameters: [ { $ref: "#/components/parameters/id" } ]
+    get:
+      responses:
+        "200":
+          description: OK
+          headers: { ETag: { schema: { type: string } } }
+          content: { application/json: { schema: { $ref: "#/components/schemas/Claim" } } }
+    put:
+      parameters: [ { $ref: "#/components/parameters/ifMatch" } ]
+      requestBody: { $ref: "#/components/requestBodies/Claim" }
+      responses: { "200": { $ref: "#/components/responses/Claim" } }
+  /claims/{id}/decline:
+    parameters: [ { $ref: "#/components/parameters/id" } ]
+    post:
+      parameters: [ { $ref: "#/components/parameters/ifMatch" } ]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [reason]
+              properties: { reason: { type: string, minLength: 5 }, aside: { type: string } }
+      responses: { "200": { $ref: "#/components/responses/Claim" } }
+  /claims/{id}/pay:
+    parameters: [ { $ref: "#/components/parameters/id" } ]
+    post:
+      parameters: [ { $ref: "#/components/parameters/ifMatch" } ]
+      requestBody:
+        content: { application/json: { schema: { type: object, required: [slip], properties: { slip: { type: string } } } } }
+      responses: { "200": { $ref: "#/components/responses/Claim" } }
+components:
+  parameters:
+    id: { name: id, in: path, required: true, schema: { type: string } }
+    ifMatch: { name: If-Match, in: header, required: true, schema: { type: string } }
+  schemas:
+    Claim:
+      type: object
+      required: [id, amount, status]
+      properties:
+        id: { type: string, readOnly: true }
+        amount: { type: number }
+        status: { type: string, readOnly: true, enum: [open, declined, paid], default: open }
+        note: { type: string, readOnly: true }
+        slip: { type: string, readOnly: true }
+  requestBodies:
+    Claim: { required: true, content: { application/json: { schema: { $ref: "#/components/schemas/Claim" } } } }
+  responses:
+    Claim: { description: OK, content: { application/json: { schema: { $ref: "#/components/schemas/Claim" } } } }

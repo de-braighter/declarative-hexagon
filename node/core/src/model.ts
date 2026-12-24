@@ -81,6 +81,7 @@ const ruleBindingOf = (binding: RuleBinding): JsonObject => ({
   allow: binding.allow,
   outputs: sortedObjectOf(binding.paths),
   usesStored: binding.usesStored,
+  ...(binding.refusal === undefined ? {} : { refusal: { ...binding.refusal } }),
 });
 
 const accessOf = (access: Access): JsonObject => ({

@@ -1391,6 +1391,3072 @@
       "name": "closed-without-sign-in",
       "weave": "conformance/http/fixtures/closed/weave.yaml",
       "refused": true
+    },
+    {
+      "name": "formats-date",
+      "weave": "conformance/http/fixtures/formats/weave.yaml",
+      "requests": [
+        {
+          "method": "POST",
+          "path": "/forms",
+          "body": "{\"date\": \"2024-02-29\"}",
+          "words": false
+        },
+        {
+          "method": "POST",
+          "path": "/forms",
+          "body": "{\"date\": \"2023-02-29\"}",
+          "words": false
+        },
+        {
+          "method": "POST",
+          "path": "/forms",
+          "body": "{\"date\": \"2024-13-01\"}",
+          "words": false
+        },
+        {
+          "method": "POST",
+          "path": "/forms",
+          "body": "{\"date\": \"2024-00-10\"}",
+          "words": false
+        },
+        {
+          "method": "POST",
+          "path": "/forms",
+          "body": "{\"date\": \"2024-1-01\"}",
+          "words": false
+        },
+        {
+          "method": "POST",
+          "path": "/forms",
+          "body": "{\"date\": \"24-01-01\"}",
+          "words": false
+        },
+        {
+          "method": "POST",
+          "path": "/forms",
+          "body": "{\"date\": \"2024-01-01T\"}",
+          "words": false
+        },
+        {
+          "method": "POST",
+          "path": "/forms",
+          "body": "{\"date\": \"\"}",
+          "words": false
+        },
+        {
+          "method": "POST",
+          "path": "/forms",
+          "body": "{\"date\": \"+02024-01-01\"}",
+          "words": false
+        },
+        {
+          "method": "POST",
+          "path": "/forms",
+          "body": "{\"date\": \"+00000-01-01\"}",
+          "words": false
+        },
+        {
+          "method": "POST",
+          "path": "/forms",
+          "body": "{\"date\": \"+002024-02-29\"}",
+          "words": false
+        },
+        {
+          "method": "POST",
+          "path": "/forms",
+          "body": "{\"date\": \"+0002023-02-29\"}",
+          "words": false
+        },
+        {
+          "method": "POST",
+          "path": "/forms",
+          "body": "{\"date\": \"+0000002024-12-31\"}",
+          "words": false
+        },
+        {
+          "method": "POST",
+          "path": "/forms",
+          "body": "{\"date\": \"+0000009999-12-31\"}",
+          "words": false
+        },
+        {
+          "method": "POST",
+          "path": "/forms",
+          "body": "{\"date\": \"+0000010000-01-01\"}",
+          "words": false
+        },
+        {
+          "method": "POST",
+          "path": "/forms",
+          "body": "{\"date\": \"+12024-01-01\"}",
+          "words": false
+        },
+        {
+          "method": "POST",
+          "path": "/forms",
+          "body": "{\"date\": \"+00000002024-01-01\"}",
+          "words": false
+        },
+        {
+          "method": "POST",
+          "path": "/forms",
+          "body": "{\"date\": \"+2024-01-01\"}",
+          "words": false
+        },
+        {
+          "method": "POST",
+          "path": "/forms",
+          "body": "{\"date\": \"-2024-01-01\"}",
+          "words": false
+        },
+        {
+          "method": "POST",
+          "path": "/forms",
+          "body": "{\"date\": \"-0000-01-01\"}",
+          "words": false
+        },
+        {
+          "method": "POST",
+          "path": "/forms",
+          "body": "{\"date\": \"-02024-01-01\"}",
+          "words": false
+        },
+        {
+          "method": "POST",
+          "path": "/forms",
+          "body": "{\"date\": \"02024-01-01\"}",
+          "words": false
+        },
+        {
+          "method": "POST",
+          "path": "/forms",
+          "body": "{\"date\": \"２０２４-01-01\"}",
+          "words": false
+        }
+      ]
+    },
+    {
+      "name": "formats-dateTime",
+      "weave": "conformance/http/fixtures/formats/weave.yaml",
+      "requests": [
+        {
+          "method": "POST",
+          "path": "/forms",
+          "body": "{\"dateTime\": \"2024-02-29T10:00:00Z\"}",
+          "words": false
+        },
+        {
+          "method": "POST",
+          "path": "/forms",
+          "body": "{\"dateTime\": \"2024-02-30T10:00:00Z\"}",
+          "words": false
+        },
+        {
+          "method": "POST",
+          "path": "/forms",
+          "body": "{\"dateTime\": \"2023-02-29T10:00:00Z\"}",
+          "words": false
+        },
+        {
+          "method": "POST",
+          "path": "/forms",
+          "body": "{\"dateTime\": \"2024-02-29T10:00:00\"}",
+          "words": false
+        },
+        {
+          "method": "POST",
+          "path": "/forms",
+          "body": "{\"dateTime\": \"2024-02-29t10:00:00z\"}",
+          "words": false
+        },
+        {
+          "method": "POST",
+          "path": "/forms",
+          "body": "{\"dateTime\": \"2024-02-29 10:00:00Z\"}",
+          "words": false
+        },
+        {
+          "method": "POST",
+          "path": "/forms",
+          "body": "{\"dateTime\": \"2024-12-31T23:59:60Z\"}",
+          "words": false
+        },
+        {
+          "method": "POST",
+          "path": "/forms",
+          "body": "{\"dateTime\": \"2024-12-31T22:59:60-01:00\"}",
+          "words": false
+        },
+        {
+          "method": "POST",
+          "path": "/forms",
+          "body": "{\"dateTime\": \"2024-06-30T12:00:60Z\"}",
+          "words": false
+        },
+        {
+          "method": "POST",
+          "path": "/forms",
+          "body": "{\"dateTime\": \"2024-02-29T10:00:00.123456789+05:30\"}",
+          "words": false
+        },
+        {
+          "method": "POST",
+          "path": "/forms",
+          "body": "{\"dateTime\": \"2024-02-29T24:00:00Z\"}",
+          "words": false
+        },
+        {
+          "method": "POST",
+          "path": "/forms",
+          "body": "{\"dateTime\": \"2024-02-29T10:00:00+24:00\"}",
+          "words": false
+        },
+        {
+          "method": "POST",
+          "path": "/forms",
+          "body": "{\"dateTime\": \"0000-01-01T00:00:00Z\"}",
+          "words": false
+        },
+        {
+          "method": "POST",
+          "path": "/forms",
+          "body": "{\"dateTime\": \"2024-2-29T10:00:00Z\"}",
+          "words": false
+        },
+        {
+          "method": "POST",
+          "path": "/forms",
+          "body": "{\"dateTime\": \"\"}",
+          "words": false
+        },
+        {
+          "method": "POST",
+          "path": "/forms",
+          "body": "{\"dateTime\": \"2024-02-29T10:00:00Zxyz\"}",
+          "words": false
+        },
+        {
+          "method": "POST",
+          "path": "/forms",
+          "body": "{\"dateTime\": \"2024-02-29T10:00:00Zz\"}",
+          "words": false
+        },
+        {
+          "method": "POST",
+          "path": "/forms",
+          "body": "{\"dateTime\": \"2024-02-29T10:00:00+05x30\"}",
+          "words": false
+        },
+        {
+          "method": "POST",
+          "path": "/forms",
+          "body": "{\"dateTime\": \"2024-02-29T10:00:00+0530\"}",
+          "words": false
+        },
+        {
+          "method": "POST",
+          "path": "/forms",
+          "body": "{\"dateTime\": \"2024-02-29T10:00:00+05:30x\"}",
+          "words": false
+        },
+        {
+          "method": "POST",
+          "path": "/forms",
+          "body": "{\"dateTime\": \"2024-02-29T10:00:00.Z\"}",
+          "words": false
+        },
+        {
+          "method": "POST",
+          "path": "/forms",
+          "body": "{\"dateTime\": \"2024-02-29T10:00:00.1234567890Z\"}",
+          "words": false
+        },
+        {
+          "method": "POST",
+          "path": "/forms",
+          "body": "{\"dateTime\": \"2024-02-29T10:00:00.5\"}",
+          "words": false
+        },
+        {
+          "method": "POST",
+          "path": "/forms",
+          "body": "{\"dateTime\": \"2024-02-29T10:00:00.5Zx\"}",
+          "words": false
+        },
+        {
+          "method": "POST",
+          "path": "/forms",
+          "body": "{\"dateTime\": \"2024-02-29T10:00:00+18:00\"}",
+          "words": false
+        },
+        {
+          "method": "POST",
+          "path": "/forms",
+          "body": "{\"dateTime\": \"2024-02-29T10:00:00+18:01\"}",
+          "words": false
+        },
+        {
+          "method": "POST",
+          "path": "/forms",
+          "body": "{\"dateTime\": \"2024-02-29T10:00:00+19:00\"}",
+          "words": false
+        },
+        {
+          "method": "POST",
+          "path": "/forms",
+          "body": "{\"dateTime\": \"2024-02-29T10:00:00-00:00\"}",
+          "words": false
+        },
+        {
+          "method": "POST",
+          "path": "/forms",
+          "body": "{\"dateTime\": \"2024-02-29T10:00:00+00:00\"}",
+          "words": false
+        },
+        {
+          "method": "POST",
+          "path": "/forms",
+          "body": "{\"dateTime\": \"2024-02-29T10:00:00-00:30\"}",
+          "words": false
+        },
+        {
+          "method": "POST",
+          "path": "/forms",
+          "body": "{\"dateTime\": \"2024-02-29T10:00:00+05:60\"}",
+          "words": false
+        },
+        {
+          "method": "POST",
+          "path": "/forms",
+          "body": "{\"dateTime\": \"2024-02-29T10:60:00Z\"}",
+          "words": false
+        },
+        {
+          "method": "POST",
+          "path": "/forms",
+          "body": "{\"dateTime\": \"2024-02-29T10:00Z\"}",
+          "words": false
+        },
+        {
+          "method": "POST",
+          "path": "/forms",
+          "body": "{\"dateTime\": \"2024-02-29T10:00\"}",
+          "words": false
+        },
+        {
+          "method": "POST",
+          "path": "/forms",
+          "body": "{\"dateTime\": \"2024-02-29T10:00:0Z\"}",
+          "words": false
+        },
+        {
+          "method": "POST",
+          "path": "/forms",
+          "body": "{\"dateTime\": \"2024-02-29X10:00:00Z\"}",
+          "words": false
+        },
+        {
+          "method": "POST",
+          "path": "/forms",
+          "body": "{\"dateTime\": \"2024-13-01T10:00:00Z\"}",
+          "words": false
+        },
+        {
+          "method": "POST",
+          "path": "/forms",
+          "body": "{\"dateTime\": \"2016-12-31T23:59:60Z\"}",
+          "words": false
+        },
+        {
+          "method": "POST",
+          "path": "/forms",
+          "body": "{\"dateTime\": \"2016-12-31T23:59:60\"}",
+          "words": false
+        },
+        {
+          "method": "POST",
+          "path": "/forms",
+          "body": "{\"dateTime\": \"2016-12-31T23:59:60.5\"}",
+          "words": false
+        },
+        {
+          "method": "POST",
+          "path": "/forms",
+          "body": "{\"dateTime\": \"2016-12-31T23:59:60+00:00\"}",
+          "words": false
+        },
+        {
+          "method": "POST",
+          "path": "/forms",
+          "body": "{\"dateTime\": \"2016-12-31T23:59:60+01:00\"}",
+          "words": false
+        },
+        {
+          "method": "POST",
+          "path": "/forms",
+          "body": "{\"dateTime\": \"2016-12-31T22:59:60-01:00\"}",
+          "words": false
+        },
+        {
+          "method": "POST",
+          "path": "/forms",
+          "body": "{\"dateTime\": \"2017-01-01T00:59:60+01:00\"}",
+          "words": false
+        },
+        {
+          "method": "POST",
+          "path": "/forms",
+          "body": "{\"dateTime\": \"2017-12-31T23:59:60Z\"}",
+          "words": false
+        },
+        {
+          "method": "POST",
+          "path": "/forms",
+          "body": "{\"dateTime\": \"1979-12-31T23:59:60Z\"}",
+          "words": false
+        },
+        {
+          "method": "POST",
+          "path": "/forms",
+          "body": "{\"dateTime\": \"1989-12-31T23:59:60Z\"}",
+          "words": false
+        },
+        {
+          "method": "POST",
+          "path": "/forms",
+          "body": "{\"dateTime\": \"2015-06-30T23:59:60Z\"}",
+          "words": false
+        },
+        {
+          "method": "POST",
+          "path": "/forms",
+          "body": "{\"dateTime\": \"2016-06-30T23:59:60Z\"}",
+          "words": false
+        },
+        {
+          "method": "POST",
+          "path": "/forms",
+          "body": "{\"dateTime\": \"2015-06-30T23:59:61Z\"}",
+          "words": false
+        },
+        {
+          "method": "POST",
+          "path": "/forms",
+          "body": "{\"dateTime\": \"2015-06-30T23:58:60Z\"}",
+          "words": false
+        },
+        {
+          "method": "POST",
+          "path": "/forms",
+          "body": "{\"dateTime\": \"2015-06-30T23:59:60.999999999Z\"}",
+          "words": false
+        },
+        {
+          "method": "POST",
+          "path": "/forms",
+          "body": "{\"dateTime\": \"+2024-02-29T10:00:00Z\"}",
+          "words": false
+        },
+        {
+          "method": "POST",
+          "path": "/forms",
+          "body": "{\"dateTime\": \"2024-02-29T10:00:00 Z\"}",
+          "words": false
+        },
+        {
+          "method": "POST",
+          "path": "/forms",
+          "body": "{\"dateTime\": \"٢024-02-29T10:00:00Z\"}",
+          "words": false
+        }
+      ]
+    },
+    {
+      "name": "formats-time",
+      "weave": "conformance/http/fixtures/formats/weave.yaml",
+      "requests": [
+        {
+          "method": "POST",
+          "path": "/forms",
+          "body": "{\"time\": \"10:00:00Z\"}",
+          "words": false
+        },
+        {
+          "method": "POST",
+          "path": "/forms",
+          "body": "{\"time\": \"10:00:00\"}",
+          "words": false
+        },
+        {
+          "method": "POST",
+          "path": "/forms",
+          "body": "{\"time\": \"23:59:60Z\"}",
+          "words": false
+        },
+        {
+          "method": "POST",
+          "path": "/forms",
+          "body": "{\"time\": \"10:00:00+01:00\"}",
+          "words": false
+        },
+        {
+          "method": "POST",
+          "path": "/forms",
+          "body": "{\"time\": \"10:00\"}",
+          "words": false
+        },
+        {
+          "method": "POST",
+          "path": "/forms",
+          "body": "{\"time\": \"25:00:00Z\"}",
+          "words": false
+        },
+        {
+          "method": "POST",
+          "path": "/forms",
+          "body": "{\"time\": \"10:00:00.5Z\"}",
+          "words": false
+        },
+        {
+          "method": "POST",
+          "path": "/forms",
+          "body": "{\"time\": \"10:00:00z\"}",
+          "words": false
+        },
+        {
+          "method": "POST",
+          "path": "/forms",
+          "body": "{\"time\": \"10:00:00Zjunk\"}",
+          "words": false
+        },
+        {
+          "method": "POST",
+          "path": "/forms",
+          "body": "{\"time\": \"10:00:00+01:00junk\"}",
+          "words": false
+        },
+        {
+          "method": "POST",
+          "path": "/forms",
+          "body": "{\"time\": \"10:00:00zjunk\"}",
+          "words": false
+        },
+        {
+          "method": "POST",
+          "path": "/forms",
+          "body": "{\"time\": \"10:00:00.Z\"}",
+          "words": false
+        },
+        {
+          "method": "POST",
+          "path": "/forms",
+          "body": "{\"time\": \"10:00:00.1234567891Z\"}",
+          "words": false
+        },
+        {
+          "method": "POST",
+          "path": "/forms",
+          "body": "{\"time\": \"10:00:00.123456789Z\"}",
+          "words": false
+        },
+        {
+          "method": "POST",
+          "path": "/forms",
+          "body": "{\"time\": \"10:00:00+24:00\"}",
+          "words": false
+        },
+        {
+          "method": "POST",
+          "path": "/forms",
+          "body": "{\"time\": \"10:00:00+23:59\"}",
+          "words": false
+        },
+        {
+          "method": "POST",
+          "path": "/forms",
+          "body": "{\"time\": \"10:00:00+1:00\"}",
+          "words": false
+        },
+        {
+          "method": "POST",
+          "path": "/forms",
+          "body": "{\"time\": \"10:00:00+0100\"}",
+          "words": false
+        },
+        {
+          "method": "POST",
+          "path": "/forms",
+          "body": "{\"time\": \"23:59:60+00:00\"}",
+          "words": false
+        },
+        {
+          "method": "POST",
+          "path": "/forms",
+          "body": "{\"time\": \"00:59:60+01:00\"}",
+          "words": false
+        },
+        {
+          "method": "POST",
+          "path": "/forms",
+          "body": "{\"time\": \"23:59:60-00:01\"}",
+          "words": false
+        },
+        {
+          "method": "POST",
+          "path": "/forms",
+          "body": "{\"time\": \"22:59:60-01:00\"}",
+          "words": false
+        },
+        {
+          "method": "POST",
+          "path": "/forms",
+          "body": "{\"time\": \"23:59:61Z\"}",
+          "words": false
+        },
+        {
+          "method": "POST",
+          "path": "/forms",
+          "body": "{\"time\": \"24:00:00Z\"}",
+          "words": false
+        },
+        {
+          "method": "POST",
+          "path": "/forms",
+          "body": "{\"time\": \"10:60:00Z\"}",
+          "words": false
+        },
+        {
+          "method": "POST",
+          "path": "/forms",
+          "body": "{\"time\": \"10:00:60Z\"}",
+          "words": false
+        },
+        {
+          "method": "POST",
+          "path": "/forms",
+          "body": "{\"time\": \"10:00Z\"}",
+          "words": false
+        },
+        {
+          "method": "POST",
+          "path": "/forms",
+          "body": "{\"time\": \"10:00:00 Z\"}",
+          "words": false
+        },
+        {
+          "method": "POST",
+          "path": "/forms",
+          "body": "{\"time\": \"1:00:00Z\"}",
+          "words": false
+        },
+        {
+          "method": "POST",
+          "path": "/forms",
+          "body": "{\"time\": \"10:00:00+60:00\"}",
+          "words": false
+        },
+        {
+          "method": "POST",
+          "path": "/forms",
+          "body": "{\"time\": \"99:59:60Z\"}",
+          "words": false
+        },
+        {
+          "method": "POST",
+          "path": "/forms",
+          "body": "{\"time\": \"\"}",
+          "words": false
+        }
+      ]
+    },
+    {
+      "name": "formats-duration",
+      "weave": "conformance/http/fixtures/formats/weave.yaml",
+      "requests": [
+        {
+          "method": "POST",
+          "path": "/forms",
+          "body": "{\"duration\": \"P1D\"}",
+          "words": false
+        },
+        {
+          "method": "POST",
+          "path": "/forms",
+          "body": "{\"duration\": \"PT1H\"}",
+          "words": false
+        },
+        {
+          "method": "POST",
+          "path": "/forms",
+          "body": "{\"duration\": \"P1W\"}",
+          "words": false
+        },
+        {
+          "method": "POST",
+          "path": "/forms",
+          "body": "{\"duration\": \"P1Y2M3DT4H5M6S\"}",
+          "words": false
+        },
+        {
+          "method": "POST",
+          "path": "/forms",
+          "body": "{\"duration\": \"P\"}",
+          "words": false
+        },
+        {
+          "method": "POST",
+          "path": "/forms",
+          "body": "{\"duration\": \"PT\"}",
+          "words": false
+        },
+        {
+          "method": "POST",
+          "path": "/forms",
+          "body": "{\"duration\": \"P1.5D\"}",
+          "words": false
+        },
+        {
+          "method": "POST",
+          "path": "/forms",
+          "body": "{\"duration\": \"PT0.5S\"}",
+          "words": false
+        },
+        {
+          "method": "POST",
+          "path": "/forms",
+          "body": "{\"duration\": \"P1W1D\"}",
+          "words": false
+        },
+        {
+          "method": "POST",
+          "path": "/forms",
+          "body": "{\"duration\": \"-P1D\"}",
+          "words": false
+        },
+        {
+          "method": "POST",
+          "path": "/forms",
+          "body": "{\"duration\": \"P1H\"}",
+          "words": false
+        },
+        {
+          "method": "POST",
+          "path": "/forms",
+          "body": "{\"duration\": \"p1d\"}",
+          "words": false
+        },
+        {
+          "method": "POST",
+          "path": "/forms",
+          "body": "{\"duration\": \"pt1h\"}",
+          "words": false
+        },
+        {
+          "method": "POST",
+          "path": "/forms",
+          "body": "{\"duration\": \"p\"}",
+          "words": false
+        },
+        {
+          "method": "POST",
+          "path": "/forms",
+          "body": "{\"duration\": \"pt\"}",
+          "words": false
+        },
+        {
+          "method": "POST",
+          "path": "/forms",
+          "body": "{\"duration\": \"P1DT\"}",
+          "words": false
+        },
+        {
+          "method": "POST",
+          "path": "/forms",
+          "body": "{\"duration\": \"P0D\"}",
+          "words": false
+        },
+        {
+          "method": "POST",
+          "path": "/forms",
+          "body": "{\"duration\": \"P1M1W\"}",
+          "words": false
+        },
+        {
+          "method": "POST",
+          "path": "/forms",
+          "body": "{\"duration\": \"PT1H1S\"}",
+          "words": false
+        },
+        {
+          "method": "POST",
+          "path": "/forms",
+          "body": "{\"duration\": \"P1Y\"}",
+          "words": false
+        },
+        {
+          "method": "POST",
+          "path": "/forms",
+          "body": "{\"duration\": \"p1w\"}",
+          "words": false
+        },
+        {
+          "method": "POST",
+          "path": "/forms",
+          "body": "{\"duration\": \"P1DT1M\"}",
+          "words": false
+        },
+        {
+          "method": "POST",
+          "path": "/forms",
+          "body": "{\"duration\": \"PT\"}",
+          "words": false
+        },
+        {
+          "method": "POST",
+          "path": "/forms",
+          "body": "{\"duration\": \"\"}",
+          "words": false
+        }
+      ]
+    },
+    {
+      "name": "formats-email",
+      "weave": "conformance/http/fixtures/formats/weave.yaml",
+      "requests": [
+        {
+          "method": "POST",
+          "path": "/forms",
+          "body": "{\"email\": \"a@b.c\"}",
+          "words": false
+        },
+        {
+          "method": "POST",
+          "path": "/forms",
+          "body": "{\"email\": \"a@b\"}",
+          "words": false
+        },
+        {
+          "method": "POST",
+          "path": "/forms",
+          "body": "{\"email\": \"a\"}",
+          "words": false
+        },
+        {
+          "method": "POST",
+          "path": "/forms",
+          "body": "{\"email\": \"\\\"a b\\\"@c.d\"}",
+          "words": false
+        },
+        {
+          "method": "POST",
+          "path": "/forms",
+          "body": "{\"email\": \"a@[127.0.0.1]\"}",
+          "words": false
+        },
+        {
+          "method": "POST",
+          "path": "/forms",
+          "body": "{\"email\": \"a..b@c.d\"}",
+          "words": false
+        },
+        {
+          "method": "POST",
+          "path": "/forms",
+          "body": "{\"email\": \".a@b.c\"}",
+          "words": false
+        },
+        {
+          "method": "POST",
+          "path": "/forms",
+          "body": "{\"email\": \"a@b..c\"}",
+          "words": false
+        },
+        {
+          "method": "POST",
+          "path": "/forms",
+          "body": "{\"email\": \"ä@b.c\"}",
+          "words": false
+        },
+        {
+          "method": "POST",
+          "path": "/forms",
+          "body": "{\"email\": \"a@ä.c\"}",
+          "words": false
+        },
+        {
+          "method": "POST",
+          "path": "/forms",
+          "body": "{\"email\": \"a+b@c.d\"}",
+          "words": false
+        },
+        {
+          "method": "POST",
+          "path": "/forms",
+          "body": "{\"email\": \"a@-b.c\"}",
+          "words": false
+        },
+        {
+          "method": "POST",
+          "path": "/forms",
+          "body": "{\"email\": \"a@localhost\"}",
+          "words": false
+        },
+        {
+          "method": "POST",
+          "path": "/forms",
+          "body": "{\"email\": \"a@localdomain\"}",
+          "words": false
+        },
+        {
+          "method": "POST",
+          "path": "/forms",
+          "body": "{\"email\": \"a@b.com\"}",
+          "words": false
+        },
+        {
+          "method": "POST",
+          "path": "/forms",
+          "body": "{\"email\": \"a@b.co.uk\"}",
+          "words": false
+        },
+        {
+          "method": "POST",
+          "path": "/forms",
+          "body": "{\"email\": \"a@B.COM\"}",
+          "words": false
+        },
+        {
+          "method": "POST",
+          "path": "/forms",
+          "body": "{\"email\": \"a@b.arpa\"}",
+          "words": false
+        },
+        {
+          "method": "POST",
+          "path": "/forms",
+          "body": "{\"email\": \"a@b.xn--p1ai\"}",
+          "words": false
+        },
+        {
+          "method": "POST",
+          "path": "/forms",
+          "body": "{\"email\": \"a@пример.рф\"}",
+          "words": false
+        },
+        {
+          "method": "POST",
+          "path": "/forms",
+          "body": "{\"email\": \"a@ПРИМЕР.РФ\"}",
+          "words": false
+        },
+        {
+          "method": "POST",
+          "path": "/forms",
+          "body": "{\"email\": \"a@bücher.de\"}",
+          "words": false
+        },
+        {
+          "method": "POST",
+          "path": "/forms",
+          "body": "{\"email\": \"a@BÜCHER.de\"}",
+          "words": false
+        },
+        {
+          "method": "POST",
+          "path": "/forms",
+          "body": "{\"email\": \"a@straße.de\"}",
+          "words": false
+        },
+        {
+          "method": "POST",
+          "path": "/forms",
+          "body": "{\"email\": \"a@b.c.d.com\"}",
+          "words": false
+        },
+        {
+          "method": "POST",
+          "path": "/forms",
+          "body": "{\"email\": \"a@[IPv6:::1]\"}",
+          "words": false
+        },
+        {
+          "method": "POST",
+          "path": "/forms",
+          "body": "{\"email\": \"a@[::1]\"}",
+          "words": false
+        },
+        {
+          "method": "POST",
+          "path": "/forms",
+          "body": "{\"email\": \"a@[1.2.3.4]\"}",
+          "words": false
+        },
+        {
+          "method": "POST",
+          "path": "/forms",
+          "body": "{\"email\": \"a@[300.1.1.1]\"}",
+          "words": false
+        },
+        {
+          "method": "POST",
+          "path": "/forms",
+          "body": "{\"email\": \"a@[IPv6:1:2:3:4:5:6:7:8]\"}",
+          "words": false
+        },
+        {
+          "method": "POST",
+          "path": "/forms",
+          "body": "{\"email\": \"a@[::+1]\"}",
+          "words": false
+        },
+        {
+          "method": "POST",
+          "path": "/forms",
+          "body": "{\"email\": \"a@[1::2/64]\"}",
+          "words": false
+        },
+        {
+          "method": "POST",
+          "path": "/forms",
+          "body": "{\"email\": \"a@[fe80::1%eth0]\"}",
+          "words": false
+        },
+        {
+          "method": "POST",
+          "path": "/forms",
+          "body": "{\"email\": \"a@[1:2:3:4:5:6:7:8:9]\"}",
+          "words": false
+        },
+        {
+          "method": "POST",
+          "path": "/forms",
+          "body": "{\"email\": \"a@[::ffff:1.2.3.4]\"}",
+          "words": false
+        },
+        {
+          "method": "POST",
+          "path": "/forms",
+          "body": "{\"email\": \"\\\"a b\\\"@b.com\"}",
+          "words": false
+        },
+        {
+          "method": "POST",
+          "path": "/forms",
+          "body": "{\"email\": \"a\\\\ b@b.com\"}",
+          "words": false
+        },
+        {
+          "method": "POST",
+          "path": "/forms",
+          "body": "{\"email\": \"a.b@c.com\"}",
+          "words": false
+        },
+        {
+          "method": "POST",
+          "path": "/forms",
+          "body": "{\"email\": \"a.@c.com\"}",
+          "words": false
+        },
+        {
+          "method": "POST",
+          "path": "/forms",
+          "body": "{\"email\": \"a'b@c.com\"}",
+          "words": false
+        },
+        {
+          "method": "POST",
+          "path": "/forms",
+          "body": "{\"email\": \"ä@b.com\"}",
+          "words": false
+        },
+        {
+          "method": "POST",
+          "path": "/forms",
+          "body": "{\"email\": \"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa@b.com\"}",
+          "words": false
+        },
+        {
+          "method": "POST",
+          "path": "/forms",
+          "body": "{\"email\": \"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa@b.com\"}",
+          "words": false
+        },
+        {
+          "method": "POST",
+          "path": "/forms",
+          "body": "{\"email\": \"a@-b.com\"}",
+          "words": false
+        },
+        {
+          "method": "POST",
+          "path": "/forms",
+          "body": "{\"email\": \"a@b-.com\"}",
+          "words": false
+        },
+        {
+          "method": "POST",
+          "path": "/forms",
+          "body": "{\"email\": \"a@b_c.com\"}",
+          "words": false
+        },
+        {
+          "method": "POST",
+          "path": "/forms",
+          "body": "{\"email\": \"a@com\"}",
+          "words": false
+        },
+        {
+          "method": "POST",
+          "path": "/forms",
+          "body": "{\"email\": \"a@.com\"}",
+          "words": false
+        },
+        {
+          "method": "POST",
+          "path": "/forms",
+          "body": "{\"email\": \"a@b.com.\"}",
+          "words": false
+        },
+        {
+          "method": "POST",
+          "path": "/forms",
+          "body": "{\"email\": \"a@xn--bcher-kva.de\"}",
+          "words": false
+        },
+        {
+          "method": "POST",
+          "path": "/forms",
+          "body": "{\"email\": \"a@b.unknowntld\"}",
+          "words": false
+        },
+        {
+          "method": "POST",
+          "path": "/forms",
+          "body": "{\"email\": \"a@b..com\"}",
+          "words": false
+        },
+        {
+          "method": "POST",
+          "path": "/forms",
+          "body": "{\"email\": \"a@b c.com\"}",
+          "words": false
+        },
+        {
+          "method": "POST",
+          "path": "/forms",
+          "body": "{\"email\": \"a@@b.com\"}",
+          "words": false
+        },
+        {
+          "method": "POST",
+          "path": "/forms",
+          "body": "{\"email\": \"a@b@c.com\"}",
+          "words": false
+        },
+        {
+          "method": "POST",
+          "path": "/forms",
+          "body": "{\"email\": \"\\\"a@b\\\"@c.com\"}",
+          "words": false
+        },
+        {
+          "method": "POST",
+          "path": "/forms",
+          "body": "{\"email\": \"a@bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb.com\"}",
+          "words": false
+        },
+        {
+          "method": "POST",
+          "path": "/forms",
+          "body": "{\"email\": \"a@bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb.com\"}",
+          "words": false
+        },
+        {
+          "method": "POST",
+          "path": "/forms",
+          "body": "{\"email\": \"a@1.2.3.4\"}",
+          "words": false
+        },
+        {
+          "method": "POST",
+          "path": "/forms",
+          "body": "{\"email\": \"a@123.com\"}",
+          "words": false
+        },
+        {
+          "method": "POST",
+          "path": "/forms",
+          "body": "{\"email\": \"a@b.123\"}",
+          "words": false
+        },
+        {
+          "method": "POST",
+          "path": "/forms",
+          "body": "{\"email\": \"a@b.c0m\"}",
+          "words": false
+        },
+        {
+          "method": "POST",
+          "path": "/forms",
+          "body": "{\"email\": \"a@b.com\\n\"}",
+          "words": false
+        },
+        {
+          "method": "POST",
+          "path": "/forms",
+          "body": "{\"email\": \"\\\"a\\\\\\\"b\\\"@c.com\"}",
+          "words": false
+        },
+        {
+          "method": "POST",
+          "path": "/forms",
+          "body": "{\"email\": \"\\\"a\\\"b@c.com\"}",
+          "words": false
+        },
+        {
+          "method": "POST",
+          "path": "/forms",
+          "body": "{\"email\": \"a@[IPv6:fe80::1]\"}",
+          "words": false
+        },
+        {
+          "method": "POST",
+          "path": "/forms",
+          "body": "{\"email\": \"a@[ipv6:::1]\"}",
+          "words": false
+        },
+        {
+          "method": "POST",
+          "path": "/forms",
+          "body": "{\"email\": \"a@[]\"}",
+          "words": false
+        },
+        {
+          "method": "POST",
+          "path": "/forms",
+          "body": "{\"email\": \"a@[a]\"}",
+          "words": false
+        },
+        {
+          "method": "POST",
+          "path": "/forms",
+          "body": "{\"email\": \"(a)@b.com\"}",
+          "words": false
+        },
+        {
+          "method": "POST",
+          "path": "/forms",
+          "body": "{\"email\": \"a@b.com.c\"}",
+          "words": false
+        },
+        {
+          "method": "POST",
+          "path": "/forms",
+          "body": "{\"email\": \"a@xn--4ca.com\"}",
+          "words": false
+        },
+        {
+          "method": "POST",
+          "path": "/forms",
+          "body": "{\"email\": \"a@ä\"}",
+          "words": false
+        },
+        {
+          "method": "POST",
+          "path": "/forms",
+          "body": "{\"email\": \"a@ä.ä\"}",
+          "words": false
+        },
+        {
+          "method": "POST",
+          "path": "/forms",
+          "body": "{\"email\": \"a@b.рф\"}",
+          "words": false
+        },
+        {
+          "method": "POST",
+          "path": "/forms",
+          "body": "{\"email\": \" @b.com\"}",
+          "words": false
+        },
+        {
+          "method": "POST",
+          "path": "/forms",
+          "body": "{\"email\": \"ab@c.com\"}",
+          "words": false
+        },
+        {
+          "method": "POST",
+          "path": "/forms",
+          "body": "{\"email\": \"\"}",
+          "words": false
+        }
+      ]
+    },
+    {
+      "name": "formats-hostname",
+      "weave": "conformance/http/fixtures/formats/weave.yaml",
+      "requests": [
+        {
+          "method": "POST",
+          "path": "/forms",
+          "body": "{\"hostname\": \"example.com\"}",
+          "words": false
+        },
+        {
+          "method": "POST",
+          "path": "/forms",
+          "body": "{\"hostname\": \"a\"}",
+          "words": false
+        },
+        {
+          "method": "POST",
+          "path": "/forms",
+          "body": "{\"hostname\": \"-a.com\"}",
+          "words": false
+        },
+        {
+          "method": "POST",
+          "path": "/forms",
+          "body": "{\"hostname\": \"a-.com\"}",
+          "words": false
+        },
+        {
+          "method": "POST",
+          "path": "/forms",
+          "body": "{\"hostname\": \"a_b.com\"}",
+          "words": false
+        },
+        {
+          "method": "POST",
+          "path": "/forms",
+          "body": "{\"hostname\": \"ä.com\"}",
+          "words": false
+        },
+        {
+          "method": "POST",
+          "path": "/forms",
+          "body": "{\"hostname\": \"xn--bcher-kva.example\"}",
+          "words": false
+        },
+        {
+          "method": "POST",
+          "path": "/forms",
+          "body": "{\"hostname\": \"a.bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb.com\"}",
+          "words": false
+        },
+        {
+          "method": "POST",
+          "path": "/forms",
+          "body": "{\"hostname\": \"a.bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb.com\"}",
+          "words": false
+        },
+        {
+          "method": "POST",
+          "path": "/forms",
+          "body": "{\"hostname\": \"example.com.\"}",
+          "words": false
+        },
+        {
+          "method": "POST",
+          "path": "/forms",
+          "body": "{\"hostname\": \"1.2.3.4\"}",
+          "words": false
+        },
+        {
+          "method": "POST",
+          "path": "/forms",
+          "body": "{\"hostname\": \".com\"}",
+          "words": false
+        },
+        {
+          "method": "POST",
+          "path": "/forms",
+          "body": "{\"hostname\": \"a..b\"}",
+          "words": false
+        },
+        {
+          "method": "POST",
+          "path": "/forms",
+          "body": "{\"hostname\": \"A.COM\"}",
+          "words": false
+        },
+        {
+          "method": "POST",
+          "path": "/forms",
+          "body": "{\"hostname\": \"a-b.c-d\"}",
+          "words": false
+        },
+        {
+          "method": "POST",
+          "path": "/forms",
+          "body": "{\"hostname\": \"\"}",
+          "words": false
+        },
+        {
+          "method": "POST",
+          "path": "/forms",
+          "body": "{\"hostname\": \"0\"}",
+          "words": false
+        },
+        {
+          "method": "POST",
+          "path": "/forms",
+          "body": "{\"hostname\": \"-\"}",
+          "words": false
+        }
+      ]
+    },
+    {
+      "name": "formats-ipv4",
+      "weave": "conformance/http/fixtures/formats/weave.yaml",
+      "requests": [
+        {
+          "method": "POST",
+          "path": "/forms",
+          "body": "{\"ipv4\": \"127.0.0.1\"}",
+          "words": false
+        },
+        {
+          "method": "POST",
+          "path": "/forms",
+          "body": "{\"ipv4\": \"256.0.0.1\"}",
+          "words": false
+        },
+        {
+          "method": "POST",
+          "path": "/forms",
+          "body": "{\"ipv4\": \"01.2.3.4\"}",
+          "words": false
+        },
+        {
+          "method": "POST",
+          "path": "/forms",
+          "body": "{\"ipv4\": \"1.2.3\"}",
+          "words": false
+        },
+        {
+          "method": "POST",
+          "path": "/forms",
+          "body": "{\"ipv4\": \"1.2.3.4.5\"}",
+          "words": false
+        },
+        {
+          "method": "POST",
+          "path": "/forms",
+          "body": "{\"ipv4\": \" 1.2.3.4\"}",
+          "words": false
+        },
+        {
+          "method": "POST",
+          "path": "/forms",
+          "body": "{\"ipv4\": \"0.0.0.0\"}",
+          "words": false
+        },
+        {
+          "method": "POST",
+          "path": "/forms",
+          "body": "{\"ipv4\": \"1.2.3.04\"}",
+          "words": false
+        },
+        {
+          "method": "POST",
+          "path": "/forms",
+          "body": "{\"ipv4\": \"255.255.255.255\"}",
+          "words": false
+        },
+        {
+          "method": "POST",
+          "path": "/forms",
+          "body": "{\"ipv4\": \"1.2.3.4 \"}",
+          "words": false
+        },
+        {
+          "method": "POST",
+          "path": "/forms",
+          "body": "{\"ipv4\": \"1.2.3.4\\n\"}",
+          "words": false
+        },
+        {
+          "method": "POST",
+          "path": "/forms",
+          "body": "{\"ipv4\": \"١.2.3.4\"}",
+          "words": false
+        },
+        {
+          "method": "POST",
+          "path": "/forms",
+          "body": "{\"ipv4\": \"\"}",
+          "words": false
+        }
+      ]
+    },
+    {
+      "name": "formats-ipv6",
+      "weave": "conformance/http/fixtures/formats/weave.yaml",
+      "requests": [
+        {
+          "method": "POST",
+          "path": "/forms",
+          "body": "{\"ipv6\": \"::1\"}",
+          "words": false
+        },
+        {
+          "method": "POST",
+          "path": "/forms",
+          "body": "{\"ipv6\": \"::\"}",
+          "words": false
+        },
+        {
+          "method": "POST",
+          "path": "/forms",
+          "body": "{\"ipv6\": \"1::2::3\"}",
+          "words": false
+        },
+        {
+          "method": "POST",
+          "path": "/forms",
+          "body": "{\"ipv6\": \"fe80::1%eth0\"}",
+          "words": false
+        },
+        {
+          "method": "POST",
+          "path": "/forms",
+          "body": "{\"ipv6\": \"::ffff:1.2.3.4\"}",
+          "words": false
+        },
+        {
+          "method": "POST",
+          "path": "/forms",
+          "body": "{\"ipv6\": \"1:2:3:4:5:6:7:8\"}",
+          "words": false
+        },
+        {
+          "method": "POST",
+          "path": "/forms",
+          "body": "{\"ipv6\": \"1:2:3:4:5:6:7:8:9\"}",
+          "words": false
+        },
+        {
+          "method": "POST",
+          "path": "/forms",
+          "body": "{\"ipv6\": \"12345::1\"}",
+          "words": false
+        },
+        {
+          "method": "POST",
+          "path": "/forms",
+          "body": "{\"ipv6\": \"::1/64\"}",
+          "words": false
+        },
+        {
+          "method": "POST",
+          "path": "/forms",
+          "body": "{\"ipv6\": \"FE80::1\"}",
+          "words": false
+        },
+        {
+          "method": "POST",
+          "path": "/forms",
+          "body": "{\"ipv6\": \"1:2:3:4:5:6:7::\"}",
+          "words": false
+        },
+        {
+          "method": "POST",
+          "path": "/forms",
+          "body": "{\"ipv6\": \"::ffff:1.2.3.256\"}",
+          "words": false
+        },
+        {
+          "method": "POST",
+          "path": "/forms",
+          "body": "{\"ipv6\": \"1::\"}",
+          "words": false
+        },
+        {
+          "method": "POST",
+          "path": "/forms",
+          "body": "{\"ipv6\": \" ::1\"}",
+          "words": false
+        },
+        {
+          "method": "POST",
+          "path": "/forms",
+          "body": "{\"ipv6\": \"::1 \"}",
+          "words": false
+        },
+        {
+          "method": "POST",
+          "path": "/forms",
+          "body": "{\"ipv6\": \"1:2:3:4:5:6:1.2.3.4\"}",
+          "words": false
+        },
+        {
+          "method": "POST",
+          "path": "/forms",
+          "body": "{\"ipv6\": \"1:2:3:4:5:6:7:1.2.3.4\"}",
+          "words": false
+        },
+        {
+          "method": "POST",
+          "path": "/forms",
+          "body": "{\"ipv6\": \":1::2\"}",
+          "words": false
+        },
+        {
+          "method": "POST",
+          "path": "/forms",
+          "body": "{\"ipv6\": \"1::2:\"}",
+          "words": false
+        },
+        {
+          "method": "POST",
+          "path": "/forms",
+          "body": "{\"ipv6\": \"g::1\"}",
+          "words": false
+        },
+        {
+          "method": "POST",
+          "path": "/forms",
+          "body": "{\"ipv6\": \"::0001\"}",
+          "words": false
+        },
+        {
+          "method": "POST",
+          "path": "/forms",
+          "body": "{\"ipv6\": \"::00001\"}",
+          "words": false
+        },
+        {
+          "method": "POST",
+          "path": "/forms",
+          "body": "{\"ipv6\": \"\"}",
+          "words": false
+        }
+      ]
+    },
+    {
+      "name": "formats-uri",
+      "weave": "conformance/http/fixtures/formats/weave.yaml",
+      "requests": [
+        {
+          "method": "POST",
+          "path": "/forms",
+          "body": "{\"uri\": \"https://example.com/a?b#c\"}",
+          "words": false
+        },
+        {
+          "method": "POST",
+          "path": "/forms",
+          "body": "{\"uri\": \"urn:isbn:123\"}",
+          "words": false
+        },
+        {
+          "method": "POST",
+          "path": "/forms",
+          "body": "{\"uri\": \"a\"}",
+          "words": false
+        },
+        {
+          "method": "POST",
+          "path": "/forms",
+          "body": "{\"uri\": \"//example.com\"}",
+          "words": false
+        },
+        {
+          "method": "POST",
+          "path": "/forms",
+          "body": "{\"uri\": \"http://ä.com\"}",
+          "words": false
+        },
+        {
+          "method": "POST",
+          "path": "/forms",
+          "body": "{\"uri\": \"http://a b.com\"}",
+          "words": false
+        },
+        {
+          "method": "POST",
+          "path": "/forms",
+          "body": "{\"uri\": \"mailto:a@b.c\"}",
+          "words": false
+        },
+        {
+          "method": "POST",
+          "path": "/forms",
+          "body": "{\"uri\": \"http://[::1]/\"}",
+          "words": false
+        },
+        {
+          "method": "POST",
+          "path": "/forms",
+          "body": "{\"uri\": \"http://example.com/%zz\"}",
+          "words": false
+        },
+        {
+          "method": "POST",
+          "path": "/forms",
+          "body": "{\"uri\": \"x:\"}",
+          "words": false
+        },
+        {
+          "method": "POST",
+          "path": "/forms",
+          "body": "{\"uri\": \"http://\"}",
+          "words": false
+        },
+        {
+          "method": "POST",
+          "path": "/forms",
+          "body": "{\"uri\": \"http:\"}",
+          "words": false
+        },
+        {
+          "method": "POST",
+          "path": "/forms",
+          "body": "{\"uri\": \"a:\"}",
+          "words": false
+        },
+        {
+          "method": "POST",
+          "path": "/forms",
+          "body": "{\"uri\": \":\"}",
+          "words": false
+        },
+        {
+          "method": "POST",
+          "path": "/forms",
+          "body": "{\"uri\": \"http://[::1]:8080/\"}",
+          "words": false
+        },
+        {
+          "method": "POST",
+          "path": "/forms",
+          "body": "{\"uri\": \"http://[v1.x]/\"}",
+          "words": false
+        },
+        {
+          "method": "POST",
+          "path": "/forms",
+          "body": "{\"uri\": \"http://[::1%25eth0]/\"}",
+          "words": false
+        },
+        {
+          "method": "POST",
+          "path": "/forms",
+          "body": "{\"uri\": \"http://[::1%eth0]/\"}",
+          "words": false
+        },
+        {
+          "method": "POST",
+          "path": "/forms",
+          "body": "{\"uri\": \"http://[::1%]/\"}",
+          "words": false
+        },
+        {
+          "method": "POST",
+          "path": "/forms",
+          "body": "{\"uri\": \"http://user@host:80/p?q#f\"}",
+          "words": false
+        },
+        {
+          "method": "POST",
+          "path": "/forms",
+          "body": "{\"uri\": \"http://h/p?a[1]=2\"}",
+          "words": false
+        },
+        {
+          "method": "POST",
+          "path": "/forms",
+          "body": "{\"uri\": \"http://h/p?a%5B1%5D=2\"}",
+          "words": false
+        },
+        {
+          "method": "POST",
+          "path": "/forms",
+          "body": "{\"uri\": \"file:///a\"}",
+          "words": false
+        },
+        {
+          "method": "POST",
+          "path": "/forms",
+          "body": "{\"uri\": \"mailto:\"}",
+          "words": false
+        },
+        {
+          "method": "POST",
+          "path": "/forms",
+          "body": "{\"uri\": \"urn:\"}",
+          "words": false
+        },
+        {
+          "method": "POST",
+          "path": "/forms",
+          "body": "{\"uri\": \"http://h:99999999999/\"}",
+          "words": false
+        },
+        {
+          "method": "POST",
+          "path": "/forms",
+          "body": "{\"uri\": \"http://h:/\"}",
+          "words": false
+        },
+        {
+          "method": "POST",
+          "path": "/forms",
+          "body": "{\"uri\": \"http://-h/\"}",
+          "words": false
+        },
+        {
+          "method": "POST",
+          "path": "/forms",
+          "body": "{\"uri\": \"http://h-/\"}",
+          "words": false
+        },
+        {
+          "method": "POST",
+          "path": "/forms",
+          "body": "{\"uri\": \"http://1.2.3.4/\"}",
+          "words": false
+        },
+        {
+          "method": "POST",
+          "path": "/forms",
+          "body": "{\"uri\": \"http://1.2.3.400/\"}",
+          "words": false
+        },
+        {
+          "method": "POST",
+          "path": "/forms",
+          "body": "{\"uri\": \"http://1.2.3/\"}",
+          "words": false
+        },
+        {
+          "method": "POST",
+          "path": "/forms",
+          "body": "{\"uri\": \"http://a.1b/\"}",
+          "words": false
+        },
+        {
+          "method": "POST",
+          "path": "/forms",
+          "body": "{\"uri\": \"http://%41/\"}",
+          "words": false
+        },
+        {
+          "method": "POST",
+          "path": "/forms",
+          "body": "{\"uri\": \"http://%zz/\"}",
+          "words": false
+        },
+        {
+          "method": "POST",
+          "path": "/forms",
+          "body": "{\"uri\": \"http://h/a b\"}",
+          "words": false
+        },
+        {
+          "method": "POST",
+          "path": "/forms",
+          "body": "{\"uri\": \"http://h/ä\"}",
+          "words": false
+        },
+        {
+          "method": "POST",
+          "path": "/forms",
+          "body": "{\"uri\": \"1h://a\"}",
+          "words": false
+        },
+        {
+          "method": "POST",
+          "path": "/forms",
+          "body": "{\"uri\": \"a+b-c.d:x\"}",
+          "words": false
+        },
+        {
+          "method": "POST",
+          "path": "/forms",
+          "body": "{\"uri\": \"a,b:x\"}",
+          "words": false
+        },
+        {
+          "method": "POST",
+          "path": "/forms",
+          "body": "{\"uri\": \"http://h#f#g\"}",
+          "words": false
+        },
+        {
+          "method": "POST",
+          "path": "/forms",
+          "body": "{\"uri\": \"http://h?q#\"}",
+          "words": false
+        },
+        {
+          "method": "POST",
+          "path": "/forms",
+          "body": "{\"uri\": \"http:/\"}",
+          "words": false
+        },
+        {
+          "method": "POST",
+          "path": "/forms",
+          "body": "{\"uri\": \"tel:+1\"}",
+          "words": false
+        },
+        {
+          "method": "POST",
+          "path": "/forms",
+          "body": "{\"uri\": \"http://h/p;x\"}",
+          "words": false
+        },
+        {
+          "method": "POST",
+          "path": "/forms",
+          "body": "{\"uri\": \"x:/a\"}",
+          "words": false
+        },
+        {
+          "method": "POST",
+          "path": "/forms",
+          "body": "{\"uri\": \"http://[::1\"}",
+          "words": false
+        },
+        {
+          "method": "POST",
+          "path": "/forms",
+          "body": "{\"uri\": \"http://h]/\"}",
+          "words": false
+        },
+        {
+          "method": "POST",
+          "path": "/forms",
+          "body": "{\"uri\": \"http://a@b@c/\"}",
+          "words": false
+        },
+        {
+          "method": "POST",
+          "path": "/forms",
+          "body": "{\"uri\": \"http://h:8a/\"}",
+          "words": false
+        },
+        {
+          "method": "POST",
+          "path": "/forms",
+          "body": "{\"uri\": \"http://h:80:90/\"}",
+          "words": false
+        },
+        {
+          "method": "POST",
+          "path": "/forms",
+          "body": "{\"uri\": \"http://[1::2::3]/\"}",
+          "words": false
+        },
+        {
+          "method": "POST",
+          "path": "/forms",
+          "body": "{\"uri\": \"http://[::1.2.3.4]/\"}",
+          "words": false
+        },
+        {
+          "method": "POST",
+          "path": "/forms",
+          "body": "{\"uri\": \"http://[1:2:3:4:5:6:7:8]/\"}",
+          "words": false
+        },
+        {
+          "method": "POST",
+          "path": "/forms",
+          "body": "{\"uri\": \"http://[1:2:3:4:5:6:7:8:9]/\"}",
+          "words": false
+        },
+        {
+          "method": "POST",
+          "path": "/forms",
+          "body": "{\"uri\": \"http://_h/\"}",
+          "words": false
+        },
+        {
+          "method": "POST",
+          "path": "/forms",
+          "body": "{\"uri\": \"http://h_/\"}",
+          "words": false
+        },
+        {
+          "method": "POST",
+          "path": "/forms",
+          "body": "{\"uri\": \"http://h.1/\"}",
+          "words": false
+        },
+        {
+          "method": "POST",
+          "path": "/forms",
+          "body": "{\"uri\": \"http://1.h/\"}",
+          "words": false
+        },
+        {
+          "method": "POST",
+          "path": "/forms",
+          "body": "{\"uri\": \"http://h..com/\"}",
+          "words": false
+        },
+        {
+          "method": "POST",
+          "path": "/forms",
+          "body": "{\"uri\": \"http://h./\"}",
+          "words": false
+        },
+        {
+          "method": "POST",
+          "path": "/forms",
+          "body": "{\"uri\": \"http://.h/\"}",
+          "words": false
+        },
+        {
+          "method": "POST",
+          "path": "/forms",
+          "body": "{\"uri\": \"http:#f\"}",
+          "words": false
+        },
+        {
+          "method": "POST",
+          "path": "/forms",
+          "body": "{\"uri\": \"http:?q\"}",
+          "words": false
+        },
+        {
+          "method": "POST",
+          "path": "/forms",
+          "body": "{\"uri\": \"h:/?a[\"}",
+          "words": false
+        },
+        {
+          "method": "POST",
+          "path": "/forms",
+          "body": "{\"uri\": \"h:x?a[\"}",
+          "words": false
+        },
+        {
+          "method": "POST",
+          "path": "/forms",
+          "body": "{\"uri\": \"http://h/\"}",
+          "words": false
+        },
+        {
+          "method": "POST",
+          "path": "/forms",
+          "body": "{\"uri\": \"http://h/\"}",
+          "words": false
+        },
+        {
+          "method": "POST",
+          "path": "/forms",
+          "body": "{\"uri\": \"http://h/\"}",
+          "words": false
+        },
+        {
+          "method": "POST",
+          "path": "/forms",
+          "body": "{\"uri\": \"ä:x\"}",
+          "words": false
+        },
+        {
+          "method": "POST",
+          "path": "/forms",
+          "body": "{\"uri\": \"http://h/%E4\"}",
+          "words": false
+        },
+        {
+          "method": "POST",
+          "path": "/forms",
+          "body": "{\"uri\": \"a:%\"}",
+          "words": false
+        },
+        {
+          "method": "POST",
+          "path": "/forms",
+          "body": "{\"uri\": \"a:%4\"}",
+          "words": false
+        },
+        {
+          "method": "POST",
+          "path": "/forms",
+          "body": "{\"uri\": \"http://h\\\\x/\"}",
+          "words": false
+        },
+        {
+          "method": "POST",
+          "path": "/forms",
+          "body": "{\"uri\": \"http://[::1]x/\"}",
+          "words": false
+        },
+        {
+          "method": "POST",
+          "path": "/forms",
+          "body": "{\"uri\": \"http://user:pw@[::1]:1/\"}",
+          "words": false
+        },
+        {
+          "method": "POST",
+          "path": "/forms",
+          "body": "{\"uri\": \"\"}",
+          "words": false
+        }
+      ]
+    },
+    {
+      "name": "formats-uriReference",
+      "weave": "conformance/http/fixtures/formats/weave.yaml",
+      "requests": [
+        {
+          "method": "POST",
+          "path": "/forms",
+          "body": "{\"uriReference\": \"/a/b\"}",
+          "words": false
+        },
+        {
+          "method": "POST",
+          "path": "/forms",
+          "body": "{\"uriReference\": \"a\"}",
+          "words": false
+        },
+        {
+          "method": "POST",
+          "path": "/forms",
+          "body": "{\"uriReference\": \"#x\"}",
+          "words": false
+        },
+        {
+          "method": "POST",
+          "path": "/forms",
+          "body": "{\"uriReference\": \"\"}",
+          "words": false
+        },
+        {
+          "method": "POST",
+          "path": "/forms",
+          "body": "{\"uriReference\": \"http://a/b\"}",
+          "words": false
+        },
+        {
+          "method": "POST",
+          "path": "/forms",
+          "body": "{\"uriReference\": \"%zz\"}",
+          "words": false
+        },
+        {
+          "method": "POST",
+          "path": "/forms",
+          "body": "{\"uriReference\": \"a b\"}",
+          "words": false
+        },
+        {
+          "method": "POST",
+          "path": "/forms",
+          "body": "{\"uriReference\": \"\\\\\\\\a\"}",
+          "words": false
+        },
+        {
+          "method": "POST",
+          "path": "/forms",
+          "body": "{\"uriReference\": \"//h/p\"}",
+          "words": false
+        },
+        {
+          "method": "POST",
+          "path": "/forms",
+          "body": "{\"uriReference\": \"../a\"}",
+          "words": false
+        },
+        {
+          "method": "POST",
+          "path": "/forms",
+          "body": "{\"uriReference\": \"?q\"}",
+          "words": false
+        },
+        {
+          "method": "POST",
+          "path": "/forms",
+          "body": "{\"uriReference\": \"#f\"}",
+          "words": false
+        },
+        {
+          "method": "POST",
+          "path": "/forms",
+          "body": "{\"uriReference\": \"%41\"}",
+          "words": false
+        },
+        {
+          "method": "POST",
+          "path": "/forms",
+          "body": "{\"uriReference\": \"%4\"}",
+          "words": false
+        },
+        {
+          "method": "POST",
+          "path": "/forms",
+          "body": "{\"uriReference\": \"a:b\"}",
+          "words": false
+        },
+        {
+          "method": "POST",
+          "path": "/forms",
+          "body": "{\"uriReference\": \":a\"}",
+          "words": false
+        },
+        {
+          "method": "POST",
+          "path": "/forms",
+          "body": "{\"uriReference\": \"http://[::1]/?[\"}",
+          "words": false
+        },
+        {
+          "method": "POST",
+          "path": "/forms",
+          "body": "{\"uriReference\": \"\"}",
+          "words": false
+        },
+        {
+          "method": "POST",
+          "path": "/forms",
+          "body": "{\"uriReference\": \"ä\"}",
+          "words": false
+        },
+        {
+          "method": "POST",
+          "path": "/forms",
+          "body": "{\"uriReference\": \"//\"}",
+          "words": false
+        },
+        {
+          "method": "POST",
+          "path": "/forms",
+          "body": "{\"uriReference\": \"///\"}",
+          "words": false
+        },
+        {
+          "method": "POST",
+          "path": "/forms",
+          "body": "{\"uriReference\": \"//h\"}",
+          "words": false
+        },
+        {
+          "method": "POST",
+          "path": "/forms",
+          "body": "{\"uriReference\": \"//h:x\"}",
+          "words": false
+        },
+        {
+          "method": "POST",
+          "path": "/forms",
+          "body": "{\"uriReference\": \"a?[\"}",
+          "words": false
+        },
+        {
+          "method": "POST",
+          "path": "/forms",
+          "body": "{\"uriReference\": \"a#[\"}",
+          "words": false
+        },
+        {
+          "method": "POST",
+          "path": "/forms",
+          "body": "{\"uriReference\": \"[\"}",
+          "words": false
+        },
+        {
+          "method": "POST",
+          "path": "/forms",
+          "body": "{\"uriReference\": \"a[b\"}",
+          "words": false
+        },
+        {
+          "method": "POST",
+          "path": "/forms",
+          "body": "{\"uriReference\": \"//[::1]\"}",
+          "words": false
+        },
+        {
+          "method": "POST",
+          "path": "/forms",
+          "body": "{\"uriReference\": \"//user@\"}",
+          "words": false
+        },
+        {
+          "method": "POST",
+          "path": "/forms",
+          "body": "{\"uriReference\": \"//:80\"}",
+          "words": false
+        },
+        {
+          "method": "POST",
+          "path": "/forms",
+          "body": "{\"uriReference\": \"//@h\"}",
+          "words": false
+        },
+        {
+          "method": "POST",
+          "path": "/forms",
+          "body": "{\"uriReference\": \"#\"}",
+          "words": false
+        },
+        {
+          "method": "POST",
+          "path": "/forms",
+          "body": "{\"uriReference\": \"?\"}",
+          "words": false
+        },
+        {
+          "method": "POST",
+          "path": "/forms",
+          "body": "{\"uriReference\": \"%\"}",
+          "words": false
+        },
+        {
+          "method": "POST",
+          "path": "/forms",
+          "body": "{\"uriReference\": \"a%2\"}",
+          "words": false
+        },
+        {
+          "method": "POST",
+          "path": "/forms",
+          "body": "{\"uriReference\": \"http:\"}",
+          "words": false
+        },
+        {
+          "method": "POST",
+          "path": "/forms",
+          "body": "{\"uriReference\": \"http://\"}",
+          "words": false
+        }
+      ]
+    },
+    {
+      "name": "formats-uriTemplate",
+      "weave": "conformance/http/fixtures/formats/weave.yaml",
+      "requests": [
+        {
+          "method": "POST",
+          "path": "/forms",
+          "body": "{\"uriTemplate\": \"/a/{b}\"}",
+          "words": false
+        },
+        {
+          "method": "POST",
+          "path": "/forms",
+          "body": "{\"uriTemplate\": \"/a/{b\"}",
+          "words": false
+        },
+        {
+          "method": "POST",
+          "path": "/forms",
+          "body": "{\"uriTemplate\": \"/a/{+b}\"}",
+          "words": false
+        },
+        {
+          "method": "POST",
+          "path": "/forms",
+          "body": "{\"uriTemplate\": \"/a/{b*}\"}",
+          "words": false
+        },
+        {
+          "method": "POST",
+          "path": "/forms",
+          "body": "{\"uriTemplate\": \"/a/}\"}",
+          "words": false
+        },
+        {
+          "method": "POST",
+          "path": "/forms",
+          "body": "{\"uriTemplate\": \"http://a/{b,c}\"}",
+          "words": false
+        },
+        {
+          "method": "POST",
+          "path": "/forms",
+          "body": "{\"uriTemplate\": \"/a/{b:3}\"}",
+          "words": false
+        },
+        {
+          "method": "POST",
+          "path": "/forms",
+          "body": "{\"uriTemplate\": \"/a/{b:0}\"}",
+          "words": false
+        },
+        {
+          "method": "POST",
+          "path": "/forms",
+          "body": "{\"uriTemplate\": \"/a/{b.c}\"}",
+          "words": false
+        },
+        {
+          "method": "POST",
+          "path": "/forms",
+          "body": "{\"uriTemplate\": \"/a/{b..c}\"}",
+          "words": false
+        },
+        {
+          "method": "POST",
+          "path": "/forms",
+          "body": "{\"uriTemplate\": \"/a/{%41}\"}",
+          "words": false
+        },
+        {
+          "method": "POST",
+          "path": "/forms",
+          "body": "{\"uriTemplate\": \"/a/%4\"}",
+          "words": false
+        },
+        {
+          "method": "POST",
+          "path": "/forms",
+          "body": "{\"uriTemplate\": \"/a/ä\"}",
+          "words": false
+        },
+        {
+          "method": "POST",
+          "path": "/forms",
+          "body": "{\"uriTemplate\": \"/a/ b\"}",
+          "words": false
+        },
+        {
+          "method": "POST",
+          "path": "/forms",
+          "body": "{\"uriTemplate\": \"/a/\\\"\"}",
+          "words": false
+        },
+        {
+          "method": "POST",
+          "path": "/forms",
+          "body": "{\"uriTemplate\": \"{}\"}",
+          "words": false
+        },
+        {
+          "method": "POST",
+          "path": "/forms",
+          "body": "{\"uriTemplate\": \"{=a}\"}",
+          "words": false
+        },
+        {
+          "method": "POST",
+          "path": "/forms",
+          "body": "{\"uriTemplate\": \"\"}",
+          "words": false
+        }
+      ]
+    },
+    {
+      "name": "formats-uuid",
+      "weave": "conformance/http/fixtures/formats/weave.yaml",
+      "requests": [
+        {
+          "method": "POST",
+          "path": "/forms",
+          "body": "{\"uuid\": \"123e4567-e89b-12d3-a456-426614174000\"}",
+          "words": false
+        },
+        {
+          "method": "POST",
+          "path": "/forms",
+          "body": "{\"uuid\": \"123E4567-E89B-12D3-A456-426614174000\"}",
+          "words": false
+        },
+        {
+          "method": "POST",
+          "path": "/forms",
+          "body": "{\"uuid\": \"123e4567e89b12d3a456426614174000\"}",
+          "words": false
+        },
+        {
+          "method": "POST",
+          "path": "/forms",
+          "body": "{\"uuid\": \"urn:uuid:123e4567-e89b-12d3-a456-426614174000\"}",
+          "words": false
+        },
+        {
+          "method": "POST",
+          "path": "/forms",
+          "body": "{\"uuid\": \"123e4567-e89b-12d3-a456-42661417400\"}",
+          "words": false
+        },
+        {
+          "method": "POST",
+          "path": "/forms",
+          "body": "{\"uuid\": \"{123e4567-e89b-12d3-a456-426614174000}\"}",
+          "words": false
+        },
+        {
+          "method": "POST",
+          "path": "/forms",
+          "body": "{\"uuid\": \"00000000-0000-0000-0000-000000000000\"}",
+          "words": false
+        },
+        {
+          "method": "POST",
+          "path": "/forms",
+          "body": "{\"uuid\": \"g23e4567-e89b-12d3-a456-426614174000\"}",
+          "words": false
+        }
+      ]
+    },
+    {
+      "name": "formats-jsonPointer",
+      "weave": "conformance/http/fixtures/formats/weave.yaml",
+      "requests": [
+        {
+          "method": "POST",
+          "path": "/forms",
+          "body": "{\"jsonPointer\": \"\"}",
+          "words": false
+        },
+        {
+          "method": "POST",
+          "path": "/forms",
+          "body": "{\"jsonPointer\": \"/a\"}",
+          "words": false
+        },
+        {
+          "method": "POST",
+          "path": "/forms",
+          "body": "{\"jsonPointer\": \"/a~0b\"}",
+          "words": false
+        },
+        {
+          "method": "POST",
+          "path": "/forms",
+          "body": "{\"jsonPointer\": \"/a~2\"}",
+          "words": false
+        },
+        {
+          "method": "POST",
+          "path": "/forms",
+          "body": "{\"jsonPointer\": \"a\"}",
+          "words": false
+        },
+        {
+          "method": "POST",
+          "path": "/forms",
+          "body": "{\"jsonPointer\": \"/~1\"}",
+          "words": false
+        },
+        {
+          "method": "POST",
+          "path": "/forms",
+          "body": "{\"jsonPointer\": \"#/a\"}",
+          "words": false
+        },
+        {
+          "method": "POST",
+          "path": "/forms",
+          "body": "{\"jsonPointer\": \"/\"}",
+          "words": false
+        },
+        {
+          "method": "POST",
+          "path": "/forms",
+          "body": "{\"jsonPointer\": \"//\"}",
+          "words": false
+        },
+        {
+          "method": "POST",
+          "path": "/forms",
+          "body": "{\"jsonPointer\": \"/a/~\"}",
+          "words": false
+        },
+        {
+          "method": "POST",
+          "path": "/forms",
+          "body": "{\"jsonPointer\": \"/ä\"}",
+          "words": false
+        },
+        {
+          "method": "POST",
+          "path": "/forms",
+          "body": "{\"jsonPointer\": \"/a\\nb\"}",
+          "words": false
+        }
+      ]
+    },
+    {
+      "name": "formats-relativeJsonPointer",
+      "weave": "conformance/http/fixtures/formats/weave.yaml",
+      "requests": [
+        {
+          "method": "POST",
+          "path": "/forms",
+          "body": "{\"relativeJsonPointer\": \"0\"}",
+          "words": false
+        },
+        {
+          "method": "POST",
+          "path": "/forms",
+          "body": "{\"relativeJsonPointer\": \"1/a\"}",
+          "words": false
+        },
+        {
+          "method": "POST",
+          "path": "/forms",
+          "body": "{\"relativeJsonPointer\": \"0#\"}",
+          "words": false
+        },
+        {
+          "method": "POST",
+          "path": "/forms",
+          "body": "{\"relativeJsonPointer\": \"-1\"}",
+          "words": false
+        },
+        {
+          "method": "POST",
+          "path": "/forms",
+          "body": "{\"relativeJsonPointer\": \"01\"}",
+          "words": false
+        },
+        {
+          "method": "POST",
+          "path": "/forms",
+          "body": "{\"relativeJsonPointer\": \"1#/a\"}",
+          "words": false
+        },
+        {
+          "method": "POST",
+          "path": "/forms",
+          "body": "{\"relativeJsonPointer\": \"a\"}",
+          "words": false
+        },
+        {
+          "method": "POST",
+          "path": "/forms",
+          "body": "{\"relativeJsonPointer\": \"10\"}",
+          "words": false
+        },
+        {
+          "method": "POST",
+          "path": "/forms",
+          "body": "{\"relativeJsonPointer\": \"0/\"}",
+          "words": false
+        },
+        {
+          "method": "POST",
+          "path": "/forms",
+          "body": "{\"relativeJsonPointer\": \"0/~2\"}",
+          "words": false
+        },
+        {
+          "method": "POST",
+          "path": "/forms",
+          "body": "{\"relativeJsonPointer\": \"\"}",
+          "words": false
+        }
+      ]
+    },
+    {
+      "name": "formats-alpha",
+      "weave": "conformance/http/fixtures/formats/weave.yaml",
+      "requests": [
+        {
+          "method": "POST",
+          "path": "/forms",
+          "body": "{\"alpha\": \"abc\"}",
+          "words": false
+        },
+        {
+          "method": "POST",
+          "path": "/forms",
+          "body": "{\"alpha\": \"ABC\"}",
+          "words": false
+        },
+        {
+          "method": "POST",
+          "path": "/forms",
+          "body": "{\"alpha\": \"a1\"}",
+          "words": false
+        },
+        {
+          "method": "POST",
+          "path": "/forms",
+          "body": "{\"alpha\": \"\"}",
+          "words": false
+        },
+        {
+          "method": "POST",
+          "path": "/forms",
+          "body": "{\"alpha\": \"ä\"}",
+          "words": false
+        },
+        {
+          "method": "POST",
+          "path": "/forms",
+          "body": "{\"alpha\": \"a b\"}",
+          "words": false
+        }
+      ]
+    },
+    {
+      "name": "formats-alphanumeric",
+      "weave": "conformance/http/fixtures/formats/weave.yaml",
+      "requests": [
+        {
+          "method": "POST",
+          "path": "/forms",
+          "body": "{\"alphanumeric\": \"abc1\"}",
+          "words": false
+        },
+        {
+          "method": "POST",
+          "path": "/forms",
+          "body": "{\"alphanumeric\": \"a_b\"}",
+          "words": false
+        },
+        {
+          "method": "POST",
+          "path": "/forms",
+          "body": "{\"alphanumeric\": \"\"}",
+          "words": false
+        },
+        {
+          "method": "POST",
+          "path": "/forms",
+          "body": "{\"alphanumeric\": \"1\"}",
+          "words": false
+        },
+        {
+          "method": "POST",
+          "path": "/forms",
+          "body": "{\"alphanumeric\": \"ä1\"}",
+          "words": false
+        }
+      ]
+    },
+    {
+      "name": "formats-color",
+      "weave": "conformance/http/fixtures/formats/weave.yaml",
+      "requests": [
+        {
+          "method": "POST",
+          "path": "/forms",
+          "body": "{\"color\": \"#fff\"}",
+          "words": false
+        },
+        {
+          "method": "POST",
+          "path": "/forms",
+          "body": "{\"color\": \"#ffffff\"}",
+          "words": false
+        },
+        {
+          "method": "POST",
+          "path": "/forms",
+          "body": "{\"color\": \"fff\"}",
+          "words": false
+        },
+        {
+          "method": "POST",
+          "path": "/forms",
+          "body": "{\"color\": \"#ff\"}",
+          "words": false
+        },
+        {
+          "method": "POST",
+          "path": "/forms",
+          "body": "{\"color\": \"#fffffff\"}",
+          "words": false
+        },
+        {
+          "method": "POST",
+          "path": "/forms",
+          "body": "{\"color\": \"red\"}",
+          "words": false
+        },
+        {
+          "method": "POST",
+          "path": "/forms",
+          "body": "{\"color\": \"Red\"}",
+          "words": false
+        },
+        {
+          "method": "POST",
+          "path": "/forms",
+          "body": "{\"color\": \"rgb(1,2,3)\"}",
+          "words": false
+        },
+        {
+          "method": "POST",
+          "path": "/forms",
+          "body": "{\"color\": \"rgb( 1 , 2 , 3 )\"}",
+          "words": false
+        },
+        {
+          "method": "POST",
+          "path": "/forms",
+          "body": "{\"color\": \"rgb(256,2,3)\"}",
+          "words": false
+        },
+        {
+          "method": "POST",
+          "path": "/forms",
+          "body": "{\"color\": \"rgb(10%,20%,30%)\"}",
+          "words": false
+        },
+        {
+          "method": "POST",
+          "path": "/forms",
+          "body": "{\"color\": \"rgb(100%,0%,0%)\"}",
+          "words": false
+        },
+        {
+          "method": "POST",
+          "path": "/forms",
+          "body": "{\"color\": \"rgb(101%,0%,0%)\"}",
+          "words": false
+        },
+        {
+          "method": "POST",
+          "path": "/forms",
+          "body": "{\"color\": \"#ggg\"}",
+          "words": false
+        },
+        {
+          "method": "POST",
+          "path": "/forms",
+          "body": "{\"color\": \"redd\"}",
+          "words": false
+        },
+        {
+          "method": "POST",
+          "path": "/forms",
+          "body": "{\"color\": \"\"}",
+          "words": false
+        }
+      ]
+    },
+    {
+      "name": "formats-ipAddress",
+      "weave": "conformance/http/fixtures/formats/weave.yaml",
+      "requests": [
+        {
+          "method": "POST",
+          "path": "/forms",
+          "body": "{\"ipAddress\": \"1.2.3.4\"}",
+          "words": false
+        },
+        {
+          "method": "POST",
+          "path": "/forms",
+          "body": "{\"ipAddress\": \"01.2.3.4\"}",
+          "words": false
+        },
+        {
+          "method": "POST",
+          "path": "/forms",
+          "body": "{\"ipAddress\": \"001.2.3.4\"}",
+          "words": false
+        },
+        {
+          "method": "POST",
+          "path": "/forms",
+          "body": "{\"ipAddress\": \"256.1.1.1\"}",
+          "words": false
+        },
+        {
+          "method": "POST",
+          "path": "/forms",
+          "body": "{\"ipAddress\": \"1.2.3\"}",
+          "words": false
+        },
+        {
+          "method": "POST",
+          "path": "/forms",
+          "body": "{\"ipAddress\": \"\"}",
+          "words": false
+        }
+      ]
+    },
+    {
+      "name": "formats-phone",
+      "weave": "conformance/http/fixtures/formats/weave.yaml",
+      "requests": [
+        {
+          "method": "POST",
+          "path": "/forms",
+          "body": "{\"phone\": \"+41 79 123 45 67\"}",
+          "words": false
+        },
+        {
+          "method": "POST",
+          "path": "/forms",
+          "body": "{\"phone\": \"+1234567\"}",
+          "words": false
+        },
+        {
+          "method": "POST",
+          "path": "/forms",
+          "body": "{\"phone\": \"+123456\"}",
+          "words": false
+        },
+        {
+          "method": "POST",
+          "path": "/forms",
+          "body": "{\"phone\": \"0791234567\"}",
+          "words": false
+        },
+        {
+          "method": "POST",
+          "path": "/forms",
+          "body": "{\"phone\": \"+12345678901234567\"}",
+          "words": false
+        },
+        {
+          "method": "POST",
+          "path": "/forms",
+          "body": "{\"phone\": \"+1 2\"}",
+          "words": false
+        },
+        {
+          "method": "POST",
+          "path": "/forms",
+          "body": "{\"phone\": \"\"}",
+          "words": false
+        }
+      ]
+    },
+    {
+      "name": "formats-style",
+      "weave": "conformance/http/fixtures/formats/weave.yaml",
+      "requests": [
+        {
+          "method": "POST",
+          "path": "/forms",
+          "body": "{\"style\": \"color: red;\"}",
+          "words": false
+        },
+        {
+          "method": "POST",
+          "path": "/forms",
+          "body": "{\"style\": \"color:red\"}",
+          "words": false
+        },
+        {
+          "method": "POST",
+          "path": "/forms",
+          "body": "{\"style\": \"a\"}",
+          "words": false
+        },
+        {
+          "method": "POST",
+          "path": "/forms",
+          "body": "{\"style\": \"a:\"}",
+          "words": false
+        },
+        {
+          "method": "POST",
+          "path": "/forms",
+          "body": "{\"style\": \":b\"}",
+          "words": false
+        },
+        {
+          "method": "POST",
+          "path": "/forms",
+          "body": "{\"style\": \"a: b; c: d\"}",
+          "words": false
+        },
+        {
+          "method": "POST",
+          "path": "/forms",
+          "body": "{\"style\": \" a : b \"}",
+          "words": false
+        },
+        {
+          "method": "POST",
+          "path": "/forms",
+          "body": "{\"style\": \"a: b\"}",
+          "words": false
+        }
+      ]
+    },
+    {
+      "name": "formats-utcMillisec",
+      "weave": "conformance/http/fixtures/formats/weave.yaml",
+      "requests": [
+        {
+          "method": "POST",
+          "path": "/forms",
+          "body": "{\"utcMillisec\": \"123\"}",
+          "words": false
+        },
+        {
+          "method": "POST",
+          "path": "/forms",
+          "body": "{\"utcMillisec\": \"1.5\"}",
+          "words": false
+        },
+        {
+          "method": "POST",
+          "path": "/forms",
+          "body": "{\"utcMillisec\": \"1.\"}",
+          "words": false
+        },
+        {
+          "method": "POST",
+          "path": "/forms",
+          "body": "{\"utcMillisec\": \".5\"}",
+          "words": false
+        },
+        {
+          "method": "POST",
+          "path": "/forms",
+          "body": "{\"utcMillisec\": \"\"}",
+          "words": false
+        },
+        {
+          "method": "POST",
+          "path": "/forms",
+          "body": "{\"utcMillisec\": \"-1\"}",
+          "words": false
+        },
+        {
+          "method": "POST",
+          "path": "/forms",
+          "body": "{\"utcMillisec\": \"1e3\"}",
+          "words": false
+        }
+      ]
+    },
+    {
+      "name": "formats-int32",
+      "weave": "conformance/http/fixtures/formats/weave.yaml",
+      "requests": [
+        {
+          "method": "POST",
+          "path": "/forms",
+          "body": "{\"int32\": \"1\"}",
+          "words": false
+        },
+        {
+          "method": "POST",
+          "path": "/forms",
+          "body": "{\"int32\": \"x\"}",
+          "words": false
+        }
+      ]
+    },
+    {
+      "name": "formats-byte",
+      "weave": "conformance/http/fixtures/formats/weave.yaml",
+      "requests": [
+        {
+          "method": "POST",
+          "path": "/forms",
+          "body": "{\"byte\": \"YQ==\"}",
+          "words": false
+        },
+        {
+          "method": "POST",
+          "path": "/forms",
+          "body": "{\"byte\": \"!!\"}",
+          "words": false
+        }
+      ]
     }
   ]
 }
