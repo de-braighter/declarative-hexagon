@@ -70,7 +70,21 @@ def records(chance):
     rows = [record_line(chance, run, f"the run {run['id']}") for run in chance.sample(runs, RECORDS - 30)]
     rows += [kind_line(chance, index) for index in range(30)]
     rows += [altered_line(chance, run, index) for index, run in enumerate(chance.sample(runs, ALTERED))]
-    return rows
+    return rows + [order_line(chance, index) for index in range(ORDERS)]
+
+
+ORDERS = 5
+#: Names whose code point order, U+FFFD before U+1F600, is not their UTF-16 order, D83D before FFFD (§2).
+ORDER_NAMES = ["\ufffd", "\U0001f600", "\uffff", "z"]
+
+
+def order_line(chance, index):
+    """A record whose every mapping holds names that a sort by code points would write in another order."""
+    names = chance.sample(ORDER_NAMES, len(ORDER_NAMES))
+    return {"law": "A1", "group": "records", "label": f"names out of code point order {index}", "oracle": "java",
+            "call": "record", "documents": {name: "x: 1\n" for name in names}, "release": "r", "selector": "s",
+            "facts": {name: chance.choice(KINDS) for name in names}, "result": {name: index for name in names},
+            "inputs": {name: name for name in names}, "allow": None, "store": {name: name for name in names}}
 
 
 def repeats(chance, earlier):

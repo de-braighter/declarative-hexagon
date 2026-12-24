@@ -17,14 +17,33 @@ import org.junit.jupiter.api.Test;
  * §6. The lines of the generator's oracle state their answers themselves, so this test judges Java by them too.
  */
 class ArchiveCasesTest {
-  private static final int ARCHIVE_LINES = 1267;
+  private static final int ARCHIVE_LINES = 1341;
   private static final long MAX_NANOSECONDS_PER_LINE = 2_000_000_000L;
-  private static final List<String> ANSWERS = List.of("expected", "invalid", "decision", "releaseFile");
+  private static final List<String> ANSWERS = List.of("expected", "invalid", "decision", "releaseFile", "left");
+
+  /** Lines nest values about 1,000 levels deep, which the harness's recursive canonical form follows. */
+  private static final long STACK_BYTES = 512L << 20;
 
   @Test
   void theArchiveAnswersEachLineAsItWasWritten() throws Exception {
     List<String> lines = Files.readAllLines(RuleExampleData.FIXTURES.resolve("archive.jsonl"));
     assertEquals(ARCHIVE_LINES, lines.size());
+    List<String> differences = new ArrayList<>();
+    Exception[] failure = new Exception[1];
+    Thread runner = new Thread(null, () -> {
+      try {
+        differences.addAll(differencesOf(lines));
+      } catch (Exception thrown) {
+        failure[0] = thrown;
+      }
+    }, "archive-cases", STACK_BYTES);
+    runner.start();
+    runner.join();
+    if (failure[0] != null) throw failure[0];
+    assertEquals(List.of(), differences);
+  }
+
+  private static List<String> differencesOf(List<String> lines) throws Exception {
     List<String> differences = new ArrayList<>();
     for (String text : lines) {
       JsonNode row = JSON.readTree(text);
@@ -37,7 +56,7 @@ class ArchiveCasesTest {
         differences.add(row.required("id").asText() + ": " + answer + " in " + elapsed / 1_000_000 + " ms");
       }
     }
-    assertEquals(List.of(), differences);
+    return differences;
   }
 
   /** The answer a line holds: for a record its two files and its identifier, else its value or refusal. */

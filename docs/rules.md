@@ -457,6 +457,20 @@ Append a saved evidence identifier to the argument to reproduce that decision. O
 The [versioned HTTP tests](../java/spring-examples/src/test/java/cloud/debraighter/hexagon/examples/VersionedRenewalTest.java) retain the original V2 acceptance and replay it after a calendar correction selects V3 for the same facts.
 The archive requires a compatible runtime. Application migrations supply newly required historical business facts.
 
+### Edge cases of the archive
+
+Java and Node answer these alike. The shared cases in `conformance/rules/archive.jsonl` check each one, and [ARCHIVE.md](../conformance/rules/ARCHIVE.md) §2 states the format of the files.
+The person's choice of C1 to C8 is provisional until confirmed.
+
+- **C1.** A record refuses evidence that a read would refuse before it writes anything, such as a null mapping, a description that is no text or values nested too deep.
+- **C2.** A read refuses an `allow` that is neither a text nor null, by its name.
+- **C3.** A changed file fails closed. Every later record of that release or evidence refuses, and nothing repairs the file.
+- **C4.** A record without `allow` replays as allowed and reads every store path.
+- **C5.** The documents, input descriptions and store paths are mappings without order.
+- **C6.** A store path that reads null refuses the replay.
+- **C7.** An empty set of trusted releases refuses every replay. Without a set, the release is not checked.
+- **C8.** Listing the decisions reads no file, so a changed file is still listed.
+
 ## Explicit JsonLogic
 
 Declare a JsonLogic document as the source of one argument to a rule or composition. The provider supplies a typed scalar to the existing expression language.

@@ -4,6 +4,7 @@ answered the records, then run the writer again."""
 import base64
 import json
 import random
+import sys
 
 from archive import TARGET
 from archive_evidence import entry_of, exact_of, files_of, hash_of, read_answer
@@ -16,6 +17,8 @@ BASE64 = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/"
 OUTSIDE_BASE64 = "!#*-_.~ "
 CHANGED_BYTES = 150
 CONFLICTS = 20
+#: Deeper than any value of a line, whose nesting the encoder follows by recursion.
+LINE_NESTING = 20_000
 
 
 def release_id(record):
@@ -104,6 +107,8 @@ def conflicts(chance, records):
 
 
 def main():
+    sys.set_int_max_str_digits(0)
+    sys.setrecursionlimit(LINE_NESTING)
     chance = random.Random(SEED)
     lines = [json.loads(text) for text in TARGET.read_text(encoding="utf-8").splitlines() if text.strip()]
     kept = [row for row in lines if row["call"] in ("record", "identify") and "files" not in row]

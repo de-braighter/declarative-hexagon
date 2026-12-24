@@ -49,7 +49,7 @@ public class WriteArchiveAnswers {
     boolean generated = row.required("oracle").textValue().equals("generator");
     // The generator states the answer of its value lines; Java must give the same one (ARCHIVE.md H2).
     JsonNode statedValue = generated ? row.get("expected") : null;
-    for (String field : List.of("expected", "invalid", "decision", "releaseFile")) row.remove(field);
+    for (String field : List.of("expected", "invalid", "decision", "releaseFile", "left")) row.remove(field);
     if (row.required("call").textValue().equals("record")) row.remove("evidence");
     Path directory = Files.createTempDirectory("archive");
     materialize(row, directory);
@@ -85,7 +85,8 @@ public class WriteArchiveAnswers {
     try {
       id = recordInto(archive, row);
     } catch (IllegalArgumentException | IllegalStateException refused) {
-      return answer.put("invalid", "record");
+      // What a refused record leaves is part of its answer: nothing new, and a file that stood as it stood (C1, A2).
+      return answer.put("invalid", "record").set("left", leftOf(directory));
     }
     if (row.path("runs").asInt(1) == 2 && !recordInto(archive, row).equals(id)) {
       throw new IllegalStateException("a second record answers another identifier");
@@ -136,6 +137,27 @@ public class WriteArchiveAnswers {
       return answer.set("expected", replayOf(replay));
     } catch (IllegalArgumentException | IllegalStateException | IOException refused) {
       return answer.put("invalid", "replay");
+    }
+  }
+
+  /** Every path under the directory, sorted, with the SHA-256 of a file's bytes or `folder`. */
+  static ObjectNode leftOf(Path directory) throws IOException {
+    ObjectNode left = JSON.createObjectNode();
+    try (var paths = Files.walk(directory)) {
+      for (Path path : paths.sorted().toList()) {
+        if (path.equals(directory)) continue;
+        String name = directory.relativize(path).toString().replace('\\', '/');
+        left.put(name, Files.isDirectory(path) ? "folder" : hashOf(Files.readAllBytes(path)));
+      }
+    }
+    return left;
+  }
+
+  static String hashOf(byte[] bytes) {
+    try {
+      return HexFormat.of().formatHex(MessageDigest.getInstance("SHA-256").digest(bytes));
+    } catch (java.security.NoSuchAlgorithmException impossible) {
+      throw new IllegalStateException(impossible);
     }
   }
 

@@ -1,6 +1,7 @@
-import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
+import { createHash } from "node:crypto";
+import { mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, statSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
-import { dirname, join } from "node:path";
+import { dirname, join, relative, sep } from "node:path";
 import {
   type ArchiveFiles,
   decisionsOf,
@@ -87,6 +88,19 @@ function answerOf(line: Line, files: ArchiveFiles): unknown {
   }
 }
 
+/** Every path under the directory with the SHA-256 of a file's bytes or `folder`, as Java's writer answers it. */
+function leftOf(directory: string): Record<string, string> {
+  const left: Record<string, string> = {};
+  for (const name of readdirSync(directory, { recursive: true }).map(String)) {
+    const path = join(directory, name);
+    const key = relative(directory, path).split(sep).join("/");
+    left[key] = statSync(path).isDirectory()
+      ? "folder"
+      : createHash("sha256").update(readFileSync(path)).digest("hex");
+  }
+  return left;
+}
+
 /** A replay refuses at `read` when the read refuses, else at `replay` (ARCHIVE.md A6). */
 function refusedStageOf(line: Line, files: ArchiveFiles): string {
   if (line.call !== Call.replay) {
@@ -107,13 +121,19 @@ function answeredTextOf(line: Line, directory: string): string {
     return sortedTextOf(answerOf(line, files));
   } catch (failure) {
     if (failure instanceof InvalidRule) {
-      return `invalid at ${refusedStageOf(line, files)}`;
+      const stage = refusedStageOf(line, files);
+      return stage === Call.record
+        ? `invalid at record, leaving ${sortedTextOf(leftOf(directory))}`
+        : `invalid at ${stage}`;
     }
     throw failure;
   }
 }
 
 function expectedTextOf(line: Line): string {
+  if (line.invalid === Call.record) {
+    return `invalid at record, leaving ${sortedTextOf(line.left)}`;
+  }
   if (typeof line.invalid === "string") {
     return `invalid at ${line.invalid}`;
   }

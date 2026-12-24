@@ -10,6 +10,7 @@ from exact_text import (FALSE, LIST, NULL, RATIONAL, RECORD, TEXT, TRUE, VERSION
 EACH = 5
 #: One digit past the bound of BOUNDS.md W1, which the exact read applies to every number it reads.
 DIGITS = 10_001
+WIDEST = 10_000
 DEEP = 1_000
 
 
@@ -43,6 +44,35 @@ def deep_list(depth):
     return data
 
 
+def deep_record(depth):
+    data = record_bytes([])
+    for _ in range(depth):
+        data = record_bytes([("r", data)])
+    return data
+
+
+def padded_entry(entry, padding):
+    """The entry with a note whose length gives its Base64 text the padding asked for, so a test can drop it."""
+    for length in range(3):
+        text = exact_text({**entry, "note": "n" * length})
+        if text.endswith("=" * padding) and not text.endswith("=" * (padding + 1)):
+            return text
+    raise SystemExit("no note gives the padding")
+
+
+def unpadded(entry):
+    return padded_entry(entry, 1).rstrip("=")
+
+
+def url_alphabet(entry):
+    """A text that holds `+` or `/`, written with the URL alphabet's `-` and `_` and nothing else changed."""
+    for length in range(64):
+        text = exact_text({**entry, "note": "\u00fb" * length})
+        if "+" in text or "/" in text:
+            return text.replace("+", "-").replace("/", "_")
+    raise SystemExit("no note gives a + or a /")
+
+
 def canonical_refusals(entry):
     """Texts that no value reads to canonically, each by its label (§2)."""
     members = sorted_members(entry)
@@ -50,8 +80,8 @@ def canonical_refusals(entry):
     facts = lambda data: entry_text(with_member(entry, "facts", data))
     fact = lambda data: facts(record_bytes([("f", data)]))
     return [
-        ("Base64 without its padding", plain.rstrip("=") if plain.endswith("=") else plain[:-4] + plain[-4:-1]),
-        ("Base64 of the URL alphabet", base64.urlsafe_b64encode(base64.b64decode(plain) + b"\xfb\xff").decode()),
+        ("Base64 without its padding", unpadded(entry)),
+        ("Base64 of the URL alphabet", url_alphabet(entry)),
         ("Base64 with a line break", plain[:8] + "\n" + plain[8:]),
         ("a version byte of 2", entry_text(members, version=2)),
         ("an unknown tag", fact(bytes([7]))),
@@ -70,7 +100,9 @@ def canonical_refusals(entry):
         ("a zero denominator", fact(rational_bytes("1", "0"))),
         ("a numerator of 10,001 digits", fact(rational_bytes("1" * DIGITS, "1"))),
         ("a denominator of 10,001 digits", fact(rational_bytes("1", "1" * DIGITS))),
-        ("a list inside 1,000 others", fact(deep_list(DEEP))),
+        # The entry and `facts` hold the fact, so a list of depth DEEP - 2 lies inside DEEP others.
+        ("a list inside 1,000 others", fact(deep_list(DEEP - 2))),
+        ("a record inside 1,000 others", fact(deep_record(DEEP - 2))),
     ]
 
 
@@ -98,7 +130,15 @@ def controls(entry, evidence):
     extra = exact_text({**entry, "note": "an extra member"})
     without = exact_text({name: value for name, value in entry.items() if name not in ("result", "allow")})
     any_result = exact_text({**entry, "result": [Fraction(1, 3), {"x": None}]})
+    deepest = [[]]
+    for _ in range(DEEP - 4):
+        deepest = [deepest]
+    # The entry and `facts` hold the list of `f`, so its innermost list lies inside 997 lists and 999 others.
+    edge = {**entry, "facts": {"f": deepest}}
+    widest = {**entry, "facts": {"f": Fraction(int("9" * WIDEST))}}
     return [
+        ("a list inside 999 others", exact_text(edge), {**answer, "facts": answer_of(edge["facts"])}),
+        ("a numerator of 10,000 digits", exact_text(widest), {**answer, "facts": answer_of(widest["facts"])}),
         ("an extra member", extra, answer),
         ("no result and no allow", without, {**answer, "result": None, "allow": None}),
         ("a result of a list", any_result, {**answer, "result": answer_of([Fraction(1, 3), {"x": None}])}),
@@ -112,4 +152,8 @@ def release_refusals(evidence):
         ("a release file of a list", exact_text(list(documents.values()))),
         ("a release file that holds a number", exact_text({**documents, "rules": Fraction(1)})),
         ("a release file in another version", raw_text(b"\x02" + base64.b64decode(exact_text(documents))[1:])),
+        ("a release file with a trailing byte", raw_text(base64.b64decode(exact_text(documents)) + b"\x00")),
+        ("a release file with members out of order",
+         raw_text(bytes([VERSION]) + record_bytes(sorted_members(documents)[::-1]))),
+        ("a release file that is no Base64", "not Base64!"),
     ]
