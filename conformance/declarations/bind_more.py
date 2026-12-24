@@ -139,5 +139,26 @@ def finding_cases():
     return [("a rules file with a byte order mark", one(FITTING, top={"rules": EXTRA + "bom-rules.yaml"}))]
 
 
+def review(binding, hooks=None):
+    """One binding against the contract of the code review, whose bounds Jackson reads in ways of its own."""
+    return one(binding, hooks=hooks, top={"openapi": "../review/openapi.yaml", "rules": EXTRA + "rules.yaml",
+                                          "compositions": None})
+
+
+def review_cases():
+    """The cases of BIND.md, Amendment 3: what the code review of the change found."""
+    titled = lambda name: review(changed(FITTING, rule="lengthy", inputs={"title": "proposed." + name}))
+    return [
+        ("a maximum length beyond 32 bits", titled("wrapTitle")),
+        ("a maximum length written as a text", titled("textTitle")),
+        ("a minimum length written as true", titled("trueTitle")),
+        ("a binding named by an empty text on beforeUpdate",
+         weave({"": changed(STORING, store={"total": "total", "label": "label"})},
+               hooks={"usecase.beforeUpdate": ""})),
+        ("two outputs that do not fit, in the order of the file",
+         one(changed(STORING, store={"months": "total", "id": "label", "total": "total", "label": "label"}))),
+    ]
+
+
 def more_cases():
-    return hook_cases() + source_cases() + output_cases() + extra_cases() + finding_cases()
+    return hook_cases() + source_cases() + output_cases() + extra_cases() + finding_cases() + review_cases()

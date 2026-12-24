@@ -1330,6 +1330,41 @@
         "weave": "conformance/declarations/fixtures/bind/b150/weave.yaml"
       },
       "answer": "answers/bind-b150.json"
+    },
+    {
+      "name": "bind: a maximum length beyond 32 bits",
+      "input": {
+        "weave": "conformance/declarations/fixtures/bind/b151/weave.yaml"
+      },
+      "answer": "answers/bind-b151.json"
+    },
+    {
+      "name": "bind: a maximum length written as a text",
+      "input": {
+        "weave": "conformance/declarations/fixtures/bind/b152/weave.yaml"
+      },
+      "answer": "answers/bind-b152.json"
+    },
+    {
+      "name": "bind: a minimum length written as true",
+      "input": {
+        "weave": "conformance/declarations/fixtures/bind/b153/weave.yaml"
+      },
+      "answer": "answers/bind-b153.json"
+    },
+    {
+      "name": "bind: a binding named by an empty text on beforeUpdate",
+      "input": {
+        "weave": "conformance/declarations/fixtures/bind/b154/weave.yaml"
+      },
+      "answer": "answers/bind-b154.json"
+    },
+    {
+      "name": "bind: two outputs that do not fit, in the order of the file",
+      "input": {
+        "weave": "conformance/declarations/fixtures/bind/b155/weave.yaml"
+      },
+      "answer": "answers/bind-b155.json"
     }
   ]
 }
