@@ -50,6 +50,24 @@ List<Scenarios.Result> results = Scenarios.read(file).run(weaveFile, database ->
 
 The scenarios of the [library](../example/library/scenarios.yaml) run like this. Those of [expenses](../example/expenses/scenarios.yaml) and [tasks](../example/tasks/scenarios.yaml) need no code.
 
+## On the page
+
+The same file describes what people do on the [page](ui.md). A test plays the scenarios of the three examples there, in a Chrome of its own: every person signs in, and links, buttons and fields are found by role and name, never by their place in the page.
+
+| Step | On the page |
+| :--- | :--- |
+| Succeeds | It can be done with the mouse and the keyboard, the page says so, and shows what `then` expects |
+| `refused: 401` or `403` | The page does not offer it |
+| `refused: 409` for an action | The page does not offer it once it shows the present state |
+| `refused: 412` | The page says so, and offers the latest state |
+| Every other `refused` | The page shows a reason, and shows it at the field if the step names a property |
+
+```sh
+CHROME=/usr/bin/google-chrome mvn test -pl examples -am -Dtest=PageScenariosTest -Dsurefire.failIfNoSpecifiedTests=false   # in java/
+```
+
+Without the variable `CHROME` this test does not run. The [driver](../java/examples/src/test/java/cloud/debraighter/hexagon/examples/PageVisit.java) is part of the tests and knows the names of the open page. For a page of your own, implement `Scenarios.Way`.
+
 ## Limits
 
 - An application [made of others](../README.md#applications-as-parts) has no scenarios yet. Those of its parts run for each part.

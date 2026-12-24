@@ -11,7 +11,6 @@ import cloud.debraighter.hexagon.start.Start;
 import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
-import java.nio.file.StandardCopyOption;
 import java.util.List;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
@@ -36,8 +35,8 @@ class ScenariosTest {
   }
 
   private Path file(String... steps) throws IOException {
-    Files.copy(EXAMPLES.resolve("expenses/persons.yaml"), directory.resolve("persons.yaml"),
-        StandardCopyOption.REPLACE_EXISTING);
+    Files.writeString(directory.resolve("persons.yaml"),
+        Files.readString(EXAMPLES.resolve("expenses/persons.yaml")) + "Pia: [STAFF]\n");
     return Files.writeString(directory.resolve("scenarios.yaml"),
         "persons: persons.yaml\nscenarios:\n  one:\n    - " + String.join("\n    - ", steps) + "\n");
   }
@@ -110,6 +109,15 @@ class ScenariosTest {
         "{ as: Sam, do: create, at: /expenses, with: { title: Train, amount: 12.5 }, name: train }",
         "{ as: Sam, do: delete, item: train }",
         "{ as: Sam, do: update, item: train, with: { amount: 13 }, refused: 404 }"));
+  }
+
+  @Test
+  void whatIsGoneIsGoneAlsoForWhoHasNeverSeenIt() throws IOException {
+    String[] steps = {"{ as: Sam, do: create, at: /expenses, with: { title: Train, amount: 12.5 }, name: train }",
+        "{ as: Sam, do: delete, item: train }", "{ as: Pia, do: update, item: train, with: { amount: 13 }, refused: 404 }"};
+    assertEquals(null, failure(EXPENSES, steps));
+    steps[2] = steps[2].replace("404", "400");
+    assertTrue(failure(EXPENSES, steps).contains("was with 404"));
   }
 
   /** As on a page: whoever leaves a form empty still sends it, and the contract decides. */

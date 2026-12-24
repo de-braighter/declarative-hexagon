@@ -27,6 +27,8 @@ Security problems do not belong in an issue. See [SECURITY.md](SECURITY.md).
   cd node
   npm ci && npm run check && npm test
   ```
+
+  The tests on PostgreSQL and in a browser run only where `POSTGRES_URL` and `CHROME` name one, as [here](.github/workflows/test.yml).
 - **Tests for new behaviour.** Where the contract describes the behaviour, the [test skeleton](java/examples/src/test/java/cloud/debraighter/hexagon/examples/ContractSuite.java) derives the tests. Only what the contract does not say needs a test of its own.
 - **Aspects that stay independent.** Each module can be used alone or together with the others. No aspect depends on another.
 - **Contracts without extensions.** OpenAPI and AsyncAPI files stay plain. What they cannot say belongs in the weave file.

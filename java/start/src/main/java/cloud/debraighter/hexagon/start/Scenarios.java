@@ -3,6 +3,7 @@ package cloud.debraighter.hexagon.start;
 import cloud.debraighter.hexagon.Operation;
 import cloud.debraighter.hexagon.Registry;
 import cloud.debraighter.hexagon.Resource;
+import cloud.debraighter.hexagon.SignIn;
 import cloud.debraighter.hexagon.Weaver;
 import com.fasterxml.jackson.core.StreamReadFeature;
 import com.fasterxml.jackson.databind.DeserializationFeature;
@@ -45,13 +46,22 @@ public final class Scenarios {
    * @param refused the status, or 0 if the step must succeed
    * @param property the property that the refusal is about, or null
    */
-  record Step(int number, String as, Operation<?, ?> operation, String at, String item, ObjectNode with, String name,
+  public record Step(int number, String as, Operation<?, ?> operation, String at, String item, ObjectNode with, String name,
       JsonNode then, int refused, String property) {
     @Override
     public String toString() {
       return "step " + number + " (" + (as == null ? "somebody" : as) + ": " + operation.segment() + " "
           + (item == null ? at : item) + ")";
     }
+  }
+
+  /** How the steps are done: by requests, or on a page. */
+  public interface Way {
+    /** @param persons who the scenarios speak of */
+    SignIn signIn(InventedPersons persons);
+
+    /** Does the steps with an application that nobody has used yet. Returns what went wrong first, or null. */
+    String run(Weaver.Application application, List<Step> steps) throws IOException;
   }
 
   private static final ObjectMapper YAML = YAMLMapper.builder().enable(StreamReadFeature.STRICT_DUPLICATE_DETECTION)
@@ -78,28 +88,34 @@ public final class Scenarios {
         tree.has("persons") ? InventedPersons.read(file.resolveSibling(tree.get("persons").asText())) : null);
   }
 
+  /** Runs every scenario by requests. */
+  public List<Result> run(Path weaveFile, Function<String, Registry> registry) throws IOException {
+    return run(weaveFile, registry, new Requests());
+  }
+
   /**
    * Runs every scenario against an application of its own, which keeps its data in memory.
    *
    * @param registry all parts and hooks, with a store that uses the database of the given name
    */
-  public List<Result> run(Path weaveFile, Function<String, Registry> registry) throws IOException {
+  public List<Result> run(Path weaveFile, Function<String, Registry> registry, Way way) throws IOException {
     Map<String, List<Step>> scenarios;
-    try (Weaver.Application application = application(weaveFile, registry)) {
+    try (Weaver.Application application = application(weaveFile, registry, way)) {
       scenarios = checked(application);
     }
     List<Result> results = new ArrayList<>();
     for (var scenario : scenarios.entrySet()) {
-      try (Weaver.Application application = application(weaveFile, registry)) {
-        results.add(new Result(scenario.getKey(), new Visit(application).run(scenario.getValue())));
+      try (Weaver.Application application = application(weaveFile, registry, way)) {
+        results.add(new Result(scenario.getKey(), way.run(application, scenario.getValue())));
       }
     }
     return results;
   }
 
-  private Weaver.Application application(Path weaveFile, Function<String, Registry> registry) throws IOException {
+  private Weaver.Application application(Path weaveFile, Function<String, Registry> registry, Way way)
+      throws IOException {
     Registry parts = registry.apply("scenario-" + UUID.randomUUID());
-    return Weaver.application(weaveFile, persons == null ? parts : parts.signIn(Visit.signIn(persons)));
+    return Weaver.application(weaveFile, persons == null ? parts : parts.signIn(way.signIn(persons)));
   }
 
   private static void throwProblems(Path file, List<String> problems) {
