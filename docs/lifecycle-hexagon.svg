@@ -6,7 +6,7 @@
 <text x="24" y="66" font-size="14" fill="#4b5563" font-weight="400" text-anchor="start">One call, one structure, one flow in every part: before, apply, after. Whatever the operation and whatever the technology.</text>
 <rect x="190" y="150" width="200" height="400" rx="12" fill="#e8effd"/>
 <rect x="850" y="150" width="200" height="400" rx="12" fill="#fdf1e0"/>
-<polygon points="440,350 530,150 710,150 800,350 710,550 530,550" fill="#e4f5ee" stroke="#047857" stroke-width="2"/>
+<polygon points="420,350 520,176.79 720,176.79 820,350 720,523.21 520,523.21" fill="#e4f5ee" stroke="#047857" stroke-width="2"/>
 <text x="290" y="118" font-size="17" fill="#1d4ed8" font-weight="700" text-anchor="middle">Driving adapter</text>
 <text x="290" y="138" font-size="12.5" fill="#4b5563" font-weight="400" text-anchor="middle">REST, CLI, message, timer</text>
 <text x="620" y="118" font-size="17" fill="#047857" font-weight="700" text-anchor="middle">Use case</text>
@@ -47,10 +47,10 @@
 <text x="290" y="454.5" font-size="12.5" fill="#111827" font-weight="600" text-anchor="middle" class="m">driving.after‹Op›</text>
 <text x="620" y="206" font-size="13" fill="#4b5563" font-weight="400" text-anchor="middle">the call</text>
 <text x="620" y="502" font-size="13" fill="#4b5563" font-weight="400" text-anchor="middle">the result</text>
-<circle cx="440" cy="350" r="7" fill="#ffffff" stroke="#047857" stroke-width="2"/>
-<circle cx="800" cy="350" r="7" fill="#ffffff" stroke="#047857" stroke-width="2"/>
-<text x="452" y="355" font-size="12.5" fill="#047857" font-weight="600" text-anchor="start">driving port</text>
-<text x="788" y="355" font-size="12.5" fill="#047857" font-weight="600" text-anchor="end">driven port</text>
+<circle cx="420" cy="350" r="7" fill="#ffffff" stroke="#047857" stroke-width="2"/>
+<circle cx="820" cy="350" r="7" fill="#ffffff" stroke="#047857" stroke-width="2"/>
+<text x="434" y="355" font-size="12.5" fill="#047857" font-weight="600" text-anchor="start">driving port</text>
+<text x="806" y="355" font-size="12.5" fill="#047857" font-weight="600" text-anchor="end">driven port</text>
 <text x="290" y="355" font-size="12.5" fill="#4b5563" font-weight="400" text-anchor="middle">apply: translates the call</text>
 <text x="620" y="355" font-size="12.5" fill="#4b5563" font-weight="400" text-anchor="middle">apply: decides</text>
 <text x="950" y="355" font-size="12.5" fill="#4b5563" font-weight="400" text-anchor="middle">apply: talks to the outside</text>

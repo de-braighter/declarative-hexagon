@@ -6,7 +6,7 @@
 <text x="24" y="66" font-size="14" fill="#4b5563" font-weight="400" text-anchor="start">Approve, cancel, ship: load the item, check that the action is allowed now, change it, save it. Written once for every action.</text>
 <rect x="190" y="150" width="200" height="400" rx="12" fill="#e8effd"/>
 <rect x="850" y="150" width="200" height="400" rx="12" fill="#fdf1e0"/>
-<polygon points="440,350 530,150 710,150 800,350 710,550 530,550" fill="#e4f5ee" stroke="#047857" stroke-width="2"/>
+<polygon points="420,350 520,176.79 720,176.79 820,350 720,523.21 520,523.21" fill="#e4f5ee" stroke="#047857" stroke-width="2"/>
 <text x="290" y="118" font-size="17" fill="#1d4ed8" font-weight="700" text-anchor="middle">Driving adapter</text>
 <text x="290" y="138" font-size="12.5" fill="#4b5563" font-weight="400" text-anchor="middle">here: POST /contracts/{id}/approve</text>
 <text x="620" y="118" font-size="17" fill="#047857" font-weight="700" text-anchor="middle">Use case</text>
