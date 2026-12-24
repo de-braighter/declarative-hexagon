@@ -289,10 +289,10 @@ final class Change {
       sql.widen(place.table(), place.column());
       columns.put(place.column(), new Column(type, column.served()));
     } else if (!Migrations.fits(type, column.type())) {
-      problems.add("migrations: " + place + " has the type " + column.type() + ", and '" + value.asText() + "' has the type " + type);
+      problems.add("migrations: " + place + " has the type " + column.type() + ", and '" + Migrations.shown(value) + "' has the type " + type);
       return;
     }
-    if (sql.fill(place.table(), place.column(), Sql.value(type, value.asText())) > 0) changed.add(place.table());
+    if (sql.fill(place.table(), place.column(), Sql.value(type, value)) > 0) changed.add(place.table());
   }
 
   // What needs no word, and what needs one but has none.
@@ -394,7 +394,7 @@ final class Change {
         String property = required.asText();
         JsonNode value = resource.properties().containsKey(property) ? resource.properties().get(property).get("default") : null;
         if (value == null || value.isNull() || !place.column().equals(resource.columns().get(property))) continue;
-        if (sql.fill(place.table(), place.column(), Sql.value(Resource.type(resource.properties().get(property)), value.asText())) > 0) {
+        if (sql.fill(place.table(), place.column(), Sql.value(Resource.type(resource.properties().get(property)), value)) > 0) {
           changed.add(place.table());
         }
       }
@@ -437,13 +437,18 @@ final class Change {
     JsonSchema schema = JsonSchemaFactory.getInstance(VersionFlag.V202012)
         .getSchema(resource.schema(), SchemaValidatorsConfig.builder().formatAssertionsEnabled(true).build());
     Map<String, Integer> needed = new TreeMap<>();
+    Map<String, Integer> inside = new TreeMap<>();
     Map<String, Integer> others = new TreeMap<>();
     try (var statement = sql.connection().createStatement()) {
       statement.setFetchSize(ROWS_AT_ONCE);
       try (var rows = statement.executeQuery("select * from " + Sql.name(resource.table()))) {
         while (rows.next()) {
+          Set<String> told = new HashSet<>();
           for (ValidationMessage mistake : schema.validate(item(resource, rows))) {
-            (NEEDED.contains(mistake.getType()) ? needed : others).merge(mistake.getMessage(), 1, Integer::sum);
+            // Which entry of a list it is differs from row to row.
+            String says = mistake.getMessage().replaceAll("(?<=/)\\d+(?=[/:])", "*");
+            if (!told.add(says)) continue;
+            (!NEEDED.contains(mistake.getType()) ? others : isInside(mistake) ? inside : needed).merge(says, 1, Integer::sum);
           }
         }
       }
@@ -451,5 +456,11 @@ final class Change {
     others.forEach((mistake, count) -> says.accept(resource.path() + ": " + rows(count) + " in the database: " + mistake));
     needed.forEach((mistake, count) -> problems.add(resource.path() + ": " + rows(count) + " in the database: " + mistake
         + ". An entry of the migrations can fill what is missing and replace values"));
+    inside.forEach((mistake, count) -> problems.add(resource.path() + ": " + rows(count) + " in the database: " + mistake
+        + ". No entry of the migrations reaches inside a list or an object. Change these items with the contract from before"));
+  }
+
+  private static boolean isInside(ValidationMessage mistake) {
+    return mistake.getInstanceLocation().getNameCount() + (mistake.getProperty() == null ? 0 : 1) > 1;
   }
 }

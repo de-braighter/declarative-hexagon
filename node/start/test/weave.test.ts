@@ -6,6 +6,7 @@ import { servedApplicationOf } from "../src/weave.ts";
 
 const CATALOG = fileURLToPath(new URL("../../../example/masterdata/catalog/weave.yaml", import.meta.url));
 const FORMATS = fileURLToPath(new URL("fixtures/formats/weave.yaml", import.meta.url));
+const NESTED = fileURLToPath(new URL("fixtures/nested/weave.yaml", import.meta.url));
 const SHOP = fileURLToPath(new URL("../../../example/shop/weave.yaml", import.meta.url));
 
 const requestOf = (method: string, path: string, body = ""): Request => ({
@@ -36,5 +37,11 @@ describe("servedApplicationOf", () => {
   });
   it("refuses a format it does not check as Java does, rather than let it pass unchecked", () => {
     assert.throws(() => servedApplicationOf(FORMATS), /the format email of 'mail'/);
+  });
+  it("refuses a list and an object, which the Java build keeps", () => {
+    assert.throws(
+      () => servedApplicationOf(NESTED),
+      /cannot serve this yet:\n- \/boxes: the list or object 'tags'\n- \/boxes: the list or object 'note'\n- \/boxes: the list or object 'address'$/,
+    );
   });
 });

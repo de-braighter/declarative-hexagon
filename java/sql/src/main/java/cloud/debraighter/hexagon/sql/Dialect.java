@@ -14,7 +14,7 @@ enum Dialect {
   POSTGRESQL("numeric", "varchar collate \"C\"", " collate \"C\"", " collate \"und-x-icu\"", "gen_random_uuid()");
 
   /** The types of the contract that a column can hold. */
-  static final Set<String> TYPES = Set.of("string", "integer", "number", "boolean");
+  static final Set<String> TYPES = Set.of("string", "integer", "number", "boolean", "array", "object");
   /** PostgreSQL cuts off what is longer, without a word. */
   private static final int LONGEST_NAME = 63;
 
@@ -51,7 +51,7 @@ enum Dialect {
   /** @param type a type of the contract */
   String column(String type) {
     return switch (type) {
-      case "string" -> text;
+      case "string", "array", "object" -> text; // a list or an object is kept as JSON
       case "integer" -> "bigint";
       case "number" -> number;
       case "boolean" -> "boolean";

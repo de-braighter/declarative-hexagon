@@ -4,6 +4,8 @@ import { HttpStatus } from "./status.ts";
 export interface PropertyError {
   readonly property: string;
   readonly message: string;
+  /** The place in the body as a JSON pointer, which may lie inside the property. A query parameter has none. */
+  readonly at?: string;
 }
 
 /** A failure the caller should hear about. The endpoint answers it as application/problem+json. */
@@ -25,6 +27,10 @@ export const invalidProblemOf = (detail: string): Problem => new Problem(HttpSta
 /** A mistake in one property of the request, or in one query parameter. */
 export const invalidPropertyProblemOf = (property: string, message: string): Problem =>
   new Problem(HttpStatus.badRequest, `'${property}' ${message}`, [{ property, message }]);
+
+/** A mistake at a place inside a property of the body. */
+export const invalidPlaceProblemOf = (property: string, at: string, message: string): Problem =>
+  new Problem(HttpStatus.badRequest, `'${at}' ${message}`, [{ property, message, at }]);
 
 export const notFoundProblemOf = (id: string): Problem =>
   new Problem(HttpStatus.notFound, `No item with id ${id}`);

@@ -201,6 +201,10 @@ const drawItem = async (page, id) => {
   const actions = page.actions.filter((action) => action.from.includes(item[page.state]));
   const editable = has(page, "update") ? page.fields.filter((field) => !field.readOnly && isPlain(field)) : [];
   const fixed = page.fields.filter((field) => !editable.includes(field));
+  // Saving replaces the whole item, so what this page cannot offer goes back as it was.
+  const kept = Object.fromEntries(
+    fixed.filter((field) => !field.readOnly && field.name in item).map((field) => [field.name, item[field.name]]),
+  );
   const facts = [
     ...(has(page, "list") ? [] : [["Id", id]]),
     ...(await Promise.all(fixed.map(async (field) => [field.label, await text(field, item[field.name])]))),
@@ -220,7 +224,7 @@ const drawItem = async (page, id) => {
         verb: "Save",
         renew: draw,
         submit: async (values) => {
-          await change("PUT", path, values);
+          await change("PUT", path, { ...kept, ...values });
           say("Saved");
           await draw();
         },

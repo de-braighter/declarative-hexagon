@@ -161,7 +161,7 @@ final class Requests implements Scenarios.Way {
 
     /** The id for the name of an item, and everything else as it is. */
     private JsonNode value(JsonNode said) {
-      return said.isObject() ? JSON.getNodeFactory().textNode(ids.get(said.get("item").asText())) : said;
+      return Scenarios.value(said, ids::get);
     }
 
     private String accepted(Resource resource, Scenarios.Step step, Answer answer, JsonNode body) throws IOException {
@@ -171,7 +171,7 @@ final class Requests implements Scenarios.Way {
       List<String> differences = new ArrayList<>();
       step.then().properties().forEach(expected -> {
         JsonNode found = body.get(expected.getKey());
-        if (!same(value(expected.getValue()), found)) {
+        if (!Scenarios.same(value(expected.getValue()), found)) {
           differences.add(expected.getKey() + " must be " + value(expected.getValue()) + ", and is " + (found == null ? "null" : found));
         }
       });
@@ -211,20 +211,16 @@ final class Requests implements Scenarios.Way {
       return expected.equals(found) ? null : "must list " + expected + ", and lists " + found;
     }
 
-    private static boolean same(JsonNode expected, JsonNode found) {
-      if (expected.isNull() || found == null || found.isNull()) return expected.isNull() && (found == null || found.isNull());
-      if (expected.isNumber() && found.isNumber()) return expected.decimalValue().compareTo(found.decimalValue()) == 0;
-      return expected.equals(found);
-    }
-
     private static String refused(Scenarios.Step step, Answer answer, JsonNode body) {
       if (answer.status() < 400) return "must be refused with " + step.refused() + ", and was done";
       if (answer.status() != step.refused()) {
         return "must be refused with " + step.refused() + ", and was with " + answer.status() + ", " + body.path("detail").asText();
       }
       if (step.property() == null) return null;
-      for (JsonNode error : body.path("errors")) if (error.path("property").asText().equals(step.property())) return null;
-      return "the refusal must be about " + step.property() + ", and is: " + body.path("detail").asText();
+      for (JsonNode error : body.path("errors")) {
+        if (error.path("property").asText().equals(step.property()) && (step.place() == null || error.path("at").asText().equals(step.place()))) return null;
+      }
+      return "the refusal must be about " + step.about() + ", and is: " + body.path("detail").asText();
     }
   }
 }

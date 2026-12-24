@@ -11,7 +11,7 @@ Every build must answer the same requests to a woven resource with the same stat
 - `raw` instead holds the whole request as text, written to a socket byte by byte, for what Java's HTTP client refuses to send, such as two Host headers or a target in absolute form. `{host}` stands for the host and port of the application.
 - A case with `"refused": true` sends nothing: the application must not start. Its answer names the problems of the start, sorted, without the path of the weave file.
 - `{n}` in a path stands for the id of the answer of the n-th request that answered 201, counted from 0. Ids are chosen by the server, so in a recorded body each id is written as `{n}` too.
-- `"words": false` leaves out the words of a problem, `detail` and each `errors[].message`, and compares only the status, the property and the form. Two validators of JSON Schema word a mistake differently. Without it, every word must agree.
+- `"words": false` leaves out the words of a problem, `detail` and each `errors[].message`, and compares only the status, the property, its place `at` and the form. Two validators of JSON Schema word a mistake differently. Without it, every word must agree.
 - Where two rows tie in the order of a list, their order depends on their ids, which differ per run; a case must then sort, page or limit so that no tie shows.
 
 ## What the cases hold
@@ -24,11 +24,13 @@ The cases hold CRUD, read-only members, the order of members, mistakes of the sc
 - A body that is no UTF-8 is no JSON, whatever charset its type names: both builds answer 400. Before, Java took the overlong C0 AF as a slash and made F4 90 80 80 into two lone surrogates.
 - A number whose exponent no int holds, such as `1e9999999999`, is no JSON either, as one of more than 1000 digits is. Before, Java answered 500.
 - The bounds of a number, `minimum`, `maximum`, the exclusive ones and `multipleOf`, are judged on every digit, so `-1e-400` is below a minimum of 0, and an integer has the bounds of a long where the contract sets none.
+- A whole number that no double holds, such as `9007199254740993.0` or a bound of 9223372036854775807, keeps every digit in both builds.
 - A target that java.net.URI refuses gets the JDK's own page of HTML, and so does a request with two Host headers, or one of HTTP/1.1 without any.
 
 ## What the cases leave out
 
 - Actions, states, rules and hooks: S3's later steps add them, judged by the suites of the shop and of the tasks.
+- Lists and objects inside an item: the Java build keeps them, and the Node.js build refuses to start a contract that declares one, until it does so too.
 - Parts under `at`, a store in SQL, messages and the sign-in.
 - Formats of a string other than `date`: networknt asserts them, and the Node.js build refuses to start a contract that names one, until it checks them as Java does.
 - A method that Node.js cannot parse, such as `FOO` or a lowercase `get`, which the JDK's server takes, and bytes beyond ASCII in a target, which it reads as Latin-1: the HTTP parser of Node.js refuses these with a bare 400.

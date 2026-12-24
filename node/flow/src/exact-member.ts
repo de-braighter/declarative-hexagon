@@ -1,5 +1,13 @@
-import { type Json, type JsonObject, noteWritten, withMember, writtenOf } from "@de-braighter/hexagon-core";
-import { carryIntegerTexts, integerTextAt, noteIntegerText } from "./integer-texts.ts";
+import {
+  carryIntegerTexts,
+  integerTextAt,
+  type Json,
+  type JsonObject,
+  noteIntegerText,
+  noteWritten,
+  withMember,
+  writtenOf,
+} from "@de-braighter/hexagon-core";
 
 /** Where a value was taken from, so that a decimal keeps the digits it was written with. */
 export interface Origin {

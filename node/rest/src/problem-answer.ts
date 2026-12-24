@@ -14,9 +14,9 @@ export const problemAnswerOf = (
   errors: readonly PropertyError[],
   headers: Readonly<Record<string, string>>,
 ): Answer => {
-  const body =
-    errors.length === 0
-      ? { status, detail }
-      : { status, detail, errors: errors.map(({ property, message }) => ({ property, message })) };
+  const body = errors.length === 0 ? { status, detail } : { status, detail, errors: errors.map(errorOf) };
   return { status, contentType: ContentType.problem, headers, body: textOfJson(body) };
 };
+
+const errorOf = ({ property, message, at }: PropertyError): Record<string, string> =>
+  at === undefined ? { property, message } : { property, message, at };
