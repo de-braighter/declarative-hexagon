@@ -1,0 +1,121 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/de-braighter/declarative-hexagon/schema/view.schema.json",
+  "title": "View",
+  "description": "What a page has to know to draw an application, as the application serves it at /ui/app.json. It holds no data and says nothing about the inside. A page that draws it needs nothing else but /ui/person.json, which $defs/person describes.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["title", "pages"],
+  "properties": {
+    "title": { "description": "The name of the application.", "type": "string" },
+    "pages": {
+      "description": "One for each resource, in the order of the menu.",
+      "type": "array",
+      "items": { "$ref": "#/$defs/page" }
+    }
+  },
+  "$defs": {
+    "page": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["path", "title", "item", "state", "operations", "versioned", "fields", "list", "search", "actions"],
+      "properties": {
+        "path": { "description": "The path of the resource. An item has its id behind it.", "type": "string", "pattern": "^/" },
+        "title": { "description": "The words for all items.", "type": "string" },
+        "item": { "description": "The words for one item.", "type": "string" },
+        "state": { "description": "The property that holds the state of an item, or null.", "type": ["string", "null"] },
+        "operations": {
+          "description": "What the resource can do. POST to the path creates, PUT to an item updates.",
+          "type": "array",
+          "items": { "enum": ["list", "create", "read", "update", "delete"] },
+          "uniqueItems": true
+        },
+        "versioned": {
+          "description": "Whether a change needs the version that the person has seen: the ETag of the item, sent as If-Match.",
+          "type": "boolean"
+        },
+        "fields": { "description": "The properties of an item without its id.", "type": "array", "items": { "$ref": "#/$defs/field" } },
+        "list": { "description": "The properties that the list shows, in this order. The id is not among the fields.", "type": "array", "items": { "type": "string" } },
+        "search": { "description": "The parameters of the list, without those that turn the pages.", "type": "array", "items": { "$ref": "#/$defs/field" } },
+        "limit": {
+          "description": "The number of items to ask for at once with limit and offset. Missing if the list has no pages.",
+          "type": "integer",
+          "minimum": 1
+        },
+        "actions": { "type": "array", "items": { "$ref": "#/$defs/action" } }
+      }
+    },
+    "field": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["name", "label", "schema", "required"],
+      "dependentRequired": { "from": ["show"], "show": ["from"] },
+      "properties": {
+        "name": { "type": "string" },
+        "label": { "type": "string" },
+        "schema": {
+          "description": "What the contract says about the value. The application checks it, so a page need not.",
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["type"],
+          "properties": {
+            "type": { "enum": ["string", "integer", "number", "boolean", "array", "object"] },
+            "enum": { "type": "array" },
+            "format": { "type": "string" },
+            "description": { "description": "A hint for the person.", "type": "string" },
+            "pattern": { "type": "string" },
+            "minimum": { "type": "number" },
+            "maximum": { "type": "number" },
+            "exclusiveMinimum": { "type": "number" },
+            "exclusiveMaximum": { "type": "number" },
+            "minLength": { "type": "integer" },
+            "maxLength": { "type": "integer" },
+            "default": true
+          }
+        },
+        "required": { "type": "boolean" },
+        "readOnly": { "description": "The person cannot enter it. A parameter of a list does not say it.", "type": "boolean" },
+        "from": { "description": "The path of the resource whose item the id stands for.", "type": "string", "pattern": "^/" },
+        "show": { "description": "The property of the other item that a person knows it by.", "type": "string" }
+      }
+    },
+    "action": {
+      "description": "POST to the name behind an item.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["name", "label", "from"],
+      "properties": {
+        "name": { "type": "string" },
+        "label": { "type": "string" },
+        "from": { "description": "The states in which it is allowed.", "type": "array", "items": { "type": "string" } },
+        "fields": { "description": "What the action needs from the person. Missing if it needs nothing.", "type": "array", "items": { "$ref": "#/$defs/field" } }
+      }
+    },
+    "person": {
+      "description": "Who has the page open, as the application serves it at /ui/person.json. A page offers nothing else, and the application decides again with every request.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["name", "signIn", "may"],
+      "properties": {
+        "name": { "description": "Null if nobody is signed in.", "type": ["string", "null"] },
+        "signIn": {
+          "description": "Whether there is a sign-in. GET /sign-in?back= with the present address leads there and back, POST /sign-out ends it and names in Location where to go.",
+          "type": "boolean"
+        },
+        "may": {
+          "description": "By the path of the resource. What is not named is not allowed.",
+          "type": "object",
+          "additionalProperties": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["operations", "actions"],
+            "properties": {
+              "operations": { "type": "array", "items": { "type": "string" } },
+              "actions": { "type": "array", "items": { "type": "string" } }
+            }
+          }
+        }
+      }
+    }
+  }
+}

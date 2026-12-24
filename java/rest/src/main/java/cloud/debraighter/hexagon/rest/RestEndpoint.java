@@ -58,7 +58,7 @@ public final class RestEndpoint {
 
   /** The page may load and reach nothing but its own application, and no other page may frame it. */
   private static final Map<String, String> FILE_HEADERS = Map.of(
-      "Content-Security-Policy", "default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; "
+      "Content-Security-Policy", "default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; font-src 'self'; "
           + "connect-src 'self'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'",
       "Cache-Control", "no-cache");
 

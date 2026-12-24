@@ -26,13 +26,15 @@ import java.util.Map;
 import java.util.Set;
 
 /**
- * Scenarios on the page of an application. Every person has a browser, with a tab for each item that this
- * person works on, so the tab shows what they have seen last.
+ * Scenarios on the page of an application, whichever page draws it. It finds everything by role, name and
+ * description, as somebody does who does not see the page, and a link does the same as a button. It also
+ * knows the addresses of a page. Every person has a browser, with a tab for each item that this person
+ * works on, so the tab shows what they have seen last.
  */
 final class PageVisit implements Scenarios.Way {
   private static final ObjectMapper JSON = new ObjectMapper();
-  /** What a page says to a person. */
-  private static final String REASONS = "[...document.querySelectorAll(PART + ' [role=alert]')].map(one => one.textContent).join('')";
+  private static final String[] PRESSED = {"button", "link"};
+  private static final String[] FIELDS = {"textbox", "spinbutton", "combobox", "checkbox", "Date"};
 
   /** Because of the person, the item or its state. Every other reason is shown to whoever tries. */
   private static final Set<Integer> LEFT_OUT = Set.of(401, 403, 404, 409);
@@ -108,7 +110,7 @@ final class PageVisit implements Scenarios.Way {
         Browser.Person person = browser.new Person();
         if (name != null) {
           Tab tab = person.open(address + persons.start());
-          Tab.Thing choice = until(() -> tab.find("body", "button", name), "nobody can sign in as " + name);
+          Tab.Thing choice = until(() -> tab.page().find(name, PRESSED), "nobody can sign in as " + name);
           choice.click();
           shown(tab);
         }
@@ -123,12 +125,22 @@ final class PageVisit implements Scenarios.Way {
       return tab;
     }
 
-    /** The page gives the document its title when everything is there. */
     private static void shown(Tab tab) {
+      tab.settle();
       until(() -> {
         JsonNode title = tab.value("location.pathname === '/ui/' ? document.title : null");
         return title != null && title.asText().contains(" · ") ? title : null;
       }, "the page is not shown");
+    }
+
+    /** The part of the page that a person looks at: a question that has to be answered first, or the page itself. */
+    private static Tab.Thing part(Tab tab) {
+      List<Tab.Thing> questions = tab.page().all("dialog");
+      return questions.isEmpty() ? until(() -> tab.page().all("main").stream().findFirst().orElse(null), "the page has no main part") : questions.getFirst();
+    }
+
+    private static boolean asks(Tab tab) {
+      return !tab.page().all("dialog").isEmpty();
     }
 
     private Tab item(Step step) {
@@ -138,10 +150,10 @@ final class PageVisit implements Scenarios.Way {
 
     /** A button of an item. Whoever misses it loads the page again, because others may have changed the item. */
     private Tab.Thing button(Step step, String label) {
-      Tab.Thing seen = item(step).find("main", "button", label);
+      Tab.Thing seen = part(item(step)).find(label, PRESSED);
       if (seen != null) return seen;
       tabs.remove(Arrays.asList(step.as(), step.item())).close();
-      return item(step).find("main", "button", label);
+      return part(item(step)).find(label, PRESSED);
     }
 
     // What the page knows of the contract.
@@ -165,19 +177,19 @@ final class PageVisit implements Scenarios.Way {
 
     private void create(Step step) {
       Tab tab = open(step.as(), step.at());
-      Tab.Thing start = tab.find("main", "link", "New");
+      Tab.Thing start = part(tab).find("New", PRESSED);
       if (isAboutPerson(step)) {
         expect(start == null, "the page offers to create one");
         agreeOnReason(step, tab);
         return;
       }
-      expect(start != null, "the page does not offer to create one" + reasons(tab, "main"));
-      start.click();
-      until(() -> tab.find("main", "button", "Save"), "there is no form");
-      if (!fill(tab, "main", page(step.at()).get("fields"), step)) return;
-      send(tab, tab.find("main", "button", "Save"));
-      if (refused(tab, "main", step, page(step.at()).get("fields"))) return;
-      done(tab, "main", "Saved");
+      expect(start != null, "the page does not offer to create one" + reasons(tab));
+      send(tab, start);
+      until(() -> part(tab).find("Save", PRESSED), "there is no form");
+      if (!fill(tab, page(step.at()).get("fields"), step)) return;
+      send(tab, part(tab).find("Save", PRESSED));
+      if (refused(tab, step, page(step.at()).get("fields"))) return;
+      done(tab, "Saved");
       String id = until(() -> {
         JsonNode found = tab.value("location.hash.endsWith('/+') ? null : decodeURIComponent(location.hash.split('/').pop())");
         return found == null ? null : found.asText();
@@ -193,11 +205,11 @@ final class PageVisit implements Scenarios.Way {
     private void read(Step step) {
       Tab tab = open(step.as(), step.at() + "/" + ids.get(step.item()));
       if (step.refused() != 0) {
-        expect(!reasons(tab, "main").isEmpty(), "the page shows the item");
+        expect(!reasons(tab).isEmpty(), "the page shows the item");
         agreeOnReason(step, tab);
         return;
       }
-      expect(reasons(tab, "main").isEmpty(), "the page does not show it" + reasons(tab, "main"));
+      expect(reasons(tab).isEmpty(), "the page does not show it" + reasons(tab));
       tabs.put(Arrays.asList(step.as(), step.item()), tab);
       if (step.then() != null) compare(tab, step);
     }
@@ -212,14 +224,14 @@ final class PageVisit implements Scenarios.Way {
         agreeOnReason(step, tab);
         return;
       }
-      expect(save != null, "the page does not offer to change it" + reasons(tab, "main"));
-      if (!fill(tab, "main", page(step.at()).get("fields"), step)) return;
-      send(tab, save);
-      if (refused(tab, "main", step, page(step.at()).get("fields"))) {
+      expect(save != null, "the page does not offer to change it" + reasons(tab));
+      if (!fill(tab, page(step.at()).get("fields"), step)) return;
+      send(tab, part(tab).find("Save", PRESSED));
+      if (refused(tab, step, page(step.at()).get("fields"))) {
         agreeOnItem(step, tab);
         return;
       }
-      done(tab, "main", "Saved");
+      done(tab, "Saved");
       if (step.then() != null) compare(tab, step);
     }
 
@@ -234,26 +246,25 @@ final class PageVisit implements Scenarios.Way {
         agreeOnReason(step, tab);
         return;
       }
-      expect(button != null, "the page does not offer " + label + reasons(tab, "main"));
+      expect(button != null, "the page does not offer " + label + reasons(tab));
       JsonNode fields = step.operation() == Operation.DELETE ? JSON.createArrayNode()
           : named(page(step.at()).get("actions"), step.operation().segment()).get("fields");
       send(tab, button);
-      String part = fields == null ? "main" : "dialog";
       if (fields != null) {
-        until(() -> tab.find("dialog", "button", label), "there is no question");
-        if (!fill(tab, "dialog", fields, step)) return;
-        send(tab, tab.find("dialog", "button", label));
+        until(() -> asks(tab) ? part(tab).find(label, PRESSED) : null, "there is no question");
+        if (!fill(tab, fields, step)) return;
+        send(tab, part(tab).find(label, PRESSED));
       }
-      if (refused(tab, part, step, fields)) {
+      if (refused(tab, step, fields)) {
         agreeOnItem(step, tab);
         if (step.refused() == 409) {
           Tab now = open(step.as(), step.at() + "/" + ids.get(step.item()));
-          expect(now.find("main", "button", label) == null, "the page offers " + label + " in a state that does not allow it");
+          expect(part(now).find(label, PRESSED) == null, "the page offers " + label + " in a state that does not allow it");
           agreeOnReason(step, now);
         }
         return;
       }
-      done(tab, part, said);
+      done(tab, said);
       if (step.then() != null) compare(tab, step);
     }
 
@@ -261,34 +272,28 @@ final class PageVisit implements Scenarios.Way {
       Tab tab = open(step.as(), step.at());
       if (step.refused() != 0) {
         // Without the list the page asks for an id, or says why there is nothing.
-        expect(!reasons(tab, "main").isEmpty() || tab.find("main", "button", "Open") != null, "the page shows a list");
+        expect(!reasons(tab).isEmpty() || part(tab).find("Open", PRESSED) != null, "the page shows a list");
         agreeOnReason(step, tab);
         return;
       }
       if (!step.with().isEmpty()) {
-        expect(fill(tab, "form.search", page(step.at()).get("search"), step), "the page cannot search like this");
-        tab.value("document.title = ''");
-        tab.find("form.search", "button", "Search").click();
-        shown(tab);
+        expect(fill(tab, page(step.at()).get("search"), step), "the page cannot search like this");
+        send(tab, part(tab).find("Search", PRESSED));
       }
       if (step.then() == null) {
-        expect(reasons(tab, "main").isEmpty(), "the page shows no list" + reasons(tab, "main"));
+        expect(reasons(tab).isEmpty(), "the page shows no list" + reasons(tab));
         return;
       }
       List<String> expected = new ArrayList<>();
       step.then().forEach(name -> expected.add(name.asText()));
       List<String> found = new ArrayList<>();
       while (true) {
-        expect(reasons(tab, "main").isEmpty(), "the page shows no list" + reasons(tab, "main"));
-        for (JsonNode id : tab.value("[...document.querySelectorAll('tbody tr')].map(row => "
-            + "decodeURIComponent((row.querySelector('a')?.hash ?? '').split('/').pop()))")) {
-          found.add(names.getOrDefault(id.asText(), "an item without a name"));
-        }
-        Tab.Thing next = tab.find("main", "link", "Next");
+        expect(reasons(tab).isEmpty(), "the page shows no list" + reasons(tab));
+        int rows = rows(tab).size();
+        for (int row = 0; row < rows; row++) found.add(itemOf(tab, row));
+        Tab.Thing next = part(tab).find("Next", PRESSED);
         if (next == null) break;
-        tab.value("document.title = ''");
-        next.click();
-        shown(tab);
+        send(tab, next);
       }
       if (!step.with().has("sort")) {
         expected.sort(null);
@@ -297,41 +302,67 @@ final class PageVisit implements Scenarios.Way {
       expect(expected.equals(found), "must list " + expected + ", and lists " + found);
     }
 
+    /** The rows of the list without its head. */
+    private static List<Tab.Thing> rows(Tab tab) {
+      return part(tab).all("row").stream().filter(row -> row.all("columnheader").isEmpty()).toList();
+    }
+
+    /** Which item a row stands for: a person opens it, and goes back. */
+    private String itemOf(Tab tab, int row) {
+      List<Tab.Thing> ways = rows(tab).get(row).all(PRESSED);
+      if (ways.isEmpty()) return "an item that nobody can open";
+      send(tab, ways.getFirst());
+      String id = address(tab);
+      tab.value("history.back()");
+      shown(tab);
+      return names.getOrDefault(id, "an item without a name");
+    }
+
+    /** The last part of the address: the id of an item. */
+    private static String address(Tab tab) {
+      return tab.value("decodeURIComponent(location.hash.split('/').pop())").asText();
+    }
+
     /** @return whether everything could be entered. What a page does not even offer to choose is refused by the page itself */
-    private boolean fill(Tab tab, String part, JsonNode fields, Step step) {
+    private boolean fill(Tab tab, JsonNode fields, Step step) {
       List<String> notOffered = new ArrayList<>();
       for (var input : step.with().properties()) {
         JsonNode field = named(fields, input.getKey());
         JsonNode value = input.getValue().isObject()
             ? JSON.getNodeFactory().textNode(ids.get(input.getValue().get("item").asText())) : input.getValue();
-        Tab.Thing control = control(tab, part, field);
+        Tab.Thing control = control(tab, field);
         expect(control != null, "there is no field " + field.get("label").asText());
-        String kind = control.with("function () { return this.tagName === 'SELECT' ? 'select' : this.type; }").asText();
-        if (kind.equals("select")) {
-          boolean chosen = control.with("function (value) { this.value = value; this.dispatchEvent(new Event('change')); return this.value === value; }",
-              value.isNull() ? "" : value.toString()).asBoolean();
+        if (control.role().equals("combobox")) {
+          String text = value.isNull() ? null : wordOf(field, value);
+          boolean chosen = control.with("function (text) { const at = [...this.options].findIndex((one, at) => text === null ? at === 0 : one.text === text);"
+              + " if (at < 0) return false; this.selectedIndex = at; for (const name of ['input', 'change'])"
+              + " this.dispatchEvent(new Event(name, { bubbles: true })); return true; }", text).asBoolean();
           if (!chosen) {
-            expect(step.refused() == 400, "the page does not offer " + value + " for " + field.get("label").asText());
+            expect(step.refused() == 400, "the page does not offer " + text + " for " + field.get("label").asText());
             notOffered.add(input.getKey());
           }
-        } else if (kind.equals("checkbox")) {
+        } else if (control.role().equals("checkbox")) {
           if (control.with("function () { return this.checked; }").asBoolean() != value.asBoolean()) control.click();
         } else {
           control.type(value.isNull() ? "" : value.isNumber() ? value.decimalValue().toPlainString() : value.asText());
         }
+        tab.settle();
       }
       // If the step is about another field, that one has to say so.
       return notOffered.isEmpty() || step.property() != null && !notOffered.contains(step.property());
     }
 
-    private static Tab.Thing control(Tab tab, String part, JsonNode field) {
-      for (String name : List.of(field.get("label").asText(), field.get("label").asText() + " (optional)")) {
-        for (String role : List.of("textbox", "spinbutton", "combobox", "checkbox")) {
-          Tab.Thing found = tab.find(part, role, name);
-          if (found != null) return found;
-        }
-      }
-      return null;
+    /** What a person reads for a value where there is a choice. */
+    private String wordOf(JsonNode field, JsonNode value) {
+      if (value.isBoolean()) return value.asBoolean() ? "Yes" : "No";
+      JsonNode item = entered.get(names.get(value.asText()));
+      return field.has("from") && item != null ? item.path(field.path("show").asText()).asText(value.asText()) : value.asText();
+    }
+
+    private static Tab.Thing control(Tab tab, JsonNode field) {
+      String label = field.get("label").asText();
+      Tab.Thing found = part(tab).find(label, FIELDS);
+      return found != null ? found : part(tab).find(label + " (optional)", FIELDS);
     }
 
     // What the page answers.
@@ -387,43 +418,43 @@ final class PageVisit implements Scenarios.Way {
       expect(gone == (step.refused() == 404), gone ? "the item is gone" : "the item is still there");
     }
 
-    private static String reasons(Tab tab, String part) {
-      JsonNode reasons = tab.value(REASONS.replace("PART", quoted(part)));
-      return reasons == null || reasons.asText().isEmpty() ? "" : ": " + reasons.asText();
+    /** What the page says to a person beside the fields. */
+    private static String reasons(Tab tab) {
+      StringBuilder reasons = new StringBuilder();
+      part(tab).all("alert").forEach(one -> reasons.append(one.text().strip()));
+      return reasons.isEmpty() ? "" : ": " + reasons;
     }
 
-    private static String atFields(Tab tab, String part) {
-      return tab.value("[...document.querySelectorAll(" + quoted(part) + " + ' .field .problem')].map(one => one.textContent).join('')").asText();
+    /** Whether the page says at this field why it was refused, and not only what the field is for. */
+    private static boolean hasReason(Tab.Thing control, JsonNode field) {
+      return control.is("invalid") && !control.description().replace(field.path("schema").path("description").asText(), "").isBlank();
     }
 
-    private static boolean refused(Tab tab, String part, Step step, JsonNode fields) {
+    private static boolean refused(Tab tab, Step step, JsonNode fields) {
       if (step.refused() == 0) return false;
       if (step.property() != null) {
         JsonNode field = named(fields, step.property());
         until(() -> {
-          Tab.Thing control = control(tab, part, field);
-          return control != null && control.with("function () { return this.getAttribute('aria-invalid') === 'true' && this.getAttribute('aria-describedby')"
-              + ".split(' ').some(id => id.endsWith('-problem') && document.getElementById(id).textContent !== ''); }").asBoolean() ? control : null;
+          Tab.Thing control = control(tab, field);
+          return control != null && hasReason(control, field) ? control : null;
         }, "the page shows no reason at " + field.get("label").asText());
       } else {
-        until(() -> reasons(tab, part).isEmpty() && atFields(tab, part).isEmpty() ? null : true, "the page shows no reason");
-        expect(step.refused() != 412 || reasons(tab, part).contains("Load the latest state"), "the page does not offer the latest state");
+        until(() -> !reasons(tab).isEmpty() || part(tab).all(FIELDS).stream().anyMatch(one -> one.is("invalid") && !one.description().isBlank()) ? true : null,
+            "the page shows no reason");
+        expect(step.refused() != 412 || part(tab).all(PRESSED).stream().anyMatch(one -> one.name().equals("Load the latest state")), "the page does not offer the latest state");
       }
       return true;
     }
 
-    /** The page draws everything again when something has changed, so this mark is gone then. */
-    private static void send(Tab tab, Tab.Thing button) {
-      tab.value("void document.querySelector('main h1').setAttribute('data-before', '')");
-      button.click();
+    private static void send(Tab tab, Tab.Thing pressed) {
+      pressed.click();
+      shown(tab);
     }
 
-    private static void done(Tab tab, String part, String said) {
+    private static void done(Tab tab, String said) {
       until(() -> {
-        JsonNode answered = tab.value("document.querySelector('[role=status]').textContent === " + quoted(said)
-            + " && !document.querySelector('[data-before], dialog')");
-        if (answered != null && answered.asBoolean()) return true;
-        String reasons = reasons(tab, part);
+        if (!asks(tab) && tab.page().all("status").stream().anyMatch(one -> one.text().strip().equals(said))) return true;
+        String reasons = reasons(tab);
         expect(reasons.isEmpty(), "refused" + reasons);
         return null;
       }, "the page does not say '" + said + "'");
@@ -440,14 +471,16 @@ final class PageVisit implements Scenarios.Way {
 
     /** What stands in the field, or beside the label. */
     private static String text(Tab tab, JsonNode field) {
-      Tab.Thing control = control(tab, "main", field);
+      Tab.Thing control = control(tab, field);
       if (control != null) {
-        return control.with("function () { return this.type === 'checkbox' ? String(this.checked) : this.tagName === 'SELECT' && this.value"
-            + " ? String(JSON.parse(this.value)) : this.value; }").asText();
+        return control.with("function () { return this.type === 'checkbox' ? String(this.checked) : this.options ? this.value && this.options[this.selectedIndex].text"
+            + " : this.value; }").asText();
       }
-      JsonNode found = tab.value("[...document.querySelectorAll('dt')].find(one => one.textContent === "
-          + quoted(field.get("label").asText()) + ")?.nextElementSibling.textContent ?? null");
-      return found == null ? null : found.asText();
+      List<Tab.Thing> lines = part(tab).all("term", "definition");
+      for (int i = 0; i + 1 < lines.size(); i++) {
+        if (lines.get(i).role().equals("term") && lines.get(i).text().equals(field.get("label").asText())) return lines.get(i + 1).text();
+      }
+      return null;
     }
 
     private boolean same(JsonNode expected, String shown, JsonNode field) {

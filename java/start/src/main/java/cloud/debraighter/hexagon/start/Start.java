@@ -3,6 +3,7 @@ package cloud.debraighter.hexagon.start;
 import cloud.debraighter.hexagon.Registry;
 import cloud.debraighter.hexagon.SignIn;
 import cloud.debraighter.hexagon.Weaver;
+import cloud.debraighter.hexagon.Aspect;
 import cloud.debraighter.hexagon.Catalogue;
 import cloud.debraighter.hexagon.Description;
 import cloud.debraighter.hexagon.Kit;
@@ -34,7 +35,7 @@ import org.h2.jdbcx.JdbcDataSource;
 public final class Start {
   private Start() {}
 
-  private static final String USAGE = "Usage: Start weave.yaml [port] [--persons persons.yaml] [--mcp], or Start --check weave.yaml,\n"
+  private static final String USAGE = "Usage: Start weave.yaml [port] [--persons persons.yaml] [--mcp] [--page folder], or Start --check weave.yaml,\n"
       + "or Start --scenarios scenarios.yaml weave.yaml, or Start --kit weave.yaml catalogue.yaml new-weave.yaml";
 
   public static void main(String[] args) throws IOException {
@@ -59,12 +60,19 @@ public final class Start {
       rest.subList(named, named + 2).clear();
       System.out.println("The persons are invented: whoever knows the key can be any of them");
     }
+    List<Aspect> more = new ArrayList<>();
     boolean agents = rest.remove("--mcp");
+    if (agents) more.add(McpDoor.aspect());
+    int page = rest.indexOf("--page");
+    if (page >= 0) {
+      more.add(UiPages.aspect(Path.of(rest.get(page + 1))));
+      rest.subList(page, page + 2).clear();
+    }
     Database database = Database.of(System.getenv(), provider != null);
     System.out.println(database.lasts() ? "The data goes to " + database
         : "The data lives in memory and is gone when the application ends");
     int port = rest.isEmpty() ? 8080 : Integer.parseInt(rest.getFirst());
-    Server server = start(Path.of(args[0]), port, database, new InMemoryBroker(), signIn, agents);
+    Server server = start(Path.of(args[0]), port, database, new InMemoryBroker(), signIn, more);
     System.out.println("Listening on " + server.uri() + (signIn instanceof InventedPersons persons ? persons.start() : ""));
     if (agents) {
       System.out.println("Agents find their tools at " + (provider == null ? server.uri() : provider.address()) + McpDoor.PATH + (signIn instanceof InventedPersons persons
@@ -79,18 +87,20 @@ public final class Start {
 
   /** @param signIn for a contract that asks for persons, or null */
   public static Server start(Path weaveFile, int port, String database, Broker broker, SignIn signIn) throws IOException {
-    return start(weaveFile, port, Database.named(database), broker, signIn, false);
+    return start(weaveFile, port, Database.named(database), broker, signIn, List.of());
   }
 
-  /** @param agents whether the application also answers to agents */
-  public static Server start(Path weaveFile, int port, String database, Broker broker, SignIn signIn, boolean agents) throws IOException {
-    return start(weaveFile, port, Database.named(database), broker, signIn, agents);
+  /** @param more what the application has beyond the usual, such as a door for agents or another page */
+  public static Server start(Path weaveFile, int port, String database, Broker broker, SignIn signIn, List<Aspect> more) throws IOException {
+    return start(weaveFile, port, Database.named(database), broker, signIn, more);
   }
 
-  private static Server start(Path weaveFile, int port, Database database, Broker broker, SignIn signIn, boolean agents) throws IOException {
-    Weaver.Application application = Weaver.application(weaveFile,
-        part -> !part.isEmpty() ? registries(database, broker).apply(part)
-            : agents ? registry(database, broker).signIn(signIn).with(McpDoor.aspect()) : registry(database, broker).signIn(signIn));
+  private static Server start(Path weaveFile, int port, Database database, Broker broker, SignIn signIn, List<Aspect> more) throws IOException {
+    Weaver.Application application = Weaver.application(weaveFile, part -> {
+      Registry registry = registries(database, broker).apply(part);
+      if (part.isEmpty()) more.forEach(registry.signIn(signIn)::with);
+      return registry;
+    });
     try {
       return new Server(port, application);
     } catch (IOException | RuntimeException e) {
