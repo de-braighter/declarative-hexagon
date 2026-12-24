@@ -110,3 +110,21 @@ A line of `fingerprints` passes `rules` and each `schema:<name>`, and no other d
 - A collision of SHA-256 is not tested.
 - A single rule of 2,500 inputs, which javac refuses while the interpreter answers, is a bound of rules, left open by COMPOSITIONS.md Amendment 3. No line here reaches it, and it stays open.
 - The 2-second bound does not judge how long javac takes for a generated class.
+
+## Amendments
+
+### Amendment 1: the freeze (2026-12-24)
+
+- **Why.** The re-check of version 3 judged it ready to freeze, once the person decided P1 to P12 ([review-versions-1.md](review-versions-1.md)). stibe decided them on 2026-12-24 by a decision card: as Java does them, with the two alignments P6 and P12. docs/rules.md states each.
+- **The files.** Generated with Python 3.13.18. Java's interpreter at commit `397b31d`, whose `VersionedRules` holds P6 and P12, answered `version-contracts.jsonl`.
+  - `versions.jsonl` `60c4dfa3df67b7cc4a586198daa911f2c5a2d562789db28040f49e5b31d666cf`: 1,657 lines, 1,252 values, 227 invalid at `compile`, 178 invalid at `evaluate`.
+  - `version-contracts.jsonl` `f357885c7b4a286f117cc6475e89e2b7d7e702f7d08ebd0e81c5102852086d15`: 602 lines.
+- **The generator.**
+  - `versions.py` `85773781ad10c3ab191f52837d449bcfa92d05eb213364aa2052b3c559cb8af9`
+  - `version_documents.py` `6adf2f3fef8cc51e77ac30def9e142d3f256a9d61a03f68e9ab9d5d7b9b9bd8a`
+  - `version_draws.py` `132fc03c89c2926e2033f1f97edcc791125f7113dd70e9db932578170d6ba25e`
+  - `version_cases.py` `734e8f0d7c6256287b02d78b5b34bad24133cac6ef6da34fb6cc4d8e218ffb6b`
+  - `version_refusals.py` `84ac7aa2e4d2fedeb576fa79080c8e8b09d53ae47f8da7c2ec7ce211742bc098`
+  - `version_contracts.py` `6797b7b5342c3814afbd4bc2f1178cb83d7d97935eec7dab9e909d813ab6cd36`
+  - `WriteVersionAnswers.java` `f9289a2b0fdaa3e4e9b1e1810425d407053a42cb9eccb6e438877577d08db8f1`
+- **A deviation.** The push of commit `9a90adf` started CI on the pull request before this freeze. Its job `node` ran `versions.test.ts` on these two files and ended green before the run was cancelled; its job `test` was cancelled before Java's `VersionCasesTest` ran. So Node's result on these files was known before the freeze, which section 1 meant to exclude. The files are byte for byte those that the re-check judged, and no line has changed since, so no case was chosen after the result. The person had not yet decided P1 to P12 then; the decision kept the files as they were.
