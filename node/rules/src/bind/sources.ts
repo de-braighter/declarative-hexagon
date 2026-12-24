@@ -1,6 +1,6 @@
 import { readFileSync } from "node:fs";
 import { dirname, resolve } from "node:path";
-import type { Entry, Json } from "@de-braighter/hexagon-core";
+import { type Entry, type Json, membersOf } from "@de-braighter/hexagon-core";
 import { InvalidRule, require } from "../invalid.ts";
 import { type JsonLogicProvider, jsonLogicProviderOf } from "../jsonlogic/provider.ts";
 import { bindingsOfInputs } from "../run.ts";
@@ -54,7 +54,7 @@ export function sourceOf(around: Surroundings, specification: Json, expected: Ty
   const location = textAt(specification, "jsonLogic");
   const contracts = new Map<string, Type>();
   const argumentsByName = new Map<string, Source>();
-  for (const [name, argument] of Object.entries(jsonAt(specification, "inputs") ?? {})) {
+  for (const [name, argument] of membersOf(jsonAt(specification, "inputs"))) {
     const source = typeof argument === "string" ? argument : "";
     const contract = providerInputTypeOf(around, source);
     contracts.set(name, contract);

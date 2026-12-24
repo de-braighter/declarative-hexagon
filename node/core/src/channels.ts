@@ -1,5 +1,5 @@
 import { dirname, resolve as resolvePath } from "node:path";
-import { isList, isObject, type Json, memberOf, membersOf, textOf, valueAt } from "./json.ts";
+import { isList, type Json, memberOf, membersOf, textAt, valueAt } from "./json.ts";
 import { selfContainedOf } from "./references.ts";
 import { MESSAGES, yamlOf } from "./yaml-file.ts";
 
@@ -31,7 +31,7 @@ interface Place {
 const resolvedPlace = (start: Place): Place => {
   let place = start;
   while (memberOf(place.node, "$ref") !== undefined) {
-    const reference = textOf(memberOf(place.node, "$ref"));
+    const reference = textAt(place.node, "$ref");
     const hash = reference.indexOf("#");
     const target =
       hash === 0
@@ -59,14 +59,14 @@ const readOperation = (
   problems: string[],
 ): void => {
   const channel = resolvedPlace({ file, node: memberOf(operation, "channel") });
-  const address = textOf(memberOf(channel.node, "address"));
-  const action = textOf(memberOf(operation, "action"));
+  const address = textAt(channel.node, "address");
+  const action = textAt(operation, "action");
   if (address === "" || !ACTIONS.includes(action)) {
     problems.push(`asyncapi operation ${name}: needs action send or receive and a channel with an address`);
     return;
   }
   const messages = memberOf(channel.node, "messages");
-  const first = isObject(messages) || isList(messages) ? Object.values(messages)[0] : undefined;
+  const first = isList(messages) ? messages[0] : membersOf(messages)[0]?.[1];
   const message = first ?? messages;
   // The payload is checked on its own, so everything it refers to is put in its place.
   const payload = selfContainedOf(

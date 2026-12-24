@@ -1,9 +1,10 @@
+import { membersOf } from "@de-braighter/hexagon-core";
 import { InvalidRule, require } from "../invalid.ts";
 import { Rational } from "../rational.ts";
 import type { Value } from "../value.ts";
 import type { BoundRule } from "./binding-of.ts";
 import { EvaluationFailure, outputsOf, Rejection } from "./evaluation.ts";
-import { scalarOf } from "./json-values.ts";
+import { scalarAt } from "./json-values.ts";
 import type { Example } from "./specification.ts";
 
 const areEqualScalars = (first: Value, second: Value): boolean =>
@@ -18,10 +19,13 @@ const areSameNames = (first: Iterable<string>, second: Iterable<string>): boolea
 
 function checkApproved(binding: BoundRule, example: Example, actual: ReadonlyMap<string, Value>): void {
   require(example.allowed, "expected a rejected proposal");
-  const isMapped = areSameNames(actual.keys(), Object.keys(example.outputs));
+  const isMapped = areSameNames(
+    actual.keys(),
+    membersOf(example.outputs).map(([name]) => name),
+  );
   require(isMapped, `expected the mapped output fields [${[...binding.outputs.keys()].join(", ")}]`);
-  for (const [name, expected] of Object.entries(example.outputs)) {
-    const isExpected = areEqualScalars(actual.get(name) ?? null, scalarOf(expected));
+  for (const [name, _expected] of membersOf(example.outputs)) {
+    const isExpected = areEqualScalars(actual.get(name) ?? null, scalarAt(example.outputs, name));
     require(isExpected, `unexpected example output '${name}'`);
   }
 }

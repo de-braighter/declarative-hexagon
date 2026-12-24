@@ -2,16 +2,17 @@ import { type ContractReading, targetOf } from "./contract-document.ts";
 import {
   elementsOf,
   isObject,
-  isTrue,
+  isTrueAt,
   type Json,
   type JsonObject,
   memberOf,
   membersOf,
   sizeOf,
-  textOf,
+  textAt,
 } from "./json.ts";
 import { type Operation, Operations } from "./operation.ts";
 import { typeOf } from "./schema-type.ts";
+import { withMember } from "./written.ts";
 
 /** The request body of an action. */
 export interface Input {
@@ -41,7 +42,7 @@ export const propertiesOf = (reading: ContractReading, schema: Json | undefined)
 /** A schema with the components of the document beside it, so that its references can be followed. */
 export const withComponents = (reading: ContractReading, schema: JsonObject): JsonObject => {
   const components = memberOf(reading.document, "components");
-  return components === undefined ? schema : { ...schema, components };
+  return components === undefined ? schema : withMember(schema, "components", components);
 };
 
 /** What an action takes besides the id; undefined, and a problem, if it is not an object with named properties. */
@@ -64,7 +65,7 @@ export const inputOf = (
   return {
     schema,
     properties: propertiesOf(reading, schema),
-    isRequired: isTrue(memberOf(body, "required")),
+    isRequired: isTrueAt(body, "required"),
   };
 };
 
@@ -77,13 +78,13 @@ export const listParametersOf = (
   const parameters = new Map<string, JsonObject>();
   for (const reference of elementsOf(memberOf(operation, "parameters"))) {
     const found = targetOf(reading, reference);
-    const parameter: JsonObject = { ...(isObject(found) ? found : {}) };
+    const parameter: JsonObject = isObject(found) ? found : {};
     const schema = targetOf(reading, memberOf(parameter, "schema"));
-    const resolved: JsonObject = schema === undefined ? parameter : { ...parameter, schema };
-    const name = textOf(memberOf(resolved, "name"));
+    const resolved: JsonObject = schema === undefined ? parameter : withMember(parameter, "schema", schema);
+    const name = textAt(resolved, "name");
     if (
-      textOf(memberOf(resolved, "in")) !== ParameterPlace.query ||
-      !QUERY_TYPES.has(textOf(memberOf(memberOf(resolved, "schema"), "type")))
+      textAt(resolved, "in") !== ParameterPlace.query ||
+      !QUERY_TYPES.has(textAt(memberOf(resolved, "schema"), "type"))
     ) {
       reading.problems.push(
         `${where}: parameter '${name}' is not a query parameter of type string, integer, number or boolean`,
@@ -110,8 +111,8 @@ export const needsIfMatch = (
     const parameter = targetOf(reading, reference);
     const isCondition =
       changesItem(operation) &&
-      textOf(memberOf(parameter, "in")) === ParameterPlace.header &&
-      textOf(memberOf(parameter, "name")).toLowerCase() === "if-match";
+      textAt(parameter, "in") === ParameterPlace.header &&
+      textAt(parameter, "name").toLowerCase() === "if-match";
     if (isCondition) {
       isFound = true;
       checkIfMatch(reading, where, parameter);
@@ -123,13 +124,13 @@ export const needsIfMatch = (
 };
 
 const checkIfMatch = (reading: ContractReading, where: string, parameter: Json | undefined): void => {
-  if (!isTrue(memberOf(parameter, "required"))) {
+  if (!isTrueAt(parameter, "required")) {
     reading.problems.push(
       `${where}: If-Match must be required, or a change without it overwrites everything. A caller may send *`,
     );
   }
   const schema = memberOf(parameter, "schema");
-  if (sizeOf(schema) !== 1 || textOf(memberOf(schema, "type")) !== "string") {
+  if (sizeOf(schema) !== 1 || textAt(schema, "type") !== "string") {
     reading.problems.push(
       `${where}: the schema of If-Match must be { type: string }, because anything else has no effect`,
     );
@@ -142,8 +143,8 @@ export const checkPathParameter = (
   where: string,
   parameter: Json | undefined,
 ): void => {
-  if (textOf(memberOf(parameter, "in")) !== ParameterPlace.path) {
-    reading.problems.push(`${where}: parameter '${textOf(memberOf(parameter, "name"))}' is not supported`);
+  if (textAt(parameter, "in") !== ParameterPlace.path) {
+    reading.problems.push(`${where}: parameter '${textAt(parameter, "name")}' is not supported`);
   }
 };
 
@@ -186,7 +187,7 @@ const addName = (
   names: string[],
 ): void => {
   const schema = memberOf(memberOf(memberOf(message, "content"), "application/json"), "schema");
-  const reference = textOf(memberOf(isList ? memberOf(schema, "items") : schema, "$ref"));
+  const reference = textAt(isList ? memberOf(schema, "items") : schema, "$ref");
   if (reference.startsWith(SCHEMA_PREFIX)) {
     names.push(reference.slice(SCHEMA_PREFIX.length));
   } else {

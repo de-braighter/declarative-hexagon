@@ -1,6 +1,6 @@
 import type { ValidateFunction } from "ajv";
 import { Ajv2020 } from "ajv/dist/2020.js";
-import { elementsOf, isList, type Json, memberOf, membersOf, textOf } from "./json.ts";
+import { elementTextsOf, isList, type Json, memberOf, membersOf, textAt, textOf } from "./json.ts";
 import { schemaOf } from "./openapi.ts";
 import { WEAVE, yamlOf } from "./yaml-file.ts";
 
@@ -108,7 +108,7 @@ export const weaveFileOf = (file: string): WeaveFile => {
     resources: new Map(
       membersOf(memberOf(tree, "resources")).map(([path, special]) => [path, specialOf(special)]),
     ),
-    hide: elementsOf(memberOf(tree, "hide")).map((entry) => textOf(entry)),
+    hide: elementTextsOf(memberOf(tree, "hide")),
     set: textsOf(memberOf(tree, "set")),
     isContract: memberOf(tree, "contract") === true,
     implements: listOfTexts(memberOf(tree, "implements")),
@@ -135,7 +135,7 @@ const listOfTexts = (value: Json | undefined): readonly string[] => {
   if (value === undefined || value === null) {
     return [];
   }
-  return isList(value) ? value.map((one) => textOf(one)) : [textOf(value)];
+  return isList(value) ? elementTextsOf(value) : [textOf(value)];
 };
 
 const textsOf = (value: Json | undefined): ReadonlyMap<string, string> =>
@@ -162,10 +162,10 @@ const specialOf = (value: Json): Special => ({
 const transitionOf = (value: Json): Transition => {
   const from = memberOf(value, "from");
   return {
-    from: isList(from) ? from.map((state) => textOf(state)) : [textOf(from)],
-    to: textOf(memberOf(value, "to")),
+    from: isList(from) ? elementTextsOf(from) : [textOf(from)],
+    to: textAt(value, "to"),
     set: textsOf(memberOf(value, "set")),
   };
 };
 
-const useOf = (value: Json): Use => ({ use: textOf(memberOf(value, "use")), ...optionalText(value, "at") });
+const useOf = (value: Json): Use => ({ use: textAt(value, "use"), ...optionalText(value, "at") });

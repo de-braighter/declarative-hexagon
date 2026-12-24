@@ -25,7 +25,7 @@ import org.junit.jupiter.api.TestFactory;
 class DeclarationsCasesTest {
   private static final Path ROOT = Path.of("../..").toAbsolutePath().normalize();
   private static final Path CASES = ROOT.resolve("conformance/declarations");
-  // The model holds a decimal as the weave file's reader does, a BigDecimal, so the answer is read the same way.
+  // The model holds a decimal as the weave file's reader does, a BigDecimal, so an answer is read the same way.
   private static final ObjectMapper JSON = new ObjectMapper().enable(SerializationFeature.INDENT_OUTPUT)
       .enable(DeserializationFeature.USE_BIG_DECIMAL_FOR_FLOATS);
   private static final boolean WRITE = Boolean.getBoolean("conformance.write");
@@ -45,7 +45,8 @@ class DeclarationsCasesTest {
       Files.writeString(answerFile, JSON.writeValueAsString(answer) + "\n");
       return;
     }
-    assertEquals(JSON.readTree(answerFile.toFile()), answer);
+    // A decimal of the model, such as minLength: 1.0, is written as 1, so the answer is compared as it reads back.
+    assertEquals(JSON.readTree(answerFile.toFile()), JSON.readTree(JSON.writeValueAsString(answer)));
   }
 
   /** The model and the sorted problems, or that the weave file is refused for its form. */

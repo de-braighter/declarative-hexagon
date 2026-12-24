@@ -1,7 +1,9 @@
 import { readFileSync } from "node:fs";
 import { type Document, isAlias, isMap, isScalar, isSeq, type Node, parseDocument, visit } from "yaml";
+import { bigDecimalTextOf, doubleTextOf } from "./decimal-text.ts";
 import type { Json, JsonObject } from "./json.ts";
-import { plainValueOf, UnreadableScalar } from "./yaml-scalar.ts";
+import { noteWritten, objectOfMembers } from "./written.ts";
+import { isDecimal, plainValueOf, UnreadableScalar } from "./yaml-scalar.ts";
 
 /** A file that cannot be read as YAML, or that holds a key twice at one place. Only its text is known. */
 export class Unreadable extends Error {
@@ -14,14 +16,16 @@ export interface Reading {
   readonly isStrict: boolean;
   /** Whether an alias stands for what its anchor holds; otherwise for the anchor's name, as Jackson reads it. */
   readonly expandsAliases: boolean;
+  /** Whether a decimal is a BigDecimal, as Jackson holds it with USE_BIG_DECIMAL_FOR_FLOATS; otherwise a double. */
+  readonly holdsDecimalsExactly: boolean;
 }
 
 /** A contract of OpenAPI: strict, and an alias stands for what it names. */
-export const CONTRACT: Reading = { isStrict: true, expandsAliases: true };
+export const CONTRACT: Reading = { isStrict: true, expandsAliases: true, holdsDecimalsExactly: true };
 /** A weave file: strict, and an alias is the name of its anchor. */
-export const WEAVE: Reading = { isStrict: true, expandsAliases: false };
+export const WEAVE: Reading = { isStrict: true, expandsAliases: false, holdsDecimalsExactly: true };
 /** A contract of AsyncAPI: of a key twice the last counts, and an alias is the name of its anchor. */
-export const MESSAGES: Reading = { isStrict: false, expandsAliases: false };
+export const MESSAGES: Reading = { isStrict: false, expandsAliases: false, holdsDecimalsExactly: false };
 
 /** Reads a YAML or JSON file, or throws Unreadable. */
 export const yamlOf = (file: string, reading: Reading = CONTRACT): Json => {
@@ -80,28 +84,65 @@ const collectionOf = (walk: Walk, node: Node): Json => {
     throw new Unreadable(`${walk.file}: an alias stands for something around it`);
   }
   walk.around.add(node);
-  const json = isSeq(node) ? node.items.map((item) => jsonOf(walk, item)) : objectOf(walk, node);
+  const json = isSeq(node) ? listOf(walk, node.items) : objectOf(walk, node);
   walk.around.delete(node);
   return json;
 };
 
-/** A key stays the text it is written as, unless an alias made the Java build resolve the whole file. */
+const listOf = (walk: Walk, items: readonly unknown[]): readonly Json[] => {
+  const list = items.map((item) => jsonOf(walk, item));
+  const decimalTexts = new Map<string, string>();
+  for (const [position, item] of items.entries()) {
+    noteDecimal(walk, decimalTexts, String(position), item);
+  }
+  noteWritten(list, { names: [], decimalTexts });
+  return list;
+};
+
+/**
+ * A key stays the text it is written as, unless an alias made the Java build resolve the whole file. The names
+ * keep the order of the file, and of a key twice the last value counts at the place of the first.
+ */
 const objectOf = (walk: Walk, node: Node): JsonObject => {
-  const object: Record<string, Json> = {};
+  const valuesByName = new Map<string, Json>();
+  const decimalTexts = new Map<string, string>();
   for (const pair of isMap(node) ? node.items : []) {
     const name = nameOf(walk, pair.key);
-    if (walk.reading.isStrict && Object.hasOwn(object, name)) {
+    if (walk.reading.isStrict && valuesByName.has(name)) {
       throw new Unreadable(`${walk.file}: has '${name}' twice at the same place`);
     }
-    object[name] = jsonOf(walk, pair.value);
+    valuesByName.set(name, jsonOf(walk, pair.value));
+    decimalTexts.delete(name);
+    noteDecimal(walk, decimalTexts, name, pair.value);
   }
+  const object = objectOfMembers([...valuesByName]);
+  noteWritten(object, { names: [...valuesByName.keys()], decimalTexts });
   return object;
 };
 
+/** Notes the text that Java gives a decimal, which the number of JavaScript cannot tell from a whole one. */
+const noteDecimal = (walk: Walk, decimalTexts: Map<string, string>, key: string, node: unknown): void => {
+  const text = decimalTextOf(walk, node);
+  if (text !== undefined) {
+    decimalTexts.set(key, text);
+  }
+};
+
+/** The text that Java gives a plain scalar written as a decimal, also one that an expanded alias stands for. */
+const decimalTextOf = (walk: Walk, node: unknown): string | undefined => {
+  const real = isAlias(node) && walk.reading.expandsAliases ? node.resolve(walk.document) : node;
+  if (!isScalar(real) || real.type !== "PLAIN" || !isDecimal(String(real.value))) {
+    return undefined;
+  }
+  const literal = String(real.value).replaceAll("_", "");
+  return walk.reading.holdsDecimalsExactly ? bigDecimalTextOf(literal) : doubleTextOf(Number(literal));
+};
+
+/** A key as Java names it: in a file it resolves node by node, a key written as 100.0 is named 1E+2. */
 const nameOf = (walk: Walk, key: unknown): string => {
   if (walk.reading.expandsAliases && hasAliases(walk.document)) {
     const value = jsonOf(walk, key);
-    return value === null ? "null" : String(value);
+    return decimalTextOf(walk, key) ?? (value === null ? "null" : String(value));
   }
   return isScalar(key) ? String(key.value) : String(jsonOf(walk, key));
 };

@@ -1,7 +1,7 @@
 import type { Access } from "./access.ts";
 import { type ContractReading, listText, targetOf } from "./contract-document.ts";
 import { answersTag, changesItem, type Input, propertiesOf, withComponents } from "./contract-operation.ts";
-import { isObject, isTrue, type Json, type JsonObject, memberOf, membersOf, textOf } from "./json.ts";
+import { isObject, isTrueAt, type Json, type JsonObject, memberOf, membersOf, textAt } from "./json.ts";
 import { type OperationSet, Operations, segmentOf } from "./operation.ts";
 
 /** The protection against changes by several callers at once, as the contract declares it. */
@@ -57,7 +57,7 @@ export const entryOf = (
   const schema = schemaOf(reading, name);
   const properties = propertiesOf(reading, schema);
   const id = properties.get("id");
-  if (id === undefined || !isTrue(memberOf(id, "readOnly")) || textOf(memberOf(id, "type")) !== "string") {
+  if (id === undefined || !isTrueAt(id, "readOnly") || textAt(id, "type") !== "string") {
     reading.problems.push(`${path}: the item schema needs a read-only string property 'id'`);
     return undefined;
   }

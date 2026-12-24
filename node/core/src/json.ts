@@ -1,3 +1,5 @@
+import { writtenOf } from "./written.ts";
+
 /** A value of JSON, as a contract or a weave file holds it once it is read. */
 export type Json = null | boolean | number | string | readonly Json[] | JsonObject;
 
@@ -14,9 +16,32 @@ export const isList = (value: Json | undefined): value is readonly Json[] => Arr
 export const memberOf = (value: Json | undefined, name: string): Json | undefined =>
   isObject(value) && Object.hasOwn(value, name) ? value[name] : undefined;
 
-/** The members of an object in their order, or none for anything else. */
-export const membersOf = (value: Json | undefined): readonly (readonly [string, Json])[] =>
-  isObject(value) ? Object.entries(value) : [];
+/** The members of an object in the order of its file, or none for anything else. */
+export const membersOf = (value: Json | undefined): readonly (readonly [string, Json])[] => {
+  if (!isObject(value)) {
+    return [];
+  }
+  const { names } = writtenOf(value);
+  return names.length > 0 ? names.map((name) => [name, value[name] ?? null] as const) : Object.entries(value);
+};
+
+/** The text of a member, or of an element by its position, as Jackson's asText gives it, a decimal's included. */
+export const textAt = (value: Json | undefined, key: string | number): string => {
+  const decimalText =
+    isObject(value) || isList(value) ? writtenOf(value).decimalTexts.get(String(key)) : undefined;
+  if (decimalText !== undefined) {
+    return decimalText;
+  }
+  return textOf(isList(value) ? value[Number(key)] : memberOf(value, String(key)));
+};
+
+/** The texts of a list's elements, as Jackson's asText gives them. */
+export const elementTextsOf = (value: Json | undefined): readonly string[] =>
+  isList(value) ? value.map((_element, position) => textAt(value, position)) : [];
+
+/** Whether a member holds true, as isTrue reads it; a decimal, such as 1.0, never holds true in Java. */
+export const isTrueAt = (value: Json | undefined, name: string): boolean =>
+  !(isObject(value) && writtenOf(value).decimalTexts.has(name)) && isTrue(memberOf(value, name));
 
 /** The elements of a list, or none for anything else. */
 export const elementsOf = (value: Json | undefined): readonly Json[] => (isList(value) ? value : []);
@@ -63,3 +88,31 @@ export const valueAt = (value: Json | undefined, pointer: string): Json | undefi
 
 const stepInto = (value: Json | undefined, token: string): Json | undefined =>
   isList(value) ? value[Number(token)] : memberOf(value, token);
+
+/**
+ * Whether two values are equal as Jackson's JsonNode.equals tells them: the order of an object's names does not
+ * count, but a decimal is never equal to a whole number, so enum: [1.0] differs from enum: [1].
+ */
+export const isSameJson = (first: Json | undefined, second: Json | undefined): boolean =>
+  comparableOf(first) === comparableOf(second);
+
+const comparableOf = (value: Json | undefined): string => {
+  if (isList(value)) {
+    return `[${value.map((element, position) => comparableAt(value, position, element)).join(",")}]`;
+  }
+  if (isObject(value)) {
+    const members = [...membersOf(value)].sort(([first], [second]) => (first < second ? -1 : 1));
+    return `{${members.map(([name, member]) => `${JSON.stringify(name)}:${comparableAt(value, name, member)}`).join(",")}}`;
+  }
+  return value === undefined ? "missing" : JSON.stringify(value);
+};
+
+const comparableAt = (holder: Json, key: string | number, member: Json): string => {
+  const isDecimalMember =
+    (isObject(holder) || isList(holder)) && writtenOf(holder).decimalTexts.has(String(key));
+  return isDecimalMember ? `decimal ${textAt(holder, key)}` : comparableOf(member);
+};
+
+/** Whether a member, or an element by its position, is written as a decimal, such as 1.0. */
+export const isDecimalAt = (value: Json | undefined, key: string | number): boolean =>
+  (isObject(value) || isList(value)) && writtenOf(value).decimalTexts.has(String(key));

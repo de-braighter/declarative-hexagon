@@ -1,5 +1,6 @@
 import { basename, dirname, resolve } from "node:path";
-import { isList, isObject, type Json, type JsonObject, memberOf, valueAt } from "./json.ts";
+import { isList, isObject, type Json, type JsonObject, memberOf, membersOf, valueAt } from "./json.ts";
+import { listOfElements, objectOfMembers } from "./written.ts";
 import { Unreadable } from "./yaml-file.ts";
 
 /** Reads one file of contracts. It throws Unreadable where it cannot. */
@@ -44,7 +45,10 @@ interface Inlining {
 
 const inline = (inlining: Inlining, file: string, value: Json): Json => {
   if (isList(value)) {
-    return value.map((element) => inline(inlining, file, element));
+    return listOfElements(
+      value.map((element) => inline(inlining, file, element)),
+      value,
+    );
   }
   if (!isObject(value)) {
     return value;
@@ -54,9 +58,8 @@ const inline = (inlining: Inlining, file: string, value: Json): Json => {
     if (typeof reference === "string") {
       checkOwn(inlining, file, reference);
     }
-    return Object.fromEntries(
-      Object.entries(value).map(([name, member]) => [name, inline(inlining, file, member)]),
-    );
+    const members = membersOf(value).map(([name, member]) => [name, inline(inlining, file, member)] as const);
+    return objectOfMembers(members, value);
   }
   return follow(inlining, file, value, reference);
 };

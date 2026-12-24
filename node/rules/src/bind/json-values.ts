@@ -1,4 +1,4 @@
-import type { Entry, Json } from "@de-braighter/hexagon-core";
+import { textAt as coreTextAt, type Entry, isTrueAt, type Json } from "@de-braighter/hexagon-core";
 import { InvalidRule } from "../invalid.ts";
 import { Rational } from "../rational.ts";
 import { Kind } from "../type.ts";
@@ -28,17 +28,11 @@ export function textOfJson(value: Json | undefined): string {
   return value === null ? "null" : "";
 }
 
-export const textAt = (value: Json | undefined, name: string): string => textOfJson(jsonAt(value, name));
+/** As Jackson's asText of a member, a decimal written as 1.0 included. */
+export const textAt = (value: Json | undefined, key: string | number): string => coreTextAt(value, key);
 
-/** As Jackson's asBoolean: true, the text "true", or an integer other than 0. */
-export function isBooleanAt(value: Json | undefined, name: string): boolean {
-  const member = jsonAt(value, name);
-  return (
-    member === true ||
-    (typeof member === "string" && member.trim() === "true") ||
-    (typeof member === "number" && Number.isInteger(member) && member !== 0)
-  );
-}
+/** As Jackson's asBoolean: true, the text "true", or a whole number other than 0, which 1.0 is not. */
+export const isBooleanAt = (value: Json | undefined, name: string): boolean => isTrueAt(value, name);
 
 const INT_BITS = 32;
 const DIGITS = /^[+-]?[0-9]+$/;
@@ -93,6 +87,12 @@ export function kindOf(fact: Json): Kind {
     return Kind.boolean;
   }
   return typeof fact === "number" && Number.isInteger(fact) ? Kind.integer : Kind.number;
+}
+
+/** The member of a holder as a rule value; a number by the text of its file, so 24.000000000000000001 stays exact. */
+export function scalarAt(holder: Json | undefined, name: string): Value {
+  const value = jsonAt(holder, name);
+  return typeof value === "number" ? Rational.parse(textAt(holder, name)) : scalarOf(value);
 }
 
 /** A scalar of the contract or the weave file as a rule value, as Java's RuleBinding.scalar reads it. */

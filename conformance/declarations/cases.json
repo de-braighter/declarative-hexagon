@@ -1393,6 +1393,223 @@
         "weave": "example/versioned-renewal/weave.yaml"
       },
       "answer": "answers/versioned-renewal.json"
+    },
+    {
+      "name": "reader: int-keys: names that look like integers are judged in the order of the file",
+      "input": {
+        "weave": "conformance/declarations/fixtures/reader/int-keys/weave.yaml"
+      },
+      "answer": "answers/reader-int-keys.json"
+    },
+    {
+      "name": "reader: proto-hook: a hook named __proto__ is a hook like any other",
+      "input": {
+        "weave": "conformance/declarations/fixtures/reader/proto-hook/weave.yaml"
+      },
+      "answer": "answers/reader-proto-hook.json"
+    },
+    {
+      "name": "reader: proto-store: a property named __proto__ is a property like any other",
+      "input": {
+        "weave": "conformance/declarations/fixtures/reader/proto-store/weave.yaml"
+      },
+      "answer": "answers/reader-proto-store.json"
+    },
+    {
+      "name": "reader: readonly-decimal: readOnly: 1.0 is no true, as a decimal is never true",
+      "input": {
+        "weave": "conformance/declarations/fixtures/reader/readonly-decimal/weave.yaml"
+      },
+      "answer": "answers/reader-readonly-decimal.json"
+    },
+    {
+      "name": "reader: readonly-integer: readOnly: 1 is true, as a whole number other than 0",
+      "input": {
+        "weave": "conformance/declarations/fixtures/reader/readonly-integer/weave.yaml"
+      },
+      "answer": "answers/reader-readonly-integer.json"
+    },
+    {
+      "name": "reader: context-decimal: a context fact 24.0 is a decimal, not an integer",
+      "input": {
+        "weave": "conformance/declarations/fixtures/reader/context-decimal/weave.yaml"
+      },
+      "answer": "answers/reader-context-decimal.json"
+    },
+    {
+      "name": "reader: context-huge: a context fact of 20 digits keeps every digit",
+      "input": {
+        "weave": "conformance/declarations/fixtures/reader/context-huge/weave.yaml"
+      },
+      "answer": "answers/reader-context-huge.json"
+    },
+    {
+      "name": "reader: enum-decimal: states written as decimals keep the text Java gives them",
+      "input": {
+        "weave": "conformance/declarations/fixtures/reader/enum-decimal/weave.yaml"
+      },
+      "answer": "answers/reader-enum-decimal.json"
+    },
+    {
+      "name": "reader: alias-propname: a property named by an alias keeps the anchor's text",
+      "input": {
+        "weave": "conformance/declarations/fixtures/reader/alias-propname/weave.yaml"
+      },
+      "answer": "answers/reader-alias-propname.json"
+    },
+    {
+      "name": "reader: alias-key: a key written as 100.0 in a file with aliases is named 1E+2",
+      "input": {
+        "weave": "conformance/declarations/fixtures/reader/alias-key/weave.yaml"
+      },
+      "answer": "answers/reader-alias-key.json"
+    },
+    {
+      "name": "reader: alias-readonly: readOnly by an alias to 1.0 is no true",
+      "input": {
+        "weave": "conformance/declarations/fixtures/reader/alias-readonly/weave.yaml"
+      },
+      "answer": "answers/reader-alias-readonly.json"
+    },
+    {
+      "name": "reader: alias-readonly-int: readOnly by an alias to 1 is true",
+      "input": {
+        "weave": "conformance/declarations/fixtures/reader/alias-readonly-int/weave.yaml"
+      },
+      "answer": "answers/reader-alias-readonly-int.json"
+    },
+    {
+      "name": "reader: enum-compare: enum [1.0] and enum [1] differ, as JsonNode.equals tells a decimal from a whole number",
+      "input": {
+        "weave": "conformance/declarations/fixtures/reader/enum-compare/weave.yaml"
+      },
+      "answer": "answers/reader-enum-compare.json"
+    },
+    {
+      "name": "reader: enum-compare-same: enum [1.0] and enum [1.00] are the same",
+      "input": {
+        "weave": "conformance/declarations/fixtures/reader/enum-compare-same/weave.yaml"
+      },
+      "answer": "answers/reader-enum-compare-same.json"
+    },
+    {
+      "name": "reader: hide-e3: e3 is a text, not a number",
+      "input": {
+        "weave": "conformance/declarations/fixtures/reader/hide-e3/weave.yaml"
+      },
+      "answer": "answers/reader-hide-e3.json"
+    },
+    {
+      "name": "reader: hide-plain: a plain text in hide",
+      "input": {
+        "weave": "conformance/declarations/fixtures/reader/hide-plain/weave.yaml"
+      },
+      "answer": "answers/reader-hide-plain.json"
+    },
+    {
+      "name": "reader: param-name: a parameter named 100.0 is named 1E+2",
+      "input": {
+        "weave": "conformance/declarations/fixtures/reader/param-name/weave.yaml"
+      },
+      "answer": "answers/reader-param-name.json"
+    },
+    {
+      "name": "reader: param-name-path: a path parameter named 100.0 is named 1E+2",
+      "input": {
+        "weave": "conformance/declarations/fixtures/reader/param-name-path/weave.yaml"
+      },
+      "answer": "answers/reader-param-name-path.json"
+    },
+    {
+      "name": "reader: security-roles: roles written as decimals",
+      "input": {
+        "weave": "conformance/declarations/fixtures/reader/security-roles/weave.yaml"
+      },
+      "answer": "answers/reader-security-roles.json"
+    },
+    {
+      "name": "reader: title-decimal: a title 100.0 is the text 1E+2",
+      "input": {
+        "weave": "conformance/declarations/fixtures/reader/title-decimal/weave.yaml"
+      },
+      "answer": "answers/reader-title-decimal.json"
+    },
+    {
+      "name": "reader: title-e: a title E10 is a text",
+      "input": {
+        "weave": "conformance/declarations/fixtures/reader/title-e/weave.yaml"
+      },
+      "answer": "answers/reader-title-e.json"
+    },
+    {
+      "name": "reader: bounded-plain: a bound of 48 fits a rule input of at most 48",
+      "input": {
+        "weave": "conformance/declarations/fixtures/reader/bounded-plain/weave.yaml"
+      },
+      "answer": "answers/reader-bounded-plain.json"
+    },
+    {
+      "name": "reader: bounded-precise: a bound of 48.00000000000000001 is more than 48",
+      "input": {
+        "weave": "conformance/declarations/fixtures/reader/bounded-precise/weave.yaml"
+      },
+      "answer": "answers/reader-bounded-precise.json"
+    },
+    {
+      "name": "reader: check-decimal: an example value of 24.0",
+      "input": {
+        "weave": "conformance/declarations/fixtures/reader/check-decimal/weave.yaml"
+      },
+      "answer": "answers/reader-check-decimal.json"
+    },
+    {
+      "name": "reader: check-huge: an example value of 20 digits",
+      "input": {
+        "weave": "conformance/declarations/fixtures/reader/check-huge/weave.yaml"
+      },
+      "answer": "answers/reader-check-huge.json"
+    },
+    {
+      "name": "reader: check-precise: an example value of 24.000000000000000001 is no whole number",
+      "input": {
+        "weave": "conformance/declarations/fixtures/reader/check-precise/weave.yaml"
+      },
+      "answer": "answers/reader-check-precise.json"
+    },
+    {
+      "name": "reader: logic-context-decimal: a JsonLogic context fact of 24.0",
+      "input": {
+        "weave": "conformance/declarations/fixtures/reader/logic-context-decimal/weave.yaml"
+      },
+      "answer": "answers/reader-logic-context-decimal.json"
+    },
+    {
+      "name": "reader: logic-context-int: a JsonLogic context fact of 24",
+      "input": {
+        "weave": "conformance/declarations/fixtures/reader/logic-context-int/weave.yaml"
+      },
+      "answer": "answers/reader-logic-context-int.json"
+    },
+    {
+      "name": "reader: minlength-decimal: a minLength written as a decimal",
+      "input": {
+        "weave": "conformance/declarations/fixtures/reader/minlength-decimal/weave.yaml"
+      },
+      "answer": "answers/reader-minlength-decimal.json"
+    },
+    {
+      "name": "reader: store-proto-order: a property named __proto__ among others, in the order of the file",
+      "input": {
+        "weave": "conformance/declarations/fixtures/reader/store-proto-order/weave.yaml"
+      },
+      "answer": "answers/reader-store-proto-order.json"
+    },
+    {
+      "name": "reader: sexagesimal: a float in base 60 such as 1:30.5 refuses the file",
+      "input": {
+        "weave": "conformance/declarations/fixtures/reader/sexagesimal/weave.yaml"
+      },
+      "answer": "answers/reader-sexagesimal.json"
     }
   ]
 }
