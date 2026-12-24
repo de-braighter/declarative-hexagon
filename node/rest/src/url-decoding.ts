@@ -8,7 +8,7 @@ const ESCAPE_LENGTH = 3;
  * A text of a URL with its escapes decoded, as Java decodes it: each run of %xx is bytes of UTF-8. A form, such as
  * a query string, also reads a plus as a space. A broken escape throws, as it does in Java.
  */
-export const decodedOf = (text: string, isForm: boolean): string => {
+export const textOfEscapes = (text: string, isForm: boolean): string => {
   let decoded = "";
   let position = 0;
   while (position < text.length) {

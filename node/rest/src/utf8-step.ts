@@ -14,8 +14,11 @@ export const CONTINUATION = 0x80;
 export const SIX_BITS = 0x3f;
 export const BITS = 6;
 
+/** How many bytes a character of UTF-8 takes, by the count of them. */
+export const Bytes = { one: 1, two: 2, three: 3, four: 4 } as const;
+
 export const isContinuation = (byte: number | undefined): boolean =>
   byte !== undefined && (byte & CONTINUATION_MASK) === CONTINUATION;
 
-export const replacedOf = (next: number, isLast = false): Step =>
+export const replacementStepOf = (next: number, isLast = false): Step =>
   isLast ? { text: REPLACEMENT, next, isLast } : { text: REPLACEMENT, next };

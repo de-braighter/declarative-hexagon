@@ -23,7 +23,16 @@ export interface Answer {
 export const ContentType = {
   json: "application/json",
   problem: "application/problem+json",
+  html: "text/html",
 } as const;
+
+/** The methods of HTTP that the endpoint reads by name, as a request line writes them. */
+export const RequestMethod = { get: "GET", head: "HEAD", options: "OPTIONS" } as const;
+export type RequestMethod = (typeof RequestMethod)[keyof typeof RequestMethod];
+
+/** What a browser says in Sec-Fetch-Site of the site that a request comes from. */
+export const FetchSite = { sameOrigin: "same-origin", none: "none" } as const;
+export type FetchSite = (typeof FetchSite)[keyof typeof FetchSite];
 export type ContentType = (typeof ContentType)[keyof typeof ContentType];
 
 /** The headers that the endpoint reads and writes, as HTTP names them. */

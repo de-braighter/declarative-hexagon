@@ -1,0 +1,52 @@
+import { EVERYBODY, type Json, type Resource, SchemaType, textAt, typeOf } from "@de-braighter/hexagon-core";
+
+/** The types of a property that a store of rows can keep, as the Java build's store of SQL names them. */
+const KEPT_TYPES: ReadonlySet<string> = new Set([
+  SchemaType.string,
+  SchemaType.integer,
+  SchemaType.number,
+  SchemaType.boolean,
+]);
+
+/**
+ * The problems for which the Java build does not start an application of these resources, in its words: a
+ * property that no store of rows keeps, and an operation for a person where the application knows nobody.
+ * This build has no sign-in yet, so every operation for a person is such a problem.
+ */
+export const startProblemsOf = (resources: readonly Resource[]): readonly string[] =>
+  resources.flatMap((resource) => [...kindProblemsOf(resource), ...signInProblemsOf(resource)]);
+
+const kindProblemsOf = (resource: Resource): readonly string[] =>
+  [...resource.properties]
+    .filter(([, schema]) => !KEPT_TYPES.has(typeOf(schema)))
+    .map(([name]) => `${resource.path}: property '${name}' is not a string, integer, number or boolean`);
+
+const signInProblemsOf = (resource: Resource): readonly string[] => {
+  const closed = resource.operations
+    .values()
+    .filter((operation) => !(resource.accesses.get(operation.name) ?? EVERYBODY).isOpen)
+    .map((operation) => operation.name);
+  return closed.length === 0
+    ? []
+    : [
+        `${resource.path}: the contract asks for a person, but the application has no sign-in, see [${closed.join(", ")}]`,
+      ];
+};
+
+/**
+ * The formats of the contract that this build does not check yet. Java's validator asserts each of them, so an
+ * application with one would answer differently; this build refuses to start it instead.
+ */
+export const formatRefusalsOf = (resource: Resource): readonly string[] => {
+  const schemas: (readonly [string, Json])[] = [
+    ...resource.properties,
+    ...[...resource.parameters].map(([name, parameter]) => [name, parameter.schema ?? null] as const),
+  ];
+  return schemas
+    .map(([name, schema]) => [name, textAt(schema, "format")] as const)
+    .filter(([, format]) => format !== "" && format !== CHECKED_FORMAT)
+    .map(([name, format]) => `${resource.path}: the format ${format} of '${name}'`);
+};
+
+/** The one format that this build checks, as Java does. */
+const CHECKED_FORMAT = "date";

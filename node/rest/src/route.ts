@@ -58,7 +58,7 @@ const hasAction = (resource: Resource, action: string): boolean =>
   resource.operations.values().some((operation) => operation.isAction && segmentOf(operation) === action);
 
 /** The operations that a route offers, whatever the method. */
-export const offeredOf = (route: Route): readonly Operation[] =>
+export const operationsOfRoute = (route: Route): readonly Operation[] =>
   route.served.resource.operations
     .values()
     .filter((operation) =>

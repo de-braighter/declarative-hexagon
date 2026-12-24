@@ -1,11 +1,11 @@
-import type { Access, Operation } from "@de-braighter/hexagon-core";
+import { type Access, EVERYBODY, type Operation } from "@de-braighter/hexagon-core";
 import { HttpStatus, Problem, tagTextOf, textOfJson } from "@de-braighter/hexagon-flow";
 import { checkBody } from "./body.ts";
 import { invoke } from "./invoke.ts";
 import { checkOrigin } from "./origin.ts";
 import { answerOfProblem, problemAnswerOf } from "./problem-answer.ts";
 import { type Answer, ContentType, Header, type Request } from "./request.ts";
-import { offeredOf, type Route, routeOf, type Served } from "./route.ts";
+import { operationsOfRoute, type Route, routeOf, type Served } from "./route.ts";
 
 /** Speaks HTTP for the woven resources, whatever server receives the requests. */
 export type Endpoint = (request: Request) => Promise<Answer>;
@@ -35,7 +35,7 @@ const answerOf = async (servedByPath: ReadonlyMap<string, Served>, request: Requ
 /** Turns the request into a call, sends it through the hexagon and answers with the result. */
 const dispatch = async (servedByPath: ReadonlyMap<string, Served>, request: Request): Promise<Answer> => {
   const route = routeOf(servedByPath, request.path, "");
-  const offered = offeredOf(route);
+  const offered = operationsOfRoute(route);
   const operation = offered.find((one) => one.method === request.method.toLowerCase());
   if (operation === undefined) {
     const allowed = offered.map((one) => one.method.toUpperCase()).join(", ");
@@ -67,8 +67,6 @@ const dispatch = async (servedByPath: ReadonlyMap<string, Served>, request: Requ
     outcome.answer === undefined ? {} : { contentType: ContentType.json, body: textOfJson(outcome.answer) };
   return { status: operation.status, headers, ...body };
 };
-
-const EVERYBODY: Access = { isOpen: true, alternatives: [] };
 
 const accessOf = (route: Route, operation: Operation): Access =>
   route.served.resource.accesses.get(operation.name) ?? EVERYBODY;

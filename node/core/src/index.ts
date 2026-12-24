@@ -1,4 +1,4 @@
-export type { Access } from "./access.ts";
+export { type Access, EVERYBODY } from "./access.ts";
 export { applicationOf, type ReadApplication } from "./application.ts";
 export type { Channel } from "./channels.ts";
 export type { Entry, Versioning } from "./contract-entry.ts";
@@ -40,7 +40,7 @@ export {
   tracksRevision,
 } from "./resource.ts";
 export { type Bound, type CompileRules, compileNoRules, type RuleFiles, type Rules } from "./rules-port.ts";
-export { typeOf } from "./schema-type.ts";
+export { SchemaType, typeOf } from "./schema-type.ts";
 export { SearchParameter, searchableOf, sortPropertyOf } from "./search-parameters.ts";
 export { Refused, type Special, type Transition, type WeaveFile } from "./weave-file.ts";
 export { noteWritten, objectOfMembers, type Written, withMember, writtenOf } from "./written.ts";

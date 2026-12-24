@@ -5,11 +5,11 @@ import {
   type JsonObject,
   membersOf,
   noteWritten,
+  SchemaType,
   typeOf,
   writtenOf,
 } from "@de-braighter/hexagon-core";
 import {
-  integerTextAt,
   invalidPropertyProblemOf,
   isWholeText,
   numberTextAt,
@@ -36,10 +36,9 @@ export const checkNumbers = (given: JsonObject, known: ReadonlyMap<string, Json>
       throw invalidPropertyProblemOf(name, `has a number of more than ${MOST_DIGITS} digits`);
     }
     const decimal = writtenOf(given).decimalTexts.get(name);
-    if (decimal !== undefined && typeOf(known.get(name)) === "integer") {
+    if (decimal !== undefined && typeOf(known.get(name)) === SchemaType.integer) {
       makeInteger(given, name, decimal);
     }
-    checkLong(given, name, known.get(name));
   }
 };
 
@@ -68,22 +67,4 @@ const makeInteger = (given: JsonObject, name: string, decimal: string): void => 
   const decimalTexts = new Map(written.decimalTexts);
   decimalTexts.delete(name);
   noteWritten(given, { names: written.names, decimalTexts });
-};
-
-/**
- * A whole number beyond a long, which the contract's bounds of 64 bits refuse. A JavaScript number rounds it to
- * the bound itself, so the check of the schema would let it through; the digits decide here instead.
- */
-const checkLong = (given: JsonObject, name: string, declared: Json | undefined): void => {
-  const text = integerTextAt(given, name);
-  if (text === undefined || typeOf(declared) !== "integer") {
-    return;
-  }
-  const integer = BigInt(text);
-  if (integer > MOST_LONG) {
-    throw invalidPropertyProblemOf(name, `must have a maximum value of ${MOST_LONG}`);
-  }
-  if (integer < LEAST_LONG) {
-    throw invalidPropertyProblemOf(name, `must have a minimum value of ${LEAST_LONG}`);
-  }
 };

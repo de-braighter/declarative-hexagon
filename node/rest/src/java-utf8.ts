@@ -1,5 +1,13 @@
 import { stepOfFour, stepOfThree } from "./utf8-long.ts";
-import { BITS, CONTINUATION, isContinuation, replacedOf, SIX_BITS, type Step } from "./utf8-step.ts";
+import {
+  BITS,
+  Bytes,
+  CONTINUATION,
+  isContinuation,
+  replacementStepOf,
+  SIX_BITS,
+  type Step,
+} from "./utf8-step.ts";
 
 const LEAD_OF_TWO = 0xc2;
 const LEAD_OF_THREE = 0xe0;
@@ -40,19 +48,19 @@ const stepOf = (bytes: Uint8Array, position: number): Step => {
   if (lead >= LEAD_OF_FOUR && lead < PAST_LEADS) {
     return stepOfFour(bytes, position, lead);
   }
-  return replacedOf(position + 1);
+  return replacementStepOf(position + 1);
 };
 
 const stepOfTwo = (bytes: Uint8Array, position: number, lead: number): Step => {
   const second = bytes[position + 1];
   if (second === undefined) {
-    return replacedOf(position + 1, true);
+    return replacementStepOf(position + 1, true);
   }
   if (!isContinuation(second)) {
-    return replacedOf(position + 1);
+    return replacementStepOf(position + 1);
   }
   return {
     text: String.fromCharCode(((lead & FIVE_BITS) << BITS) | (second & SIX_BITS)),
-    next: position + 2,
+    next: position + Bytes.two,
   };
 };

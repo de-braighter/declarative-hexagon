@@ -16,6 +16,7 @@ import {
   withExactMember,
   withoutMember,
 } from "@de-braighter/hexagon-flow";
+import { boundMistakesOf, boundsByPropertyOf } from "./exact-bounds.ts";
 import { checkNumbers } from "./numbers.ts";
 import { parametersOf } from "./parameters.ts";
 import { parameterSchemaOf, requestSchemaOf } from "./request-schema.ts";
@@ -23,32 +24,12 @@ import { checkOf } from "./schema-check.ts";
 
 /** The driving adapter of a resource, speaking REST: it checks each call against the contract and hands it on. */
 export const restDelegateOf = (resource: Resource, useCase: Part): Part => {
-  const checkItem = checkOf(requestSchemaOf(resource.schema, resource.properties, new Set()));
+  const itemOf = itemReaderOf(resource);
+  const checkCondition = conditionCheckOf(resource);
   const checkParameters = checkOf(
     parameterSchemaOf(resource.parameters, memberOf(resource.schema, "components")),
   );
   const declaredParameters = declaredParametersOf(resource);
-  /** Clients may send back what they received, but read-only values are not theirs to set. */
-  const itemOf = (body: JsonObject): JsonObject => {
-    checkNumbers(body, resource.properties);
-    checkItem(body);
-    let item = body;
-    for (const [name, schema] of resource.properties) {
-      if (memberOf(schema, "readOnly") === true) {
-        item = withoutMember(item, name);
-      }
-    }
-    return item;
-  };
-  /** Without the header, the caller could overwrite a change without having seen it. */
-  const checkCondition = (call: ItemCall | IdCall): void => {
-    if (call.expected === undefined && resource.versioning.expected) {
-      throw new Problem(
-        HttpStatus.preconditionRequired,
-        "Read the item first, and send its ETag in the header If-Match",
-      );
-    }
-  };
   return {
     list: (call: ListCall) => {
       call.input = {
@@ -74,6 +55,34 @@ export const restDelegateOf = (resource: Resource, useCase: Part): Part => {
     },
   };
 };
+
+/** The item of a body, once the contract accepts it. Clients may send back what they received, but read-only values are not theirs to set. */
+const itemReaderOf = (resource: Resource): ((body: JsonObject) => JsonObject) => {
+  const boundsByProperty = boundsByPropertyOf(resource.properties);
+  const checkItem = checkOf(requestSchemaOf(resource.schema, resource.properties, new Set()), (body) =>
+    isObject(body) ? boundMistakesOf(body, boundsByProperty) : [],
+  );
+  const readOnlyNames = [...resource.properties]
+    .filter(([, schema]) => memberOf(schema, "readOnly") === true)
+    .map(([name]) => name);
+  return (body) => {
+    checkNumbers(body, resource.properties);
+    checkItem(body);
+    return readOnlyNames.reduce(withoutMember, body);
+  };
+};
+
+/** Without the header If-Match, the caller could overwrite a change without having seen it. */
+const conditionCheckOf =
+  (resource: Resource) =>
+  (call: ItemCall | IdCall): void => {
+    if (call.expected === undefined && resource.versioning.expected) {
+      throw new Problem(
+        HttpStatus.preconditionRequired,
+        "Read the item first, and send its ETag in the header If-Match",
+      );
+    }
+  };
 
 /** The declared schema of each parameter that has one, so that a whole decimal can become the integer it declares. */
 const declaredParametersOf = (resource: Resource): ReadonlyMap<string, Json> =>

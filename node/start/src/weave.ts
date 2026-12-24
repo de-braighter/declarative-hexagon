@@ -8,9 +8,10 @@ import {
 import { crudOf, memoryStoreOf } from "@de-braighter/hexagon-flow";
 import { restDelegateOf, type Served } from "@de-braighter/hexagon-rest";
 import { compileRules } from "@de-braighter/hexagon-rules";
+import { formatRefusalsOf, startProblemsOf } from "./start-problems.ts";
 
 /** What the weave file asks of this build, and what it cannot do yet, as texts for the person who starts it. */
-export interface Woven {
+export interface ServedApplication {
   readonly servedByPath: ReadonlyMap<string, Served>;
   /** What the application does that this build leaves out for now, such as sending messages. */
   readonly omissions: readonly string[];
@@ -20,9 +21,13 @@ export interface Woven {
  * The resources of a weave file, each with its parts: REST, the use cases of CRUD and a store in memory. Raises
  * the problems of the files, and refuses what this build cannot serve yet, so nobody takes it for the whole.
  */
-export const wovenOf = (weaveFile: string): Woven => {
+export const servedApplicationOf = (weaveFile: string): ServedApplication => {
   describe(weaveFile, compileRules);
   const application = applicationOf(weaveFile, "", [], compileRules);
+  const problems = startProblemsOf([...application.declarations.resources.values()]);
+  if (problems.length > 0) {
+    throw new Error(`${weaveFile}:\n${problems.map((one) => `- ${one}`).join("\n")}`);
+  }
   const refusals = refusalsOf(application);
   if (refusals.length > 0) {
     throw new Error(
@@ -56,6 +61,7 @@ const resourceRefusalsOf = (resource: Resource): readonly string[] => [
   ...(resource.actions.size > 0 ? [`${resource.path}: actions`] : []),
   ...(resource.hookNames.size > 0 ? [`${resource.path}: hooks`] : []),
   ...(resource.ruleBindings.size > 0 ? [`${resource.path}: rule bindings`] : []),
+  ...formatRefusalsOf(resource),
 ];
 
 const isDefault = (resource: Resource): boolean =>

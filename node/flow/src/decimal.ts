@@ -77,3 +77,18 @@ const sizeOrderOf = (one: Exact, other: Exact): number => {
   }
   return digitsOne < digitsOther ? -1 : 1;
 };
+
+/** Whether a number is a whole multiple of a step, as BigDecimal's remainder answers it, with every digit. */
+export const isMultipleText = (text: string, step: string): boolean => {
+  const value = exactOf(text);
+  const divisor = exactOf(step);
+  if (divisor.digits === "" || value.digits === "") {
+    return value.digits === "";
+  }
+  const shift = value.exponent - divisor.exponent;
+  const dividend = BigInt(value.digits) * (shift > 0 ? TEN ** BigInt(shift) : 1n);
+  const by = BigInt(divisor.digits) * (shift < 0 ? TEN ** BigInt(-shift) : 1n);
+  return dividend % by === 0n;
+};
+
+const TEN = 10n;

@@ -949,9 +949,312 @@
         },
         {
           "method": "GET",
-          "path": "/notes?q=%F0%9F%98%80&sort=title"
+          "path": "/notes?q=%F0%9F%98%80&sort=title&limit=0"
+        },
+        {
+          "method": "GET",
+          "path": "/notes/{1}"
+        },
+        {
+          "method": "GET",
+          "path": "/notes/{2}"
         }
       ]
+    },
+    {
+      "name": "body-bytes",
+      "weave": "conformance/http/fixtures/notes/weave.yaml",
+      "requests": [
+        {
+          "method": "POST",
+          "path": "/notes",
+          "body": "7b227469746c65223a22ff227d",
+          "hex": true
+        },
+        {
+          "method": "POST",
+          "path": "/notes",
+          "body": "7b227469746c65223a22eda080227d",
+          "hex": true
+        },
+        {
+          "method": "POST",
+          "path": "/notes",
+          "body": "7b227469746c65223a22c0af227d",
+          "hex": true
+        },
+        {
+          "method": "POST",
+          "path": "/notes",
+          "body": "7b227469746c65223a22e282227d",
+          "hex": true
+        },
+        {
+          "method": "POST",
+          "path": "/notes",
+          "body": "7b227469746c65223a22f4908080227d",
+          "hex": true
+        },
+        {
+          "method": "POST",
+          "path": "/notes",
+          "body": "7b227469746c65223a22e9227d",
+          "hex": true,
+          "headers": {
+            "Content-Type": "application/json; charset=ISO-8859-1"
+          }
+        },
+        {
+          "method": "POST",
+          "path": "/notes",
+          "body": "7b227469746c65223a22c3a9227d",
+          "hex": true
+        },
+        {
+          "method": "GET",
+          "path": "/notes?sort=title"
+        }
+      ]
+    },
+    {
+      "name": "broken-escapes",
+      "weave": "conformance/http/fixtures/notes/weave.yaml",
+      "requests": [
+        {
+          "raw": "GET /notes/% HTTP/1.1\r\nHost: {host}\r\nConnection: close\r\n\r\n"
+        },
+        {
+          "raw": "GET /notes/%zz HTTP/1.1\r\nHost: {host}\r\nConnection: close\r\n\r\n"
+        },
+        {
+          "raw": "GET /notes/%2 HTTP/1.1\r\nHost: {host}\r\nConnection: close\r\n\r\n"
+        },
+        {
+          "raw": "GET /notes?q=% HTTP/1.1\r\nHost: {host}\r\nConnection: close\r\n\r\n"
+        },
+        {
+          "raw": "GET /notes?q=%zz HTTP/1.1\r\nHost: {host}\r\nConnection: close\r\n\r\n"
+        },
+        {
+          "raw": "GET /notes?%=a HTTP/1.1\r\nHost: {host}\r\nConnection: close\r\n\r\n"
+        }
+      ]
+    },
+    {
+      "name": "request-targets",
+      "weave": "conformance/http/fixtures/notes/weave.yaml",
+      "requests": [
+        {
+          "raw": "GET http://{host}/notes HTTP/1.1\r\nHost: {host}\r\nConnection: close\r\n\r\n"
+        },
+        {
+          "raw": "GET //notes HTTP/1.1\r\nHost: {host}\r\nConnection: close\r\n\r\n"
+        },
+        {
+          "raw": "GET /notes HTTP/1.1\r\nHost: {host}\r\nHost: {host}\r\nConnection: close\r\n\r\n"
+        },
+        {
+          "raw": "GET /notes HTTP/1.1\r\nConnection: close\r\n\r\n"
+        },
+        {
+          "raw": "OPTIONS * HTTP/1.1\r\nHost: {host}\r\nConnection: close\r\n\r\n"
+        },
+        {
+          "raw": "GET notes HTTP/1.1\r\nHost: {host}\r\nConnection: close\r\n\r\n"
+        },
+        {
+          "raw": "GET /notes HTTP/1.0\r\nConnection: close\r\n\r\n"
+        },
+        {
+          "raw": "GET /notes/ HTTP/1.1\r\nHost: {host}\r\nConnection: close\r\n\r\n"
+        },
+        {
+          "raw": "GET /notes/a[b HTTP/1.1\r\nHost: {host}\r\nConnection: close\r\n\r\n"
+        },
+        {
+          "raw": "GET /notes/a|b HTTP/1.1\r\nHost: {host}\r\nConnection: close\r\n\r\n"
+        },
+        {
+          "raw": "GET /notes/a{b HTTP/1.1\r\nHost: {host}\r\nConnection: close\r\n\r\n"
+        },
+        {
+          "raw": "GET /notes/a^b HTTP/1.1\r\nHost: {host}\r\nConnection: close\r\n\r\n"
+        },
+        {
+          "raw": "GET /notes/a`b HTTP/1.1\r\nHost: {host}\r\nConnection: close\r\n\r\n"
+        },
+        {
+          "raw": "GET /notes/a\"b HTTP/1.1\r\nHost: {host}\r\nConnection: close\r\n\r\n"
+        },
+        {
+          "raw": "GET /notes/a%20b HTTP/1.1\r\nHost: {host}\r\nConnection: close\r\n\r\n"
+        },
+        {
+          "raw": "GET /notes/a#b HTTP/1.1\r\nHost: {host}\r\nConnection: close\r\n\r\n"
+        },
+        {
+          "raw": "GET /notes?q=a[b HTTP/1.1\r\nHost: {host}\r\nConnection: close\r\n\r\n"
+        },
+        {
+          "raw": "GET /notes/a\\b HTTP/1.1\r\nHost: {host}\r\nConnection: close\r\n\r\n"
+        },
+        {
+          "raw": "GET /notes?q=a%2 HTTP/1.1\r\nHost: {host}\r\nConnection: close\r\n\r\n"
+        },
+        {
+          "raw": "GET http://{host} HTTP/1.1\r\nHost: {host}\r\nConnection: close\r\n\r\n"
+        },
+        {
+          "raw": "GET http://{host}?q=a HTTP/1.1\r\nHost: {host}\r\nConnection: close\r\n\r\n"
+        }
+      ]
+    },
+    {
+      "name": "huge-exponents",
+      "weave": "conformance/http/fixtures/notes/weave.yaml",
+      "requests": [
+        {
+          "method": "POST",
+          "path": "/notes",
+          "body": "{\"title\":\"a\",\"price\":1e9999999999}"
+        },
+        {
+          "method": "POST",
+          "path": "/notes",
+          "body": "{\"title\":\"a\",\"price\":1e-9999999999}"
+        },
+        {
+          "method": "POST",
+          "path": "/notes",
+          "body": "{\"title\":\"a\",\"rank\":1e9999999999}"
+        },
+        {
+          "method": "POST",
+          "path": "/notes",
+          "body": "{\"title\":\"a\",\"price\":1E2147483648}"
+        }
+      ]
+    },
+    {
+      "name": "long-bounds",
+      "weave": "conformance/http/fixtures/notes/weave.yaml",
+      "requests": [
+        {
+          "method": "POST",
+          "path": "/notes",
+          "body": "{\"title\":\"a\",\"rank\":9223372036854775808}"
+        },
+        {
+          "method": "POST",
+          "path": "/notes",
+          "body": "{\"title\":\"a\",\"rank\":-9223372036854775809}"
+        },
+        {
+          "method": "POST",
+          "path": "/notes",
+          "body": "{\"title\":\"a\",\"rank\":-9223372036854775808}"
+        },
+        {
+          "method": "GET",
+          "path": "/notes?rank=9223372036854775808"
+        }
+      ]
+    },
+    {
+      "name": "exact-bounds",
+      "weave": "conformance/http/fixtures/bounds/weave.yaml",
+      "requests": [
+        {
+          "method": "POST",
+          "path": "/parcels",
+          "body": "{\"total\":-1e-400}"
+        },
+        {
+          "method": "POST",
+          "path": "/parcels",
+          "body": "{\"total\":-0}"
+        },
+        {
+          "method": "POST",
+          "path": "/parcels",
+          "body": "{\"total\":0.0}"
+        },
+        {
+          "method": "POST",
+          "path": "/parcels",
+          "body": "{\"total\":-0.0000000000000000000001}"
+        },
+        {
+          "method": "POST",
+          "path": "/parcels",
+          "body": "{\"weight\":0.07}"
+        },
+        {
+          "method": "POST",
+          "path": "/parcels",
+          "body": "{\"weight\":0.1000000000000000000001}"
+        },
+        {
+          "method": "POST",
+          "path": "/parcels",
+          "body": "{\"weight\":99.99}"
+        },
+        {
+          "method": "POST",
+          "path": "/parcels",
+          "body": "{\"weight\":100}"
+        },
+        {
+          "method": "POST",
+          "path": "/parcels",
+          "body": "{\"weight\":99.999999999999999999}"
+        },
+        {
+          "method": "POST",
+          "path": "/parcels",
+          "body": "{\"count\":0}"
+        },
+        {
+          "method": "POST",
+          "path": "/parcels",
+          "body": "{\"count\":2}"
+        },
+        {
+          "method": "POST",
+          "path": "/parcels",
+          "body": "{\"count\":3}"
+        },
+        {
+          "method": "POST",
+          "path": "/parcels",
+          "body": "{\"count\":10}"
+        },
+        {
+          "method": "POST",
+          "path": "/parcels",
+          "body": "{\"count\":12}"
+        },
+        {
+          "method": "POST",
+          "path": "/parcels",
+          "body": "{\"count\":4.0}"
+        },
+        {
+          "method": "POST",
+          "path": "/parcels",
+          "body": "{\"count\":1e1}"
+        }
+      ]
+    },
+    {
+      "name": "unsupported-kinds",
+      "weave": "conformance/http/fixtures/kinds/weave.yaml",
+      "refused": true
+    },
+    {
+      "name": "closed-without-sign-in",
+      "weave": "conformance/http/fixtures/closed/weave.yaml",
+      "refused": true
     }
   ]
 }

@@ -34,8 +34,8 @@ export const jsonOfText = (text: string): Json => {
     if (typeof value !== "number" || source === undefined || !isHolder(this)) {
       return value;
     }
-    if (source.replace(/[^0-9]/g, "").length > MOST_NUMBER_DIGITS) {
-      throw new SyntaxError(`A number of more than ${MOST_NUMBER_DIGITS} digits: ${source.slice(0, 20)}...`);
+    if (source.replace(/[^0-9]/g, "").length > MOST_NUMBER_DIGITS || isScaleBeyondInt(source)) {
+      throw new SyntaxError("A number that Jackson cannot read");
     }
     if (DECIMAL_LITERAL.test(source)) {
       noteText(decimalsByHolder, this, key, bigDecimalTextOf(source));
@@ -59,6 +59,16 @@ const noteText = (
 ): void => {
   textsByHolder.set(holder, (textsByHolder.get(holder) ?? new Map<string, string>()).set(key, text));
 };
+
+/** The scale of a BigDecimal, its count of places after the point, is an int; Java refuses a text whose scale is beyond. */
+const isScaleBeyondInt = (source: string): boolean => {
+  const [, fraction = "", power = "0"] = /^-?[0-9]*(?:\.([0-9]*))?(?:[eE]([-+]?[0-9]+))?$/.exec(source) ?? [];
+  const scale = BigInt(fraction.length) - BigInt(power);
+  return scale < LEAST_INT || scale > MOST_INT;
+};
+
+const LEAST_INT = -(2n ** 31n);
+const MOST_INT = 2n ** 31n - 1n;
 
 const isHolder = (value: unknown): value is object => typeof value === "object" && value !== null;
 

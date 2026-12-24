@@ -19,6 +19,7 @@ import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.ArrayList;
+import java.util.HexFormat;
 import java.util.List;
 import java.util.Map;
 import java.util.stream.Stream;
@@ -47,6 +48,9 @@ final class HttpCases {
   private static final List<String> RECORDED = List.of("Content-Type", "Allow", "X-Total-Count", "Cache-Control", "WWW-Authenticate");
   /** A created item's id, which the build chooses, stands in the answers as {1}, {2} and so on. */
   private static final String ID = "id";
+  /** The member of an answer that names the problems for which the application does not start. */
+  private static final String REFUSED = "refused";
+  private static final String PROBLEM = "- ";
 
   private HttpCases() {}
 
@@ -58,17 +62,17 @@ final class HttpCases {
   }
 
   private static void run(Starter starter, JsonNode testCase, boolean write) throws Exception {
-    ArrayNode answers = JSON.createArrayNode();
-    try (Started started = starter.start(ROOT.resolve(testCase.path("weave").asText()))) {
-      List<String> ids = new ArrayList<>();
-      for (JsonNode request : testCase.path("requests")) answers.add(answerOf(started.uri(), request, ids));
-    }
+    JsonNode answers = answersOf(starter, testCase);
     Path file = CASES.resolve("answers").resolve(testCase.path("name").asText() + ".json");
     if (write) {
       Files.writeString(file, JSON.writeValueAsString(answers) + "\n");
       return;
     }
     JsonNode expected = JSON.readTree(file.toFile());
+    if (expected.has(REFUSED) || answers.has(REFUSED)) {
+      assertEquals(expected, answers);
+      return;
+    }
     for (int position = 0; position < expected.size(); position++) {
       JsonNode request = testCase.path("requests").path(position);
       assertEquals(comparable(expected.path(position), request), comparable(answers.path(position), request),
@@ -77,13 +81,46 @@ final class HttpCases {
     assertEquals(expected.size(), answers.size());
   }
 
+  /** The answers to the requests of a case, or the problems for which the application does not start. */
+  private static JsonNode answersOf(Starter starter, JsonNode testCase) throws Exception {
+    Path weave = ROOT.resolve(testCase.path("weave").asText());
+    if (testCase.path("refused").asBoolean(false)) return refusalOf(starter, weave);
+    ArrayNode answers = JSON.createArrayNode();
+    try (Started started = starter.start(weave)) {
+      List<String> ids = new ArrayList<>();
+      for (JsonNode request : testCase.path("requests")) answers.add(answerOf(started.uri(), request, ids));
+    }
+    return answers;
+  }
+
+  /**
+   * The problems that keep an application from starting, sorted, each as the start names it in a line of its own
+   * that begins with "- ". The path of the weave file that heads them differs per machine, so it is left out.
+   */
+  private static JsonNode refusalOf(Starter starter, Path weave) throws Exception {
+    try (Started started = starter.start(weave)) {
+      return JSON.createObjectNode().put(REFUSED, "the application started");
+    } catch (IOException | RuntimeException refusal) {
+      ArrayNode problems = JSON.createObjectNode().putArray(REFUSED);
+      String text = String.valueOf(refusal.getMessage());
+      text.lines().filter(line -> line.startsWith(PROBLEM)).map(line -> line.substring(PROBLEM.length())).sorted()
+          .forEach(problems::add);
+      return JSON.createObjectNode().set(REFUSED, problems);
+    }
+  }
+
   private static ObjectNode answerOf(URI base, JsonNode request, List<String> ids) throws IOException, InterruptedException {
+    if (request.has("raw")) return RawRequests.answerOf(base, request.path("raw").asText(), JSON);
+    return sentAnswerOf(base, request, ids);
+  }
+
+  private static ObjectNode sentAnswerOf(URI base, JsonNode request, List<String> ids) throws IOException, InterruptedException {
     String path = request.path("path").asText();
     for (int number = ids.size(); number > 0; number--) path = path.replace("{" + number + "}", ids.get(number - 1));
     JsonNode body = request.path("body");
     var builder = HttpRequest.newBuilder(URI.create(base.toString().replaceAll("/$", "") + path))
         .method(request.path("method").asText(),
-            body.isMissingNode() ? BodyPublishers.noBody() : BodyPublishers.ofString(body.asText(), StandardCharsets.UTF_8));
+            body.isMissingNode() ? BodyPublishers.noBody() : BodyPublishers.ofByteArray(bytesOf(request)));
     if (!body.isMissingNode() && !request.path("headers").has("Content-Type")) builder.header("Content-Type", "application/json");
     request.path("headers").properties().forEach(header -> builder.header(header.getKey(), header.getValue().asText()));
     HttpResponse<String> response = CLIENT.send(builder.build(), BodyHandlers.ofString(StandardCharsets.UTF_8));
@@ -95,6 +132,13 @@ final class HttpCases {
     for (String name : RECORDED) response.headers().firstValue(name).ifPresent(value -> headers.put(name, value));
     if (!text.isEmpty()) answer.put("body", text);
     return answer;
+  }
+
+  /** A body as the case gives it: a text sent as UTF-8, or with "hex" bytes that are no UTF-8 at all. */
+  private static byte[] bytesOf(JsonNode request) {
+    return request.path("hex").asBoolean(false)
+        ? HexFormat.of().parseHex(request.path("body").asText())
+        : request.path("body").asText().getBytes(StandardCharsets.UTF_8);
   }
 
   private static void rememberId(String text, List<String> ids) throws IOException {

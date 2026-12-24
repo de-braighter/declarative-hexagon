@@ -1,11 +1,11 @@
 import { HttpStatus, Problem } from "@de-braighter/hexagon-flow";
-import { Header, type Request } from "./request.ts";
+import { FetchSite, Header, type Request, RequestMethod } from "./request.ts";
 
 /** The methods that change nothing, so that any site may send them. */
-const SAFE_METHODS: ReadonlySet<string> = new Set(["GET", "HEAD", "OPTIONS"]);
+const SAFE_METHODS: ReadonlySet<string> = new Set(Object.values(RequestMethod));
 
 /** What a browser says of the site a request comes from, in Sec-Fetch-Site, when it is this application. */
-const OWN_SITES: ReadonlySet<string> = new Set(["same-origin", "none"]);
+const OWN_SITES: ReadonlySet<string> = new Set(Object.values(FetchSite));
 
 /** The authority of an origin, such as localhost:8080 of http://localhost:8080, as java.net.URI reads it. */
 const AUTHORITY = /^[A-Za-z][A-Za-z0-9+.-]*:\/\/([^/?#]*)/;

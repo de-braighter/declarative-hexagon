@@ -11,7 +11,7 @@ import {
   textAt,
 } from "./json.ts";
 import { type Operation, Operations } from "./operation.ts";
-import { typeOf } from "./schema-type.ts";
+import { SchemaType, typeOf } from "./schema-type.ts";
 import { withMember } from "./written.ts";
 
 /** The request body of an action. */
@@ -27,7 +27,8 @@ export interface Input {
 export const ParameterPlace = { query: "query", header: "header", path: "path", cookie: "cookie" } as const;
 export type ParameterPlace = (typeof ParameterPlace)[keyof typeof ParameterPlace];
 
-const QUERY_TYPES = new Set(["string", "integer", "number", "boolean"]);
+const { string, integer, number, boolean } = SchemaType;
+const QUERY_TYPES = new Set<string>([string, integer, number, boolean]);
 const SCHEMA_PREFIX = "#/components/schemas/";
 
 /** The properties of a schema by name, each with its reference followed. */
@@ -130,7 +131,7 @@ const checkIfMatch = (reading: ContractReading, where: string, parameter: Json |
     );
   }
   const schema = memberOf(parameter, "schema");
-  if (sizeOf(schema) !== 1 || textAt(schema, "type") !== "string") {
+  if (sizeOf(schema) !== 1 || textAt(schema, "type") !== SchemaType.string) {
     reading.problems.push(
       `${where}: the schema of If-Match must be { type: string }, because anything else has no effect`,
     );

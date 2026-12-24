@@ -29,8 +29,6 @@ export const tableOf = (resource: Resource): Table => {
     item: storedItemOf(resource, item),
     revision: crypto.randomUUID(),
   });
-  const isKnown = (expected: Tags | undefined, row: Row): boolean =>
-    expected === undefined || isAccepted(expected, row.revision);
   return {
     rowsById,
     insert: (item) => {
@@ -42,14 +40,9 @@ export const tableOf = (resource: Resource): Table => {
       rowsById.set(id, rowOf(item));
     },
     write: (call) => {
-      const id = textAt(call.input, "id");
-      const row = rowsById.get(id);
-      const isWritable =
-        row !== undefined &&
-        isKnown(call.expected, row) &&
-        (call.unchanged === undefined || isUnchanged(row.item, call.unchanged));
+      const isWritable = isWritableBy(rowsById, call);
       if (isWritable) {
-        rowsById.set(id, rowOf(call.input));
+        rowsById.set(textAt(call.input, "id"), rowOf(call.input));
       }
       return isWritable;
     },
@@ -57,17 +50,32 @@ export const tableOf = (resource: Resource): Table => {
       const row = rowsById.get(id);
       return row !== undefined && isKnown(expected, row) && rowsById.delete(id);
     },
-    refuse: (expected, id) => {
-      if (expected === undefined) {
-        return;
-      }
-      const now = rowsById.get(id);
-      if (now === undefined) {
-        throw notFoundProblemOf(id);
-      }
-      if (!isAccepted(expected, now.revision)) {
-        throw changedProblemOf();
-      }
-    },
+    refuse: (expected, id) => refuseWrite(rowsById, expected, id),
   };
+};
+
+const isKnown = (expected: Tags | undefined, row: Row): boolean =>
+  expected === undefined || isAccepted(expected, row.revision);
+
+/** Whether the call may replace its row: it is there, the caller knows its revision, and what must stay has. */
+const isWritableBy = (rowsById: ReadonlyMap<string, Row>, call: ItemCall): boolean => {
+  const row = rowsById.get(textAt(call.input, "id"));
+  return (
+    row !== undefined &&
+    isKnown(call.expected, row) &&
+    (call.unchanged === undefined || isUnchanged(row.item, call.unchanged))
+  );
+};
+
+const refuseWrite = (rowsById: ReadonlyMap<string, Row>, expected: Tags | undefined, id: string): void => {
+  if (expected === undefined) {
+    return;
+  }
+  const now = rowsById.get(id);
+  if (now === undefined) {
+    throw notFoundProblemOf(id);
+  }
+  if (!isAccepted(expected, now.revision)) {
+    throw changedProblemOf();
+  }
 };

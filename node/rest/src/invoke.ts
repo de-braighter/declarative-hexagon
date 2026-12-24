@@ -28,7 +28,7 @@ export const invoke = async (route: Route, operation: Operation, request: Reques
   const { resource, adapter } = route.served;
   const id = route.id ?? "";
   // The header is read only where the contract protects the item, as only there it means anything.
-  const expected = (): Tags | undefined =>
+  const expectedTagsOf = (): Tags | undefined =>
     resource.versioning.expected ? tagsOf(request.headers.get(Header.ifMatch)) : undefined;
   switch (operation.name) {
     case Operations.list.name: {
@@ -52,13 +52,13 @@ export const invoke = async (route: Route, operation: Operation, request: Reques
       // The answer has no ETag: RFC 9110 does not allow one here, as the application may have changed the item.
       const call: ItemCall = withExpected(
         callOf(operation, withExactMember(objectOfBody(request.body), "id", id)),
-        expected(),
+        expectedTagsOf(),
       );
       await adapter.update(call);
       return answerOf(call.output);
     }
     case Operations.delete.name: {
-      const call: IdCall = withExpected(callOf(operation, id), expected());
+      const call: IdCall = withExpected(callOf(operation, id), expectedTagsOf());
       await adapter.delete(call);
       return {};
     }

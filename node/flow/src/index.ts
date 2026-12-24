@@ -8,7 +8,7 @@ export {
   type Query,
 } from "./call.ts";
 export { crudOf } from "./crud.ts";
-export { decimalOrderOf, isWholeText, placesOf, plainTextOf } from "./decimal.ts";
+export { decimalOrderOf, isMultipleText, isWholeText, placesOf, plainTextOf } from "./decimal.ts";
 export { jsonOfText, numberTextAt, textOfJson } from "./exact-json.ts";
 export { type Origin, withExactMember, withoutMember } from "./exact-member.ts";
 export { carryIntegerTexts, integerTextAt, noteIntegerText } from "./integer-texts.ts";

@@ -6,6 +6,7 @@ import { Ajv2020 } from "ajv/dist/2020.js";
 import draft04 from "ajv-draft-04";
 import { isDecimalAt, isList, type Json, memberOf, textAt } from "./json.ts";
 import { selfContainedOf } from "./references.ts";
+import { SchemaType } from "./schema-type.ts";
 import { yamlOf } from "./yaml-file.ts";
 
 /** The folder of the schemas that every language shares. */
@@ -64,7 +65,7 @@ const foundTypeOf = (document: Json, place: readonly string[]): string => {
   const key = place.at(-1) ?? "";
   const value = memberOrElementOf(holder, key);
   if (typeof value === "number") {
-    return Number.isInteger(value) && !isDecimalAt(holder, key) ? "integer" : "number";
+    return Number.isInteger(value) && !isDecimalAt(holder, key) ? SchemaType.integer : SchemaType.number;
   }
   if (value === null || value === undefined) {
     return "null";

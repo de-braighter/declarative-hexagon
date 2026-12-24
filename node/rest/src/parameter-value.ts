@@ -1,4 +1,4 @@
-import { bigDecimalTextOf, type Json } from "@de-braighter/hexagon-core";
+import { bigDecimalTextOf, type Json, SchemaType } from "@de-braighter/hexagon-core";
 import { invalidPropertyProblemOf } from "@de-braighter/hexagon-flow";
 
 /** A query parameter as its declared type reads it, and the decimal text a number keeps beside it. */
@@ -19,14 +19,14 @@ const MOST_LONG = 2n ** 63n - 1n;
 /** What arrives over HTTP is text; this is the value of the type that the contract declares. */
 export const parameterValueOf = (name: string, type: string, text: string): ParameterValue => {
   switch (type) {
-    case "integer": {
+    case SchemaType.integer: {
       const long = longOf(name, text);
       const value = Number(long);
       return Number.isSafeInteger(value) ? { value } : { value, integerText: String(long) };
     }
-    case "number":
+    case SchemaType.number:
       return decimalOf(name, text);
-    case "boolean":
+    case SchemaType.boolean:
       return { value: booleanOf(name, text) };
     default:
       return { value: text };
@@ -39,14 +39,14 @@ const mistakeOf = (name: string, type: string): Error =>
 const longOf = (name: string, text: string): bigint => {
   const long = LONG_TEXT.test(text) ? BigInt(text) : undefined;
   if (long === undefined || long < LEAST_LONG || long > MOST_LONG) {
-    throw mistakeOf(name, "integer");
+    throw mistakeOf(name, SchemaType.integer);
   }
   return long;
 };
 
 const decimalOf = (name: string, text: string): ParameterValue => {
   if (!DECIMAL_TEXT.test(text)) {
-    throw mistakeOf(name, "number");
+    throw mistakeOf(name, SchemaType.number);
   }
   return { value: Number(text), decimalText: bigDecimalTextOf(text) };
 };
@@ -55,5 +55,5 @@ const booleanOf = (name: string, text: string): boolean => {
   if (text === "true" || text === "false") {
     return text === "true";
   }
-  throw mistakeOf(name, "boolean");
+  throw mistakeOf(name, SchemaType.boolean);
 };
