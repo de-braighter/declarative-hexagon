@@ -5,22 +5,18 @@
   "context": {
     "day": 99,
     "limit": 24,
-    "word": "A",
-    "record": {
-      "a": 1
-    },
-    "missing": null
+    "word": "A"
   },
   "resources": {
     "/items": {
       "hooks": {
-        "usecase.beforeCreate": "check"
+        "usecase.beforeUpdate": "check"
       },
       "ruleBindings": {
         "check": {
-          "rule": "titled",
+          "rule": "short",
           "inputs": {
-            "title": "proposed.nick"
+            "months": "stored.secret"
           }
         }
       }

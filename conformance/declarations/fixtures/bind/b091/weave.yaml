@@ -12,14 +12,20 @@
       },
       "ruleBindings": {
         "check": {
-          "selector": "V1",
+          "selector": "newAgreement",
           "inputs": {
             "day": "context.day",
             "months": "proposed.months",
             "pause": "proposed.pause"
+          },
+          "store": {
+            "lastEvidence": "evidence",
+            "agreedVersion": "version",
+            "lastRelease": "release"
           }
         }
       }
     }
-  }
+  },
+  "archive": "archive"
 }

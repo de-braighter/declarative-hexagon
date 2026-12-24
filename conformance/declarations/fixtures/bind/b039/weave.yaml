@@ -5,11 +5,7 @@
   "context": {
     "day": 99,
     "limit": 24,
-    "word": "A",
-    "record": {
-      "a": 1
-    },
-    "missing": null
+    "word": "A"
   },
   "resources": {
     "/items": {
@@ -18,9 +14,9 @@
       },
       "ruleBindings": {
         "check": {
-          "rule": "bounded",
+          "rule": "named",
           "inputs": {
-            "months": "proposed.months"
+            "kind": "proposed.kind"
           }
         }
       }

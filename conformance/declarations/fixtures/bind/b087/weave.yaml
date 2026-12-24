@@ -12,7 +12,7 @@
       },
       "ruleBindings": {
         "check": {
-          "selector": "newAgreement",
+          "selector": "unknown",
           "inputs": {
             "day": "context.day",
             "months": "proposed.months",

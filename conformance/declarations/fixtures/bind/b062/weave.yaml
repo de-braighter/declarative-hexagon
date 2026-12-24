@@ -5,16 +5,13 @@
   "context": {
     "day": 99,
     "limit": 24,
-    "word": "A",
-    "record": {
-      "a": 1
-    },
-    "missing": null
+    "word": "A"
   },
   "resources": {
     "/items": {
       "hooks": {
-        "usecase.beforeCreate": "check"
+        "usecase.beforeCreate": "check",
+        "driven.afterRead": "reader"
       },
       "ruleBindings": {
         "check": {
@@ -24,7 +21,8 @@
           },
           "allow": "allowed",
           "store": {
-            "total": "nothing"
+            "total": "total",
+            "label": "label"
           }
         }
       }

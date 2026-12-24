@@ -12,14 +12,24 @@
       },
       "ruleBindings": {
         "check": {
-          "selector": "unknown",
+          "selector": "newAgreement",
           "inputs": {
             "day": "context.day",
             "months": "proposed.months",
             "pause": "proposed.pause"
-          }
+          },
+          "checks": [
+            {
+              "proposed": {
+                "months": 12,
+                "pause": 0
+              },
+              "allowed": true
+            }
+          ]
         }
       }
     }
-  }
+  },
+  "archive": "archive"
 }

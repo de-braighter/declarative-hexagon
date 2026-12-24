@@ -1,35 +1,24 @@
 {
-  "openapi": "../../../../../example/versioned-renewal/openapi.yaml",
-  "rules": "../../../../../example/versioned-renewal/rules.yaml",
-  "pins": "../../../../../example/versioned-renewal/pins.json",
+  "openapi": "../base/openapi.yaml",
+  "compositions": "../base/compositions.yaml",
   "context": {
-    "day": 99
+    "day": 99,
+    "limit": 24,
+    "word": "A"
   },
   "resources": {
-    "/contracts": {
+    "/items": {
       "hooks": {
         "usecase.beforeCreate": "check"
       },
       "ruleBindings": {
         "check": {
-          "selector": "newAgreement",
+          "rule": "short",
           "inputs": {
-            "day": "context.day",
-            "months": "proposed.months",
-            "pause": "proposed.pause"
-          },
-          "checks": [
-            {
-              "proposed": {
-                "months": 12,
-                "pause": 0
-              },
-              "allowed": true
-            }
-          ]
+            "months": "proposed.months"
+          }
         }
       }
     }
-  },
-  "archive": "archive"
+  }
 }

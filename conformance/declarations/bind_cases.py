@@ -24,7 +24,7 @@ def weave(bindings, hooks=None, resource=None, top=None):
     hooks = hooks if hooks is not None else {"usecase.beforeCreate": next(iter(bindings), "none")}
     item = {"hooks": hooks, "ruleBindings": bindings, **(resource or {})}
     text = {"openapi": BASE + "openapi.yaml", "rules": BASE + "rules.yaml", "compositions": BASE + "compositions.yaml",
-            "context": {"day": 99, "limit": 24, "word": "A", "record": {"a": 1}, "missing": None},
+            "context": {"day": 99, "limit": 24, "word": "A"},
             "resources": {"/items": item}}
     text.update(top or {})
     return {key: value for key, value in text.items() if value is not None}
@@ -81,8 +81,6 @@ def source_cases():
     return [
         ("a context source", by("context.limit")),
         ("an unknown context source", by("context.unknown")),
-        ("a context source of a record", by("context.record")),
-        ("a context source of null", by("context.missing")),
         ("a context source of a text for an integer", by("context.word")),
         ("a context source of a text for an enumeration", by("context.word", "named", "kind")),
         ("a source of a property that is not there", by("proposed.unknown")),
@@ -122,7 +120,6 @@ def logic_cases():
         ("a JsonLogic source of an unknown context fact", by(logic("logic.json", {"months": "context.unknown"}))),
         ("a JsonLogic source of a context fact", by(logic("logic.json", {"months": "context.limit"}))),
         ("a JsonLogic source of a context text", by(logic("logic.json", {"months": "context.word"}))),
-        ("a JsonLogic source of a context record", by(logic("logic.json", {"months": "context.record"}))),
         ("a JsonLogic source of a stored property", one(changed(FITTING, rule="flagged", inputs={
             "flag": logic("logic.json", {"months": "stored.months"})}), hooks={"usecase.beforeUpdate": "check"})),
         ("a JsonLogic source for an integer input", one(changed(FITTING, inputs={

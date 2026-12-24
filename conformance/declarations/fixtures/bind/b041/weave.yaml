@@ -5,11 +5,7 @@
   "context": {
     "day": 99,
     "limit": 24,
-    "word": "A",
-    "record": {
-      "a": 1
-    },
-    "missing": null
+    "word": "A"
   },
   "resources": {
     "/items": {
@@ -18,9 +14,14 @@
       },
       "ruleBindings": {
         "check": {
-          "rule": "named",
+          "rule": "flagged",
           "inputs": {
-            "kind": "proposed.kind"
+            "flag": {
+              "jsonLogic": "../base/absent.json",
+              "inputs": {
+                "months": "proposed.months"
+              }
+            }
           }
         }
       }

@@ -18,7 +18,15 @@
             "months": "proposed.months",
             "pause": "proposed.pause"
           },
-          "allow": "version"
+          "checks": [
+            {
+              "proposed": {
+                "months": 12,
+                "pause": 0
+              },
+              "allowed": true
+            }
+          ]
         }
       }
     }

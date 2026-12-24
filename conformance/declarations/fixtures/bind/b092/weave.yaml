@@ -18,15 +18,11 @@
             "months": "proposed.months",
             "pause": "proposed.pause"
           },
-          "checks": [
-            {
-              "proposed": {
-                "months": 12,
-                "pause": 0
-              },
-              "allowed": true
-            }
-          ]
+          "store": {
+            "lastEvidence": "evidence",
+            "agreedVersion": "version",
+            "lastRelease": "release"
+          }
         }
       }
     }

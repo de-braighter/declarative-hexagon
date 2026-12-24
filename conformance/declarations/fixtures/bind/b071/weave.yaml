@@ -5,11 +5,7 @@
   "context": {
     "day": 99,
     "limit": 24,
-    "word": "A",
-    "record": {
-      "a": 1
-    },
-    "missing": null
+    "word": "A"
   },
   "resources": {
     "/items": {
@@ -18,14 +14,25 @@
       },
       "ruleBindings": {
         "check": {
-          "rule": "short",
+          "rule": "verdict",
           "inputs": {
             "months": "proposed.months"
           },
+          "allow": "allowed",
+          "store": {
+            "total": "total",
+            "label": "label"
+          },
           "checks": [
             {
-              "proposed": {},
-              "allowed": true
+              "proposed": {
+                "months": 12
+              },
+              "allowed": true,
+              "outputs": {
+                "total": 24,
+                "label": "A"
+              }
             }
           ]
         }

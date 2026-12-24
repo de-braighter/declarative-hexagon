@@ -5,11 +5,7 @@
   "context": {
     "day": 99,
     "limit": 24,
-    "word": "A",
-    "record": {
-      "a": 1
-    },
-    "missing": null
+    "word": "A"
   },
   "resources": {
     "/items": {
@@ -23,7 +19,7 @@
             "flag": {
               "jsonLogic": "../base/logic.json",
               "inputs": {
-                "months": "context.unknown"
+                "months": "context.word"
               }
             }
           }
