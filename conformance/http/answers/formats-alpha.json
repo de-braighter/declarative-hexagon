@@ -1,0 +1,37 @@
+[ {
+  "status" : 201,
+  "headers" : {
+    "Content-Type" : "application/json"
+  },
+  "body" : "{\"alpha\":\"abc\",\"id\":\"{1}\"}"
+}, {
+  "status" : 201,
+  "headers" : {
+    "Content-Type" : "application/json"
+  },
+  "body" : "{\"alpha\":\"ABC\",\"id\":\"{2}\"}"
+}, {
+  "status" : 400,
+  "headers" : {
+    "Content-Type" : "application/problem+json"
+  },
+  "body" : "{\"status\":400,\"detail\":\"/alpha: does not match the alpha pattern ^[a-zA-Z]+$\",\"errors\":[{\"property\":\"alpha\",\"message\":\"does not match the alpha pattern ^[a-zA-Z]+$\"}]}"
+}, {
+  "status" : 400,
+  "headers" : {
+    "Content-Type" : "application/problem+json"
+  },
+  "body" : "{\"status\":400,\"detail\":\"/alpha: does not match the alpha pattern ^[a-zA-Z]+$\",\"errors\":[{\"property\":\"alpha\",\"message\":\"does not match the alpha pattern ^[a-zA-Z]+$\"}]}"
+}, {
+  "status" : 400,
+  "headers" : {
+    "Content-Type" : "application/problem+json"
+  },
+  "body" : "{\"status\":400,\"detail\":\"/alpha: does not match the alpha pattern ^[a-zA-Z]+$\",\"errors\":[{\"property\":\"alpha\",\"message\":\"does not match the alpha pattern ^[a-zA-Z]+$\"}]}"
+}, {
+  "status" : 400,
+  "headers" : {
+    "Content-Type" : "application/problem+json"
+  },
+  "body" : "{\"status\":400,\"detail\":\"/alpha: does not match the alpha pattern ^[a-zA-Z]+$\",\"errors\":[{\"property\":\"alpha\",\"message\":\"does not match the alpha pattern ^[a-zA-Z]+$\"}]}"
+} ]

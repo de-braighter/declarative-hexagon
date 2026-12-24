@@ -1,0 +1,469 @@
+[ {
+  "status" : 400,
+  "headers" : {
+    "Content-Type" : "application/problem+json"
+  },
+  "body" : "{\"status\":400,\"detail\":\"/email: does not match the email pattern must be a valid RFC 5321 Mailbox\",\"errors\":[{\"property\":\"email\",\"message\":\"does not match the email pattern must be a valid RFC 5321 Mailbox\"}]}"
+}, {
+  "status" : 201,
+  "headers" : {
+    "Content-Type" : "application/json"
+  },
+  "body" : "{\"email\":\"a@b\",\"id\":\"{1}\"}"
+}, {
+  "status" : 400,
+  "headers" : {
+    "Content-Type" : "application/problem+json"
+  },
+  "body" : "{\"status\":400,\"detail\":\"/email: does not match the email pattern must be a valid RFC 5321 Mailbox\",\"errors\":[{\"property\":\"email\",\"message\":\"does not match the email pattern must be a valid RFC 5321 Mailbox\"}]}"
+}, {
+  "status" : 400,
+  "headers" : {
+    "Content-Type" : "application/problem+json"
+  },
+  "body" : "{\"status\":400,\"detail\":\"/email: does not match the email pattern must be a valid RFC 5321 Mailbox\",\"errors\":[{\"property\":\"email\",\"message\":\"does not match the email pattern must be a valid RFC 5321 Mailbox\"}]}"
+}, {
+  "status" : 201,
+  "headers" : {
+    "Content-Type" : "application/json"
+  },
+  "body" : "{\"email\":\"a@[127.0.0.1]\",\"id\":\"{2}\"}"
+}, {
+  "status" : 400,
+  "headers" : {
+    "Content-Type" : "application/problem+json"
+  },
+  "body" : "{\"status\":400,\"detail\":\"/email: does not match the email pattern must be a valid RFC 5321 Mailbox\",\"errors\":[{\"property\":\"email\",\"message\":\"does not match the email pattern must be a valid RFC 5321 Mailbox\"}]}"
+}, {
+  "status" : 400,
+  "headers" : {
+    "Content-Type" : "application/problem+json"
+  },
+  "body" : "{\"status\":400,\"detail\":\"/email: does not match the email pattern must be a valid RFC 5321 Mailbox\",\"errors\":[{\"property\":\"email\",\"message\":\"does not match the email pattern must be a valid RFC 5321 Mailbox\"}]}"
+}, {
+  "status" : 400,
+  "headers" : {
+    "Content-Type" : "application/problem+json"
+  },
+  "body" : "{\"status\":400,\"detail\":\"/email: does not match the email pattern must be a valid RFC 5321 Mailbox\",\"errors\":[{\"property\":\"email\",\"message\":\"does not match the email pattern must be a valid RFC 5321 Mailbox\"}]}"
+}, {
+  "status" : 400,
+  "headers" : {
+    "Content-Type" : "application/problem+json"
+  },
+  "body" : "{\"status\":400,\"detail\":\"/email: does not match the email pattern must be a valid RFC 5321 Mailbox\",\"errors\":[{\"property\":\"email\",\"message\":\"does not match the email pattern must be a valid RFC 5321 Mailbox\"}]}"
+}, {
+  "status" : 400,
+  "headers" : {
+    "Content-Type" : "application/problem+json"
+  },
+  "body" : "{\"status\":400,\"detail\":\"/email: does not match the email pattern must be a valid RFC 5321 Mailbox\",\"errors\":[{\"property\":\"email\",\"message\":\"does not match the email pattern must be a valid RFC 5321 Mailbox\"}]}"
+}, {
+  "status" : 400,
+  "headers" : {
+    "Content-Type" : "application/problem+json"
+  },
+  "body" : "{\"status\":400,\"detail\":\"/email: does not match the email pattern must be a valid RFC 5321 Mailbox\",\"errors\":[{\"property\":\"email\",\"message\":\"does not match the email pattern must be a valid RFC 5321 Mailbox\"}]}"
+}, {
+  "status" : 400,
+  "headers" : {
+    "Content-Type" : "application/problem+json"
+  },
+  "body" : "{\"status\":400,\"detail\":\"/email: does not match the email pattern must be a valid RFC 5321 Mailbox\",\"errors\":[{\"property\":\"email\",\"message\":\"does not match the email pattern must be a valid RFC 5321 Mailbox\"}]}"
+}, {
+  "status" : 201,
+  "headers" : {
+    "Content-Type" : "application/json"
+  },
+  "body" : "{\"email\":\"a@localhost\",\"id\":\"{3}\"}"
+}, {
+  "status" : 201,
+  "headers" : {
+    "Content-Type" : "application/json"
+  },
+  "body" : "{\"email\":\"a@localdomain\",\"id\":\"{4}\"}"
+}, {
+  "status" : 201,
+  "headers" : {
+    "Content-Type" : "application/json"
+  },
+  "body" : "{\"email\":\"a@b.com\",\"id\":\"{5}\"}"
+}, {
+  "status" : 201,
+  "headers" : {
+    "Content-Type" : "application/json"
+  },
+  "body" : "{\"email\":\"a@b.co.uk\",\"id\":\"{6}\"}"
+}, {
+  "status" : 201,
+  "headers" : {
+    "Content-Type" : "application/json"
+  },
+  "body" : "{\"email\":\"a@B.COM\",\"id\":\"{7}\"}"
+}, {
+  "status" : 201,
+  "headers" : {
+    "Content-Type" : "application/json"
+  },
+  "body" : "{\"email\":\"a@b.arpa\",\"id\":\"{8}\"}"
+}, {
+  "status" : 201,
+  "headers" : {
+    "Content-Type" : "application/json"
+  },
+  "body" : "{\"email\":\"a@b.xn--p1ai\",\"id\":\"{9}\"}"
+}, {
+  "status" : 201,
+  "headers" : {
+    "Content-Type" : "application/json"
+  },
+  "body" : "{\"email\":\"a@пример.рф\",\"id\":\"{10}\"}"
+}, {
+  "status" : 201,
+  "headers" : {
+    "Content-Type" : "application/json"
+  },
+  "body" : "{\"email\":\"a@ПРИМЕР.РФ\",\"id\":\"{11}\"}"
+}, {
+  "status" : 201,
+  "headers" : {
+    "Content-Type" : "application/json"
+  },
+  "body" : "{\"email\":\"a@bücher.de\",\"id\":\"{12}\"}"
+}, {
+  "status" : 201,
+  "headers" : {
+    "Content-Type" : "application/json"
+  },
+  "body" : "{\"email\":\"a@BÜCHER.de\",\"id\":\"{13}\"}"
+}, {
+  "status" : 201,
+  "headers" : {
+    "Content-Type" : "application/json"
+  },
+  "body" : "{\"email\":\"a@straße.de\",\"id\":\"{14}\"}"
+}, {
+  "status" : 201,
+  "headers" : {
+    "Content-Type" : "application/json"
+  },
+  "body" : "{\"email\":\"a@b.c.d.com\",\"id\":\"{15}\"}"
+}, {
+  "status" : 201,
+  "headers" : {
+    "Content-Type" : "application/json"
+  },
+  "body" : "{\"email\":\"a@[IPv6:::1]\",\"id\":\"{16}\"}"
+}, {
+  "status" : 201,
+  "headers" : {
+    "Content-Type" : "application/json"
+  },
+  "body" : "{\"email\":\"a@[::1]\",\"id\":\"{17}\"}"
+}, {
+  "status" : 201,
+  "headers" : {
+    "Content-Type" : "application/json"
+  },
+  "body" : "{\"email\":\"a@[1.2.3.4]\",\"id\":\"{18}\"}"
+}, {
+  "status" : 400,
+  "headers" : {
+    "Content-Type" : "application/problem+json"
+  },
+  "body" : "{\"status\":400,\"detail\":\"/email: does not match the email pattern must be a valid RFC 5321 Mailbox\",\"errors\":[{\"property\":\"email\",\"message\":\"does not match the email pattern must be a valid RFC 5321 Mailbox\"}]}"
+}, {
+  "status" : 201,
+  "headers" : {
+    "Content-Type" : "application/json"
+  },
+  "body" : "{\"email\":\"a@[IPv6:1:2:3:4:5:6:7:8]\",\"id\":\"{19}\"}"
+}, {
+  "status" : 201,
+  "headers" : {
+    "Content-Type" : "application/json"
+  },
+  "body" : "{\"email\":\"a@[::+1]\",\"id\":\"{20}\"}"
+}, {
+  "status" : 201,
+  "headers" : {
+    "Content-Type" : "application/json"
+  },
+  "body" : "{\"email\":\"a@[1::2/64]\",\"id\":\"{21}\"}"
+}, {
+  "status" : 201,
+  "headers" : {
+    "Content-Type" : "application/json"
+  },
+  "body" : "{\"email\":\"a@[fe80::1%eth0]\",\"id\":\"{22}\"}"
+}, {
+  "status" : 400,
+  "headers" : {
+    "Content-Type" : "application/problem+json"
+  },
+  "body" : "{\"status\":400,\"detail\":\"/email: does not match the email pattern must be a valid RFC 5321 Mailbox\",\"errors\":[{\"property\":\"email\",\"message\":\"does not match the email pattern must be a valid RFC 5321 Mailbox\"}]}"
+}, {
+  "status" : 201,
+  "headers" : {
+    "Content-Type" : "application/json"
+  },
+  "body" : "{\"email\":\"a@[::ffff:1.2.3.4]\",\"id\":\"{23}\"}"
+}, {
+  "status" : 201,
+  "headers" : {
+    "Content-Type" : "application/json"
+  },
+  "body" : "{\"email\":\"\\\"a b\\\"@b.com\",\"id\":\"{24}\"}"
+}, {
+  "status" : 201,
+  "headers" : {
+    "Content-Type" : "application/json"
+  },
+  "body" : "{\"email\":\"a\\\\ b@b.com\",\"id\":\"{25}\"}"
+}, {
+  "status" : 201,
+  "headers" : {
+    "Content-Type" : "application/json"
+  },
+  "body" : "{\"email\":\"a.b@c.com\",\"id\":\"{26}\"}"
+}, {
+  "status" : 400,
+  "headers" : {
+    "Content-Type" : "application/problem+json"
+  },
+  "body" : "{\"status\":400,\"detail\":\"/email: does not match the email pattern must be a valid RFC 5321 Mailbox\",\"errors\":[{\"property\":\"email\",\"message\":\"does not match the email pattern must be a valid RFC 5321 Mailbox\"}]}"
+}, {
+  "status" : 201,
+  "headers" : {
+    "Content-Type" : "application/json"
+  },
+  "body" : "{\"email\":\"a'b@c.com\",\"id\":\"{27}\"}"
+}, {
+  "status" : 201,
+  "headers" : {
+    "Content-Type" : "application/json"
+  },
+  "body" : "{\"email\":\"ä@b.com\",\"id\":\"{28}\"}"
+}, {
+  "status" : 201,
+  "headers" : {
+    "Content-Type" : "application/json"
+  },
+  "body" : "{\"email\":\"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa@b.com\",\"id\":\"{29}\"}"
+}, {
+  "status" : 400,
+  "headers" : {
+    "Content-Type" : "application/problem+json"
+  },
+  "body" : "{\"status\":400,\"detail\":\"/email: does not match the email pattern must be a valid RFC 5321 Mailbox\",\"errors\":[{\"property\":\"email\",\"message\":\"does not match the email pattern must be a valid RFC 5321 Mailbox\"}]}"
+}, {
+  "status" : 400,
+  "headers" : {
+    "Content-Type" : "application/problem+json"
+  },
+  "body" : "{\"status\":400,\"detail\":\"/email: does not match the email pattern must be a valid RFC 5321 Mailbox\",\"errors\":[{\"property\":\"email\",\"message\":\"does not match the email pattern must be a valid RFC 5321 Mailbox\"}]}"
+}, {
+  "status" : 400,
+  "headers" : {
+    "Content-Type" : "application/problem+json"
+  },
+  "body" : "{\"status\":400,\"detail\":\"/email: does not match the email pattern must be a valid RFC 5321 Mailbox\",\"errors\":[{\"property\":\"email\",\"message\":\"does not match the email pattern must be a valid RFC 5321 Mailbox\"}]}"
+}, {
+  "status" : 400,
+  "headers" : {
+    "Content-Type" : "application/problem+json"
+  },
+  "body" : "{\"status\":400,\"detail\":\"/email: does not match the email pattern must be a valid RFC 5321 Mailbox\",\"errors\":[{\"property\":\"email\",\"message\":\"does not match the email pattern must be a valid RFC 5321 Mailbox\"}]}"
+}, {
+  "status" : 201,
+  "headers" : {
+    "Content-Type" : "application/json"
+  },
+  "body" : "{\"email\":\"a@com\",\"id\":\"{30}\"}"
+}, {
+  "status" : 400,
+  "headers" : {
+    "Content-Type" : "application/problem+json"
+  },
+  "body" : "{\"status\":400,\"detail\":\"/email: does not match the email pattern must be a valid RFC 5321 Mailbox\",\"errors\":[{\"property\":\"email\",\"message\":\"does not match the email pattern must be a valid RFC 5321 Mailbox\"}]}"
+}, {
+  "status" : 400,
+  "headers" : {
+    "Content-Type" : "application/problem+json"
+  },
+  "body" : "{\"status\":400,\"detail\":\"/email: does not match the email pattern must be a valid RFC 5321 Mailbox\",\"errors\":[{\"property\":\"email\",\"message\":\"does not match the email pattern must be a valid RFC 5321 Mailbox\"}]}"
+}, {
+  "status" : 201,
+  "headers" : {
+    "Content-Type" : "application/json"
+  },
+  "body" : "{\"email\":\"a@xn--bcher-kva.de\",\"id\":\"{31}\"}"
+}, {
+  "status" : 400,
+  "headers" : {
+    "Content-Type" : "application/problem+json"
+  },
+  "body" : "{\"status\":400,\"detail\":\"/email: does not match the email pattern must be a valid RFC 5321 Mailbox\",\"errors\":[{\"property\":\"email\",\"message\":\"does not match the email pattern must be a valid RFC 5321 Mailbox\"}]}"
+}, {
+  "status" : 400,
+  "headers" : {
+    "Content-Type" : "application/problem+json"
+  },
+  "body" : "{\"status\":400,\"detail\":\"/email: does not match the email pattern must be a valid RFC 5321 Mailbox\",\"errors\":[{\"property\":\"email\",\"message\":\"does not match the email pattern must be a valid RFC 5321 Mailbox\"}]}"
+}, {
+  "status" : 400,
+  "headers" : {
+    "Content-Type" : "application/problem+json"
+  },
+  "body" : "{\"status\":400,\"detail\":\"/email: does not match the email pattern must be a valid RFC 5321 Mailbox\",\"errors\":[{\"property\":\"email\",\"message\":\"does not match the email pattern must be a valid RFC 5321 Mailbox\"}]}"
+}, {
+  "status" : 400,
+  "headers" : {
+    "Content-Type" : "application/problem+json"
+  },
+  "body" : "{\"status\":400,\"detail\":\"/email: does not match the email pattern must be a valid RFC 5321 Mailbox\",\"errors\":[{\"property\":\"email\",\"message\":\"does not match the email pattern must be a valid RFC 5321 Mailbox\"}]}"
+}, {
+  "status" : 400,
+  "headers" : {
+    "Content-Type" : "application/problem+json"
+  },
+  "body" : "{\"status\":400,\"detail\":\"/email: does not match the email pattern must be a valid RFC 5321 Mailbox\",\"errors\":[{\"property\":\"email\",\"message\":\"does not match the email pattern must be a valid RFC 5321 Mailbox\"}]}"
+}, {
+  "status" : 201,
+  "headers" : {
+    "Content-Type" : "application/json"
+  },
+  "body" : "{\"email\":\"\\\"a@b\\\"@c.com\",\"id\":\"{32}\"}"
+}, {
+  "status" : 201,
+  "headers" : {
+    "Content-Type" : "application/json"
+  },
+  "body" : "{\"email\":\"a@bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb.com\",\"id\":\"{33}\"}"
+}, {
+  "status" : 400,
+  "headers" : {
+    "Content-Type" : "application/problem+json"
+  },
+  "body" : "{\"status\":400,\"detail\":\"/email: does not match the email pattern must be a valid RFC 5321 Mailbox\",\"errors\":[{\"property\":\"email\",\"message\":\"does not match the email pattern must be a valid RFC 5321 Mailbox\"}]}"
+}, {
+  "status" : 400,
+  "headers" : {
+    "Content-Type" : "application/problem+json"
+  },
+  "body" : "{\"status\":400,\"detail\":\"/email: does not match the email pattern must be a valid RFC 5321 Mailbox\",\"errors\":[{\"property\":\"email\",\"message\":\"does not match the email pattern must be a valid RFC 5321 Mailbox\"}]}"
+}, {
+  "status" : 201,
+  "headers" : {
+    "Content-Type" : "application/json"
+  },
+  "body" : "{\"email\":\"a@123.com\",\"id\":\"{34}\"}"
+}, {
+  "status" : 400,
+  "headers" : {
+    "Content-Type" : "application/problem+json"
+  },
+  "body" : "{\"status\":400,\"detail\":\"/email: does not match the email pattern must be a valid RFC 5321 Mailbox\",\"errors\":[{\"property\":\"email\",\"message\":\"does not match the email pattern must be a valid RFC 5321 Mailbox\"}]}"
+}, {
+  "status" : 400,
+  "headers" : {
+    "Content-Type" : "application/problem+json"
+  },
+  "body" : "{\"status\":400,\"detail\":\"/email: does not match the email pattern must be a valid RFC 5321 Mailbox\",\"errors\":[{\"property\":\"email\",\"message\":\"does not match the email pattern must be a valid RFC 5321 Mailbox\"}]}"
+}, {
+  "status" : 400,
+  "headers" : {
+    "Content-Type" : "application/problem+json"
+  },
+  "body" : "{\"status\":400,\"detail\":\"/email: does not match the email pattern must be a valid RFC 5321 Mailbox\",\"errors\":[{\"property\":\"email\",\"message\":\"does not match the email pattern must be a valid RFC 5321 Mailbox\"}]}"
+}, {
+  "status" : 201,
+  "headers" : {
+    "Content-Type" : "application/json"
+  },
+  "body" : "{\"email\":\"\\\"a\\\\\\\"b\\\"@c.com\",\"id\":\"{35}\"}"
+}, {
+  "status" : 400,
+  "headers" : {
+    "Content-Type" : "application/problem+json"
+  },
+  "body" : "{\"status\":400,\"detail\":\"/email: does not match the email pattern must be a valid RFC 5321 Mailbox\",\"errors\":[{\"property\":\"email\",\"message\":\"does not match the email pattern must be a valid RFC 5321 Mailbox\"}]}"
+}, {
+  "status" : 201,
+  "headers" : {
+    "Content-Type" : "application/json"
+  },
+  "body" : "{\"email\":\"a@[IPv6:fe80::1]\",\"id\":\"{36}\"}"
+}, {
+  "status" : 400,
+  "headers" : {
+    "Content-Type" : "application/problem+json"
+  },
+  "body" : "{\"status\":400,\"detail\":\"/email: does not match the email pattern must be a valid RFC 5321 Mailbox\",\"errors\":[{\"property\":\"email\",\"message\":\"does not match the email pattern must be a valid RFC 5321 Mailbox\"}]}"
+}, {
+  "status" : 400,
+  "headers" : {
+    "Content-Type" : "application/problem+json"
+  },
+  "body" : "{\"status\":400,\"detail\":\"/email: does not match the email pattern must be a valid RFC 5321 Mailbox\",\"errors\":[{\"property\":\"email\",\"message\":\"does not match the email pattern must be a valid RFC 5321 Mailbox\"}]}"
+}, {
+  "status" : 400,
+  "headers" : {
+    "Content-Type" : "application/problem+json"
+  },
+  "body" : "{\"status\":400,\"detail\":\"/email: does not match the email pattern must be a valid RFC 5321 Mailbox\",\"errors\":[{\"property\":\"email\",\"message\":\"does not match the email pattern must be a valid RFC 5321 Mailbox\"}]}"
+}, {
+  "status" : 400,
+  "headers" : {
+    "Content-Type" : "application/problem+json"
+  },
+  "body" : "{\"status\":400,\"detail\":\"/email: does not match the email pattern must be a valid RFC 5321 Mailbox\",\"errors\":[{\"property\":\"email\",\"message\":\"does not match the email pattern must be a valid RFC 5321 Mailbox\"}]}"
+}, {
+  "status" : 400,
+  "headers" : {
+    "Content-Type" : "application/problem+json"
+  },
+  "body" : "{\"status\":400,\"detail\":\"/email: does not match the email pattern must be a valid RFC 5321 Mailbox\",\"errors\":[{\"property\":\"email\",\"message\":\"does not match the email pattern must be a valid RFC 5321 Mailbox\"}]}"
+}, {
+  "status" : 201,
+  "headers" : {
+    "Content-Type" : "application/json"
+  },
+  "body" : "{\"email\":\"a@xn--4ca.com\",\"id\":\"{37}\"}"
+}, {
+  "status" : 201,
+  "headers" : {
+    "Content-Type" : "application/json"
+  },
+  "body" : "{\"email\":\"a@ä\",\"id\":\"{38}\"}"
+}, {
+  "status" : 400,
+  "headers" : {
+    "Content-Type" : "application/problem+json"
+  },
+  "body" : "{\"status\":400,\"detail\":\"/email: does not match the email pattern must be a valid RFC 5321 Mailbox\",\"errors\":[{\"property\":\"email\",\"message\":\"does not match the email pattern must be a valid RFC 5321 Mailbox\"}]}"
+}, {
+  "status" : 201,
+  "headers" : {
+    "Content-Type" : "application/json"
+  },
+  "body" : "{\"email\":\"a@b.рф\",\"id\":\"{39}\"}"
+}, {
+  "status" : 201,
+  "headers" : {
+    "Content-Type" : "application/json"
+  },
+  "body" : "{\"email\":\" @b.com\",\"id\":\"{40}\"}"
+}, {
+  "status" : 400,
+  "headers" : {
+    "Content-Type" : "application/problem+json"
+  },
+  "body" : "{\"status\":400,\"detail\":\"/email: does not match the email pattern must be a valid RFC 5321 Mailbox\",\"errors\":[{\"property\":\"email\",\"message\":\"does not match the email pattern must be a valid RFC 5321 Mailbox\"}]}"
+}, {
+  "status" : 400,
+  "headers" : {
+    "Content-Type" : "application/problem+json"
+  },
+  "body" : "{\"status\":400,\"detail\":\"/email: does not match the email pattern must be a valid RFC 5321 Mailbox\",\"errors\":[{\"property\":\"email\",\"message\":\"does not match the email pattern must be a valid RFC 5321 Mailbox\"}]}"
+} ]

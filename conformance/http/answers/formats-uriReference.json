@@ -1,0 +1,223 @@
+[ {
+  "status" : 201,
+  "headers" : {
+    "Content-Type" : "application/json"
+  },
+  "body" : "{\"uriReference\":\"/a/b\",\"id\":\"{1}\"}"
+}, {
+  "status" : 201,
+  "headers" : {
+    "Content-Type" : "application/json"
+  },
+  "body" : "{\"uriReference\":\"a\",\"id\":\"{2}\"}"
+}, {
+  "status" : 201,
+  "headers" : {
+    "Content-Type" : "application/json"
+  },
+  "body" : "{\"uriReference\":\"#x\",\"id\":\"{3}\"}"
+}, {
+  "status" : 201,
+  "headers" : {
+    "Content-Type" : "application/json"
+  },
+  "body" : "{\"uriReference\":\"\",\"id\":\"{4}\"}"
+}, {
+  "status" : 201,
+  "headers" : {
+    "Content-Type" : "application/json"
+  },
+  "body" : "{\"uriReference\":\"http://a/b\",\"id\":\"{5}\"}"
+}, {
+  "status" : 400,
+  "headers" : {
+    "Content-Type" : "application/problem+json"
+  },
+  "body" : "{\"status\":400,\"detail\":\"/uriReference: does not match the uri-reference pattern must be a valid RFC 3986 URI-reference\",\"errors\":[{\"property\":\"uriReference\",\"message\":\"does not match the uri-reference pattern must be a valid RFC 3986 URI-reference\"}]}"
+}, {
+  "status" : 400,
+  "headers" : {
+    "Content-Type" : "application/problem+json"
+  },
+  "body" : "{\"status\":400,\"detail\":\"/uriReference: does not match the uri-reference pattern must be a valid RFC 3986 URI-reference\",\"errors\":[{\"property\":\"uriReference\",\"message\":\"does not match the uri-reference pattern must be a valid RFC 3986 URI-reference\"}]}"
+}, {
+  "status" : 400,
+  "headers" : {
+    "Content-Type" : "application/problem+json"
+  },
+  "body" : "{\"status\":400,\"detail\":\"/uriReference: does not match the uri-reference pattern must be a valid RFC 3986 URI-reference\",\"errors\":[{\"property\":\"uriReference\",\"message\":\"does not match the uri-reference pattern must be a valid RFC 3986 URI-reference\"}]}"
+}, {
+  "status" : 201,
+  "headers" : {
+    "Content-Type" : "application/json"
+  },
+  "body" : "{\"uriReference\":\"//h/p\",\"id\":\"{6}\"}"
+}, {
+  "status" : 201,
+  "headers" : {
+    "Content-Type" : "application/json"
+  },
+  "body" : "{\"uriReference\":\"../a\",\"id\":\"{7}\"}"
+}, {
+  "status" : 201,
+  "headers" : {
+    "Content-Type" : "application/json"
+  },
+  "body" : "{\"uriReference\":\"?q\",\"id\":\"{8}\"}"
+}, {
+  "status" : 201,
+  "headers" : {
+    "Content-Type" : "application/json"
+  },
+  "body" : "{\"uriReference\":\"#f\",\"id\":\"{9}\"}"
+}, {
+  "status" : 201,
+  "headers" : {
+    "Content-Type" : "application/json"
+  },
+  "body" : "{\"uriReference\":\"%41\",\"id\":\"{10}\"}"
+}, {
+  "status" : 400,
+  "headers" : {
+    "Content-Type" : "application/problem+json"
+  },
+  "body" : "{\"status\":400,\"detail\":\"/uriReference: does not match the uri-reference pattern must be a valid RFC 3986 URI-reference\",\"errors\":[{\"property\":\"uriReference\",\"message\":\"does not match the uri-reference pattern must be a valid RFC 3986 URI-reference\"}]}"
+}, {
+  "status" : 201,
+  "headers" : {
+    "Content-Type" : "application/json"
+  },
+  "body" : "{\"uriReference\":\"a:b\",\"id\":\"{11}\"}"
+}, {
+  "status" : 400,
+  "headers" : {
+    "Content-Type" : "application/problem+json"
+  },
+  "body" : "{\"status\":400,\"detail\":\"/uriReference: does not match the uri-reference pattern must be a valid RFC 3986 URI-reference\",\"errors\":[{\"property\":\"uriReference\",\"message\":\"does not match the uri-reference pattern must be a valid RFC 3986 URI-reference\"}]}"
+}, {
+  "status" : 400,
+  "headers" : {
+    "Content-Type" : "application/problem+json"
+  },
+  "body" : "{\"status\":400,\"detail\":\"/uriReference: does not match the uri-reference pattern must be a valid RFC 3986 URI-reference\",\"errors\":[{\"property\":\"uriReference\",\"message\":\"does not match the uri-reference pattern must be a valid RFC 3986 URI-reference\"}]}"
+}, {
+  "status" : 400,
+  "headers" : {
+    "Content-Type" : "application/problem+json"
+  },
+  "body" : "{\"status\":400,\"detail\":\"/uriReference: does not match the uri-reference pattern must be a valid RFC 3986 URI-reference\",\"errors\":[{\"property\":\"uriReference\",\"message\":\"does not match the uri-reference pattern must be a valid RFC 3986 URI-reference\"}]}"
+}, {
+  "status" : 400,
+  "headers" : {
+    "Content-Type" : "application/problem+json"
+  },
+  "body" : "{\"status\":400,\"detail\":\"/uriReference: does not match the uri-reference pattern must be a valid RFC 3986 URI-reference\",\"errors\":[{\"property\":\"uriReference\",\"message\":\"does not match the uri-reference pattern must be a valid RFC 3986 URI-reference\"}]}"
+}, {
+  "status" : 201,
+  "headers" : {
+    "Content-Type" : "application/json"
+  },
+  "body" : "{\"uriReference\":\"//\",\"id\":\"{12}\"}"
+}, {
+  "status" : 201,
+  "headers" : {
+    "Content-Type" : "application/json"
+  },
+  "body" : "{\"uriReference\":\"///\",\"id\":\"{13}\"}"
+}, {
+  "status" : 201,
+  "headers" : {
+    "Content-Type" : "application/json"
+  },
+  "body" : "{\"uriReference\":\"//h\",\"id\":\"{14}\"}"
+}, {
+  "status" : 201,
+  "headers" : {
+    "Content-Type" : "application/json"
+  },
+  "body" : "{\"uriReference\":\"//h:x\",\"id\":\"{15}\"}"
+}, {
+  "status" : 400,
+  "headers" : {
+    "Content-Type" : "application/problem+json"
+  },
+  "body" : "{\"status\":400,\"detail\":\"/uriReference: does not match the uri-reference pattern must be a valid RFC 3986 URI-reference\",\"errors\":[{\"property\":\"uriReference\",\"message\":\"does not match the uri-reference pattern must be a valid RFC 3986 URI-reference\"}]}"
+}, {
+  "status" : 201,
+  "headers" : {
+    "Content-Type" : "application/json"
+  },
+  "body" : "{\"uriReference\":\"a#[\",\"id\":\"{16}\"}"
+}, {
+  "status" : 400,
+  "headers" : {
+    "Content-Type" : "application/problem+json"
+  },
+  "body" : "{\"status\":400,\"detail\":\"/uriReference: does not match the uri-reference pattern must be a valid RFC 3986 URI-reference\",\"errors\":[{\"property\":\"uriReference\",\"message\":\"does not match the uri-reference pattern must be a valid RFC 3986 URI-reference\"}]}"
+}, {
+  "status" : 400,
+  "headers" : {
+    "Content-Type" : "application/problem+json"
+  },
+  "body" : "{\"status\":400,\"detail\":\"/uriReference: does not match the uri-reference pattern must be a valid RFC 3986 URI-reference\",\"errors\":[{\"property\":\"uriReference\",\"message\":\"does not match the uri-reference pattern must be a valid RFC 3986 URI-reference\"}]}"
+}, {
+  "status" : 201,
+  "headers" : {
+    "Content-Type" : "application/json"
+  },
+  "body" : "{\"uriReference\":\"//[::1]\",\"id\":\"{17}\"}"
+}, {
+  "status" : 201,
+  "headers" : {
+    "Content-Type" : "application/json"
+  },
+  "body" : "{\"uriReference\":\"//user@\",\"id\":\"{18}\"}"
+}, {
+  "status" : 201,
+  "headers" : {
+    "Content-Type" : "application/json"
+  },
+  "body" : "{\"uriReference\":\"//:80\",\"id\":\"{19}\"}"
+}, {
+  "status" : 201,
+  "headers" : {
+    "Content-Type" : "application/json"
+  },
+  "body" : "{\"uriReference\":\"//@h\",\"id\":\"{20}\"}"
+}, {
+  "status" : 201,
+  "headers" : {
+    "Content-Type" : "application/json"
+  },
+  "body" : "{\"uriReference\":\"#\",\"id\":\"{21}\"}"
+}, {
+  "status" : 201,
+  "headers" : {
+    "Content-Type" : "application/json"
+  },
+  "body" : "{\"uriReference\":\"?\",\"id\":\"{22}\"}"
+}, {
+  "status" : 400,
+  "headers" : {
+    "Content-Type" : "application/problem+json"
+  },
+  "body" : "{\"status\":400,\"detail\":\"/uriReference: does not match the uri-reference pattern must be a valid RFC 3986 URI-reference\",\"errors\":[{\"property\":\"uriReference\",\"message\":\"does not match the uri-reference pattern must be a valid RFC 3986 URI-reference\"}]}"
+}, {
+  "status" : 400,
+  "headers" : {
+    "Content-Type" : "application/problem+json"
+  },
+  "body" : "{\"status\":400,\"detail\":\"/uriReference: does not match the uri-reference pattern must be a valid RFC 3986 URI-reference\",\"errors\":[{\"property\":\"uriReference\",\"message\":\"does not match the uri-reference pattern must be a valid RFC 3986 URI-reference\"}]}"
+}, {
+  "status" : 201,
+  "headers" : {
+    "Content-Type" : "application/json"
+  },
+  "body" : "{\"uriReference\":\"http:\",\"id\":\"{23}\"}"
+}, {
+  "status" : 201,
+  "headers" : {
+    "Content-Type" : "application/json"
+  },
+  "body" : "{\"uriReference\":\"http://\",\"id\":\"{24}\"}"
+} ]

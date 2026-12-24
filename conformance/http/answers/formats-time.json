@@ -1,0 +1,193 @@
+[ {
+  "status" : 201,
+  "headers" : {
+    "Content-Type" : "application/json"
+  },
+  "body" : "{\"time\":\"10:00:00Z\",\"id\":\"{1}\"}"
+}, {
+  "status" : 400,
+  "headers" : {
+    "Content-Type" : "application/problem+json"
+  },
+  "body" : "{\"status\":400,\"detail\":\"/time: does not match the time pattern must be a valid RFC 3339 time\",\"errors\":[{\"property\":\"time\",\"message\":\"does not match the time pattern must be a valid RFC 3339 time\"}]}"
+}, {
+  "status" : 201,
+  "headers" : {
+    "Content-Type" : "application/json"
+  },
+  "body" : "{\"time\":\"23:59:60Z\",\"id\":\"{2}\"}"
+}, {
+  "status" : 201,
+  "headers" : {
+    "Content-Type" : "application/json"
+  },
+  "body" : "{\"time\":\"10:00:00+01:00\",\"id\":\"{3}\"}"
+}, {
+  "status" : 400,
+  "headers" : {
+    "Content-Type" : "application/problem+json"
+  },
+  "body" : "{\"status\":400,\"detail\":\"/time: does not match the time pattern must be a valid RFC 3339 time\",\"errors\":[{\"property\":\"time\",\"message\":\"does not match the time pattern must be a valid RFC 3339 time\"}]}"
+}, {
+  "status" : 400,
+  "headers" : {
+    "Content-Type" : "application/problem+json"
+  },
+  "body" : "{\"status\":400,\"detail\":\"/time: does not match the time pattern must be a valid RFC 3339 time\",\"errors\":[{\"property\":\"time\",\"message\":\"does not match the time pattern must be a valid RFC 3339 time\"}]}"
+}, {
+  "status" : 201,
+  "headers" : {
+    "Content-Type" : "application/json"
+  },
+  "body" : "{\"time\":\"10:00:00.5Z\",\"id\":\"{4}\"}"
+}, {
+  "status" : 201,
+  "headers" : {
+    "Content-Type" : "application/json"
+  },
+  "body" : "{\"time\":\"10:00:00z\",\"id\":\"{5}\"}"
+}, {
+  "status" : 400,
+  "headers" : {
+    "Content-Type" : "application/problem+json"
+  },
+  "body" : "{\"status\":400,\"detail\":\"/time: does not match the time pattern must be a valid RFC 3339 time\",\"errors\":[{\"property\":\"time\",\"message\":\"does not match the time pattern must be a valid RFC 3339 time\"}]}"
+}, {
+  "status" : 201,
+  "headers" : {
+    "Content-Type" : "application/json"
+  },
+  "body" : "{\"time\":\"10:00:00+01:00junk\",\"id\":\"{6}\"}"
+}, {
+  "status" : 201,
+  "headers" : {
+    "Content-Type" : "application/json"
+  },
+  "body" : "{\"time\":\"10:00:00zjunk\",\"id\":\"{7}\"}"
+}, {
+  "status" : 201,
+  "headers" : {
+    "Content-Type" : "application/json"
+  },
+  "body" : "{\"time\":\"10:00:00.Z\",\"id\":\"{8}\"}"
+}, {
+  "status" : 400,
+  "headers" : {
+    "Content-Type" : "application/problem+json"
+  },
+  "body" : "{\"status\":400,\"detail\":\"/time: does not match the time pattern must be a valid RFC 3339 time\",\"errors\":[{\"property\":\"time\",\"message\":\"does not match the time pattern must be a valid RFC 3339 time\"}]}"
+}, {
+  "status" : 201,
+  "headers" : {
+    "Content-Type" : "application/json"
+  },
+  "body" : "{\"time\":\"10:00:00.123456789Z\",\"id\":\"{9}\"}"
+}, {
+  "status" : 400,
+  "headers" : {
+    "Content-Type" : "application/problem+json"
+  },
+  "body" : "{\"status\":400,\"detail\":\"/time: does not match the time pattern must be a valid RFC 3339 time\",\"errors\":[{\"property\":\"time\",\"message\":\"does not match the time pattern must be a valid RFC 3339 time\"}]}"
+}, {
+  "status" : 201,
+  "headers" : {
+    "Content-Type" : "application/json"
+  },
+  "body" : "{\"time\":\"10:00:00+23:59\",\"id\":\"{10}\"}"
+}, {
+  "status" : 400,
+  "headers" : {
+    "Content-Type" : "application/problem+json"
+  },
+  "body" : "{\"status\":400,\"detail\":\"/time: does not match the time pattern must be a valid RFC 3339 time\",\"errors\":[{\"property\":\"time\",\"message\":\"does not match the time pattern must be a valid RFC 3339 time\"}]}"
+}, {
+  "status" : 400,
+  "headers" : {
+    "Content-Type" : "application/problem+json"
+  },
+  "body" : "{\"status\":400,\"detail\":\"/time: does not match the time pattern must be a valid RFC 3339 time\",\"errors\":[{\"property\":\"time\",\"message\":\"does not match the time pattern must be a valid RFC 3339 time\"}]}"
+}, {
+  "status" : 201,
+  "headers" : {
+    "Content-Type" : "application/json"
+  },
+  "body" : "{\"time\":\"23:59:60+00:00\",\"id\":\"{11}\"}"
+}, {
+  "status" : 201,
+  "headers" : {
+    "Content-Type" : "application/json"
+  },
+  "body" : "{\"time\":\"00:59:60+01:00\",\"id\":\"{12}\"}"
+}, {
+  "status" : 400,
+  "headers" : {
+    "Content-Type" : "application/problem+json"
+  },
+  "body" : "{\"status\":400,\"detail\":\"/time: does not match the time pattern must be a valid RFC 3339 time\",\"errors\":[{\"property\":\"time\",\"message\":\"does not match the time pattern must be a valid RFC 3339 time\"}]}"
+}, {
+  "status" : 201,
+  "headers" : {
+    "Content-Type" : "application/json"
+  },
+  "body" : "{\"time\":\"22:59:60-01:00\",\"id\":\"{13}\"}"
+}, {
+  "status" : 400,
+  "headers" : {
+    "Content-Type" : "application/problem+json"
+  },
+  "body" : "{\"status\":400,\"detail\":\"/time: does not match the time pattern must be a valid RFC 3339 time\",\"errors\":[{\"property\":\"time\",\"message\":\"does not match the time pattern must be a valid RFC 3339 time\"}]}"
+}, {
+  "status" : 400,
+  "headers" : {
+    "Content-Type" : "application/problem+json"
+  },
+  "body" : "{\"status\":400,\"detail\":\"/time: does not match the time pattern must be a valid RFC 3339 time\",\"errors\":[{\"property\":\"time\",\"message\":\"does not match the time pattern must be a valid RFC 3339 time\"}]}"
+}, {
+  "status" : 400,
+  "headers" : {
+    "Content-Type" : "application/problem+json"
+  },
+  "body" : "{\"status\":400,\"detail\":\"/time: does not match the time pattern must be a valid RFC 3339 time\",\"errors\":[{\"property\":\"time\",\"message\":\"does not match the time pattern must be a valid RFC 3339 time\"}]}"
+}, {
+  "status" : 400,
+  "headers" : {
+    "Content-Type" : "application/problem+json"
+  },
+  "body" : "{\"status\":400,\"detail\":\"/time: does not match the time pattern must be a valid RFC 3339 time\",\"errors\":[{\"property\":\"time\",\"message\":\"does not match the time pattern must be a valid RFC 3339 time\"}]}"
+}, {
+  "status" : 400,
+  "headers" : {
+    "Content-Type" : "application/problem+json"
+  },
+  "body" : "{\"status\":400,\"detail\":\"/time: does not match the time pattern must be a valid RFC 3339 time\",\"errors\":[{\"property\":\"time\",\"message\":\"does not match the time pattern must be a valid RFC 3339 time\"}]}"
+}, {
+  "status" : 400,
+  "headers" : {
+    "Content-Type" : "application/problem+json"
+  },
+  "body" : "{\"status\":400,\"detail\":\"/time: does not match the time pattern must be a valid RFC 3339 time\",\"errors\":[{\"property\":\"time\",\"message\":\"does not match the time pattern must be a valid RFC 3339 time\"}]}"
+}, {
+  "status" : 400,
+  "headers" : {
+    "Content-Type" : "application/problem+json"
+  },
+  "body" : "{\"status\":400,\"detail\":\"/time: does not match the time pattern must be a valid RFC 3339 time\",\"errors\":[{\"property\":\"time\",\"message\":\"does not match the time pattern must be a valid RFC 3339 time\"}]}"
+}, {
+  "status" : 400,
+  "headers" : {
+    "Content-Type" : "application/problem+json"
+  },
+  "body" : "{\"status\":400,\"detail\":\"/time: does not match the time pattern must be a valid RFC 3339 time\",\"errors\":[{\"property\":\"time\",\"message\":\"does not match the time pattern must be a valid RFC 3339 time\"}]}"
+}, {
+  "status" : 400,
+  "headers" : {
+    "Content-Type" : "application/problem+json"
+  },
+  "body" : "{\"status\":400,\"detail\":\"/time: does not match the time pattern must be a valid RFC 3339 time\",\"errors\":[{\"property\":\"time\",\"message\":\"does not match the time pattern must be a valid RFC 3339 time\"}]}"
+}, {
+  "status" : 400,
+  "headers" : {
+    "Content-Type" : "application/problem+json"
+  },
+  "body" : "{\"status\":400,\"detail\":\"/time: does not match the time pattern must be a valid RFC 3339 time\",\"errors\":[{\"property\":\"time\",\"message\":\"does not match the time pattern must be a valid RFC 3339 time\"}]}"
+} ]

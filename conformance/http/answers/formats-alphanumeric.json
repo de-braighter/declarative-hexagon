@@ -1,0 +1,31 @@
+[ {
+  "status" : 201,
+  "headers" : {
+    "Content-Type" : "application/json"
+  },
+  "body" : "{\"alphanumeric\":\"abc1\",\"id\":\"{1}\"}"
+}, {
+  "status" : 400,
+  "headers" : {
+    "Content-Type" : "application/problem+json"
+  },
+  "body" : "{\"status\":400,\"detail\":\"/alphanumeric: does not match the alphanumeric pattern ^[a-zA-Z0-9]+$\",\"errors\":[{\"property\":\"alphanumeric\",\"message\":\"does not match the alphanumeric pattern ^[a-zA-Z0-9]+$\"}]}"
+}, {
+  "status" : 400,
+  "headers" : {
+    "Content-Type" : "application/problem+json"
+  },
+  "body" : "{\"status\":400,\"detail\":\"/alphanumeric: does not match the alphanumeric pattern ^[a-zA-Z0-9]+$\",\"errors\":[{\"property\":\"alphanumeric\",\"message\":\"does not match the alphanumeric pattern ^[a-zA-Z0-9]+$\"}]}"
+}, {
+  "status" : 201,
+  "headers" : {
+    "Content-Type" : "application/json"
+  },
+  "body" : "{\"alphanumeric\":\"1\",\"id\":\"{2}\"}"
+}, {
+  "status" : 400,
+  "headers" : {
+    "Content-Type" : "application/problem+json"
+  },
+  "body" : "{\"status\":400,\"detail\":\"/alphanumeric: does not match the alphanumeric pattern ^[a-zA-Z0-9]+$\",\"errors\":[{\"property\":\"alphanumeric\",\"message\":\"does not match the alphanumeric pattern ^[a-zA-Z0-9]+$\"}]}"
+} ]

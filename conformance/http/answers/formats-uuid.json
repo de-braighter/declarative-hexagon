@@ -1,0 +1,49 @@
+[ {
+  "status" : 201,
+  "headers" : {
+    "Content-Type" : "application/json"
+  },
+  "body" : "{\"uuid\":\"123e4567-e89b-12d3-a456-426614174000\",\"id\":\"{1}\"}"
+}, {
+  "status" : 201,
+  "headers" : {
+    "Content-Type" : "application/json"
+  },
+  "body" : "{\"uuid\":\"123E4567-E89B-12D3-A456-426614174000\",\"id\":\"{2}\"}"
+}, {
+  "status" : 400,
+  "headers" : {
+    "Content-Type" : "application/problem+json"
+  },
+  "body" : "{\"status\":400,\"detail\":\"/uuid: does not match the uuid pattern must be a valid RFC 4122 UUID\",\"errors\":[{\"property\":\"uuid\",\"message\":\"does not match the uuid pattern must be a valid RFC 4122 UUID\"}]}"
+}, {
+  "status" : 400,
+  "headers" : {
+    "Content-Type" : "application/problem+json"
+  },
+  "body" : "{\"status\":400,\"detail\":\"/uuid: does not match the uuid pattern must be a valid RFC 4122 UUID\",\"errors\":[{\"property\":\"uuid\",\"message\":\"does not match the uuid pattern must be a valid RFC 4122 UUID\"}]}"
+}, {
+  "status" : 400,
+  "headers" : {
+    "Content-Type" : "application/problem+json"
+  },
+  "body" : "{\"status\":400,\"detail\":\"/uuid: does not match the uuid pattern must be a valid RFC 4122 UUID\",\"errors\":[{\"property\":\"uuid\",\"message\":\"does not match the uuid pattern must be a valid RFC 4122 UUID\"}]}"
+}, {
+  "status" : 400,
+  "headers" : {
+    "Content-Type" : "application/problem+json"
+  },
+  "body" : "{\"status\":400,\"detail\":\"/uuid: does not match the uuid pattern must be a valid RFC 4122 UUID\",\"errors\":[{\"property\":\"uuid\",\"message\":\"does not match the uuid pattern must be a valid RFC 4122 UUID\"}]}"
+}, {
+  "status" : 201,
+  "headers" : {
+    "Content-Type" : "application/json"
+  },
+  "body" : "{\"uuid\":\"00000000-0000-0000-0000-000000000000\",\"id\":\"{3}\"}"
+}, {
+  "status" : 400,
+  "headers" : {
+    "Content-Type" : "application/problem+json"
+  },
+  "body" : "{\"status\":400,\"detail\":\"/uuid: does not match the uuid pattern must be a valid RFC 4122 UUID\",\"errors\":[{\"property\":\"uuid\",\"message\":\"does not match the uuid pattern must be a valid RFC 4122 UUID\"}]}"
+} ]

@@ -1,0 +1,109 @@
+[ {
+  "status" : 201,
+  "headers" : {
+    "Content-Type" : "application/json"
+  },
+  "body" : "{\"uriTemplate\":\"/a/{b}\",\"id\":\"{1}\"}"
+}, {
+  "status" : 400,
+  "headers" : {
+    "Content-Type" : "application/problem+json"
+  },
+  "body" : "{\"status\":400,\"detail\":\"/uriTemplate: does not match the uri-template pattern must be a valid RFC 6570 URI Template\",\"errors\":[{\"property\":\"uriTemplate\",\"message\":\"does not match the uri-template pattern must be a valid RFC 6570 URI Template\"}]}"
+}, {
+  "status" : 201,
+  "headers" : {
+    "Content-Type" : "application/json"
+  },
+  "body" : "{\"uriTemplate\":\"/a/{+b}\",\"id\":\"{2}\"}"
+}, {
+  "status" : 201,
+  "headers" : {
+    "Content-Type" : "application/json"
+  },
+  "body" : "{\"uriTemplate\":\"/a/{b*}\",\"id\":\"{3}\"}"
+}, {
+  "status" : 400,
+  "headers" : {
+    "Content-Type" : "application/problem+json"
+  },
+  "body" : "{\"status\":400,\"detail\":\"/uriTemplate: does not match the uri-template pattern must be a valid RFC 6570 URI Template\",\"errors\":[{\"property\":\"uriTemplate\",\"message\":\"does not match the uri-template pattern must be a valid RFC 6570 URI Template\"}]}"
+}, {
+  "status" : 201,
+  "headers" : {
+    "Content-Type" : "application/json"
+  },
+  "body" : "{\"uriTemplate\":\"http://a/{b,c}\",\"id\":\"{4}\"}"
+}, {
+  "status" : 201,
+  "headers" : {
+    "Content-Type" : "application/json"
+  },
+  "body" : "{\"uriTemplate\":\"/a/{b:3}\",\"id\":\"{5}\"}"
+}, {
+  "status" : 400,
+  "headers" : {
+    "Content-Type" : "application/problem+json"
+  },
+  "body" : "{\"status\":400,\"detail\":\"/uriTemplate: does not match the uri-template pattern must be a valid RFC 6570 URI Template\",\"errors\":[{\"property\":\"uriTemplate\",\"message\":\"does not match the uri-template pattern must be a valid RFC 6570 URI Template\"}]}"
+}, {
+  "status" : 201,
+  "headers" : {
+    "Content-Type" : "application/json"
+  },
+  "body" : "{\"uriTemplate\":\"/a/{b.c}\",\"id\":\"{6}\"}"
+}, {
+  "status" : 400,
+  "headers" : {
+    "Content-Type" : "application/problem+json"
+  },
+  "body" : "{\"status\":400,\"detail\":\"/uriTemplate: does not match the uri-template pattern must be a valid RFC 6570 URI Template\",\"errors\":[{\"property\":\"uriTemplate\",\"message\":\"does not match the uri-template pattern must be a valid RFC 6570 URI Template\"}]}"
+}, {
+  "status" : 201,
+  "headers" : {
+    "Content-Type" : "application/json"
+  },
+  "body" : "{\"uriTemplate\":\"/a/{%41}\",\"id\":\"{7}\"}"
+}, {
+  "status" : 400,
+  "headers" : {
+    "Content-Type" : "application/problem+json"
+  },
+  "body" : "{\"status\":400,\"detail\":\"/uriTemplate: does not match the uri-template pattern must be a valid RFC 6570 URI Template\",\"errors\":[{\"property\":\"uriTemplate\",\"message\":\"does not match the uri-template pattern must be a valid RFC 6570 URI Template\"}]}"
+}, {
+  "status" : 201,
+  "headers" : {
+    "Content-Type" : "application/json"
+  },
+  "body" : "{\"uriTemplate\":\"/a/ä\",\"id\":\"{8}\"}"
+}, {
+  "status" : 201,
+  "headers" : {
+    "Content-Type" : "application/json"
+  },
+  "body" : "{\"uriTemplate\":\"/a/ b\",\"id\":\"{9}\"}"
+}, {
+  "status" : 400,
+  "headers" : {
+    "Content-Type" : "application/problem+json"
+  },
+  "body" : "{\"status\":400,\"detail\":\"/uriTemplate: does not match the uri-template pattern must be a valid RFC 6570 URI Template\",\"errors\":[{\"property\":\"uriTemplate\",\"message\":\"does not match the uri-template pattern must be a valid RFC 6570 URI Template\"}]}"
+}, {
+  "status" : 400,
+  "headers" : {
+    "Content-Type" : "application/problem+json"
+  },
+  "body" : "{\"status\":400,\"detail\":\"/uriTemplate: does not match the uri-template pattern must be a valid RFC 6570 URI Template\",\"errors\":[{\"property\":\"uriTemplate\",\"message\":\"does not match the uri-template pattern must be a valid RFC 6570 URI Template\"}]}"
+}, {
+  "status" : 201,
+  "headers" : {
+    "Content-Type" : "application/json"
+  },
+  "body" : "{\"uriTemplate\":\"{=a}\",\"id\":\"{10}\"}"
+}, {
+  "status" : 201,
+  "headers" : {
+    "Content-Type" : "application/json"
+  },
+  "body" : "{\"uriTemplate\":\"\",\"id\":\"{11}\"}"
+} ]

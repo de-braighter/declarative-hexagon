@@ -1,0 +1,43 @@
+[ {
+  "status" : 201,
+  "headers" : {
+    "Content-Type" : "application/json"
+  },
+  "body" : "{\"utcMillisec\":\"123\",\"id\":\"{1}\"}"
+}, {
+  "status" : 201,
+  "headers" : {
+    "Content-Type" : "application/json"
+  },
+  "body" : "{\"utcMillisec\":\"1.5\",\"id\":\"{2}\"}"
+}, {
+  "status" : 400,
+  "headers" : {
+    "Content-Type" : "application/problem+json"
+  },
+  "body" : "{\"status\":400,\"detail\":\"/utcMillisec: does not match the utc-millisec pattern ^[0-9]+(\\\\.?[0-9]+)?$\",\"errors\":[{\"property\":\"utcMillisec\",\"message\":\"does not match the utc-millisec pattern ^[0-9]+(\\\\.?[0-9]+)?$\"}]}"
+}, {
+  "status" : 400,
+  "headers" : {
+    "Content-Type" : "application/problem+json"
+  },
+  "body" : "{\"status\":400,\"detail\":\"/utcMillisec: does not match the utc-millisec pattern ^[0-9]+(\\\\.?[0-9]+)?$\",\"errors\":[{\"property\":\"utcMillisec\",\"message\":\"does not match the utc-millisec pattern ^[0-9]+(\\\\.?[0-9]+)?$\"}]}"
+}, {
+  "status" : 400,
+  "headers" : {
+    "Content-Type" : "application/problem+json"
+  },
+  "body" : "{\"status\":400,\"detail\":\"/utcMillisec: does not match the utc-millisec pattern ^[0-9]+(\\\\.?[0-9]+)?$\",\"errors\":[{\"property\":\"utcMillisec\",\"message\":\"does not match the utc-millisec pattern ^[0-9]+(\\\\.?[0-9]+)?$\"}]}"
+}, {
+  "status" : 400,
+  "headers" : {
+    "Content-Type" : "application/problem+json"
+  },
+  "body" : "{\"status\":400,\"detail\":\"/utcMillisec: does not match the utc-millisec pattern ^[0-9]+(\\\\.?[0-9]+)?$\",\"errors\":[{\"property\":\"utcMillisec\",\"message\":\"does not match the utc-millisec pattern ^[0-9]+(\\\\.?[0-9]+)?$\"}]}"
+}, {
+  "status" : 400,
+  "headers" : {
+    "Content-Type" : "application/problem+json"
+  },
+  "body" : "{\"status\":400,\"detail\":\"/utcMillisec: does not match the utc-millisec pattern ^[0-9]+(\\\\.?[0-9]+)?$\",\"errors\":[{\"property\":\"utcMillisec\",\"message\":\"does not match the utc-millisec pattern ^[0-9]+(\\\\.?[0-9]+)?$\"}]}"
+} ]

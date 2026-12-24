@@ -2,7 +2,7 @@ import type { Json, JsonObject } from "@de-braighter/hexagon-core";
 import { HttpStatus, Problem, type PropertyError } from "@de-braighter/hexagon-flow";
 import type { ErrorObject, ValidateFunction } from "ajv";
 import { Ajv2020 } from "ajv/dist/2020.js";
-import { isFullDate } from "./full-date.ts";
+import { formatsByName } from "./formats.ts";
 import type { Mistake } from "./mistake.ts";
 
 /**
@@ -13,7 +13,7 @@ const validators = new Ajv2020({
   allErrors: true,
   strict: false,
   logger: false,
-  formats: { date: isFullDate },
+  formats: formatsByName,
 });
 
 /** A check of a value against the schema that refuses a mistake as a problem of the request. */

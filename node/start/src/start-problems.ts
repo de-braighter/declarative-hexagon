@@ -1,4 +1,5 @@
 import { EVERYBODY, type Json, type Resource, SchemaType, textAt, typeOf } from "@de-braighter/hexagon-core";
+import { UNCHECKED_FORMATS } from "@de-braighter/hexagon-rest";
 
 /** The types of a property that a store of rows can keep, as the Java build's store of SQL names them. */
 const KEPT_TYPES: ReadonlySet<string> = new Set([
@@ -44,9 +45,6 @@ export const formatRefusalsOf = (resource: Resource): readonly string[] => {
   ];
   return schemas
     .map(([name, schema]) => [name, textAt(schema, "format")] as const)
-    .filter(([, format]) => format !== "" && format !== CHECKED_FORMAT)
+    .filter(([, format]) => UNCHECKED_FORMATS.has(format))
     .map(([name, format]) => `${resource.path}: the format ${format} of '${name}'`);
 };
-
-/** The one format that this build checks, as Java does. */
-const CHECKED_FORMAT = "date";

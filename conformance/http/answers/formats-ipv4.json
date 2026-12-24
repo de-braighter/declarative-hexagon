@@ -1,0 +1,79 @@
+[ {
+  "status" : 201,
+  "headers" : {
+    "Content-Type" : "application/json"
+  },
+  "body" : "{\"ipv4\":\"127.0.0.1\",\"id\":\"{1}\"}"
+}, {
+  "status" : 400,
+  "headers" : {
+    "Content-Type" : "application/problem+json"
+  },
+  "body" : "{\"status\":400,\"detail\":\"/ipv4: does not match the ipv4 pattern must be a valid RFC 2673 IP address\",\"errors\":[{\"property\":\"ipv4\",\"message\":\"does not match the ipv4 pattern must be a valid RFC 2673 IP address\"}]}"
+}, {
+  "status" : 400,
+  "headers" : {
+    "Content-Type" : "application/problem+json"
+  },
+  "body" : "{\"status\":400,\"detail\":\"/ipv4: does not match the ipv4 pattern must be a valid RFC 2673 IP address\",\"errors\":[{\"property\":\"ipv4\",\"message\":\"does not match the ipv4 pattern must be a valid RFC 2673 IP address\"}]}"
+}, {
+  "status" : 400,
+  "headers" : {
+    "Content-Type" : "application/problem+json"
+  },
+  "body" : "{\"status\":400,\"detail\":\"/ipv4: does not match the ipv4 pattern must be a valid RFC 2673 IP address\",\"errors\":[{\"property\":\"ipv4\",\"message\":\"does not match the ipv4 pattern must be a valid RFC 2673 IP address\"}]}"
+}, {
+  "status" : 400,
+  "headers" : {
+    "Content-Type" : "application/problem+json"
+  },
+  "body" : "{\"status\":400,\"detail\":\"/ipv4: does not match the ipv4 pattern must be a valid RFC 2673 IP address\",\"errors\":[{\"property\":\"ipv4\",\"message\":\"does not match the ipv4 pattern must be a valid RFC 2673 IP address\"}]}"
+}, {
+  "status" : 400,
+  "headers" : {
+    "Content-Type" : "application/problem+json"
+  },
+  "body" : "{\"status\":400,\"detail\":\"/ipv4: does not match the ipv4 pattern must be a valid RFC 2673 IP address\",\"errors\":[{\"property\":\"ipv4\",\"message\":\"does not match the ipv4 pattern must be a valid RFC 2673 IP address\"}]}"
+}, {
+  "status" : 201,
+  "headers" : {
+    "Content-Type" : "application/json"
+  },
+  "body" : "{\"ipv4\":\"0.0.0.0\",\"id\":\"{2}\"}"
+}, {
+  "status" : 400,
+  "headers" : {
+    "Content-Type" : "application/problem+json"
+  },
+  "body" : "{\"status\":400,\"detail\":\"/ipv4: does not match the ipv4 pattern must be a valid RFC 2673 IP address\",\"errors\":[{\"property\":\"ipv4\",\"message\":\"does not match the ipv4 pattern must be a valid RFC 2673 IP address\"}]}"
+}, {
+  "status" : 201,
+  "headers" : {
+    "Content-Type" : "application/json"
+  },
+  "body" : "{\"ipv4\":\"255.255.255.255\",\"id\":\"{3}\"}"
+}, {
+  "status" : 400,
+  "headers" : {
+    "Content-Type" : "application/problem+json"
+  },
+  "body" : "{\"status\":400,\"detail\":\"/ipv4: does not match the ipv4 pattern must be a valid RFC 2673 IP address\",\"errors\":[{\"property\":\"ipv4\",\"message\":\"does not match the ipv4 pattern must be a valid RFC 2673 IP address\"}]}"
+}, {
+  "status" : 400,
+  "headers" : {
+    "Content-Type" : "application/problem+json"
+  },
+  "body" : "{\"status\":400,\"detail\":\"/ipv4: does not match the ipv4 pattern must be a valid RFC 2673 IP address\",\"errors\":[{\"property\":\"ipv4\",\"message\":\"does not match the ipv4 pattern must be a valid RFC 2673 IP address\"}]}"
+}, {
+  "status" : 400,
+  "headers" : {
+    "Content-Type" : "application/problem+json"
+  },
+  "body" : "{\"status\":400,\"detail\":\"/ipv4: does not match the ipv4 pattern must be a valid RFC 2673 IP address\",\"errors\":[{\"property\":\"ipv4\",\"message\":\"does not match the ipv4 pattern must be a valid RFC 2673 IP address\"}]}"
+}, {
+  "status" : 400,
+  "headers" : {
+    "Content-Type" : "application/problem+json"
+  },
+  "body" : "{\"status\":400,\"detail\":\"/ipv4: does not match the ipv4 pattern must be a valid RFC 2673 IP address\",\"errors\":[{\"property\":\"ipv4\",\"message\":\"does not match the ipv4 pattern must be a valid RFC 2673 IP address\"}]}"
+} ]
