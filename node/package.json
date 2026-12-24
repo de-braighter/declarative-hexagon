@@ -9,6 +9,7 @@
   },
   "workspaces": [
     "documents",
+    "rules",
     "start"
   ],
   "scripts": {
