@@ -240,4 +240,17 @@ class NestedTest {
     String message = assertThrows(IllegalArgumentException.class, () -> Start.start(weave, 0, "jdbc:h2:mem:never", new InMemoryBroker())).getMessage();
     assertTrue(message.contains("'lines[].sku' must not be readOnly inside a list or an object"), message);
   }
+
+  @Test
+  void itIsRefusedInEveryFormOfAContract() throws Exception {
+    for (String entry : List.of(
+        "{ properties: { sku: { $ref: \"#/components/schemas/Text\", readOnly: true } } }",
+        "{ allOf: [ { properties: { sku: { readOnly: true } } } ] }",
+        "{ additionalProperties: { writeOnly: true } }")) {
+      Path weave = weave(CONTRACT.replace("items: { $ref: \"#/components/schemas/Line\" }", "items: " + entry)
+          .replace("  schemas:\n", "  schemas:\n    Text: { type: string }\n"), "");
+      String message = assertThrows(IllegalArgumentException.class, () -> Start.start(weave, 0, "jdbc:h2:mem:never", new InMemoryBroker()), entry).getMessage();
+      assertTrue(message.contains("inside a list or an object"), message);
+    }
+  }
 }
