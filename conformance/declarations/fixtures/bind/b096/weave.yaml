@@ -1,0 +1,28 @@
+{
+  "openapi": "../base/openapi.yaml",
+  "compositions": "../base/compositions.yaml",
+  "context": {
+    "day": 99,
+    "limit": 24,
+    "word": "A",
+    "record": {
+      "a": 1
+    },
+    "missing": null
+  },
+  "resources": {
+    "/items": {
+      "hooks": {
+        "usecase.beforeCreate": "check"
+      },
+      "ruleBindings": {
+        "check": {
+          "rule": "short",
+          "inputs": {
+            "months": "proposed.months"
+          }
+        }
+      }
+    }
+  }
+}

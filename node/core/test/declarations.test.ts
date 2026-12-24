@@ -3,6 +3,7 @@ import { readFileSync } from "node:fs";
 import { dirname, join, resolve } from "node:path";
 import { describe, it } from "node:test";
 import { fileURLToPath } from "node:url";
+import { compileRules } from "@de-braighter/hexagon-rules";
 import { declarationsOf, modelOf, Refused, Unreadable } from "../src/index.ts";
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), "../../..");
@@ -25,7 +26,7 @@ const casesOf = (): readonly DeclarationsCase[] => {
 /** The model and the sorted problems, or that the weave file is refused for its form. */
 const answerOf = (weave: string): unknown => {
   try {
-    const declarations = declarationsOf(weave);
+    const declarations = declarationsOf(weave, compileRules);
     const problems = declarations.problems.map((problem) => problem.replaceAll(`${ROOT}/`, "")).sort();
     return { model: modelOf(declarations, dirname(weave)), problems };
   } catch (error) {

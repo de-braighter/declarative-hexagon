@@ -3,7 +3,7 @@ import type { Access } from "./access.ts";
 import type { Channel } from "./channels.ts";
 import type { Declarations } from "./declarations.ts";
 import type { Json, JsonObject } from "./json.ts";
-import type { Action, Resource } from "./resource.ts";
+import type { Action, Resource, RuleBinding } from "./resource.ts";
 
 /**
  * The declarations as JSON, in the form that conformance/declarations/ holds them, so that every build can be
@@ -69,6 +69,18 @@ const resourceOf = (resource: Resource): JsonObject => ({
   receive: sortedObjectOf(resource.receive),
   send: sortedObjectOf(resource.send),
   hooks: sortedObjectOf(resource.hookNames),
+  ruleBindings: sortedObjectOf(
+    new Map([...resource.ruleBindings].map(([name, binding]) => [name, ruleBindingOf(binding)])),
+  ),
+});
+
+/** What a rule binding reads, permits by and stores, as the decision archive records it. */
+const ruleBindingOf = (binding: RuleBinding): JsonObject => ({
+  rule: binding.name,
+  inputs: sortedObjectOf(binding.inputs),
+  allow: binding.allow,
+  outputs: sortedObjectOf(binding.paths),
+  usesStored: binding.usesStored,
 });
 
 const accessOf = (access: Access): JsonObject => ({

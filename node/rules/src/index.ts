@@ -20,6 +20,7 @@ export {
   withEvidence,
 } from "./archive.ts";
 export { type ArchiveFiles, directoryFiles } from "./archive-files.ts";
+export { compileRules } from "./bind/compile-rules.ts";
 export { compile } from "./compile.ts";
 export {
   type Composition,
