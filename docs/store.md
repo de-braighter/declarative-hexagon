@@ -57,15 +57,15 @@ What the application cannot know, it asks. It does not start, names every open q
 
 An entry names tables and columns as they are called at its place in the file, and its verbs run in the order of this table. A table takes its new name before its columns do. The [schema](../schema/migrations.schema.json) describes the form.
 
-Entries stay in the file, and new ones stand at the end. Each database remembers what has run in it, so one that comes from an older version catches up with every entry it lacks. A new database starts with the tables of today and runs none. An entry that has run must not change. An older version of the application does not start on a database that is ahead of it.
+Entries stay in the file, and new ones stand at the end. Each database remembers what has run in it, so one that comes from an older version catches up with every entry it lacks. A new database starts with the tables of today and runs none. An entry that has run must not change. An older version of the application does not start on a database in which an entry has run that it does not have. When the newer version has only added something and needed no entry, the older one does start, and what it does not know stays in the database.
 
 `Start --check weave.yaml` finds mistakes in the file without a database: a name that does not exist at its place, a value of the wrong type or outside its `enum`, a required column that is dropped.
 
 Afterwards every item is read once and compared with the contract. Items that lack a required property, or have a word that an `enum` does not know, stand in the way of the start. An `ETag` from before a migration that has changed its table no longer matches.
 
-An empty table or column from before is not in the way when another one takes its name.
+An empty table or column is not in the way when another one takes its name.
 
-A migration happens completely or not at all, also when the process is killed in the middle of it. PostgreSQL does it in one transaction. For a file, the application changes a copy, which then takes the place of the file; so there must be room for both, and the address must name the file itself and not a link to it. While another instance runs, nothing is changed, and the start says so: stop all instances first, then start the new version. Starts at the same moment wait for each other for up to a minute.
+A migration happens completely or not at all, also when the process is killed in the middle of it. PostgreSQL does it in one transaction. For a file, the application changes a copy, which then takes the place of the file; so there must be room for both, and the address must name the file itself and not a link to it. While another instance runs, nothing is changed, and the start says so: stop all instances first, then start the new version. Starts at the same moment wait for each other for up to a minute. On PostgreSQL a change also waits a minute for whoever reads a table for a long time, such as a backup. Then the start gives up and says so.
 
 If one part of an application has an open question, all parts stay as they are. Then one part changes after the other: when the process is killed between two of them, the next start of the same version does the rest.
 

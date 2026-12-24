@@ -42,7 +42,7 @@ npm test
 
 ## Where it comes from
 
-The renderers are those of portloom's `doc` 1.1.0 (portloom commit `e2efbd5`), which is being retired, with the repairs that intent-ui had made to its copy.
+The renderers are those of portloom's `doc` 1.1.0 (portloom commit `e2efbd5`), which is being retired, with the repairs that one of its users had made to their copy.
 They were dense code, 108 and 200 lines in two functions. They were first written anew here in small named parts with their behaviour kept:
 for the 96 shared cases and 7,000 mutated definitions, every part of every file that the old renderers wrote, more than 4,600 files, was compared with the new one. None differed, and neither did a refusal.
 

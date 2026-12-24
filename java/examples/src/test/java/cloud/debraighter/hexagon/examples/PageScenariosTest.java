@@ -87,6 +87,85 @@ class PageScenariosTest {
     assertTrue(failure != null && failure.startsWith("step 7"), failure);
   }
 
+  /** The page only leaves something out, so the driver has to find out why. */
+  @ParameterizedTest
+  @CsvSource(delimiter = '|', value = {
+      "{ as: Sam, do: approve, item: train, refused: 409 }",
+      "{ as: Lea, do: approve, item: hotel, refused: 403 }",
+      "{ as: Lea, do: create, at: /expenses, with: { title: Car, amount: 1 }, refused: 401 }",
+      "{ as: Guest, do: list, at: /expenses, refused: 404 }"})
+  void whatIsNotOfferedHasTheRightReason(String step, @TempDir Path directory) throws IOException {
+    Files.copy(EXAMPLES.resolve("expenses/persons.yaml"), directory.resolve("persons.yaml"));
+    String failure = results(Files.writeString(directory.resolve("scenarios.yaml"), """
+        persons: persons.yaml
+        scenarios:
+          reason:
+            - { as: Sam, do: create, at: /expenses, with: { title: Train, amount: 1 }, name: train }
+            - { as: Sam, do: create, at: /expenses, with: { title: Hotel, amount: 1 }, name: hotel }
+            - { as: Lea, do: approve, item: hotel }
+            - { as: Lea, do: list, at: /expenses }
+            - STEP
+          others:
+            - { as: Sam, do: create, at: /expenses, with: { title: Bus, amount: 1 }, name: bus }
+            - { as: Lea, do: approve, item: bus }
+        """.replace("STEP", step)), "expenses").getFirst().failure();
+    assertTrue(failure != null && failure.startsWith("step 5"), failure);
+  }
+
+  /** The service judges the input before the state, so the driver has to ask with the input that a person would send. */
+  @Test
+  void anActionThatNeedsAFormIsAskedWithOne(@TempDir Path directory) throws IOException {
+    for (String file : List.of("persons.yaml", "weave.yaml")) Files.copy(EXAMPLES.resolve("expenses/" + file), directory.resolve(file));
+    String contract = Files.readString(EXAMPLES.resolve("expenses/openapi.yaml"));
+    String asked = contract.replaceFirst("(  /expenses/\\{id}/approve:\n    parameters: .*\n    post:\n)",
+        "$1      requestBody: { required: true, content: { application/json: { schema: { type: object, properties: { note: { type: string } } } } } }\n");
+    assertTrue(!asked.equals(contract), contract);
+    Files.writeString(directory.resolve("openapi.yaml"), asked.replaceFirst("        title: \\{ type: string, minLength: 1 }\n",
+        "$0        note: { type: string, readOnly: true }\n"));
+    Path weave = directory.resolve("weave.yaml");
+    Files.writeString(weave, Files.readString(weave).replace("to: approved }", "to: approved, set: { note: note } }"));
+    Path scenarios = Files.writeString(directory.resolve("scenarios.yaml"), """
+        persons: persons.yaml
+        scenarios:
+          once is enough:
+            - { as: Sam, do: create, at: /expenses, with: { title: Train, amount: 1 }, name: train }
+            - { as: Lea, do: approve, item: train, with: { note: Yes } }
+            - { as: Lea, do: approve, item: train, refused: 409 }
+            - { as: Lea, do: approve, item: train, with: { note: null }, refused: 409 }
+          not offered is no wrong input:
+            - { as: Sam, do: create, at: /expenses, with: { title: Train, amount: 1 }, name: train }
+            - { as: Lea, do: approve, item: train }
+            - { as: Lea, do: approve, item: train, refused: 400 }
+        """);
+    List<Scenarios.Result> results = Scenarios.read(scenarios).run(
+        weave, name -> Start.registry(name, new InMemoryBroker()), new PageVisit(browser));
+    assertEquals(null, results.getFirst().failure());
+    assertTrue(results.getLast().failure() != null && results.getLast().failure().startsWith("step 3"), results.getLast().failure());
+  }
+
+  /** What cannot be chosen is wrong at its own field and at no other. */
+  @Test
+  void aChoiceThatIsNotOfferedBelongsToItsField(@TempDir Path directory) throws IOException {
+    for (String file : List.of("persons.yaml", "weave.yaml")) Files.copy(EXAMPLES.resolve("expenses/" + file), directory.resolve(file));
+    String contract = Files.readString(EXAMPLES.resolve("expenses/openapi.yaml"));
+    assertTrue(contract.contains("        title: { type: string, minLength: 1 }\n"));
+    Files.writeString(directory.resolve("openapi.yaml"), contract.replaceFirst("        title: \\{ type: string, minLength: 1 }\n",
+        "$0        size: { type: string, enum: [small, big] }\n"));
+    Path scenarios = Files.writeString(directory.resolve("scenarios.yaml"), """
+        persons: persons.yaml
+        scenarios:
+          right:
+            - { as: Sam, do: create, at: /expenses, with: { title: Train, amount: 1, size: huge }, refused: { status: 400, property: size } }
+            - { as: Sam, do: create, at: /expenses, with: { title: Train, amount: 0, size: huge }, refused: { status: 400, property: amount } }
+          wrong:
+            - { as: Sam, do: create, at: /expenses, with: { title: Train, amount: 1, size: huge }, refused: { status: 400, property: title } }
+        """);
+    List<Scenarios.Result> results = Scenarios.read(scenarios).run(
+        directory.resolve("weave.yaml"), name -> Start.registry(name, new InMemoryBroker()), new PageVisit(browser));
+    assertEquals(null, results.getFirst().failure());
+    assertTrue(results.getLast().failure() != null, "the refusal is about another field");
+  }
+
   private static void run(Path scenarios, String example) throws IOException {
     assertEquals(List.of(), results(scenarios, example).stream().filter(result -> result.failure() != null).toList());
   }

@@ -68,8 +68,9 @@ final class FileStorage implements Storage {
     }
   }
 
+  /** The file of a part has the name of the part at its end, and no part can have a ~ in its name. */
   private Path next() {
-    return name.resolveSibling(name.getFileName() + ".next");
+    return name.resolveSibling(name.getFileName() + "~next");
   }
 
   private List<String> follow(Path migrations, List<Resource> resources) throws IOException {

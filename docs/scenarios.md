@@ -27,7 +27,7 @@ Each scenario gets an empty application of its own, which keeps its data in memo
 | `item` | The name of an item from a step before, for everything else |
 | `with` | What is entered: properties, the input of an action, or the search of a list. `{ item: train }` stands for the id of an item |
 | `name` | What a new item is called from now on |
-| `then` | What the answer holds. For an item, some of its properties, and `null` for one without a value. For a list, exactly its items. Their order counts if `with` has a `sort` |
+| `then` | What the answer holds. For an item, some of its properties, and `null` for one without a value. For a list, exactly its items, from all of its pages unless `with` names a `limit` or an `offset`. Their order counts if `with` has a `sort` |
 | `refused` | The status with which the application says no, or `{ status: 400, property: amount }` |
 
 A step that says nothing about its end must succeed.
@@ -57,8 +57,8 @@ The same file describes what people do on the [page](ui.md). A test plays the sc
 | Step | On the page |
 | :--- | :--- |
 | Succeeds | It can be done with the mouse and the keyboard, the page says so, and shows what `then` expects |
-| `refused: 401` or `403` | The page does not offer it |
-| `refused: 409` for an action | The page does not offer it once it shows the present state |
+| `refused: 401` or `403` | The page does not offer it, and the service refuses it for this reason |
+| `refused: 409` for an action | The page does not offer it once it shows the present state, and the service refuses it for this reason |
 | `refused: 412` | The page says so, and offers the latest state |
 | Every other `refused` | The page shows a reason, and shows it at the field if the step names a property |
 

@@ -2,6 +2,7 @@ package cloud.debraighter.hexagon.start;
 
 import cloud.debraighter.hexagon.Operation;
 import cloud.debraighter.hexagon.Resource;
+import cloud.debraighter.hexagon.SearchParameters;
 import cloud.debraighter.hexagon.SignIn;
 import cloud.debraighter.hexagon.Weaver;
 import cloud.debraighter.hexagon.rest.RestEndpoint;
@@ -17,8 +18,10 @@ import java.nio.charset.StandardCharsets;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.HashMap;
+import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 import java.util.stream.Collectors;
 
 /** Does the steps by requests to the service, without a port. */
@@ -86,7 +89,7 @@ final class Requests implements Scenarios.Way {
       // Who has never seen an item that is gone has no form to fill, so an empty one is not what is wrong.
       if (answer.status() == INVALID && looked != null && looked.status() == GONE) answer = looked;
       JsonNode body = answer.body() == null || answer.body().length == 0 ? null : JSON.readTree(answer.body());
-      String failure = step.refused() == 0 ? accepted(step, answer, body) : refused(step, answer, body);
+      String failure = step.refused() == 0 ? accepted(resource, step, answer, body) : refused(step, answer, body);
       if (failure != null || step.refused() != 0) return failure;
 
       if (step.name() != null) {
@@ -161,10 +164,10 @@ final class Requests implements Scenarios.Way {
       return said.isObject() ? JSON.getNodeFactory().textNode(ids.get(said.get("item").asText())) : said;
     }
 
-    private String accepted(Scenarios.Step step, Answer answer, JsonNode body) {
+    private String accepted(Resource resource, Scenarios.Step step, Answer answer, JsonNode body) throws IOException {
       if (answer.status() != step.operation().status) return "refused with " + answer.status() + ", " + body.path("detail").asText();
       if (step.then() == null) return null;
-      if (step.then().isArray()) return list(step, body);
+      if (step.then().isArray()) return list(step, items(resource, step, body));
       List<String> differences = new ArrayList<>();
       step.then().properties().forEach(expected -> {
         JsonNode found = body.get(expected.getKey());
@@ -175,11 +178,32 @@ final class Requests implements Scenarios.Way {
       return differences.isEmpty() ? null : String.join("; ", differences);
     }
 
-    private String list(Scenarios.Step step, JsonNode body) {
+    /** A list may come in pages. All of them belong to it, unless the step asks for one. */
+    private List<JsonNode> items(Resource resource, Scenarios.Step step, JsonNode first) throws IOException {
+      List<JsonNode> items = new ArrayList<>();
+      first.forEach(items::add);
+      if (!resource.parameters().containsKey(SearchParameters.OFFSET) || step.with().has(SearchParameters.OFFSET)
+          || step.with().has(SearchParameters.LIMIT)) return items;
+      Set<JsonNode> known = new HashSet<>(items);
+      for (JsonNode page = first; !page.isEmpty(); ) {
+        String search = query(step);
+        String query = (search == null ? "" : search + "&") + SearchParameters.OFFSET + "=" + items.size();
+        Answer answer = send(step.as(), Operation.LIST, step.at(), query, Map.of(), null);
+        if (answer.status() != Operation.LIST.status) break; // the contract limits how far one may go
+        page = JSON.readTree(answer.body());
+        for (JsonNode item : page) {
+          if (!known.add(item)) return items; // whoever keeps the items does not know pages
+          items.add(item);
+        }
+      }
+      return items;
+    }
+
+    private String list(Scenarios.Step step, List<JsonNode> items) {
       List<String> expected = new ArrayList<>();
       step.then().forEach(name -> expected.add(name.asText()));
       List<String> found = new ArrayList<>();
-      body.forEach(item -> found.add(names.getOrDefault(item.path("id").asText(), "an item without a name")));
+      items.forEach(item -> found.add(names.getOrDefault(item.path("id").asText(), "an item without a name")));
       if (!step.with().has("sort")) {
         expected.sort(null);
         found.sort(null);
