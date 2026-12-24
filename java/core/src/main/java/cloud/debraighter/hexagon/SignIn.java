@@ -72,9 +72,15 @@ public interface SignIn {
 
   /**
    * The person in whose name a program sends the request, or null. Only the header Authorization says so, and
-   * never a cookie. What stands there and is wrong is a {@link Problem} with status 401.
+   * never a cookie. What stands there and is wrong is a {@link Problem} with status 401. So is nothing at all, if
+   * there is an {@link #issuer}.
    */
   default Person agent(Request request) {
+    return null;
+  }
+
+  /** The provider that gives a program the token of a person, as it calls itself, or null if there is none. */
+  default String issuer() {
     return null;
   }
 

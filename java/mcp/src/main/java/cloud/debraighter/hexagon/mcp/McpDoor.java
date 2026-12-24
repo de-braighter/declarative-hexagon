@@ -31,6 +31,9 @@ import java.util.function.LongSupplier;
 public final class McpDoor implements Door {
   public static final String PATH = "/mcp";
 
+  /** Where a client finds out which provider gives it a token for this address, by RFC 9728. */
+  private static final String RESOURCE = "/.well-known/oauth-protected-resource" + PATH;
+
   private static final String MODERN = "2026-07-28";
   /** The latest first, because it is offered to whoever asks for one that nobody knows. */
   private static final List<String> LEGACY = List.of("2025-11-25", "2025-06-18");
@@ -81,18 +84,22 @@ public final class McpDoor implements Door {
 
   @Override
   public Set<String> paths() {
-    return Set.of(PATH);
+    return Set.of(PATH, RESOURCE);
   }
 
   @Override
   public Answer answer(Request request, Calls calls) throws IOException {
+    if (request.head().path().equals(RESOURCE)) return resource(request.head().method(), calls);
     if (!request.head().method().equals("POST")) return new Answer(405, null, Map.of("Allow", "POST"), null);
     Person person;
     try {
       person = calls.person(request.head());
     } catch (Problem problem) {
       if (problem.status != 401) throw problem;
-      return answer(401, Map.of("WWW-Authenticate", "Bearer"), JSON.createObjectNode().put("status", 401).put("detail", problem.getMessage()));
+      boolean given = request.head().headers().containsKey("authorization");
+      return answer(401, Map.of("WWW-Authenticate", calls.issuer() == null ? "Bearer"
+          : "Bearer " + (given ? "error=\"invalid_token\", " : "") + "resource_metadata=\"" + calls.address() + RESOURCE + "\""),
+          JSON.createObjectNode().put("status", 401).put("detail", problem.getMessage()));
     }
     JsonNode id = null;
     try {
@@ -106,6 +113,15 @@ public final class McpDoor implements Door {
       if (refused.status == 429) headers.put("Retry-After", refused.error.path("data").path("retryAfter").asText());
       return answer(refused.status, headers, reply(id).set("error", refused.error));
     }
+  }
+
+  private static Answer resource(String method, Calls calls) throws IOException {
+    if (calls.issuer() == null) throw new Problem(404, "Not found");
+    if (!method.equals("GET")) return new Answer(405, null, Map.of("Allow", "GET"), null);
+    ObjectNode resource = JSON.createObjectNode().put("resource", calls.address() + PATH);
+    resource.putArray("authorization_servers").add(calls.issuer());
+    resource.putArray("bearer_methods_supported").add("header");
+    return answer(200, Map.of(), resource);
   }
 
   private static ObjectNode reply(JsonNode id) {

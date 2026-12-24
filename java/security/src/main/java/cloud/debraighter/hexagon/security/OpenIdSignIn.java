@@ -9,6 +9,7 @@ import com.nimbusds.jose.proc.BadJOSEException;
 import com.nimbusds.jose.proc.JWSVerificationKeySelector;
 import com.nimbusds.jose.proc.SecurityContext;
 import com.nimbusds.jose.util.DefaultResourceRetriever;
+import com.nimbusds.jose.util.Resource;
 import com.nimbusds.oauth2.sdk.AuthorizationCode;
 import com.nimbusds.oauth2.sdk.AuthorizationCodeGrant;
 import com.nimbusds.oauth2.sdk.GeneralException;
@@ -77,7 +78,7 @@ public final class OpenIdSignIn implements SignIn {
   }
 
   /** The person as the provider has described it at the sign-in. */
-  private record Known(String name, Set<String> roles) implements Person {
+  private record Known(String id, String name, Set<String> roles) implements Person {
     @Override
     public boolean has(String role) {
       return roles.contains(role);
@@ -88,6 +89,8 @@ public final class OpenIdSignIn implements SignIn {
   private final OIDCProviderMetadata metadata;
   private final ClientAuthentication authentication;
   private final IDTokenValidator validator;
+  private final AccessTokens tokens;
+  private volatile boolean keysAreKnown;
   private final Sealed started;
   /** The states of the persons who have come back. The browser could send the same answer again. */
   private final Store<Boolean> used;
@@ -121,8 +124,14 @@ public final class OpenIdSignIn implements SignIn {
     Set<JWSAlgorithm> offered = new HashSet<>(SIGNATURES);
     if (metadata.getIDTokenJWSAlgs() != null) offered.retainAll(metadata.getIDTokenJWSAlgs());
     if (offered.isEmpty()) throw new IOException("The provider " + provider.issuer() + " offers no signature with a key of its own");
-    var keys = JWKSourceBuilder.<SecurityContext>create(
-        metadata.getJWKSetURI().toURL(), new DefaultResourceRetriever(TIMEOUT, TIMEOUT, MAX_KEYS)).build();
+    var reader = new DefaultResourceRetriever(TIMEOUT, TIMEOUT, MAX_KEYS);
+    var keys = JWKSourceBuilder.<SecurityContext>create(metadata.getJWKSetURI().toURL(), address -> {
+      keysAreKnown = false;
+      Resource read = reader.retrieveResource(address);
+      keysAreKnown = true;
+      return read;
+    }).build();
+    tokens = new AccessTokens(metadata.getIssuer().getValue(), SIGNATURES, keys, () -> keysAreKnown, clock);
     ClientID client = new ClientID(provider.client());
     validator = new IDTokenValidator(metadata.getIssuer(), client, new JWSVerificationKeySelector<>(offered, keys), null);
     List<ClientAuthenticationMethod> methods = metadata.getTokenEndpointAuthMethods();
@@ -152,6 +161,17 @@ public final class OpenIdSignIn implements SignIn {
   @Override
   public Person person(Request request) {
     return sessions.find(request.cookie(sessionCookie));
+  }
+
+  /** The token has to be made for the address that the request goes to, so it counts nowhere else. */
+  @Override
+  public Person agent(Request request) {
+    return known(tokens.claims(request.headers().get("authorization"), provider.address() + request.path()));
+  }
+
+  @Override
+  public String issuer() {
+    return metadata.getIssuer().getValue();
   }
 
   @Override
@@ -226,21 +246,25 @@ public final class OpenIdSignIn implements SignIn {
     if (claims.getAuthorizedParty() != null && !claims.getAuthorizedParty().getValue().equals(provider.client())) {
       throw new BadJOSEException("The token was made for another application");
     }
-    return new Known(name(claims), roles(claims));
+    return known(claims.toJSONObject());
   }
 
-  private static String name(IDTokenClaimsSet claims) {
+  private Known known(Map<String, Object> claims) {
+    return new Known(String.valueOf(claims.get("sub")), name(claims), roles(claims));
+  }
+
+  private static String name(Map<String, Object> claims) {
     for (String claim : List.of("name", "preferred_username")) {
-      if (claims.getClaim(claim) instanceof String name && !name.isBlank()) return name;
+      if (claims.get(claim) instanceof String name && !name.isBlank()) return name;
     }
-    return claims.getSubject().getValue();
+    return String.valueOf(claims.get("sub"));
   }
 
   /** Goes down the path to the claim. Whoever has no roles there has none. */
-  private Set<String> roles(IDTokenClaimsSet claims) {
-    Object found = claims.getClaim(provider.roles());
+  private Set<String> roles(Map<String, Object> claims) {
+    Object found = claims.get(provider.roles());
     if (found == null) {
-      found = claims.toJSONObject();
+      found = claims;
       for (String step : provider.roles().split("\\.")) found = found instanceof Map<?, ?> inner ? inner.get(step) : null;
     }
     if (found instanceof String one) return Set.of(one);

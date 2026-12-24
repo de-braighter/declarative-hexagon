@@ -60,7 +60,6 @@ public final class Start {
       System.out.println("The persons are invented: whoever knows the key can be any of them");
     }
     boolean agents = rest.remove("--mcp");
-    if (agents && provider != null) throw new IllegalArgumentException("--mcp does not work with a provider yet");
     Database database = Database.of(System.getenv(), provider != null);
     System.out.println(database.lasts() ? "The data goes to " + database
         : "The data lives in memory and is gone when the application ends");
@@ -68,8 +67,9 @@ public final class Start {
     Server server = start(Path.of(args[0]), port, database, new InMemoryBroker(), signIn, agents);
     System.out.println("Listening on " + server.uri() + (signIn instanceof InventedPersons persons ? persons.start() : ""));
     if (agents) {
-      System.out.println("Agents find their tools at " + server.uri() + McpDoor.PATH + (signIn instanceof InventedPersons persons
-          ? ", and act for a person with the header Authorization: " + persons.bearer("NAME") : ""));
+      System.out.println("Agents find their tools at " + (provider == null ? server.uri() : provider.address()) + McpDoor.PATH + (signIn instanceof InventedPersons persons
+          ? ", and act for a person with the header Authorization: " + persons.bearer("NAME")
+          : provider != null ? ", and act for a person with an access token of the provider for this address" : ""));
     }
   }
 
@@ -83,7 +83,11 @@ public final class Start {
   }
 
   /** @param agents whether the application also answers to agents */
-  static Server start(Path weaveFile, int port, Database database, Broker broker, SignIn signIn, boolean agents) throws IOException {
+  public static Server start(Path weaveFile, int port, String database, Broker broker, SignIn signIn, boolean agents) throws IOException {
+    return start(weaveFile, port, Database.named(database), broker, signIn, agents);
+  }
+
+  private static Server start(Path weaveFile, int port, Database database, Broker broker, SignIn signIn, boolean agents) throws IOException {
     Weaver.Application application = Weaver.application(weaveFile,
         part -> !part.isEmpty() ? registries(database, broker).apply(part)
             : agents ? registry(database, broker).signIn(signIn).with(McpDoor.aspect()) : registry(database, broker).signIn(signIn));
