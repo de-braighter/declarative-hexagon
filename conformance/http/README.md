@@ -24,6 +24,7 @@ The cases hold CRUD, read-only members, the order of members, mistakes of the sc
 - A body that is no UTF-8 is no JSON, whatever charset its type names: both builds answer 400. Before, Java took the overlong C0 AF as a slash and made F4 90 80 80 into two lone surrogates.
 - A number whose exponent no int holds, such as `1e9999999999`, is no JSON either, as one of more than 1000 digits is. Before, Java answered 500.
 - The bounds of a number, `minimum`, `maximum`, the exclusive ones and `multipleOf`, are judged on every digit, so `-1e-400` is below a minimum of 0, and an integer has the bounds of a long where the contract sets none.
+- A whole number that no double holds, such as `9007199254740993.0` or a bound of 9223372036854775807, keeps every digit in both builds.
 - A target that java.net.URI refuses gets the JDK's own page of HTML, and so does a request with two Host headers, or one of HTTP/1.1 without any.
 
 ## What the cases leave out

@@ -1,5 +1,5 @@
 {
-  "javaCommit": "7a0464f",
+  "javaCommit": "2fb2f37",
   "cases": [
     {
       "name": "crud",
@@ -1157,6 +1157,68 @@
         {
           "method": "GET",
           "path": "/notes?rank=9223372036854775808"
+        }
+      ]
+    },
+    {
+      "name": "whole-numbers",
+      "weave": "conformance/http/fixtures/bounds/weave.yaml",
+      "requests": [
+        {
+          "method": "POST",
+          "path": "/parcels",
+          "body": "{\"serial\":9007199254740993.0}"
+        },
+        {
+          "method": "POST",
+          "path": "/parcels",
+          "body": "{\"serial\":9.223372036854775807e18}"
+        },
+        {
+          "method": "POST",
+          "path": "/parcels",
+          "body": "{\"serial\":-9223372036854775808.0}"
+        },
+        {
+          "method": "POST",
+          "path": "/parcels",
+          "body": "{\"serial\":9223372036854775807}"
+        },
+        {
+          "method": "POST",
+          "path": "/parcels",
+          "body": "{\"serial\":9223372036854775808}"
+        },
+        {
+          "method": "POST",
+          "path": "/parcels",
+          "body": "{\"serial\":-9223372036854775809}"
+        },
+        {
+          "method": "POST",
+          "path": "/parcels",
+          "body": "{\"batch\":9007199254740992}"
+        },
+        {
+          "method": "POST",
+          "path": "/parcels",
+          "body": "{\"batch\":9007199254740993}"
+        },
+        {
+          "method": "POST",
+          "path": "/parcels",
+          "body": "{\"serial\":1e-400}"
+        },
+        {
+          "method": "POST",
+          "path": "/parcels",
+          "body": "{\"serial\":9.0000000000000000000001}"
+        },
+        {
+          "method": "POST",
+          "path": "/parcels",
+          "body": "{\"serial\":1.5}",
+          "words": false
         }
       ]
     },

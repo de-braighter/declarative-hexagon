@@ -1,3 +1,4 @@
+import { carryIntegerTexts } from "./integer-texts.ts";
 import type { Json, JsonObject } from "./json.ts";
 
 /**
@@ -42,6 +43,14 @@ export const objectOfMembers = (
   const fromTexts = from === undefined ? [] : [...writtenOf(from).decimalTexts];
   const decimalTexts = new Map(fromTexts.filter(([name]) => numbers.has(name)));
   noteWritten(object, { names: members.map(([name]) => name), decimalTexts });
+  if (from !== undefined) {
+    const unchanged = members.filter(([name, member]) => numbers.has(name) && from[name] === member);
+    carryIntegerTexts(
+      from,
+      object,
+      unchanged.map(([name]) => name),
+    );
+  }
   return object;
 };
 
@@ -65,5 +74,10 @@ const membersOfWritten = (object: JsonObject): readonly (readonly [string, Json]
 /** A list of these elements that keeps the decimals of the list it was made from. */
 export const listOfElements = (elements: readonly Json[], from: readonly Json[]): readonly Json[] => {
   noteWritten(elements, { names: [], decimalTexts: writtenOf(from).decimalTexts });
+  carryIntegerTexts(
+    from,
+    elements,
+    elements.map((_element, position) => String(position)),
+  );
   return elements;
 };

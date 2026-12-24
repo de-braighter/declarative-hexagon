@@ -13,6 +13,8 @@ import { pointerOf } from "./pointer.ts";
 const validators = new Ajv2020({
   allErrors: true,
   strict: false,
+  // A property may be named as a member that every object of JavaScript inherits, such as constructor.
+  ownProperties: true,
   logger: false,
   formats: { date: isFullDate },
 });
@@ -37,7 +39,7 @@ export const checkOf = (
   const validate: ValidateFunction = validators.compile(schema);
   return (value) => {
     const mistakes = [
-      ...(validate(value) ? [] : (validate.errors ?? []).map(mistakeOf)),
+      ...(validate(value) ? [] : (validate.errors ?? []).filter(isOwnMistake).map(mistakeOf)),
       ...moreMistakesOf(value),
     ];
     if (mistakes.length === 0) {
@@ -61,6 +63,9 @@ export const problemOfMistake = (mistake: Mistake): Problem =>
     `${mistake.path}: ${mistake.message}`,
     propertyErrorsOf(mistake, Judged.body),
   );
+
+/** ajv adds one that says no more than those of the name itself. */
+const isOwnMistake = (mistake: ErrorObject): boolean => mistake.keyword !== "propertyNames";
 
 const mistakeOf = (mistake: ErrorObject): Mistake => {
   const property = propertyOf(mistake);
@@ -92,8 +97,13 @@ const propertyOf = (mistake: ErrorObject): string | undefined => {
 
 const namedPropertyOf = (mistake: ErrorObject): string | undefined => {
   // ajv types the parameters of a mistake by its keyword; read as a record they are only looked at, never trusted.
-  const { missingProperty, additionalProperty } = mistake.params as Record<string, unknown>;
-  return [missingProperty, additionalProperty].find((named) => typeof named === "string");
+  const { missingProperty, additionalProperty, unevaluatedProperty } = mistake.params as Record<
+    string,
+    unknown
+  >;
+  return [missingProperty, additionalProperty, unevaluatedProperty, mistake.propertyName].find(
+    (named) => typeof named === "string",
+  );
 };
 
 const byPropertyPlaceAndMessage = (first: PropertyError, second: PropertyError): number =>
