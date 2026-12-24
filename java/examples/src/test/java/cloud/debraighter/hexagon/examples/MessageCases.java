@@ -21,6 +21,7 @@ import java.net.http.HttpResponse;
 import java.net.http.HttpResponse.BodyHandlers;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.time.Duration;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.regex.Pattern;
@@ -47,6 +48,7 @@ final class MessageCases {
   private static final ObjectMapper PRETTY = new ObjectMapper().enable(SerializationFeature.INDENT_OUTPUT);
   /** An id that the build chose for an item that came without one, which differs per run. */
   private static final Pattern CHOSEN_ID = Pattern.compile("[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}");
+  private static final Duration TIME_TO_ANSWER = Duration.ofSeconds(30);
   private static final String WORDS = "words";
   private static final String FAILURES = "failures";
   private static final String BODY = "body";
@@ -112,7 +114,7 @@ final class MessageCases {
 
   private static ObjectNode requested(URI base, JsonNode request, List<String> ids) throws Exception {
     HttpRequest sent = HttpRequest.newBuilder(base.resolve(withIds(request.path("path").asText(), ids)))
-        .header("Content-Type", "application/json")
+        .header("Content-Type", "application/json").timeout(TIME_TO_ANSWER)
         .method(request.path("method").asText(), BodyPublishers.ofString(withIds(request.path(BODY).asText(), ids))).build();
     HttpResponse<String> answer = CLIENT.send(sent, BodyHandlers.ofString());
     if (answer.statusCode() == 201) ids.add(JSON.readTree(answer.body()).path("id").asText());
@@ -131,13 +133,25 @@ final class MessageCases {
     return CHOSEN_ID.matcher(text).replaceAll("{chosen}");
   }
 
-  /** Without words, a failure counts and a problem keeps its status: two validators word a mistake differently. */
+  /**
+   * Without words, a failure keeps its channels, up to the words of the problem, and a problem keeps its status: two
+   * validators word a mistake differently. A failure of the bridge to a process names no channel, so it never passes.
+   */
   private static JsonNode comparable(JsonNode answer, boolean words) {
     if (words) return answer;
     ObjectNode copy = answer.deepCopy();
-    copy.put(FAILURES, answer.path(FAILURES).size());
+    ArrayNode channels = copy.putArray(FAILURES);
+    answer.path(FAILURES).forEach(failure -> channels.add(channelsOf(failure.asText())));
     if (copy.path("status").asInt() >= 400) copy.remove(BODY);
     return copy;
+  }
+
+  /** The channel of the receiver and, where a send failed, the channel it failed on: "note.changed: note.tagged". */
+  private static String channelsOf(String failure) {
+    if (failure.contains(NodeBroker.BRIDGE)) return failure;
+    String[] parts = failure.split(": ", 3);
+    boolean sendFailed = parts.length == 3 && parts[1].matches("[a-z][a-z0-9.-]*");
+    return sendFailed ? parts[0] + ": " + parts[1] : parts[0];
   }
 
   /** The addresses of every channel of the weave file's AsyncAPI contract. */

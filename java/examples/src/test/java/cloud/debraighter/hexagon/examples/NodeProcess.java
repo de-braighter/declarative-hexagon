@@ -109,8 +109,10 @@ final class NodeProcess implements AutoCloseable {
         return;
       }
       for (line = lines.readLine(); line != null; line = lines.readLine()) joined.read(line);
+      joined.end(null);
     } catch (IOException | RuntimeException error) {
       firstLine.completeExceptionally(error);
+      if (joined != null) joined.end(error);
     }
   }
 

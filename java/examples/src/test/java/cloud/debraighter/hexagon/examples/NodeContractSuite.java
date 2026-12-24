@@ -19,6 +19,7 @@ abstract class NodeContractSuite extends ContractSuite {
   @Override
   void stop() {
     try {
+      if (!node.isAlive()) throw new AssertionError("The Node.js build ended during the suite");
       node.close();
     } catch (InterruptedException interrupted) {
       Thread.currentThread().interrupt();

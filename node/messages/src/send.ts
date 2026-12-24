@@ -13,11 +13,11 @@ type Sender = (call: Call<unknown, JsonObject>) => Promise<void>;
  * less than the item, and must keep to that schema; a message that breaks it ends the call with a problem.
  */
 export const sendingOf = (resource: Resource, useCases: Part, messaging: Messaging): Part => {
-  const senderOf = sendersOf(resource, messaging);
+  const senderAt = senderByOperationOf(resource, messaging);
   const after =
     (operation: Operation) =>
     async <Input>(call: Call<Input, JsonObject>): Promise<void> => {
-      await senderOf(operation)?.(call);
+      await senderAt(operation)?.(call);
     };
   return {
     list: (call: ListCall) => useCases.list(call),
@@ -37,7 +37,7 @@ export const sendingOf = (resource: Resource, useCases: Part, messaging: Messagi
   };
 };
 
-const sendersOf = (
+const senderByOperationOf = (
   resource: Resource,
   messaging: Messaging,
 ): ((operation: Operation) => Sender | undefined) => {
@@ -51,10 +51,15 @@ const sendersOf = (
 const senderOf = (address: string, messaging: Messaging): Sender => {
   const channel = channelAt(messaging.channels, address);
   const check = payloadCheckOf(address, channel, messaging.schemaCheckOf);
-  const named = namedPropertiesOf(channel);
+  const namedProperties = namedPropertiesOf(channel);
   return async (call) => {
-    const item = copyOf(call.output ?? {});
-    const payload = named.size === 0 ? item : onlyMembersOf(item, (name) => named.has(name));
+    // The use cases answer every operation that sends with its item, as Java's do; without one, Java fails too.
+    if (call.output === undefined) {
+      throw new Error(`${address}: the operation answered no item to send`);
+    }
+    const item = copyOf(call.output);
+    const payload =
+      namedProperties.size === 0 ? item : onlyMembersOf(item, (name) => namedProperties.has(name));
     check(payload);
     await messaging.broker.publish(address, payload);
   };

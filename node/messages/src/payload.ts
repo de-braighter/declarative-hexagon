@@ -42,7 +42,7 @@ export const copyOf = (payload: JsonObject): JsonObject => {
   return isObject(copy) ? copy : {};
 };
 
-/** The payload without the members that the test does not hold. */
+/** The payload without the members that `isKept` refuses, every digit of the rest kept. */
 export const onlyMembersOf = (payload: JsonObject, isKept: (name: string) => boolean): JsonObject =>
   membersOf(payload)
     .map(([name]) => name)

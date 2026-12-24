@@ -33,6 +33,25 @@ describe("stdioBrokerOf", () => {
     ]);
   });
 
+  it("answers a delivery to a subscription it does not have as a failure, and skips a line that is no JSON", async () => {
+    const input = new PassThrough();
+    const output = new PassThrough();
+    stdioBrokerOf(input, output).open();
+    input.write("not json\n");
+    input.write('{"deliver":1,"subscription":3,"payload":{}}\n');
+    await new Promise((resolve) => setTimeout(resolve, 20));
+    assert.deepEqual(linesOf(output), ['{"delivered":1,"failure":"This process has no subscription 3"}']);
+  });
+
+  it("fails a publish that waits when the test's broker has gone", async () => {
+    const input = new PassThrough();
+    const broker = stdioBrokerOf(input, new PassThrough());
+    broker.open();
+    const publish = broker.publish("a", {});
+    input.end();
+    await assert.rejects(publish, /has gone/);
+  });
+
   it("ends a publish only once the test's broker has answered it", async () => {
     const input = new PassThrough();
     const output = new PassThrough();

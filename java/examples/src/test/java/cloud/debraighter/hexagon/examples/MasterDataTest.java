@@ -28,7 +28,7 @@ class MasterDataTest {
 
   @ParameterizedTest(name = "catalog {0}, receivers {1}")
   @CsvSource({"declared,declared", "usual,usual", "declared,usual", "usual,declared",
-      "node,node", "declared,node", "node,declared", "node,usual"})
+      "node,node", "declared,node", "node,declared", "node,usual", "usual,node"})
   void aChangeInTheCatalogReachesEverySystem(String catalogBuild, String receiverBuild) throws Exception {
     InMemoryBroker broker = new InMemoryBroker();
     String name = catalogBuild + "-" + receiverBuild;
@@ -49,8 +49,21 @@ class MasterDataTest {
       assertEquals(204, catalog.send("DELETE", "/products/" + id, "").status());
       for (Http copy : copies) assertEquals(404, copy.send("GET", "/products/" + id, "").status());
     } finally {
-      for (Running system : running) system.stop().close();
+      stopAll(running);
     }
+  }
+
+  /** Stops every system, also after one fails to stop, so that no process is left behind; then names the first failure. */
+  private static void stopAll(List<Running> running) throws Exception {
+    Exception first = null;
+    for (Running system : running) {
+      try {
+        system.stop().close();
+      } catch (Exception failure) {
+        if (first == null) first = failure;
+      }
+    }
+    if (first != null) throw first;
   }
 
   private static Running start(String build, String system, String name, InMemoryBroker broker) throws Exception {

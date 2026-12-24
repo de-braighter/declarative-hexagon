@@ -1,6 +1,7 @@
 package cloud.debraighter.hexagon.examples;
 
 import cloud.debraighter.hexagon.messages.InMemoryBroker;
+import com.fasterxml.jackson.core.JsonGenerator;
 import com.fasterxml.jackson.databind.DeserializationFeature;
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
@@ -25,8 +26,12 @@ import java.util.concurrent.atomic.AtomicLong;
  * {@code node/messages/src/stdio-lines.ts}.
  */
 final class NodeBroker {
-  private static final ObjectMapper JSON = new ObjectMapper().enable(DeserializationFeature.USE_BIG_DECIMAL_FOR_FLOATS);
+  private static final ObjectMapper JSON = new ObjectMapper()
+      .enable(DeserializationFeature.USE_BIG_DECIMAL_FOR_FLOATS)
+      .enable(JsonGenerator.Feature.WRITE_BIGDECIMAL_AS_PLAIN);
   private static final long SECONDS_TO_HANDLE = 10;
+  /** The words with which every failure of this bridge begins, so that no case takes one for a failure of a build. */
+  static final String BRIDGE = "The bridge to the Node.js build: ";
 
   private final InMemoryBroker broker;
   private final OutputStream input;
@@ -41,20 +46,41 @@ final class NodeBroker {
 
   /** A line that the process wrote before it listened. */
   void subscribe(String line) throws IOException {
-    String channel = JSON.readTree(line).path("subscribe").asText();
+    JsonNode named = JSON.readTree(line);
+    if (!named.has("subscribe")) throw new IOException(BRIDGE + "a line before the address is no subscription: " + line);
+    String channel = named.path("subscribe").asText();
     int subscription = subscriptions++;
     broker.subscribe(channel, payload -> deliver(subscription, payload));
   }
 
-  /** A line that the process wrote while it listened. A publish is passed on aside, so that this reader goes on. */
-  void read(String line) throws IOException {
-    JsonNode message = JSON.readTree(line);
+  /**
+   * A line that the process wrote while it listened. A publish is passed on aside, so that this reader goes on. A line
+   * that is no answer and no publish is named on the errors and skipped, so that one stray line stops nothing.
+   */
+  void read(String line) {
+    JsonNode message;
+    try {
+      message = JSON.readTree(line);
+    } catch (IOException notJson) {
+      message = JSON.nullNode();
+    }
     if (message.has("delivered")) {
       CompletableFuture<JsonNode> waiting = deliveries.remove(message.path("delivered").asLong());
       if (waiting != null) waiting.complete(message);
     } else if (message.has("publish")) {
-      Thread.ofVirtual().start(() -> publish(message));
+      JsonNode publish = message;
+      Thread.ofVirtual().start(() -> publish(publish));
+    } else {
+      // A subscription after the address would come too late for a message published meanwhile.
+      System.err.println(BRIDGE + "a line that is no answer and no publish: " + line);
     }
+  }
+
+  /** The process has stopped writing: every delivery that waits fails now, with the cause, instead of in time. */
+  void end(Throwable cause) {
+    IllegalStateException ended = new IllegalStateException(BRIDGE + "the process stopped writing", cause);
+    deliveries.values().forEach(waiting -> waiting.completeExceptionally(ended));
+    deliveries.clear();
   }
 
   private void publish(JsonNode message) {
@@ -68,8 +94,13 @@ final class NodeBroker {
     CompletableFuture<JsonNode> answer = new CompletableFuture<>();
     deliveries.put(number, answer);
     ObjectNode line = JSON.createObjectNode().put("deliver", number).put("subscription", subscription);
-    write(line.set("payload", payload));
-    JsonNode handled = handledOf(answer);
+    JsonNode handled;
+    try {
+      write(line.set("payload", payload));
+      handled = handledOf(answer);
+    } finally {
+      deliveries.remove(number);
+    }
     if (!handled.path("failure").isNull()) throw new IllegalStateException(handled.path("failure").asText());
   }
 
@@ -78,9 +109,9 @@ final class NodeBroker {
       return answer.get(SECONDS_TO_HANDLE, TimeUnit.SECONDS);
     } catch (InterruptedException interrupted) {
       Thread.currentThread().interrupt();
-      throw new IllegalStateException("Interrupted while the Node.js build handled a message", interrupted);
+      throw new IllegalStateException(BRIDGE + "interrupted while the process handled a message", interrupted);
     } catch (ExecutionException | TimeoutException failure) {
-      throw new IllegalStateException("The Node.js build did not handle a message in time", failure);
+      throw new IllegalStateException(BRIDGE + "the process did not handle a message in time", failure);
     }
   }
 
@@ -89,7 +120,7 @@ final class NodeBroker {
       input.write((JSON.writeValueAsString(line) + "\n").getBytes(StandardCharsets.UTF_8));
       input.flush();
     } catch (IOException failure) {
-      throw new UncheckedIOException(failure);
+      throw new UncheckedIOException(BRIDGE + "the process takes no more lines", failure);
     }
   }
 }

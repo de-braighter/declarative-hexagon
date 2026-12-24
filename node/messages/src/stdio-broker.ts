@@ -1,6 +1,7 @@
+import process from "node:process";
 import { createInterface } from "node:readline";
 import type { Readable, Writable } from "node:stream";
-import { isObject, type Json, type JsonObject, memberOf, textAt } from "@de-braighter/hexagon-core";
+import { isObject, type Json, type JsonObject, memberOf } from "@de-braighter/hexagon-core";
 import { jsonOfText } from "@de-braighter/hexagon-flow";
 import type { Broker, Receiver } from "./broker.ts";
 import { lineOf, StdioWord } from "./stdio-lines.ts";
@@ -11,6 +12,12 @@ export interface StdioBroker extends Broker {
   open(): void;
 }
 
+/** What waits for the test's answer to one publish. */
+interface Waiting {
+  readonly resolve: () => void;
+  readonly reject: (problem: Error) => void;
+}
+
 /**
  * A broker that lives in the test which started this process, reached over its standard input and output, one JSON
  * object per line. So the test's broker sees every message of this build as it sees those of the Java build in its
@@ -19,52 +26,83 @@ export interface StdioBroker extends Broker {
  */
 export const stdioBrokerOf = (input: Readable, output: Writable): StdioBroker => {
   const receivers: Receiver[] = [];
-  const waitingByNumber = new Map<number, () => void>();
-  let published = 0;
+  const waitingByNumber = new Map<number, Waiting>();
+  let publishCount = 0;
   const write = (members: JsonObject): void => {
     output.write(`${lineOf(members)}\n`);
   };
-  const deliver = async (number: number, subscription: number, payload: JsonObject): Promise<void> => {
-    const failure = await failureOf(receivers[subscription], payload);
-    write({ [StdioWord.delivered]: number, [StdioWord.failure]: failure });
+  const deliver = async (message: Json): Promise<void> => {
+    const deliveryNumber = memberOf(message, StdioWord.deliver);
+    const subscription = memberOf(message, StdioWord.subscription);
+    const payload = memberOf(message, StdioWord.payload);
+    const receiver = typeof subscription === "number" ? receivers[subscription] : undefined;
+    const failure =
+      receiver === undefined
+        ? `This process has no subscription ${String(subscription)}`
+        : await failureOf(receiver, isObject(payload) ? payload : {});
+    write({ [StdioWord.delivered]: deliveryNumber ?? null, [StdioWord.failure]: failure });
+  };
+  const answer = (publishNumber: number): void => {
+    waitingByNumber.get(publishNumber)?.resolve();
+    waitingByNumber.delete(publishNumber);
   };
   const read = (line: string): void => {
-    const message: Json = jsonOfText(line);
+    const message = messageOf(line);
     const answered = memberOf(message, StdioWord.published);
     if (typeof answered === "number") {
-      waitingByNumber.get(answered)?.();
-      waitingByNumber.delete(answered);
-      return;
+      answer(answered);
+    } else if (memberOf(message, StdioWord.deliver) !== undefined) {
+      void deliver(message);
+    } else {
+      process.stderr.write(
+        `The broker of the test wrote a line that is no answer and no delivery: ${line}\n`,
+      );
     }
-    const payload = memberOf(message, StdioWord.payload);
-    void deliver(
-      Number(textAt(message, StdioWord.deliver)),
-      Number(textAt(message, StdioWord.subscription)),
-      isObject(payload) ? payload : {},
-    );
+  };
+  // Without the test, no publish can end: each one that waits fails, so its call ends instead of hanging.
+  const close = (): void => {
+    for (const waiting of waitingByNumber.values()) {
+      waiting.reject(new Error("The broker of the test has gone"));
+    }
+    waitingByNumber.clear();
   };
   return {
     publish: (channel, payload) => {
-      published += 1;
-      const number = published;
-      const answer = new Promise<void>((resolve) => waitingByNumber.set(number, resolve));
-      write({ [StdioWord.publish]: channel, [StdioWord.number]: number, [StdioWord.payload]: payload });
-      return answer;
+      publishCount += 1;
+      const publishNumber = publishCount;
+      const published = new Promise<void>((resolve, reject) =>
+        waitingByNumber.set(publishNumber, { resolve, reject }),
+      );
+      write({
+        [StdioWord.publish]: channel,
+        [StdioWord.number]: publishNumber,
+        [StdioWord.payload]: payload,
+      });
+      return published;
     },
     subscribe: (channel, receiver) => {
       receivers.push(receiver);
       write({ [StdioWord.subscribe]: channel });
     },
     open: () => {
-      createInterface({ input }).on("line", read);
+      createInterface({ input }).on("line", read).on("close", close);
     },
   };
 };
 
-/** The words of the problem that the receiver met, or null if it handled the message. */
-const failureOf = async (receiver: Receiver | undefined, payload: JsonObject): Promise<string | null> => {
+/** The members of a line, or none if it is no JSON, so that one broken line does not end the process. */
+const messageOf = (line: string): Json => {
   try {
-    await receiver?.(payload);
+    return jsonOfText(line);
+  } catch {
+    return null;
+  }
+};
+
+/** The words of the problem that the receiver met, or null if it handled the message. */
+const failureOf = async (receiver: Receiver, payload: JsonObject): Promise<string | null> => {
+  try {
+    await receiver(payload);
     return null;
   } catch (problem) {
     return problem instanceof Error ? problem.message : String(problem);

@@ -20,6 +20,8 @@ class MessageCasesNodeTest {
 
         @Override
         public void close() throws InterruptedException {
+          // A process that died on the way would pass a case that counts a failure, so it fails the case.
+          if (!node.isAlive()) throw new AssertionError("The Node.js build ended during the case");
           node.close();
         }
       };

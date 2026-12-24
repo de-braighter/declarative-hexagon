@@ -167,9 +167,22 @@
       "weave": "conformance/messages/fixtures/notes/weave.yaml",
       "steps": [
         {
+          "publish": "note.created",
+          "payload": {
+            "id": "7",
+            "title": "Lamp"
+          }
+        },
+        {
           "publish": "note.removed",
           "payload": {
             "id": 7
+          }
+        },
+        {
+          "request": {
+            "method": "GET",
+            "path": "/notes/7"
           }
         }
       ],
@@ -211,7 +224,7 @@
           "payload": {
             "id": "n1",
             "title": "Pen",
-            "price": 2.50
+            "price": 12345678901234567.890
           }
         },
         {
@@ -297,7 +310,7 @@
       "words": false
     },
     {
-      "name": "a created item reaches its own receivers only through the broker",
+      "name": "an item that a request created can be changed by a message, which sends on in turn",
       "weave": "conformance/messages/fixtures/notes/weave.yaml",
       "steps": [
         {

@@ -1,12 +1,12 @@
 [ {
   "published" : {
-    "note.announced" : [ "{\"id\":\"n1\",\"title\":\"Pen\",\"price\":2.5}" ],
-    "note.created" : [ "{\"id\":\"n1\",\"title\":\"Pen\",\"price\":2.5}" ]
+    "note.announced" : [ "{\"id\":\"n1\",\"title\":\"Pen\",\"price\":12345678901234567.89}" ],
+    "note.created" : [ "{\"id\":\"n1\",\"title\":\"Pen\",\"price\":12345678901234567.89}" ]
   },
   "failures" : [ ]
 }, {
   "status" : 200,
-  "body" : "{\"id\":\"n1\",\"title\":\"Pen\",\"price\":2.5}",
+  "body" : "{\"id\":\"n1\",\"title\":\"Pen\",\"price\":12345678901234567.89}",
   "published" : { },
   "failures" : [ ]
 } ]
