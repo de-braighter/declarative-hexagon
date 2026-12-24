@@ -1,6 +1,7 @@
 import type { Declarations } from "./declarations.ts";
 import { type Operation, operationNamed, segmentOf } from "./operation.ts";
-import { sortedOf } from "./raised.ts";
+import type { Resource } from "./resource.ts";
+import { sortedOf } from "./sorted.ts";
 
 /** The places that somebody has to fill, by the contract each asks for. */
 export const OpenPlace = { http: "http", broker: "broker", store: "store" } as const;
@@ -98,9 +99,7 @@ export const gatheredOf = (declarations: Declarations, parts: ReadonlyMap<string
   return gathered;
 };
 
-type ResourceOf = Declarations["resources"] extends ReadonlyMap<string, infer Value> ? Value : never;
-
-const gatherResource = (gathered: Gathered, declarations: Declarations, resource: ResourceOf): void => {
+const gatherResource = (gathered: Gathered, declarations: Declarations, resource: Resource): void => {
   if (resource.http) {
     for (const operation of resource.operations.values()) {
       gathered.calls.add(callOf(resource.path, operation));
@@ -114,9 +113,9 @@ const gatherResource = (gathered: Gathered, declarations: Declarations, resource
   for (const address of resource.send.values()) {
     gathered.sent.push({ address, by: resource.path });
   }
-  const says = declarations.required.get(resource.path);
+  const requiredByAddress = declarations.required.get(resource.path);
   for (const [address, does] of resource.receive) {
-    const explicit = says?.get(address);
+    const explicit = requiredByAddress?.get(address);
     const call = callOf(resource.path, operationNamed(does));
     gathered.received.push({
       address,

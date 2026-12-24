@@ -111,7 +111,7 @@ export const weaveFileOf = (file: string): WeaveFile => {
     hide: elementsOf(memberOf(tree, "hide")).map((entry) => textOf(entry)),
     set: textsOf(memberOf(tree, "set")),
     isContract: memberOf(tree, "contract") === true,
-    implements: textsOfList(memberOf(tree, "implements")),
+    implements: listOfTexts(memberOf(tree, "implements")),
     parts: new Map(membersOf(memberOf(tree, "parts")).map(([name, part]) => [name, useOf(part)])),
   };
 };
@@ -131,7 +131,7 @@ const delegatesOf = (value: Json | undefined): Delegates => ({
 });
 
 /** A single text stands for a list of one, as the Java build reads it. */
-const textsOfList = (value: Json | undefined): readonly string[] => {
+const listOfTexts = (value: Json | undefined): readonly string[] => {
   if (value === undefined || value === null) {
     return [];
   }

@@ -17,6 +17,3 @@ export const raise = (file: string, problems: readonly string[]): void => {
     throw new Raised(file, problems);
   }
 };
-
-/** Sorted texts, as Java's TreeSet keeps them. */
-export const sortedOf = (texts: Iterable<string>): string[] => [...new Set(texts)].sort();

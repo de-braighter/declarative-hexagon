@@ -1,6 +1,6 @@
-import { statSync } from "node:fs";
 import { resolve } from "node:path";
 import { type Declarations, declarationsOf } from "./declarations.ts";
+import { isFile } from "./files.ts";
 import { raise } from "./raised.ts";
 import type { CompileRules } from "./rules-port.ts";
 
@@ -13,8 +13,6 @@ export interface ReadApplication {
   readonly parts: ReadonlyMap<string, ReadApplication>;
 }
 
-const isFile = (path: string): boolean => statSync(path, { throwIfNoEntry: false })?.isFile() ?? false;
-
 /** Reads a weave file and, through it, the files it is made of. A file whose parts cannot be read raises. */
 export const applicationOf = (
   weaveFile: string,
@@ -26,14 +24,14 @@ export const applicationOf = (
   const declarations = declarationsOf(weaveFile, compileRules);
   const problems: string[] = [];
   const parts = new Map<string, ReadApplication>();
-  const inside = [...around, file];
+  const filesAround = [...around, file];
   for (const [partName, mount] of declarations.parts) {
     const target = resolve(mount.weaveFile);
-    if (inside.includes(target)) {
+    if (filesAround.includes(target)) {
       problems.push(`parts.${partName}: the file would be a part of itself`);
     } else if (isFile(target)) {
       const nested = name === "" ? partName : `${name}.${partName}`;
-      parts.set(partName, applicationOf(target, nested, inside, compileRules));
+      parts.set(partName, applicationOf(target, nested, filesAround, compileRules));
     } else {
       problems.push(`parts.${partName}: there is no weave file at ${target}`);
     }
@@ -72,9 +70,9 @@ export const claimsOf = (application: ReadApplication, problems: string[]): Read
     }
   }
   for (const [name, part] of application.parts) {
-    const inside = claimsOf(part, problems);
+    const claimsInside = claimsOf(part, problems);
     const at = application.declarations.parts.get(name)?.at;
-    for (const path of at === undefined ? [...inside.keys()].sort() : [at]) {
+    for (const path of at === undefined ? [...claimsInside.keys()].sort() : [at]) {
       claim(path, `part ${name}`);
     }
   }

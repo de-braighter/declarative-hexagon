@@ -1,5 +1,5 @@
 {
-  "javaCommit": "6ce96b9",
+  "javaCommit": "89c2ccd",
   "cases": [
     {
       "name": "pickup-point: a contract only, which leaves nothing open",
@@ -168,6 +168,34 @@
         "weave": "conformance/descriptions/fixtures/contract-with-set/weave.yaml"
       },
       "answer": "answers/contract-with-set.json"
+    },
+    {
+      "name": "implements-self: an application that implements itself leads back to itself",
+      "input": {
+        "weave": "conformance/descriptions/fixtures/implements-self/weave.yaml"
+      },
+      "answer": "answers/implements-self.json"
+    },
+    {
+      "name": "implements-circle: two applications that implement each other lead back to themselves",
+      "input": {
+        "weave": "conformance/descriptions/fixtures/implements-circle/weave.yaml"
+      },
+      "answer": "answers/implements-circle.json"
+    },
+    {
+      "name": "self-wire-inside: a resource's own message does not feed it",
+      "input": {
+        "weave": "conformance/descriptions/fixtures/self-wire/desk/weave.yaml"
+      },
+      "answer": "answers/self-wire-inside.json"
+    },
+    {
+      "name": "self-wire: one level up a part's own message does not feed it either",
+      "input": {
+        "weave": "conformance/descriptions/fixtures/self-wire/weave.yaml"
+      },
+      "answer": "answers/self-wire.json"
     }
   ]
 }

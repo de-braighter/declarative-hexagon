@@ -1,7 +1,14 @@
 import { listText } from "./contract-document.ts";
 import type { Declarations } from "./declarations.ts";
-import { type Description, type Gathered, gatheredOf, isRequired, type Need } from "./description.ts";
-import { sortedOf } from "./raised.ts";
+import {
+  type Description,
+  type Gathered,
+  gatheredOf,
+  isRequired,
+  type Need,
+  type Sent,
+} from "./description.ts";
+import { sortedOf } from "./sorted.ts";
 
 /** Describes a weave file from its declarations and the descriptions of its parts; what does not fit goes to problems. */
 export const descriptionOf = (
@@ -41,7 +48,7 @@ const connectionsOf = (gathered: Gathered): { wired: string[]; needs: Need[] } =
   const wired: string[] = [];
   const needs: Need[] = [];
   for (const need of gathered.received) {
-    const senders = gathered.sent.filter((one) => one.address === need.address && one.by !== need.by);
+    const senders = gathered.sent.filter((one) => one.address === need.address && !isOwn(one, need));
     wired.push(...senders.map((sender) => `${sender.by} -> ${need.address} -> ${need.by}`));
     if (senders.length === 0) {
       needs.push(need);
@@ -60,11 +67,11 @@ const isHiddenBy = (call: string, entry: string): boolean => {
 /** Calls first, so that a message is judged by the calls that are left. */
 const hide = (description: Description, entries: readonly string[], problems: string[]): void => {
   for (const entry of entries.filter((one) => !isAddress(one))) {
-    const gone = sortedOf(description.calls).filter((call) => isHiddenBy(call, entry));
-    if (gone.length === 0) {
+    const hiddenCalls = sortedOf(description.calls).filter((call) => isHiddenBy(call, entry));
+    if (hiddenCalls.length === 0) {
       problems.push(`hide: '${entry}' matches no call`);
     }
-    for (const call of gone) {
+    for (const call of hiddenCalls) {
       description.calls.delete(call);
       description.hidden.add(call);
     }
@@ -75,16 +82,22 @@ const hide = (description: Description, entries: readonly string[], problems: st
 };
 
 const hideMessage = (description: Description, address: string, problems: string[]): void => {
-  const gone = description.needs.filter((need) => need.address === address);
-  if (!description.sends.delete(address) && gone.length === 0) {
+  const hiddenNeeds = description.needs.filter((need) => need.address === address);
+  if (!description.sends.delete(address) && hiddenNeeds.length === 0) {
     problems.push(`hide: '${address}' matches no message`);
   }
-  for (const need of gone.filter((one) => isRequired(description, one))) {
+  for (const need of hiddenNeeds.filter((one) => isRequired(description, one))) {
     problems.push(`hide: '${address}' is hidden, but ${need.by} needs it and nobody inside sends it`);
   }
   description.needs.splice(
     0,
     description.needs.length,
-    ...description.needs.filter((need) => !gone.includes(need)),
+    ...description.needs.filter((need) => !hiddenNeeds.includes(need)),
   );
 };
+
+/**
+ * Whether the message is the receiver's own: sent by the resource that receives it, or by the part it lies in.
+ * A resource's own message never feeds it, and a part has judged that already, so one level up it holds too.
+ */
+const isOwn = (sent: Sent, need: Need): boolean => need.by === sent.by || need.by.startsWith(`${sent.by} `);
