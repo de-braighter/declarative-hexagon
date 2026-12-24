@@ -7,6 +7,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import cloud.debraighter.hexagon.messages.InMemoryBroker;
 import cloud.debraighter.hexagon.rest.Server;
+import cloud.debraighter.hexagon.sql.OwnTables;
 import cloud.debraighter.hexagon.start.Start;
 import com.fasterxml.jackson.databind.JsonNode;
 import java.io.ByteArrayOutputStream;
@@ -21,18 +22,23 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 import java.sql.Connection;
 import java.sql.DriverManager;
+import java.time.Duration;
 import java.util.ArrayList;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.TreeMap;
 import java.util.TreeSet;
+import java.util.concurrent.Executors;
+import java.util.concurrent.Future;
+import java.util.concurrent.TimeUnit;
 import java.util.stream.Stream;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.condition.EnabledIfEnvironmentVariable;
 import org.junit.jupiter.api.io.TempDir;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.MethodSource;
+import org.postgresql.ds.PGSimpleDataSource;
 
 /** A contract changes, and the data of before is there: it follows, or the application does not start. */
 class MigrationTest {
@@ -145,7 +151,10 @@ class MigrationTest {
   }
 
   private Server start(Version version) throws Exception {
-    Path weave = version.write(directory);
+    return start(version.write(directory));
+  }
+
+  private Server start(Path weave) throws Exception {
     PrintStream console = System.out;
     ByteArrayOutputStream heard = new ByteArrayOutputStream();
     System.setOut(new PrintStream(heard, true, StandardCharsets.UTF_8));
@@ -470,6 +479,10 @@ class MigrationTest {
       cutOff();
       try (Server now = start(next)) {
         assertEquals(500, http.send("POST", "/requests", waits).status());
+        assertEquals(500, http.send("POST", "/requests", waits).status());
+        long asked = System.nanoTime();
+        assertEquals(500, http.send("POST", "/requests", waits).status());
+        assertTrue(System.nanoTime() - asked < TimeUnit.SECONDS.toNanos(5), "it knows already that it has to start again");
         assertEquals(4, items(now, "/requests").size());
       }
     }
@@ -502,9 +515,9 @@ class MigrationTest {
     Version renamed = version().without("note").with("remark", "{ type: string }");
     renamed.write(two);
     version().without("note").with("remark", "{ type: string }").migrations("name: { rename: { requests.note: remark } }").write(one);
-    String message = assertThrows(IllegalArgumentException.class,
-        () -> Start.start(weave, 0, address, new InMemoryBroker()).close()).getMessage();
+    String message = assertThrows(IllegalArgumentException.class, () -> start(weave).close()).getMessage();
     assertTrue(message.contains("in part two: ") && message.contains("requests.note"), message);
+    assertFalse(said.contains("has run"), said);
     version().write(one);
     version().write(two);
     try (Server server = Start.start(weave, 0, address, new InMemoryBroker())) {
@@ -547,6 +560,7 @@ class MigrationTest {
     given("file");
     Files.move(directory.resolve("data.mv.db"), directory.resolve("real.mv.db"));
     Files.createSymbolicLink(directory.resolve("data.mv.db"), directory.resolve("real.mv.db"));
+    assertEquals(3, run(version()).size());
     refused(version().with("place", "{ type: string }"), "is a link");
   }
 
@@ -624,5 +638,85 @@ class MigrationTest {
     assertEquals("", said);
     given(third);
     assertEquals(List.of("3", "-", "10"), values(run(third), "days"));
+  }
+
+  /** The place where it runs has forgotten the sign-in. The version of before must still find its data. */
+  @ParameterizedTest
+  @MethodSource("databases")
+  void aStartWithoutASignInChangesNothing(String kind) throws Exception {
+    given(kind);
+    String before = dump();
+    Path weave = version().without("note").with("remark", "{ type: string }")
+        .migrations("name: { rename: { requests.note: remark } }").write(directory);
+    Path contract = directory.resolve("openapi.yaml");
+    Files.writeString(contract, Files.readString(contract).replace("paths:\n", "security: [ { signIn: [] } ]\npaths:\n")
+        .replace("components:\n", "components:\n  securitySchemes: { signIn: { type: http, scheme: bearer } }\n"));
+    String message = assertThrows(IllegalArgumentException.class, () -> start(weave).close()).getMessage();
+    assertTrue(message.contains("has no sign-in"), message);
+    assertEquals(before, dump());
+    assertEquals(3, run(version()).size());
+  }
+
+  @ParameterizedTest
+  @MethodSource("databases")
+  void nothingAsADefaultIsNoWord(String kind) throws Exception {
+    given(kind);
+    Version next = version().with("end", "{ type: [string, \"null\"], default: null }").requires("end")
+        .with("rest", "{ type: [integer, \"null\"], default: null }").requires("rest");
+    JsonNode item = run(next).get("Alps");
+    assertTrue(item.path("end").isMissingNode() || item.path("end").isNull(), item.toString());
+  }
+
+  @ParameterizedTest
+  @MethodSource("databases")
+  void anEmptyPlaceFromBeforeTakesTheData(String kind) throws Exception {
+    begin(kind);
+    run(version().at("/leaves").with("remark", "{ type: string }"));
+    given(version().with("remark", "{ type: string }"));
+    run(version());
+    Version next = version().at("/leaves").without("note").with("remark", "{ type: string }");
+    refused(next, "requests, which holds data", "leaves");
+    Map<String, JsonNode> items = run(next.migrations("name: { rename: { requests: leaves, leaves.note: remark } }"));
+    assertEquals("by train", items.get("Alps").path("remark").asText());
+  }
+
+  @Test
+  @EnabledIfEnvironmentVariable(named = Postgres.ADDRESS, matches = ".+")
+  void theOrderOfThePartsIsNoTrap() throws Exception {
+    begin("PostgreSQL");
+    version().write(Files.createDirectories(directory.resolve("one")));
+    version().write(Files.createDirectories(directory.resolve("two")));
+    String one = "  one: { use: one/weave.yaml, at: /one }\n";
+    String two = "  two: { use: two/weave.yaml, at: /two }\n";
+    Path weave = Files.writeString(directory.resolve("both.yaml"), "parts:\n" + one + two);
+    Path other = Files.writeString(directory.resolve("other.yaml"), "parts:\n" + two + one);
+    try (var starts = Executors.newFixedThreadPool(2)) {
+      for (int round = 0; round < 5; round++) {
+        List<Future<Boolean>> both = new ArrayList<>();
+        for (Path file : List.of(weave, other)) {
+          both.add(starts.submit(() -> {
+            Start.start(file, 0, address, new InMemoryBroker()).close();
+            return true;
+          }));
+        }
+        for (Future<Boolean> started : both) assertTrue(started.get(30, TimeUnit.SECONDS));
+      }
+    }
+  }
+
+  @Test
+  @EnabledIfEnvironmentVariable(named = Postgres.ADDRESS, matches = ".+")
+  void nobodyWaitsForeverForAnotherStart() {
+    begin("PostgreSQL");
+    PGSimpleDataSource database = new PGSimpleDataSource();
+    database.setUrl(address);
+    try (OwnTables first = new OwnTables(database, text -> {}); OwnTables second = new OwnTables(database, text -> {}, Duration.ofMillis(200))) {
+      assertEquals(List.of(), first.prepare(null, List.of()));
+      List<String> problems = second.prepare(null, List.of());
+      assertTrue(problems.size() == 1 && problems.getFirst().contains("Another start still works"), problems.toString());
+      first.commit();
+      first.close();
+      assertEquals(List.of(), second.prepare(null, List.of()));
+    }
   }
 }

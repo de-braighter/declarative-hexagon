@@ -12,6 +12,7 @@ import java.nio.file.Path;
 import java.nio.file.StandardCopyOption;
 import java.nio.file.StandardOpenOption;
 import java.sql.SQLException;
+import java.util.ArrayList;
 import java.util.List;
 import java.util.function.Consumer;
 import java.util.function.Function;
@@ -32,6 +33,8 @@ final class FileStorage implements Storage {
   private FileChannel lock;
   /** The changed copy, until it takes the place of the file. */
   private OwnTables changed;
+  /** What the change has to say, once it has happened. */
+  private final List<String> said = new ArrayList<>();
 
   /**
    * @param name the file without the ending that H2 gives it
@@ -71,15 +74,15 @@ final class FileStorage implements Storage {
 
   private List<String> follow(Path migrations, List<Resource> resources) throws IOException {
     Path file = file(name);
+    Files.deleteIfExists(file(next())); // a start before this one did not come to its end
+    boolean there = Files.exists(file);
+    if (there && tables(name).settled(migrations, resources)) return List.of();
     if (Files.isSymbolicLink(file)) {
       return List.of("The file of the database is a link, and a changed copy could not take its place. Name the file that it leads to");
     }
-    Files.deleteIfExists(file(next())); // a start before this one did not come to its end
-    if (Files.exists(file)) {
-      if (tables(name).settled(migrations, resources)) return List.of();
-      Files.copy(file, file(next()));
-    }
-    changed = tables(next());
+    if (there) Files.copy(file, file(next()));
+    said.clear();
+    changed = new OwnTables(open.apply(next()), said::add);
     return changed.prepare(migrations, resources);
   }
 
@@ -92,6 +95,7 @@ final class FileStorage implements Storage {
       force(file(next()), StandardOpenOption.WRITE);
       Files.move(file(next()), file(name), StandardCopyOption.ATOMIC_MOVE);
       forceDirectory();
+      said.forEach(says);
     } catch (IOException e) {
       throw new UncheckedIOException("The file of the database could not be replaced: " + e.getMessage(), e);
     }

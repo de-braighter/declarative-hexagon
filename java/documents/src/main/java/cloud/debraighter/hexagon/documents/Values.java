@@ -2,20 +2,11 @@ package cloud.debraighter.hexagon.documents;
 
 import java.math.BigDecimal;
 import java.math.RoundingMode;
-import java.text.DecimalFormat;
-import java.text.NumberFormat;
 import java.time.LocalDate;
-import java.text.DecimalFormatSymbols;
-import java.time.chrono.IsoChronology;
-import java.time.format.DateTimeFormatter;
-import java.time.format.DateTimeFormatterBuilder;
-import java.time.format.FormatStyle;
 import java.time.DateTimeException;
 import java.time.ZoneOffset;
-import java.util.IllformedLocaleException;
 import java.util.LinkedHashMap;
 import java.util.List;
-import java.util.Locale;
 import java.util.Map;
 import java.util.regex.Pattern;
 
@@ -32,9 +23,6 @@ final class Values {
   static final String SPACE = "\\t\\n\\u000B\\f\\r \\u00A0\\u1680\\u2000-\\u200A\\u2028\\u2029\\u202F\\u205F\\u3000\\uFEFF";
   private static final Pattern LEADING_SPACE = Pattern.compile("^[" + SPACE + "]+");
   private static final Pattern TRAILING_SPACE = Pattern.compile("[" + SPACE + "]+$");
-  /** Stand in a formatted number for the signs of the locale, which the theme's signs or the locale's own then replace. */
-  private static final char GROUP_MARK = '\uE000';
-  private static final char DECIMAL_MARK = '\uE001';
   /** The reference writes a number plainly from this power of ten on, and below the upper one. */
   private static final int LEAST_PLAIN_POWER = -6;
   private static final int MOST_PLAIN_POWER = 21;
@@ -88,16 +76,6 @@ final class Values {
     throw new IllegalArgumentException("\"" + text + "\" is not a date");
   }
 
-  /** The locale of a language tag, or a refusal of a text that is none. */
-  static Locale locale(Object tag) {
-    try {
-      if (!"".equals(tag)) return new Locale.Builder().setLanguageTag(String.valueOf(tag)).build();
-    } catch (IllformedLocaleException e) {
-      // refused below
-    }
-    throw new IllegalArgumentException("theme: locale \"" + tag + "\" is not a language tag");
-  }
-
   static String trimmed(String text) {
     return trimmedEnd(LEADING_SPACE.matcher(text).replaceFirst(""));
   }
@@ -110,62 +88,20 @@ final class Values {
     Object value = cell.value();
     if (value == null) return "";
     if (value instanceof Boolean yes) return yes ? "✓" : "–";
-    Locale locale = locale(theme.get("locale"));
-    if (value instanceof LocalDate day) return DateTimeFormatter.ofPattern(dayPattern(locale), locale).format(day);
+    LocaleForms.Form form = LocaleForms.of(theme.get("locale"));
+    if (value instanceof LocalDate day) return Written.day(day, form);
     if (!(value instanceof Double number) || cell.format().equals("text")) return text(value);
     return switch (cell.format()) {
-      case "money" -> theme.get("currency") + " " + decimal(number, theme, locale, MONEY_DIGITS, MONEY_DIGITS);
-      case "percent" -> percent(number, theme, locale);
-      case "int" -> decimal(number, theme, locale, 0, 0);
-      default -> decimal(number, theme, locale, MONEY_DIGITS, MONEY_DIGITS);
+      case "money" -> theme.get("currency") + " " + Written.number(number, MONEY_DIGITS, form, theme);
+      case "percent" -> Written.percent(number, PERCENT_DIGITS, form, theme);
+      case "int" -> Written.number(number, 0, form, theme);
+      default -> Written.number(number, MONEY_DIGITS, form, theme);
     };
   }
 
   /** Half away from zero on the shortest decimal form of the double, as the reference and a spreadsheet round. */
   private static BigDecimal rounded(double number, int digits) {
     return new BigDecimal(Double.toString(number)).setScale(digits, RoundingMode.HALF_UP);
-  }
-
-  /**
-   * The day with two digits for day and month and the whole year, in the order of the locale: its short form, widened.
-   * Java resolves no such template for every locale, so the short pattern is the source.
-   */
-  private static String dayPattern(Locale locale) {
-    String brief = DateTimeFormatterBuilder.getLocalizedDateTimePattern(FormatStyle.SHORT, null, IsoChronology.INSTANCE, locale);
-    return brief.replaceAll("d+", "dd").replaceAll("M+", "MM").replaceAll("y+", "y");
-  }
-
-  /** The signs that the theme names replace those of the locale, so the text does not follow the locale data of this Java. */
-  private static NumberFormat signed(NumberFormat format, Map<String, Object> theme) {
-    if (format instanceof DecimalFormat decimal) {
-      DecimalFormatSymbols signs = decimal.getDecimalFormatSymbols();
-      signs.setGroupingSeparator(GROUP_MARK);
-      signs.setDecimalSeparator(DECIMAL_MARK);
-      decimal.setDecimalFormatSymbols(signs);
-      decimal.setRoundingMode(RoundingMode.HALF_UP);
-    }
-    return format;
-  }
-
-  /** A sign of the theme may be any text, also none, so it replaces a mark after the number is written. */
-  private static String written(NumberFormat format, BigDecimal number, Map<String, Object> theme) {
-    DecimalFormatSymbols own = format instanceof DecimalFormat decimal ? decimal.getDecimalFormatSymbols() : new DecimalFormatSymbols(Locale.ROOT);
-    String group = theme.get("group") instanceof String sign ? sign : String.valueOf(own.getGroupingSeparator());
-    String point = theme.get("decimal") instanceof String sign ? sign : String.valueOf(own.getDecimalSeparator());
-    return signed(format, theme).format(number).replace(String.valueOf(GROUP_MARK), group).replace(String.valueOf(DECIMAL_MARK), point);
-  }
-
-  private static String decimal(double number, Map<String, Object> theme, Locale locale, int least, int most) {
-    NumberFormat format = NumberFormat.getNumberInstance(locale);
-    format.setMinimumFractionDigits(least);
-    format.setMaximumFractionDigits(most);
-    return written(format, new BigDecimal(Double.toString(number)), theme);
-  }
-
-  private static String percent(double share, Map<String, Object> theme, Locale locale) {
-    NumberFormat format = NumberFormat.getPercentInstance(locale);
-    format.setMaximumFractionDigits(PERCENT_DIGITS);
-    return written(format, new BigDecimal(Double.toString(share)), theme);
   }
 
   private static boolean whole(double number) {

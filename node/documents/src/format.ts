@@ -1,6 +1,9 @@
 // Turns a value into a cell of the model, and a cell into the text that a page shows.
+
+import { formOfLocale } from "./locale-forms.ts";
 import { type Cell, Format, type Theme, type Value } from "./model.ts";
 import { rounded } from "./rounding.ts";
+import { writtenDay, writtenNumber, writtenPercent } from "./written.ts";
 
 export { rounded } from "./rounding.ts";
 
@@ -15,20 +18,9 @@ const ISO_DAY_LENGTH = "2026-12-21".length;
 const DAY = /^(\d{4})-(\d\d)-(\d\d)(?:T.*)?$/;
 const PLAIN_DAY = /^\d{4}-\d\d-\d\d$/;
 const NUMBER_FORMATS: readonly Format[] = [Format.number, Format.int, Format.money, Format.percent];
-const DAY_OPTIONS: Intl.DateTimeFormatOptions = {
-  day: "2-digit",
-  month: "2-digit",
-  year: "numeric",
-  timeZone: "UTC",
-};
-const TWO_DECIMALS: Intl.NumberFormatOptions = {
-  minimumFractionDigits: MONEY_DIGITS,
-  maximumFractionDigits: MONEY_DIGITS,
-};
-const OPTIONS_BY_FORMAT: Partial<Record<Format, Intl.NumberFormatOptions>> = {
-  [Format.int]: { maximumFractionDigits: 0 },
-  [Format.percent]: { style: "percent", maximumFractionDigits: 1 },
-};
+const PERCENT_DIGITS = 1;
+const TWO_DECIMALS = { least: MONEY_DIGITS, most: MONEY_DIGITS };
+const NO_DECIMALS = { least: 0, most: 0 };
 
 /**
  * The day as the text writes it. A time after it is left out, so no time zone moves the day.
@@ -96,20 +88,9 @@ export function cellOf(value: unknown, format?: Format): Cell {
 }
 
 /**
- * The signs that the theme names replace those of the locale, so the text does not follow the
- * runtime's locale data.
+ * The text that Word and PDF show for a cell. It is written from the table of the locales, and with
+ * the signs that the theme names in place of those of the locale, so every runtime writes it alike.
  */
-function writtenNumber(value: number, options: Intl.NumberFormatOptions, theme: Theme): string {
-  const signOf = (part: Intl.NumberFormatPart): string => {
-    if (part.type === "group") {
-      return theme.group ?? part.value;
-    }
-    return part.type === "decimal" ? (theme.decimal ?? part.value) : part.value;
-  };
-  return new Intl.NumberFormat(theme.locale, options).formatToParts(value).map(signOf).join("");
-}
-
-/** The text that Word and PDF show for a cell. */
 export function shownTextOf({ value, format }: Cell, theme: Theme): string {
   if (value === undefined) {
     return "";
@@ -117,13 +98,17 @@ export function shownTextOf({ value, format }: Cell, theme: Theme): string {
   if (typeof value === "boolean") {
     return value ? TRUE_MARK : FALSE_MARK;
   }
-  if (value instanceof Date) {
-    return value.toLocaleDateString(theme.locale, DAY_OPTIONS);
-  }
-  if (typeof value === "string" || format === Format.text) {
+  if (typeof value === "string" || (format === Format.text && typeof value === "number")) {
     return String(value);
   }
-  const written = writtenNumber(value, OPTIONS_BY_FORMAT[format] ?? TWO_DECIMALS, theme);
+  const form = formOfLocale(theme.locale);
+  if (value instanceof Date) {
+    return writtenDay(value, form);
+  }
+  if (format === Format.percent) {
+    return writtenPercent(value, PERCENT_DIGITS, form, theme);
+  }
+  const written = writtenNumber(value, format === Format.int ? NO_DECIMALS : TWO_DECIMALS, form, theme);
   return format === Format.money ? `${theme.currency} ${written}` : written;
 }
 

@@ -308,7 +308,8 @@
           "description": "The colour of headings, as a renderer reads it: six hexadecimal digits without #."
         },
         "locale": {
-          "type": "string"
+          "type": "string",
+          "description": "A language tag that schema/document-locales.json holds, or one whose first parts it holds, such as de-CH. Numbers and days are written from that table, alike in every implementation."
         },
         "currency": {
           "type": "string"
@@ -319,11 +320,11 @@
         },
         "group": {
           "type": "string",
-          "description": "The sign between thousands, such as ’. Default: that of the locale in the runtime that builds the document, so two runtimes may differ."
+          "description": "The sign between thousands, such as ’. Default: that of the locale."
         },
         "decimal": {
           "type": "string",
-          "description": "The sign before decimals. Default: that of the locale in the runtime that builds the document."
+          "description": "The sign before decimals. Default: that of the locale."
         },
         "page": {
           "oneOf": [
