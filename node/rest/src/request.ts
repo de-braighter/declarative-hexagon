@@ -1,0 +1,44 @@
+/** A request as the endpoint sees it, whatever server received it. */
+export interface Request {
+  /** In capital letters. */
+  readonly method: string;
+  /** The decoded path. */
+  readonly path: string;
+  /** The query string as it was sent, or absent. */
+  readonly query?: string;
+  /** The first value of each header, by its name in small letters. */
+  readonly headers: ReadonlyMap<string, string>;
+  readonly body: Uint8Array;
+}
+
+/** What the endpoint answers. A body is absent if there is none. */
+export interface Answer {
+  readonly status: number;
+  readonly contentType?: string;
+  readonly headers: Readonly<Record<string, string>>;
+  readonly body?: string;
+}
+
+/** The types of content that the endpoint answers with. */
+export const ContentType = {
+  json: "application/json",
+  problem: "application/problem+json",
+} as const;
+export type ContentType = (typeof ContentType)[keyof typeof ContentType];
+
+/** The headers that the endpoint reads and writes, as HTTP names them. */
+export const Header = {
+  allow: "Allow",
+  cacheControl: "Cache-Control",
+  contentType: "content-type",
+  cookie: "cookie",
+  eTag: "ETag",
+  host: "host",
+  ifMatch: "if-match",
+  origin: "origin",
+  fetchSite: "sec-fetch-site",
+  totalCount: "X-Total-Count",
+  noSniff: "X-Content-Type-Options",
+  authenticate: "WWW-Authenticate",
+} as const;
+export type Header = (typeof Header)[keyof typeof Header];

@@ -1,0 +1,25 @@
+[ {
+  "status" : 201,
+  "headers" : {
+    "Content-Type" : "application/json"
+  },
+  "body" : "{\"title\":\"Lamp\",\"id\":\"{1}\"}"
+}, {
+  "status" : 200,
+  "headers" : {
+    "Content-Type" : "application/json"
+  },
+  "body" : "{\"title\":\"Desk\",\"id\":\"{1}\"}"
+}, {
+  "status" : 200,
+  "headers" : {
+    "Content-Type" : "application/json"
+  },
+  "body" : "{\"id\":\"{1}\",\"title\":\"Desk\"}"
+}, {
+  "status" : 404,
+  "headers" : {
+    "Content-Type" : "application/problem+json"
+  },
+  "body" : "{\"status\":404,\"detail\":\"No item with id other\"}"
+} ]

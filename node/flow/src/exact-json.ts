@@ -1,0 +1,93 @@
+import {
+  bigDecimalTextOf,
+  isList,
+  isObject,
+  type Json,
+  type JsonObject,
+  membersOf,
+  noteWritten,
+  writtenOf,
+} from "@de-braighter/hexagon-core";
+import { plainTextOf } from "./decimal.ts";
+import { integerTextAt, noteIntegerText } from "./integer-texts.ts";
+import { jsonStringOf } from "./json-string.ts";
+
+/** A literal that Jackson reads as a decimal, since USE_BIG_DECIMAL_FOR_FLOATS holds: it has a point or an exponent. */
+const DECIMAL_LITERAL = /[.eE]/;
+
+/** The most digits that Jackson reads in one number, as its StreamReadConstraints set them by default. */
+const MOST_NUMBER_DIGITS = 1000;
+
+/** What the reviver of JSON.parse is told beside a value, in Node.js 24: the text it was read from. */
+interface Source {
+  readonly source?: string;
+}
+
+/**
+ * The value of a JSON text, with each decimal's text noted beside its holder, as the Java build reads it: 2.50 is the
+ * decimal 2.5, and 2.0 is the decimal 2, not the integer 2. Throws a SyntaxError for a text that is not JSON.
+ */
+export const jsonOfText = (text: string): Json => {
+  const decimalsByHolder = new Map<object, Map<string, string>>();
+  function noteDecimal(this: unknown, key: string, value: unknown, context?: Source): unknown {
+    const source = context?.source;
+    if (typeof value !== "number" || source === undefined || !isHolder(this)) {
+      return value;
+    }
+    if (source.replace(/[^0-9]/g, "").length > MOST_NUMBER_DIGITS) {
+      throw new SyntaxError(`A number of more than ${MOST_NUMBER_DIGITS} digits: ${source.slice(0, 20)}...`);
+    }
+    if (DECIMAL_LITERAL.test(source)) {
+      noteText(decimalsByHolder, this, key, bigDecimalTextOf(source));
+    } else if (!Number.isSafeInteger(value)) {
+      noteIntegerText(this, key, source);
+    }
+    return value;
+  }
+  const value: Json = JSON.parse(text, noteDecimal);
+  for (const [holder, decimalTexts] of decimalsByHolder) {
+    noteWritten(holder, { names: [], decimalTexts });
+  }
+  return value;
+};
+
+const noteText = (
+  textsByHolder: Map<object, Map<string, string>>,
+  holder: object,
+  key: string,
+  text: string,
+): void => {
+  textsByHolder.set(holder, (textsByHolder.get(holder) ?? new Map<string, string>()).set(key, text));
+};
+
+const isHolder = (value: unknown): value is object => typeof value === "object" && value !== null;
+
+/**
+ * The text of a number at a key of its holder: its decimal text if it was written as one, the digits it was read
+ * from if a JavaScript number cannot hold them, else its own digits.
+ */
+export const numberTextAt = (holder: object, key: string, number: number): string =>
+  writtenOf(holder).decimalTexts.get(key) ?? integerTextAt(holder, key) ?? String(number);
+
+/** The JSON text of a value, with each decimal written plain as Jackson writes it, and the members in their order. */
+export const textOfJson = (value: Json): string => textOfMember(value, undefined, "");
+
+const textOfMember = (value: Json, holder: object | undefined, key: string): string => {
+  if (typeof value === "number") {
+    return holder === undefined ? String(value) : plainTextOf(numberTextAt(holder, key, value));
+  }
+  if (isList(value)) {
+    return `[${value.map((element, position) => textOfMember(element, value, String(position))).join(",")}]`;
+  }
+  if (isObject(value)) {
+    return textOfObject(value);
+  }
+  return typeof value === "string" ? jsonStringOf(value) : JSON.stringify(value);
+};
+
+const textOfObject = (object: JsonObject): string => {
+  const members = membersOf(object).map(
+    ([name, member]) => `${jsonStringOf(name)}:${textOfMember(member, object, name)}`,
+  );
+  return `{${members.join(",")}}`;
+};

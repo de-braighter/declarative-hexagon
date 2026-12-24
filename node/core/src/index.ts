@@ -1,7 +1,9 @@
 export type { Access } from "./access.ts";
+export { applicationOf, type ReadApplication } from "./application.ts";
 export type { Channel } from "./channels.ts";
 export type { Entry, Versioning } from "./contract-entry.ts";
 export type { Input } from "./contract-operation.ts";
+export { bigDecimalTextOf } from "./decimal-text.ts";
 export { type Declarations, declarationsOf, type Mount } from "./declarations.ts";
 export { describe } from "./describe.ts";
 export {
@@ -14,7 +16,17 @@ export {
   optionalOf,
   requiredOf,
 } from "./description.ts";
-export { isDecimalAt, isTrueAt, type Json, type JsonObject, membersOf, textAt } from "./json.ts";
+export {
+  isDecimalAt,
+  isList,
+  isObject,
+  isTrueAt,
+  type Json,
+  type JsonObject,
+  memberOf,
+  membersOf,
+  textAt,
+} from "./json.ts";
 export { modelOf } from "./model.ts";
 export { type Operation, OperationSet, Operations, operationNamed, segmentOf } from "./operation.ts";
 export { Raised } from "./raised.ts";
@@ -28,6 +40,8 @@ export {
   tracksRevision,
 } from "./resource.ts";
 export { type Bound, type CompileRules, compileNoRules, type RuleFiles, type Rules } from "./rules-port.ts";
+export { typeOf } from "./schema-type.ts";
 export { SearchParameter, searchableOf, sortPropertyOf } from "./search-parameters.ts";
 export { Refused, type Special, type Transition, type WeaveFile } from "./weave-file.ts";
+export { noteWritten, objectOfMembers, type Written, withMember, writtenOf } from "./written.ts";
 export { Unreadable } from "./yaml-file.ts";

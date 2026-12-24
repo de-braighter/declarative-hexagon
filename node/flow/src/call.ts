@@ -1,0 +1,42 @@
+import type { JsonObject, Operation } from "@de-braighter/hexagon-core";
+import type { Tags } from "./tags.ts";
+
+/** The input of a list: the search parameters of the contract by name, typed as the contract declares them. */
+export interface Query {
+  readonly parameters: JsonObject;
+}
+
+/** The output of a list: one page of items, and how many items there are on all pages. */
+export interface Page {
+  readonly items: readonly JsonObject[];
+  readonly total: number;
+}
+
+/**
+ * One call of one operation on its way through the parts of a resource and back. Every part works on this same
+ * structure: it reads the input and writes the output.
+ */
+export interface Call<Input, Output> {
+  readonly operation: Operation;
+  input: Input;
+  /** Absent on the way in, and on the way back if there is nothing to answer. */
+  output?: Output;
+  /** The versions of the item that the caller accepts. A store writes only if it still holds one of them. */
+  expected?: Tags;
+  /** The revision of the item that was read, if the store keeps one. */
+  revision?: string;
+  /** What a use case has read and builds on, by property; null where it had no value. A store writes only if all of it is still stored. */
+  unchanged?: JsonObject;
+}
+
+export const callOf = <Input, Output>(operation: Operation, input: Input): Call<Input, Output> => ({
+  operation,
+  input,
+});
+
+/** A call of a list. */
+export type ListCall = Call<Query, Page>;
+/** A call that takes an item, such as a create or an update. */
+export type ItemCall = Call<JsonObject, JsonObject>;
+/** A call that takes the id of an item, such as a read or a delete. */
+export type IdCall = Call<string, JsonObject>;

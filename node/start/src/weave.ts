@@ -1,0 +1,64 @@
+import {
+  applicationOf,
+  DefaultPart,
+  describe,
+  type ReadApplication,
+  type Resource,
+} from "@de-braighter/hexagon-core";
+import { crudOf, memoryStoreOf } from "@de-braighter/hexagon-flow";
+import { restDelegateOf, type Served } from "@de-braighter/hexagon-rest";
+import { compileRules } from "@de-braighter/hexagon-rules";
+
+/** What the weave file asks of this build, and what it cannot do yet, as texts for the person who starts it. */
+export interface Woven {
+  readonly servedByPath: ReadonlyMap<string, Served>;
+  /** What the application does that this build leaves out for now, such as sending messages. */
+  readonly omissions: readonly string[];
+}
+
+/**
+ * The resources of a weave file, each with its parts: REST, the use cases of CRUD and a store in memory. Raises
+ * the problems of the files, and refuses what this build cannot serve yet, so nobody takes it for the whole.
+ */
+export const wovenOf = (weaveFile: string): Woven => {
+  describe(weaveFile, compileRules);
+  const application = applicationOf(weaveFile, "", [], compileRules);
+  const refusals = refusalsOf(application);
+  if (refusals.length > 0) {
+    throw new Error(
+      `${weaveFile}: the Node.js build cannot serve this yet:\n${refusals.map((one) => `- ${one}`).join("\n")}`,
+    );
+  }
+  const servedByPath = new Map<string, Served>();
+  const omissions: string[] = [];
+  for (const resource of application.declarations.resources.values()) {
+    if (resource.send.size > 0 || resource.receive.size > 0) {
+      omissions.push(`${resource.path}: sends and receives no messages, since this build has no broker yet`);
+    }
+    if (resource.http) {
+      servedByPath.set(resource.path, {
+        resource,
+        adapter: restDelegateOf(resource, crudOf(resource, memoryStoreOf(resource))),
+      });
+    }
+  }
+  return { servedByPath, omissions };
+};
+
+const refusalsOf = (application: ReadApplication): readonly string[] => [
+  ...(application.parts.size > 0 ? ["parts of other weave files"] : []),
+  ...(application.declarations.ui === undefined ? [] : ["pages"]),
+  ...[...application.declarations.resources.values()].flatMap(resourceRefusalsOf),
+];
+
+const resourceRefusalsOf = (resource: Resource): readonly string[] => [
+  ...(isDefault(resource) ? [] : [`${resource.path}: parts other than rest, crud and sql`]),
+  ...(resource.actions.size > 0 ? [`${resource.path}: actions`] : []),
+  ...(resource.hookNames.size > 0 ? [`${resource.path}: hooks`] : []),
+  ...(resource.ruleBindings.size > 0 ? [`${resource.path}: rule bindings`] : []),
+];
+
+const isDefault = (resource: Resource): boolean =>
+  resource.parts.driving === DefaultPart.driving &&
+  resource.parts.usecase === DefaultPart.usecase &&
+  resource.parts.driven === DefaultPart.driven;

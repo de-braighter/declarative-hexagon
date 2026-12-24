@@ -1,0 +1,52 @@
+import { HttpStatus, Problem } from "@de-braighter/hexagon-flow";
+import { Header, type Request } from "./request.ts";
+
+/** The methods that change nothing, so that any site may send them. */
+const SAFE_METHODS: ReadonlySet<string> = new Set(["GET", "HEAD", "OPTIONS"]);
+
+/** What a browser says of the site a request comes from, in Sec-Fetch-Site, when it is this application. */
+const OWN_SITES: ReadonlySet<string> = new Set(["same-origin", "none"]);
+
+/** The authority of an origin, such as localhost:8080 of http://localhost:8080, as java.net.URI reads it. */
+const AUTHORITY = /^[A-Za-z][A-Za-z0-9+.-]*:\/\/([^/?#]*)/;
+
+/**
+ * Keeps other web sites from using the browser of a person to change something here. A browser says where a
+ * request comes from. A program that is not a browser says nothing, and is let through as long as it brings no
+ * cookie, since a cookie may be somebody's sign-in. Without a sign-in nobody is signed in by a cookie.
+ */
+export const checkOrigin = (request: Request, hasSignIn: boolean): void => {
+  if (SAFE_METHODS.has(request.method)) {
+    return;
+  }
+  const site = request.headers.get(Header.fetchSite);
+  const origin = request.headers.get(Header.origin);
+  if (!isOwn(request, site, origin, hasSignIn)) {
+    throw new Problem(HttpStatus.forbidden, "Only a page of this application may change something here");
+  }
+};
+
+const isOwn = (
+  request: Request,
+  site: string | undefined,
+  origin: string | undefined,
+  hasSignIn: boolean,
+): boolean => {
+  if (site !== undefined) {
+    return OWN_SITES.has(site);
+  }
+  if (origin === undefined) {
+    return !hasSignIn || !request.headers.has(Header.cookie);
+  }
+  return isSameAuthority(origin, request.headers.get(Header.host));
+};
+
+const isSameAuthority = (origin: string, host: string | undefined): boolean => {
+  const authority = AUTHORITY.exec(origin)?.[1];
+  return (
+    authority !== undefined &&
+    authority !== "" &&
+    host !== undefined &&
+    authority.toLowerCase() === host.toLowerCase()
+  );
+};

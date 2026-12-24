@@ -1,0 +1,72 @@
+import { type Operation, type Resource, segmentOf } from "@de-braighter/hexagon-core";
+import type { Part } from "@de-braighter/hexagon-flow";
+import { HttpStatus, Problem } from "@de-braighter/hexagon-flow";
+
+/** A resource as the endpoint serves it: what the contract says, and the driving adapter that takes its calls. */
+export interface Served {
+  readonly resource: Resource;
+  readonly adapter: Part;
+}
+
+/** Where a request leads: the resource, the id of an item if it names one, and the action if it calls one. */
+export interface Route {
+  readonly served: Served;
+  readonly id?: string;
+  readonly action?: string;
+}
+
+/**
+ * The route of a path: /things, /things/{id} or /things/{id}/action, as the Java build finds it. A path that leads
+ * to no resource, or to an action the resource does not have, answers 404.
+ * @param place the path under which the application is reached as a part of another one, or empty
+ */
+export const routeOf = (servedByPath: ReadonlyMap<string, Served>, path: string, place: string): Route => {
+  const route =
+    collectionRouteOf(servedByPath, path) ??
+    itemRouteOf(servedByPath, path) ??
+    actionRouteOf(servedByPath, path);
+  const action = route?.action;
+  if (route === undefined || (action !== undefined && !hasAction(route.served.resource, action))) {
+    throw new Problem(HttpStatus.notFound, `No resource at ${place}${path}`);
+  }
+  return route;
+};
+
+const collectionRouteOf = (servedByPath: ReadonlyMap<string, Served>, path: string): Route | undefined => {
+  const served = servedByPath.get(path);
+  return served === undefined ? undefined : { served };
+};
+
+const itemRouteOf = (servedByPath: ReadonlyMap<string, Served>, path: string): Route | undefined => {
+  const id = lastOf(path);
+  const served = id === "" ? undefined : servedByPath.get(parentOf(path));
+  return served === undefined ? undefined : { served, id };
+};
+
+const actionRouteOf = (servedByPath: ReadonlyMap<string, Served>, path: string): Route | undefined => {
+  const collection = parentOf(parentOf(path));
+  if (collection === "") {
+    return undefined;
+  }
+  const action = lastOf(path);
+  const id = lastOf(parentOf(path));
+  const served = action === "" || id === "" ? undefined : servedByPath.get(collection);
+  return served === undefined ? undefined : { served, id, action };
+};
+
+const hasAction = (resource: Resource, action: string): boolean =>
+  resource.operations.values().some((operation) => operation.isAction && segmentOf(operation) === action);
+
+/** The operations that a route offers, whatever the method. */
+export const offeredOf = (route: Route): readonly Operation[] =>
+  route.served.resource.operations
+    .values()
+    .filter((operation) =>
+      route.action === undefined
+        ? !operation.isAction && operation.isOnItem === (route.id !== undefined)
+        : operation.isAction && segmentOf(operation) === route.action,
+    );
+
+export const lastOf = (path: string): string => path.slice(path.lastIndexOf("/") + 1);
+
+export const parentOf = (path: string): string => path.slice(0, Math.max(0, path.lastIndexOf("/")));
