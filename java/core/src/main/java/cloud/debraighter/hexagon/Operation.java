@@ -32,9 +32,14 @@ public final class Operation<I, O> {
    * after the action. In a contract it is POST /things/{id}/approve.
    */
   public static Operation<String, ObjectNode> action(String name) {
-    String capitalized = Character.toUpperCase(name.charAt(0)) + name.substring(1);
+    String capitalized = capitalized(name);
     return ACTIONS.computeIfAbsent(capitalized, key ->
         new Operation<>(key, String.class, ObjectNode.class, "post", true, 200, true, Part::act));
+  }
+
+  /** The name with its first letter in capitals, such as Approve of approve. An empty name stays empty. */
+  static String capitalized(String name) {
+    return name.isEmpty() ? name : Character.toUpperCase(name.charAt(0)) + name.substring(1);
   }
 
   /** The operation with this name as it appears in a hook point, for example Create or Approve. */

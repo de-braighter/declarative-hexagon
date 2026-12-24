@@ -30,6 +30,7 @@ final class References {
   private final List<String> problems;
   private final Map<Path, JsonNode> files = new HashMap<>();
   private final Deque<String> around = new ArrayDeque<>();
+  private JsonNode document;
 
   private References(Path home, boolean keepOwn, Source source, List<String> problems) {
     this.home = home;
@@ -48,7 +49,9 @@ final class References {
    */
   static JsonNode inline(Path file, JsonNode node, boolean keepOwn, Source source, List<String> problems) {
     Path home = file.toAbsolutePath().normalize();
-    return new References(home, keepOwn, source, problems).inline(home, node);
+    References references = new References(home, keepOwn, source, problems);
+    references.document = node;
+    return references.inline(home, node);
   }
 
   private JsonNode inline(Path file, JsonNode node) {
@@ -59,6 +62,7 @@ final class References {
     }
     if (!(node instanceof ObjectNode object)) return node;
     if (!object.path("$ref").isTextual() || keepOwn && file.equals(home) && object.path("$ref").asText().startsWith("#")) {
+      if (object.path("$ref").isTextual()) checkOwn(file, object.path("$ref").asText());
       ObjectNode copy = object.objectNode();
       object.properties().forEach(member -> copy.set(member.getKey(), inline(file, member.getValue())));
       return copy;
@@ -96,6 +100,16 @@ final class References {
     JsonNode inlined = inline(target, found);
     around.pop();
     return inlined;
+  }
+
+  /** A reference that the reader follows itself must lead somewhere, or the reader meets nothing there. */
+  private void checkOwn(Path file, String reference) {
+    String where = "$ref " + reference + " in " + file.getFileName();
+    try {
+      if (document.at(reference.substring(1)).isMissingNode()) problems.add(where + ": nothing is there");
+    } catch (IllegalArgumentException e) {
+      problems.add(where + ": what follows # must be empty or start with /");
+    }
   }
 
   private JsonNode read(Path file) throws IOException {

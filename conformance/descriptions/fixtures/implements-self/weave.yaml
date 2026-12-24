@@ -1,0 +1,7 @@
+# yaml-language-server: $schema=../../../../schema/weave.schema.json
+openapi: ../../../../example/tasks/openapi.yaml
+implements: weave.yaml
+resources:
+  /tasks:
+    state: status
+    actions: { finish: { from: open, to: done } }

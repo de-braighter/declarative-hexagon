@@ -1,0 +1,6 @@
+{
+  "raised" : {
+    "file" : "conformance/descriptions/fixtures/parts-same-place/weave.yaml",
+    "problems" : [ "/books: part one and part two both offer it, so give one of them a place of its own with at", "/loans: part one and part two both offer it, so give one of them a place of its own with at", "/members: part one and part two both offer it, so give one of them a place of its own with at" ]
+  }
+}

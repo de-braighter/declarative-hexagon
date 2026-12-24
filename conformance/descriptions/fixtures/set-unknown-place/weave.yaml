@@ -1,0 +1,6 @@
+# A place that is not open cannot be set.
+parts:
+  lending: { use: ../../../../example/lending/weave.yaml }
+set:
+  lending.kitchen.store: database in memory
+  http: rest

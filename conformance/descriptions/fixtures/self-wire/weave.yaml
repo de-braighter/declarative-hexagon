@@ -1,0 +1,3 @@
+# One level up the desk's own message still does not feed it, as inside the desk.
+parts:
+  desk: { use: desk/weave.yaml, at: /desk }

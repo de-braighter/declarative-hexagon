@@ -1,0 +1,6 @@
+{
+  "raised" : {
+    "file" : "conformance/descriptions/fixtures/implements-self/weave.yaml",
+    "problems" : [ "implements weave.yaml: leads back to itself" ]
+  }
+}

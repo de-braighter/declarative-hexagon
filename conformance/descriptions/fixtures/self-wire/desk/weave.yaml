@@ -1,0 +1,15 @@
+# The desk receives the message it sends itself, which never feeds it.
+openapi: ../../../../../example/desk/openapi.yaml
+asyncapi: asyncapi.yaml
+
+resources:
+  /pickups:
+    state: status
+    actions:
+      collect: { from: waiting, to: collected }
+      return: { from: collected, to: returned }
+    receive:
+      loan.approved: create
+      desk.book-returned: return
+    send:
+      return: desk.book-returned

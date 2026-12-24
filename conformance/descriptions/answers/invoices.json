@@ -1,0 +1,12 @@
+{
+  "description" : {
+    "calls" : [ "GET /customers", "GET /customers/{id}", "GET /invoices", "GET /invoices/{id}", "POST /customers", "POST /invoices" ],
+    "sends" : [ ],
+    "needs" : [ ],
+    "wired" : [ ],
+    "hidden" : [ ],
+    "open" : [ "http", "store" ],
+    "required" : [ ],
+    "optional" : [ ]
+  }
+}
