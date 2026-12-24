@@ -15,6 +15,4 @@ components:
       required: [id]
       properties:
         id: { type: string, readOnly: true }
-        tags: { type: array, items: { type: string } }
-        address: { type: object, properties: { city: { type: string } } }
         either: { oneOf: [ { type: string }, { type: integer } ] }

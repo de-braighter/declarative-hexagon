@@ -69,7 +69,7 @@
   "headers" : {
     "Content-Type" : "application/problem+json"
   },
-  "body" : "{\"status\":400,\"detail\":\"'tag' has a number of more than 1000 digits\",\"errors\":[{\"property\":\"tag\",\"message\":\"has a number of more than 1000 digits\"}]}"
+  "body" : "{\"status\":400,\"detail\":\"'/tag/1' has a number of more than 1000 digits\",\"errors\":[{\"property\":\"tag\",\"message\":\"has a number of more than 1000 digits\",\"at\":\"/tag/1\"}]}"
 }, {
   "status" : 400,
   "headers" : {

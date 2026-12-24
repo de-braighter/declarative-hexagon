@@ -3,13 +3,13 @@
   "headers" : {
     "Content-Type" : "application/problem+json"
   },
-  "body" : "{\"status\":400,\"detail\":\"/rank: must have a maximum value of 9223372036854775807\",\"errors\":[{\"property\":\"rank\",\"message\":\"must have a maximum value of 9223372036854775807\"}]}"
+  "body" : "{\"status\":400,\"detail\":\"/rank: must have a maximum value of 9223372036854775807\",\"errors\":[{\"property\":\"rank\",\"message\":\"must have a maximum value of 9223372036854775807\",\"at\":\"/rank\"}]}"
 }, {
   "status" : 400,
   "headers" : {
     "Content-Type" : "application/problem+json"
   },
-  "body" : "{\"status\":400,\"detail\":\"/rank: must have a minimum value of -9223372036854775808\",\"errors\":[{\"property\":\"rank\",\"message\":\"must have a minimum value of -9223372036854775808\"}]}"
+  "body" : "{\"status\":400,\"detail\":\"/rank: must have a minimum value of -9223372036854775808\",\"errors\":[{\"property\":\"rank\",\"message\":\"must have a minimum value of -9223372036854775808\",\"at\":\"/rank\"}]}"
 }, {
   "status" : 201,
   "headers" : {
