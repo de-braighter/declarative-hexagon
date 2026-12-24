@@ -156,3 +156,7 @@ The freeze records the file's SHA-256 and that of each generator file and of the
   - A run that doubles a text 34 times ends in an `OutOfMemoryError` in Java, which the provider does not catch.
 
   A bound on the depth and the size of values would make these answer alike. It is a change of the library's behaviour, and it is left for a decision of its own.
+
+### Amendment 4: the person's decision (2026-12-24)
+
+- stibe chose "as Java, with every library failure refused alike" on the card at 21:59 Zurich time. Q1 to Q20 hold as frozen; no statement and no line changes.

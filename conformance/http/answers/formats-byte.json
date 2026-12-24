@@ -1,0 +1,13 @@
+[ {
+  "status" : 201,
+  "headers" : {
+    "Content-Type" : "application/json"
+  },
+  "body" : "{\"byte\":\"YQ==\",\"id\":\"{1}\"}"
+}, {
+  "status" : 201,
+  "headers" : {
+    "Content-Type" : "application/json"
+  },
+  "body" : "{\"byte\":\"!!\",\"id\":\"{2}\"}"
+} ]
