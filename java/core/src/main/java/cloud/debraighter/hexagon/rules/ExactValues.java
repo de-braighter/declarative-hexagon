@@ -33,8 +33,10 @@ public final class ExactValues {
   public static Object decode(String encoded) {
     try (var in = new DataInputStream(new ByteArrayInputStream(Base64.getDecoder().decode(encoded)))) {
       check(in.readUnsignedByte() == 1, "unknown checkpoint encoding");
-      Object result = readValue(in);
+      Object result = readValue(in, 0);
       check(in.available() == 0, "trailing checkpoint data");
+      // Only the text that encode writes is read, as Node reads it: no lenient base64 and no number outside lowest terms.
+      check(encode(result).equals(encoded), "noncanonical checkpoint data");
       return result;
     } catch (IOException error) {
       throw new IllegalArgumentException("invalid checkpoint data", error);
@@ -78,8 +80,14 @@ public final class ExactValues {
     }
   }
 
-  private static Object readValue(DataInputStream in) throws IOException {
-    return switch (in.readUnsignedByte()) {
+  /** The lists and records that a checkpoint may nest, its own record counted; Jackson reads JSON to the same depth. */
+  static final int MAX_CHECKPOINT_NESTING = 1_000;
+
+  // `enclosing` counts the lists and records around the value, so a deep text is refused instead of overflowing the stack.
+  private static Object readValue(DataInputStream in, int enclosing) throws IOException {
+    int tag = in.readUnsignedByte();
+    check((tag != 5 && tag != 6) || enclosing < MAX_CHECKPOINT_NESTING, "checkpoint nested too deep");
+    return switch (tag) {
       case 0 -> null;
       case 1 -> false;
       case 2 -> true;
@@ -88,7 +96,7 @@ public final class ExactValues {
       case 5 -> {
         int count = readCount(in);
         List<Object> items = new ArrayList<>();
-        for (int i = 0; i < count; i++) items.add(readValue(in));
+        for (int i = 0; i < count; i++) items.add(readValue(in, enclosing + 1));
         yield Collections.unmodifiableList(items);
       }
       case 6 -> {
@@ -99,7 +107,7 @@ public final class ExactValues {
           String key = readText(in);
           check(!fields.containsKey(key), "duplicate checkpoint member");
           check(previous == null || previous.compareTo(key) < 0, "noncanonical checkpoint member order");
-          fields.put(key, readValue(in));
+          fields.put(key, readValue(in, enclosing + 1));
           previous = key;
         }
         yield Collections.unmodifiableMap(fields);

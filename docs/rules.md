@@ -456,6 +456,10 @@ The generated application adds the library and Gson dependency when it uses the 
 An eligible ordered array fold may consume one complete delivery or a sequence of chunks. The rule retains exact inputs and accumulator values.
 The interpreted plan and generated class both expose `advance(checkpoint, page)` and `finishCheckpoint(checkpoint)`.
 A null checkpoint begins a run. The successor checkpoint carries the exact accumulator, fixed context and rule identity. A changed rule or fixed context fails the next step.
+A checkpoint is base64 of tagged bytes: a version byte 1, then null, false, true, a number as numerator and denominator in decimal text, a text in UTF-16 code units, a list, or a record with its members sorted by code units. Counts and lengths are 32-bit big-endian.
+The rule identity is the sha256, in hex, of that encoding of the compiled rule. Node and Java write the same checkpoint for the same rule and pages, and either may resume the other's.
+A checkpoint is read only in the exact text that this encoding writes: lenient base64, a number outside lowest terms or in other digits, and members out of order are refused. So is a checkpoint whose lists and records nest more than 1,000 levels, its own record counted.
+`conformance/rules/pages.jsonl` holds the shared cases of pages and checkpoints.
 
 ```java
 String checkpoint = rule.advance(null, firstPage);

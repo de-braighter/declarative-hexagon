@@ -11,8 +11,10 @@ export {
 export { compile } from "./compile.ts";
 export { noSchemas, type SchemaTypes } from "./contract.ts";
 export { MAX_DEPTH } from "./depth.ts";
+export { identityOf } from "./identity.ts";
 export { InvalidRule } from "./invalid.ts";
 export { type Json, jsonOf, MAX_JSON_DEPTH } from "./json.ts";
+export { checkpointAfter, isStreamable, resultOfCheckpoint, resultOfPages } from "./pages.ts";
 export type { Plan } from "./plan.ts";
 export {
   MAX_DECIMAL_PLACES,
