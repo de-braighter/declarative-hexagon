@@ -1,0 +1,97 @@
+[ {
+  "status" : 400,
+  "headers" : {
+    "Content-Type" : "application/problem+json"
+  },
+  "body" : "{\"status\":400,\"detail\":\"/total: must have a minimum value of 0\",\"errors\":[{\"property\":\"total\",\"message\":\"must have a minimum value of 0\"}]}"
+}, {
+  "status" : 201,
+  "headers" : {
+    "Content-Type" : "application/json"
+  },
+  "body" : "{\"total\":0,\"id\":\"{1}\"}"
+}, {
+  "status" : 201,
+  "headers" : {
+    "Content-Type" : "application/json"
+  },
+  "body" : "{\"total\":0,\"id\":\"{2}\"}"
+}, {
+  "status" : 400,
+  "headers" : {
+    "Content-Type" : "application/problem+json"
+  },
+  "body" : "{\"status\":400,\"detail\":\"/total: must have a minimum value of 0\",\"errors\":[{\"property\":\"total\",\"message\":\"must have a minimum value of 0\"}]}"
+}, {
+  "status" : 201,
+  "headers" : {
+    "Content-Type" : "application/json"
+  },
+  "body" : "{\"weight\":0.07,\"id\":\"{3}\"}"
+}, {
+  "status" : 400,
+  "headers" : {
+    "Content-Type" : "application/problem+json"
+  },
+  "body" : "{\"status\":400,\"detail\":\"/weight: must be multiple of 0.01\",\"errors\":[{\"property\":\"weight\",\"message\":\"must be multiple of 0.01\"}]}"
+}, {
+  "status" : 201,
+  "headers" : {
+    "Content-Type" : "application/json"
+  },
+  "body" : "{\"weight\":99.99,\"id\":\"{4}\"}"
+}, {
+  "status" : 400,
+  "headers" : {
+    "Content-Type" : "application/problem+json"
+  },
+  "body" : "{\"status\":400,\"detail\":\"/weight: must have an exclusive maximum value of 100\",\"errors\":[{\"property\":\"weight\",\"message\":\"must have an exclusive maximum value of 100\"}]}"
+}, {
+  "status" : 400,
+  "headers" : {
+    "Content-Type" : "application/problem+json"
+  },
+  "body" : "{\"status\":400,\"detail\":\"/weight: must be multiple of 0.01\",\"errors\":[{\"property\":\"weight\",\"message\":\"must be multiple of 0.01\"}]}"
+}, {
+  "status" : 400,
+  "headers" : {
+    "Content-Type" : "application/problem+json"
+  },
+  "body" : "{\"status\":400,\"detail\":\"/count: must have an exclusive minimum value of 0\",\"errors\":[{\"property\":\"count\",\"message\":\"must have an exclusive minimum value of 0\"}]}"
+}, {
+  "status" : 201,
+  "headers" : {
+    "Content-Type" : "application/json"
+  },
+  "body" : "{\"count\":2,\"id\":\"{5}\"}"
+}, {
+  "status" : 400,
+  "headers" : {
+    "Content-Type" : "application/problem+json"
+  },
+  "body" : "{\"status\":400,\"detail\":\"/count: must be multiple of 2\",\"errors\":[{\"property\":\"count\",\"message\":\"must be multiple of 2\"}]}"
+}, {
+  "status" : 201,
+  "headers" : {
+    "Content-Type" : "application/json"
+  },
+  "body" : "{\"count\":10,\"id\":\"{6}\"}"
+}, {
+  "status" : 400,
+  "headers" : {
+    "Content-Type" : "application/problem+json"
+  },
+  "body" : "{\"status\":400,\"detail\":\"/count: must have a maximum value of 10\",\"errors\":[{\"property\":\"count\",\"message\":\"must have a maximum value of 10\"}]}"
+}, {
+  "status" : 201,
+  "headers" : {
+    "Content-Type" : "application/json"
+  },
+  "body" : "{\"count\":4,\"id\":\"{7}\"}"
+}, {
+  "status" : 201,
+  "headers" : {
+    "Content-Type" : "application/json"
+  },
+  "body" : "{\"count\":10,\"id\":\"{8}\"}"
+} ]

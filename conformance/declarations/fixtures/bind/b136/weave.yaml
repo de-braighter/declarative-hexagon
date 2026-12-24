@@ -1,0 +1,24 @@
+{
+  "openapi": "../extra/openapi.yaml",
+  "rules": "../extra/rules.yaml",
+  "context": {
+    "day": 99,
+    "limit": 24,
+    "word": "A"
+  },
+  "resources": {
+    "/items": {
+      "hooks": {
+        "usecase.beforeCreate": "check"
+      },
+      "ruleBindings": {
+        "check": {
+          "rule": "plain",
+          "inputs": {
+            "months": "proposed.months"
+          }
+        }
+      }
+    }
+  }
+}

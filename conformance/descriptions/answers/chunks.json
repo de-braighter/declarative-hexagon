@@ -1,0 +1,12 @@
+{
+  "description" : {
+    "calls" : [ "GET /summaries/{id}" ],
+    "sends" : [ ],
+    "needs" : [ ],
+    "wired" : [ ],
+    "hidden" : [ ],
+    "open" : [ "http", "store" ],
+    "required" : [ ],
+    "optional" : [ ]
+  }
+}

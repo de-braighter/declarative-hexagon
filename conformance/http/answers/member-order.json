@@ -1,0 +1,19 @@
+[ {
+  "status" : 201,
+  "headers" : {
+    "Content-Type" : "application/json"
+  },
+  "body" : "{\"tag\":\"t\",\"title\":\"Lamp\",\"rank\":2,\"done\":false,\"id\":\"{1}\"}"
+}, {
+  "status" : 200,
+  "headers" : {
+    "Content-Type" : "application/json"
+  },
+  "body" : "{\"id\":\"{1}\",\"title\":\"Lamp\",\"rank\":2,\"done\":false,\"tag\":\"t\"}"
+}, {
+  "status" : 200,
+  "headers" : {
+    "Content-Type" : "application/json"
+  },
+  "body" : "{\"done\":true,\"title\":\"Desk\",\"id\":\"{1}\"}"
+} ]

@@ -1,0 +1,44 @@
+[ {
+  "status" : 403,
+  "headers" : {
+    "Content-Type" : "application/problem+json"
+  },
+  "body" : "{\"status\":403,\"detail\":\"Only a page of this application may change something here\"}"
+}, {
+  "status" : 403,
+  "headers" : {
+    "Content-Type" : "application/problem+json"
+  },
+  "body" : "{\"status\":403,\"detail\":\"Only a page of this application may change something here\"}"
+}, {
+  "status" : 201,
+  "headers" : {
+    "Content-Type" : "application/json"
+  },
+  "body" : "{\"title\":\"a\",\"id\":\"{1}\"}"
+}, {
+  "status" : 403,
+  "headers" : {
+    "Content-Type" : "application/problem+json"
+  },
+  "body" : "{\"status\":403,\"detail\":\"Only a page of this application may change something here\"}"
+}, {
+  "status" : 200,
+  "headers" : {
+    "Content-Type" : "application/json",
+    "X-Total-Count" : "1"
+  },
+  "body" : "[{\"id\":\"{1}\",\"title\":\"a\"}]"
+}, {
+  "status" : 403,
+  "headers" : {
+    "Content-Type" : "application/problem+json"
+  },
+  "body" : "{\"status\":403,\"detail\":\"Only a page of this application may change something here\"}"
+}, {
+  "status" : 201,
+  "headers" : {
+    "Content-Type" : "application/json"
+  },
+  "body" : "{\"title\":\"a\",\"id\":\"{2}\"}"
+} ]

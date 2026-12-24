@@ -1,4 +1,4 @@
-import { type Json, memberOf, textOf, valueAt } from "./json.ts";
+import { type Json, textAt, valueAt } from "./json.ts";
 
 /** A contract being read, and the problems found in it so far. */
 export interface ContractReading {
@@ -8,7 +8,7 @@ export interface ContractReading {
 
 /** What a reference inside the document stands for; anything else stays as it is. */
 export const targetOf = (reading: ContractReading, value: Json | undefined): Json | undefined => {
-  const reference = textOf(memberOf(value, "$ref"));
+  const reference = textAt(value, "$ref");
   return reference.startsWith("#/") ? valueAt(reading.document, reference.slice(1)) : value;
 };
 

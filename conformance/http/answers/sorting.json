@@ -1,0 +1,74 @@
+[ {
+  "status" : 201,
+  "headers" : {
+    "Content-Type" : "application/json"
+  },
+  "body" : "{\"title\":\"b\",\"rank\":10,\"price\":9.5,\"done\":true,\"id\":\"{1}\"}"
+}, {
+  "status" : 201,
+  "headers" : {
+    "Content-Type" : "application/json"
+  },
+  "body" : "{\"title\":\"B\",\"rank\":9,\"price\":10,\"id\":\"{2}\"}"
+}, {
+  "status" : 201,
+  "headers" : {
+    "Content-Type" : "application/json"
+  },
+  "body" : "{\"title\":\"a\",\"price\":10.25,\"done\":false,\"id\":\"{3}\"}"
+}, {
+  "status" : 201,
+  "headers" : {
+    "Content-Type" : "application/json"
+  },
+  "body" : "{\"title\":\"ä\",\"rank\":-1,\"id\":\"{4}\"}"
+}, {
+  "status" : 200,
+  "headers" : {
+    "Content-Type" : "application/json",
+    "X-Total-Count" : "4"
+  },
+  "body" : "[{\"id\":\"{2}\",\"title\":\"B\",\"rank\":9,\"price\":10},{\"id\":\"{3}\",\"title\":\"a\",\"price\":10.25,\"done\":false},{\"id\":\"{1}\",\"title\":\"b\",\"rank\":10,\"price\":9.5,\"done\":true},{\"id\":\"{4}\",\"title\":\"ä\",\"rank\":-1}]"
+}, {
+  "status" : 200,
+  "headers" : {
+    "Content-Type" : "application/json",
+    "X-Total-Count" : "4"
+  },
+  "body" : "[{\"id\":\"{4}\",\"title\":\"ä\",\"rank\":-1},{\"id\":\"{1}\",\"title\":\"b\",\"rank\":10,\"price\":9.5,\"done\":true},{\"id\":\"{3}\",\"title\":\"a\",\"price\":10.25,\"done\":false},{\"id\":\"{2}\",\"title\":\"B\",\"rank\":9,\"price\":10}]"
+}, {
+  "status" : 200,
+  "headers" : {
+    "Content-Type" : "application/json",
+    "X-Total-Count" : "4"
+  },
+  "body" : "[{\"id\":\"{3}\",\"title\":\"a\",\"price\":10.25,\"done\":false},{\"id\":\"{4}\",\"title\":\"ä\",\"rank\":-1},{\"id\":\"{2}\",\"title\":\"B\",\"rank\":9,\"price\":10},{\"id\":\"{1}\",\"title\":\"b\",\"rank\":10,\"price\":9.5,\"done\":true}]"
+}, {
+  "status" : 200,
+  "headers" : {
+    "Content-Type" : "application/json",
+    "X-Total-Count" : "4"
+  },
+  "body" : "[{\"id\":\"{1}\",\"title\":\"b\",\"rank\":10,\"price\":9.5,\"done\":true},{\"id\":\"{2}\",\"title\":\"B\",\"rank\":9,\"price\":10},{\"id\":\"{4}\",\"title\":\"ä\",\"rank\":-1},{\"id\":\"{3}\",\"title\":\"a\",\"price\":10.25,\"done\":false}]"
+}, {
+  "status" : 200,
+  "headers" : {
+    "Content-Type" : "application/json",
+    "X-Total-Count" : "4"
+  },
+  "body" : "[{\"id\":\"{4}\",\"title\":\"ä\",\"rank\":-1},{\"id\":\"{1}\",\"title\":\"b\",\"rank\":10,\"price\":9.5,\"done\":true},{\"id\":\"{2}\",\"title\":\"B\",\"rank\":9,\"price\":10},{\"id\":\"{3}\",\"title\":\"a\",\"price\":10.25,\"done\":false}]"
+}, {
+  "status" : 200,
+  "headers" : {
+    "Content-Type" : "application/json",
+    "X-Total-Count" : "4"
+  },
+  "body" : "[{\"id\":\"{3}\",\"title\":\"a\",\"price\":10.25,\"done\":false},{\"id\":\"{2}\",\"title\":\"B\",\"rank\":9,\"price\":10},{\"id\":\"{1}\",\"title\":\"b\",\"rank\":10,\"price\":9.5,\"done\":true},{\"id\":\"{4}\",\"title\":\"ä\",\"rank\":-1}]"
+}, {
+  "status" : 200,
+  "headers" : {
+    "Content-Type" : "application/json",
+    "X-Total-Count" : "4"
+  },
+  "body" : "[{\"id\":\"{1}\",\"title\":\"b\",\"rank\":10,\"price\":9.5,\"done\":true},{\"id\":\"{3}\",\"title\":\"a\",\"price\":10.25,\"done\":false}]"
+} ]

@@ -2,7 +2,7 @@ import type { Channel } from "./channels.ts";
 import { listText } from "./contract-document.ts";
 import type { Entry } from "./contract-entry.ts";
 import { hookPointOf, Layer, QUERY_HOOK } from "./hook-point.ts";
-import { elementsOf, isTrue, type Json, memberOf, sizeOf, textOf } from "./json.ts";
+import { elementTextsOf, isSameJson, isTrueAt, type Json, memberOf, sizeOf, textAt } from "./json.ts";
 import { Operations, operationNamed, segmentOf } from "./operation.ts";
 import { DefaultPart, type Parts } from "./resource.ts";
 import { typeOf } from "./schema-type.ts";
@@ -82,8 +82,8 @@ const checkStates = (reading: ResourceReading): void => {
     problems.push(`${path}: actions need 'state', the name of a property with an enum`);
     return;
   }
-  const states = elementsOf(memberOf(property, "enum")).map((state) => textOf(state));
-  if (!states.includes(textOf(memberOf(property, "default")))) {
+  const states = elementTextsOf(memberOf(property, "enum"));
+  if (!states.includes(textAt(property, "default"))) {
     problems.push(`${path}: property '${special.state ?? ""}' needs a default, the state of a new item`);
   }
   for (const [action, transition] of special.actions) {
@@ -134,12 +134,11 @@ const setProblemOf = (
   if (property === undefined) {
     return `the contract has no property '${target}'`;
   }
-  if (target === "id" || target === reading.special.state || !isTrue(memberOf(property, "readOnly"))) {
+  if (target === "id" || target === reading.special.state || !isTrueAt(property, "readOnly")) {
     return `'${target}' must be a read-only property, but neither the id nor the state`;
   }
   const values = memberOf(property, "enum");
-  const isOtherEnum =
-    values !== undefined && JSON.stringify(values) !== JSON.stringify(memberOf(input, "enum"));
+  const isOtherEnum = values !== undefined && !isSameJson(values, memberOf(input, "enum"));
   return typeOf(input) !== typeOf(property) || isOtherEnum
     ? `'${name}' has other values than '${target}'`
     : undefined;

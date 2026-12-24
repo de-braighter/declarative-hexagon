@@ -1,0 +1,86 @@
+openapi: 3.1.0
+info: { title: Bindings, version: 1.0.0 }
+paths:
+  /items:
+    get:
+      operationId: listItems
+      responses:
+        "200":
+          description: The items.
+          content:
+            application/json:
+              schema: { type: array, items: { $ref: "#/components/schemas/Item" } }
+    post:
+      operationId: createItem
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/Item" }
+      responses:
+        "201":
+          description: The new item.
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Item" }
+  /items/{id}:
+    parameters:
+      - { name: id, in: path, required: true, schema: { type: string } }
+    get:
+      operationId: readItem
+      responses:
+        "200":
+          description: The item.
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Item" }
+    put:
+      operationId: updateItem
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/Item" }
+      responses:
+        "200":
+          description: The changed item.
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Item" }
+components:
+  schemas:
+    Item:
+      type: object
+      required: [id, months, title, kind, price, flag, secret, total, label, wide, nick]
+      properties:
+        id: { type: string, readOnly: 1 }
+        months: { type: integer, minimum: 1, maximum: 48 }
+        wideMonths: { type: integer, minimum: 1, maximum: 60 }
+        title: { type: string, minLength: 1, maxLength: 20 }
+        kind: { type: string, enum: [A, B] }
+        price: { type: number, minimum: 0 }
+        flag: { type: boolean }
+        nick: { type: [string, "null"] }
+        secret: { type: integer, minimum: 1, maximum: 48, writeOnly: true }
+        loose: { type: integer, minimum: 1, maximum: 48 }
+        total: { type: integer, readOnly: true }
+        small: { type: integer, format: int32, readOnly: true }
+        label: { type: string, enum: [A, B], readOnly: true }
+        narrowLabel: { type: string, enum: [A], readOnly: true }
+        mixed: { enum: [A, 1], readOnly: true }
+        note: { type: string, readOnly: true }
+        written: { type: integer, readOnly: true, writeOnly: true }
+        wide: { type: integer, minimum: 1, maximum: 60 }
+        state: { type: string, readOnly: true }
+    Verdict:
+      type: object
+      additionalProperties: false
+      required: [allowed, total, label]
+      properties:
+        allowed: { type: boolean }
+        total: { type: integer }
+        label: { type: string, enum: [A, B] }
+    Months:
+      type: integer
+      minimum: 1
+      maximum: 48

@@ -29,7 +29,8 @@ final class Rules {
   record Binding(String rule, String composition, String selector, Map<String, JsonNode> inputs,
       String allow, Map<String, String> store, List<Example> checks) {
     Binding {
-      store = store == null ? Map.of() : Map.copyOf(store);
+      // The file order of the outputs decides which problem is named first, as in every other build (BIND.md Amendment 3).
+      store = store == null ? Map.of() : java.util.Collections.unmodifiableMap(new LinkedHashMap<>(store));
       checks = checks == null ? List.of() : List.copyOf(checks);
     }
   }

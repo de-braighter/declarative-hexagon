@@ -1,0 +1,1260 @@
+{
+  "javaCommit": "d69d8af",
+  "cases": [
+    {
+      "name": "crud",
+      "weave": "conformance/http/fixtures/notes/weave.yaml",
+      "requests": [
+        {
+          "method": "POST",
+          "path": "/notes",
+          "body": "{\"title\":\"Lamp\",\"rank\":2}"
+        },
+        {
+          "method": "GET",
+          "path": "/notes/{1}"
+        },
+        {
+          "method": "GET",
+          "path": "/notes"
+        },
+        {
+          "method": "PUT",
+          "path": "/notes/{1}",
+          "body": "{\"title\":\"Desk\"}"
+        },
+        {
+          "method": "GET",
+          "path": "/notes/{1}"
+        },
+        {
+          "method": "DELETE",
+          "path": "/notes/{1}"
+        },
+        {
+          "method": "GET",
+          "path": "/notes/{1}"
+        },
+        {
+          "method": "DELETE",
+          "path": "/notes/{1}"
+        },
+        {
+          "method": "PUT",
+          "path": "/notes/{1}",
+          "body": "{\"title\":\"Desk\"}"
+        }
+      ]
+    },
+    {
+      "name": "read-only-ignored",
+      "weave": "conformance/http/fixtures/notes/weave.yaml",
+      "requests": [
+        {
+          "method": "POST",
+          "path": "/notes",
+          "body": "{\"id\":\"mine\",\"title\":\"Lamp\"}"
+        },
+        {
+          "method": "PUT",
+          "path": "/notes/{1}",
+          "body": "{\"id\":\"other\",\"title\":\"Desk\"}"
+        },
+        {
+          "method": "GET",
+          "path": "/notes/{1}"
+        },
+        {
+          "method": "GET",
+          "path": "/notes/other"
+        }
+      ]
+    },
+    {
+      "name": "member-order",
+      "weave": "conformance/http/fixtures/notes/weave.yaml",
+      "requests": [
+        {
+          "method": "POST",
+          "path": "/notes",
+          "body": "{\"tag\":\"t\",\"title\":\"Lamp\",\"rank\":2,\"done\":false}"
+        },
+        {
+          "method": "GET",
+          "path": "/notes/{1}"
+        },
+        {
+          "method": "PUT",
+          "path": "/notes/{1}",
+          "body": "{\"done\":true,\"title\":\"Desk\"}"
+        }
+      ]
+    },
+    {
+      "name": "schema-mistakes",
+      "weave": "conformance/http/fixtures/notes/weave.yaml",
+      "requests": [
+        {
+          "method": "POST",
+          "path": "/notes",
+          "body": "{\"title\":\"Lamp\",\"colour\":\"red\"}",
+          "words": false
+        },
+        {
+          "method": "POST",
+          "path": "/notes",
+          "body": "{\"rank\":2}",
+          "words": false
+        },
+        {
+          "method": "POST",
+          "path": "/notes",
+          "body": "{\"title\":\"\"}",
+          "words": false
+        },
+        {
+          "method": "POST",
+          "path": "/notes",
+          "body": "{\"title\":5}",
+          "words": false
+        },
+        {
+          "method": "POST",
+          "path": "/notes",
+          "body": "{\"title\":\"Lamp\",\"made\":\"2026-02-30\"}",
+          "words": false
+        },
+        {
+          "method": "POST",
+          "path": "/notes",
+          "body": "{\"title\":\"Lamp\",\"made\":\"2024-02-29\"}",
+          "words": false
+        },
+        {
+          "method": "POST",
+          "path": "/notes",
+          "body": "{\"title\":\"Lamp\",\"done\":\"yes\"}",
+          "words": false
+        }
+      ]
+    },
+    {
+      "name": "bodies",
+      "weave": "conformance/http/fixtures/notes/weave.yaml",
+      "requests": [
+        {
+          "method": "POST",
+          "path": "/notes",
+          "body": "{\"title\":\"Lamp\"}",
+          "headers": {
+            "Content-Type": "text/plain"
+          }
+        },
+        {
+          "method": "POST",
+          "path": "/notes",
+          "body": "{\"title\":\"Lamp\"}",
+          "headers": {
+            "Content-Type": "application/JSON; charset=utf-8"
+          }
+        },
+        {
+          "method": "POST",
+          "path": "/notes",
+          "body": ""
+        },
+        {
+          "method": "POST",
+          "path": "/notes",
+          "body": "   "
+        },
+        {
+          "method": "POST",
+          "path": "/notes",
+          "body": "[]"
+        },
+        {
+          "method": "POST",
+          "path": "/notes",
+          "body": "\"Lamp\""
+        },
+        {
+          "method": "POST",
+          "path": "/notes",
+          "body": "{\"title\":"
+        },
+        {
+          "method": "POST",
+          "path": "/notes",
+          "body": "{\"title\":\"Lamp\"} x"
+        },
+        {
+          "method": "POST",
+          "path": "/notes",
+          "body": "﻿{\"title\":\"Lamp\"}"
+        },
+        {
+          "method": "POST",
+          "path": "/notes",
+          "body": "{\"title\":\"A\",\"title\":\"B\"}"
+        },
+        {
+          "method": "POST",
+          "path": "/notes"
+        },
+        {
+          "method": "GET",
+          "path": "/notes?limit=0",
+          "body": "{}"
+        }
+      ]
+    },
+    {
+      "name": "numbers",
+      "weave": "conformance/http/fixtures/notes/weave.yaml",
+      "requests": [
+        {
+          "method": "POST",
+          "path": "/notes",
+          "body": "{\"title\":\"a\",\"price\":2.50}",
+          "words": false
+        },
+        {
+          "method": "POST",
+          "path": "/notes",
+          "body": "{\"title\":\"b\",\"price\":1e2}",
+          "words": false
+        },
+        {
+          "method": "POST",
+          "path": "/notes",
+          "body": "{\"title\":\"c\",\"price\":0.1}",
+          "words": false
+        },
+        {
+          "method": "POST",
+          "path": "/notes",
+          "body": "{\"title\":\"d\",\"rank\":2.0}",
+          "words": false
+        },
+        {
+          "method": "POST",
+          "path": "/notes",
+          "body": "{\"title\":\"e\",\"rank\":1e3}",
+          "words": false
+        },
+        {
+          "method": "POST",
+          "path": "/notes",
+          "body": "{\"title\":\"f\",\"rank\":2.5}",
+          "words": false
+        },
+        {
+          "method": "POST",
+          "path": "/notes",
+          "body": "{\"title\":\"g\",\"rank\":1e19}",
+          "words": false
+        },
+        {
+          "method": "POST",
+          "path": "/notes",
+          "body": "{\"title\":\"h\",\"rank\":9223372036854775807}",
+          "words": false
+        },
+        {
+          "method": "POST",
+          "path": "/notes",
+          "body": "{\"title\":\"i\",\"rank\":9223372036854775808}",
+          "words": false
+        },
+        {
+          "method": "POST",
+          "path": "/notes",
+          "body": "{\"title\":\"j\",\"price\":-0.0}",
+          "words": false
+        },
+        {
+          "method": "POST",
+          "path": "/notes",
+          "body": "{\"title\":\"k\",\"price\":1E-7}",
+          "words": false
+        },
+        {
+          "method": "POST",
+          "path": "/notes",
+          "body": "{\"title\":\"l\",\"price\":123456789012345678901234567890.5}",
+          "words": false
+        },
+        {
+          "method": "GET",
+          "path": "/notes?sort=price&offset=3"
+        }
+      ]
+    },
+    {
+      "name": "numbers-beyond",
+      "weave": "conformance/http/fixtures/notes/weave.yaml",
+      "requests": [
+        {
+          "method": "POST",
+          "path": "/notes",
+          "body": "{\"title\":\"a\",\"price\":1000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000}",
+          "words": false
+        },
+        {
+          "method": "POST",
+          "path": "/notes",
+          "body": "{\"title\":\"b\",\"price\":10000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000}",
+          "words": false
+        },
+        {
+          "method": "POST",
+          "path": "/notes",
+          "body": "{\"title\":\"c\",\"price\":-1000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000}",
+          "words": false
+        },
+        {
+          "method": "POST",
+          "path": "/notes",
+          "body": "{\"title\":\"d\",\"price\":0.00000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000001}",
+          "words": false
+        },
+        {
+          "method": "POST",
+          "path": "/notes",
+          "body": "{\"title\":\"e\",\"price\":0.000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000001}",
+          "words": false
+        },
+        {
+          "method": "POST",
+          "path": "/notes",
+          "body": "{\"title\":\"f\",\"price\":1.00000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000001}",
+          "words": false
+        },
+        {
+          "method": "POST",
+          "path": "/notes",
+          "body": "{\"title\":\"g\",\"price\":1e1001}",
+          "words": false
+        },
+        {
+          "method": "POST",
+          "path": "/notes",
+          "body": "{\"title\":\"h\",\"price\":1e1000}",
+          "words": false
+        },
+        {
+          "method": "POST",
+          "path": "/notes",
+          "body": "{\"title\":\"i\",\"price\":1e-1001}",
+          "words": false
+        },
+        {
+          "method": "POST",
+          "path": "/notes",
+          "body": "{\"title\":\"j\",\"price\":1e-1000}",
+          "words": false
+        },
+        {
+          "method": "POST",
+          "path": "/notes",
+          "body": "{\"title\":\"k\",\"rank\":1e1001}",
+          "words": false
+        },
+        {
+          "method": "POST",
+          "path": "/notes",
+          "body": "{\"title\":\"l\",\"tag\":[\"x\",1e1001]}",
+          "words": false
+        },
+        {
+          "method": "POST",
+          "path": "/notes",
+          "body": "{\"title\":\"m\",\"price\":0.0000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000001}",
+          "words": false
+        },
+        {
+          "method": "POST",
+          "path": "/notes",
+          "body": "{\"title\":\"n\",\"price\":1.000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000001e5}",
+          "words": false
+        },
+        {
+          "method": "POST",
+          "path": "/notes",
+          "body": "{\"title\":\"o\",\"price\":1.00000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000001e5}",
+          "words": false
+        },
+        {
+          "method": "POST",
+          "path": "/notes",
+          "body": "{\"title\":\"p\",\"price\":1.00000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000001e+5}",
+          "words": false
+        },
+        {
+          "method": "POST",
+          "path": "/notes",
+          "body": "{\"title\":\"q\",\"rank\":-10000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000}",
+          "words": false
+        },
+        {
+          "method": "GET",
+          "path": "/notes?sort=title&limit=50"
+        }
+      ]
+    },
+    {
+      "name": "methods",
+      "weave": "conformance/http/fixtures/notes/weave.yaml",
+      "requests": [
+        {
+          "method": "PATCH",
+          "path": "/notes"
+        },
+        {
+          "method": "PUT",
+          "path": "/notes",
+          "body": "{\"title\":\"a\"}"
+        },
+        {
+          "method": "POST",
+          "path": "/notes/x",
+          "body": "{\"title\":\"a\"}"
+        },
+        {
+          "method": "HEAD",
+          "path": "/notes"
+        },
+        {
+          "method": "HEAD",
+          "path": "/notes/x"
+        },
+        {
+          "method": "OPTIONS",
+          "path": "/notes"
+        }
+      ]
+    },
+    {
+      "name": "paths",
+      "weave": "conformance/http/fixtures/notes/weave.yaml",
+      "requests": [
+        {
+          "method": "GET",
+          "path": "/"
+        },
+        {
+          "method": "GET",
+          "path": "/unknown"
+        },
+        {
+          "method": "GET",
+          "path": "/notes/"
+        },
+        {
+          "method": "GET",
+          "path": "/notes/x/y"
+        },
+        {
+          "method": "GET",
+          "path": "/notes//"
+        },
+        {
+          "method": "GET",
+          "path": "/notes/a%20b"
+        },
+        {
+          "method": "GET",
+          "path": "/notes/%C3%A4"
+        },
+        {
+          "method": "GET",
+          "path": "/notes/%FF"
+        },
+        {
+          "method": "GET",
+          "path": "/notes/a+b"
+        },
+        {
+          "method": "GET",
+          "path": "/notes/%2F"
+        },
+        {
+          "method": "GET",
+          "path": "/notes/x%2Fy"
+        },
+        {
+          "method": "GET",
+          "path": "/notes/%E2%82"
+        },
+        {
+          "method": "GET",
+          "path": "/notes%2Fx"
+        }
+      ]
+    },
+    {
+      "name": "parameters",
+      "weave": "conformance/http/fixtures/notes/weave.yaml",
+      "requests": [
+        {
+          "method": "GET",
+          "path": "/notes?colour=red",
+          "words": false
+        },
+        {
+          "method": "GET",
+          "path": "/notes?rank=1&rank=2",
+          "words": false
+        },
+        {
+          "method": "GET",
+          "path": "/notes?rank=abc",
+          "words": false
+        },
+        {
+          "method": "GET",
+          "path": "/notes?rank=1.5",
+          "words": false
+        },
+        {
+          "method": "GET",
+          "path": "/notes?rank=+5",
+          "words": false
+        },
+        {
+          "method": "GET",
+          "path": "/notes?rank=99999999999999999999",
+          "words": false
+        },
+        {
+          "method": "GET",
+          "path": "/notes?done=TRUE",
+          "words": false
+        },
+        {
+          "method": "GET",
+          "path": "/notes?done=",
+          "words": false
+        },
+        {
+          "method": "GET",
+          "path": "/notes?price=x",
+          "words": false
+        },
+        {
+          "method": "GET",
+          "path": "/notes?price=.5",
+          "words": false
+        },
+        {
+          "method": "GET",
+          "path": "/notes?price=5.",
+          "words": false
+        },
+        {
+          "method": "GET",
+          "path": "/notes?limit=51",
+          "words": false
+        },
+        {
+          "method": "GET",
+          "path": "/notes?limit=many",
+          "words": false
+        },
+        {
+          "method": "GET",
+          "path": "/notes?offset=-1",
+          "words": false
+        },
+        {
+          "method": "GET",
+          "path": "/notes?limit=-1",
+          "words": false
+        },
+        {
+          "method": "GET",
+          "path": "/notes?sort=colour",
+          "words": false
+        },
+        {
+          "method": "GET",
+          "path": "/notes?&&",
+          "words": false
+        },
+        {
+          "method": "GET",
+          "path": "/notes?q",
+          "words": false
+        },
+        {
+          "method": "GET",
+          "path": "/notes?rank",
+          "words": false
+        }
+      ]
+    },
+    {
+      "name": "filters",
+      "weave": "conformance/http/fixtures/notes/weave.yaml",
+      "requests": [
+        {
+          "method": "POST",
+          "path": "/notes",
+          "body": "{\"title\":\"a\",\"rank\":1,\"price\":2.5,\"done\":true,\"tag\":\"x\"}"
+        },
+        {
+          "method": "POST",
+          "path": "/notes",
+          "body": "{\"title\":\"b\",\"rank\":2,\"price\":2.50,\"done\":false}"
+        },
+        {
+          "method": "POST",
+          "path": "/notes",
+          "body": "{\"title\":\"c\",\"price\":3}"
+        },
+        {
+          "method": "GET",
+          "path": "/notes?rank=1"
+        },
+        {
+          "method": "GET",
+          "path": "/notes?price=2.50&sort=title"
+        },
+        {
+          "method": "GET",
+          "path": "/notes?price=2.5e0&sort=title"
+        },
+        {
+          "method": "GET",
+          "path": "/notes?done=false"
+        },
+        {
+          "method": "GET",
+          "path": "/notes?tag=x"
+        },
+        {
+          "method": "GET",
+          "path": "/notes?tag=&sort=title"
+        },
+        {
+          "method": "GET",
+          "path": "/notes?rank=2&price=2.5"
+        }
+      ]
+    },
+    {
+      "name": "text-search",
+      "weave": "conformance/http/fixtures/notes/weave.yaml",
+      "requests": [
+        {
+          "method": "POST",
+          "path": "/notes",
+          "body": "{\"title\":\"Grüne Lampe\",\"tag\":\"Licht\"}"
+        },
+        {
+          "method": "POST",
+          "path": "/notes",
+          "body": "{\"title\":\"Tisch\",\"tag\":\"möbel\"}"
+        },
+        {
+          "method": "POST",
+          "path": "/notes",
+          "body": "{\"title\":\"100% Wolle\"}"
+        },
+        {
+          "method": "GET",
+          "path": "/notes?q=LAMP&sort=title"
+        },
+        {
+          "method": "GET",
+          "path": "/notes?q=%C3%BC&sort=title"
+        },
+        {
+          "method": "GET",
+          "path": "/notes?q=M%C3%96B&sort=title"
+        },
+        {
+          "method": "GET",
+          "path": "/notes?q=%25&sort=title"
+        },
+        {
+          "method": "GET",
+          "path": "/notes?q=&sort=title"
+        },
+        {
+          "method": "GET",
+          "path": "/notes?q=+&sort=title"
+        },
+        {
+          "method": "GET",
+          "path": "/notes?q=e+L&sort=title"
+        }
+      ]
+    },
+    {
+      "name": "sorting",
+      "weave": "conformance/http/fixtures/notes/weave.yaml",
+      "requests": [
+        {
+          "method": "POST",
+          "path": "/notes",
+          "body": "{\"title\":\"b\",\"rank\":10,\"price\":9.5,\"done\":true}"
+        },
+        {
+          "method": "POST",
+          "path": "/notes",
+          "body": "{\"title\":\"B\",\"rank\":9,\"price\":10}"
+        },
+        {
+          "method": "POST",
+          "path": "/notes",
+          "body": "{\"title\":\"a\",\"price\":10.25,\"done\":false}"
+        },
+        {
+          "method": "POST",
+          "path": "/notes",
+          "body": "{\"title\":\"ä\",\"rank\":-1}"
+        },
+        {
+          "method": "GET",
+          "path": "/notes?sort=title"
+        },
+        {
+          "method": "GET",
+          "path": "/notes?sort=-title"
+        },
+        {
+          "method": "GET",
+          "path": "/notes?sort=rank"
+        },
+        {
+          "method": "GET",
+          "path": "/notes?sort=-rank"
+        },
+        {
+          "method": "GET",
+          "path": "/notes?sort=price"
+        },
+        {
+          "method": "GET",
+          "path": "/notes?sort=-price"
+        },
+        {
+          "method": "GET",
+          "path": "/notes?sort=-done&limit=2"
+        }
+      ]
+    },
+    {
+      "name": "paging",
+      "weave": "conformance/http/fixtures/notes/weave.yaml",
+      "requests": [
+        {
+          "method": "POST",
+          "path": "/notes",
+          "body": "{\"title\":\"a\",\"rank\":1}"
+        },
+        {
+          "method": "POST",
+          "path": "/notes",
+          "body": "{\"title\":\"b\",\"rank\":2}"
+        },
+        {
+          "method": "POST",
+          "path": "/notes",
+          "body": "{\"title\":\"c\",\"rank\":3}"
+        },
+        {
+          "method": "GET",
+          "path": "/notes?sort=rank&limit=2"
+        },
+        {
+          "method": "GET",
+          "path": "/notes?sort=rank&limit=2&offset=2"
+        },
+        {
+          "method": "GET",
+          "path": "/notes?sort=rank&offset=5"
+        },
+        {
+          "method": "GET",
+          "path": "/notes?sort=rank&limit=0"
+        },
+        {
+          "method": "GET",
+          "path": "/notes?rank=2&limit=1"
+        }
+      ]
+    },
+    {
+      "name": "origin",
+      "weave": "conformance/http/fixtures/notes/weave.yaml",
+      "requests": [
+        {
+          "method": "POST",
+          "path": "/notes",
+          "body": "{\"title\":\"a\"}",
+          "headers": {
+            "Origin": "http://evil.example"
+          }
+        },
+        {
+          "method": "POST",
+          "path": "/notes",
+          "body": "{\"title\":\"a\"}",
+          "headers": {
+            "Sec-Fetch-Site": "cross-site"
+          }
+        },
+        {
+          "method": "POST",
+          "path": "/notes",
+          "body": "{\"title\":\"a\"}",
+          "headers": {
+            "Sec-Fetch-Site": "same-origin",
+            "Origin": "http://evil.example"
+          }
+        },
+        {
+          "method": "POST",
+          "path": "/notes",
+          "body": "{\"title\":\"a\"}",
+          "headers": {
+            "Origin": "null"
+          }
+        },
+        {
+          "method": "GET",
+          "path": "/notes",
+          "headers": {
+            "Origin": "http://evil.example"
+          }
+        },
+        {
+          "method": "DELETE",
+          "path": "/unknown/x",
+          "headers": {
+            "Origin": "http://evil.example"
+          }
+        },
+        {
+          "method": "POST",
+          "path": "/notes",
+          "body": "{\"title\":\"a\"}",
+          "headers": {
+            "Cookie": "a=b"
+          }
+        }
+      ]
+    },
+    {
+      "name": "query-decoding",
+      "weave": "conformance/http/fixtures/notes/weave.yaml",
+      "requests": [
+        {
+          "method": "GET",
+          "path": "/notes?%FF=1"
+        },
+        {
+          "method": "GET",
+          "path": "/notes?%E2%82=1"
+        },
+        {
+          "method": "GET",
+          "path": "/notes?%E2%82%AC%FF=1"
+        },
+        {
+          "method": "GET",
+          "path": "/notes?%C0%AF=1"
+        },
+        {
+          "method": "GET",
+          "path": "/notes?a%26b%3Dc=1"
+        },
+        {
+          "method": "GET",
+          "path": "/notes?%ED%A0%80=1"
+        },
+        {
+          "method": "GET",
+          "path": "/notes?a+b=1"
+        },
+        {
+          "method": "GET",
+          "path": "/notes?%2B=1"
+        },
+        {
+          "method": "GET",
+          "path": "/notes?%F0%9F%98%80x=1"
+        },
+        {
+          "method": "GET",
+          "path": "/notes?%F0%9F%98=1"
+        },
+        {
+          "method": "GET",
+          "path": "/notes?%71=x"
+        }
+      ]
+    },
+    {
+      "name": "texts",
+      "weave": "conformance/http/fixtures/notes/weave.yaml",
+      "requests": [
+        {
+          "method": "POST",
+          "path": "/notes",
+          "body": "{\"title\":\"😀\"}"
+        },
+        {
+          "method": "POST",
+          "path": "/notes",
+          "body": "{\"title\":\"\\ud83d\\ude00\"}"
+        },
+        {
+          "method": "POST",
+          "path": "/notes",
+          "body": "{\"title\":\"a\\u001fb\"}"
+        },
+        {
+          "method": "POST",
+          "path": "/notes",
+          "body": "{\"title\":\"\\b\\f\\n\\r\\t\"}"
+        },
+        {
+          "method": "POST",
+          "path": "/notes",
+          "body": "{\"title\":\"\\ud800\"}"
+        },
+        {
+          "method": "POST",
+          "path": "/notes",
+          "body": "{\"title\":\"x\\udc00y\"}"
+        },
+        {
+          "method": "POST",
+          "path": "/notes",
+          "body": "{\"title\":\"\\u007f\\u0080\\u2028/\"}"
+        },
+        {
+          "method": "POST",
+          "path": "/notes",
+          "body": "{\"title\":\"\\\"\\\\\"}"
+        },
+        {
+          "method": "POST",
+          "path": "/notes",
+          "body": "{\"title\":\"\\u0000\"}"
+        },
+        {
+          "method": "GET",
+          "path": "/notes?q=%F0%9F%98%80&sort=title&limit=0"
+        },
+        {
+          "method": "GET",
+          "path": "/notes/{1}"
+        },
+        {
+          "method": "GET",
+          "path": "/notes/{2}"
+        }
+      ]
+    },
+    {
+      "name": "body-bytes",
+      "weave": "conformance/http/fixtures/notes/weave.yaml",
+      "requests": [
+        {
+          "method": "POST",
+          "path": "/notes",
+          "body": "7b227469746c65223a22ff227d",
+          "hex": true
+        },
+        {
+          "method": "POST",
+          "path": "/notes",
+          "body": "7b227469746c65223a22eda080227d",
+          "hex": true
+        },
+        {
+          "method": "POST",
+          "path": "/notes",
+          "body": "7b227469746c65223a22c0af227d",
+          "hex": true
+        },
+        {
+          "method": "POST",
+          "path": "/notes",
+          "body": "7b227469746c65223a22e282227d",
+          "hex": true
+        },
+        {
+          "method": "POST",
+          "path": "/notes",
+          "body": "7b227469746c65223a22f4908080227d",
+          "hex": true
+        },
+        {
+          "method": "POST",
+          "path": "/notes",
+          "body": "7b227469746c65223a22e9227d",
+          "hex": true,
+          "headers": {
+            "Content-Type": "application/json; charset=ISO-8859-1"
+          }
+        },
+        {
+          "method": "POST",
+          "path": "/notes",
+          "body": "7b227469746c65223a22c3a9227d",
+          "hex": true
+        },
+        {
+          "method": "GET",
+          "path": "/notes?sort=title"
+        }
+      ]
+    },
+    {
+      "name": "broken-escapes",
+      "weave": "conformance/http/fixtures/notes/weave.yaml",
+      "requests": [
+        {
+          "raw": "GET /notes/% HTTP/1.1\r\nHost: {host}\r\nConnection: close\r\n\r\n"
+        },
+        {
+          "raw": "GET /notes/%zz HTTP/1.1\r\nHost: {host}\r\nConnection: close\r\n\r\n"
+        },
+        {
+          "raw": "GET /notes/%2 HTTP/1.1\r\nHost: {host}\r\nConnection: close\r\n\r\n"
+        },
+        {
+          "raw": "GET /notes?q=% HTTP/1.1\r\nHost: {host}\r\nConnection: close\r\n\r\n"
+        },
+        {
+          "raw": "GET /notes?q=%zz HTTP/1.1\r\nHost: {host}\r\nConnection: close\r\n\r\n"
+        },
+        {
+          "raw": "GET /notes?%=a HTTP/1.1\r\nHost: {host}\r\nConnection: close\r\n\r\n"
+        }
+      ]
+    },
+    {
+      "name": "request-targets",
+      "weave": "conformance/http/fixtures/notes/weave.yaml",
+      "requests": [
+        {
+          "raw": "GET http://{host}/notes HTTP/1.1\r\nHost: {host}\r\nConnection: close\r\n\r\n"
+        },
+        {
+          "raw": "GET //notes HTTP/1.1\r\nHost: {host}\r\nConnection: close\r\n\r\n"
+        },
+        {
+          "raw": "GET /notes HTTP/1.1\r\nHost: {host}\r\nHost: {host}\r\nConnection: close\r\n\r\n"
+        },
+        {
+          "raw": "GET /notes HTTP/1.1\r\nConnection: close\r\n\r\n"
+        },
+        {
+          "raw": "OPTIONS * HTTP/1.1\r\nHost: {host}\r\nConnection: close\r\n\r\n"
+        },
+        {
+          "raw": "GET notes HTTP/1.1\r\nHost: {host}\r\nConnection: close\r\n\r\n"
+        },
+        {
+          "raw": "GET /notes HTTP/1.0\r\nConnection: close\r\n\r\n"
+        },
+        {
+          "raw": "GET /notes/ HTTP/1.1\r\nHost: {host}\r\nConnection: close\r\n\r\n"
+        },
+        {
+          "raw": "GET /notes/a[b HTTP/1.1\r\nHost: {host}\r\nConnection: close\r\n\r\n"
+        },
+        {
+          "raw": "GET /notes/a|b HTTP/1.1\r\nHost: {host}\r\nConnection: close\r\n\r\n"
+        },
+        {
+          "raw": "GET /notes/a{b HTTP/1.1\r\nHost: {host}\r\nConnection: close\r\n\r\n"
+        },
+        {
+          "raw": "GET /notes/a^b HTTP/1.1\r\nHost: {host}\r\nConnection: close\r\n\r\n"
+        },
+        {
+          "raw": "GET /notes/a`b HTTP/1.1\r\nHost: {host}\r\nConnection: close\r\n\r\n"
+        },
+        {
+          "raw": "GET /notes/a\"b HTTP/1.1\r\nHost: {host}\r\nConnection: close\r\n\r\n"
+        },
+        {
+          "raw": "GET /notes/a%20b HTTP/1.1\r\nHost: {host}\r\nConnection: close\r\n\r\n"
+        },
+        {
+          "raw": "GET /notes/a#b HTTP/1.1\r\nHost: {host}\r\nConnection: close\r\n\r\n"
+        },
+        {
+          "raw": "GET /notes?q=a[b HTTP/1.1\r\nHost: {host}\r\nConnection: close\r\n\r\n"
+        },
+        {
+          "raw": "GET /notes/a\\b HTTP/1.1\r\nHost: {host}\r\nConnection: close\r\n\r\n"
+        },
+        {
+          "raw": "GET /notes?q=a%2 HTTP/1.1\r\nHost: {host}\r\nConnection: close\r\n\r\n"
+        },
+        {
+          "raw": "GET http://{host} HTTP/1.1\r\nHost: {host}\r\nConnection: close\r\n\r\n"
+        },
+        {
+          "raw": "GET http://{host}?q=a HTTP/1.1\r\nHost: {host}\r\nConnection: close\r\n\r\n"
+        }
+      ]
+    },
+    {
+      "name": "huge-exponents",
+      "weave": "conformance/http/fixtures/notes/weave.yaml",
+      "requests": [
+        {
+          "method": "POST",
+          "path": "/notes",
+          "body": "{\"title\":\"a\",\"price\":1e9999999999}"
+        },
+        {
+          "method": "POST",
+          "path": "/notes",
+          "body": "{\"title\":\"a\",\"price\":1e-9999999999}"
+        },
+        {
+          "method": "POST",
+          "path": "/notes",
+          "body": "{\"title\":\"a\",\"rank\":1e9999999999}"
+        },
+        {
+          "method": "POST",
+          "path": "/notes",
+          "body": "{\"title\":\"a\",\"price\":1E2147483648}"
+        }
+      ]
+    },
+    {
+      "name": "long-bounds",
+      "weave": "conformance/http/fixtures/notes/weave.yaml",
+      "requests": [
+        {
+          "method": "POST",
+          "path": "/notes",
+          "body": "{\"title\":\"a\",\"rank\":9223372036854775808}"
+        },
+        {
+          "method": "POST",
+          "path": "/notes",
+          "body": "{\"title\":\"a\",\"rank\":-9223372036854775809}"
+        },
+        {
+          "method": "POST",
+          "path": "/notes",
+          "body": "{\"title\":\"a\",\"rank\":-9223372036854775808}"
+        },
+        {
+          "method": "GET",
+          "path": "/notes?rank=9223372036854775808"
+        }
+      ]
+    },
+    {
+      "name": "exact-bounds",
+      "weave": "conformance/http/fixtures/bounds/weave.yaml",
+      "requests": [
+        {
+          "method": "POST",
+          "path": "/parcels",
+          "body": "{\"total\":-1e-400}"
+        },
+        {
+          "method": "POST",
+          "path": "/parcels",
+          "body": "{\"total\":-0}"
+        },
+        {
+          "method": "POST",
+          "path": "/parcels",
+          "body": "{\"total\":0.0}"
+        },
+        {
+          "method": "POST",
+          "path": "/parcels",
+          "body": "{\"total\":-0.0000000000000000000001}"
+        },
+        {
+          "method": "POST",
+          "path": "/parcels",
+          "body": "{\"weight\":0.07}"
+        },
+        {
+          "method": "POST",
+          "path": "/parcels",
+          "body": "{\"weight\":0.1000000000000000000001}"
+        },
+        {
+          "method": "POST",
+          "path": "/parcels",
+          "body": "{\"weight\":99.99}"
+        },
+        {
+          "method": "POST",
+          "path": "/parcels",
+          "body": "{\"weight\":100}"
+        },
+        {
+          "method": "POST",
+          "path": "/parcels",
+          "body": "{\"weight\":99.999999999999999999}"
+        },
+        {
+          "method": "POST",
+          "path": "/parcels",
+          "body": "{\"count\":0}"
+        },
+        {
+          "method": "POST",
+          "path": "/parcels",
+          "body": "{\"count\":2}"
+        },
+        {
+          "method": "POST",
+          "path": "/parcels",
+          "body": "{\"count\":3}"
+        },
+        {
+          "method": "POST",
+          "path": "/parcels",
+          "body": "{\"count\":10}"
+        },
+        {
+          "method": "POST",
+          "path": "/parcels",
+          "body": "{\"count\":12}"
+        },
+        {
+          "method": "POST",
+          "path": "/parcels",
+          "body": "{\"count\":4.0}"
+        },
+        {
+          "method": "POST",
+          "path": "/parcels",
+          "body": "{\"count\":1e1}"
+        }
+      ]
+    },
+    {
+      "name": "unsupported-kinds",
+      "weave": "conformance/http/fixtures/kinds/weave.yaml",
+      "refused": true
+    },
+    {
+      "name": "closed-without-sign-in",
+      "weave": "conformance/http/fixtures/closed/weave.yaml",
+      "refused": true
+    }
+  ]
+}

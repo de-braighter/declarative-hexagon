@@ -10,10 +10,10 @@ import org.junit.jupiter.api.Test;
 class NodeProcessTest {
   @Test
   void startsTheNodeBuildAndStopsIt() throws Exception {
-    NodeProcess node = NodeProcess.start(Path.of("../../example/shop/weave.yaml"));
+    NodeProcess node = NodeProcess.start(Path.of("../../example/masterdata/catalog/weave.yaml"));
     try {
-      Http.Answer answer = new Http(node.uri()).send("GET", "customers", "");
-      assertEquals(501, answer.status());
+      Http.Answer answer = new Http(node.uri()).send("GET", "unknown", "");
+      assertEquals(404, answer.status());
       assertEquals("application/problem+json", answer.headers().firstValue("Content-Type").orElse(""));
     } finally {
       node.close();
