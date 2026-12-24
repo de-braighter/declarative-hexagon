@@ -1,0 +1,53 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/de-braighter/declarative-hexagon/schema/catalogue.schema.json",
+  "title": "Catalogue",
+  "description": "What a weave file can choose from with set, by name. A name may carry a version, such as company database@2. An entry is a blueprint, which says what it offers and which settings it has, or it wraps another entry with use and fills some of its settings.",
+  "type": "object",
+  "additionalProperties": {
+    "type": "object",
+    "additionalProperties": false,
+    "oneOf": [{ "required": ["offers"] }, { "required": ["use"] }],
+    "properties": {
+      "offers": {
+        "description": "The contract a blueprint keeps.",
+        "enum": ["http", "broker", "store"]
+      },
+      "slots": {
+        "description": "The settings of a blueprint by name. A slot without a default is open until an entry that wraps the blueprint fills it.",
+        "type": "object",
+        "additionalProperties": {
+          "type": "object",
+          "required": ["type"],
+          "additionalProperties": false,
+          "properties": {
+            "type": { "enum": ["text", "number", "secret"] },
+            "default": {}
+          }
+        }
+      },
+      "use": {
+        "description": "The entry this one wraps.",
+        "type": "string",
+        "minLength": 1
+      },
+      "fixed": {
+        "description": "Settings that hold for everybody who uses this entry. Nobody further out may change them.",
+        "type": "object"
+      },
+      "default": {
+        "description": "Settings that hold unless somebody further out says otherwise.",
+        "type": "object"
+      },
+      "set": {
+        "description": "Settings of this entry. In a text, {part} stands for the name of the part. A secret is given as { secret: NAME }, the name under which the place where it runs keeps it.",
+        "type": "object"
+      },
+      "blocked": {
+        "description": "Why nobody may use this entry any more, such as the version to use instead. An entry that wraps a blocked one is a mistake at the start.",
+        "type": "string",
+        "minLength": 1
+      }
+    }
+  }
+}

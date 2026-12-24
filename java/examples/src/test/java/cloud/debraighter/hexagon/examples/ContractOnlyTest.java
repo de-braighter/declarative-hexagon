@@ -152,6 +152,57 @@ class ContractOnlyTest {
     assertTrue(problem(weave).contains("which is no contract. Take it with use"));
   }
 
+  /** A contract like the one of the example, with something changed in its OpenAPI contract. */
+  private Description contract(String from, String to) throws IOException {
+    Path folder = Files.createDirectories(directory.resolve("other"));
+    String openapi = Files.readString(EXAMPLES.resolve("desk/openapi.yaml"));
+    assertTrue(openapi.contains(from));
+    Files.writeString(folder.resolve("openapi.yaml"), openapi.replace(from, to).replace("../library/", EXAMPLES.resolve("library") + "/"));
+    return Weaver.describe(Files.writeString(folder.resolve("weave.yaml"), Files.readString(CONTRACT)
+        .replace("../desk/openapi.yaml", "openapi.yaml").replace("../desk/asyncapi.yaml", EXAMPLES.resolve("desk/asyncapi.yaml").toString())));
+  }
+
+  @Test
+  void theFieldsAreComparedToo() throws IOException {
+    Description desk = Weaver.describe(EXAMPLES.resolve("desk/weave.yaml"));
+    String status = "status: { type: string, readOnly: true, enum: [waiting, collected, returned], default: waiting }";
+
+    // The contract promises a field the desk does not have.
+    java.util.List<String> breaks = desk.breaks(contract(status, status + "\n        shelf: { type: string }"));
+    assertTrue(breaks.contains("the contract has 'shelf' in GET /pickups/{id}, and this application does not"), breaks.toString());
+
+    // The same field in another type.
+    Description text = contract(status, status + "\n        shelf: { type: string }");
+    breaks = contract(status, status + "\n        shelf: { type: integer }").breaks(text);
+    assertTrue(breaks.contains("'shelf' in GET /pickups is string in the contract and integer in this application"), breaks.toString());
+
+    // A contract that promises less is kept: the desk may give more.
+    assertEquals(java.util.List.of(), contract(status, status + "\n        shelf: { type: string }").breaks(desk));
+  }
+
+  @Test
+  void aMessageMustCarryWhatTheReceiverRequires() throws IOException {
+    // The desk requires the days of a loan, and this contract's message on loan.approved carries the id only.
+    Path folder = Files.createDirectories(directory.resolve("thin"));
+    Files.writeString(folder.resolve("asyncapi.yaml"), """
+        asyncapi: 3.0.0
+        info: { title: Thin, version: 1.0.0 }
+        channels:
+          loanApproved:
+            address: loan.approved
+            messages:
+              loanApproved: { payload: { type: object, required: [id], properties: { id: { type: string } } } }
+          bookReturnedAtDesk: { $ref: "%s#/channels/bookReturnedAtDesk" }
+        operations:
+          receiveLoanApproved: { action: receive, channel: { $ref: "#/channels/loanApproved" } }
+          sendBookReturned: { action: send, channel: { $ref: "#/channels/bookReturnedAtDesk" } }
+        """.formatted(EXAMPLES.resolve("library/asyncapi.yaml")));
+    Description thin = Weaver.describe(Files.writeString(folder.resolve("weave.yaml"), Files.readString(CONTRACT)
+        .replace("../desk/openapi.yaml", EXAMPLES.resolve("desk/openapi.yaml").toString()).replace("../desk/asyncapi.yaml", "asyncapi.yaml")));
+    java.util.List<String> breaks = Weaver.describe(EXAMPLES.resolve("desk/weave.yaml")).breaks(thin);
+    assertTrue(breaks.contains("this application requires 'days' in the message loan.approved, and the contract does not carry it"), breaks.toString());
+  }
+
   @Test
   void aContractThatIsNotThereIsAMistake() throws IOException {
     assertTrue(problem(desk("../pickup-point/weave.yaml", "../pickup-pint/weave.yaml")).contains("implements: there is no weave file at"));

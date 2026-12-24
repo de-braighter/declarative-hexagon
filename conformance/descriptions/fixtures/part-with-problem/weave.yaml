@@ -1,0 +1,4 @@
+# A part whose own declarations do not fit together.
+parts:
+  library: { use: ../../../../example/library/weave.yaml, at: /library }
+  notes: { use: ../../../declarations/fixtures/unknown-column/weave.yaml, at: /notes }

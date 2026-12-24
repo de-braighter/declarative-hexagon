@@ -1,0 +1,6 @@
+{
+  "raised" : {
+    "file" : "conformance/descriptions/fixtures/hide-needed/weave.yaml",
+    "problems" : [ "hide: 'loan.approved' is hidden, but /pickups needs it and nobody inside sends it" ]
+  }
+}

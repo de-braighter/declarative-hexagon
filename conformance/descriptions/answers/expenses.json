@@ -1,0 +1,12 @@
+{
+  "description" : {
+    "calls" : [ "DELETE /expenses/{id}", "GET /expenses", "GET /expenses/{id}", "GET /policies", "GET /policies/{id}", "POST /expenses", "POST /expenses/{id}/approve", "POST /expenses/{id}/pay", "POST /policies", "PUT /expenses/{id}" ],
+    "sends" : [ ],
+    "needs" : [ ],
+    "wired" : [ ],
+    "hidden" : [ ],
+    "open" : [ "http", "store" ],
+    "required" : [ ],
+    "optional" : [ ]
+  }
+}

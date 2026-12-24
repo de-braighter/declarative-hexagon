@@ -1,0 +1,6 @@
+{
+  "raised" : {
+    "file" : "conformance/descriptions/fixtures/hide-matches-nothing/weave.yaml",
+    "problems" : [ "hide: 'POST /library/loans/{id}/retrun' matches no call", "hide: 'loan.aproved' matches no message" ]
+  }
+}

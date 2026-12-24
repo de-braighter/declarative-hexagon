@@ -1,0 +1,4 @@
+# One part lies below the place of another, so both would answer the same requests.
+parts:
+  library: { use: ../../../../example/library/weave.yaml, at: /lending }
+  desk: { use: ../../../../example/desk/weave.yaml, at: /lending/desk }

@@ -1,0 +1,6 @@
+{
+  "raised" : {
+    "file" : "conformance/descriptions/fixtures/part-missing/weave.yaml",
+    "problems" : [ "parts.gone: there is no weave file at conformance/descriptions/fixtures/part-missing/nowhere/weave.yaml" ]
+  }
+}

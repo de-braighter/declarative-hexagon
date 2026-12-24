@@ -1,0 +1,17 @@
+{
+  "description" : {
+    "calls" : [ "GET /pickups", "GET /pickups/{id}", "POST /pickups/{id}/collect", "POST /pickups/{id}/return" ],
+    "sends" : [ "desk.book-returned" ],
+    "needs" : [ {
+      "address" : "loan.approved",
+      "by" : "/pickups",
+      "call" : "POST /pickups",
+      "explicit" : null
+    } ],
+    "wired" : [ ],
+    "hidden" : [ ],
+    "open" : [ ],
+    "required" : [ "loan.approved" ],
+    "optional" : [ ]
+  }
+}
