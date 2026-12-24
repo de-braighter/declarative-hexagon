@@ -1,0 +1,17 @@
+[ {
+  "published" : {
+    "note.announced" : [ "{\"id\":\"n1\",\"title\":\"Lamp\"}" ],
+    "note.created" : [ "{\"id\":\"n1\",\"title\":\"Lamp\"}" ]
+  },
+  "failures" : [ ]
+}, {
+  "published" : {
+    "note.changed" : [ "{\"id\":\"n1\",\"title\":\"Chair\"}" ]
+  },
+  "failures" : [ "note.changed: note.tagged: $: required property 'tag' not found" ]
+}, {
+  "status" : 200,
+  "body" : "{\"id\":\"n1\",\"title\":\"Lamp\"}",
+  "published" : { },
+  "failures" : [ ]
+} ]

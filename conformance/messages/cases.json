@@ -1,5 +1,5 @@
 {
-  "javaCommit": "b2b9dc0",
+  "javaCommit": "8349b0a",
   "cases": [
     {
       "name": "a received create keeps the id of the message and drops unknown and read-only members",
@@ -249,7 +249,7 @@
       ]
     },
     {
-      "name": "an update whose message breaks its channel is stored, answers 400 and sends nothing",
+      "name": "an update whose message would break its channel answers 400, stores nothing and sends nothing",
       "weave": "conformance/messages/fixtures/notes/weave.yaml",
       "steps": [
         {
@@ -335,6 +335,105 @@
           }
         }
       ]
+    },
+    {
+      "name": "a received update whose message would break its channel fails and stores nothing",
+      "weave": "conformance/messages/fixtures/notes/weave.yaml",
+      "steps": [
+        {
+          "publish": "note.created",
+          "payload": {
+            "id": "n1",
+            "title": "Lamp"
+          }
+        },
+        {
+          "publish": "note.changed",
+          "payload": {
+            "id": "n1",
+            "title": "Chair"
+          }
+        },
+        {
+          "request": {
+            "method": "GET",
+            "path": "/notes/n1"
+          }
+        }
+      ],
+      "words": false
+    },
+    {
+      "name": "a create whose message would break its channel answers 400, stores nothing and sends nothing",
+      "weave": "conformance/messages/fixtures/strict/weave.yaml",
+      "steps": [
+        {
+          "request": {
+            "method": "POST",
+            "path": "/notes",
+            "body": "{\"title\":\"Lamp\"}"
+          }
+        },
+        {
+          "request": {
+            "method": "GET",
+            "path": "/notes"
+          }
+        }
+      ],
+      "words": false
+    },
+    {
+      "name": "a create whose message keeps to its channel stores and sends",
+      "weave": "conformance/messages/fixtures/strict/weave.yaml",
+      "steps": [
+        {
+          "request": {
+            "method": "POST",
+            "path": "/notes",
+            "body": "{\"title\":\"Lamp\",\"tag\":\"home\"}"
+          }
+        },
+        {
+          "request": {
+            "method": "GET",
+            "path": "/notes/{0}"
+          }
+        }
+      ]
+    },
+    {
+      "name": "a delete whose message would break its channel answers 400, keeps the item and sends nothing",
+      "weave": "conformance/messages/fixtures/strict/weave.yaml",
+      "steps": [
+        {
+          "request": {
+            "method": "POST",
+            "path": "/notes",
+            "body": "{\"title\":\"Lamp\",\"tag\":\"home\"}"
+          }
+        },
+        {
+          "request": {
+            "method": "PUT",
+            "path": "/notes/{0}",
+            "body": "{\"title\":\"Lamp\"}"
+          }
+        },
+        {
+          "request": {
+            "method": "DELETE",
+            "path": "/notes/{0}"
+          }
+        },
+        {
+          "request": {
+            "method": "GET",
+            "path": "/notes/{0}"
+          }
+        }
+      ],
+      "words": false
     }
   ]
 }

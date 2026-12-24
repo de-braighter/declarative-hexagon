@@ -60,6 +60,7 @@ public class ApprovalDelegate extends Part implements RulesOnActions {
       update.stored(snapshot);
       update.prepareManagedOutputs(resource.managedOutputs());
     }
+    call.checkBeforeWrite(item);
     driven.handle(update);
     if (update.output() == null) throw Problem.notFound(call.input());
     call.output(managed ? update.output() : item);

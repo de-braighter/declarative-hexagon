@@ -1,0 +1,13 @@
+[ {
+  "status" : 201,
+  "body" : "{\"title\":\"Lamp\",\"tag\":\"home\",\"id\":\"{0}\"}",
+  "published" : {
+    "note.sealed" : [ "{\"tag\":\"home\",\"id\":\"{0}\"}" ]
+  },
+  "failures" : [ ]
+}, {
+  "status" : 200,
+  "body" : "{\"id\":\"{0}\",\"title\":\"Lamp\",\"tag\":\"home\"}",
+  "published" : { },
+  "failures" : [ ]
+} ]
