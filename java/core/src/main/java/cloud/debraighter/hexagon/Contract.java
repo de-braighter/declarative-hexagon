@@ -139,8 +139,13 @@ final class Contract {
   private Map<String, ObjectNode> properties(JsonNode schema) {
     Map<String, ObjectNode> properties = new LinkedHashMap<>();
     schema.path("properties").properties().forEach(property ->
-        properties.put(property.getKey(), resolve(property.getValue()).deepCopy()));
+        properties.put(property.getKey(), objectOf(resolve(property.getValue()))));
     return properties;
+  }
+
+  /** A copy of what a reference leads to; where that is nothing, or no object, the reference has been reported. */
+  private ObjectNode objectOf(JsonNode node) {
+    return node instanceof ObjectNode object ? object.deepCopy() : ((ObjectNode) document).objectNode();
   }
 
   /** What an action takes besides the id. Null, and a problem, if it is not an object with named properties. */
@@ -171,7 +176,7 @@ final class Contract {
   private Map<String, ObjectNode> listParameters(String where, JsonNode node) {
     Map<String, ObjectNode> parameters = new LinkedHashMap<>();
     for (JsonNode reference : node.path("parameters")) {
-      ObjectNode parameter = resolve(reference).deepCopy();
+      ObjectNode parameter = objectOf(resolve(reference));
       parameter.set("schema", resolve(parameter.path("schema")));
       String name = parameter.path("name").asText();
       if (!parameter.path("in").asText().equals("query")

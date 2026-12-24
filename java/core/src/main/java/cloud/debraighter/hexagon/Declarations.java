@@ -20,6 +20,7 @@ import java.util.HashMap;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Optional;
 import java.util.Set;
 import java.util.TreeMap;
 import java.util.TreeSet;
@@ -182,7 +183,7 @@ public record Declarations(Map<String, Resource> resources, Map<String, Channels
   private Contract.Entry fromMessages(String path, Special special) {
     Channels.Channel source = special.receive().entrySet().stream()
         .sorted(Comparator.comparingInt(on -> CHANGES.contains(on.getValue()) ? CHANGES.indexOf(on.getValue()) : CHANGES.size()))
-        .map(on -> channels.get(on.getKey())).findFirst().orElse(null);
+        .map(on -> Optional.ofNullable(channels.get(on.getKey()))).findFirst().flatMap(found -> found).orElse(null);
     if (source == null || !(source.payload() instanceof ObjectNode schema)) {
       problems.add(path + ": without an OpenAPI contract it has to receive a message of the AsyncAPI contract");
       return null;
@@ -195,7 +196,7 @@ public record Declarations(Map<String, Resource> resources, Map<String, Channels
       if (property.getValue() instanceof ObjectNode known) properties.put(property.getKey(), known);
     });
     String name = path.substring(path.lastIndexOf('/') + 1);
-    return new Contract.Entry(Character.toUpperCase(name.charAt(0)) + name.substring(1), operations, schema, properties, Map.of(), false, Resource.Versioning.NONE, Map.of(), Map.of());
+    return new Contract.Entry(Operation.capitalized(name), operations, schema, properties, Map.of(), false, Resource.Versioning.NONE, Map.of(), Map.of());
   }
 
   private Resource resource(
@@ -394,7 +395,7 @@ public record Declarations(Map<String, Resource> resources, Map<String, Channels
   }
 
   private static Operation<?, ?> operation(String name) {
-    return Operation.named(Character.toUpperCase(name.charAt(0)) + name.substring(1));
+    return Operation.named(Operation.capitalized(name));
   }
 
   private static String snakeCase(String name) {
