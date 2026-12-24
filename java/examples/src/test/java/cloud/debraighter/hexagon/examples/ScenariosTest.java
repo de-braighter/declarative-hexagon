@@ -42,7 +42,7 @@ class ScenariosTest {
   }
 
   @ParameterizedTest
-  @ValueSource(strings = {"expenses", "tasks"})
+  @ValueSource(strings = {"expenses", "tasks", "orders"})
   void anExampleKeepsItsPromises(String example) throws IOException {
     List<Scenarios.Result> results = run(EXAMPLES.resolve(example + "/scenarios.yaml"), EXAMPLES.resolve(example + "/weave.yaml"));
     assertEquals(List.of(), results.stream().filter(result -> result.failure() != null).toList());

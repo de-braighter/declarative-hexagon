@@ -42,7 +42,7 @@ class PageScenariosTest {
   }
 
   @ParameterizedTest
-  @ValueSource(strings = {"expenses", "tasks", "library"})
+  @ValueSource(strings = {"expenses", "tasks", "library", "orders"})
   void theExampleKeepsItsPromisesOnThePage(String example) throws IOException {
     run(EXAMPLES.resolve(example + "/scenarios.yaml"), example);
   }

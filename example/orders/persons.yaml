@@ -1,0 +1,4 @@
+# Invented persons, to try the application before there is a sign-in:
+# Start example/orders/weave.yaml --persons example/orders/persons.yaml
+Clara: [ORDER_CREATOR]
+Martin: [ORDER_APPROVER]

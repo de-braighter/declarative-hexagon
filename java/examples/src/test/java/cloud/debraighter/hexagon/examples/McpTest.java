@@ -79,7 +79,7 @@ class McpTest {
   }
 
   @ParameterizedTest
-  @ValueSource(strings = {"expenses", "tasks", "library"})
+  @ValueSource(strings = {"expenses", "tasks", "library", "orders"})
   void theExampleKeepsItsPromisesToAnAgent(String example) throws IOException {
     List<Scenarios.Result> results = Scenarios.read(EXAMPLES.resolve(example + "/scenarios.yaml")).run(EXAMPLES.resolve(example + "/weave.yaml"),
         name -> Library.code(Start.registry(name, new InMemoryBroker())).with(McpDoor.aspect()), new ToolVisit());
@@ -426,7 +426,7 @@ class McpTest {
   @Test
   void everySchemaStandsAlone() throws IOException {
     var schemas = JsonSchemaFactory.getInstance(VersionFlag.V202012).getSchema(SchemaLocation.of("https://json-schema.org/draft/2020-12/schema"));
-    for (String example : List.of("expenses", "tasks", "library", "shop", "desk")) {
+    for (String example : List.of("expenses", "tasks", "library", "shop", "desk", "orders")) {
       Path weave = EXAMPLES.resolve(example + "/weave.yaml");
       for (String person : new String[] {null, "Sam", "Kim"}) {
         Mcp agent = agent(weave, person);

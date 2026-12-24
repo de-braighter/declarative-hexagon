@@ -1,0 +1,8 @@
+# yaml-language-server: $schema=../../schema/ui.schema.json
+title: Orders
+pages:
+  /orders:
+    list: [customer, total, currency, status]
+    fields:
+      feeConfirmed: { label: Express fee confirmed }
+      lines: { fields: { sku: { label: Article } } }
