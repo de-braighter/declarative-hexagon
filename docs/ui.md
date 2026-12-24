@@ -14,6 +14,8 @@ mvn compile exec:java -pl examples -am   # in java/, then open http://localhost:
 | `POST /things/{id}/approve` | A button, as long as the state allows it. A request body becomes a form |
 | Only `POST` and `GET /things/{id}` | The form for a new item, and a field to open one by its id |
 
+A list of objects, such as the lines of an order, has a group of fields for each entry, with buttons to add and to remove one. The keyboard is enough: a new entry has the focus at its first field, and a refusal leads to the field in the entry that it is about.
+
 The page checks nothing itself. What the application refuses stands at the field it is about, whether the contract or a rule has refused it.
 
 If the contract [asks for roles](../README.md#who-may-do-what), the page offers a person only what this person may do. It hears that from the application, without the names of the roles, and the application decides again with every request. Whoever is not signed in finds the way to the sign-in, and back to the same place. When a sign-in ends in the middle of a form, the input stays.
@@ -43,6 +45,8 @@ pages:
 | `pages` | The resources in the order of the menu. What is not named follows after them |
 | `list` | The properties that the list shows, in this order |
 | `label` | The words for a field, an input or an action |
+| `entry` | The words for one entry of a list of objects. Default: the name of its schema |
+| `fields` below a field | The differences of the values in an entry, by name |
 | `from`, `show` | The property holds the id of an item of another resource. A person chooses it by the property `show` |
 
 The [schema](../schema/ui.schema.json) describes the format. A name that the contract does not know is reported at the start, or without a start by `Start --check weave.yaml`. The format belongs to this project and to no drawing.
@@ -79,7 +83,7 @@ The browser gets a view that is made for it, not the files. Tables, columns, hoo
 
 - The page itself is public: it holds the words of the contract, but no data. Nobody should find a secret in a field name.
 - The page speaks English. The words of fields, actions and titles can be in any language.
-- It has fields for text, numbers, yes or no, dates and choices. A list or an object inside an item is shown, but cannot be entered. The page sends it back as it was when somebody saves the item, and a page of your own has to do the same.
-- Whole numbers beyond 2^53 are refused in a form, since a browser cannot keep them exactly.
+- It has fields for text, numbers, yes or no, dates and choices, and for lists of objects that hold only these. Any other list or object inside an item is shown, but cannot be entered. The page sends it back as it was when somebody saves the item, and a page of your own has to do the same. That holds for a field too that nobody has changed. Only what the contract no longer knows inside a closed entry (`additionalProperties: false`) is left out, because the application would refuse it.
+- Long numbers stay exact, whether they were there or somebody types them. A browser from before 2025 would round them, so the page saves no item there that holds one.
 - `ui.yaml` knows no layouts and no conditions. An application that needs them has outgrown this page and brings its own.
 - The slim Spring application serves the page if the module is on its classpath. The readable code has none; the generator reports `ui` in the weave file.

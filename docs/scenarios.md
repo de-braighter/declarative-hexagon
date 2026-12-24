@@ -25,7 +25,7 @@ Each scenario gets an empty application of its own, which keeps its data in memo
 | `do` | `create`, `list`, `read`, `update`, `delete`, or an action of the contract |
 | `at` | The path of a resource, for `create` and `list` |
 | `item` | The name of an item from a step before, for everything else |
-| `with` | What is entered: properties, the input of an action, or the search of a list. `{ item: train }` stands for the id of an item, also inside an entry of a list |
+| `with` | What is entered: properties, the input of an action, or the search of a list. `{ item: train }` stands for the id of an item, also as a value inside an entry of a list. An entry itself never stands for an id |
 | `name` | What a new item is called from now on |
 | `then` | What the answer holds. For an item, some of its properties, and `null` for one without a value. For a list, exactly its items, from all of its pages unless `with` names a `limit` or an `offset`. Their order counts if `with` has a `sort` |
 | `refused` | The status with which the application says no, or `{ status: 400, property: amount }`. For a mistake inside a list, `at: /lines/1/quantity` names the place too |

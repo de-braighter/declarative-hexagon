@@ -2,14 +2,15 @@
 import {
   Refused,
   call,
+  canEnter,
   complaint,
   element,
   formOf,
   has,
   isNumber,
-  isPlain,
   listed,
   signIn,
+  tableOf,
   tagged,
   textsOf,
   who,
@@ -171,7 +172,7 @@ const ask = async (question, fields, verb, submit) => {
 
 const drawItem = async (page, id) => {
   const path = `${page.path}/${encodeURIComponent(id)}`,
-    [item, tag] = await tagged(path),
+    [item, tag, canKeep] = await tagged(path),
     text = textsOf(app);
   /** The application compares the tag, so nobody overwrites what they have not seen. */
   const change = (method, address, values) => call(method, address, values, page.versioned ? tag : undefined);
@@ -199,7 +200,7 @@ const drawItem = async (page, id) => {
     });
   // Only what the state allows is offered. The application decides all the same.
   const actions = page.actions.filter((action) => action.from.includes(item[page.state]));
-  const editable = has(page, "update") ? page.fields.filter((field) => !field.readOnly && isPlain(field)) : [];
+  const editable = has(page, "update") ? page.fields.filter((field) => !field.readOnly && canEnter(field)) : [];
   const fixed = page.fields.filter((field) => !editable.includes(field));
   // Saving replaces the whole item, so what this page cannot offer goes back as it was.
   const kept = Object.fromEntries(
@@ -207,7 +208,13 @@ const drawItem = async (page, id) => {
   );
   const facts = [
     ...(has(page, "list") ? [] : [["Id", id]]),
-    ...(await Promise.all(fixed.map(async (field) => [field.label, await text(field, item[field.name])]))),
+    ...(await Promise.all(
+      fixed.map(async (field) => {
+        const value = item[field.name];
+        const isTable = field.fields && value?.length > 0;
+        return [field.label, isTable ? await tableOf(field, value, text) : await text(field, value)];
+      }),
+    )),
   ];
   return [
     top(
@@ -224,6 +231,7 @@ const drawItem = async (page, id) => {
         verb: "Save",
         renew: draw,
         submit: async (values) => {
+          if (!canKeep) throw new Refused("This browser would round the long numbers here. Please update it to save.");
           await change("PUT", path, { ...kept, ...values });
           say("Saved");
           await draw();
