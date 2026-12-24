@@ -15,6 +15,8 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /** Execute generated rules without any dependency on the current project's Java classes. */
 final class GeneratedRules {
+  private static final long JAVAC_STACK_BYTES = 512L * 1024 * 1024;
+
   private GeneratedRules() {}
 
   static URLClassLoader compile(Path sources, Path directory) throws Exception {
@@ -25,7 +27,14 @@ final class GeneratedRules {
     try (Stream<Path> files = Files.walk(sources); var manager = compiler.getStandardFileManager(null, null, null)) {
       var units = manager.getJavaFileObjectsFromPaths(files.filter(path -> path.toString().endsWith(".java")).toList());
       var options = List.of("--release", "21", "-classpath", empty.toString(), "-d", output.toString(), "-proc:none");
-      assertTrue(compiler.getTask(errors, manager, null, options, null, units).call(), errors::toString);
+      var task = compiler.getTask(errors, manager, null, options, null, units);
+      // A rule of depth 200 nests its generated code 200 calls deep, which javac attributes recursively; a thread of
+      // its own with a large stack compiles it, as a build of a generated application must (BOUNDS.md, finding F4).
+      boolean[] compiled = new boolean[1];
+      Thread thread = new Thread(null, () -> compiled[0] = task.call(), "javac", JAVAC_STACK_BYTES);
+      thread.start();
+      thread.join();
+      assertTrue(compiled[0], errors::toString);
     }
     return new URLClassLoader(new java.net.URL[]{output.toUri().toURL()}, ClassLoader.getPlatformClassLoader());
   }

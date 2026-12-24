@@ -101,12 +101,15 @@ final class RuleMethod {
       case "record" -> expr.fields().entrySet().stream()
           .map(field -> Names.string(field.getKey()) + ", " + expression(field.getValue(), scope))
           .collect(Collectors.joining(", ", "Kernel.record(", ")"));
-      case "if" -> "(Kernel.bool(" + argument(expr, 0, scope) + ") ? " + argument(expr, 1, scope)
-          + " : " + argument(expr, 2, scope) + ")";
+      // A cast makes the conditional and each lambda standalone, so javac attributes a deep rule once, not
+      // speculatively at each level of overload resolution, which overflowed its stack (BOUNDS.md, finding F4).
+      case "if" -> "((Object) (Kernel.bool(" + argument(expr, 0, scope) + ") ? " + argument(expr, 1, scope)
+          + " : " + argument(expr, 2, scope) + "))";
       case "and" -> logical(expr, scope, " && ");
       case "or" -> logical(expr, scope, " || ");
       case "not" -> "(!Kernel.bool(" + argument(expr, 0, scope) + "))";
       case "fold" -> fold(expr, scope);
+      case "template" -> template(expr, scope);
       case "field", "has", "isNull" -> "Kernel.apply(" + Names.string(expr.op()) + ", "
           + argument(expr, 0, scope) + ", " + Names.string(expr.token()) + ")";
       case "+", "-", "*", "/", "**", "<", "<=", ">", ">=", "==", "!=", "neg", "append", "round", "utf16Length" ->
@@ -131,13 +134,22 @@ final class RuleMethod {
         .collect(Collectors.joining(operator, "(", ")"));
   }
 
+  // The argument is a lambda that the body reads through one evaluation of it (BOUNDS.md, W3).
+  private String template(Kernel.Expr expr, Map<String, String> scope) {
+    String argument = variable("x");
+    return "Kernel.template((java.util.function.Supplier<Object>) () -> " + argument(expr, 0, scope)
+        + ", (java.util.function.Function<java.util.function.Supplier<Object>, Object>) " + argument + " -> "
+        + argument(expr, 1, Map.of("x", argument + ".get()")) + ")";
+  }
+
   private String fold(Kernel.Expr expr, Map<String, String> scope) {
     String accumulator = variable("acc");
     String item = variable("item");
     Map<String, String> local = new LinkedHashMap<>(scope);
     local.put("acc", accumulator);
     local.put("item", item);
-    return "Kernel.fold(" + argument(expr, 0, scope) + ", " + argument(expr, 1, scope) + ", ("
-        + accumulator + ", " + item + ") -> " + argument(expr, 2, local) + ")";
+    return "Kernel.fold(" + argument(expr, 0, scope) + ", " + argument(expr, 1, scope)
+        + ", (java.util.function.BiFunction<Object, Object, Object>) (" + accumulator + ", " + item + ") -> "
+        + argument(expr, 2, local) + ")";
   }
 }

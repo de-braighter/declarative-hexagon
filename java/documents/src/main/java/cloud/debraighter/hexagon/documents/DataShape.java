@@ -42,6 +42,7 @@ final class DataShape implements Shape {
 
   /** Reads a shape where it enters, such as from a file, and names the place of what is none. */
   static DataShape read(Object written, String where) {
+    Values.refuseTooDeep(written, where);
     return readOrdered(Values.ordered(written), where);
   }
 

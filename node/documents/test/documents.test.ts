@@ -28,15 +28,15 @@ describe("the shared cases", () => {
   it("hold a model, a refusal and a refusal of the core, so every kind of answer is compared", () => {
     const all = cases("cases.json"),
       core = all.filter((one) => one.core);
-    assert.equal(all.length, 96);
-    assert.equal(core.length, 76);
+    assert.equal(all.length, 104);
+    assert.equal(core.length, 84);
     assert.ok(
       core.some((one) => one.model !== undefined) &&
         core.some((one) => one.error !== undefined) &&
         all.some((one) => one.coreError !== undefined),
     );
     const checks = cases("check-cases.json");
-    assert.equal(checks.length, 76);
+    assert.equal(checks.length, 83);
     assert.ok(checks.some((one) => one.error === null) && checks.some((one) => one.error !== null));
   });
 });

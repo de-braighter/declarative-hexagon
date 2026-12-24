@@ -4,7 +4,28 @@ import { apply, fieldOf } from "./operations.ts";
 import { boundedIntegerOf, MAX_REPETITIONS, Rational } from "./rational.ts";
 import { booleanOf, isList, rationalOf, type Value } from "./value.ts";
 
-export type Bindings = ReadonlyMap<string, Value>;
+/** The argument of a template call: evaluated at most once, and only when the body reads it (BOUNDS.md, W3). */
+class Argument {
+  private readonly expression: Expression;
+  private readonly bindings: Bindings;
+  private value: Value = null;
+  private isEvaluated = false;
+
+  constructor(expression: Expression, bindings: Bindings) {
+    this.expression = expression;
+    this.bindings = bindings;
+  }
+
+  valueOf(): Value {
+    if (!this.isEvaluated) {
+      this.value = evaluate(this.expression, this.bindings);
+      this.isEvaluated = true;
+    }
+    return this.value;
+  }
+}
+
+export type Bindings = ReadonlyMap<string, Value | Argument>;
 
 const operandAt = (expression: Expression, position: number): Expression => {
   const operand = expression.arguments[position];
@@ -15,8 +36,12 @@ const operandAt = (expression: Expression, position: number): Expression => {
 function referenceOf(expression: Expression, bindings: Bindings): Value {
   const name = expression.token ?? "";
   require(bindings.has(name), `undefined reference ${name}`);
-  return bindings.get(name) ?? null;
+  const bound = bindings.get(name) ?? null;
+  return bound instanceof Argument ? bound.valueOf() : bound;
 }
+
+const templateOf = (expression: Expression, bindings: Bindings): Value =>
+  evaluate(operandAt(expression, 1), new Map([["x", new Argument(operandAt(expression, 0), bindings)]]));
 
 function recordOf(expression: Expression, bindings: Bindings): Value {
   return new Map([...expression.fields].map(([name, field]) => [name, evaluate(field, bindings)]));
@@ -74,6 +99,7 @@ const SPECIAL: ReadonlyMap<string, Evaluate> = new Map<string, Evaluate>([
   [Operation.or, orOf],
   [Operation.record, recordOf],
   [Operation.fold, foldOf],
+  [Operation.template, templateOf],
 ]);
 
 /** The value of a checked expression over its bindings. */
