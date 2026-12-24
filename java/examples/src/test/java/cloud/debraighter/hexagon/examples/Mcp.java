@@ -69,6 +69,13 @@ record Mcp(RestEndpoint endpoint, String authorization) {
     return answer.body().get("result");
   }
 
+  /** Sends the arguments letter by letter, since reading a number here could turn it into another one. */
+  JsonNode callAsWritten(String tool, String arguments) throws IOException {
+    ObjectNode parameters = JSON.createObjectNode().put("name", tool).put("arguments", "HERE");
+    ObjectNode message = message("tools/call", parameters);
+    return send("POST", headers(message), message.toString().replace("\"HERE\"", arguments)).body().path("result");
+  }
+
   JsonNode call(String tool, String arguments) throws IOException {
     return call(tool, (ObjectNode) JSON.readTree(arguments));
   }
