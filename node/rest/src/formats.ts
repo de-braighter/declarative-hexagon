@@ -8,6 +8,7 @@ import { patternFormatsByName } from "./formats/patterns.ts";
 import { isStyle } from "./formats/style.ts";
 import { isTime } from "./formats/time.ts";
 import { isUri, isUriReference } from "./formats/uri.ts";
+import { isUriTemplate } from "./formats/uri-template.ts";
 
 /**
  * The formats of networknt 1.5.9 that the Node.js build does not judge: the IDN formats and regex, whose checks
@@ -34,4 +35,5 @@ export const formatsByName: Readonly<Record<string, Format>> = {
   time: isTime,
   uri: isUri,
   "uri-reference": isUriReference,
+  "uri-template": isUriTemplate,
 };

@@ -18,7 +18,7 @@ Every build must answer the same requests to a woven resource with the same stat
 
 The fixture `fixtures/notes/` declares one resource with a text, an integer, a decimal, a boolean and a date, and every list parameter: `q`, `sort`, `limit`, `offset` and a filter per property.
 The cases hold CRUD, read-only members, the order of members, mistakes of the schema, the place of each mistake, bodies that are no JSON object, numbers at Jackson's limit of 1000 digits and beyond a long, methods and `Allow`, paths with escapes, the decoding of a query as `java.net.URLDecoder` reads it, filters, search, sort and paging, the check of the origin, and texts with controls, emoji and lone surrogates.
-The fixture `fixtures/formats/` names one property per format of a string; `formats_cases.py` writes it and 492 probes, one case `formats-<property>` per format, each probe chosen to try one branch of the Java code that judges it.
+The fixture `fixtures/formats/` names one property per format of a string; `formats_cases.py` writes it and 542 probes, one case `formats-<property>` per format, each probe chosen to try one branch of the Java code that judges it.
 
 ## Answers that the cases settled
 
@@ -30,14 +30,15 @@ The fixture `fixtures/formats/` names one property per format of a string; `form
 - Every format judges as networknt 1.5.9 does, through the code it calls: ethlo ITU 1.14.0 for `date-time`, `java.net.URI` for `uri` and `uri-reference`, and Apache's `EmailValidator` with its lists of top-level domains for `email`. So `2016-12-31T23:59:60` is a date-time without an offset, `2024-02-29T10:00:00Zxyz` is one too, `a@b.c` is no email, and `http://` is a URI. The Node.js build ports that code in `node/rest/src/formats/`, and `node/rest/test/formats.test.ts` judges the probes there too.
 - The formats `alpha`, `alphanumeric`, `color`, `ip-address`, `phone`, `style` and `utc-millisec` stand in no draft of JSON Schema, but networknt asserts them, so both builds do. `int32` and `byte` it ignores, so both builds do.
 
+- A domain of an email beyond ASCII is converted by IDNA 2003 with the tables of Unicode 3.2 in both builds. The Node.js build reads the tables that `idn/WriteIdnTables.java` learns from Java's `IDN`, kept in `node/rest/src/formats/idn-tables.txt`: the signs refused in any label, such as `ẞ`, and the bidi classes, so a Hebrew label that ends in a vowel mark is no domain in either. It folds a sign as the lower case of its upper case, but for the dotless `ı` and five ideographs whose decomposition Unicode corrected after 3.2. Every code point alone, and 700,000 random domains, convert alike. A label of more than 1,000 signs, which `IDN` throws for, is no domain in Java now too.
+- No check of a format takes time that grows faster than its text, and none recurses per sign. networknt's patterns for `style`, `utc-millisec` and the split of an email at its `@` took time that grows with the square of a text, about 10 seconds for 50,000 signs in Java. Those for `hostname`, `json-pointer`, `relative-json-pointer`, `uri-template` and `color` overflowed Java's stack from about 1,600 signs, so the request got no answer. Both builds judge these by scans instead. `LinearFormatsTest` and the tests of `node/rest` compare each scan with its pattern on every short text, and the probes of 5,000 signs here judge in both.
+
 ## What the cases leave out
 
 - Actions, states, rules and hooks: S3's later steps add them, judged by the suites of the shop and of the tasks.
 - Lists and objects inside an item: the Java build keeps them, and the Node.js build refuses to start a contract that declares one, until it does so too.
 - Parts under `at`, a store in SQL, messages and the sign-in.
 - The formats `regex`, `idn-email`, `idn-hostname`, `iri` and `iri-reference`: their checks rest on Java's engine of regular expressions and its tables of Unicode, so the Node.js build refuses to start a contract that names one (stibe's decision of 2026-12-24).
-- A domain of an email beyond ASCII: Java converts it by IDNA 2003 with the tables of Unicode 3.2, and the Node.js build approximates that by lower case, the foldings lower case misses, NFKC and today's Unicode. The probes with umlauts, `ß` and Cyrillic agree; a sign unassigned in Unicode 3.2, such as `ẞ` in `a@ẞ.de`, or a label against the bidi rule, such as a Hebrew label that ends in a vowel mark, does not: Java refuses it and the Node.js build accepts it. A blind review found no other difference in about 90 real domains beyond ASCII.
-- The time a check takes: the patterns of networknt for `style` and the split of an email at its `@` backtrack for a time that grows with the square of a text, in Java and in JavaScript alike. The Node.js build judges them without the pattern, with the same answers, since one slow check would stop its only thread.
 - A method that Node.js cannot parse, such as `FOO` or a lowercase `get`, which the JDK's server takes, and bytes beyond ASCII in a target, which it reads as Latin-1: the HTTP parser of Node.js refuses these with a bare 400.
 - A request that Java's HTTP client cannot send, such as a path with `%2` or `%zz`.
 
