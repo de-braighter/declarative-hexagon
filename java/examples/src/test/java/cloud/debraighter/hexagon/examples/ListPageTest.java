@@ -156,24 +156,49 @@ class ListPageTest {
       tab.press("Enter", 13);
       assertEquals("Line 2 Sku", focused(tab), "a new entry begins at its first field");
       tab.write("INK");
-      walk(tab, "Save");
-      tab.press("Enter", 13);
-      assertEquals("Line 2 Quantity", focused(tab), "the mistake has the focus");
+      walk(tab, "Line 2 Quantity");
       tab.write("5");
       walk(tab, "Add line");
       tab.press("Enter", 13);
-      focused(tab);
-      walk(tab, "Remove line 3");
+      walk(tab, "Line 3 Sku");
+      tab.write("CAP");
+      walk(tab, "Line 3 Quantity");
+      tab.write("7");
+      back(tab, "Remove line 2");
       tab.press("Enter", 13);
-      assertEquals("Remove line 2", focused(tab), "the focus does not get lost");
-      walk(tab, "Save");
-      tab.press("Enter", 13);
-      Browser.until(() -> tab.page().all("status").stream().anyMatch(one -> one.text().equals("Saved")) ? true : null, "it is not saved");
+      assertEquals("Remove line 2", focused(tab), "the focus is at the entry that has moved up");
+      save(tab);
+      saved(tab);
+      assertEquals("[{\"sku\":\"PEN\",\"quantity\":2,\"urgent\":false},{\"sku\":\"CAP\",\"quantity\":7,\"urgent\":false}]", lines(server));
+
+      walk(tab, "Line 2 Quantity");
+      tab.write("0");
+      save(tab);
+      Browser.until(() -> focused(tab).equals("Line 2 Quantity") ? true : null, "the mistake does not have the focus");
+      assertTrue(tab.page().find("Line 2 Quantity", "spinbutton", "textbox").description().contains("minimum"), "it says why");
+      tab.write("3");
+      save(tab);
+      saved(tab);
       person.leave();
-      JsonNode baskets = new Http(server.uri()).send("GET", "/baskets", "").body();
-      assertEquals("[{\"sku\":\"PEN\",\"quantity\":2,\"urgent\":false},{\"sku\":\"INK\",\"quantity\":5,\"urgent\":false}]", baskets.at("/0/lines").toString());
-      assertTrue(!baskets.get(0).has("gifts"), "nobody has entered gifts");
+      assertEquals("[{\"sku\":\"PEN\",\"quantity\":2,\"urgent\":false},{\"sku\":\"CAP\",\"quantity\":3,\"urgent\":false}]", lines(server));
     }
+  }
+
+  private static void save(Browser.Tab tab) {
+    walk(tab, "Save");
+    tab.press("Enter", 13);
+    tab.settle();
+  }
+
+  /** The words disappear after a while, and stand there once more after the next time. */
+  private static void saved(Browser.Tab tab) {
+    Browser.until(() -> tab.page().all("status").stream().anyMatch(one -> one.text().equals("Saved")) ? true : null, "it is not saved");
+  }
+
+  private static String lines(Server server) throws Exception {
+    JsonNode baskets = new Http(server.uri()).send("GET", "/baskets", "").body();
+    assertTrue(!baskets.get(0).has("gifts"), "nobody has entered gifts");
+    return baskets.at("/0/lines").toString();
   }
 
   private static void walk(Browser.Tab tab, String to) {
@@ -182,6 +207,14 @@ class ListPageTest {
       tab.press("Tab", 9);
     }
     throw new AssertionError("the key Tab does not lead to " + to);
+  }
+
+  private static void back(Browser.Tab tab, String to) {
+    for (int i = 0; i < 40; i++) {
+      if (focused(tab).equals(to)) return;
+      tab.press("Tab", 9, true);
+    }
+    throw new AssertionError("Shift and Tab do not lead to " + to);
   }
 
   /** The name of what has the focus. */
