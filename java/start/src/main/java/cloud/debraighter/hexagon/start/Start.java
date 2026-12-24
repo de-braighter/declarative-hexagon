@@ -5,6 +5,7 @@ import cloud.debraighter.hexagon.SignIn;
 import cloud.debraighter.hexagon.Weaver;
 import cloud.debraighter.hexagon.Catalogue;
 import cloud.debraighter.hexagon.Description;
+import cloud.debraighter.hexagon.Kit;
 import cloud.debraighter.hexagon.approval.ApprovalDelegate;
 import cloud.debraighter.hexagon.crud.CrudDelegate;
 import cloud.debraighter.hexagon.documents.DeclaredDocuments;
@@ -18,6 +19,7 @@ import cloud.debraighter.hexagon.security.Provider;
 import cloud.debraighter.hexagon.sql.SqlStoreDelegate;
 import cloud.debraighter.hexagon.ui.UiPages;
 import java.io.IOException;
+import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.List;
@@ -31,11 +33,16 @@ import org.h2.jdbcx.JdbcDataSource;
 public final class Start {
   private Start() {}
 
-  /** Usage: Start weave.yaml [port] [--persons persons.yaml], or Start --check weave.yaml */
+  /** Usage: Start weave.yaml [port] [--persons persons.yaml], or Start --check weave.yaml, or Start --kit weave.yaml catalogue.yaml new-weave.yaml */
   public static void main(String[] args) throws IOException {
+    if (args.length == 4 && args[0].equals("--kit")) {
+      kit(Path.of(args[1]), Path.of(args[2]), Path.of(args[3]));
+      return;
+    }
     boolean checkOnly = args.length > 0 && args[0].equals("--check");
     if (args.length < (checkOnly ? 2 : 1)) {
-      System.err.println("Usage: Start weave.yaml [port] [--persons persons.yaml], or Start --check weave.yaml");
+      System.err.println("Usage: Start weave.yaml [port] [--persons persons.yaml], or Start --check weave.yaml,\n"
+          + "or Start --kit weave.yaml catalogue.yaml new-weave.yaml");
       return;
     }
     if (checkOnly) {
@@ -128,6 +135,21 @@ public final class Start {
   /** The use cases every example needs, without anything that fills an open place. */
   public static Registry useCases() {
     return new Registry(CrudDelegate.aspect(), ApprovalDelegate.aspect(), new DeclaredDocuments().aspect());
+  }
+
+  /**
+   * Writes the weave file of a place where the application runs: it wraps the application and sets every
+   * open place for which the catalogue has exactly one thing ready. It says what is left to decide.
+   */
+  static Kit.Proposal kit(Path application, Path catalogueFile, Path target) throws IOException {
+    Path folder = target.toAbsolutePath().normalize().getParent();
+    Kit.Proposal proposal = Kit.propose(application, folder, catalogue(catalogueFile, "kit", new InMemoryBroker()));
+    Files.createDirectories(folder);
+    Files.writeString(target, proposal.weave());
+    System.out.println("Wrote " + target);
+    if (!proposal.questions().isEmpty()) System.out.println("Left to decide:");
+    proposal.questions().forEach(question -> System.out.println("- " + question));
+    return proposal;
   }
 
   /** Says what is wrong with a weave file and its contracts. Opens no port and no database. */
