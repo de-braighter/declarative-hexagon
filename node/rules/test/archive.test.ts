@@ -3,7 +3,7 @@ import { describe, it } from "node:test";
 import { archiveDifferencesOf } from "./archive-cases.ts";
 import { linesOf } from "./shared-cases.ts";
 
-const ARCHIVE_LINES = 1341;
+const ARCHIVE_LINES = 1362;
 
 describe("the shared cases of the decision archive", () => {
   it("answers each line of archive.jsonl as the line states", () => {

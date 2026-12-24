@@ -5,15 +5,18 @@ writer again. This pass draws the evidence; archive_files.py builds the archives
 import json
 import pathlib
 import random
+import sys
 
 from archive_evidence import files_of
-from archive_refusals import refused_records
+from archive_refusals import edge_records, refused_records
 
 SEED = 20261226
 HERE = pathlib.Path(__file__).resolve().parent
 TARGET = HERE.parent / "archive.jsonl"
 VERSIONS = HERE.parent / "versions.jsonl"
 RECORDS = 150
+#: Deeper than any value of a line, whose nesting the encoder follows by recursion.
+LINE_NESTING = 20_000
 REPEATS = 30
 KINDS = [{"$number": "1/3"}, {"$number": "-7/2"}, {"$number": "0"}, {"$number": "12345678901234567890"}, True, False,
          None, "", "a", "\u00e9", "\ud83d\ude00", "\ud800", [], [1, "a", None], {"b": 1, "a": [True]}, {"": {}},
@@ -106,8 +109,11 @@ def identities(chance, earlier):
 
 
 def main():
+    sys.set_int_max_str_digits(0)
+    sys.setrecursionlimit(LINE_NESTING)
     chance = random.Random(SEED)
     rows = records(chance)
+    rows += edge_records(chance, rows)
     rows += repeats(chance, rows) + identities(chance, rows) + refused_records(chance, rows)
     lines = [json.dumps({"id": f"a{index:04d}", **row}, ensure_ascii=True) for index, row in enumerate(rows)]
     TARGET.write_text("\n".join(lines) + "\n", encoding="utf-8")

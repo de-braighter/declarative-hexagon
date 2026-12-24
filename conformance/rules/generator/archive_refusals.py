@@ -1,6 +1,7 @@
 """The refused records of ARCHIVE.md §5: evidence that a read would refuse, which a record and `identify` refuse
 before they write anything (A1, C1)."""
 DEEP = 1_000
+WIDEST = 10_000
 
 
 def nested(depth):
@@ -34,10 +35,25 @@ def changes():
         ("a store path that is a list", {"store": {"p": ["allowed"]}}),
         ("a document that is a number", {"documents": {"rules": 1, "pins": "{}"}}),
         ("a document of null", {"documents": {"rules": None, "pins": "{}"}}),
-        ("facts nested 1,000 lists deep", {"facts": {"f": nested(DEEP)}}),
-        ("a result nested 1,000 lists deep", {"result": nested(DEEP)}),
-        ("a fact nested 1,000 records deep", {"facts": {"f": nested_records(DEEP)}}),
+        # The entry and `facts` hold a fact, so a fact of DEEP - 2 lists has its innermost list inside DEEP others.
+        ("a fact whose innermost list lies inside 1,000 others", {"facts": {"f": nested(DEEP - 2)}}),
+        ("a result whose innermost list lies inside 1,000 others", {"result": nested(DEEP - 1)}),
+        ("a fact whose innermost record lies inside 1,000 others", {"facts": {"f": nested_records(DEEP - 2)}}),
     ]
+
+
+def edge_records(chance, earlier):
+    """Records at the edge of §2 that a read takes, so they record (A1): a list inside 999 others, 10,000 digits."""
+    plain = [row for row in earlier if row["group"] == "records" and "altered" not in row]
+    edges = [("a fact whose innermost list lies inside 999 others", {"facts": {"f": nested(DEEP - 3)}}),
+             ("a result whose innermost list lies inside 999 others", {"result": nested(DEEP - 2)}),
+             ("a fact of 10,000 digits", {"facts": {"f": {"$number": "9" * WIDEST}}}),
+             ("a fact with a denominator of 10,000 digits", {"facts": {"f": {"$number": "1/" + "9" * WIDEST}}})]
+    rows = []
+    for label, change in edges:
+        row = {key: value for key, value in chance.choice(plain).items() if key not in ("runs", "evidence")}
+        rows.append({**row, **change, "law": "A1", "group": "records", "label": label, "oracle": "java"})
+    return rows
 
 
 def refused_records(chance, earlier):

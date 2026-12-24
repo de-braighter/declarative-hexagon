@@ -17,7 +17,7 @@ import org.junit.jupiter.api.Test;
  * §6. The lines of the generator's oracle state their answers themselves, so this test judges Java by them too.
  */
 class ArchiveCasesTest {
-  private static final int ARCHIVE_LINES = 1341;
+  private static final int ARCHIVE_LINES = 1362;
   private static final long MAX_NANOSECONDS_PER_LINE = 2_000_000_000L;
   private static final List<String> ANSWERS = List.of("expected", "invalid", "decision", "releaseFile", "left");
 

@@ -84,7 +84,11 @@ public class WriteArchiveAnswers {
     String id;
     try {
       id = recordInto(archive, row);
-    } catch (IllegalArgumentException | IllegalStateException refused) {
+    } catch (IllegalStateException failed) {
+      // The archive wraps only a failure of the files so; any other is a fault of the harness and stops the writer.
+      if (!(failed.getCause() instanceof IOException)) throw failed;
+      return answer.put("invalid", "record").set("left", leftOf(directory));
+    } catch (IllegalArgumentException refused) {
       // What a refused record leaves is part of its answer: nothing new, and a file that stood as it stood (C1, A2).
       return answer.put("invalid", "record").set("left", leftOf(directory));
     }

@@ -51,7 +51,7 @@ Java writes the answers of the lines whose oracle is `java`, so Java passes them
 
 ### 4.1 Choices the laws take
 
-docs/rules.md does not state these. Each is Java's behaviour unless said otherwise; a person decides them, and docs/rules.md then states each.
+Each is Java's behaviour unless said otherwise. A person decides them, and docs/rules.md, "Edge cases of the archive", states each. The person has been away since 13:32 Zurich time and asked that started work be finished. So these hold as the recommended choice of the open card, provisional until the person confirms or changes them; a change is an amendment, and its lines then change with it.
 
 - **C1.** A record refuses evidence that a read would refuse, before it writes anything. Through the typed surfaces of Java and Node, such evidence is a release or selector of null; facts, inputs, store or documents of null; a description, store path or document that is no text; and a value nested past the bound of §2. Java wrote such evidence, and an orphan release file, before; it now refuses. An `allow` or a release of another kind cannot pass the typed surfaces, so C2 judges a read of such a file instead.
 - **C2.** An `allow` of another kind is refused at `read` with its name, as the other members are. Java refused it by a `ClassCastException` before.
@@ -105,11 +105,27 @@ The facts and results of the records come from `versions.jsonl`, frozen as VERSI
 - It does not claim that the archive is authentic: as docs/rules.md states, it relies on identifiers kept elsewhere and on the file system's access control.
 - It does not test concurrent records from two processes, a crash between the two files, or durability. Java moves a file into place without an atomic move and syncs no folder; Node links it into place.
 - It does not test symbolic links.
+- Some refusals that A1 and A6 name reach no line: facts, inputs or store of another kind than a mapping and an `allow` of another kind cannot pass the typed surfaces of a record, and no run answers a result that is no record.
+- The lines of a run that refuses take their archived result from another run, so they would refuse at `replay` by the comparison too. They show that such facts refuse, not that the guard alone refuses them.
+- A successful record answers no `left`, so a stray temporary file is seen only on a refused one.
 - C6 has no line: no result of `versions.jsonl` holds a null, so no recorded replay reads one. It holds by the law and by Java's code.
 - It covers only the drawn lines. For the group whose oracle is `java`, a defect that Java and Node share is not found there.
 - It does not judge how a binding feeds a record, nor the system property `hexagon.archive.dir`; that is slice S3 of the plan of DH-Node.
 - **Provenance.** One author, a Claude session, wrote this file, the generator, the Node port and the Java changes. The reviewers read none of the Node sources.
   - Version 1 was written at 13:30 UTC. Before its review ended, a Node port (`archive.ts`, `archive-files.ts`) and a first generator with 180 lines had been written from Java's sources and this file.
-  - Version 2 and its generator were written from 14:00 to 15:00 UTC. The author had written the Node port and read Java's sources, so the generator is no blind oracle of either. Its encoder `exact_text.py` follows §2 alone and imports nothing. The choice of refused records follows the typed signatures of the two builds.
+  - Version 2 and its generator were written after 13:35 UTC. The author had written the Node port and read Java's sources, so the generator is no blind oracle of either. Its encoder `exact_text.py` follows §2 alone and imports nothing. The choice of refused records follows the typed signatures of the two builds.
   - With version 2, Java's `DecisionArchive` changed: a record refuses unreadable evidence before it writes (C1), and an `allow` of another kind is refused by its name (C2). Node was changed alike.
+  - Version 3 was written by 14:05 UTC by the same author, after review 2, and its last fixes after review 3 ([review-archive-3.md](review-archive-3.md)). The generator gained the order records, the edge records and controls of §2, the replays of review 2's R3, R6 and R18, and more refusals of a release file. The Java harness answers `left` for a refused record, runs in a thread of a 512 MiB stack, reads lines nested to 4,000 levels, and stops on an `IllegalStateException` that wraps no `IOException`. `DecisionArchive` did not change in version 3.
+  - Review 3 asked for three small fixes (N1 to N3) and judged the rest resolved. The author made them and froze without a fourth review, as Amendment 1 records.
   - No Node line has run. The freeze records the hashes and versions.
+
+## Amendments
+
+### Amendment 1: the freeze (2026-12-24)
+
+- **Why.** Review 3 judged R1 to R9 of review 2 resolved but for three small fixes, N1 to N3: the edge of the bounds on the record side, the sentence on the choices, and the provenance of version 3. They are made: records at 999 others and refusals at 1,000 others, a record and a read of 10,000 digits in a numerator and in a denominator, §4.1 and §7. The author froze without a fourth review, since each fix is a line that Java answers as stated and a sentence. A reader may judge that by review-archive-3.md and this file.
+- **The choices.** C1 to C8 hold as the recommended choice of the open card, provisional until the person confirms them, as §4.1 states.
+- **Open Should items.** Review 3's N4 is done; N5 to N7 are stated in §7. Of review 2's, R13 is done: the Java harness stops on an `IllegalStateException` that wraps no `IOException`. R12, R14, R16 and R18 stay as review 3 lists them; none changes an answer.
+- **Before the freeze.** No Node line ran. Java's `ArchiveCasesTest` ran, which judges Java by the lines it answered and by the generator's statements.
+- **The hashes.** `archive.jsonl` has 1,362 lines, sha256 80259ba104238e5ed2032b49a31bf9065b713aac75eeaa3642413be0989e8d22. The generator: `archive.py` e82e7eef8ce1922e3740e8dc9fe052be6098db78e7fa4c510cf455a7be3d501c, `archive_evidence.py` 59228a092a2299511b4cf1522e7d19decbc6aca3703a0f366c4848e53301c622, `archive_files.py` 5ef99e4658c8b4487f7f8e8144ef1e92603e8ae4f425ecf3e293e500be3c8671, `archive_names.py` 0646544c9acf8a2a328ad58ad8cc4ab66fe9d029260a13a79da1479639727862, `archive_refusals.py` 24961461cac3c15bec199bf587de0a9a5eb906f654e34d872c91515754dc99e3, `archive_rehashed.py` 4e8473d6718f7fdff7632c3daaaa5299f5ebc902021e7c006c58a00d4012238e, `archive_replays.py` 70d499025c5bab031dd84924eccc3db0b26088aaf756204f3871d25b213abf30, `exact_text.py` e7830caba1d6680c39d440e43d114f1d0ea980fb1de517b243d8f46e85fc1baf. Java: `WriteArchiveAnswers.java` 100cca328ee368e75b6230a064b05fd6003f9fbddd83b20934dc71af5ca3259d, `ArchiveLines.java` 299250c5e81d222c94ad4feda48a805af28d0667aa1b9728321d9265f3599c36, `DecisionArchive.java` 2e288eadaed370667e92ace2fae815591e6bd7fa2ef84d5f97f6135b893ba550. The source `versions.jsonl` is 60c4dfa3df67b7cc4a586198daa911f2c5a2d562789db28040f49e5b31d666cf, as VERSIONS.md Amendment 1 froze it.
+- **Versions.** Python 3.13.18, OpenJDK 21.0.13.1, Node v22.24.0.

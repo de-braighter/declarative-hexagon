@@ -136,9 +136,11 @@ def controls(entry, evidence):
     # The entry and `facts` hold the list of `f`, so its innermost list lies inside 997 lists and 999 others.
     edge = {**entry, "facts": {"f": deepest}}
     widest = {**entry, "facts": {"f": Fraction(int("9" * WIDEST))}}
+    narrow = {**entry, "facts": {"f": Fraction(1, int("9" * WIDEST))}}
     return [
         ("a list inside 999 others", exact_text(edge), {**answer, "facts": answer_of(edge["facts"])}),
         ("a numerator of 10,000 digits", exact_text(widest), {**answer, "facts": answer_of(widest["facts"])}),
+        ("a denominator of 10,000 digits", exact_text(narrow), {**answer, "facts": answer_of(narrow["facts"])}),
         ("an extra member", extra, answer),
         ("no result and no allow", without, {**answer, "result": None, "allow": None}),
         ("a result of a list", any_result, {**answer, "result": answer_of([Fraction(1, 3), {"x": None}])}),
