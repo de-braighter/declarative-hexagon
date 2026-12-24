@@ -1,0 +1,19 @@
+openapi: 3.1.0
+info: { title: Offers, version: 1.0.0 }
+
+paths:
+  /offers:
+    post:
+      requestBody: { required: true, content: { application/json: { schema: { $ref: "#/components/schemas/Offer" } } } }
+      responses: { "201": { description: Created, content: { application/json: { schema: { $ref: "#/components/schemas/Offer" } } } } }
+
+components:
+  schemas:
+    Offer:
+      type: object
+      required: [id]
+      dependentRequired: { discount: [reason] }
+      properties:
+        id: { type: string, readOnly: true }
+        discount: { type: integer }
+        reason: { type: string }
