@@ -95,7 +95,7 @@ public class OwnTables implements Storage {
       boolean shared = sql.dialect() == Dialect.POSTGRESQL;
       longNames(sql.dialect(), resources, problems);
       if (problems.isEmpty() && shared) waitForOthers(sql, problems);
-      if (problems.isEmpty()) follow(sql, shared, migrations, resources, problems);
+      if (problems.isEmpty()) followInTime(sql, shared, migrations, resources, problems);
       if (!problems.isEmpty()) close();
       return problems;
     } catch (SQLException | RuntimeException e) {
@@ -121,9 +121,22 @@ public class OwnTables implements Storage {
     sql.execute("reset lock_timeout");
   }
 
+  private void followInTime(Sql sql, boolean shared, Path migrations, List<Resource> resources, List<String> problems)
+      throws SQLException {
+    try {
+      follow(sql, shared, migrations, resources, problems);
+    } catch (SQLException e) {
+      if (!NOT_AVAILABLE.equals(e.getSQLState())) throw e;
+      problems.add("The tables have to change, and somebody else reads or writes the tables for a long time, such as a backup."
+          + " Start again when that has come to its end");
+    }
+  }
+
   private void follow(Sql sql, boolean shared, Path migrations, List<Resource> resources, List<String> problems) throws SQLException {
     running.setAutoCommit(false);
     prepared = true;
+    // Whoever reads for a long time, such as a backup, holds back the change of a table, and that one everybody else.
+    if (shared) sql.execute("set local lock_timeout = " + patience.toMillis());
     Made.makeRecord(sql);
     made = Made.read(sql);
     List<Migrations.Entry> entries = new Migrations(migrations).entries();

@@ -127,6 +127,7 @@ final class Migrations {
       for (JsonNode required : resource.schema().path("required")) {
         needed |= required.asText().equals(property) && !schema.has("default");
       }
+      for (JsonNode type : schema.path("type")) needed &= !type.asText().equals("null");
       return new Known(Resource.type(schema), texts, needed);
     }
 

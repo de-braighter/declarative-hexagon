@@ -5,6 +5,7 @@ import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
+import cloud.debraighter.hexagon.Weaver;
 import cloud.debraighter.hexagon.messages.InMemoryBroker;
 import cloud.debraighter.hexagon.rest.Server;
 import cloud.debraighter.hexagon.sql.OwnTables;
@@ -20,6 +21,7 @@ import java.net.http.HttpResponse.BodyHandlers;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.nio.file.StandardOpenOption;
 import java.sql.Connection;
 import java.sql.DriverManager;
 import java.time.Duration;
@@ -27,6 +29,7 @@ import java.util.ArrayList;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 import java.util.TreeMap;
 import java.util.TreeSet;
 import java.util.concurrent.Executors;
@@ -623,9 +626,9 @@ class MigrationTest {
   void whatAnEndedStartHasLeftIsNotInTheWay(String kind) throws Exception {
     if (!kind.equals("file")) return; // a server takes the changes back itself
     given(kind);
-    Files.writeString(directory.resolve("data.next.mv.db"), "half a copy");
+    Files.writeString(directory.resolve("data~next.mv.db"), "half a copy");
     assertEquals(3, run(version().with("place", "{ type: string }")).size());
-    assertFalse(Files.exists(directory.resolve("data.next.mv.db")));
+    assertFalse(Files.exists(directory.resolve("data~next.mv.db")));
   }
 
   @ParameterizedTest
@@ -718,5 +721,111 @@ class MigrationTest {
       first.close();
       assertEquals(List.of(), second.prepare(null, List.of()));
     }
+  }
+
+  /** The copy of a changed file must not take the name of another one, whatever a part is called. */
+  @ParameterizedTest
+  @MethodSource("databases")
+  void aPartMayHaveAnyName(String kind) throws Exception {
+    begin(kind);
+    for (String part : List.of("one", "inner")) version().write(Files.createDirectories(directory.resolve(part)));
+    Path alone = Files.copy(directory.resolve("one/weave.yaml"), directory.resolve("one/alone.yaml"));
+    Path weave = Files.writeString(directory.resolve("both.yaml"), "parts:\n  one: { use: one/alone.yaml, at: /one }\n");
+    start(weave).close();
+    Files.writeString(alone, "parts:\n  next: { use: ../inner/weave.yaml, at: /next }\n", StandardOpenOption.APPEND);
+    try (Server server = start(weave)) {
+      assertEquals(201, new Http(server.uri()).send("POST", "/one/next/requests", "{\"title\":\"Alps\"}").status());
+    }
+    // In this process the database would stay open without its file.
+    if (kind.equals("file")) assertTrue(Files.exists(directory.resolve("data-one.next.mv.db")));
+    try (Server server = start(weave)) {
+      assertEquals(Set.of("Alps"), items(server, "/one/next/requests").keySet());
+    }
+  }
+
+  /** Nobody who has seen the item without the note may write over it. */
+  @ParameterizedTest
+  @MethodSource("databases")
+  void aTagFromBeforeAColumnCameBackIsTooOld(String kind) throws Exception {
+    begin(kind);
+    given(version().tagged());
+    Map<String, String> tags = tags(version().tagged().without("note"));
+    try (Server server = start(version().tagged().migrations("back: { keep: [requests.note] }"))) {
+      for (var tag : tags.entrySet()) assertEquals(412, put(server, tag.getKey(), tag.getValue()));
+      assertEquals("by train", items(server, "/requests").get("Alps").path("note").asText());
+    }
+  }
+
+  /** The version between has made the column wider, and this database has never seen it. */
+  @ParameterizedTest
+  @MethodSource("databases")
+  void aJumpFillsAWholeNumberWithANumber(String kind) throws Exception {
+    given(kind);
+    Version third = version().with("days", "{ type: number }").migrations("days: { fill: { requests.days: 2.5 } }");
+    assertEquals(List.of("3", "2.5", "10"), values(run(third), "days"));
+  }
+
+  /** The version between has given the empty column up, and this database has never seen it. */
+  @ParameterizedTest
+  @MethodSource("databases")
+  void aJumpRenamesOntoAnEmptyColumn(String kind) throws Exception {
+    begin(kind);
+    given(version().with("remark", "{ type: string }"));
+    Version later = version().without("note").with("remark", "{ type: string }")
+        .migrations("name: { rename: { requests.note: remark } }");
+    assertEquals("by train", run(later).get("Alps").path("remark").asText());
+  }
+
+  @ParameterizedTest
+  @MethodSource("databases")
+  void aJumpRenamesOntoAnEmptyTable(String kind) throws Exception {
+    begin(kind);
+    try (Server server = start(version())) {
+      assertEquals(201, new Http(server.uri()).send("POST", "/requests", "{\"title\":\"Alps\"}").status());
+    }
+    Version later = version().withoutPeople().at("/people").migrations("name: { rename: { requests: people } }");
+    assertEquals(1, run(later).size());
+  }
+
+  @ParameterizedTest
+  @MethodSource("databases")
+  void anEmptyColumnFromBeforeCanBeFilled(String kind) throws Exception {
+    begin(kind);
+    given(version().with("priority", "{ type: string }"));
+    run(version());
+    Version next = version().with("priority", "{ type: integer }").requires("priority")
+        .migrations("priority: { fill: { requests.priority: 5 } }");
+    assertEquals(List.of("5", "5", "5"), values(run(next), "priority"));
+  }
+
+  /** Nothing is a value here, so a row without one stands in nobody's way. */
+  @ParameterizedTest
+  @MethodSource("databases")
+  void whatMayBeNothingCanBeDropped(String kind) throws Exception {
+    given(kind);
+    run(version().without("note"));
+    Version next = version().with("note", "{ type: [string, \"null\"] }").requires("note").migrations("note: { drop: [requests.note] }");
+    assertEquals(List.of("-", "-", "-"), values(run(next), "note"));
+  }
+
+  /** A program that reads all day, such as a backup, holds a lock on the table. */
+  @Test
+  @EnabledIfEnvironmentVariable(named = Postgres.ADDRESS, matches = ".+")
+  void nobodyWaitsForeverForAReader() throws Exception {
+    given("PostgreSQL");
+    Version next = version().with("place", "{ type: string }");
+    Path weave = next.write(directory);
+    var resources = Weaver.application(weave, Start.registry("reader", new InMemoryBroker())).resources().values().stream()
+        .map(Weaver.Woven::resource).toList();
+    PGSimpleDataSource database = new PGSimpleDataSource();
+    database.setUrl(address);
+    try (Connection reader = DriverManager.getConnection(address); var statement = reader.createStatement();
+        OwnTables tables = new OwnTables(database, text -> {}, Duration.ofMillis(200))) {
+      reader.setAutoCommit(false);
+      statement.executeQuery("select * from requests").close();
+      List<String> problems = tables.prepare(null, resources);
+      assertTrue(problems.size() == 1 && problems.getFirst().contains("reads or writes the tables"), problems.toString());
+    }
+    assertEquals(3, run(next).size());
   }
 }

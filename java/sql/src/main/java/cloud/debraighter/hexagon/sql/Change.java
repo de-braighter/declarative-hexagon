@@ -202,14 +202,14 @@ final class Change {
     return table != null && (place.column() == null || table.containsKey(place.column()));
   }
 
-  /** An empty place that the contract had given up is not in the way of a new name. */
+  /** An empty place is not in the way of a new name. A version that this database has never seen may have given it up. */
   private void renameTables(Entry entry) throws SQLException {
     Map<String, String> names = new LinkedHashMap<>();
     entry.rename().forEach((place, name) -> {
       if (place.column() == null && has(place)) names.put(place.table(), name);
     });
     for (String name : names.values()) {
-      if (made.tables.containsKey(name) && !made.serves(name) && !names.containsKey(name) && sql.rows(name) == 0) {
+      if (made.tables.containsKey(name) && !names.containsKey(name) && sql.rows(name) == 0) {
         sql.drop(name, null);
         made.tables.remove(name);
       }
@@ -238,8 +238,7 @@ final class Change {
       Map<String, Column> columns = made.tables.get(table.getKey());
       Map<String, String> names = table.getValue();
       for (String name : names.values()) {
-        Column there = columns.get(name);
-        if (there != null && !there.served() && !names.containsKey(name) && !name.equals(sql.key(table.getKey()))
+        if (columns.containsKey(name) && !names.containsKey(name) && !name.equals(sql.key(table.getKey()))
             && sql.rows(table.getKey(), name) == 0) {
           sql.drop(table.getKey(), name);
           columns.remove(name);
@@ -273,9 +272,18 @@ final class Change {
     if (columns == null) return;
     String type = Migrations.type(value);
     Column column = columns.get(place.column());
+    if (column != null && !column.served() && !place.column().equals(sql.key(place.table())) && sql.rows(place.table(), place.column()) == 0) {
+      // It is empty and from before, so nothing of it counts, also not its type.
+      sql.drop(place.table(), place.column());
+      column = null;
+    }
     if (column == null) {
       sql.makeColumn(place.table(), place.column(), type);
       columns.put(place.column(), new Column(type, true));
+    } else if (column.type().equals("integer") && type.equals("number")) {
+      // A version that this database has never seen may have made it wider. Otherwise the contract says so later.
+      sql.widen(place.table(), place.column());
+      columns.put(place.column(), new Column(type, column.served()));
     } else if (!Migrations.fits(type, column.type())) {
       problems.add("migrations: " + place + " has the type " + column.type() + ", and '" + value.asText() + "' has the type " + type);
       return;
@@ -349,7 +357,9 @@ final class Change {
     Column before = columns.get(place.column());
     boolean revision = place.column().equals(REVISION);
     if (before != null && !before.served() && !revision) {
-      if (returns(place, sql.rows(place.table(), place.column()))) return;
+      long rows = sql.rows(place.table(), place.column());
+      if (returns(place, rows)) return;
+      if (rows > 0) changed.add(place.table()); // nobody has seen it in the item meanwhile
       if (!before.type().equals(type)) { // it is empty, so its type is free
         sql.drop(place.table(), place.column());
         columns.remove(place.column());
