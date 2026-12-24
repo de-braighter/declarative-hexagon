@@ -64,15 +64,15 @@ export const isNumeric = (type: Type): boolean => type.kind === Kind.number || t
 export const isScalar = (type: Type): boolean =>
   isNumeric(type) || type.kind === Kind.string || type.kind === Kind.boolean;
 
-const sameFields = (type: Type, other: Type): boolean =>
+const haveSameFields = (type: Type, other: Type): boolean =>
   type.fields.size === other.fields.size &&
   [...type.fields].every(([name, field]) => {
     const otherField = other.fields.get(name);
-    return otherField !== undefined && sameShape(field, otherField);
+    return otherField !== undefined && hasSameShape(field, otherField);
   });
 
 /** Whether two types admit values of one shape: integers and numbers are one shape. */
-export function sameShape(type: Type, other: Type | null): boolean {
+export function hasSameShape(type: Type, other: Type | null): boolean {
   if (other === null) {
     return false;
   }
@@ -83,9 +83,9 @@ export function sameShape(type: Type, other: Type | null): boolean {
     return false;
   }
   if (type.kind === Kind.array) {
-    return type.item !== null && sameShape(type.item, other.item);
+    return type.item !== null && hasSameShape(type.item, other.item);
   }
-  return type.kind !== Kind.object || sameFields(type, other);
+  return type.kind !== Kind.object || haveSameFields(type, other);
 }
 
 function validateNumber(type: Type, value: Value): void {

@@ -154,3 +154,11 @@ Every case of `generated.jsonl` has the form of `cases.jsonl` and `invalid.jsonl
 - **F2** (2026-12-24, the run). A zero is exempt from the bound of 3.3, but both builds still expanded its exponent. So the fact `0E+99999999` could stop a server, as F1 could. Both builds now answer zero before they look at the exponent, and the oracle does too (review 2, S7).
 - **F3** (2026-12-24, the run). `Names.string` of the Java generator wrote every character of a text as it was. A lone surrogate cannot be written as UTF-8, so the generator failed. It now writes every unit beyond printable ASCII as a Unicode escape.
 - **A limit of this run.** The HTTP adapters read numbers through Jackson, which refuses a number of more than 1,000 characters and may strip zeros in a tree. Whether they keep every digit, as L15 asks, belongs to slice S3.
+
+### Amendment 3: the review of the run (2026-12-24)
+
+- **Why.** An independent code review of the pull request ran both builds on inputs that the frozen cases do not reach. No generated case was changed.
+- **YAML read apart.** Node read YAML 1.2 and Java SnakeYAML's 1.1. They differed on NEL, on control characters, on the escapes `\/` and a backslash before a tab, on scalars over several lines, on the count of aliases and on the size of a document. docs/rules.md now states one subset, and both builds refuse what leaves it at compile. `documents.jsonl` holds 25 cases of it, which both builds run on both Java paths.
+- **The order of fields.** Node wrote a record through an object of JavaScript, which puts a field named `1` first. It now writes canonical text from the record itself, and it reads JSON in order. Java's `RuleKernelTest` now compares JSON text as well.
+- **A zero beyond an int.** Java refused a zero whose exponent lies beyond an int, such as `0E-2147483649`. It now answers zero, as docs/rules.md states. Jackson cannot carry such a fact, so no shared case reaches it. The HTTP adapters belong to slice S3.
+- **Bounds of work.** A document can still demand huge intermediate values, deep nesting or templates of exponential work. stibe chose on 2026-12-24 to bound all three alike in both builds. They come with a law of their own, pre-registered before their run.

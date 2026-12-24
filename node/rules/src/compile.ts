@@ -6,19 +6,19 @@ import { InvalidRule, require } from "./invalid.ts";
 import { checkName } from "./names.ts";
 import type { Scope } from "./parser.ts";
 import type { Plan } from "./plan.ts";
-import { Kind, sameShape } from "./type.ts";
+import { hasSameShape, Kind } from "./type.ts";
 
 const COMMON: ReadonlySet<string> = new Set(["inputs", "guard", "derive", "templates", "returns"]);
 const RESULT = ["result"];
 const FOLD = ["fold", "seed", "step"];
 const FOLD_WITH_FINISH = ["fold", "seed", "step", "finish"];
 
-const sameKeys = (keys: readonly string[], expected: readonly string[]): boolean =>
+const haveSameKeys = (keys: readonly string[], expected: readonly string[]): boolean =>
   keys.length === expected.length && expected.every((key) => keys.includes(key));
 
 function checkBodyKeys(spec: ReadonlyMap<string, Data>): void {
   const remaining = [...spec.keys()].filter((key) => !COMMON.has(key));
-  const isBody = [RESULT, FOLD, FOLD_WITH_FINISH].some((expected) => sameKeys(remaining, expected));
+  const isBody = [RESULT, FOLD, FOLD_WITH_FINISH].some((expected) => haveSameKeys(remaining, expected));
   require(isBody, `expected result or fold, seed, step and optional finish, got [${remaining.join(", ")}]`);
 }
 
@@ -84,7 +84,7 @@ function planOf(name: string, spec: ReadonlyMap<string, Data>, schemas: SchemaTy
   const derives = derivationsOf(spec, names, scope);
   const { body, finish } = bodyOf(spec, scope, contracts);
   const returns = contracts.returns;
-  require(returns === null || sameShape(returns, (finish ?? body).type), "return type mismatch");
+  require(returns === null || hasSameShape(returns, (finish ?? body).type), "return type mismatch");
   return { name, inputs: contracts.inputs, returns, guard, derives, body, finish };
 }
 

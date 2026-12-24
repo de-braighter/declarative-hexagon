@@ -21,6 +21,8 @@ public final class Kernel {
   private static final int MAX_DECIMAL_PLACES = 18;
   /** The most digits before or after the point of a number, so that a fact such as 1E+999999999 is refused. */
   private static final int MAX_DIGITS = 1000;
+  private static final java.util.regex.Pattern ZERO_TEXT =
+      java.util.regex.Pattern.compile("[+-]?(0+(\\.0*)?|\\.0+)([eE][+-]?[0-9]+)?");
 
   private Kernel() {}
 
@@ -40,16 +42,16 @@ public final class Kernel {
     }
 
     public static Rational parse(String text) {
+      // A zero is exempt from the bound, so it must never expand its exponent, nor fail on one beyond an int (F2).
+      if (ZERO_TEXT.matcher(text).matches()) return new Rational(BigInteger.ZERO, BigInteger.ONE);
       BigDecimal decimal;
       try {
         decimal = new BigDecimal(text);
       } catch (NumberFormatException error) {
         throw new IllegalArgumentException("invalid number " + text, error);
       }
-      // A zero is exempt from the bound, so it must never expand its exponent (finding F2).
-      if (decimal.signum() == 0) return new Rational(BigInteger.ZERO, BigInteger.ONE);
       int scale = decimal.scale();
-      require( scale <= MAX_DIGITS && (long) decimal.precision() - scale <= MAX_DIGITS,
+      require(scale <= MAX_DIGITS && (long) decimal.precision() - scale <= MAX_DIGITS,
           "number beyond " + MAX_DIGITS + " digits");
       BigInteger units = decimal.unscaledValue();
       return scale >= 0 ? new Rational(units, BigInteger.TEN.pow(scale))

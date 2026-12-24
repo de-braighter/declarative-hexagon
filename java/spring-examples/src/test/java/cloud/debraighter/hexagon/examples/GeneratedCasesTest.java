@@ -29,6 +29,7 @@ import static cloud.debraighter.hexagon.examples.RuleExampleData.*;
 class GeneratedCasesTest {
   private static final String PACKAGE = "generated.cases";
   private static final int GENERATED_CASES = 5000;
+  private static final int SHARED_DOCUMENTS = 25;
   private static final long NANOSECONDS_PER_CASE = 2_000_000_000L;
   private static final Pattern FROZEN_HASH = Pattern.compile("sha256 of `generated\\.jsonl` is `([0-9a-f]{64})`");
   private static final int LONGEST_NUMBER_TEXT = 1_000_000;
@@ -57,8 +58,17 @@ class GeneratedCasesTest {
     byte[] text = Files.readAllBytes(FIXTURES.resolve("generated.jsonl"));
     assertEquals(frozen.group(1), HexFormat.of().formatHex(MessageDigest.getInstance("SHA-256").digest(text)));
 
-    List<Generated> cases = compileAll(new String(text, StandardCharsets.UTF_8).lines().toList());
-    assertEquals(GENERATED_CASES, cases.size());
+    assertNoDifferences(new String(text, StandardCharsets.UTF_8).lines().toList(), GENERATED_CASES);
+  }
+
+  @Test
+  void bothPathsAnswerTheSharedDocumentsAtTheEdgesOfYaml() throws Exception {
+    assertNoDifferences(Files.readAllLines(FIXTURES.resolve("documents.jsonl")), SHARED_DOCUMENTS);
+  }
+
+  private void assertNoDifferences(List<String> lines, int count) throws Exception {
+    List<Generated> cases = compileAll(lines);
+    assertEquals(count, cases.size());
     try (var loader = compile(directory.resolve("sources"), directory)) {
       List<String> differences = new ArrayList<>();
       for (Generated generated : cases) differences.addAll(differencesOf(generated, loader));
@@ -66,12 +76,19 @@ class GeneratedCasesTest {
     }
   }
 
+  /** The document of a line, with its padding written out where the line asks for one, as for a size limit. */
+  private static String documentOf(JsonNode row) {
+    String document = row.required("document").asText();
+    JsonNode pad = row.get("pad");
+    return pad == null ? document : document.replace("@pad@", pad.required("text").asText().repeat(pad.required("times").asInt()));
+  }
+
   private List<Generated> compileAll(List<String> lines) throws Exception {
     List<Generated> cases = new ArrayList<>();
     Path sources = Files.createDirectories(directory.resolve("sources"));
     for (String line : lines) {
       JsonNode row = READER.readTree(line);
-      Path file = Files.writeString(directory.resolve("case.yaml"), row.required("document").asText());
+      Path file = Files.writeString(directory.resolve("case.yaml"), documentOf(row));
       try {
         Kernel.Plan plan = RuleCompiler.compile(file).get(row.required("rule").asText());
         cases.add(new Generated(row, plan, writeFailureOf(plan, row.required("id").asText(), sources)));
@@ -128,7 +145,7 @@ class GeneratedCasesTest {
     } catch (InvocationTargetException failure) {
       if (failure.getCause() instanceof IllegalArgumentException) return "invalid at evaluate";
       return "crash: " + failure.getCause();
-    } catch (RuntimeException failure) {
+    } catch (RuntimeException | StackOverflowError failure) {
       // A crash is a difference, so one case never stops the run (LAWS.md, section 5).
       return "crash: " + failure;
     }

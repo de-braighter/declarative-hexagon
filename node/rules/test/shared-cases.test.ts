@@ -4,7 +4,7 @@ import {
   type Answer,
   AnswerKind,
   answerOf,
-  canonicalOf,
+  canonicalTextOf,
   isRefusal,
   type Plan,
   plansOf,
@@ -20,7 +20,7 @@ for (const [library, document] of librariesOf()) {
 }
 
 const outcomeOf = (answer: Answer): string =>
-  answer.kind === AnswerKind.value ? JSON.stringify(canonicalOf(answer.value)) : `invalid at ${answer.stage}`;
+  answer.kind === AnswerKind.value ? canonicalTextOf(answer.value) : `invalid at ${answer.stage}`;
 
 const expectedOf = (shared: SharedCase): string | null =>
   shared.invalid === null ? shared.expected : `invalid at ${shared.invalid}`;

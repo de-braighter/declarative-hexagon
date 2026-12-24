@@ -1,26 +1,26 @@
 import { Kind, type Type } from "./type.ts";
 
-const sameList = (left: readonly string[], right: readonly string[]): boolean =>
+const isSameList = (left: readonly string[], right: readonly string[]): boolean =>
   left.length === right.length && left.every((item, position) => item === right[position]);
 
-const sameSet = (left: ReadonlySet<string>, right: ReadonlySet<string>): boolean =>
+const isSameSet = (left: ReadonlySet<string>, right: ReadonlySet<string>): boolean =>
   left.size === right.size && [...left].every((item) => right.has(item));
 
-function sameFieldTypes(left: ReadonlyMap<string, Type>, right: ReadonlyMap<string, Type>): boolean {
+function haveSameFieldTypes(left: ReadonlyMap<string, Type>, right: ReadonlyMap<string, Type>): boolean {
   if (left.size !== right.size) {
     return false;
   }
   return [...left].every(([name, field]) => {
     const other = right.get(name);
-    return other !== undefined && equalTypes(field, other);
+    return other !== undefined && areEqualTypes(field, other);
   });
 }
 
-const sameItems = (left: Type | null, right: Type | null): boolean =>
-  left === null || right === null ? left === right : equalTypes(left, right);
+const haveSameItems = (left: Type | null, right: Type | null): boolean =>
+  left === null || right === null ? left === right : areEqualTypes(left, right);
 
 /** Whether two types are equal in every member, as Java's record equality compares them. */
-export function equalTypes(left: Type, right: Type): boolean {
+export function areEqualTypes(left: Type, right: Type): boolean {
   return (
     left.kind === right.kind &&
     left.nullable === right.nullable &&
@@ -30,10 +30,10 @@ export function equalTypes(left: Type, right: Type): boolean {
     left.maxLength === right.maxLength &&
     left.additionalProperties === right.additionalProperties &&
     left.streamable === right.streamable &&
-    sameList(left.choices, right.choices) &&
-    sameSet(left.required, right.required) &&
-    sameFieldTypes(left.fields, right.fields) &&
-    sameItems(left.item, right.item)
+    isSameList(left.choices, right.choices) &&
+    isSameSet(left.required, right.required) &&
+    haveSameFieldTypes(left.fields, right.fields) &&
+    haveSameItems(left.item, right.item)
   );
 }
 
@@ -60,7 +60,7 @@ const branchItemOf = (kind: Kind, first: Type, second: Type): Type | null =>
 
 /** The static type of a conditional, which admits the shapes of either branch. */
 export function branchTypeOf(first: Type, second: Type): Type {
-  if (equalTypes(first, second)) {
+  if (areEqualTypes(first, second)) {
     return first;
   }
   const kind = first.kind === second.kind ? first.kind : Kind.number;

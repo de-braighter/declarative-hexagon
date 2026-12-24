@@ -1,6 +1,6 @@
 import { readFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
-import { canonicalOf, factsOf, ruleValueOf } from "../src/index.ts";
+import { canonicalTextOf, type Json, jsonOf, ruleValueOf } from "../src/index.ts";
 
 /** The shared cases of the rules, read where both builds read them. */
 export const RULES = fileURLToPath(new URL("../../../conformance/rules/", import.meta.url));
@@ -23,25 +23,35 @@ export interface SharedCase {
   readonly invalid: string | null;
 }
 
-interface CaseLine {
-  readonly library: string;
-  readonly rule: string;
-  readonly label: string;
-  readonly facts: unknown;
-  readonly expected?: unknown;
-  readonly invalid?: string;
+/** One line of a file of shared cases, read in order, so the fields of an expected record keep theirs. */
+export function rowOf(line: string): ReadonlyMap<string, Json> {
+  const row = jsonOf(line);
+  if (!(row instanceof Map)) {
+    throw new Error(`a line of shared cases must be an object: ${line}`);
+  }
+  return row;
+}
+
+/** The text of a member of a line, or null when the line has none. */
+export function textAt(row: ReadonlyMap<string, Json>, name: string): string | null {
+  const member = row.get(name);
+  return typeof member === "string" ? member : null;
+}
+
+/** The expected value of a line as canonical JSON text, or null when the line expects a refusal. */
+export function expectedTextOf(row: ReadonlyMap<string, Json>): string | null {
+  return row.has("expected") ? canonicalTextOf(ruleValueOf(row.get("expected"))) : null;
 }
 
 function caseOf(line: string): SharedCase {
-  // The lines are data of this repository in the form of conformance/rules/README.md.
-  const row = factsOf(line) as CaseLine;
+  const row = rowOf(line);
   return {
-    library: row.library,
-    rule: row.rule,
-    label: row.label,
-    facts: row.facts,
-    expected: row.expected === undefined ? null : JSON.stringify(canonicalOf(ruleValueOf(row.expected))),
-    invalid: row.invalid ?? null,
+    library: textAt(row, "library") ?? "",
+    rule: textAt(row, "rule") ?? "",
+    label: textAt(row, "label") ?? "",
+    facts: row.get("facts"),
+    expected: expectedTextOf(row),
+    invalid: textAt(row, "invalid"),
   };
 }
 

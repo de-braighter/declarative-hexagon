@@ -44,7 +44,7 @@ export function plansOf(
   }
 }
 
-/** Runs a compiled rule on facts as `factsOf` reads them, and answers its value or why it is refused. */
+/** Runs a compiled rule on facts as `jsonOf` reads them, and answers its value or why it is refused. */
 export function answerOf(plan: Plan, facts: unknown): Answer {
   try {
     return { kind: AnswerKind.value, value: run(plan, recordOf(ruleValueOf(facts))) };
@@ -53,16 +53,17 @@ export function answerOf(plan: Plan, facts: unknown): Answer {
   }
 }
 
-/** The value as the canonical JSON of the shared cases, with the fields of a record in their order. */
-export function canonicalOf(value: Value): unknown {
+/** The value as the canonical JSON text of the shared cases, with the fields of a record in their order. */
+export function canonicalTextOf(value: Value): string {
   if (value instanceof Rational) {
-    return { $number: value.toString() };
+    return `{"$number":${JSON.stringify(value.toString())}}`;
   }
   if (isList(value)) {
-    return value.map(canonicalOf);
+    return `[${value.map(canonicalTextOf).join(",")}]`;
   }
   if (isRecord(value)) {
-    return Object.fromEntries([...value].map(([name, item]) => [name, canonicalOf(item)]));
+    // Written from the Map itself: an object of JavaScript would put a field such as "1" first (L16).
+    return `{${[...value].map(([name, item]) => `${JSON.stringify(name)}:${canonicalTextOf(item)}`).join(",")}}`;
   }
-  return value;
+  return JSON.stringify(value);
 }

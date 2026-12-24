@@ -69,6 +69,16 @@ From the loosest to the tightest binding:
 A number literal is digits with an optional point and digits after it. It has no sign and no exponent; a fact may have both.
 A text literal stands in single or double quotes. It knows the escapes `\\ \' \" \n \r \t \b \f \a \v`, `\xHH`, `\uHHHH` and `\UHHHHHHHH`, and no line break.
 White space is what Java's `Character.isWhitespace` admits. Every YAML scalar is read as text, so `seed: 0` is the expression `0`.
+
+A rule document is YAML in a subset that YAML 1.1 and 1.2 read alike. Every build refuses at compile a document that leaves it:
+
+- A character other than tab, line feed, carriage return and the printable ranges of SnakeYAML. NEL, U+2028, U+2029 and a byte order mark are refused too.
+- A backslash before a slash or a tab, anywhere in the document.
+- A plain, single-quoted or double-quoted scalar over several lines. A block scalar (`|` or `>`) may span lines.
+- More than 50 aliases to a collection; aliases to a text do not count.
+- More than 3,145,728 code points.
+
+Facts are JSON. An object keeps the order of its members, so a field named `1` keeps its place. A number keeps every digit of its text.
 A fact or a literal other than zero with more than 1,000 digits before or after its decimal point is invalid when it is read for an evaluation, so the fact `1E+1000` is refused.
 The calls `round(amount, places, MODE)` and `append(array, item)` take their arguments in parentheses. The places of `round` are a bare digit token from 0 to 18.
 

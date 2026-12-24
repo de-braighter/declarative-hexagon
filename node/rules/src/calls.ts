@@ -3,7 +3,7 @@ import { require } from "./invalid.ts";
 import { Tag } from "./lexer.ts";
 import { conditionalOf, type Parser, parse } from "./parser.ts";
 import { MAX_DECIMAL_PLACES, RoundingMode } from "./rational.ts";
-import { isNumeric, Kind, sameShape, scalarType } from "./type.ts";
+import { hasSameShape, isNumeric, Kind, scalarType } from "./type.ts";
 
 const NUMBER_TYPE = scalarType(Kind.number);
 const BOOLEAN_TYPE = scalarType(Kind.boolean);
@@ -42,7 +42,7 @@ function appendOf(parser: Parser, list: Expression): Expression {
   const element = list.type.item;
   require(list.type.kind === Kind.array &&
     element !== null &&
-    sameShape(element, item.type), "incompatible element");
+    hasSameShape(element, item.type), "incompatible element");
   return expressionOf(Operation.append, list.type, null, list, item);
 }
 

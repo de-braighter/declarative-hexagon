@@ -4,7 +4,7 @@ import { type Expression, expressionOf, Operation, referenceOf } from "./express
 import { require } from "./invalid.ts";
 import { checkName } from "./names.ts";
 import { parse, type Scope } from "./parser.ts";
-import { Kind, recordType, sameShape, type Type } from "./type.ts";
+import { hasSameShape, Kind, recordType, type Type } from "./type.ts";
 
 const FOLD = ["fold", "seed", "step"];
 
@@ -68,6 +68,6 @@ export function foldOf(parts: ReadonlyMap<string, Data>, scope: Scope, expected:
   require(kind === Kind.array || kind === Kind.integer || kind === Kind.number, "expected count or array");
   const seed = seedOf(parts.get("seed"), scope, expected);
   const step = recordOrScalarOf(parts.get("step") ?? "", stepScopeOf(source, seed, scope));
-  require(sameShape(seed.type, step.type), "step changes accumulator type");
+  require(hasSameShape(seed.type, step.type), "step changes accumulator type");
   return expressionOf(Operation.fold, seed.type, null, source, seed, step);
 }

@@ -33,26 +33,27 @@ export function listOf(value: Value): readonly Value[] {
   return value;
 }
 
-const equalLists = (left: readonly Value[], right: readonly Value[]): boolean =>
-  left.length === right.length && left.every((item, position) => equalValues(item, right[position] ?? null));
+const areEqualLists = (left: readonly Value[], right: readonly Value[]): boolean =>
+  left.length === right.length &&
+  left.every((item, position) => areEqualValues(item, right[position] ?? null));
 
-function equalRecords(left: RecordValue, right: RecordValue): boolean {
+function areEqualRecords(left: RecordValue, right: RecordValue): boolean {
   if (left.size !== right.size) {
     return false;
   }
-  return [...left].every(([name, item]) => right.has(name) && equalValues(item, right.get(name) ?? null));
+  return [...left].every(([name, item]) => right.has(name) && areEqualValues(item, right.get(name) ?? null));
 }
 
 /** Equality as Java's Objects.equals sees the same values: exact numbers, texts by code units. */
-export function equalValues(left: Value, right: Value): boolean {
+export function areEqualValues(left: Value, right: Value): boolean {
   if (left instanceof Rational && right instanceof Rational) {
     return left.equals(right);
   }
   if (isList(left) && isList(right)) {
-    return equalLists(left, right);
+    return areEqualLists(left, right);
   }
   if (isRecord(left) && isRecord(right)) {
-    return equalRecords(left, right);
+    return areEqualRecords(left, right);
   }
   return left === right;
 }
@@ -66,13 +67,6 @@ export class NumberText {
   }
 }
 
-/** Facts read from JSON text: a number keeps every digit of its source until a rule reads it. */
-export function factsOf(json: string): unknown {
-  const reviver = (_key: string, value: unknown, context?: { source?: string }): unknown =>
-    typeof value === "number" ? new NumberText(context?.source ?? String(value)) : value;
-  return JSON.parse(json, reviver);
-}
-
 /** A value from data that a parser of JSON gave; a number must be exact, as a rational or its text. */
 export function ruleValueOf(data: unknown): Value {
   if (data === null || typeof data === "boolean" || typeof data === "string" || data instanceof Rational) {
@@ -83,6 +77,9 @@ export function ruleValueOf(data: unknown): Value {
   }
   if (Array.isArray(data)) {
     return Object.freeze(data.map(ruleValueOf));
+  }
+  if (data instanceof Map) {
+    return new Map([...data].map(([name, item]) => [String(name), ruleValueOf(item)]));
   }
   if (typeof data === "object") {
     return new Map(Object.entries(data).map(([name, item]) => [name, ruleValueOf(item)]));

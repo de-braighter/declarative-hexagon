@@ -5,13 +5,13 @@ import {
   type Answer,
   AnswerKind,
   answerOf,
-  canonicalOf,
-  factsOf,
+  canonicalTextOf,
   isRefusal,
+  type Json,
+  NumberText,
   plansOf,
-  ruleValueOf,
 } from "../src/index.ts";
-import { RULES } from "./shared-cases.ts";
+import { expectedTextOf, RULES, rowOf, textAt } from "./shared-cases.ts";
 
 /** The time one generated case may take at most (LAWS.md, section 3.3). */
 export const MILLISECONDS_PER_CASE = 2000;
@@ -25,9 +25,38 @@ interface GeneratedLine {
   readonly label: string;
   readonly document: string;
   readonly rule: string;
-  readonly facts: unknown;
-  readonly expected?: unknown;
-  readonly invalid?: string;
+  readonly facts: Json | undefined;
+  readonly expected: string;
+}
+
+const PAD = "@pad@";
+
+/** The document of a line, with its padding written out where the line asks for one, as for a size limit. */
+function documentOf(row: ReadonlyMap<string, Json>): string {
+  const document = textAt(row, "document") ?? "";
+  const pad = row.get("pad");
+  if (!(pad instanceof Map)) {
+    return document;
+  }
+  const times = pad.get("times");
+  return document.replace(
+    PAD,
+    String(pad.get("text")).repeat(times instanceof NumberText ? Number(times.text) : 0),
+  );
+}
+
+function generatedLineOf(text: string): GeneratedLine {
+  const row = rowOf(text);
+  const invalid = textAt(row, "invalid");
+  return {
+    id: textAt(row, "id") ?? "",
+    law: textAt(row, "law") ?? "",
+    label: textAt(row, "label") ?? "",
+    document: documentOf(row),
+    rule: textAt(row, "rule") ?? "",
+    facts: row.get("facts"),
+    expected: invalid === null ? (expectedTextOf(row) ?? "no answer") : `invalid at ${invalid}`,
+  };
 }
 
 /** A case whose answer differs from the oracle's, or that took too long. */
@@ -46,10 +75,13 @@ export function frozenHashOf(): string | null {
 
 export const generatedText = (): string => readFileSync(`${RULES}generated.jsonl`, "utf8");
 
+/** The hand-written documents at the edges of the subset of YAML, in the form of the generated cases. */
+export const documentsText = (): string => readFileSync(`${RULES}documents.jsonl`, "utf8");
+
 export const hashOf = (text: string): string => createHash("sha256").update(text, "utf8").digest("hex");
 
 const outcomeOf = (answer: Answer): string =>
-  answer.kind === AnswerKind.value ? JSON.stringify(canonicalOf(answer.value)) : `invalid at ${answer.stage}`;
+  answer.kind === AnswerKind.value ? canonicalTextOf(answer.value) : `invalid at ${answer.stage}`;
 
 function answeredOf(line: GeneratedLine): string {
   const plans = plansOf(line.document);
@@ -69,18 +101,12 @@ function guardedAnswerOf(line: GeneratedLine): string {
   }
 }
 
-const expectedOf = (line: GeneratedLine): string =>
-  line.invalid === undefined
-    ? JSON.stringify(canonicalOf(ruleValueOf(line.expected)))
-    : `invalid at ${line.invalid}`;
-
 function differenceOf(text: string): Difference | null {
-  // The lines are data of this repository in the form that LAWS.md, section 4, states.
-  const line = factsOf(text) as GeneratedLine;
+  const line = generatedLineOf(text);
   const started = performance.now();
   const answered = guardedAnswerOf(line);
   const late = performance.now() - started > MILLISECONDS_PER_CASE;
-  const expected = expectedOf(line);
+  const { expected } = line;
   if (answered === expected && !late) {
     return null;
   }

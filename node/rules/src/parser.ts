@@ -4,7 +4,7 @@ import { Cursor } from "./cursor.ts";
 import { type Expression, expressionOf, Operation } from "./expression.ts";
 import { InvalidRule, require } from "./invalid.ts";
 import { Tag } from "./lexer.ts";
-import { isNumeric, isScalar, Kind, sameShape, scalarType, type Type } from "./type.ts";
+import { hasSameShape, isNumeric, isScalar, Kind, scalarType, type Type } from "./type.ts";
 
 /** The names in reach of an expression, and the templates it may call. */
 export interface Scope {
@@ -45,7 +45,7 @@ export function conditionalOf(parser: Parser): Expression {
   parser.cursor.expect("else");
   const no = conditionalOf(parser);
   require(test.type.kind === Kind.boolean &&
-    sameShape(yes.type, no.type), "incompatible conditional branches");
+    hasSameShape(yes.type, no.type), "incompatible conditional branches");
   return expressionOf(Operation.conditional, branchTypeOf(yes.type, no.type), null, test, yes, no);
 }
 
@@ -96,12 +96,13 @@ function comparisonOf(parser: Parser): Expression {
   parser.cursor.next();
   const right = additionOf(parser);
   if (token.text === "==" || token.text === "!=") {
-    require(sameShape(left.type, right.type) && isScalar(left.type), "invalid equality");
+    require(hasSameShape(left.type, right.type) && isScalar(left.type), "invalid equality");
     checkLabel(left, right);
     checkLabel(right, left);
   } else {
     require(isNumeric(left.type) && isNumeric(right.type), "ordering requires numbers");
   }
+  // The caller took this token only as one of the comparison symbols, each a member of Operation.
   return expressionOf(token.text as Operation, BOOLEAN_TYPE, null, left, right);
 }
 
@@ -117,6 +118,7 @@ function binaryChainOf(
 ) {
   let left = operandOf(parser);
   while (symbols.some((symbol) => parser.cursor.isAt(symbol))) {
+    // The loop takes the token only when it is one of the symbols, each a member of Operation.
     const operation = parser.cursor.next().text as Operation;
     left = arithmeticOf(operation, left, operandOf(parser));
   }

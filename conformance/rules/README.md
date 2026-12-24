@@ -7,6 +7,7 @@ Both builds of the rule kernel read this folder: Java's [`RuleKernelTest`](../..
 | `cases.jsonl` | `library`, `rule`, `label`, `facts` and the `expected` value of the exploration |
 | `checks.jsonl` | the same, or `invalid: evaluate` in place of `expected`, for arithmetic, bounds, rounding, contracts and limits |
 | `invalid.jsonl` | a rule `document` as text, its `label`, and `invalid: compile` |
+| `documents.jsonl` | hand-written documents at the edges of the subset of YAML, in the form of `generated.jsonl`; a `pad` writes out `times` copies of `text` in place of `@pad@` |
 | `generated.jsonl` | 5,000 cases of [LAWS.md](LAWS.md), each with its `id`, `law`, `label`, rule `document`, `facts` and `expected` or `invalid` at a stage. `generator/generate.py` writes it; it is frozen by Amendment 1 and must not be edited by hand |
 
 The cases were taken from the Java build at commit `fdb2adc`. A value is written as in `cases.jsonl`. `invalid` names the stage where a rule fails: `compile` when its document is read, `evaluate` when it runs on its facts. Java names the reason by a message only, so the stage is compared. `RuleKernelTest` also requires the interpreter and the generated class to give the same message; it no longer pins a message's words, such as `left:` for a fact outside its enumeration.
