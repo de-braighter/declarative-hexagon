@@ -117,6 +117,17 @@ class McpTest {
   }
 
   @Test
+  void aToolSaysWhatAnAgentCannotSeeFromTheOthers() throws IOException {
+    String missing = "What has no tool here does not exist, or this person may not do it.";
+    Mcp expenses = agent(EXAMPLES.resolve("expenses/weave.yaml"), "Sam");
+    assertTrue(expenses.tools().get("expenses_list").get("description").asText().endsWith(missing));
+    assertFalse(expenses.tools().get("expenses_create").get("description").asText().contains("Nothing deletes it"));
+    Mcp library = agent("library");
+    assertFalse(library.tools().get("books_list").get("description").asText().contains(missing), "everybody may do everything");
+    assertTrue(library.tools().get("loans_create").get("description").asText().contains("Nothing deletes it again"));
+  }
+
+  @Test
   void aCallAnswersTheItemInTwoForms() throws IOException {
     Mcp agent = agent("tasks");
     JsonNode created = agent.call("tasks_create", "{\"values\":{\"title\":\"First\"}}");

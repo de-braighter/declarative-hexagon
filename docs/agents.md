@@ -23,7 +23,7 @@ registry.with(McpDoor.aspect())
 | `DELETE /expenses/{id}` | `expenses_delete` | `id` |
 | `POST /expenses/{id}/approve` | `expenses_approve` | `id`, and `values` if the action takes any |
 
-What an agent reads about a tool is the `summary` and the `description` of the operation. The states in which an action is possible come from the weave file. The schema of the arguments is the one of the contract, without the properties that a caller cannot set.
+What an agent reads about a tool is the `summary` and the `description` of the operation. The states in which an action is possible come from the weave file. A list says that what has no tool does not exist or is not allowed, and a creation says it if nothing deletes the item again. The schema of the arguments is the one of the contract, without the properties that a caller cannot set.
 
 Where the contract asks for the [version of an item](../README.md#changes-by-several-people), the tool asks for a `version` too, and reading the item answers it. So an agent cannot save over a change that it has not seen.
 
