@@ -202,11 +202,18 @@ final class Change {
     return table != null && (place.column() == null || table.containsKey(place.column()));
   }
 
+  /** An empty place that the contract had given up is not in the way of a new name. */
   private void renameTables(Entry entry) throws SQLException {
     Map<String, String> names = new LinkedHashMap<>();
     entry.rename().forEach((place, name) -> {
       if (place.column() == null && has(place)) names.put(place.table(), name);
     });
+    for (String name : names.values()) {
+      if (made.tables.containsKey(name) && !made.serves(name) && !names.containsKey(name) && sql.rows(name) == 0) {
+        sql.drop(name, null);
+        made.tables.remove(name);
+      }
+    }
     if (taken(names, made.tables.keySet(), "table ")) return;
     Map<String, Map<String, Column>> moved = new TreeMap<>();
     for (String old : names.keySet()) sql.renameTable(old, passing(old));
@@ -230,6 +237,14 @@ final class Change {
     for (var table : byTable.entrySet()) {
       Map<String, Column> columns = made.tables.get(table.getKey());
       Map<String, String> names = table.getValue();
+      for (String name : names.values()) {
+        Column there = columns.get(name);
+        if (there != null && !there.served() && !names.containsKey(name) && !name.equals(sql.key(table.getKey()))
+            && sql.rows(table.getKey(), name) == 0) {
+          sql.drop(table.getKey(), name);
+          columns.remove(name);
+        }
+      }
       if (taken(names, columns.keySet(), "column " + table.getKey() + ".")) return;
       Map<String, Column> moved = new TreeMap<>();
       for (String old : names.keySet()) sql.renameColumn(table.getKey(), old, passing(old));
@@ -280,11 +295,13 @@ final class Change {
       if (!made.tables.containsKey(table)) {
         fresh.add(table);
       } else if (!made.serves(table)) {
-        returns(new Place(table, null), sql.rows(table));
+        long rows = sql.rows(table);
+        if (rows == 0) fresh.add(table);
+        else returns(new Place(table, null), rows);
       }
     }
     if (ambiguous("table", gone, fresh)) return;
-    for (String table : fresh) makeTable(table);
+    for (String table : fresh) if (!made.tables.containsKey(table)) makeTable(table);
     for (var table : made.tables.entrySet()) {
       if (wanted.containsKey(table.getKey())) {
         followColumns(table.getKey(), table.getValue());
@@ -362,7 +379,7 @@ final class Change {
       for (JsonNode required : resource.schema().path("required")) {
         String property = required.asText();
         JsonNode value = resource.properties().containsKey(property) ? resource.properties().get(property).get("default") : null;
-        if (value == null || !place.column().equals(resource.columns().get(property))) continue;
+        if (value == null || value.isNull() || !place.column().equals(resource.columns().get(property))) continue;
         if (sql.fill(place.table(), place.column(), Sql.value(Resource.type(resource.properties().get(property)), value.asText())) > 0) {
           changed.add(place.table());
         }
