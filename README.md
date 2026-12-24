@@ -259,6 +259,34 @@ Catalogue catalogue = new Catalogue()
 Weaver.application(weaveFile, catalogue, part -> code(part));
 ```
 
+The catalogue can be a file as well. A blueprint says which settings it has, and every entry around it fills some of them. So an enterprise decides what holds for everybody, and a project and the place where it runs fill the rest:
+
+```yaml
+# example/lending-local/catalogue.yaml
+h2 database:               # a blueprint: the code knows how to build it
+  offers: store
+  slots:
+    address: { type: text }
+    user: { type: text, default: sa }
+    password: { type: secret }
+
+company database@2:        # what holds for every project
+  use: h2 database
+  fixed: { user: lending }
+
+database in memory:        # the place where it runs fills the rest
+  use: company database@2
+  set:
+    address: "mem:lending-{part}"
+    password: { secret: LENDING_DATABASE_PASSWORD }
+```
+
+- What is `fixed` cannot be changed further out. A `default` can.
+- A secret is never written down, only the name under which the place where it runs keeps it.
+- An entry with a setting still open cannot be chosen, and the start says which setting.
+- A name may carry a version. An entry can be `blocked` with a reason, and whoever still uses it is told at the start.
+- Only a blueprint needs code: `Catalogue.read(file).blueprint("h2 database", (part, settings) -> ...)`.
+
 So a place where the application runs is itself a weave file that wraps the application and sets what that leaves open. A place that is set is open no more: nobody further out can set it again. An offer that keeps another contract than the place asks for, a name the catalogue does not have and a place that does not exist are mistakes at the start. What no weave file sets, the registry may still fill in code.
 
 A weave file can also be a contract only. It says what holds and has no inside, so nobody can run it, and applications implement it:
