@@ -181,10 +181,10 @@ class RuleOnActionTest {
   @Test
   void aSentenceWithoutAVerdictIsRefused() throws Exception {
     String contract = CONTRACT.replace("[id, amount, status]", "[id, amount, status, slip]");
-    String weave = WEAVE.replaceFirst("(?s)    hooks:.*", """
+    String weave = WEAVE.substring(0, WEAVE.indexOf("    hooks:")) + """
             hooks: { usecase.beforeCreate: slip, usecase.beforeUpdate: slip }
             ruleBindings: { slip: { rule: slip, inputs: { amount: proposed.amount }, store: { slip: $ }, refusal: { message: Never } } }
-        """);
+        """;
     Path file = write(contract, weave);
     Files.writeString(directory.resolve("rules.yaml"), "slip: { inputs: { amount: number }, returns: string, result: \"'none'\" }");
     assertRefused(file, "refusal: the rule only stores and never says no");
