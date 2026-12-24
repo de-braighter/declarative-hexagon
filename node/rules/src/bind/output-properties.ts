@@ -46,6 +46,7 @@ function targetOf(schema: Json, property: string): Type {
       labels === undefined ||
       (Array.isArray(labels) && labels.every((label: Json) => typeof label === "string"));
     require(isTextEnumeration, "expected a string enumeration");
+    // Sound: the check of readOnly above has read a member of the schema, so the schema is a mapping.
     return outputTypeOf(dataOf(schema) as ReadonlyMap<string, Data>);
   } catch (failure) {
     throw failure instanceof InvalidRule

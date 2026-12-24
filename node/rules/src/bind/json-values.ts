@@ -40,10 +40,42 @@ export function isBooleanAt(value: Json | undefined, name: string): boolean {
   );
 }
 
-/** As Jackson's asInt with a default: a number cut to its integer part, anything else the default. */
+const INT_BITS = 32;
+const DIGITS = /^[+-]?[0-9]+$/;
+const DECIMAL = /^[+-]?(?:[0-9]+\.?[0-9]*|\.[0-9]+)(?:[eE][+-]?[0-9]+)?[fFdD]?$|^[+-]?(?:Infinity|NaN)$/;
+const INT_MIN = -(2 ** (INT_BITS - 1));
+const INT_MAX = 2 ** (INT_BITS - 1) - 1;
+
+/** Java's cast of a double to an int: cut to its integer part, held within the range, NaN as 0. */
+const castOf = (number: number): number =>
+  Number.isNaN(number) ? 0 : Math.min(INT_MAX, Math.max(INT_MIN, Math.trunc(number)));
+
+/** As Jackson's NumberInput.parseAsInt: digits as an int or the default on overflow, a decimal by Java's cast. */
+function integerOfText(text: string, fallback: number): number {
+  const trimmed = text.trim();
+  if (DIGITS.test(trimmed)) {
+    const number = Number(trimmed);
+    return number >= INT_MIN && number <= INT_MAX ? number : fallback;
+  }
+  return DECIMAL.test(trimmed) ? castOf(Number(trimmed.replace(/[fFdD]$/, ""))) : fallback;
+}
+
+/**
+ * As Jackson's asInt with a default: a number cut to its integer part and wrapped to 32 bits, as BigDecimal's
+ * intValue does; a text parsed; a Boolean as 1 or 0; anything else the default.
+ */
 export const integerAt = (value: Json | undefined, name: string, fallback: number): number => {
   const member = jsonAt(value, name);
-  return typeof member === "number" ? Math.trunc(member) : fallback;
+  if (typeof member === "number") {
+    return Number.isFinite(member) ? Number(BigInt.asIntN(INT_BITS, BigInt(Math.trunc(member)))) : fallback;
+  }
+  if (typeof member === "string") {
+    return integerOfText(member, fallback);
+  }
+  if (typeof member === "boolean") {
+    return member ? 1 : 0;
+  }
+  return fallback;
 };
 
 /** Whether the item schema of the entry names the property under `required`. */

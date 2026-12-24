@@ -62,3 +62,13 @@ The base contract lies in `fixtures/bind/base/`; the versioned cases borrow `exa
 - **G2.** For data after the value of a JsonLogic document, Node answered `Unexpected data after JsonLogic document`; Java answers `Invalid JsonLogic document` (b148). Gson's strict reader refuses a second value by a syntax error, so Java's own check of data after the value never answers. Node now answers as Java does.
 - **G3**, found while fixing G1. The reader of the rules file dropped a byte order mark in the same way. Java refuses such a file. Case b150 was added, answered by Java and frozen (answer sha256 123058ce…, weave file e8f98f3f…). Node failed it before the fix and passes it after.
 - **Result.** Node passes 190 of 190 declarations cases, 150 of them of rule bindings, with no difference from Java.
+
+### Amendment 3: the code review of the change (2026-12-24)
+
+- **Why.** An independent review of the code found inputs where Node and Java would answer differently, which no case held.
+- **Cases.** `review_cases` of `bind_more.py` adds b151 to b155, on the contract `fixtures/bind/review/`. Java answered them and they were frozen (answers sha256 e7b8a450…) before Node ran.
+- **Run.** Before the fixes Node failed three of them; after them it passes 195 of 195 declarations cases, 155 of them of rule bindings.
+- **G4.** Jackson's `asInt` wraps a number to 32 bits, parses a text and reads a Boolean as 1 or 0. Node cut a number to its integer part and read anything else as 0 (b151, b152). Node now reads them as Jackson does.
+- **G5.** A binding named by an empty text counted as the binding of create where no hook of create exists (b154). Node now looks for it only when that hook exists.
+- **G6, in Java.** `Map.copyOf` kept the outputs of a binding in an order that changes with each start of the JVM, so the first problem of two could differ from run to run. Java now keeps the file order, as Node does (b155).
+- **Limits, not fixed here.** Core reads a weave file into plain objects of JavaScript, which put names that look like integers first and lose the name `__proto__`. Java keeps the file order, so its first problem may be another one. Core also reads numbers as doubles: `readOnly: 1.0` counts as true in Node but not in Java's BigDecimal, and a bound such as `1e400` reads as Infinity. These belong to core's reader of slice S1, and stay open there.

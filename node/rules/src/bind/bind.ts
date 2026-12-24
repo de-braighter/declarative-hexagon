@@ -94,7 +94,9 @@ function checkCreateOutputs(resource: Resource, bindings: ReadonlyMap<string, Bo
   }
   const outputs = [...bindings.values()].flatMap((binding) => [...binding.outputs.keys()]);
   const required = new Set(outputs.filter((property) => isRequiredIn(resource.entry, property)));
-  const create = bindings.get(resource.hooks.get(BEFORE_CREATE) ?? "");
+  // Java looks up the binding of a missing hook as null and finds none, also where a binding is named "".
+  const createHook = resource.hooks.get(BEFORE_CREATE);
+  const create = createHook === undefined ? undefined : bindings.get(createHook);
   for (const property of create?.outputs.keys() ?? []) {
     required.delete(property);
   }
