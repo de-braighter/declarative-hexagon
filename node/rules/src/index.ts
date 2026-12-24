@@ -23,6 +23,7 @@ export {
   RoundingMode,
 } from "./rational.ts";
 export { run } from "./run.ts";
+export { schemaTypesOf } from "./schemas.ts";
 export {
   checkSource,
   MAX_COLLECTION_ALIASES,

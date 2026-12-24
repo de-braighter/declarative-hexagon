@@ -9,12 +9,13 @@ import {
   type Plan,
   plansOf,
 } from "../src/index.ts";
-import { casesOf, librariesOf, linesOf, NEEDS_OPENAPI, type SharedCase } from "./shared-cases.ts";
+import { casesOf, exampleSchemas, librariesOf, linesOf, type SharedCase } from "./shared-cases.ts";
 
 const plansByLibrary = new Map<string, ReadonlyMap<string, Plan>>();
+const schemas = exampleSchemas();
 for (const [library, document] of librariesOf()) {
-  const plans = NEEDS_OPENAPI.has(library) ? null : plansOf(document);
-  if (plans !== null && !isRefusal(plans)) {
+  const plans = plansOf(document, schemas);
+  if (!isRefusal(plans)) {
     plansByLibrary.set(library, plans);
   }
 }
@@ -31,12 +32,10 @@ function checkCase(shared: SharedCase): void {
   assert.equal(outcomeOf(answerOf(plan, shared.facts)), expectedOf(shared), shared.label);
 }
 
-const readable = (cases: readonly SharedCase[]): readonly SharedCase[] =>
-  cases.filter((shared) => !NEEDS_OPENAPI.has(shared.library));
-
 describe("the shared cases of the rules", () => {
-  it("compiles every library that needs no OpenAPI", () => {
+  it("compiles every library", () => {
     assert.deepEqual([...plansByLibrary.keys()].sort(), [
+      "collections",
       "credit",
       "creditAtEnd",
       "creditBalance",
@@ -46,20 +45,23 @@ describe("the shared cases of the rules", () => {
       "creditLimits",
       "creditMonthly",
       "operations",
+      "renewal",
+      "renewal15",
+      "renewal20",
       "rules",
       "versions",
     ]);
   });
 
-  it("answers the 2,036 exploration cases that need no OpenAPI", () => {
-    const cases = readable(casesOf("cases.jsonl"));
-    assert.equal(cases.length, 2036);
+  it("answers the 2,784 exploration cases", () => {
+    const cases = casesOf("cases.jsonl");
+    assert.equal(cases.length, 2784);
     cases.forEach(checkCase);
   });
 
-  it("answers the 1,027 checks that need no OpenAPI", () => {
-    const cases = readable(casesOf("checks.jsonl"));
-    assert.equal(cases.length, 1027);
+  it("answers the 1,034 checks", () => {
+    const cases = casesOf("checks.jsonl");
+    assert.equal(cases.length, 1034);
     cases.forEach(checkCase);
   });
 

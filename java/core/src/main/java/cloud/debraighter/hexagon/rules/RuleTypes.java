@@ -192,20 +192,24 @@ final class RuleTypes {
     return List.copyOf(choices);
   }
 
+  // A bound and a length take ASCII digits alone, so that Node and Java read the same texts as numbers.
+  private static final java.util.regex.Pattern DECIMAL =
+      java.util.regex.Pattern.compile("[+-]?[0-9]*(\\.[0-9]*)?([eE][+-]?[0-9]+)?");
+  private static final java.util.regex.Pattern LENGTH = java.util.regex.Pattern.compile("[+-]?[0-9]+");
+
+  /** A bound is read as a number of a fact is, at compile, so a bound the kernel cannot read never waits for a run. */
   private static String bound(Map<String, Object> schema, String key) {
     if (!schema.containsKey(key)) return null;
     String value = text(schema.get(key), key);
-    try {
-      new BigDecimal(value);
-      return value;
-    } catch (NumberFormatException failure) {
-      throw new IllegalArgumentException("invalid numeric bound '" + value + "'", failure);
-    }
+    require(DECIMAL.matcher(value).matches(), "invalid number " + value);
+    Kernel.Rational.parse(value);
+    return value;
   }
 
   private static Integer length(Map<String, Object> schema, String key) {
     if (!schema.containsKey(key)) return null;
     String value = text(schema.get(key), key);
+    require(LENGTH.matcher(value).matches(), "invalid " + key + " '" + value + "'");
     try {
       int length = Integer.parseInt(value);
       require(length >= 0, "negative " + key);

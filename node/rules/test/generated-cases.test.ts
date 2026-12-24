@@ -8,6 +8,7 @@ import {
   frozenHashOf,
   generatedText,
   hashOf,
+  schemasText,
 } from "./generated-cases.ts";
 
 const GENERATED_CASES = 5000;
@@ -52,6 +53,16 @@ describe("the shared documents at the edges of the subset of YAML", () => {
   it("answers each document as Java does", () => {
     const text = documentsText();
     assert.equal(text.split("\n").filter((line) => line.length > 0).length, SHARED_DOCUMENTS);
+    assert.deepEqual(differencesOf(text), []);
+  });
+});
+
+const SHARED_SCHEMAS = 66;
+
+describe("the shared schemas of OpenAPI that rules read", () => {
+  it("answers each schema as Java does", () => {
+    const text = schemasText();
+    assert.equal(text.split("\n").filter((line) => line.length > 0).length, SHARED_SCHEMAS);
     assert.deepEqual(differencesOf(text), []);
   });
 });
