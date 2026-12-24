@@ -91,3 +91,20 @@ Each line holds `id`, `law`, `label`, the rule document as `rules`, the composit
 - The generated Java class of a composition is judged on the lines that compile. A refused composition never reaches the generator.
 
 ## Amendments
+
+### Amendment 1: the freeze (2026-12-24)
+
+- **Why.** Review 2 re-checked version 3 blind and its verdict is to freeze ([review-compositions-2.md](review-compositions-2.md)). No build has run a line of `compositions.jsonl`, `composition-types.jsonl` or `composition-renewal.jsonl` against Node or the generated Java class.
+- **The choices.** stibe decided P1 to P10 on 2026-12-24 by a decision card: P1 to P9 as Java does them, and P10 refused at `compile` on every path. docs/rules.md states them.
+- **The files.** Generated with Python 3.13.18 from the commit `dc6f968`. Java's interpreter, with the check of P10, wrote the answers of the types file and the renewal file from the same sources.
+  - `compositions.jsonl` `541b83efa58a2d5829d762fca40d82fc9bc12f40be5ae8bf89d45a35c3b89bb7`: 2,344 lines, 1,769 values, 377 invalid at `evaluate`, 198 invalid at `compile`.
+  - `composition-types.jsonl` `1425f23385e69d191e4a517f73933d8cd1b12844427b8d4dfa5aa9b9f44cf5f0`: 20 lines.
+  - `composition-renewal.jsonl` `afad360948be7f02564c3ad6a48f79e21e72f34a04994df1133d79a2756857bb`: 5,760 lines.
+- **The generator.**
+  - `compositions.py` `ae48e29c05e7a1a99e0316abd344e9e493f18edbad858eaa7b3a9c6afeebc898`
+  - `composition_graphs.py` `8e3fe6aa2dd2c7d5fdc15e1d3fb4ea0508b6b51b4d6e09c24f3bd49b749836df`
+  - `composition_draws.py` `8bee8700562e1edf265c882daee54b9858ce3f5ae8088a0db82b8c59891c0283`
+  - `composition_cases.py` `4705ca5f167fa45d9e20a7ef8f3bb299a2147d29bac27095d5ed3d9b95aed204`
+  - `composition_refusals.py` `e52ac02839b293f63181a7eddf67e2468a554e0010eb635a39289dbbc707b34e`
+  - `composition_types.py` `bd7ad831c2384955badfa6550ce611c7da8fc5034314051d706d0ebec48987d4`
+  - `WriteCompositionAnswers.java` `7d643fd875987cddd2acf6f8f3615589aa6eeb55e4546f215a740cf53c956640`
