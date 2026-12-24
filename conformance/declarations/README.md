@@ -12,14 +12,21 @@ Every build must read a weave file and the contracts it names into the same mode
 
 The examples come from `example/`, the cases of mistakes from `fixtures/`, and the cases of rule bindings from `fixtures/bind/`, which `bind_cases.py` writes and [BIND.md](BIND.md) records, which borrow the contracts of `example/` where they can.
 Some fixtures hold how Java reads YAML, which every build must follow: scalars as YAML 1.1 reads them (`on` and `off` are booleans, `1_000` a number), and an alias in a weave file or an AsyncAPI contract as the name of its anchor, while one in an OpenAPI contract stands for what it names.
+The cases of `fixtures/reader/`, which `reader_cases.py` writes, hold how Java keeps what a value of JavaScript loses:
+- names in the order of the file, a name that looks like an integer or `__proto__` included;
+- a decimal as Jackson's BigDecimal without its trailing zeros: `1.0` is the text `1` and `2.50` is `2.5`, and a decimal is never true, so `readOnly: 1.0` is not read-only.
+- a decimal is never equal to a whole number (`enum: [1.0]` differs from `enum: [1]`), and a bound or an example value keeps every digit;
+- `e3` is a text, and a float in base 60 such as `1:30.5` refuses the file.
+
+The words of a schema validator are not compared, with one exception: a value of the wrong type is named `<found> found, <expected> expected`, as Java's validator names it, `1.0` a number and `1` an integer.
 
 ## What the cases leave out
 
 - The checks across parts: a file that would be its own part, a part without a weave file, and two parts that answer the same requests. [The cases of the description](../descriptions/README.md) hold them.
 - Everything that needs a registry, such as a hook that is not registered.
 - Whether an entry of `hide` matches anything: the cases of the description hold it.
+- A whole number of more than 15 digits: Node.js holds it as a double, Java exactly; no case reaches a difference yet.
 - A contract that breaks the schema of OpenAPI in any other way than a field at the wrong place: two validators word such a mistake differently.
-- Four inputs where the Java build throws instead of naming a problem (#58); their cases follow the fix.
 
 ## Who reads them
 

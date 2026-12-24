@@ -1,0 +1,5 @@
+openapi: openapi.yaml
+resources:
+  /tasks:
+    state: status
+    actions: { finish: { from: "1.0", to: "2.50" } }

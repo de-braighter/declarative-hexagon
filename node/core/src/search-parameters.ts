@@ -1,4 +1,4 @@
-import { elementsOf, type Json, memberOf, sizeOf, textOf } from "./json.ts";
+import { elementsOf, type Json, memberOf, sizeOf, textAt, textOf } from "./json.ts";
 import { typeOf } from "./schema-type.ts";
 
 /**
@@ -17,7 +17,7 @@ export const searchProblemOf = (
   schema: Json | undefined,
   properties: ReadonlyMap<string, Json>,
 ): string | undefined => {
-  const type = textOf(memberOf(schema, "type"));
+  const type = textAt(schema, "type");
   const property = properties.get(name);
   if (NAMES.includes(name)) {
     return property === undefined

@@ -1,10 +1,10 @@
-import type { Entry, Json } from "@de-braighter/hexagon-core";
+import { type Entry, type Json, membersOf } from "@de-braighter/hexagon-core";
 import { type Data, textIn } from "../document.ts";
 import { InvalidRule, require } from "../invalid.ts";
 import { Rational } from "../rational.ts";
 import { shapeAloneOf } from "../schemas.ts";
 import { Kind, type Type } from "../type.ts";
-import { isBooleanAt, isObject, jsonAt, textOfJson } from "./json-values.ts";
+import { isBooleanAt, isObject, jsonAt, textAt, textOfJson } from "./json-values.ts";
 import { outputOf, type RuleOutput, selectedTypeOf } from "./outputs.ts";
 
 const ID = "id";
@@ -58,13 +58,17 @@ function targetOf(schema: Json, property: string): Type {
 /** A schema as text data, as Java's Rules.schemaMap gives every scalar as its text. */
 function dataOf(value: Json): Data {
   if (Array.isArray(value)) {
-    return value.map(dataOf);
+    return value.map((member: Json, position: number) => dataOfMember(value, position, member));
   }
   if (isObject(value)) {
-    return new Map(Object.entries(value).map(([name, member]) => [name, dataOf(member)]));
+    return new Map(membersOf(value).map(([name, member]) => [name, dataOfMember(value, name, member)]));
   }
   return textOfJson(value);
 }
+
+/** A member as text data; a scalar's text is read from its holder, which knows how its file writes a decimal. */
+const dataOfMember = (holder: Json, key: string | number, member: Json): Data =>
+  Array.isArray(member) || isObject(member) ? dataOf(member) : textAt(holder, key);
 
 /** The contract of a stored output, as Java's RuleTypes.outputType reads it: a scalar, an int32 within its bounds. */
 function outputTypeOf(schema: ReadonlyMap<string, Data>): Type {

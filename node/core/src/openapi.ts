@@ -4,7 +4,7 @@ import { fileURLToPath } from "node:url";
 import type { ErrorObject, ValidateFunction } from "ajv";
 import { Ajv2020 } from "ajv/dist/2020.js";
 import draft04 from "ajv-draft-04";
-import { type Json, memberOf, textOf } from "./json.ts";
+import { isDecimalAt, isList, type Json, memberOf, textAt } from "./json.ts";
 import { selfContainedOf } from "./references.ts";
 import { yamlOf } from "./yaml-file.ts";
 
@@ -25,14 +25,14 @@ interface Mistake {
 
 /** What is wrong with the form of a contract, against the schema of its version, sorted as the Java build sorts. */
 export const mistakesOf = (document: Json): readonly string[] => {
-  const version = textOf(memberOf(document, "openapi"));
+  const version = textAt(document, "openapi");
   const isOld = version.startsWith("3.0.");
   if (!isOld && !version.startsWith("3.1.")) {
     return [`openapi: only the versions 3.0 and 3.1 are supported, found '${version}'`];
   }
   const validate = isOld ? validatorOf30() : validatorOf31();
   validate(document);
-  const mistakes = (validate.errors ?? []).map(mistakeOf);
+  const mistakes = (validate.errors ?? []).map((error) => mistakeOf(document, error));
   const shown = mistakes
     // The schema repeats a mistake for everything around it.
     .filter((mistake) => !mistakes.some((other) => isAbove(mistake, other)))
@@ -42,8 +42,12 @@ export const mistakesOf = (document: Json): readonly string[] => {
   return [...new Set(shown)].sort();
 };
 
-const mistakeOf = (error: ErrorObject): Mistake => {
+const mistakeOf = (document: Json, error: ErrorObject): Mistake => {
   const place = error.instancePath === "" ? [] : error.instancePath.slice(1).split("/").map(unescaped);
+  const expected = error.keyword === "type" ? error.params.type : undefined;
+  if (typeof expected === "string") {
+    return { place, text: `${foundTypeOf(document, place)} found, ${expected} expected` };
+  }
   const property = propertyOf(error);
   if (UNKNOWN_HERE.has(error.keyword) && property !== undefined) {
     return {
@@ -53,6 +57,23 @@ const mistakeOf = (error: ErrorObject): Mistake => {
   }
   return { place, text: error.message ?? error.keyword };
 };
+
+/** The type of the value at a place as the Java build's validator names it: 1.0 is a number, 1 an integer. */
+const foundTypeOf = (document: Json, place: readonly string[]): string => {
+  const holder = place.slice(0, -1).reduce<Json | undefined>(memberOrElementOf, document);
+  const key = place.at(-1) ?? "";
+  const value = memberOrElementOf(holder, key);
+  if (typeof value === "number") {
+    return Number.isInteger(value) && !isDecimalAt(holder, key) ? "integer" : "number";
+  }
+  if (value === null || value === undefined) {
+    return "null";
+  }
+  return isList(value) ? "array" : typeof value;
+};
+
+const memberOrElementOf = (value: Json | undefined, key: string): Json | undefined =>
+  isList(value) ? value[Number(key)] : memberOf(value, key);
 
 const propertyOf = (error: ErrorObject): string | undefined => {
   const { params } = error;

@@ -1,4 +1,4 @@
-import type { Json } from "@de-braighter/hexagon-core";
+import { type Json, membersOf } from "@de-braighter/hexagon-core";
 import { isObject, jsonAt } from "./json-values.ts";
 
 /** One example of a binding that the start runs: a proposal, what is stored, and the expected verdict and outputs. */
@@ -25,8 +25,7 @@ const optionalText = (value: Json, name: string): Record<string, string> => {
   return typeof member === "string" ? { [name]: member } : {};
 };
 
-const entriesOf = (value: Json | undefined): [string, Json][] =>
-  isObject(value) ? Object.entries(value) : [];
+const entriesOf = (value: Json | undefined): readonly (readonly [string, Json])[] => membersOf(value);
 
 function exampleOf(value: Json): Example {
   const stored = jsonAt(value, "stored");

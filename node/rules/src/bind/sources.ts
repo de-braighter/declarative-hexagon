@@ -1,12 +1,12 @@
 import { readFileSync } from "node:fs";
 import { dirname, resolve } from "node:path";
-import type { Entry, Json } from "@de-braighter/hexagon-core";
+import { type Entry, type Json, type JsonObject, membersOf } from "@de-braighter/hexagon-core";
 import { InvalidRule, require } from "../invalid.ts";
 import { type JsonLogicProvider, jsonLogicProviderOf } from "../jsonlogic/provider.ts";
 import { bindingsOfInputs } from "../run.ts";
 import { Kind, scalarType, type Type } from "../type.ts";
 import type { Value } from "../value.ts";
-import { isBooleanAt, isRequiredIn, jsonAt, kindOf, scalarOf, textAt } from "./json-values.ts";
+import { isBooleanAt, isRequiredIn, jsonAt, kindAt, scalarAt, textAt } from "./json-values.ts";
 import { satisfies } from "./satisfies.ts";
 
 /** Where a rule input comes from, as Java's RuleBinding.Kind names it. */
@@ -30,7 +30,7 @@ export interface Source {
 /** What a source is read against: the contract's entry, the weave file's context and the weave file itself. */
 export interface Surroundings {
   readonly entry: Entry;
-  readonly context: ReadonlyMap<string, Json>;
+  readonly context: JsonObject;
   readonly weave: string;
 }
 
@@ -54,7 +54,7 @@ export function sourceOf(around: Surroundings, specification: Json, expected: Ty
   const location = textAt(specification, "jsonLogic");
   const contracts = new Map<string, Type>();
   const argumentsByName = new Map<string, Source>();
-  for (const [name, argument] of Object.entries(jsonAt(specification, "inputs") ?? {})) {
+  for (const [name, argument] of membersOf(jsonAt(specification, "inputs"))) {
     const source = typeof argument === "string" ? argument : "";
     const contract = providerInputTypeOf(around, source);
     contracts.set(name, contract);
@@ -77,9 +77,9 @@ function providerInputTypeOf(around: Surroundings, source: string): Type {
   require(SOURCE.test(source), `invalid JsonLogic input source '${source}'`);
   const property = propertyOf(source);
   const isContext = source.startsWith("context.");
-  const schema = isContext ? around.context.get(property) : around.entry.properties.get(property);
+  const schema = isContext ? jsonAt(around.context, property) : around.entry.properties.get(property);
   require(schema !== undefined, `unknown JsonLogic input source '${source}'`);
-  const type = isContext ? kindOf(schema) : textAt(schema, "type");
+  const type = isContext ? kindAt(around.context, property) : textAt(schema, "type");
   const kind = KINDS_BY_SCHEMA_TYPE.get(type);
   require(kind !== undefined, `Expected scalar JsonLogic input '${source}'`);
   return scalarType(kind);
@@ -89,9 +89,8 @@ function namedSourceOf(around: Surroundings, source: string, expected: Type): So
   require(SOURCE.test(source), `invalid rule input source '${source}'`);
   const property = propertyOf(source);
   if (source.startsWith("context.")) {
-    const fact = around.context.get(property);
-    require(fact !== undefined, `unknown context source '${source}'`);
-    const value = scalarOf(fact);
+    require(jsonAt(around.context, property) !== undefined, `unknown context source '${source}'`);
+    const value = scalarAt(around.context, property);
     bindingsOfInputs(new Map([[source, expected]]), new Map([[source, value]]));
     return { kind: SourceKind.context, property, value, arguments: new Map() };
   }

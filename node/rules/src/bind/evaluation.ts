@@ -8,7 +8,7 @@ import { booleanOf, type Value } from "../value.ts";
 import { runVersioned } from "../versioned-plan.ts";
 import type { BoundRule } from "./binding-of.ts";
 import { inputDescriptionsOf, outputPathsOf } from "./descriptions.ts";
-import { jsonAt, scalarOf } from "./json-values.ts";
+import { scalarAt } from "./json-values.ts";
 import { convertedOf, selectedOf } from "./outputs.ts";
 import { type Source, SourceKind } from "./sources.ts";
 
@@ -21,9 +21,9 @@ export class EvaluationFailure extends Error {}
 function factOf(source: Source, proposal: Json, stored: Json | undefined): Value {
   switch (source.kind) {
     case SourceKind.proposed:
-      return scalarOf(jsonAt(proposal, source.property));
+      return scalarAt(proposal, source.property);
     case SourceKind.stored:
-      return scalarOf(jsonAt(stored, source.property));
+      return scalarAt(stored, source.property);
     case SourceKind.context:
       return source.value ?? null;
     default: {

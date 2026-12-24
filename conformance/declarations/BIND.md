@@ -72,3 +72,9 @@ The base contract lies in `fixtures/bind/base/`; the versioned cases borrow `exa
 - **G5.** A binding named by an empty text counted as the binding of create where no hook of create exists (b154). Node now looks for it only when that hook exists.
 - **G6, in Java.** `Map.copyOf` kept the outputs of a binding in an order that changes with each start of the JVM, so the first problem of two could differ from run to run. Java now keeps the file order, as Node does (b155).
 - **Limits, not fixed here.** Core reads a weave file into plain objects of JavaScript, which put names that look like integers first and lose the name `__proto__`. Java keeps the file order, so its first problem may be another one. Core also reads numbers as doubles: `readOnly: 1.0` counts as true in Node but not in Java's BigDecimal, and a bound such as `1e400` reads as Infinity. These belong to core's reader of slice S1, and stay open there.
+
+### Amendment 4: the limits of core's reader closed (2026-12-24)
+
+- The two limits of Amendment 3 are closed in slice S1 by the 32 cases of `fixtures/reader/`, which `reader_cases.py` lists. Core keeps the order of the file and a name `__proto__` (int-keys, proto-store, store-proto-order). It knows a decimal as Java does, in a bound and an example value too (readonly-decimal, enum-decimal, enum-compare, bounded-precise, check-precise).
+- Java answered the first ten cases before Node ran on them. Node failed four of the first nine before the first fix. A review of that fix then ran both builds on 22 fixtures of its own and found nine more differences. Those fixtures joined the cases, answered by Java; Node passes all 32 after the second fix.
+- A context fact keeps how the file writes it: `24.0` is a number to a JsonLogic input, as in Java, and `24.000000000000000001` is no whole number (context-precise, which Node failed before the fix).

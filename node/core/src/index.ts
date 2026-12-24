@@ -14,7 +14,7 @@ export {
   optionalOf,
   requiredOf,
 } from "./description.ts";
-export type { Json, JsonObject } from "./json.ts";
+export { isDecimalAt, isTrueAt, type Json, type JsonObject, membersOf, textAt } from "./json.ts";
 export { modelOf } from "./model.ts";
 export { type Operation, OperationSet, Operations, operationNamed, segmentOf } from "./operation.ts";
 export { Raised } from "./raised.ts";

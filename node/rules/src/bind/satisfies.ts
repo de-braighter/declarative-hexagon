@@ -1,7 +1,7 @@
 import type { Json } from "@de-braighter/hexagon-core";
 import { Rational } from "../rational.ts";
 import type { Type } from "../type.ts";
-import { integerAt, jsonAt } from "./json-values.ts";
+import { integerAt, jsonAt, textAt } from "./json-values.ts";
 
 /** Whether every value that a property's schema admits is one that the rule input's contract admits too. */
 export function satisfies(schema: Json, expected: Type): boolean {
@@ -43,8 +43,8 @@ function isBoundWithin(
   }
   const limit = Rational.parse(expected);
   return keywords
-    .map((keyword) => jsonAt(schema, keyword))
-    .some((value) => typeof value === "number" && isWithin(Rational.parse(String(value)), limit));
+    .filter((keyword) => typeof jsonAt(schema, keyword) === "number")
+    .some((keyword) => isWithin(Rational.parse(textAt(schema, keyword)), limit));
 }
 
 function isMaxLengthWithin(schema: Json, maximum: number): boolean {

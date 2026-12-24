@@ -2,7 +2,7 @@ import { dirname, resolve } from "node:path";
 import { type Channel, channelsOf } from "./channels.ts";
 import { entriesOf } from "./contract.ts";
 import type { Entry } from "./contract-entry.ts";
-import { memberOf } from "./json.ts";
+import { memberOf, textAt } from "./json.ts";
 import { messagesEntryOf } from "./messages-entry.ts";
 import { contractOf, mistakesOf } from "./openapi.ts";
 import { DefaultPart, type Resource, tracksRevision } from "./resource.ts";
@@ -69,11 +69,14 @@ export const declarationsOf = (
   const rules = compileRules(ruleFilesOf(weaveFile, file, fileBesideOf));
   const resources = resourcesOf({ file, contract, channels, rules, problems });
   checkStoredRuleTables(resources, problems);
-  const title = openapi === undefined ? undefined : memberOf(memberOf(openapi, "info"), "title");
+  const info = openapi === undefined ? undefined : memberOf(openapi, "info");
+  const titleValue = memberOf(info, "title");
+  // As Jackson's asText(null): a missing title or null is none, any other value its text, 100.0 as 1E+2.
+  const title = titleValue === undefined || titleValue === null ? undefined : textAt(info, "title");
   return {
     resources,
     channels,
-    ...(typeof title === "string" ? { title } : {}),
+    ...(title === undefined ? {} : { title }),
     ...optionalFile("ui", fileBesideOf(FileKey.ui)),
     ...optionalFile("documents", fileBesideOf(FileKey.documents)),
     parts: mountsOf(weaveFile, file),
