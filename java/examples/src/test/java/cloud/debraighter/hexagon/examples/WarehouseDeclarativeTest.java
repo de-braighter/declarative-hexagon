@@ -17,7 +17,7 @@ class WarehouseDeclarativeTest extends ContractSuite {
 
   @Override
   URI start(InMemoryBroker broker) throws Exception {
-    server = Start.start(weave(), 0, "warehouse-declarative", broker);
+    server = Start.start(weave(), 0, database("warehouse-declarative"), broker);
     return server.uri();
   }
 

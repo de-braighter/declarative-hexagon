@@ -56,7 +56,7 @@ class SpringExpensesTest extends ExpensesSuite {
 
   @Override
   URI start(Path weave) {
-    application = SpringApplications.slim(Expenses.class, weave, new InMemoryBroker(), "--hexagon.person-from-servlet=true");
+    application = SpringApplications.slim(Expenses.class, weave, new InMemoryBroker(), SpringApplications.memory(), "--hexagon.person-from-servlet=true");
     return SpringApplications.uri(application);
   }
 

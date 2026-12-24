@@ -11,7 +11,7 @@ class DeskDeclarativeTest extends DeskSuite {
 
   @Override
   URI start(InMemoryBroker broker) throws Exception {
-    server = Start.start(weave(), 0, "desk-declarative", broker);
+    server = Start.start(weave(), 0, database("desk-declarative"), broker);
     return server.uri();
   }
 

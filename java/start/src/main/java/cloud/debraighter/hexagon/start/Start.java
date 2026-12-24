@@ -8,6 +8,7 @@ import cloud.debraighter.hexagon.Description;
 import cloud.debraighter.hexagon.Kit;
 import cloud.debraighter.hexagon.approval.ApprovalDelegate;
 import cloud.debraighter.hexagon.crud.CrudDelegate;
+import cloud.debraighter.hexagon.documents.DeclaredDocuments;
 import cloud.debraighter.hexagon.messages.Broker;
 import cloud.debraighter.hexagon.messages.InMemoryBroker;
 import cloud.debraighter.hexagon.messages.MessageDelegate;
@@ -16,7 +17,6 @@ import cloud.debraighter.hexagon.rest.Server;
 import cloud.debraighter.hexagon.security.OpenIdSignIn;
 import cloud.debraighter.hexagon.security.Provider;
 import cloud.debraighter.hexagon.sql.SqlStoreDelegate;
-import cloud.debraighter.hexagon.documents.DeclaredDocuments;
 import cloud.debraighter.hexagon.ui.UiPages;
 import java.io.IOException;
 import java.nio.file.Files;
@@ -58,8 +58,11 @@ public final class Start {
       rest.subList(named, named + 2).clear();
       System.out.println("The persons are invented: whoever knows the key can be any of them");
     }
+    Database database = Database.of(System.getenv(), provider != null);
+    System.out.println(database.lasts() ? "The data goes to " + database
+        : "The data lives in memory and is gone when the application ends");
     int port = rest.isEmpty() ? 8080 : Integer.parseInt(rest.getFirst());
-    System.out.println("Listening on " + start(Path.of(args[0]), port, "application", new InMemoryBroker(), signIn).uri()
+    System.out.println("Listening on " + start(Path.of(args[0]), port, database, new InMemoryBroker(), signIn).uri()
         + (signIn instanceof InventedPersons persons ? persons.start() : ""));
   }
 
@@ -69,6 +72,10 @@ public final class Start {
 
   /** @param signIn for a contract that asks for persons, or null */
   public static Server start(Path weaveFile, int port, String database, Broker broker, SignIn signIn) throws IOException {
+    return start(weaveFile, port, Database.named(database), broker, signIn);
+  }
+
+  static Server start(Path weaveFile, int port, Database database, Broker broker, SignIn signIn) throws IOException {
     return new Server(port, Weaver.application(weaveFile,
         part -> part.isEmpty() ? registry(database, broker).signIn(signIn) : registries(database, broker).apply(part)));
   }
@@ -78,7 +85,11 @@ public final class Start {
    * its own, and all of them share the broker.
    */
   public static Function<String, Registry> registries(String database, Broker broker) {
-    return part -> part.isEmpty() ? registry(database, broker) : part(database + "-" + part.replace('.', '-'), broker);
+    return registries(Database.named(database), broker);
+  }
+
+  private static Function<String, Registry> registries(Database database, Broker broker) {
+    return part -> part.isEmpty() ? registry(database, broker) : part(database.part(part), broker);
   }
 
   /**
@@ -147,17 +158,27 @@ public final class Start {
     }
   }
 
-  /** Every aspect, with a database in memory. An application adds its own code to it. */
+  /**
+   * Every aspect. An application adds its own code to it.
+   *
+   * @param database the name of a database in memory, or the JDBC address of one that lasts
+   */
   public static Registry registry(String database, Broker broker) {
+    return registry(Database.named(database), broker);
+  }
+
+  private static Registry registry(Database database, Broker broker) {
     return part(database, broker).with(UiPages.aspect());
   }
 
   /** The same without pages, for an application that is a part of another one. */
   public static Registry part(String database, Broker broker) {
-    JdbcDataSource dataSource = new JdbcDataSource();
-    dataSource.setURL("jdbc:h2:mem:" + database + ";DB_CLOSE_DELAY=-1");
+    return part(Database.named(database), broker);
+  }
+
+  private static Registry part(Database database, Broker broker) {
     return new Registry(
         RestDelegate.aspect(), MessageDelegate.aspect(broker), CrudDelegate.aspect(), ApprovalDelegate.aspect(),
-        SqlStoreDelegate.aspect(dataSource), new DeclaredDocuments().aspect());
+        database.aspect(), new DeclaredDocuments().aspect());
   }
 }

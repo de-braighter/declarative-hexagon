@@ -42,9 +42,14 @@ class ExpensesTest extends ExpensesSuite {
 
   private Server server;
 
-  private static Weaver.Application application(Path weave, SignIn signIn) throws Exception {
+  /** The database of a test, in memory unless it says otherwise. */
+  String database() {
+    return UUID.randomUUID().toString();
+  }
+
+  private Weaver.Application application(Path weave, SignIn signIn) throws Exception {
     return Weaver.application(weave,
-        Start.registry(UUID.randomUUID().toString(), new InMemoryBroker()).with(witness()).signIn(signIn));
+        Start.registry(database(), new InMemoryBroker()).with(witness()).signIn(signIn));
   }
 
   @Override
@@ -147,7 +152,7 @@ class ExpensesTest extends ExpensesSuite {
     return new RestEndpoint.Request(method, parts[0], parts.length == 2 ? parts[1] : null, named, new byte[0]);
   }
 
-  private static RestEndpoint endpoint() throws Exception {
+  private RestEndpoint endpoint() throws Exception {
     return new RestEndpoint(application(EXPENSES.resolve("weave.yaml"), INVENTED));
   }
 
