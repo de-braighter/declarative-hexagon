@@ -1,4 +1,4 @@
-import { type Json, type Operation, Operations } from "@de-braighter/hexagon-core";
+import { type Json, type Operation, Operations, segmentOf } from "@de-braighter/hexagon-core";
 import {
   type Call,
   callOf,
@@ -63,8 +63,22 @@ export const invoke = async (route: Route, operation: Operation, request: Reques
       return {};
     }
     default:
-      throw new Problem(HttpStatus.notImplemented, "The Node.js build does not carry out actions yet");
+      return act(route, withExpected(callOf(operation, id), expectedTagsOf()), request);
   }
+};
+
+/** Carries out an action, with what the caller gives where the contract lets it give anything. */
+const act = async (route: Route, call: IdCall, request: Request): Promise<Outcome> => {
+  const { resource, adapter } = route.served;
+  const asked = resource.actions.get(segmentOf(call.operation))?.input;
+  if (asked !== undefined && (asked.isRequired || request.body.length > 0)) {
+    call.arguments = objectOfBody(request.body);
+  }
+  if (adapter.act === undefined) {
+    throw new Problem(HttpStatus.notImplemented, "The Node.js build does not carry out actions here");
+  }
+  await adapter.act(call);
+  return answerOf(call.output);
 };
 
 const answerOf = (output: Json | undefined): Outcome => (output === undefined ? {} : { answer: output });

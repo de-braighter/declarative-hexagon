@@ -30,6 +30,24 @@ export interface Refusal {
   readonly message: string;
 }
 
+/** What a rule looks at: the item as it should become, the item as stored, and what the caller gives to an action. */
+export interface RuleFacts {
+  readonly proposed?: JsonObject;
+  readonly stored?: JsonObject;
+  readonly input?: JsonObject;
+}
+
+/** A rule said no: what the caller hears, and the properties or inputs that it is about. */
+export class RuleRejection extends Error {
+  readonly properties: readonly string[];
+
+  constructor(message: string, properties: readonly string[]) {
+    super(message);
+    this.name = "RuleRejection";
+    this.properties = properties;
+  }
+}
+
 /** What the rules say of a binding of a hook to a rule. */
 export interface RuleBinding {
   readonly name: string;
@@ -44,6 +62,10 @@ export interface RuleBinding {
   /** The path of the result that each output property stores. */
   readonly paths: ReadonlyMap<string, string>;
   readonly refusal?: Refusal;
+  /** Whether the rule records each decision in an archive, as a versioned decision may. */
+  readonly isArchived: boolean;
+  /** Runs the rule on the facts, and throws a RuleRejection when it says no. */
+  readonly judge: (facts: RuleFacts) => void;
 }
 
 /** Everything there is to know about one resource: its contract and the differences from the weave file. */

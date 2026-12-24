@@ -9,6 +9,8 @@ const CATALOG = fileURLToPath(new URL("../../../example/masterdata/catalog/weave
 const FORMATS = fileURLToPath(new URL("fixtures/formats/weave.yaml", import.meta.url));
 const NESTED = fileURLToPath(new URL("fixtures/nested/weave.yaml", import.meta.url));
 const SHOP = fileURLToPath(new URL("../../../example/shop/weave.yaml", import.meta.url));
+const SHOP_FLOW = fileURLToPath(new URL("../../../conformance/suites/shop-flow/weave.yaml", import.meta.url));
+const RENEWAL = fileURLToPath(new URL("../../../example/renewal/weave.yaml", import.meta.url));
 
 const requestOf = (method: string, path: string, body = ""): Request => ({
   method,
@@ -34,8 +36,21 @@ describe("servedApplicationOf", () => {
     assert.deepEqual(broker.published("product.created"), [JSON.parse(created.body ?? "{}")]);
   });
 
-  it("refuses what it cannot serve yet, such as the rule bindings of the shop", () => {
-    assert.throws(() => servedApplicationOf(SHOP, memoryBrokerOf()), /cannot serve this yet/);
+  it("refuses what it cannot serve yet, such as the handwritten code of the shop", () => {
+    assert.throws(
+      () => servedApplicationOf(SHOP, memoryBrokerOf()),
+      /cannot serve this yet:\n- \/articles: the hook 'priceLimit' at driven.query\n- \/currencies: parts other than rest, crud and sql$/,
+    );
+  });
+  it("serves the actions and the rule of the shop without its handwritten code", () => {
+    const served = servedApplicationOf(SHOP_FLOW, memoryBrokerOf());
+    assert.deepStrictEqual([...served.servedByPath.keys()].sort(), ["/claims", "/contracts", "/customers"]);
+  });
+  it("refuses a rule that gives outputs or reads the stored item, such as those of the renewal", () => {
+    assert.throws(
+      () => servedApplicationOf(RENEWAL, memoryBrokerOf()),
+      /- \/contracts: the hook 'registerAgreement' at usecase.beforeCreate\n- \/contracts: the hook 'activateRenewal' at usecase.beforeUpdate$/,
+    );
   });
   it("refuses a format it does not check as Java does, rather than let it pass unchecked", () => {
     assert.throws(() => servedApplicationOf(FORMATS, memoryBrokerOf()), /the format idn-email of 'mail'/);

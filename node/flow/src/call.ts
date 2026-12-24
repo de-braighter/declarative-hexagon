@@ -25,6 +25,8 @@ export interface Call<Input, Output> {
   expected?: Tags;
   /** The revision of the item that was read, if the store keeps one. */
   revision?: string;
+  /** What the caller gives to an action besides the id, if the contract lets it give anything. */
+  arguments?: JsonObject;
   /** What a use case has read and builds on, by property; null where it had no value. A store writes only if all of it is still stored. */
   unchanged?: JsonObject;
 }

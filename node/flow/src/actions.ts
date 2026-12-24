@@ -1,0 +1,84 @@
+import {
+  type Action,
+  type JsonObject,
+  memberOf,
+  Operations,
+  objectOfMembers,
+  type Resource,
+  segmentOf,
+  textAt,
+} from "@de-braighter/hexagon-core";
+import { callOf, type IdCall, type ItemCall } from "./call.ts";
+import { withExactMember, withoutMember } from "./exact-member.ts";
+import type { Store } from "./part.ts";
+import { conflictProblemOf, notFoundProblemOf } from "./problem.ts";
+import { pinRevision, storedOf } from "./stored.ts";
+
+/**
+ * The use case of every action of a resource, such as accept: it reads the item, checks its state, moves it to
+ * the next state, takes over what the caller gives, and writes it only if nobody has changed it in between.
+ */
+export const actOf =
+  (resource: Resource, driven: Store) =>
+  async (call: IdCall): Promise<void> => {
+    const name = segmentOf(call.operation);
+    const action = resource.actions.get(name);
+    // The contract offers only the actions of the weave file, so each action has its entry.
+    if (action === undefined || resource.state === undefined) {
+      throw new Error(`${resource.path}: the action '${name}' has no entry under actions`);
+    }
+    await pinRevision(driven, call, call.input);
+    const item = await storedOf(driven, call.input);
+    const state = textAt(item, resource.state);
+    if (!action.from.includes(state)) {
+      throw conflictProblemOf(`'${name}' is not allowed in state '${state}'`);
+    }
+    const update: ItemCall = callOf(Operations.update, movedOf(item, resource.state, action, call.arguments));
+    update.unchanged = foundOf(resource, item);
+    if (call.expected !== undefined) {
+      update.expected = call.expected;
+    }
+    await driven.update(update);
+    if (update.output === undefined) {
+      throw notFoundProblemOf(call.input);
+    }
+    call.output = update.input;
+  };
+
+/** Every property of the contract as it was read, null where it had no value, so that the write builds on it. */
+const foundOf = (resource: Resource, item: JsonObject): JsonObject =>
+  objectOfMembers(
+    [...resource.properties.keys()].map((name) => [
+      name,
+      Object.hasOwn(item, name) ? (item[name] ?? null) : null,
+    ]),
+    item,
+  );
+
+/**
+ * The item in the state that the action leads to, with what the caller gives. What is not given is empty
+ * afterwards: an older value would look as if it belonged to this action.
+ */
+const movedOf = (
+  item: JsonObject,
+  state: string,
+  action: Action,
+  given: JsonObject | undefined,
+): JsonObject =>
+  [...action.set].reduce(
+    (moved, [property, input]) => withGiven(moved, property, given, input),
+    withExactMember(item, state, action.to),
+  );
+
+/** The item with the value that the caller gives under an input, or without the property if none is given. */
+const withGiven = (
+  item: JsonObject,
+  property: string,
+  given: JsonObject | undefined,
+  input: string,
+): JsonObject => {
+  const value = memberOf(given, input);
+  return given === undefined || value === undefined || value === null
+    ? withoutMember(item, property)
+    : withExactMember(item, property, value, { holder: given, key: input });
+};

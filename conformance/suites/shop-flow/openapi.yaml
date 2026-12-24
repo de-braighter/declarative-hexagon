@@ -1,0 +1,173 @@
+# The contract of example/shop without the articles and the currencies, whose handwritten code the shop brings.
+openapi: 3.1.0
+info: { title: Shop, version: 1.0.0 }
+
+paths:
+  /customers:
+    get:
+      parameters:
+        - { $ref: "#/components/parameters/q" }
+        - { $ref: "#/components/parameters/limit" }
+        - { $ref: "#/components/parameters/offset" }
+      responses: { "200": { $ref: "#/components/responses/Customers" } }
+    post:
+      requestBody: { $ref: "#/components/requestBodies/Customer" }
+      responses: { "201": { $ref: "#/components/responses/Customer" } }
+  /customers/{id}:
+    parameters: [ { $ref: "#/components/parameters/id" } ]
+    get: { responses: { "200": { $ref: "#/components/responses/Customer" } } }
+    put:
+      requestBody: { $ref: "#/components/requestBodies/Customer" }
+      responses: { "200": { $ref: "#/components/responses/Customer" } }
+    delete: { responses: { "204": { description: Deleted } } }
+
+  /contracts:
+    get: { responses: { "200": { $ref: "#/components/responses/Contracts" } } }
+    post:
+      requestBody: { $ref: "#/components/requestBodies/Contract" }
+      responses:
+        "201": { $ref: "#/components/responses/Contract" }
+        "400": { $ref: "#/components/responses/Invalid" }
+        "422": { $ref: "#/components/responses/DurationExceeded" }
+  /contracts/{id}:
+    parameters: [ { $ref: "#/components/parameters/id" } ]
+    get: { responses: { "200": { $ref: "#/components/responses/Contract" } } }
+    put:
+      requestBody: { $ref: "#/components/requestBodies/Contract" }
+      responses:
+        "200": { $ref: "#/components/responses/Contract" }
+        "400": { $ref: "#/components/responses/Invalid" }
+        "404": { $ref: "#/components/responses/NotFound" }
+        "422": { $ref: "#/components/responses/DurationExceeded" }
+
+  # A claim is accepted or declined. Who declines has to say why.
+  /claims:
+    get: { responses: { "200": { $ref: "#/components/responses/Claims" } } }
+    post:
+      requestBody: { $ref: "#/components/requestBodies/Claim" }
+      responses: { "201": { $ref: "#/components/responses/Claim" } }
+  /claims/{id}:
+    parameters: [ { $ref: "#/components/parameters/id" } ]
+    get: { responses: { "200": { $ref: "#/components/responses/Claim" } } }
+  /claims/{id}/accept:
+    parameters: [ { $ref: "#/components/parameters/id" } ]
+    post:
+      requestBody: { content: { application/json: { schema: { $ref: "#/components/schemas/Acceptance" } } } }
+      responses: { "200": { $ref: "#/components/responses/Claim" } }
+  /claims/{id}/decline:
+    parameters: [ { $ref: "#/components/parameters/id" } ]
+    post:
+      requestBody: { required: true, content: { application/json: { schema: { $ref: "#/components/schemas/Refusal" } } } }
+      responses: { "200": { $ref: "#/components/responses/Claim" } }
+  /claims/{id}/reopen:
+    parameters: [ { $ref: "#/components/parameters/id" } ]
+    post: { responses: { "200": { $ref: "#/components/responses/Claim" } } }
+
+components:
+  parameters:
+    id: { name: id, in: path, required: true, schema: { type: string } }
+
+    q: { name: q, in: query, description: Text to search for, schema: { type: string, minLength: 1 } }
+    limit: { name: limit, in: query, schema: { type: integer, minimum: 1, maximum: 100, default: 20 } }
+    offset: { name: offset, in: query, schema: { type: integer, minimum: 0, default: 0 } }
+
+  headers:
+    total: { description: Number of items on all pages, schema: { type: integer } }
+
+  schemas:
+    Customer:
+      type: object
+      required: [id, name]
+      properties:
+        id: { type: string, readOnly: true }
+        name: { type: string, minLength: 1 }
+        email: { type: string }
+      examples:
+        - { name: Ada, email: ada@example.org }
+        - { name: Grace }
+    Article:
+      type: object
+      required: [id, label, price]
+      properties:
+        id: { type: string, readOnly: true }
+        label: { type: string, minLength: 1 }
+        price: { type: number, minimum: 0 }
+        available: { type: boolean }
+      examples:
+        - { label: Notebook, price: 12.5, available: true }
+        - { label: Pencil, price: 2, available: false }
+    Contract:
+      type: object
+      required: [id, title, months]
+      properties:
+        id: { type: string, readOnly: true }
+        title: { type: string, minLength: 1 }
+        months: { type: integer, minimum: 1 }
+      examples:
+        - { title: Support, months: 12 }
+        - { title: Support plus, months: 24 }
+    Claim:
+      type: object
+      required: [id, text, status]
+      properties:
+        id: { type: string, readOnly: true }
+        text: { type: string, minLength: 1 }
+        status: { type: string, readOnly: true, enum: [open, accepted, declined], default: open }
+        note: { type: string, readOnly: true, description: What was said about the last decision }
+      examples:
+        - { text: The pencil is broken }
+        - { text: The notebook never arrived }
+    Acceptance:
+      type: object
+      properties:
+        note: { type: string, maxLength: 200 }
+      examples:
+        - { note: A new one is on its way }
+    Refusal:
+      type: object
+      required: [reason]
+      properties:
+        reason: { type: string, minLength: 3, maxLength: 200 }
+      examples:
+        - { reason: It was used as a lever }
+    Problem:
+      type: object
+      required: [status, detail]
+      properties:
+        status: { type: integer }
+        detail: { type: string }
+        errors:
+          type: array
+          items:
+            type: object
+            required: [property, message]
+            properties:
+              property: { type: string }
+              message: { type: string }
+    Currency:
+      type: object
+      required: [id, name]
+      properties:
+        id: { type: string, readOnly: true }
+        name: { type: string }
+
+  requestBodies:
+    Customer: { required: true, content: { application/json: { schema: { $ref: "#/components/schemas/Customer" } } } }
+    Article: { required: true, content: { application/json: { schema: { $ref: "#/components/schemas/Article" } } } }
+    Contract: { required: true, content: { application/json: { schema: { $ref: "#/components/schemas/Contract" } } } }
+    Claim: { required: true, content: { application/json: { schema: { $ref: "#/components/schemas/Claim" } } } }
+
+  responses:
+    Invalid: { description: The request is invalid, content: { application/problem+json: { schema: { $ref: "#/components/schemas/Problem" } } } }
+    NotFound: { description: No such contract, content: { application/problem+json: { schema: { $ref: "#/components/schemas/Problem" } } } }
+    DurationExceeded: { description: The contract duration exceeds the applicable limit, content: { application/problem+json: { schema: { $ref: "#/components/schemas/Problem" } } } }
+    Customer: { description: One customer, content: { application/json: { schema: { $ref: "#/components/schemas/Customer" } } } }
+    Customers: { description: One page of customers, headers: { X-Total-Count: { $ref: "#/components/headers/total" } }, content: { application/json: { schema: { type: array, items: { $ref: "#/components/schemas/Customer" } } } } }
+    Article: { description: One article, content: { application/json: { schema: { $ref: "#/components/schemas/Article" } } } }
+    Articles: { description: One page of articles, headers: { X-Total-Count: { $ref: "#/components/headers/total" } }, content: { application/json: { schema: { type: array, items: { $ref: "#/components/schemas/Article" } } } } }
+    Contract: { description: One contract, content: { application/json: { schema: { $ref: "#/components/schemas/Contract" } } } }
+    Contracts: { description: All contracts, content: { application/json: { schema: { type: array, items: { $ref: "#/components/schemas/Contract" } } } } }
+    Claim: { description: One claim, content: { application/json: { schema: { $ref: "#/components/schemas/Claim" } } } }
+    Claims: { description: All claims, content: { application/json: { schema: { type: array, items: { $ref: "#/components/schemas/Claim" } } } } }
+    Currency: { description: One currency, content: { application/json: { schema: { $ref: "#/components/schemas/Currency" } } } }
+    Currencies: { description: All currencies, content: { application/json: { schema: { type: array, items: { $ref: "#/components/schemas/Currency" } } } } }

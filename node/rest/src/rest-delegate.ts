@@ -1,9 +1,12 @@
 import {
+  type Action,
+  type Input,
   isObject,
   type Json,
   type JsonObject,
   memberOf,
   type Resource,
+  segmentOf,
   textAt,
 } from "@de-braighter/hexagon-core";
 import {
@@ -32,6 +35,7 @@ export const restDelegateOf = (resource: Resource, useCase: Part): Part => {
     Judged.parameters,
   );
   const declaredParameters = declaredParametersOf(resource);
+  const checkInput = inputCheckOf(resource);
   return {
     list: (call: ListCall) => {
       call.input = {
@@ -55,25 +59,62 @@ export const restDelegateOf = (resource: Resource, useCase: Part): Part => {
       checkCondition(call);
       return useCase.delete(call);
     },
+    act: (call: IdCall) => {
+      checkInput(call);
+      checkCondition(call);
+      return actOn(useCase, call);
+    },
   };
 };
 
 /** The item of a body, once the contract accepts it. Clients may send back what they received, but read-only values are not theirs to set. */
 const itemReaderOf = (resource: Resource): ((body: JsonObject) => JsonObject) => {
-  const boundsByProperty = boundsByPropertyOf(resource.properties);
-  const checkItem = checkOf(
-    requestSchemaOf(resource.schema, resource.properties, new Set()),
-    Judged.body,
-    (body) => (isObject(body) ? boundMistakesOf(body, boundsByProperty) : []),
-  );
+  const checkItem = bodyCheckOf(resource.schema, resource.properties);
   const readOnlyNames = [...resource.properties]
     .filter(([, schema]) => memberOf(schema, "readOnly") === true)
     .map(([name]) => name);
   return (body) => {
-    checkNumbers(body, resource.properties, Judged.body);
     checkItem(body);
     return readOnlyNames.reduce(withoutMember, body);
   };
+};
+
+/** The check of a body against a schema of the contract as it applies to requests, its numbers first. */
+const bodyCheckOf = (
+  schema: JsonObject,
+  properties: ReadonlyMap<string, Json>,
+): ((body: JsonObject) => void) => {
+  const boundsByProperty = boundsByPropertyOf(properties);
+  const check = checkOf(requestSchemaOf(schema, properties, new Set()), Judged.body, (body) =>
+    isObject(body) ? boundMistakesOf(body, boundsByProperty) : [],
+  );
+  return (body) => {
+    checkNumbers(body, properties, Judged.body);
+    check(body);
+  };
+};
+
+/** What an action takes, once the contract accepts it: each action checks its input as a body. */
+const inputCheckOf = (resource: Resource): ((call: IdCall) => void) => {
+  const checksByAction = new Map(
+    [...resource.actions]
+      .filter((entry): entry is [string, Action & { input: Input }] => entry[1].input !== undefined)
+      .map(([name, action]) => [name, bodyCheckOf(action.input.schema, action.input.properties)]),
+  );
+  return (call) => {
+    const check = checksByAction.get(segmentOf(call.operation));
+    if (check !== undefined && call.arguments !== undefined) {
+      check(call.arguments);
+    }
+  };
+};
+
+/** The action of the use cases; a resource whose use cases carry out no action has none in its contract. */
+const actOn = (useCase: Part, call: IdCall): Promise<void> => {
+  if (useCase.act === undefined) {
+    throw new Problem(HttpStatus.notImplemented, "The Node.js build does not carry out actions here");
+  }
+  return useCase.act(call);
 };
 
 /** Without the header If-Match, the caller could overwrite a change without having seen it. */
