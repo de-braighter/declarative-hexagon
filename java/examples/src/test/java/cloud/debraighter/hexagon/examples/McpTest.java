@@ -537,10 +537,25 @@ class McpTest {
     Files.writeString(directory.resolve("openapi.yaml"), contract);
     for (String file : List.of("weave.yaml", "asyncapi.yaml")) Files.copy(EXAMPLES.resolve("library").resolve(file), directory.resolve(file));
     Mcp agent = agent(directory.resolve("weave.yaml"), null);
-    for (String number : List.of("18446744073709551616", "9223372036854775808", "1e1000000")) {
-      JsonNode answer = agent.call("books_list", "{\"offset\":" + number + "}");
+    for (String number : List.of("18446744073709551616", "9223372036854775808", "18446744073709551617.0", "1e19", "1e400", "1e1000000", "1e999999999")) {
+      JsonNode answer = agent.callAsWritten("books_list", "{\"offset\":" + number + "}");
       assertEquals(400, answer.path("structuredContent").path("status").asInt(), () -> number + answer);
+      assertFalse(answer.toString().contains("minimum"), answer::toString);
     }
+    // The same number may be written in other ways.
+    for (String number : List.of("0", "0.0", "0e5")) {
+      assertFalse(agent.callAsWritten("books_list", "{\"offset\":" + number + "}").path("isError").asBoolean(), number);
+    }
+  }
+
+  @Test
+  void aNumberThatCannotBeWrittenAgainIsRefusedBeforeItIsKept() throws IOException {
+    Mcp sam = agent(EXAMPLES.resolve("expenses/weave.yaml"), "Sam");
+    for (String amount : List.of("1e-20000", "1e20000", "1e999999999", "1e-999999999", "1e1001")) {
+      JsonNode answer = sam.callAsWritten("expenses_create", "{\"values\":{\"title\":\"Train\",\"amount\":" + amount + "}}");
+      assertEquals(400, answer.path("structuredContent").path("status").asInt(), () -> amount + answer);
+    }
+    assertEquals(0, sam.call("expenses_list", "{}").path("structuredContent").path("items").size());
   }
 
   @Test
