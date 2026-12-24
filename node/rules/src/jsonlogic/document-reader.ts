@@ -9,6 +9,7 @@ import { isSafeLiteral } from "./safe-numbers.ts";
 /** Gson's default nesting limit: arrays and objects nest at most this deep. */
 export const MAX_NESTING = 255;
 const INVALID = "Invalid JsonLogic document";
+const BYTE_ORDER_MARK = "\ufeff";
 const WHITE_SPACE = new Set([" ", "\t", "\n", "\r"]);
 const NUMBER = /-?(0|[1-9][0-9]*)(?:\.([0-9]+))?(?:[eE]([+-]?[0-9]+))?/y;
 const LITERAL_END = /[^\s,:\]}[{"/\\;#=]/y;
@@ -60,9 +61,12 @@ class Reader {
 
 /** The document's tree, or `InvalidRule` where Java's provider refuses it at load. */
 export function documentOf(text: string): LogicNode {
+  // Gson skips a leading byte order mark, which Java's provider refuses by a message of its own.
+  require(!text.startsWith(BYTE_ORDER_MARK), `${INVALID}: a byte order mark`);
   const reader = new Reader(text);
   const node = nodeOf(reader, 0);
-  require(reader.peek() === "", "Unexpected data after JsonLogic document");
+  // Gson's strict reader refuses a second value by a syntax error, so Java's check of data after it never answers.
+  require(reader.peek() === "", INVALID);
   return node;
 }
 

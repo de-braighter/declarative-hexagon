@@ -1,0 +1,23 @@
+{
+  "openapi": "../base/openapi.yaml",
+  "rules": "../base/rules.yaml",
+  "compositions": "../base/compositions.yaml",
+  "context": {
+    "word": "C"
+  },
+  "resources": {
+    "/items": {
+      "hooks": {
+        "usecase.beforeCreate": "check"
+      },
+      "ruleBindings": {
+        "check": {
+          "rule": "named",
+          "inputs": {
+            "kind": "context.word"
+          }
+        }
+      }
+    }
+  }
+}

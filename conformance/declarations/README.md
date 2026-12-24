@@ -10,12 +10,11 @@ Every build must read a weave file and the contracts it names into the same mode
 - `problems` are sorted. A path of the machine in a problem is written from the root of the repository.
 - `refused` does not compare the words of the refusal: two YAML readers and two validators of JSON Schema word it differently.
 
-The examples come from `example/`, and the cases of mistakes from `fixtures/`, which borrow the contracts of `example/` where they can.
+The examples come from `example/`, the cases of mistakes from `fixtures/`, and the cases of rule bindings from `fixtures/bind/`, which `bind_cases.py` writes and [BIND.md](BIND.md) records, which borrow the contracts of `example/` where they can.
 Some fixtures hold how Java reads YAML, which every build must follow: scalars as YAML 1.1 reads them (`on` and `off` are booleans, `1_000` a number), and an alias in a weave file or an AsyncAPI contract as the name of its anchor, while one in an OpenAPI contract stands for what it names.
 
 ## What the cases leave out
 
-- Weave files that name `rules`: compiling and binding rules belongs to the module of rules, and their examples join these cases when it stands.
 - The checks across parts: a file that would be its own part, a part without a weave file, and two parts that answer the same requests. [The cases of the description](../descriptions/README.md) hold them.
 - Everything that needs a registry, such as a hook that is not registered.
 - Whether an entry of `hide` matches anything: the cases of the description hold it.

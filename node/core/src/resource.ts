@@ -31,6 +31,12 @@ export interface RuleBinding {
   readonly outputs: ReadonlySet<string>;
   /** Whether the rule reads what is stored of the item. */
   readonly usesStored: boolean;
+  /** What each input of the rule reads, as the decision archive records it, such as `proposed.months`. */
+  readonly inputs: ReadonlyMap<string, string>;
+  /** The path of the Boolean result that permits the write, or null when the rule only gives outputs. */
+  readonly allow: string | null;
+  /** The path of the result that each output property stores. */
+  readonly paths: ReadonlyMap<string, string>;
 }
 
 /** Everything there is to know about one resource: its contract and the differences from the weave file. */

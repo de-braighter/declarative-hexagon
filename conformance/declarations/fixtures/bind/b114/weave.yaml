@@ -1,0 +1,23 @@
+{
+  "openapi": "../base/openapi.yaml",
+  "rules": "../base/rules.yaml",
+  "compositions": "../base/compositions.yaml",
+  "context": {
+    "yes": true
+  },
+  "resources": {
+    "/items": {
+      "hooks": {
+        "usecase.beforeCreate": "check"
+      },
+      "ruleBindings": {
+        "check": {
+          "rule": "flagged",
+          "inputs": {
+            "flag": "context.yes"
+          }
+        }
+      }
+    }
+  }
+}

@@ -48,6 +48,14 @@ function typeOfPointer(root: Root, pointer: string): Type {
   return typeAt(root, pointer, references, walk);
 }
 
+/** The type of one schema that no document holds, as Java's RuleTypes reads the schema of an output property. */
+export function shapeAloneOf(schema: ReadonlyMap<string, Data>): Type {
+  const root: Root = new Map();
+  const references = new Set<string>();
+  const walk: SchemaWalk = { typeAt: (next) => typeAt(root, next, references, walk), nesting: 0, parts: 0 };
+  return shapeOf(schema, walk);
+}
+
 function rootOf(source: string): Root {
   const root = documentOf(source);
   const version = root.get("openapi");
