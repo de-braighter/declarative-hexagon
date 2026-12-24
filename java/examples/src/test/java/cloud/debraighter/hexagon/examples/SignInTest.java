@@ -400,6 +400,8 @@ class SignInTest {
     for (String type : List.of("at+jwt", "application/at+jwt")) {
       assertEquals(own, tools("Authorization", "Bearer " + signed(access(), published, "published", type)));
     }
+    String subject = access().build().getSubject();
+    assertEquals(own, tools("Authorization", "Bearer " + signed(access().claim("oid", subject).claim("scp", "openid"))), "a person whose provider writes the subject twice");
     assertEquals(3, tools("Authorization", "Bearer " + signed(access().claim("realm_access", null))).size(), "somebody without a role");
     assertEquals(401, send("GET", "/expenses", "Authorization", "Bearer " + token).statusCode(), "it counts for agents only");
   }
