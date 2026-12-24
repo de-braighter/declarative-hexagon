@@ -237,3 +237,46 @@ For H3, the writer checks no relation at all. A refusal of the example's load wo
 5. The person decides P1 to P12 on the card, and docs/rules.md keeps the decision.
 
 S11 to S17 should be done in the same change. After that, a short re-check of the answered file, and of the facts' order, may freeze the plan.
+
+## Re-check of version 3
+
+The same reviewer re-checked VERSIONS.md version 3, as committed in `397b31d`, on 2026-12-24. It read the generator, the Java test files and Node's harness. It read no Node source and ran no build.
+It ran `versions.py` on a copy outside the repository with Python 3.13.18. The copy's `versions.jsonl` equals the repository's byte for byte: 1,657 lines, sha256 `60c4dfa3df67b7cc4a586198daa911f2c5a2d562789db28040f49e5b31d666cf`.
+The repository's `version-contracts.jsonl` (sha256 `f357885c7b4a286f117cc6475e89e2b7d7e702f7d08ebd0e81c5102852086d15`) differs from the copy's unanswered file only in the members `expected` and `invalid`. With those two members removed, all 602 lines equal the generator's questions.
+
+### What was checked
+
+- **N1, resolved.** In 340 of the 474 run lines that give a value, the facts stand in an order other than the expected one; in all 197 runs of the example that give a value they do too. Every line's facts hold the same names as its expected facts.
+- **N2, resolved.** Every one of the 602 lines holds `expected` or `invalid`:
+  - Every V3 line and both H3 lines of `fingerprints` and `load` give a value.
+  - Of the example's 348 runs, 197 give a value and 151 are refused at `evaluate` by a guard.
+  - The reviewer's own check, which shares no code with `WriteVersionAnswers`, finds each of the 504 stated relations between two values present on both lines, and finds that every one holds.
+  - The example's candidates equal `pins.json`, and so do the pins of its load.
+  - The example's runs reach every one of V1, V2 and V3 under both selectors, each with `allowed` true and false.
+- **N3, resolved.** `WriteVersionAnswers.checkRelations` refuses a V3 or H3 `load` or `fingerprints` line without a value. It compares a relation only between two values and checks the example's candidates against `pins.json`.
+- **S11, resolved.** The two P5 refusals and their V7 twin hold `a: 'b\n  c'`, valid YAML that `RuleYaml.checkLines` refuses.
+- **S12, resolved.** `VersionedRules.selector` folds the selector's name with the labels. Two lines name a version `Pick` beside the selector `pick`, refused at `compile`.
+- **S14, resolved.** The four variants state `same` for `Plain`, `Fit` and `Flagged`, and Java's answers keep it.
+- **S16 and S17, resolved.** One-label libraries give 6 of the 474 run values. The five forms of P2 are lines of V2.
+
+### What is left (should)
+
+- **S13 is not done.** V7 (VERSIONS.md:41) still does not say that `fingerprints` of documents refuses a document other than `rules` and `schema:<name>`. No line holds a `pins` document in a `fingerprints` call. Node's harness, not its build, still makes that refusal (`version-cases.ts:51-61`).
+  No line can show a difference here, so this does not block the freeze. It should be stated in section 6 or fixed in the first amendment.
+- **S15 is half done.** The interpreter's path records a `RuntimeException` or a `StackOverflowError` as `crash:` (`VersionAnswers.java:71-73`). The generated path still rethrows any cause other than `IllegalArgumentException` (`VersionCasesTest.java:108-111`), so one such crash ends that test instead of being one difference among all.
+  This should be fixed before the run. It changes no line.
+
+### The freeze record
+
+An Amendment 1 written at the freeze, as COMPOSITIONS.md did, is sufficient, and the reviewer does not need it earlier.
+It must name:
+- the two sha256 above;
+- the sha256 of each of the six generator files;
+- Python 3.13.18;
+- `397b31d`, the commit whose `VersionedRules` wrote the answers.
+
+If any of these differs at the freeze, the answered file must be checked again.
+
+### Verdict of the re-check
+
+**Freeze**, once the person has decided P1 to P12 on the card, as VERSIONS.md:47 requires, and Amendment 1 records the hashes above. N1, N2, N3 and every must finding of review 1 are resolved. S13 and S15 are small and change no line. They should be fixed or named in the first amendment.

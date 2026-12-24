@@ -106,8 +106,9 @@ class VersionCasesTest {
       Object value = generated.getMethod("run", Map.class).invoke(null, JSON.convertValue(row.required("facts"), FACTS));
       return JSON.writeValueAsString(canonical(value));
     } catch (InvocationTargetException wrapped) {
-      if (wrapped.getCause() instanceof IllegalArgumentException) return "invalid at evaluate";
-      throw wrapped;
+      // Any other failure of the generated class is a difference of its line, not the end of the run.
+      return wrapped.getCause() instanceof IllegalArgumentException ? "invalid at evaluate"
+          : "crash: " + wrapped.getCause();
     }
   }
 }
