@@ -6,6 +6,7 @@ import {
   complaint,
   element,
   formOf,
+  keepsNumbers,
   has,
   isNumber,
   listed,
@@ -300,6 +301,7 @@ async function draw() {
 }
 
 title.textContent = app.title;
+if (!keepsNumbers) notice.textContent = "This browser rounds long numbers when you save. Please update it.";
 addEventListener("hashchange", draw);
 // The notice belongs to what was done before.
 addEventListener(

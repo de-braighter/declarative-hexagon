@@ -25,17 +25,17 @@ final class Numbers {
    * contract asks for, also inside a list or an object.
    *
    * @param root what the references of the contract start from
+   * @param body whether a number has a place in the body of the request
    */
-  static void check(ObjectNode given, Map<String, ObjectNode> known, JsonNode root) {
+  static void check(ObjectNode given, Map<String, ObjectNode> known, JsonNode root, boolean body) {
     for (String name : names(given)) {
       JsonNode value = given.get(name);
       String beyond = beyond(value, "/" + escaped(name));
       if (beyond != null) {
-        String message = "has a number of more than " + MOST_DIGITS + " digits";
-        throw value.isContainerNode() ? Problem.invalid(name, beyond, message) : Problem.invalid(name, message);
+        throw invalid(name, body ? beyond : null, "has a number of more than " + MOST_DIGITS + " digits");
       }
       ObjectNode declared = known.get(name);
-      if (declared != null && value.isBigDecimal() && Resource.type(declared).equals("integer")) integer(given, name, value.decimalValue());
+      if (declared != null && value.isBigDecimal() && Resource.type(declared).equals("integer")) integer(given, name, value.decimalValue(), body);
       if (declared != null && value.isContainerNode()) inside(name, "/" + escaped(name), value, declared, root);
     }
   }
@@ -50,10 +50,15 @@ final class Numbers {
       }
     } else if (value instanceof ObjectNode object) {
       for (String name : names(object)) {
-        JsonNode one = whole(property, at + "/" + escaped(name), object.get(name), schema.path("properties").path(name), root);
+        JsonNode one = whole(property, at + "/" + escaped(name), object.get(name), declared(schema, name), root);
         if (one != object.get(name)) object.set(name, one);
       }
     }
+  }
+
+  private static JsonNode declared(JsonNode schema, String name) {
+    JsonNode property = schema.path("properties").path(name);
+    return property.isMissingNode() ? schema.path("additionalProperties") : property;
   }
 
   /** The value as the contract asks for it. The limits of the contract come after this. */
@@ -77,7 +82,7 @@ final class Numbers {
     return name.replace("~", "~0").replace("/", "~1");
   }
 
-  private static void integer(ObjectNode given, String name, BigDecimal value) {
+  private static void integer(ObjectNode given, String name, BigDecimal value, boolean body) {
     BigDecimal shortest = value.stripTrailingZeros();
     if (shortest.scale() > 0) return; // no integer, as the contract will say
     if (shortest.precision() - shortest.scale() <= DIGITS_OF_A_LONG) {
@@ -88,7 +93,11 @@ final class Numbers {
         // just as far out as one with more digits
       }
     }
-    throw Problem.invalid(name, "is out of range");
+    throw invalid(name, body ? "/" + escaped(name) : null, "is out of range");
+  }
+
+  private static Problem invalid(String property, String at, String message) {
+    return at == null ? Problem.invalid(property, message) : Problem.invalid(property, at, message);
   }
 
   /** The place of the first number that is too long, or null. */

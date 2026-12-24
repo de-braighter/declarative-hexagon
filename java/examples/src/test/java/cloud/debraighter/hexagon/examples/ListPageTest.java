@@ -1,6 +1,7 @@
 package cloud.debraighter.hexagon.examples;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
@@ -11,6 +12,7 @@ import cloud.debraighter.hexagon.start.Start;
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import java.io.IOException;
+import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.List;
@@ -80,7 +82,11 @@ class ListPageTest {
   }
 
   private Path weave(String ui) throws IOException {
-    Files.writeString(directory.resolve("openapi.yaml"), CONTRACT);
+    return weave(ui, CONTRACT);
+  }
+
+  private Path weave(String ui, String contract) throws IOException {
+    Files.writeString(directory.resolve("openapi.yaml"), contract);
     Files.writeString(directory.resolve("ui.yaml"), ui);
     return Files.writeString(directory.resolve("weave.yaml"), "openapi: openapi.yaml\nui: ui.yaml\nresources: { /baskets: {} }\n");
   }
@@ -136,8 +142,111 @@ class ListPageTest {
       tab.page().find("Save", "button").click();
       Browser.until(() -> tab.page().all("status").stream().anyMatch(one -> one.text().equals("Saved")) ? true : null, "it is not saved");
       person.leave();
-      assertEquals(new ObjectMapper().readTree("{\"title\":\"New\",\"lines\":[{\"sku\":\"PEN\",\"quantity\":2,\"colour\":{\"rgb\":[1,2]},\"urgent\":false}]," + rest
+      assertEquals(new ObjectMapper().readTree("{\"title\":\"New\",\"lines\":[{\"sku\":\"PEN\",\"quantity\":2,\"colour\":{\"rgb\":[1,2]}}]," + rest
           + ",\"id\":" + made.get("id") + "}"), http.send("GET", path, "").body());
+    }
+  }
+
+  /** Whoever changes the title has not said anything about the rest. */
+  @Test
+  void whatNobodyHasChangedIsSentAsItWas() throws Exception {
+    String contract = CONTRACT
+        .replace("tags: { type: array, items: { type: string } }", "tags: { type: array, items: { type: integer } }\n        share: { type: number }")
+        .replace("urgent: { type: boolean }", "urgent: { type: boolean }\n        note: { type: string }\n        price: { type: number }\n        box: { type: [string, \"null\"] }")
+        .replace("required: [sku, quantity]", "required: [sku, quantity, box]")
+        .replace("gifts: { type: array, items:", "gifts: { type: array, minItems: 1, items:");
+    try (Server server = Start.start(weave("{}", contract), 0, "jdbc:h2:mem:" + directory.getFileName(), new InMemoryBroker())) {
+      Http http = new Http(server.uri());
+      String rest = "\"tags\":[9007199254740993,9223372036854775807],\"address\":{\"n\":0.1234567890123456789},\"share\":0.1234567890123456789,";
+      String first = "{\"sku\":\"two\\nlines\",\"quantity\":2,\"note\":\"\",\"price\":0.1234567890123456789,\"box\":null,\"serial\":9007199254740993}";
+      String second = "{\"sku\":\"INK\",\"quantity\":1,\"box\":\"a\",\"far\":1e400}";
+      JsonNode made = http.send("POST", "/baskets",
+          "{\"title\":\"Old\"," + rest + "\"gifts\":[{\"name\":\"Card\"}],\"lines\":[" + first + "," + second + "]}").body();
+      String path = "/baskets/" + made.path("id").asText();
+      String before = text(server, path);
+      Browser.Person person = browser.new Person();
+      Browser.Tab tab = person.open("http://localhost:" + server.uri().getPort() + "/ui/#" + path);
+      Browser.until(() -> tab.page().find("Title (optional)", "textbox"), "there is no form").type("New");
+      tab.page().find("Save", "button").click();
+      saved(tab);
+      assertEquals(before.replace("Old", "New"), text(server, path));
+
+      // The page is drawn anew with the title that is stored now.
+      Browser.until(() -> tab.page().find("Title (optional)", "textbox").with("function () { return this.value; }").asText().equals("New")
+          && tab.page().find("Save", "button") != null ? true : null, "it is not drawn anew");
+      tab.settle();
+      tab.page().find("Remove gift 1", "button").click();
+      tab.page().find("Save", "button").click();
+      Browser.until(() -> tab.page().find("Remove gift 1", "button") == null && tab.page().find("Save", "button") != null
+          && tab.page().all("status").stream().anyMatch(one -> one.text().equals("Saved")) ? true : null, "the last gift cannot be taken away");
+      assertTrue(!http.send("GET", path, "").body().has("gifts"));
+      person.leave();
+    }
+  }
+
+  /** As it is sent, because whoever reads the numbers may round them. */
+  private static String text(Server server, String path) throws IOException {
+    try (var answer = server.uri().resolve(path).toURL().openStream()) {
+      return new String(answer.readAllBytes(), StandardCharsets.UTF_8);
+    }
+  }
+
+  /** The contract refuses it, and nobody could take it away on the page. */
+  @Test
+  void whatAClosedEntryNoLongerKnowsIsLeftOut() throws Exception {
+    String address = "jdbc:h2:file:" + directory.resolve("data");
+    String path;
+    try (Server server = Start.start(weave("{}"), 0, address, new InMemoryBroker())) {
+      path = "/baskets/" + new Http(server.uri()).send("POST", "/baskets",
+          "{\"title\":\"Old\",\"lines\":[{\"sku\":\"PEN\",\"quantity\":2,\"unit\":\"box\"}]}").body().path("id").asText();
+    }
+    String contract = CONTRACT.replace("required: [sku, quantity]", "additionalProperties: false\n      required: [sku, quantity]")
+        .replace("unit: { type: string, enum: [piece, box] }", "");
+    try (Server server = Start.start(weave("{}", contract), 0, address, new InMemoryBroker())) {
+      Browser.Person person = browser.new Person();
+      Browser.Tab tab = person.open("http://localhost:" + server.uri().getPort() + "/ui/#" + path);
+      Browser.until(() -> tab.page().find("Title (optional)", "textbox"), "there is no form").type("New");
+      tab.page().find("Save", "button").click();
+      saved(tab);
+      person.leave();
+      assertEquals("[{\"sku\":\"PEN\",\"quantity\":2}]", new Http(server.uri()).send("GET", path, "").body().path("lines").toString());
+    }
+  }
+
+  @Test
+  void anEntryThatIsStillOnItsWayIsNotLost() throws Exception {
+    String products = """
+          /products:
+            get:
+              parameters: [ { name: limit, in: query, schema: { type: integer, maximum: 1 } }, { name: offset, in: query, schema: { type: integer } }, { name: q, in: query, schema: { type: string } } ]
+              responses: { "200": { description: OK, content: { application/json: { schema: { type: array, items: { $ref: "#/components/schemas/Product" } } } } } }
+            post:
+              requestBody: { required: true, content: { application/json: { schema: { $ref: "#/components/schemas/Product" } } } }
+              responses: { "201": { description: OK, content: { application/json: { schema: { $ref: "#/components/schemas/Product" } } } } }
+        components:
+          schemas:
+            Product: { type: object, required: [id], properties: { id: { type: string, readOnly: true }, name: { type: string } } }
+        """;
+    Path weave = weave("pages: { /baskets: { fields: { lines: { fields: { sku: { from: /products } } } } } }",
+        CONTRACT.replace("components:\n  schemas:\n", products));
+    Files.writeString(weave, Files.readString(weave).replace("/baskets: {}", "/baskets: {}, /products: {}"));
+    try (Server server = Start.start(weave, 0, "jdbc:h2:mem:" + directory.getFileName(), new InMemoryBroker())) {
+      Http http = new Http(server.uri());
+      for (String name : List.of("Pen", "Ink")) http.send("POST", "/products", "{\"name\":\"" + name + "\"}");
+      Browser.Person person = browser.new Person();
+      Browser.Tab tab = person.open("http://localhost:" + server.uri().getPort() + "/ui/#/baskets/+");
+      Browser.Tab.Thing add = Browser.until(() -> tab.page().find("Add line", "button"), "there is no form");
+      add.with("function () { window.ask = window.fetch; window.fetch = () => Promise.reject(new TypeError()); }");
+      add.click();
+      Browser.until(() -> tab.page().all("group").stream().anyMatch(one -> one.description().contains("cannot be reached")) ? true : null, "it says nothing");
+      add.with("function () { window.fetch = async (...all) => { await new Promise((go) => setTimeout(go, 400)); return window.ask(...all); }; }");
+      add.click();
+      tab.page().find("Save", "button").click();
+      Browser.until(() -> tab.page().find("Line 2 Quantity", "spinbutton"), "the second line is lost");
+      for (String name : List.of("Line 1 Search Sku", "Line 2 Search Sku")) assertNotNull(tab.page().find(name, "searchbox"), name);
+      for (String name : List.of("Line 1 Show more", "Line 2 Show more")) assertNotNull(tab.page().find(name, "button"), name);
+      person.leave();
+      assertEquals("[]", http.send("GET", "/baskets", "").body().toString(), "nothing was saved without it");
     }
   }
 

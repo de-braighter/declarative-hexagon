@@ -18,6 +18,7 @@ export {
 } from "./compositions.ts";
 export { noSchemas, type SchemaTypes } from "./contract.ts";
 export { MAX_DEPTH } from "./depth.ts";
+export { canonicalJsonOf, compareByCodePoints, fingerprintOf } from "./fingerprint.ts";
 export { identityOf } from "./identity.ts";
 export { InvalidRule } from "./invalid.ts";
 export { type Json, jsonOf, MAX_JSON_DEPTH } from "./json.ts";
@@ -40,3 +41,5 @@ export {
   MAX_DOCUMENT_CODE_POINTS,
 } from "./source.ts";
 export { NumberText, ruleValueOf, type Value } from "./value.ts";
+export { runVersioned, selectorOf, type VersionedPlan } from "./versioned-plan.ts";
+export { fingerprintsOf, loadVersioned, type VersionedRules } from "./versioned-rules.ts";

@@ -153,6 +153,7 @@ label {
   margin: 0;
 }
 input,
+textarea,
 select {
   font: inherit;
   padding: 8px 10px;
@@ -161,6 +162,7 @@ select {
   width: 100%;
 }
 input,
+textarea,
 select {
   background: Canvas;
   color: inherit;

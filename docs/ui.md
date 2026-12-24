@@ -83,7 +83,7 @@ The browser gets a view that is made for it, not the files. Tables, columns, hoo
 
 - The page itself is public: it holds the words of the contract, but no data. Nobody should find a secret in a field name.
 - The page speaks English. The words of fields, actions and titles can be in any language.
-- It has fields for text, numbers, yes or no, dates and choices, and for lists of objects that hold only these. Any other list or object inside an item is shown, but cannot be entered. The page sends it back as it was when somebody saves the item, and a page of your own has to do the same.
-- Whole numbers beyond 2^53 are refused in a form, since a browser cannot keep them exactly.
+- It has fields for text, numbers, yes or no, dates and choices, and for lists of objects that hold only these. Any other list or object inside an item is shown, but cannot be entered. The page sends it back as it was when somebody saves the item, and a page of your own has to do the same. That holds for a field too that nobody has changed. Only what the contract no longer knows inside a closed entry (`additionalProperties: false`) is left out, because the application would refuse it.
+- Whole numbers beyond 2^53 cannot be typed into a form, since a browser cannot calculate with them. A number that is there already stays exact. Browsers from before 2025 round it when somebody saves the item, and the page says so there.
 - `ui.yaml` knows no layouts and no conditions. An application that needs them has outgrown this page and brings its own.
 - The slim Spring application serves the page if the module is on its classpath. The readable code has none; the generator reports `ui` in the weave file.
