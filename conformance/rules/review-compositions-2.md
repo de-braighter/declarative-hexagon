@@ -80,3 +80,48 @@ Each fix is small. A re-review of the changed lines alone is enough.
 It does not claim that the laws are complete, nor that either build is right. It judged no line against a build.
 The reviewer's checker lies outside the repository and is not part of the freeze.
 It read Java's source only to judge whether a line fails for its labelled reason and to name the choices of P1 to P10. It did not judge whether Java implements docs/rules.md.
+
+## Re-check of version 3
+
+The reviewer re-checked version 3 of COMPOSITIONS.md, its generator and `composition-types.jsonl` at commit `33081ac`, still blind. It ran no build on any line, read no code of Node, and judged only the findings above and the lines that came with them.
+
+### What was checked
+
+- **Determinism.** A fresh run of `generator/compositions.py` with Python 3.13.18 rewrote the file byte for byte, with `PYTHONHASHSEED` 0 and 9 and with `python3 -O`. sha256 `541b83efa58a2d5829d762fca40d82fc9bc12f40be5ae8bf89d45a35c3b89bb7`.
+- **Counts.** 2,344 lines: 1,769 values, 377 invalid at `evaluate`, 198 invalid at `compile`. K5 holds 288 lines: 90 values and 198 at `compile`. K6 holds 106 lines: 30 values and 76 at `evaluate`. The other laws are unchanged. All match section 4.
+- **Recomputation.** The reviewer's checker gives the answer of every one of the 2,344 lines.
+- **Reasons.** Every new refusal holds its labelled reason and no other. Every new control, library line and line of names gives a value. The exception is the raw tab, below.
+- **The types file.** 20 questions. The new `t018` reads `Name` as `Name` and gives `ab`, so `t019`, `Name` read as `string`, now differs from a valid control in one place.
+
+### The findings
+
+| # | State | Note |
+|---|---|---|
+| M1 | Resolved | The tab now stands between the entries of a flow list. A reader of YAML 1.2 admits it, so a Node port without the subset check gives a value. A reader of YAML 1.1 refuses it, as PyYAML does; Java's check of the subset refuses it first. That divergence is what the subset exists for. The backslash before a slash stands in a comment, which every reader admits. docs/rules.md refuses it "anywhere in the document", so it fails for that reason alone. |
+| M2 | Resolved in substance | Section 6 names the list document and the definition that is a text. Its wording is wrong in two places (M7). |
+| M3 | Resolved | P2 and docs/rules.md now say that a listed fact must not share its name with any rule, and that a fact is read first. K1 names P2. The line is relabelled "…that the control does not reach". |
+| M4 | Resolved | "A composition without root" fails only for its missing root. A port that takes the composition's name as its root links `c` and gives a value. The compositions `if`, `round` and `acc` stand beside a valid `c`, and each fails only by its name. |
+| M5 | Resolved | `t018` is the control. P9 and docs/rules.md name `minLength` and `maxLength`. |
+| M6 | Resolved | Rules `valueOf` and `constructor`, facts `__proto__` and `toString`, and a composition `hasOwnProperty` give a value. The root `toString` fails only as no rule, and the fact `hasOwnProperty` only as unused. The K6 line with `__proto__` alone fails only for the missing `toString`. A port that finds `toString` on the prototype fails there too, at the same stage, so this line finds less than the other three (S12). |
+| S1 | Resolved | The docstring of `text_of` is true. |
+| S2 | Resolved | K2 and K3 check by `require`; the file is the same under `-O`. |
+| S3 | Resolved | Section 4 says what the generator refuses. |
+| S4 | Resolved | One line per unreached rule, and one with all of them. `z5` now reads `z6`, which has no `returns` and stands only in its own line and in the line of all. |
+| S7 | Partly | The oracle reads each fact from its decimal text. No line holds an integer beyond 2^53 or `1E+1`; that part was not taken. |
+| S9 | Resolved | P10 says that Java's interpreter refuses too, and that facts and compositions are not judged by case. |
+| S10 | Resolved | "A first composition that does not link" stands before `c`. |
+| S11 | Resolved | Section 4 says that each round of the library holds every unreached rule. |
+
+### Required change (must)
+
+| # | Finding | Where | Fix |
+|---|---|---|---|
+| M7 | The first bullet of section 6 is wrong in two places, and it cannot be corrected after the freeze. It says "with two exceptions" and then names four cases: the empty document, the list document, the definition that is a text, and the fact name that is no name. It also says that a definition that is a text lacks the composition `c`. It does not: `c: c` holds `c`, but no `root`. | COMPOSITIONS §6, first bullet | Write "with these exceptions". Say that the empty and the list document hold no composition `c`, and that the definition that is a text holds no `root`, so no line tells them from a missing composition or a missing root. |
+
+### Should
+
+- **S12.** The K6 line "facts of `__proto__` alone, toString missing" cannot tell a port that finds `toString` on the prototype from a correct one. Both answer `evaluate`, and every fault of the facts does too, so no line of facts can. The line still finds a port that loses the fact `__proto__` and then fails for another reason. Say in section 6 that the names of an object are judged at `compile`, and at `evaluate` only by that line.
+
+### Verdict of the re-check
+
+**Freeze once M7 is fixed.** M7 changes one sentence of section 6 and no line, so it needs no further re-review. P1 to P10 are decided, every finding of this review that was taken is resolved, and no new line fails for a second reason or has an invalid control.
