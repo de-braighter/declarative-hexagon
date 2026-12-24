@@ -179,7 +179,7 @@ public final class Catalogue {
     return new Offer(resolved.contract(), part -> {
       Map<String, String> settings = new TreeMap<>();
       resolved.values().forEach((slot, value) -> settings.put(slot, value.has("secret")
-          ? secret(name, slot, value.get("secret").asText()) : value.asText().replace("{part}", part.replace('.', '-'))));
+          ? secret(name, slot, value.get("secret").asText()) : value.asText().replace("{part}", part)));
       return code.apply(part, settings);
     });
   }

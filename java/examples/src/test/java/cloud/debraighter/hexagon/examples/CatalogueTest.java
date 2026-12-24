@@ -15,6 +15,7 @@ import cloud.debraighter.hexagon.start.Start;
 import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.util.List;
 import java.util.Map;
 import java.util.UUID;
 import org.junit.jupiter.api.Test;
@@ -63,6 +64,26 @@ class CatalogueTest {
       String id = http.send("POST", "/library/loans", "{\"bookId\":\"book-1\",\"memberId\":\"member-1\",\"days\":14}").body().path("id").asText();
       http.send("POST", "/library/loans/" + id + "/approve", "");
       assertEquals("waiting", http.send("GET", "/desk/pickups/" + id, "").body().path("status").asText());
+    }
+  }
+
+  /** The part b of a and the part a-b are two parts. */
+  @Test
+  void everyPartHasAStoreOfItsOwn() throws Exception {
+    for (String part : List.of("tasks", "around")) Files.createDirectories(directory.resolve(part));
+    String tasks = Path.of("../../example/tasks/weave.yaml").toAbsolutePath().toString();
+    Files.writeString(directory.resolve("around/weave.yaml"), "parts:\n  b: { use: " + tasks + ", at: /b }\n");
+    Path weave = Files.writeString(directory.resolve("weave.yaml"), """
+        parts:
+          a: { use: around/weave.yaml, at: /a }
+          a-b: { use: TASKS, at: /ab }
+        set: { http: rest, a.b.store: database in memory, a-b.store: database in memory }
+        """.replace("TASKS", tasks));
+    try (Server server = new Server(0, Weaver.application(weave, catalogue(LOCAL.resolve("catalogue.yaml")), CatalogueTest::code))) {
+      Http http = new Http(server.uri());
+      assertEquals(201, http.send("POST", "/a/b/tasks", "{\"title\":\"First\"}").status());
+      assertEquals(1, http.send("GET", "/a/b/tasks", "").body().size());
+      assertEquals(0, http.send("GET", "/ab/tasks", "").body().size());
     }
   }
 
