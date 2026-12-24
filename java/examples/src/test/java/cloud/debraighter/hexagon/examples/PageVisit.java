@@ -13,6 +13,7 @@ import cloud.debraighter.hexagon.start.Scenarios;
 import cloud.debraighter.hexagon.start.Scenarios.Step;
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
+import com.fasterxml.jackson.databind.node.ObjectNode;
 import java.io.IOException;
 import java.math.BigDecimal;
 import java.util.ArrayList;
@@ -159,6 +160,7 @@ final class PageVisit implements Scenarios.Way {
       Tab.Thing start = tab.find("main", "link", "New");
       if (isAboutPerson(step)) {
         expect(start == null, "the page offers to create one");
+        agreeOnReason(step, tab);
         return;
       }
       expect(start != null, "the page does not offer to create one" + reasons(tab, "main"));
@@ -184,6 +186,7 @@ final class PageVisit implements Scenarios.Way {
       Tab tab = open(step.as(), step.at() + "/" + ids.get(step.item()));
       if (step.refused() != 0) {
         expect(!reasons(tab, "main").isEmpty(), "the page shows the item");
+        agreeOnReason(step, tab);
         return;
       }
       expect(reasons(tab, "main").isEmpty(), "the page does not show it" + reasons(tab, "main"));
@@ -197,7 +200,10 @@ final class PageVisit implements Scenarios.Way {
       if (isAboutPerson(step)) {
         expect(save == null, "the page offers to change it");
       }
-      if (save == null && isWithheld(step, tab)) return;
+      if (save == null && step.refused() != 0) {
+        agreeOnReason(step, tab);
+        return;
+      }
       expect(save != null, "the page does not offer to change it" + reasons(tab, "main"));
       if (!fill(tab, "main", page(step.at()).get("fields"), step)) return;
       send(tab, save);
@@ -216,7 +222,10 @@ final class PageVisit implements Scenarios.Way {
       if (isAboutPerson(step)) {
         expect(button == null, "the page offers " + label);
       }
-      if (button == null && isWithheld(step, tab)) return;
+      if (button == null && step.refused() != 0) {
+        agreeOnReason(step, tab);
+        return;
+      }
       expect(button != null, "the page does not offer " + label + reasons(tab, "main"));
       JsonNode fields = step.operation() == Operation.DELETE ? JSON.createArrayNode()
           : named(page(step.at()).get("actions"), step.operation().segment()).get("fields");
@@ -232,6 +241,7 @@ final class PageVisit implements Scenarios.Way {
         if (step.refused() == 409) {
           Tab now = open(step.as(), step.at() + "/" + ids.get(step.item()));
           expect(now.find("main", "button", label) == null, "the page offers " + label + " in a state that does not allow it");
+          agreeOnReason(step, now);
         }
         return;
       }
@@ -244,6 +254,7 @@ final class PageVisit implements Scenarios.Way {
       if (step.refused() != 0) {
         // Without the list the page asks for an id, or says why there is nothing.
         expect(!reasons(tab, "main").isEmpty() || tab.find("main", "button", "Open") != null, "the page shows a list");
+        agreeOnReason(step, tab);
         return;
       }
       if (!step.with().isEmpty()) {
@@ -291,7 +302,7 @@ final class PageVisit implements Scenarios.Way {
           boolean chosen = control.with("function (value) { this.value = value; this.dispatchEvent(new Event('change')); return this.value === value; }",
               value.isNull() ? "" : value.toString()).asBoolean();
           if (!chosen) {
-            expect(step.refused() == 400, "the page does not offer " + value + " for " + field.get("label").asText());
+            expect(step.refused() == 400 && (step.property() == null || step.property().equals(input.getKey())), "the page does not offer " + value + " for " + field.get("label").asText());
             return false;
           }
         } else if (kind.equals("checkbox")) {
@@ -319,10 +330,30 @@ final class PageVisit implements Scenarios.Way {
       return step.refused() == 401 || step.refused() == 403;
     }
 
-    /** Whether the page is right not to offer it. An item that is gone is another reason than the person or the state. */
-    private boolean isWithheld(Step step, Tab tab) {
-      int seen = status(step, tab);
-      return step.refused() == 404 ? seen == 404 : step.refused() == 409 ? seen == 200 : isAboutPerson(step) && seen != 404;
+    /** The page only leaves out what the service refuses. So the service has to say why, for the item as it is now. */
+    private void agreeOnReason(Step step, Tab tab) {
+      int status = answer(step, tab);
+      expect(status == step.refused(), "the page does not offer it, and the service answers " + status);
+    }
+
+    /** What the service answers to this step of this person, who has just looked at the item. */
+    private int answer(Step step, Tab tab) {
+      Operation<?, ?> operation = step.operation();
+      String path = step.at() + (step.item() == null ? "" : "/" + ids.get(step.item())) + (operation.action ? "/" + operation.segment() : "");
+      ObjectNode input = step.with().deepCopy();
+      step.with().properties().stream().filter(one -> one.getValue().isObject())
+          .forEach(one -> input.put(one.getKey(), ids.get(one.getValue().get("item").asText())));
+      boolean sends = operation == Operation.CREATE || operation == Operation.UPDATE || operation.action && !input.isEmpty();
+      return tab.value("(async () => {"
+          + " const headers = {};"
+          + " let body = " + (sends ? input : "undefined") + ";"
+          + (step.item() == null ? "" : " const now = await fetch(" + quoted(step.at() + "/" + ids.get(step.item())) + ");"
+              + " if (now.status === 404) return 404;"
+              + " if (now.headers.has('etag')) headers['If-Match'] = now.headers.get('etag');"
+              + (operation == Operation.UPDATE ? " if (now.ok) body = { ...await now.json(), ...body };" : ""))
+          + " if (body) { headers['Content-Type'] = 'application/json'; body = JSON.stringify(body); }"
+          + " return (await fetch(" + quoted(path) + ", { method: " + quoted(operation.method.toUpperCase()) + ", headers, body })).status;"
+          + " })()").asInt();
     }
 
     /** What the service answers to this person who asks for the item. */
