@@ -1,4 +1,4 @@
-import { require } from "./invalid.ts";
+import { InvalidRule, require } from "./invalid.ts";
 import { Rational } from "./rational.ts";
 import { isList, type Value } from "./value.ts";
 
@@ -7,37 +7,47 @@ const Tag = { empty: 0, no: 1, yes: 2, number: 3, text: 4, list: 5, record: 6 } 
 const VERSION = 1;
 const BYTES_PER_COUNT = 4;
 const BYTES_PER_CODE_UNIT = 2;
+const BITS_PER_BYTE = 8;
+const BITS_PER_COUNT = BYTES_PER_COUNT * BITS_PER_BYTE;
+const BYTE_MASK = 0xff;
 const INTEGER = /^-?[0-9]+$/;
+/** The lists and records that a checkpoint may nest, its own record counted; Jackson reads JSON to the same depth. */
+export const MAX_CHECKPOINT_NESTING = 1_000;
 
 /** The bytes of an exact text as they are written, one after another. */
 class Writer {
   readonly bytes: number[] = [VERSION];
 
-  count(count: number): void {
-    this.bytes.push((count >>> 24) & 0xff, (count >>> 16) & 0xff, (count >>> 8) & 0xff, count & 0xff);
+  writeCount(count: number): void {
+    for (let shift = BITS_PER_COUNT - BITS_PER_BYTE; shift >= 0; shift -= BITS_PER_BYTE) {
+      this.bytes.push((count >>> shift) & BYTE_MASK);
+    }
   }
 
-  text(text: string): void {
-    this.count(text.length);
+  writeText(text: string): void {
+    this.writeCount(text.length);
     for (let position = 0; position < text.length; position += 1) {
-      const unit = text.charCodeAt(position);
-      this.bytes.push(unit >> 8, unit & 0xff);
+      this.writeCodeUnit(text.charCodeAt(position));
     }
+  }
+
+  private writeCodeUnit(unit: number): void {
+    this.bytes.push(unit >> BITS_PER_BYTE, unit & BYTE_MASK);
   }
 }
 
 function writeRecord(writer: Writer, record: ReadonlyMap<string, Value>): void {
   writer.bytes.push(Tag.record);
-  writer.count(record.size);
+  writer.writeCount(record.size);
   for (const key of [...record.keys()].sort()) {
-    writer.text(key);
+    writer.writeText(key);
     writeValue(writer, record.get(key) ?? null);
   }
 }
 
 function writeList(writer: Writer, list: readonly Value[]): void {
   writer.bytes.push(Tag.list);
-  writer.count(list.length);
+  writer.writeCount(list.length);
   for (const item of list) {
     writeValue(writer, item);
   }
@@ -50,11 +60,11 @@ function writeValue(writer: Writer, value: Value): void {
     writer.bytes.push(value ? Tag.yes : Tag.no);
   } else if (value instanceof Rational) {
     writer.bytes.push(Tag.number);
-    writer.text(value.numerator.toString());
-    writer.text(value.denominator.toString());
+    writer.writeText(value.numerator.toString());
+    writer.writeText(value.denominator.toString());
   } else if (typeof value === "string") {
     writer.bytes.push(Tag.text);
-    writer.text(value);
+    writer.writeText(value);
   } else if (isList(value)) {
     writeList(writer, value);
   } else {
@@ -69,7 +79,7 @@ export function exactTextOf(value: Value): string {
   return Buffer.from(writer.bytes).toString("base64");
 }
 
-/** Reads the exact encoding back, refusing any text that `exactTextOf` would not write. */
+/** Reads the bytes of the exact encoding one after another, refusing a count that the bytes cannot hold. */
 class Reader {
   private position = 0;
   private readonly bytes: Buffer;
@@ -82,14 +92,14 @@ class Reader {
     return this.bytes.length - this.position;
   }
 
-  byte(): number {
+  readByte(): number {
     require(this.available >= 1, "invalid checkpoint data");
     const byte = this.bytes.readUInt8(this.position);
     this.position += 1;
     return byte;
   }
 
-  count(): number {
+  readCount(): number {
     require(this.available >= BYTES_PER_COUNT, "invalid checkpoint data");
     const count = this.bytes.readInt32BE(this.position);
     this.position += BYTES_PER_COUNT;
@@ -97,8 +107,8 @@ class Reader {
     return count;
   }
 
-  text(): string {
-    const count = this.count();
+  readText(): string {
+    const count = this.readCount();
     require(count <= Math.floor(this.available / BYTES_PER_CODE_UNIT), "invalid checkpoint string length");
     let text = "";
     for (let index = 0; index < count; index += 1) {
@@ -109,18 +119,27 @@ class Reader {
   }
 }
 
-function recordRead(reader: Reader): Value {
-  const count = reader.count();
+function readRecord(reader: Reader, nesting: number): Value {
+  const count = reader.readCount();
   const fields = new Map<string, Value>();
   let previous: string | null = null;
   for (let index = 0; index < count; index += 1) {
-    const key = reader.text();
+    const key = reader.readText();
     require(!fields.has(key), "duplicate checkpoint member");
     require(previous === null || previous < key, "noncanonical checkpoint member order");
-    fields.set(key, valueRead(reader));
+    fields.set(key, readValue(reader, nesting));
     previous = key;
   }
   return fields;
+}
+
+function readList(reader: Reader, nesting: number): Value {
+  const count = reader.readCount();
+  const items: Value[] = [];
+  for (let index = 0; index < count; index += 1) {
+    items.push(readValue(reader, nesting));
+  }
+  return items;
 }
 
 function integerOf(text: string): bigint {
@@ -128,20 +147,32 @@ function integerOf(text: string): bigint {
   return BigInt(text);
 }
 
-function valueRead(reader: Reader): Value {
-  const tag = reader.byte();
-  const readers: Record<number, () => Value> = {
-    [Tag.empty]: () => null,
-    [Tag.no]: () => false,
-    [Tag.yes]: () => true,
-    [Tag.number]: () => new Rational(integerOf(reader.text()), integerOf(reader.text())),
-    [Tag.text]: () => reader.text(),
-    [Tag.list]: () => Array.from({ length: reader.count() }, () => valueRead(reader)),
-    [Tag.record]: () => recordRead(reader),
-  };
-  const read = readers[tag];
-  require(read !== undefined, "unknown checkpoint value");
-  return read();
+function readContainer(reader: Reader, tag: number, enclosing: number): Value {
+  const nesting = enclosing + 1;
+  require(nesting <= MAX_CHECKPOINT_NESTING, "checkpoint nested too deep");
+  return tag === Tag.list ? readList(reader, nesting) : readRecord(reader, nesting);
+}
+
+/** Reads one value; `enclosing` counts the lists and records around it, so a deep text is refused, not overflowed. */
+function readValue(reader: Reader, enclosing: number): Value {
+  const tag = reader.readByte();
+  switch (tag) {
+    case Tag.empty:
+      return null;
+    case Tag.no:
+      return false;
+    case Tag.yes:
+      return true;
+    case Tag.number:
+      return new Rational(integerOf(reader.readText()), integerOf(reader.readText()));
+    case Tag.text:
+      return reader.readText();
+    case Tag.list:
+    case Tag.record:
+      return readContainer(reader, tag, enclosing);
+    default:
+      throw new InvalidRule("unknown checkpoint value");
+  }
 }
 
 /**
@@ -150,8 +181,8 @@ function valueRead(reader: Reader): Value {
  */
 export function valueOfExactText(text: string): Value {
   const reader = new Reader(Buffer.from(text, "base64"));
-  require(reader.byte() === VERSION, "unknown checkpoint encoding");
-  const value = valueRead(reader);
+  require(reader.readByte() === VERSION, "unknown checkpoint encoding");
+  const value = readValue(reader, 0);
   require(reader.available === 0, "trailing checkpoint data");
   require(exactTextOf(value) === text, "noncanonical checkpoint data");
   return value;

@@ -28,9 +28,7 @@ export function isStreamable(plan: Plan): boolean {
   }
   const input = source?.token === null || source === undefined ? undefined : plan.inputs.get(source.token);
   const isArraySource = source?.operation === Operation.reference && source.type.kind === Kind.array;
-  return (
-    isArraySource && input !== undefined && input.streamable && seed !== undefined && isLiteralSeed(seed)
-  );
+  return isArraySource && input?.streamable === true && seed !== undefined && isLiteralSeed(seed);
 }
 
 /** The parts of a streamable fold: the name of its array input, its seed and its step. */
@@ -55,7 +53,7 @@ function splitOf(
   return [rows, bindings];
 }
 
-function foldedOf(rows: readonly Value[], state: Value, context: RecordValue, step: Expression): Value {
+function nextStateOf(rows: readonly Value[], state: Value, context: RecordValue, step: Expression): Value {
   const scope = new Map(context);
   let accumulator = state;
   for (const item of rows) {
@@ -66,7 +64,7 @@ function foldedOf(rows: readonly Value[], state: Value, context: RecordValue, st
   return accumulator;
 }
 
-function finishedOf(plan: Plan, accumulator: Value): Value {
+function resultOfState(plan: Plan, accumulator: Value): Value {
   const result = plan.finish === null ? accumulator : evaluate(plan.finish, new Map([["acc", accumulator]]));
   if (plan.returns !== null) {
     validate(plan.returns, result);
@@ -83,14 +81,14 @@ export function resultOfPages(plan: Plan, pages: Iterable<ReadonlyMap<string, Va
     const [rows, context] = splitOf(plan, source, page);
     require(fixed === null || areEqualValues(fixed, context), "changed context");
     fixed = context;
-    state = foldedOf(rows, state, context, step);
+    state = nextStateOf(rows, state, context, step);
   }
   require(fixed !== null, "provide at least one delivery");
-  return finishedOf(plan, state);
+  return resultOfState(plan, state);
 }
 
 /** The saved record of a checkpoint, refused unless this rule wrote it. */
-function savedOf(plan: Plan, checkpoint: string | null): RecordValue {
+function checkpointRecordOf(plan: Plan, checkpoint: string | null): RecordValue {
   require(checkpoint !== null, "provide at least one delivery");
   const saved = valueOfExactText(checkpoint);
   require(isRecord(saved), "expected object");
@@ -109,11 +107,11 @@ export function checkpointAfter(
   const [rows, context] = splitOf(plan, source, page);
   let state = seed;
   if (checkpoint !== null) {
-    const saved = savedOf(plan, checkpoint);
+    const saved = checkpointRecordOf(plan, checkpoint);
     require(areEqualValues(context, saved.get("context") ?? null), "changed context");
     state = saved.get("state") ?? null;
   }
-  const result = foldedOf(rows, state, context, step);
+  const result = nextStateOf(rows, state, context, step);
   return exactTextOf(
     new Map<string, Value>([
       ["identity", identityOf(plan)],
@@ -126,5 +124,5 @@ export function checkpointAfter(
 /** The value of a rule from its last checkpoint, as Java's Plan.finishCheckpoint gives it. */
 export function resultOfCheckpoint(plan: Plan, checkpoint: string | null): Value {
   require(isStreamable(plan), "expected a streamable array fold");
-  return finishedOf(plan, savedOf(plan, checkpoint).get("state") ?? null);
+  return resultOfState(plan, checkpointRecordOf(plan, checkpoint).get("state") ?? null);
 }

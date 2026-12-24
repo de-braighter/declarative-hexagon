@@ -21,7 +21,7 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 /** The shared cases of folds over pages and their checkpoints, which Node answers too, on both Java paths. */
 class PageCasesTest {
   private static final String PACKAGE = "generated.pages";
-  private static final int SHARED_PAGES = 150;
+  private static final int SHARED_PAGES = 156;
   @TempDir Path directory;
 
   private record Line(JsonNode row, Map<String, Kernel.Plan> plans, Map<String, String> classes) {}
