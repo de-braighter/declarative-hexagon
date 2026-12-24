@@ -27,6 +27,7 @@ export {
   type JsonObject,
   memberOf,
   membersOf,
+  sizeOf,
   textAt,
   valueAt,
 } from "./json.ts";

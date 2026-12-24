@@ -4,6 +4,7 @@ import cloud.debraighter.hexagon.rules.Kernel.Type;
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.node.MissingNode;
 import java.math.BigDecimal;
+import java.math.BigInteger;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
@@ -99,9 +100,15 @@ final class RuleFit {
     return (expected.choices().isEmpty() || all.stream().anyMatch(one -> chosen(one.path("enum"), expected.choices())))
         && all.stream().anyMatch(one -> bound(one, integer, expected.minimum(), true))
         && all.stream().anyMatch(one -> bound(one, integer, expected.maximum(), false))
-        && (expected.minLength() == null || all.stream().anyMatch(one -> one.path("minLength").asInt(0) >= expected.minLength()))
+        && (expected.minLength() == null || expected.minLength() <= 0
+            || all.stream().anyMatch(one -> length(one.path("minLength"), expected.minLength()) >= 0))
         && (expected.maxLength() == null
-            || all.stream().anyMatch(one -> one.has("maxLength") && one.get("maxLength").asInt() <= expected.maxLength()));
+            || all.stream().anyMatch(one -> one.path("maxLength").isIntegralNumber() && length(one.get("maxLength"), expected.maxLength()) <= 0));
+  }
+
+  /** How a length of the contract compares. One that is no whole number limits no request, so it is none. */
+  private static int length(JsonNode length, int expected) {
+    return (length.isIntegralNumber() ? length.bigIntegerValue() : BigInteger.ZERO).compareTo(BigInteger.valueOf(expected));
   }
 
   private static boolean chosen(JsonNode labels, List<String> choices) {

@@ -21,7 +21,7 @@ components:
         lines: { type: array, minItems: 1, items: { $ref: "#/components/schemas/Line" } }
         gifts: { type: array, items: { $ref: "#/components/schemas/Line" } }
         total: { type: number, readOnly: true }
-        copy: { type: array, readOnly: true, items: { $ref: "#/components/schemas/Line" } }
+        copy: { type: array, readOnly: true, items: { type: integer } }
     Line:
       type: object
       required: [quantity, unitPrice]

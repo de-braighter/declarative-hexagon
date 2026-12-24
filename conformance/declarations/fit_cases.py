@@ -76,6 +76,7 @@ resources:
           - { proposed: { lines: [ { quantity: 3, unitPrice: 0.1 }, { quantity: 1, unitPrice: 0.2, note: null } ] }, allowed: true, outputs: { total: 0.5 } }
 """
 QUANTITY = "quantity: { type: integer, minimum: 1 }"
+LONG = "quantity: { type: integer, minimum: 1, maximum: 9223372036854775807 }"
 PRICE = "unitPrice: { type: number, minimum: 0 }"
 NOTE = 'note: { type: [string, "null"], maxLength: 80 }'
 ITEMS = 'minItems: 1, items: { $ref: "#/components/schemas/Line" }'
@@ -85,6 +86,14 @@ def contract(old, new):
     """The contract with its first occurrence of a text replaced, which lies before `Known`."""
     assert old in CONTRACT, old
     return CONTRACT.replace(old, new, 1), WEAVE
+
+
+def quantities(line, known):
+    """The quantity of the contract, and the one that the rule takes."""
+    openapi, text = contract(QUANTITY, line)
+    first, second = openapi.split("    Known:")
+    assert QUANTITY in second
+    return first + "    Known:" + second.replace(QUANTITY, known), text
 
 
 def weave(old, new):
@@ -99,21 +108,31 @@ def cases():
         ("example-null", "an example with a null that the rule does not take", weave("unitPrice: 0.1", "unitPrice: null")),
         ("text", "a text for a list", weave("proposed.lines", "proposed.name")),
         ("optional", "a list that may be missing", weave("proposed.lines", "proposed.gifts")),
-        ("copy", "a list as an output", weave("{ total: $ }", "{ copy: $ }")),
+        ("copy", "a list as an output", (
+            contract('copy: { type: array, readOnly: true, items: { $ref: "#/components/schemas/Line" } }',
+                     "copy: { type: array, readOnly: true, items: { type: integer } }")[0],
+            weave("{ total: $ }", "{ copy: $ }")[1])),
         ("null", "a list that may be null", contract("lines: { type: array", 'lines: { type: [array, "null"]')),
         ("no-items", "a list that says nothing about its entries", contract(ITEMS, "minItems: 1")),
         ("prefix", "a list with entries of their own", contract(ITEMS, ITEMS + ", prefixItems: [ { type: string } ]")),
         ("not-required", "a field that the rule needs may be missing", contract("required: [quantity, unitPrice]", "required: [quantity]")),
+        ("none-required", "two fields that the rule needs may be missing", contract("required: [quantity, unitPrice]", "required: []")),
         ("number", "a number for an integer", contract(QUANTITY, "quantity: { type: number, minimum: 1 }")),
         ("integer", "an integer for a number", contract(PRICE, "unitPrice: { type: integer, minimum: 0 }")),
         ("unbounded", "a number without the bound of the rule", contract(PRICE, "unitPrice: { type: number }")),
         ("open", "an object that may hold other fields", contract("additionalProperties: false", "additionalProperties: true")),
         ("pattern", "an object that may hold fields of a pattern", contract("additionalProperties: false", 'additionalProperties: false\n      patternProperties: { "^x": { type: string } }')),
+        ("pattern-list", "an object whose patterns are a list", contract("additionalProperties: false", "additionalProperties: false\n      patternProperties: [ 1 ]")),
         ("more", "a field that the rule does not know", contract(PRICE, PRICE + "\n        more: { type: string }")),
         ("less", "a field that the contract does not have", contract("\n        " + NOTE, "")),
         ("inner-null", "a field that may be null", contract(PRICE, 'unitPrice: { type: [number, "null"], minimum: 0 }')),
         ("several", "a field of several types", contract(QUANTITY, "quantity: { type: [integer, string], minimum: 1 }")),
         ("longer", "a longer text than the rule takes", contract(NOTE, 'note: { type: [string, "null"], maxLength: 81 }')),
+        ("length-text", "a length written as a text, which limits no request", contract(NOTE, 'note: { type: [string, "null"], maxLength: "80" }')),
+        ("long", "the bound of a long on both sides", quantities(*[LONG] * 2)),
+        ("long-wider", "a bound that is wider by one than a double can say", quantities(
+            "quantity: { type: integer, minimum: 1, maximum: 9007199254740993 }",
+            "quantity: { type: integer, minimum: 1, maximum: 9007199254740992 }")),
         ("exclusive", "an integer above an exclusive bound", contract(QUANTITY, "quantity: { type: integer, exclusiveMinimum: 0 }")),
         ("exclusive-low", "an integer above an exclusive bound that is too low", contract(QUANTITY, "quantity: { type: integer, exclusiveMinimum: -1 }")),
         ("exclusive-decimal", "an exclusive bound written as a decimal", contract(QUANTITY, "quantity: { type: integer, exclusiveMinimum: 0.0 }")),
