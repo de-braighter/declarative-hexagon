@@ -163,7 +163,8 @@ public final class Weaver {
 
   /**
    * Finds the mistakes without building a part, so no store is touched and nobody receives a
-   * message. Only what a part of the application's own refuses in its constructor stays unseen, and
+   * message. Only what a part of the application's own refuses in its constructor stays unseen,
+   * whether its use cases for actions ask the rules, and
    * whether there is a sign-in, because that belongs to the place where the application runs.
    * Throws if the files contain any mistake.
    */

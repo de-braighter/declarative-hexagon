@@ -109,7 +109,7 @@ final class Rules {
         throw new IllegalArgumentException("rule binding '" + name + "': " + error.getMessage(), error);
       }
     });
-    checkCreateOutputs(entry, hooks, result);
+    checkCreateOutputs(entry, hooks, result, state);
     return Map.copyOf(result);
   }
 
@@ -133,7 +133,7 @@ final class Rules {
   }
 
   private static void checkCreateOutputs(Contract.Entry entry, Map<String, String> hooks,
-      Map<String, RuleBinding> bindings) {
+      Map<String, RuleBinding> bindings, String state) {
     if (!entry.operations().contains(Operation.CREATE)) return;
     Set<String> required = new TreeSet<>();
     for (RuleBinding binding : bindings.values()) {
@@ -142,6 +142,15 @@ final class Rules {
     RuleBinding create = bindings.get(hooks.get("usecase.beforeCreate"));
     if (create != null) required.removeAll(create.outputs().keySet());
     require(required.isEmpty(), "required managed outputs must be initialized on create: " + required);
+    if (!bindings.keySet().containsAll(hooks.values())) return; // Handwritten code may fill what no rule does.
+    bindings.forEach((name, binding) -> {
+      for (String property : binding.storedProperties()) {
+        JsonNode schema = entry.properties().get(property);
+        require(!schema.path("readOnly").asBoolean() || schema.has("default") || property.equals("id") || property.equals(state)
+                || create != null && create.outputs().containsKey(property),
+            "rule binding '" + name + "': nothing fills 'stored." + property + "' when an item is created");
+      }
+    });
   }
 
   private RuleBinding bind(Contract.Entry entry, Binding binding, String state, List<Operation<?, ?>> actions) {
@@ -189,6 +198,7 @@ final class Rules {
     Map<String, RuleBinding.Source> sources = new LinkedHashMap<>();
     binding.inputs().forEach((argument, source) -> sources.put(argument, source(entry, source, inputs.get(argument), actions)));
     require(actions.isEmpty() || binding.store().isEmpty(), "a rule on an action only decides. What the action keeps stands under its 'set'");
+    require(binding.refusal() == null || allow != null, "refusal: the rule only stores and never says no. Name its verdict with allow");
     checkRefusal(entry, binding.refusal(), actions);
     Type resultType = result;
     Map<String, RuleOutput> outputs = new LinkedHashMap<>();
@@ -204,7 +214,8 @@ final class Rules {
     JsonNode schema = entry.properties().get(property);
     boolean known = actions.isEmpty() ? schema != null && !schema.path("readOnly").asBoolean()
         : actions.stream().allMatch(action -> entry.inputs().containsKey(action.segment())
-            && entry.inputs().get(action.segment()).properties().containsKey(property));
+            && entry.inputs().get(action.segment()).properties().containsKey(property)
+            && !entry.inputs().get(action.segment()).properties().get(property).path("readOnly").asBoolean());
     require(known, "refusal: '" + property + "' is no " + (actions.isEmpty() ? "property that a caller can write" : "input of the action"));
   }
 
@@ -314,7 +325,7 @@ final class Rules {
   private static void checkInput(Resource.Input input, Operation<?, ?> action, String source, String property, Type expected) {
     JsonNode schema = input == null ? null : input.properties().get(property);
     require(schema != null, "source '" + source + "': the action '" + action.segment() + "' takes no such input");
-    require(input.required() && input.schema().path("required").valueStream().anyMatch(name -> name.asText().equals(property)),
+    require(!schema.path("readOnly").asBoolean() && input.required() && input.schema().path("required").valueStream().anyMatch(name -> name.asText().equals(property)),
         "expected a required input of the action '" + action.segment() + "', got '" + source + "'");
     String unfit = RuleFit.problem(schema, expected, input.schema());
     require(unfit == null, "source '" + source + "' " + unfit);

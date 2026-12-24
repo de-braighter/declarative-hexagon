@@ -2,15 +2,20 @@ package cloud.debraighter.hexagon;
 
 import cloud.debraighter.hexagon.rules.Kernel.Type;
 import com.fasterxml.jackson.databind.JsonNode;
+import com.fasterxml.jackson.databind.node.ObjectNode;
 import java.math.BigDecimal;
+import java.util.List;
 import java.util.Map;
 import java.util.stream.Stream;
 
 /**
  * Whether every value that a contract allows is one that a rule takes. It is asked once at the start, so no
- * request can fail because of it later. What this cannot decide counts as no.
+ * value of the wrong form reaches the rule later. What this cannot decide counts as no. The size of a number
+ * has its limit elsewhere: a request may hold no longer one than a rule reads, and a rule may still store one.
  */
 final class RuleFit {
+  private static final List<String> LIMITS =
+      List.of("minimum", "maximum", "exclusiveMinimum", "exclusiveMaximum", "minLength", "maxLength", "enum");
   private final JsonNode root;
 
   private RuleFit(JsonNode root) {
@@ -20,6 +25,7 @@ final class RuleFit {
   /** @param root the schema in which the references of the first one can be followed
    * @return what does not fit and where, or null */
   static String problem(JsonNode schema, Type expected, JsonNode root) {
+    if (nullable(Nested.resolved(schema, root))) return "may be null, and a rule takes no null for a whole input";
     return new RuleFit(root).problem(schema, expected, "");
   }
 
@@ -28,7 +34,8 @@ final class RuleFit {
     JsonNode schema = Nested.resolved(declared, root);
     String where = at.isEmpty() ? "" : " at " + at;
     if (!expected.nullable() && nullable(schema)) return "may be null" + where + ", which the rule does not take";
-    String kind = Resource.type(schema);
+    // The first of several types says nothing about the others.
+    String kind = schema.path("type").valueStream().filter(one -> !one.asText().equals("null")).count() > 1 ? "" : Resource.type(schema);
     boolean compatible = switch (expected.kind()) {
       case NUMBER -> kind.equals("number") || kind.equals("integer");
       default -> kind.equals(expected.kind().name().toLowerCase(java.util.Locale.ROOT));
@@ -41,7 +48,7 @@ final class RuleFit {
       case ARRAY -> !schema.path("items").isObject() || schema.has("prefixItems") ? "says nothing about the entries of its list" + where
           : problem(schema.get("items"), expected.item(), at + "/*");
       case OBJECT -> fields(schema, expected, at, where);
-      default -> within(schema, expected) ? null : "allows values outside the rule input contract" + where;
+      default -> within(withLimitsOf(declared, schema), expected) ? null : "allows values outside the rule input contract" + where;
     };
   }
 
@@ -72,6 +79,13 @@ final class RuleFit {
     return null;
   }
 
+  /** A limit beside a reference holds as well as those that the reference leads to. */
+  private static JsonNode withLimitsOf(JsonNode declared, JsonNode schema) {
+    if (declared == schema || !(schema.deepCopy() instanceof ObjectNode both)) return schema;
+    LIMITS.stream().filter(declared::has).forEach(word -> both.set(word, declared.get(word)));
+    return both;
+  }
+
   private static boolean nullable(JsonNode schema) {
     return schema.path("nullable").asBoolean() || schema.path("type").valueStream().anyMatch(one -> one.asText().equals("null"));
   }
@@ -97,6 +111,14 @@ final class RuleFit {
     BigDecimal limit = new BigDecimal(expected);
     return Stream.of(schema.path(inclusive), schema.path(exclusive))
         .filter(JsonNode::isNumber).anyMatch(value ->
-            lower ? value.decimalValue().compareTo(limit) >= 0 : value.decimalValue().compareTo(limit) <= 0);
+            lower ? value.decimalValue().compareTo(limit) >= 0 : value.decimalValue().compareTo(limit) <= 0)
+        || schema.path("type").asText().equals("integer") && next(schema.path(exclusive), lower) != null
+            && (lower ? next(schema.path(exclusive), true).compareTo(limit) >= 0 : next(schema.path(exclusive), false).compareTo(limit) <= 0);
+  }
+
+  /** The integer that comes first after a bound that does not count itself, or null. */
+  private static BigDecimal next(JsonNode bound, boolean above) {
+    if (!bound.isIntegralNumber()) return null;
+    return above ? bound.decimalValue().add(BigDecimal.ONE) : bound.decimalValue().subtract(BigDecimal.ONE);
   }
 }
