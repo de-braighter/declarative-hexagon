@@ -11,6 +11,8 @@
     "core",
     "documents",
     "documents-office",
+    "flow",
+    "rest",
     "rules",
     "start"
   ],

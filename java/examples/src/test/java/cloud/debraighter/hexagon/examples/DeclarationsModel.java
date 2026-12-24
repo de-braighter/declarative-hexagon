@@ -5,6 +5,7 @@ import cloud.debraighter.hexagon.Channels;
 import cloud.debraighter.hexagon.Declarations;
 import cloud.debraighter.hexagon.Operation;
 import cloud.debraighter.hexagon.Resource;
+import cloud.debraighter.hexagon.RuleBinding;
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.node.ArrayNode;
 import com.fasterxml.jackson.databind.node.JsonNodeFactory;
@@ -72,6 +73,20 @@ final class DeclarationsModel {
     node.set("receive", JSON.objectNode().setAll(texts(resource.receive())));
     node.set("send", operations(resource.send()));
     node.set("hooks", JSON.objectNode().setAll(texts(resource.hookNames())));
+    node.set("ruleBindings", ruleBindings(resource.ruleBindings()));
+    return node;
+  }
+
+  /** What each rule binding reads, permits by and stores, as the decision archive records it. */
+  private static ObjectNode ruleBindings(Map<String, RuleBinding> bindings) {
+    ObjectNode node = JSON.objectNode();
+    new TreeMap<>(bindings).forEach((name, binding) -> {
+      ObjectNode entry = node.putObject(name).put("rule", binding.name());
+      entry.set("inputs", JSON.objectNode().setAll(texts(binding.inputDescriptions())));
+      entry.put("allow", binding.allow());
+      entry.set("outputs", JSON.objectNode().setAll(texts(binding.outputPaths())));
+      entry.put("usesStored", binding.usesStored());
+    });
     return node;
   }
 

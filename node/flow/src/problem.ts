@@ -1,0 +1,37 @@
+import { HttpStatus } from "./status.ts";
+
+/** What is wrong with one property of the request, or with one query parameter. */
+export interface PropertyError {
+  readonly property: string;
+  readonly message: string;
+}
+
+/** A failure the caller should hear about. The endpoint answers it as application/problem+json. */
+export class Problem extends Error {
+  readonly status: HttpStatus;
+  /** Empty if the failure is not about single properties. */
+  readonly errors: readonly PropertyError[];
+
+  constructor(status: HttpStatus, detail: string, errors: readonly PropertyError[] = []) {
+    super(detail);
+    this.name = "Problem";
+    this.status = status;
+    this.errors = errors;
+  }
+}
+
+export const invalidProblemOf = (detail: string): Problem => new Problem(HttpStatus.badRequest, detail);
+
+/** A mistake in one property of the request, or in one query parameter. */
+export const invalidPropertyProblemOf = (property: string, message: string): Problem =>
+  new Problem(HttpStatus.badRequest, `'${property}' ${message}`, [{ property, message }]);
+
+export const notFoundProblemOf = (id: string): Problem =>
+  new Problem(HttpStatus.notFound, `No item with id ${id}`);
+
+/** The request is fine, but not in the state the item is in. */
+export const conflictProblemOf = (detail: string): Problem => new Problem(HttpStatus.conflict, detail);
+
+/** The caller has decided on a version of the item that is no longer the latest. */
+export const changedProblemOf = (): Problem =>
+  new Problem(HttpStatus.preconditionFailed, "The item has changed since it was read");

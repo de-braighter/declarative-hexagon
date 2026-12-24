@@ -231,7 +231,8 @@
         },
         "receive" : { },
         "send" : { },
-        "hooks" : { }
+        "hooks" : { },
+        "ruleBindings" : { }
       },
       "/policies" : {
         "name" : "Policy",
@@ -415,7 +416,8 @@
         "actions" : { },
         "receive" : { },
         "send" : { },
-        "hooks" : { }
+        "hooks" : { },
+        "ruleBindings" : { }
       }
     }
   },

@@ -24,7 +24,7 @@ public final class Kernel {
   /** The most digits before or after the point of a number, so that a fact such as 1E+999999999 is refused. */
   private static final int MAX_DIGITS = 1000;
   /** The most digits of the numerator and of the denominator of any number that an operation yields (BOUNDS.md, W1). */
-  private static final int MAX_NUMBER_DIGITS = 10_000;
+  static final int MAX_NUMBER_DIGITS = 10_000;
   private static final BigInteger NUMBER_LIMIT = BigInteger.TEN.pow(MAX_NUMBER_DIGITS);
   private static final String BEYOND_DIGITS = "number beyond " + MAX_NUMBER_DIGITS + " digits";
   private static final java.util.regex.Pattern ZERO_TEXT =

@@ -12,7 +12,10 @@ const BINARY = /^([-+]?)0b([01_]+)$/;
 const HEXADECIMAL = /^([-+]?)0x([0-9a-fA-F_]+)$/;
 const OCTAL = /^([-+]?)0([0-7_]+)$/;
 const DECIMAL = /^[-+]?(0|[1-9][0-9_]*)$/;
-const FRACTION = /^[-+]?([0-9][0-9_]*)?(\.[0-9_]*)?([eE][-+]?[0-9]+)?$/;
+/** YAML 1.1's float of SnakeYAML's resolver, which Jackson follows: a mantissa with a digit, then an exponent. */
+const FRACTION = /^[-+]?(\.[0-9]+|[0-9_]+(\.[0-9_]*)?)([eE][-+]?[0-9]+)?$/;
+/** A float in base 60, such as 1:30.5, which YAML 1.1 resolves as a number and BigDecimal cannot read. */
+const SEXAGESIMAL_FRACTION = /^[-+]?[0-9][0-9_]*(:[0-5]?[0-9])+\.[0-9_]*$/;
 /** Jackson reads a decimal as BigDecimal, which holds no infinity and no NaN, so the file is refused. */
 const NOT_A_DECIMAL = /^[-+]?\.(inf|Inf|INF|nan|NaN|NAN)$/;
 
@@ -32,7 +35,7 @@ export const plainValueOf = (text: string): Json => {
   if (TRUES.has(text) || FALSES.has(text)) {
     return TRUES.has(text);
   }
-  if (NOT_A_DECIMAL.test(text)) {
+  if (NOT_A_DECIMAL.test(text) || SEXAGESIMAL_FRACTION.test(text)) {
     throw new UnreadableScalar(`'${text}' is no number that the Java build can hold`);
   }
   return integerOf(text) ?? fractionOf(text) ?? text;
@@ -53,8 +56,12 @@ const integerOf = (text: string): number | undefined => {
   return DECIMAL.test(text) ? Number(text.replaceAll("_", "")) : undefined;
 };
 
-const fractionOf = (text: string): number | undefined => {
-  const hasDigit = /[0-9]/.test(text);
-  const isFraction = text.includes(".") || /[eE]/.test(text);
-  return hasDigit && isFraction && FRACTION.test(text) ? Number(text.replaceAll("_", "")) : undefined;
-};
+const fractionOf = (text: string): number | undefined =>
+  isDecimal(text) && integerOf(text) === undefined ? Number(text.replaceAll("_", "")) : undefined;
+
+/** Whether a plain scalar is a decimal, such as 1.0 or 1e3, which Java holds as no whole number. */
+export const isDecimal = (text: string): boolean =>
+  /[0-9]/.test(text) &&
+  (text.includes(".") || /[eE]/.test(text)) &&
+  FRACTION.test(text) &&
+  integerOf(text) === undefined;

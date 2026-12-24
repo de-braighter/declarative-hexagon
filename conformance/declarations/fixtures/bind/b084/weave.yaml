@@ -1,0 +1,25 @@
+{
+  "openapi": "../../../../../example/versioned-renewal/openapi.yaml",
+  "rules": "../../../../../example/versioned-renewal/rules.yaml",
+  "pins": "../../../../../example/versioned-renewal/pins.json",
+  "context": {
+    "day": 99
+  },
+  "resources": {
+    "/contracts": {
+      "hooks": {
+        "usecase.beforeCreate": "check"
+      },
+      "ruleBindings": {
+        "check": {
+          "selector": "newAgreement",
+          "inputs": {
+            "day": "context.day",
+            "months": "proposed.months",
+            "pause": "proposed.pause"
+          }
+        }
+      }
+    }
+  }
+}
