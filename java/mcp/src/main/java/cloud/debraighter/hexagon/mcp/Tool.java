@@ -12,6 +12,7 @@ import com.fasterxml.jackson.databind.node.ObjectNode;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 import java.util.TreeMap;
 import java.util.stream.Collectors;
 
@@ -32,17 +33,18 @@ final class Tool {
   /** What the list of tools says about it. */
   final ObjectNode shown;
 
-  Tool(String name, Door.Offer offer) {
+  /** @param together the operations that are offered at the same path, with this one */
+  Tool(String name, Door.Offer offer, Set<Operation<?, ?>> together) {
     this.name = name;
     this.offer = offer;
-    shown = JSON.objectNode().put("name", name).put("description", description(offer));
+    shown = JSON.objectNode().put("name", name).put("description", description(offer, together));
     shown.set("inputSchema", schema(offer));
     shown.set("annotations", annotations(offer.operation()));
   }
 
   // What it does, in words.
 
-  private static String description(Door.Offer offer) {
+  private static String description(Door.Offer offer, Set<Operation<?, ?>> together) {
     Resource resource = offer.resource();
     Operation<?, ?> operation = offer.operation();
     List<String> words = new ArrayList<>();
@@ -58,14 +60,14 @@ final class Tool {
     } else if (operation == Operation.READ && versioned) {
       words.add("It also answers the version, which a change of the item needs.");
     }
-    if (operation == Operation.CREATE && !resource.operations().contains(Operation.DELETE)) {
+    if (operation == Operation.CREATE && !together.contains(Operation.DELETE)) {
       words.add("Nothing deletes it again, so create nothing only to try it out.");
     }
     // The same for everybody, so nobody learns here what others may do.
-    if (operation == Operation.LIST && resource.operations().stream().anyMatch(one -> !resource.access(one).open())) {
+    if (operation == Operation.LIST && together.stream().anyMatch(one -> !resource.access(one).open())) {
       words.add("What has no tool here does not exist, or this person may not do it.");
     }
-    if (versioned && operation.onItem && operation != Operation.READ) words.add("Read the item first, for its version.");
+    if (versioned && operation.onItem && operation != Operation.READ && together.contains(Operation.READ)) words.add("Read the item first, for its version.");
     return String.join(" ", words);
   }
 
@@ -192,7 +194,7 @@ final class Tool {
     if (offer.operation() == Operation.LIST) return calls.call(offer, null, arguments, null, person);
     // Whoever may not do it hears that first, and nothing about their arguments.
     if (offer.resource().access(offer.operation()).allows(person)) check(arguments);
-    return calls.call(offer, text(arguments, ID), (ObjectNode) arguments.get(VALUES), text(arguments, VERSION), person);
+    return calls.call(offer, text(arguments, ID), arguments.get(VALUES) instanceof ObjectNode values ? values : null, text(arguments, VERSION), person);
   }
 
   private void check(ObjectNode arguments) {

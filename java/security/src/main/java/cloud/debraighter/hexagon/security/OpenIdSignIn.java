@@ -78,7 +78,7 @@ public final class OpenIdSignIn implements SignIn {
   }
 
   /** The person as the provider has described it at the sign-in. */
-  private record Known(String name, Set<String> roles) implements Person {
+  private record Known(String id, String name, Set<String> roles) implements Person {
     @Override
     public boolean has(String role) {
       return roles.contains(role);
@@ -250,7 +250,7 @@ public final class OpenIdSignIn implements SignIn {
   }
 
   private Known known(Map<String, Object> claims) {
-    return new Known(name(claims), roles(claims));
+    return new Known(String.valueOf(claims.get("sub")), name(claims), roles(claims));
   }
 
   private static String name(Map<String, Object> claims) {

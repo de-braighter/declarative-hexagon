@@ -74,7 +74,7 @@ final class AccessTokens {
 
   private DefaultJWTProcessor<SecurityContext> checking(String audience) {
     var processor = new DefaultJWTProcessor<SecurityContext>();
-    processor.setJWSTypeVerifier(new DefaultJOSEObjectTypeVerifier<>(new JOSEObjectType("at+jwt"), JOSEObjectType.JWT, null));
+    processor.setJWSTypeVerifier(new DefaultJOSEObjectTypeVerifier<>(new JOSEObjectType("at+jwt"), new JOSEObjectType("application/at+jwt"), JOSEObjectType.JWT, null));
     processor.setJWSKeySelector(new JWSVerificationKeySelector<>(signatures, keys));
     processor.setJWTClaimsSetVerifier(new DefaultJWTClaimsVerifier<>(audience, new JWTClaimsSet.Builder().issuer(issuer).build(), Set.of("exp", "sub")) {
       @Override
@@ -93,7 +93,7 @@ final class AccessTokens {
   private static boolean isOfAPerson(JWTClaimsSet claims) {
     String subject = claims.getSubject();
     boolean itself = subject == null || subject.isBlank() || subject.endsWith("@clients")
-        || Stream.of("client_id", "azp", "appid").anyMatch(name -> subject.equals(claims.getClaim(name)));
+        || Stream.of("client_id", "azp", "appid", "oid").anyMatch(name -> subject.equals(claims.getClaim(name)));
     boolean said = "app".equals(claims.getClaim("idtyp")) || List.of("client-credentials", "client_credentials").contains(String.valueOf(claims.getClaim("gty")))
         || String.valueOf(claims.getClaim("preferred_username")).startsWith("service-account-");
     return !itself && !said;

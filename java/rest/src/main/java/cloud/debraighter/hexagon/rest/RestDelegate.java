@@ -187,7 +187,8 @@ public class RestDelegate extends Part {
   private static JsonSchema parameterSchema(Resource resource) {
     ObjectNode schema = JsonNodeFactory.instance.objectNode();
     ObjectNode properties = schema.putObject("properties");
-    resource.parameters().forEach((name, parameter) -> properties.set(name, parameter.path("schema")));
+    resource.parameters().forEach((name, parameter) -> properties.set(name,
+        parameter.path("schema") instanceof ObjectNode declared ? within64Bits(declared) : parameter.path("schema")));
     schema.set("components", resource.schema().path("components"));
     return compile(schema);
   }

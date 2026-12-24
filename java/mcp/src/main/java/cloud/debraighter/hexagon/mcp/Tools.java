@@ -2,6 +2,7 @@ package cloud.debraighter.hexagon.mcp;
 
 import cloud.debraighter.hexagon.Description;
 import cloud.debraighter.hexagon.Door;
+import cloud.debraighter.hexagon.Operation;
 import java.nio.charset.StandardCharsets;
 import java.security.MessageDigest;
 import java.security.NoSuchAlgorithmException;
@@ -9,6 +10,7 @@ import java.util.HexFormat;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 import java.util.function.Function;
 import java.util.stream.Collectors;
 
@@ -23,12 +25,14 @@ final class Tools {
   /** The tools by name, in the order of the application. */
   static Map<String, Tool> of(List<Door.Offer> offers) {
     Map<String, Long> wanted = offers.stream().collect(Collectors.groupingBy(Tools::name, Collectors.counting()));
+    Map<String, Set<Operation<?, ?>>> together = offers.stream()
+        .collect(Collectors.groupingBy(Door.Offer::path, Collectors.mapping(Door.Offer::operation, Collectors.toSet())));
     Map<String, Tool> tools = new LinkedHashMap<>();
     for (Door.Offer offer : offers) {
       String name = name(offer);
       // Whoever shares a name gets a mark, all of them. So a name never means another operation than before.
       if (wanted.get(name) > 1 || name.length() > LONGEST) name = marked(name, offer, other -> tools.containsKey(other) || wanted.containsKey(other));
-      tools.put(name, new Tool(name, offer));
+      tools.put(name, new Tool(name, offer, together.get(offer.path())));
     }
     return tools;
   }

@@ -254,7 +254,7 @@ public final class McpDoor implements Door {
   }
 
   private ObjectNode call(JsonNode parameters, Calls calls, Person person) throws Refused, IOException {
-    long wait = limit.wait(person == null ? "" : Objects.toString(person.name(), ""));
+    long wait = limit.wait(person == null ? "" : Objects.toString(person.id(), ""));
     if (wait > 0) {
       Refused refused = new Refused(429, NO_REQUEST, "Too many calls. Wait for " + wait + " seconds");
       refused.error.putObject("data").put("retryAfter", wait);
