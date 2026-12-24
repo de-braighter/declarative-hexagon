@@ -4,6 +4,7 @@ import {
   isDecimalAt,
   isTrueAt,
   type Json,
+  membersOf,
 } from "@de-braighter/hexagon-core";
 import { InvalidRule } from "../invalid.ts";
 import { Rational } from "../rational.ts";
@@ -79,8 +80,11 @@ export const integerAt = (value: Json | undefined, name: string, fallback: numbe
 };
 
 /** Whether the item schema of the entry names the property under `required`. */
-export function isRequiredIn(entry: Entry, property: string): boolean {
-  const required = jsonAt(entry.schema, "required");
+export const isRequiredIn = (entry: Entry, property: string): boolean => requires(entry.schema, property);
+
+/** Whether a schema names the property under `required`. */
+export function requires(schema: Json | undefined, property: string): boolean {
+  const required = jsonAt(schema, "required");
   return Array.isArray(required) && required.some((name: Json) => textOfJson(name) === property);
 }
 
@@ -103,6 +107,30 @@ export function kindOf(fact: Json): Kind {
 export function scalarAt(holder: Json | undefined, name: string): Value {
   const value = jsonAt(holder, name);
   return typeof value === "number" ? Rational.parse(textAt(holder, name)) : scalarOf(value);
+}
+
+/** The member of a holder as a rule takes it, as Java's RuleBinding.fact. A list or an object goes in as a whole. */
+export function factAt(holder: Json | undefined, name: string): Value {
+  const value = jsonAt(holder, name);
+  return Array.isArray(value) || isObject(value) ? insideOf(value) : scalarAt(holder, name);
+}
+
+/** A list or an object as a rule value; inside one, a null stays a null. */
+function insideOf(value: readonly Json[] | JsonObject): Value {
+  if (Array.isArray(value)) {
+    return value.map((element: Json, position) => innerValueOf(value, position, element));
+  }
+  return new Map(membersOf(value).map(([name, member]) => [name, innerValueOf(value, name, member)]));
+}
+
+function innerValueOf(holder: Json, key: string | number, value: Json): Value {
+  if (value === null) {
+    return null;
+  }
+  if (Array.isArray(value) || isObject(value)) {
+    return insideOf(value);
+  }
+  return typeof value === "number" ? Rational.parse(textAt(holder, key)) : scalarOf(value);
 }
 
 /** A scalar of the contract or the weave file as a rule value, as Java's RuleBinding.scalar reads it. */
