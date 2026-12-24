@@ -4,6 +4,7 @@ import {
   elementTextsOf,
   type Json,
   type Operation,
+  Operations,
   segmentOf,
 } from "@de-braighter/hexagon-core";
 import { require } from "../invalid.ts";
@@ -16,6 +17,36 @@ export interface Filling {
   readonly state: string | undefined;
   readonly transitions: ReadonlyMap<string, Action>;
   readonly createOutputs: ReadonlySet<string>;
+}
+
+/** Whether a client reaches each state without an action. On create the application gives the first one. */
+const isWritable = (entry: Entry, state: string | undefined): boolean =>
+  state !== undefined &&
+  entry.operations.has(Operations.update) &&
+  entry.properties.has(state) &&
+  !isBooleanAt(entry.properties.get(state), "readOnly");
+
+/** The actions that an item may have gone through when a rule before one of these actions is asked. */
+export function earlierActionsOf(
+  entry: Entry,
+  state: string | undefined,
+  transitions: ReadonlyMap<string, Action>,
+  actions: readonly Operation[],
+): ReadonlyMap<string, Action> {
+  if (actions.length === 0 || isWritable(entry, state)) {
+    return transitions;
+  }
+  const leading = new Set(actions.flatMap((action) => [...(transitions.get(segmentOf(action))?.from ?? [])]));
+  let count: number;
+  do {
+    count = leading.size;
+    for (const { from, to } of transitions.values()) {
+      for (const one of leading.has(to) ? from : []) {
+        leading.add(one);
+      }
+    }
+  } while (leading.size > count);
+  return new Map([...transitions].filter(([, { to }]) => leading.has(to)));
 }
 
 /** What a rule reads of the stored item must be there in every state in which it is asked. */
@@ -48,8 +79,7 @@ const startsWithin = (states: ReadonlySet<string>, transition: Action | undefine
 /** The states that an item reaches only with this property, because an action on the way there has set it. */
 function statesFilling({ entry, state, transitions }: Filling, property: string): ReadonlySet<string> {
   const schema = state === undefined ? undefined : entry.properties.get(state);
-  if (!isBooleanAt(schema, "readOnly")) {
-    // Whoever may write the state reaches each one without an action.
+  if (isWritable(entry, state)) {
     return new Set();
   }
   const states = new Set(elementTextsOf(jsonAt(schema, "enum")));

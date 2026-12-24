@@ -81,12 +81,13 @@ The base contract lies in `fixtures/bind/base/`; the versioned cases borrow `exa
 
 ### Amendment 5: lists in rules and rules before an action (2026-12-24)
 
-- **Why.** Java's `Rules.bind` changed: a rule may read a list, and it may stand before an action. `fit_cases.py` and `action_cases.py` write 68 cases for both, and nine answers of the earlier cases changed with the messages of Java: b005, b025, b032, b034, b097, b108, b116, b130 and b135.
+- **Why.** Java's `Rules.bind` changed: a rule may read a list, and it may stand before an action. `fit_cases.py` and `action_cases.py` write 73 cases for both, and nine answers of the earlier cases changed with the messages of Java: b005, b025, b032, b034, b097, b108, b116, b130 and b135.
   b116 was accepted before. Nothing fills its read-only source, so the start refuses it now; `action-filled-before` holds the source that is accepted.
 - **Order.** The first 60 answers were written by Java and reviewed before Node ran on them. A review of the code, by a reader who had not written it, then found the points below. Their cases were written with the fixes.
 - **G7, in both.** An action writes its input into the item as it came, but only the property was judged. A rule could meet a text longer than it takes, or a null behind two references (action-filled-longer, action-filled-null).
-- **G8, in both.** A state that a client may write is reached without the action that fills a property (action-filled-writable).
-- **G9, in both.** A length that is no whole number, or is beyond 32 bits, counted as a limit, although it limits no request (fit-length-text, b151). The answer of b151 changed for this reason.
+  Only an action that can come before the rule counts (action-filled-later, action-filled-again).
+- **G8, in both.** A state that a client may write is reached without the action that fills a property (action-filled-writable). It counts only where the contract has an update (action-filled-first-state).
+- **G9, in both.** A length that is no whole number, or is beyond 32 bits, counted as a limit, although it limits no request (fit-length-text, fit-length-fraction, b151). One written as `80.0` is whole and does limit it (fit-length-decimal). The answer of b151 changed for this reason.
 - **G10, in Java.** The order of the required fields of a rule changed with each start of the JVM, so the first problem of two did too (fit-none-required).
 - **G11, in Node.** A bound beyond 2^53 was read as a double (fit-long, fit-long-wider).
 - **The refusal** of a binding is part of the recorded model now, so a build that loses it fails.
