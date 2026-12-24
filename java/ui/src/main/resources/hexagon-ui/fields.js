@@ -81,8 +81,9 @@ export const listed = async (page, parameters = {}, offset = 0) => {
 
 export const has = (page, operation) => page.operations.includes(operation);
 export const isNumber = ({ schema }) => schema.type === "integer" || schema.type === "number";
-/** A page has no input for a list or an object. */
-export const isPlain = ({ schema }) => ["string", "integer", "number", "boolean"].includes(schema.type);
+const isPlain = ({ schema }) => ["string", "integer", "number", "boolean"].includes(schema.type);
+/** A list has fields if its entries are made of single values. There is no input for any other list or an object. */
+export const canEnter = (field) => isPlain(field) || Boolean(field.fields);
 
 /** The text that stands for the item with this id. The id itself, if the item is gone. */
 const nameOf = async (app, field, id) => {
@@ -105,6 +106,7 @@ export const textsOf = (app) => {
   return async (field, value) => {
     if (value === undefined || value === null) return "–";
     if (typeof value === "boolean") return value ? "Yes" : "No";
+    if (field.fields && Array.isArray(value)) return String(value.length);
     if (typeof value === "object") return JSON.stringify(value);
     if (!field.from) return String(value);
     const key = `${field.from}/${value}`;
@@ -230,6 +232,199 @@ export const complaint = (refused, renew) => [
 
 let count = 0;
 
+/** The messages of a refusal, and whether there are any. */
+const tell = (problem, errors) => {
+  problem.textContent = errors.map((error) => error.message).join(". ");
+  return errors.length > 0;
+};
+
+/**
+ * One value in a form.
+ * @param within the id of the words that a field belongs to, because every entry of a list has the same fields
+ */
+const partOf = async (app, field, value, search, within) => {
+  const id = `field-${(count += 1)}`;
+  const attributes = {
+    id,
+    name: field.name,
+    "aria-required": !search && field.required ? "true" : undefined,
+    "aria-labelledby": within && `${within} ${id}-label`,
+    "aria-describedby": `${id}-hint ${id}-problem`,
+  };
+  const [control, shown] = await controlOf(app, field, attributes, value ?? undefined, search);
+  const problem = element("p", { class: "problem", id: `${id}-problem` });
+  const optional =
+    !search &&
+    !field.required &&
+    field.schema.type !== "boolean" &&
+    element("span", { class: "optional" }, " (optional)");
+  const hint = field.schema.description && element("p", { class: "hint", id: `${id}-hint` }, field.schema.description);
+  return {
+    field,
+    value: () => valueOf(field, control),
+    show: (errors) => {
+      if (tell(problem, errors)) control.setAttribute("aria-invalid", "true");
+      else control.removeAttribute("aria-invalid");
+    },
+    shown: element(
+      "div",
+      { class: "field" },
+      element("label", { for: id, id: `${id}-label` }, field.label, optional),
+      hint,
+      shown,
+      problem,
+    ),
+  };
+};
+
+/** The way to a place inside a list, such as ["1", "quantity"] for /lines/1/quantity. */
+const wayTo = ({ at }) =>
+  (at ?? "")
+    .split("/")
+    .slice(2)
+    .map((name) => name.replaceAll("~1", "/").replaceAll("~0", "~"));
+
+/** A list in a form: a group of fields for each entry, with buttons to add and to remove one. */
+const listOf = async (app, field, given) => {
+  const id = `field-${(count += 1)}`,
+    name = field.entry.toLowerCase();
+  const rows = [],
+    entries = element("div", { class: "entries" });
+  const problem = element("p", { class: "problem", id: `${id}-problem` });
+  const add = element("button", { type: "button", onclick: () => more() }, `Add ${name}`);
+  const number = () =>
+    rows.forEach((row, at) => {
+      row.words.textContent = `${field.entry} ${at + 1}`;
+      row.remove.textContent = `Remove ${name} ${at + 1}`;
+    });
+  /** What an entry holds beside its fields stays with it. */
+  const rowOf = async (entry) => {
+    const words = element("legend", { id: `field-${(count += 1)}` });
+    const parts = await Promise.all(field.fields.map((one) => partOf(app, one, entry[one.name], false, words.id)));
+    const row = { entry, words, parts };
+    row.remove = element("button", { type: "button", onclick: () => less(row) });
+    row.shown = element(
+      "fieldset",
+      { class: "entry" },
+      words,
+      parts.map(({ shown }) => shown),
+      row.remove,
+    );
+    return row;
+  };
+  const place = (row) => {
+    rows.push(row);
+    entries.append(row.shown);
+    number();
+  };
+  const more = async () => {
+    const row = await rowOf({});
+    place(row);
+    row.shown.querySelector("input, select").focus();
+  };
+  const less = (row) => {
+    const at = rows.indexOf(row);
+    rows.splice(at, 1);
+    row.shown.remove();
+    number();
+    (rows[at] ?? rows[at - 1])?.remove.focus();
+    if (rows.length === 0) add.focus();
+  };
+  // A list that has to be there begins with a first entry to fill in.
+  for (const row of await Promise.all((given ?? (field.required ? [{}] : [])).map(rowOf))) place(row);
+  const entered = (row, at) => {
+    const known = new Set(field.fields.map((one) => one.name));
+    const values = row.parts.map((part) => {
+      try {
+        return [part.field.name, part.value()];
+      } catch (error) {
+        const place = `/${field.name}/${at}/${part.field.name}`;
+        throw new Refused(
+          "",
+          error.errors.map(({ message }) => ({ property: field.name, message, at: place })),
+        );
+      }
+    });
+    return Object.fromEntries([
+      ...Object.entries(row.entry).filter(([one]) => !known.has(one)),
+      ...values.filter(([, value]) => value !== undefined),
+    ]);
+  };
+  const optional = !field.required && element("span", { class: "optional" }, " (optional)");
+  const hint = field.schema.description && element("p", { class: "hint", id: `${id}-hint` }, field.schema.description);
+  const shown = element(
+    "fieldset",
+    { class: "list", "aria-describedby": `${id}-hint ${id}-problem`, tabindex: -1 },
+    element("legend", {}, field.label, optional),
+    hint,
+    entries,
+    problem,
+    add,
+  );
+  return {
+    field,
+    shown,
+    // None is something else than an empty list.
+    value: () => (rows.length === 0 && given === undefined && !field.required ? undefined : rows.map(entered)),
+    show: (errors) => {
+      const left = new Set(errors);
+      rows.forEach((row, at) =>
+        row.parts.forEach((part) => {
+          const mine = errors.filter((error) => {
+            const [entry, one] = wayTo(error);
+            return entry === String(at) && one === part.field.name;
+          });
+          mine.forEach((error) => left.delete(error));
+          part.show(mine);
+        }),
+      );
+      const others = [...left].map((error) => {
+        const [entry] = wayTo(error);
+        return entry === undefined ? error : { message: `${field.entry} ${Number(entry) + 1} ${error.message}` };
+      });
+      if (tell(problem, others)) shown.setAttribute("aria-invalid", "true");
+      else shown.removeAttribute("aria-invalid");
+    },
+  };
+};
+
+/** A list to read: a table with a row for each entry. */
+export const tableOf = async (field, value, text) =>
+  element(
+    "div",
+    { class: "scroll", tabindex: 0, role: "region", "aria-label": field.label },
+    element(
+      "table",
+      {},
+      element(
+        "thead",
+        {},
+        element(
+          "tr",
+          {},
+          field.fields.map((one) => element("th", { scope: "col", class: isNumber(one) && "number" }, one.label)),
+        ),
+      ),
+      element(
+        "tbody",
+        {},
+        await Promise.all(
+          value.map(async (entry) =>
+            element(
+              "tr",
+              {},
+              await Promise.all(
+                field.fields.map(async (one) =>
+                  element("td", { class: isNumber(one) && "number" }, await text(one, entry[one.name])),
+                ),
+              ),
+            ),
+          ),
+        ),
+      ),
+    ),
+  );
+
 /**
  * A form that asks the application and shows what it refuses at the field. The browser checks nothing by
  * itself, so there is one source for every message.
@@ -237,53 +432,22 @@ let count = 0;
  */
 export const formOf = async ({ app, fields, values = {}, verb, submit, renew, search = false, tools = [] }) => {
   const parts = await Promise.all(
-    fields.filter(isPlain).map(async (field) => {
-      const id = `field-${(count += 1)}`;
-      const attributes = {
-        id,
-        name: field.name,
-        "aria-required": !search && field.required ? "true" : undefined,
-        "aria-describedby": `${id}-hint ${id}-problem`,
-      };
-      const [control, shown] = await controlOf(app, field, attributes, values[field.name] ?? undefined, search);
-      const problem = element("p", { class: "problem", id: `${id}-problem` });
-      const optional =
-        !search &&
-        !field.required &&
-        field.schema.type !== "boolean" &&
-        element("span", { class: "optional" }, " (optional)");
-      const hint =
-        field.schema.description && element("p", { class: "hint", id: `${id}-hint` }, field.schema.description);
-      return {
-        field,
-        control,
-        problem,
-        shown: element(
-          "div",
-          { class: "field" },
-          element("label", { for: id }, field.label, optional),
-          hint,
-          shown,
-          problem,
-        ),
-      };
-    }),
+    fields
+      .filter(canEnter)
+      .map((field) =>
+        field.fields ? listOf(app, field, values[field.name]) : partOf(app, field, values[field.name], search),
+      ),
   );
   const general = element("p", { class: "problem", role: "alert" });
   const show = (refused) => {
     const elsewhere = refused.errors.filter((error) => !parts.some(({ field }) => field.name === error.property));
-    parts.forEach(({ field, control, problem }) => {
-      const mine = refused.errors.filter((error) => error.property === field.name).map((error) => error.message);
-      problem.textContent = mine.join(". ");
-      if (mine.length) control.setAttribute("aria-invalid", "true");
-      else control.removeAttribute("aria-invalid");
-    });
+    parts.forEach((part) => part.show(refused.errors.filter((error) => error.property === part.field.name)));
     const message =
       refused.errors.length === 0
         ? complaint(refused, renew)
         : [elsewhere.map((error) => `${error.property}: ${error.message}`).join(". ")];
     general.replaceChildren(...message.filter(Boolean));
-    parts.find(({ control }) => control.hasAttribute("aria-invalid"))?.control.focus();
+    form.querySelector("[aria-invalid]")?.focus();
   };
   let busy = false;
   const onsubmit = async (event) => {
@@ -291,7 +455,7 @@ export const formOf = async ({ app, fields, values = {}, verb, submit, renew, se
     if (busy) return;
     busy = true;
     try {
-      const given = parts.map(({ field, control }) => [field.name, valueOf(field, control)]);
+      const given = parts.map(({ field, value }) => [field.name, value()]);
       show(new Refused(""));
       await submit(Object.fromEntries(given.filter(([, value]) => value !== undefined)));
     } catch (error) {
@@ -301,11 +465,12 @@ export const formOf = async ({ app, fields, values = {}, verb, submit, renew, se
       busy = false;
     }
   };
-  return element(
+  const form = element(
     "form",
     { novalidate: true, class: search ? "search" : undefined, role: search ? "search" : undefined, onsubmit },
     parts.map(({ shown }) => shown),
     general,
     element("div", { class: "tools" }, element("button", { class: search ? undefined : "main" }, verb), tools),
   );
+  return form;
 };

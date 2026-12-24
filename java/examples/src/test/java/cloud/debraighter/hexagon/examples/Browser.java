@@ -194,6 +194,21 @@ final class Browser implements AutoCloseable {
       return new Thing(call(session, "DOM.getDocument", "depth", 0).path("root").get("backendNodeId").asInt(), null);
     }
 
+    /** One key, where the page has the focus. */
+    void press(String key, int code) {
+      ObjectNode sent = JSON.createObjectNode().put("key", key).put("code", key).put("windowsVirtualKeyCode", code);
+      if (key.equals("Enter")) sent.put("text", "\r");
+      for (String type : List.of("keyDown", "keyUp")) {
+        JsonNode answer = sent(session, "Input.dispatchKeyEvent", sent.deepCopy().put("type", type)).orTimeout(20, TimeUnit.SECONDS).join();
+        if (answer.has("error")) throw new AssertionError(answer.toString());
+      }
+    }
+
+    /** Writes where the page has the focus. */
+    void write(String text) {
+      call(session, "Input.insertText", "text", text);
+    }
+
     /** A thing as somebody finds it who does not see the page: by its role and its name. */
     final class Thing {
       private final int node;

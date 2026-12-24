@@ -63,6 +63,15 @@
         "show": {
           "description": "The property of the other item that stands for it. Default: its first text.",
           "$ref": "#/$defs/text"
+        },
+        "entry": {
+          "description": "The words for one entry of a list of objects. Default: the name of its schema in words.",
+          "$ref": "#/$defs/text"
+        },
+        "fields": {
+          "description": "The differences of single values in the entries of a list, by name.",
+          "type": "object",
+          "additionalProperties": { "$ref": "#/$defs/field" }
         }
       }
     },
