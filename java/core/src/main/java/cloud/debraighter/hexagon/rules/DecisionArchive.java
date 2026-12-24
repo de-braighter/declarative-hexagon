@@ -27,15 +27,19 @@ public final class DecisionArchive {
     return new DecisionArchive(directory);
   }
 
-  /** Persist the release sources and the exact facts and result. Returns the evidence identifier. */
+  /**
+   * Persist the release sources and the exact facts and result. Returns the evidence identifier. Evidence that a read
+   * would refuse is refused before anything is written, so no record names evidence that an audit cannot open
+   * (ARCHIVE.md C1).
+   */
   public String record(String release, Map<String, String> documents, String selector,
       Map<String, ?> facts, Object result, Map<String, String> inputs, String allow, Map<String, String> store) {
+    String sources = ExactValues.encode(documents);
+    String contents = entry(release, hash(sources), selector, facts, result, inputs, allow, store);
+    String id = hash(contents);
+    requireReadable(id, contents, sources);
     try {
-      String sources = ExactValues.encode(documents);
-      String documentId = hash(sources);
-      save(directory.resolve("releases"), documentId, sources);
-      String contents = entry(release, documentId, selector, facts, result, inputs, allow, store);
-      String id = hash(contents);
+      save(directory.resolve("releases"), hash(sources), sources);
       save(directory.resolve("decisions"), id, contents);
       return id;
     } catch (IOException failure) {
@@ -43,10 +47,19 @@ public final class DecisionArchive {
     }
   }
 
-  /** Compute the evidence ID without writing, including for independent startup examples. */
+  /** Compute the evidence ID without writing, including for independent startup examples; refuses as a record does. */
   public static String identify(String release, Map<String, String> documents, String selector,
       Map<String, ?> facts, Object result, Map<String, String> inputs, String allow, Map<String, String> store) {
-    return hash(entry(release, documentId(documents), selector, facts, result, inputs, allow, store));
+    String sources = ExactValues.encode(documents);
+    String contents = entry(release, hash(sources), selector, facts, result, inputs, allow, store);
+    String id = hash(contents);
+    requireReadable(id, contents, sources);
+    return id;
+  }
+
+  private static void requireReadable(String id, String contents, String sources) {
+    Map<String, Object> entry = object(ExactValues.decode(contents));
+    evidenceOf(id, entry, object(ExactValues.decode(sources)));
   }
 
   private static String entry(String release, String documentId, String selector, Map<String, ?> facts,
@@ -89,10 +102,21 @@ public final class DecisionArchive {
     }
     String documentId = text(entry, "documents");
     Map<String, Object> sourceValues = object(ExactValues.decode(readVerified(directory.resolve("releases"), documentId)));
+    return evidenceOf(id, entry, sourceValues);
+  }
+
+  private static Evidence evidenceOf(String id, Map<String, Object> entry, Map<String, Object> sourceValues) {
     Map<String, String> documents = strings(sourceValues);
     return new Evidence(id, text(entry, "release"), documents, text(entry, "selector"),
-        object(entry.get("facts")), entry.get("result"), strings(object(entry.get("inputs"))), (String) entry.get("allow"),
+        object(entry.get("facts")), entry.get("result"), strings(object(entry.get("inputs"))), allow(entry),
         strings(object(entry.get("store"))));
+  }
+
+  /** An allow of another kind is refused by its name, as every other member is (ARCHIVE.md C2). */
+  private static String allow(Map<String, Object> entry) {
+    Object allow = entry.get("allow");
+    if (allow != null && !(allow instanceof String)) throw new IllegalArgumentException("Invalid archive property allow");
+    return (String) allow;
   }
 
   public record Evidence(String id, String release, Map<String, String> documents, String selector,

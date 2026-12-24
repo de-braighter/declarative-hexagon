@@ -8,6 +8,18 @@ export {
   type Refusal,
   Stage,
 } from "./answer.ts";
+export {
+  ArchiveRefusal,
+  type Decision,
+  decisionsOf,
+  documentIdOf,
+  type Evidence,
+  identifierOf,
+  readDecision,
+  recordDecision,
+  withEvidence,
+} from "./archive.ts";
+export { type ArchiveFiles, directoryFiles } from "./archive-files.ts";
 export { compile } from "./compile.ts";
 export {
   type Composition,
@@ -32,6 +44,7 @@ export {
   Rational,
   RoundingMode,
 } from "./rational.ts";
+export { type Replay, replayDecision, selectedOf } from "./replay.ts";
 export { run } from "./run.ts";
 export { schemaTypesOf } from "./schemas.ts";
 export {
