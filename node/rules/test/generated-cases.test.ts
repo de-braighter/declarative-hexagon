@@ -1,6 +1,14 @@
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
-import { differencesOf, documentsText, frozenHashOf, generatedText, hashOf } from "./generated-cases.ts";
+import {
+  boundsText,
+  differencesOf,
+  documentsText,
+  frozenBoundsHashOf,
+  frozenHashOf,
+  generatedText,
+  hashOf,
+} from "./generated-cases.ts";
 
 const GENERATED_CASES = 5000;
 const frozenHash = frozenHashOf();
@@ -15,6 +23,23 @@ describe("the generated cases of the rules", { skip: frozenHash === null ? "not 
   });
 
   it("answers every generated case as the oracle does, each within its time", () => {
+    assert.deepEqual(differencesOf(text), []);
+  });
+});
+
+const BOUNDS_CASES = 352;
+const frozenBoundsHash = frozenBoundsHashOf();
+
+// The cases of the bounds must not run before BOUNDS.md freezes them (section 4).
+describe("the cases of the bounds of work", { skip: frozenBoundsHash === null ? "not frozen yet" : false }, () => {
+  const text = boundsText();
+
+  it("reads the file that the amendment froze", () => {
+    assert.equal(hashOf(text), frozenBoundsHash);
+    assert.equal(text.split("\n").filter((line) => line.length > 0).length, BOUNDS_CASES);
+  });
+
+  it("answers every case of the bounds as the oracle does, each within its time", () => {
     assert.deepEqual(differencesOf(text), []);
   });
 });

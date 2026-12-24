@@ -10,7 +10,7 @@ import {
   type YAMLSeq,
 } from "yaml";
 import { InvalidRule, require } from "./invalid.ts";
-import { checkSource, MAX_COLLECTION_ALIASES } from "./source.ts";
+import { checkSource, MAX_COLLECTION_ALIASES, MAX_COLLECTION_NESTING } from "./source.ts";
 
 /** A YAML document as Java's RuleYaml reads it: every scalar stays text, aliases are expanded. */
 export type Data = string | readonly Data[] | ReadonlyMap<string, Data>;
@@ -59,17 +59,25 @@ function checkScalars(document: Document, source: string): void {
       const [start, end] = node.range ?? [0, 0];
       require(!isFlowScalar(node) || !/[\r\n]/.test(source.slice(start, end)), "a scalar over several lines");
     },
-    Map(_key, node) {
+    Map(_key, node, path) {
       checkFlowChildren(node, source);
+      checkNesting(path);
     },
-    Seq(_key, node) {
+    Seq(_key, node, path) {
       checkFlowChildren(node, source);
+      checkNesting(path);
     },
     Alias(_key, node) {
       aliases += isScalar(node.resolve(document)) ? 0 : 1;
     },
   });
   require(aliases <= MAX_COLLECTION_ALIASES, `more than ${MAX_COLLECTION_ALIASES} aliases to collections`);
+}
+
+/** Refuses collections nested deeper than SnakeYAML's default admits, as Java reads them (BOUNDS.md, §3.3). */
+function checkNesting(ancestors: readonly unknown[]): void {
+  const depth = ancestors.filter(isCollection).length + 1;
+  require(depth <= MAX_COLLECTION_NESTING, `collections nested deeper than ${MAX_COLLECTION_NESTING} levels`);
 }
 
 /** Refuses a flow collection over several lines, which YAML 1.1 and 1.2 indent apart. */

@@ -17,6 +17,7 @@ import { expectedTextOf, RULES, rowOf, textAt } from "./shared-cases.ts";
 export const MILLISECONDS_PER_CASE = 2000;
 
 const FROZEN_HASH = /sha256 of `generated\.jsonl` is `([0-9a-f]{64})`/;
+const FROZEN_BOUNDS_HASH = /sha256 of `bounds\.jsonl` is `([0-9a-f]{64})`/;
 
 /** One generated case, as conformance/rules/generator writes it. */
 interface GeneratedLine {
@@ -74,6 +75,13 @@ export function frozenHashOf(): string | null {
 }
 
 export const generatedText = (): string => readFileSync(`${RULES}generated.jsonl`, "utf8");
+
+/** The sha256 that the first amendment of BOUNDS.md freezes, or null before the freeze. */
+export function frozenBoundsHashOf(): string | null {
+  return FROZEN_BOUNDS_HASH.exec(readFileSync(`${RULES}BOUNDS.md`, "utf8"))?.[1] ?? null;
+}
+
+export const boundsText = (): string => readFileSync(`${RULES}bounds.jsonl`, "utf8");
 
 /** The hand-written documents at the edges of the subset of YAML, in the form of the generated cases. */
 export const documentsText = (): string => readFileSync(`${RULES}documents.jsonl`, "utf8");

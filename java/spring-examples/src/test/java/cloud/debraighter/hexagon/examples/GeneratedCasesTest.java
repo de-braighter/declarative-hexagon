@@ -16,6 +16,11 @@ import java.util.ArrayList;
 import java.util.HexFormat;
 import java.util.List;
 import java.util.Map;
+import java.util.concurrent.Callable;
+import java.util.concurrent.ExecutorService;
+import java.util.concurrent.Executors;
+import java.util.concurrent.TimeUnit;
+import java.util.concurrent.TimeoutException;
 import java.util.regex.Pattern;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
@@ -25,11 +30,16 @@ import static org.junit.jupiter.api.Assumptions.assumeTrue;
 import static cloud.debraighter.hexagon.examples.GeneratedRules.*;
 import static cloud.debraighter.hexagon.examples.RuleExampleData.*;
 
-/** Runs the 5,000 generated cases of conformance/rules/LAWS.md in the interpreter and in generated Java. */
+/** Runs the generated cases of LAWS.md and BOUNDS.md in conformance/rules, in the interpreter and in generated Java. */
 class GeneratedCasesTest {
   private static final String PACKAGE = "generated.cases";
   private static final int GENERATED_CASES = 5000;
   private static final int SHARED_DOCUMENTS = 31;
+  private static final int BOUNDS_CASES = 352;
+  private static final Pattern FROZEN_BOUNDS_HASH = Pattern.compile("sha256 of `bounds\\.jsonl` is `([0-9a-f]{64})`");
+  // A case that hangs is stopped and counted as a difference (BOUNDS.md, section 5).
+  private static final long SECONDS_BEFORE_A_CASE_IS_STOPPED = 10;
+  private static final ExecutorService WATCHDOG = Executors.newCachedThreadPool(GeneratedCasesTest::daemonOf);
   private static final long NANOSECONDS_PER_CASE = 2_000_000_000L;
   private static final Pattern FROZEN_HASH = Pattern.compile("sha256 of `generated\\.jsonl` is `([0-9a-f]{64})`");
   private static final int LONGEST_NUMBER_TEXT = 1_000_000;
@@ -45,8 +55,14 @@ class GeneratedCasesTest {
     return reader;
   }
 
-  /** One case read from generated.jsonl, with its plan when its document compiles. */
-  private record Generated(JsonNode row, Kernel.Plan plan, String writeFailure) {
+  private static Thread daemonOf(Runnable work) {
+    Thread thread = new Thread(work, "generated case");
+    thread.setDaemon(true);
+    return thread;
+  }
+
+  /** One case read from a file of generated cases, with its plan when its document compiles. */
+  private record Generated(JsonNode row, Kernel.Plan plan, String writeFailure, long compileNanoseconds) {
     String id() { return row.required("id").asText(); }
   }
 
@@ -58,16 +74,28 @@ class GeneratedCasesTest {
     byte[] text = Files.readAllBytes(FIXTURES.resolve("generated.jsonl"));
     assertEquals(frozen.group(1), HexFormat.of().formatHex(MessageDigest.getInstance("SHA-256").digest(text)));
 
-    assertNoDifferences(new String(text, StandardCharsets.UTF_8).lines().toList(), GENERATED_CASES);
+    assertNoDifferences(new String(text, StandardCharsets.UTF_8).lines().toList(), GENERATED_CASES, false);
+  }
+
+  @Test
+  void bothPathsAnswerEveryCaseOfTheBoundsAsTheOracle() throws Exception {
+    // The cases must not run before BOUNDS.md freezes them (section 4), so the test waits for the amendment.
+    var frozen = FROZEN_BOUNDS_HASH.matcher(Files.readString(FIXTURES.resolve("BOUNDS.md")));
+    assumeTrue(frozen.find(), "the cases of the bounds are not frozen yet");
+    byte[] text = Files.readAllBytes(FIXTURES.resolve("bounds.jsonl"));
+    assertEquals(frozen.group(1), HexFormat.of().formatHex(MessageDigest.getInstance("SHA-256").digest(text)));
+    assertNoDifferences(new String(text, StandardCharsets.UTF_8).lines().toList(), BOUNDS_CASES, true);
   }
 
   @Test
   void bothPathsAnswerTheSharedDocumentsAtTheEdgesOfYaml() throws Exception {
-    assertNoDifferences(Files.readAllLines(FIXTURES.resolve("documents.jsonl")), SHARED_DOCUMENTS);
+    assertNoDifferences(Files.readAllLines(FIXTURES.resolve("documents.jsonl")), SHARED_DOCUMENTS, false);
   }
 
-  private void assertNoDifferences(List<String> lines, int count) throws Exception {
-    List<Generated> cases = compileAll(lines);
+  // The time of a case of LAWS.md counts its run, as the run of that file measured it; BOUNDS.md section 5 counts the
+  // reading of its document too.
+  private void assertNoDifferences(List<String> lines, int count, boolean countsCompile) throws Exception {
+    List<Generated> cases = compileAll(lines, countsCompile);
     assertEquals(count, cases.size());
     try (var loader = compile(directory.resolve("sources"), directory)) {
       List<String> differences = new ArrayList<>();
@@ -83,17 +111,21 @@ class GeneratedCasesTest {
     return pad == null ? document : document.replace("@pad@", pad.required("text").asText().repeat(pad.required("times").asInt()));
   }
 
-  private List<Generated> compileAll(List<String> lines) throws Exception {
+  private List<Generated> compileAll(List<String> lines, boolean countsCompile) throws Exception {
     List<Generated> cases = new ArrayList<>();
     Path sources = Files.createDirectories(directory.resolve("sources"));
     for (String line : lines) {
       JsonNode row = READER.readTree(line);
       Path file = Files.writeString(directory.resolve("case.yaml"), documentOf(row));
+      long started = System.nanoTime();
       try {
-        Kernel.Plan plan = RuleCompiler.compile(file).get(row.required("rule").asText());
-        cases.add(new Generated(row, plan, writeFailureOf(plan, row.required("id").asText(), sources)));
+        Kernel.Plan plan = stoppedAfterTenSeconds(() -> RuleCompiler.compile(file).get(row.required("rule").asText()));
+        long compiled = countsCompile ? System.nanoTime() - started : 0;
+        cases.add(new Generated(row, plan, writeFailureOf(plan, row.required("id").asText(), sources), compiled));
       } catch (IllegalArgumentException refusal) {
-        cases.add(new Generated(row, null, null));
+        cases.add(new Generated(row, null, null, countsCompile ? System.nanoTime() - started : 0));
+      } catch (RuntimeException | StackOverflowError | TimeoutException failure) {
+        cases.add(new Generated(row, null, "crash at compile: " + failure, System.nanoTime() - started));
       }
     }
     return cases;
@@ -112,7 +144,8 @@ class GeneratedCasesTest {
   private static List<String> differencesOf(Generated generated, ClassLoader loader) throws Exception {
     String expected = expectedOf(generated.row());
     if (generated.plan() == null) {
-      String answered = "invalid at compile";
+      String answered = generated.writeFailure() == null ? "invalid at compile" : generated.writeFailure();
+      if (generated.compileNanoseconds() > NANOSECONDS_PER_CASE) answered += ", late";
       return expected.equals(answered) ? List.of() : List.of(differenceOf(generated, "both", expected, answered));
     }
     Map<String, Object> facts = READER.convertValue(generated.row().required("facts"), FACTS);
@@ -133,13 +166,30 @@ class GeneratedCasesTest {
       throws Exception {
     long started = System.nanoTime();
     String answered = answeredOf(run);
-    if (System.nanoTime() - started > NANOSECONDS_PER_CASE) answered += ", late";
+    long taken = System.nanoTime() - started + generated.compileNanoseconds();
+    if (taken > NANOSECONDS_PER_CASE) answered += ", late";
     if (!expected.equals(answered)) differences.add(differenceOf(generated, path, expected, answered));
+  }
+
+  /** The value of work, or a timeout after ten seconds, when the thread that runs it is left behind. */
+  private static <Value> Value stoppedAfterTenSeconds(Callable<Value> work) throws Exception {
+    var future = WATCHDOG.submit(work);
+    try {
+      return future.get(SECONDS_BEFORE_A_CASE_IS_STOPPED, TimeUnit.SECONDS);
+    } catch (java.util.concurrent.ExecutionException failure) {
+      if (failure.getCause() instanceof Exception exception) throw exception;
+      if (failure.getCause() instanceof Error error) throw error;
+      throw failure;
+    } finally {
+      future.cancel(true);
+    }
   }
 
   private static String answeredOf(Run run) throws Exception {
     try {
-      return JSON.writeValueAsString(canonical(run.value()));
+      return JSON.writeValueAsString(canonical(stoppedAfterTenSeconds(run::value)));
+    } catch (TimeoutException hung) {
+      return "crash: stopped after " + SECONDS_BEFORE_A_CASE_IS_STOPPED + " seconds";
     } catch (IllegalArgumentException refusal) {
       return "invalid at evaluate";
     } catch (InvocationTargetException failure) {

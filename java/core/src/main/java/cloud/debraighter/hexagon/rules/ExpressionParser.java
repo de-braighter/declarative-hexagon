@@ -9,6 +9,7 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
+import java.util.function.Supplier;
 
 /** Parses the closed expression syntax and checks operands before they reach the runtime. */
 final class ExpressionParser {
@@ -17,19 +18,34 @@ final class ExpressionParser {
   private static final Type NUMBER_TYPE = Type.scalar(NUMBER);
   private static final Type BOOL_TYPE = Type.scalar(BOOLEAN);
   private static final Type STRING_TYPE = Type.scalar(STRING);
+  /** The most levels of one expression text, as BOUNDS.md defines them (W2). */
+  static final int MAX_DEPTH = 200;
+  private static final String DEEPER = "expression deeper than " + MAX_DEPTH + " levels";
+  private static final String ARGUMENT = "x";
   private final List<Token> tokens;
   private final Map<String, Expr> scope;
   private final Map<String, String> templates;
+  /** Inside a template's body, the depth of the call's argument, which x stands for; 1 elsewhere. */
+  private final int argumentDepth;
   private int position;
+  private int nesting;
+  private int last;
+  private int argumentReads;
 
   private enum Tag { NAME, NUMBER, STRING, SYMBOL, END }
   private record Token(Tag tag, String text) {}
 
-  private ExpressionParser(String text, Map<String, Expr> scope, Map<String, String> templates) {
+  private ExpressionParser(String text, Map<String, Expr> scope, Map<String, String> templates, int argumentDepth,
+      int nesting) {
     tokens = lex(text);
     this.scope = scope;
     this.templates = templates;
+    this.argumentDepth = argumentDepth;
+    this.nesting = nesting;
   }
+
+  /** An expression with the depth of its text and how often it reads x. */
+  private record Parsed(Expr expr, int depth, int argumentReads) {}
 
   static void checkName(String name) {
     require(name.matches("[A-Za-z_][A-Za-z0-9_]*") && !KEYWORDS.contains(name)
@@ -38,41 +54,76 @@ final class ExpressionParser {
   }
 
   static Expr parse(String text, Map<String, Expr> scope, Map<String, String> templates) {
+    return parsed(text, scope, templates, 1, 0).expr();
+  }
+
+  private static Parsed parsed(String text, Map<String, Expr> scope, Map<String, String> templates, int argumentDepth,
+      int nesting) {
     try {
-      ExpressionParser parser = new ExpressionParser(text, scope, templates);
+      ExpressionParser parser = new ExpressionParser(text, scope, templates, argumentDepth, nesting);
       Expr value = parser.conditional();
       require(parser.peek().tag == Tag.END, "unexpected token '" + parser.peek().text + "'");
-      return value;
+      return new Parsed(value, parser.last, parser.argumentReads);
     } catch (IllegalArgumentException failure) {
       throw new IllegalArgumentException("invalid expression '" + text + "': " + failure.getMessage(), failure);
     }
   }
 
+  /** Records the depth of the form just read, and refuses it past the bound (BOUNDS.md, W2). */
+  private void measure(int depth) {
+    require(depth <= MAX_DEPTH, DEEPER);
+    last = depth;
+  }
+
+  // Each level adds at least one to the depth of the whole text, so a nesting past the bound refuses the text
+  // early, before the stack can overflow.
+  private Expr descend(Supplier<Expr> read) {
+    nesting++;
+    require(nesting <= MAX_DEPTH, DEEPER);
+    Expr value = read.get();
+    nesting--;
+    return value;
+  }
+
   private Expr conditional() {
     Expr yes = disjunction();
     if (!take("if")) return yes;
+    int yesDepth = last;
     Expr test = disjunction();
+    int testDepth = last;
     expect("else");
-    Expr no = conditional();
+    Expr no = descend(this::conditional);
+    measure(1 + Math.max(Math.max(yesDepth, testDepth), last));
     require(test.type().kind() == BOOLEAN && yes.type().sameShape(no.type()), "incompatible conditional branches");
     return expression("if", RuleTypes.branches(yes.type(), no.type()), null, test, yes, no);
   }
 
   private Expr disjunction() {
     Expr left = conjunction();
-    while (take("or")) left = booleanPair("or", left, conjunction());
+    int depth = last;
+    while (take("or")) {
+      left = booleanPair("or", left, conjunction());
+      depth = 1 + Math.max(depth, last);
+      measure(depth);
+    }
     return left;
   }
 
   private Expr conjunction() {
     Expr left = negation();
-    while (take("and")) left = booleanPair("and", left, negation());
+    int depth = last;
+    while (take("and")) {
+      left = booleanPair("and", left, negation());
+      depth = 1 + Math.max(depth, last);
+      measure(depth);
+    }
     return left;
   }
 
   private Expr negation() {
     if (!take("not")) return comparison();
-    Expr argument = negation();
+    Expr argument = descend(this::negation);
+    measure(last + 1);
     require(argument.type().kind() == BOOLEAN, "not requires boolean");
     return expression("not", BOOL_TYPE, null, argument);
   }
@@ -81,8 +132,10 @@ final class ExpressionParser {
     Expr left = addition();
     String op = peek().text;
     if (peek().tag != Tag.SYMBOL || !Set.of("<", "<=", ">", ">=", "==", "!=").contains(op)) return left;
+    int leftDepth = last;
     position++;
     Expr right = addition();
+    measure(1 + Math.max(leftDepth, last));
     if (op.equals("==") || op.equals("!=")) {
       require(left.type().sameShape(right.type()) && scalar(left.type()), "invalid equality");
       checkLabel(left, right);
@@ -109,31 +162,39 @@ final class ExpressionParser {
 
   private Expr addition() {
     Expr left = multiplication();
+    int depth = last;
     while (matches("+") || matches("-")) {
       String op = next().text;
       left = arithmetic(op, left, multiplication());
+      depth = 1 + Math.max(depth, last);
+      measure(depth);
     }
     return left;
   }
 
   private Expr multiplication() {
     Expr left = signed();
+    int depth = last;
     while (matches("*") || matches("/")) {
       String op = next().text;
       left = arithmetic(op, left, signed());
+      depth = 1 + Math.max(depth, last);
+      measure(depth);
     }
     return left;
   }
 
   private Expr signed() {
     if (take("-")) {
-      Expr value = signed();
+      Expr value = descend(this::signed);
       require(numeric(value.type()), "expected a number");
+      measure(last + 1);
       return expression("neg", NUMBER_TYPE, null, value);
     }
     if (take("+")) {
-      Expr value = signed();
+      Expr value = descend(this::signed);
       require(numeric(value.type()), "expected a number");
+      measure(last + 1);
       return value;
     }
     return power();
@@ -141,7 +202,11 @@ final class ExpressionParser {
 
   private Expr power() {
     Expr base = field();
-    return take("**") ? arithmetic("**", base, signed()) : base;
+    if (!take("**")) return base;
+    int baseDepth = last;
+    Expr exponent = descend(this::signed);
+    measure(1 + Math.max(baseDepth, last));
+    return arithmetic("**", base, exponent);
   }
 
   private Expr field() {
@@ -153,55 +218,87 @@ final class ExpressionParser {
       Type type = owner.type().fields().get(field.text);
       require(type != null, "unknown field '" + field.text + "'");
       owner = expression("field", type, field.text, owner);
+      measure(last + 1);
     }
     return owner;
   }
 
   private Expr primary() {
     if (take("(")) {
-      Expr child = conditional();
+      Expr child = descend(this::conditional);
       expect(")");
+      measure(last + 1);
       return child;
     }
     Token token = next();
+    if (token.tag == Tag.NUMBER || token.tag == Tag.STRING) measure(1);
     if (token.tag == Tag.NUMBER) return expression("number", NUMBER_TYPE, token.text);
     if (token.tag == Tag.STRING) return expression("string", STRING_TYPE, token.text);
     require(token.tag == Tag.NAME, "expected an expression");
     if (token.text.equals("true") || token.text.equals("false")) {
+      measure(1);
       return expression("boolean", BOOL_TYPE, token.text);
     }
     if (take("(")) return call(token.text);
     Expr value = scope.get(token.text);
     require(value != null, "unknown input or binding '" + token.text + "'");
+    if (token.text.equals(ARGUMENT)) argumentReads++;
+    // Inside a template's body, x has the depth of the call's argument (BOUNDS.md, W2).
+    measure(argumentDepth);
     return value;
   }
 
   private Expr call(String name) {
     if (name.equals("round")) return rounding();
-    Expr argument = conditional();
+    Expr argument = descend(this::conditional);
     if (name.equals("append")) {
+      int listDepth = last;
       expect(",");
-      Expr item = conditional();
+      Expr item = descend(this::conditional);
       expect(")");
+      measure(1 + Math.max(listDepth, last));
       require(argument.type().kind() == ARRAY && argument.type().item().sameShape(item.type()), "incompatible element");
       return expression("append", argument.type(), null, argument, item);
     }
     expect(")");
     if (name.equals("has") || name.equals("isNull")) {
-      require(argument.op().equals("field"), "expected a field");
-      return expression(name, BOOL_TYPE, argument.token(), argument.args().getFirst());
+      measure(last + 1);
+      return presence(name, argument);
     }
     if (name.equals("utf16Length")) {
+      measure(last + 1);
       require(argument.type().kind() == STRING, "expected text");
       return expression(name, NUMBER_TYPE, null, argument);
     }
+    return template(name, argument);
+  }
+
+  /** has or isNull of a field; of a template call whose body is a field, inside the body. */
+  private static Expr presence(String name, Expr argument) {
+    if (argument.op().equals("template")) {
+      return expression("template", BOOL_TYPE, argument.token(), argument.args().get(0),
+          presence(name, argument.args().get(1)));
+    }
+    require(argument.op().equals("field"), "expected a field");
+    return expression(name, BOOL_TYPE, argument.token(), argument.args().getFirst());
+  }
+
+  // A body that reads x once at most is written out with the argument in place of x, as before; a body that reads
+  // it more often reads one evaluation of it (BOUNDS.md, W3).
+  private Expr template(String name, Expr argument) {
     require(templates.containsKey(name), "unknown template or operation '" + name + "'");
+    String body = templates.get(name);
+    int depth = last;
     // A template sees only its own argument. It cannot invoke another template.
-    return parse(templates.get(name), Map.of("x", argument), Map.of());
+    Parsed once = parsed(body, Map.of(ARGUMENT, expression("ref", argument.type(), ARGUMENT)), Map.of(), depth, nesting + 1);
+    measure(1 + Math.max(depth, once.depth()));
+    if (once.argumentReads() <= 1) return parsed(body, Map.of(ARGUMENT, argument), Map.of(), depth, nesting + 1).expr();
+    return expression("template", once.expr().type(), name, argument, once.expr());
   }
 
   private Expr rounding() {
-    Expr value = conditional();
+    Expr value = descend(this::conditional);
+    int depth = last + 1;
     require(numeric(value.type()), "round requires a number");
     expect(",");
     Token places = next();
@@ -217,6 +314,7 @@ final class ExpressionParser {
     Token mode = next();
     require(mode.tag == Tag.NAME && Set.of("HALF_UP", "HALF_EVEN").contains(mode.text), "expected HALF_UP or HALF_EVEN");
     expect(")");
+    measure(depth);
     return expression("round", NUMBER_TYPE, null, value,
         expression("number", NUMBER_TYPE, Integer.toString(digits)), expression("string", STRING_TYPE, mode.text));
   }

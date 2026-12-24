@@ -148,3 +148,14 @@ No build has run a case of `bounds.jsonl` before this amendment. The working tre
   - `bounds_templates.py` `17b77d2f915336efb8846174990e256e2806f05acf27901a85aa22afc1fa83ec`
   - `bounds_tree.py` `7f83ba955b944182304793d16c008f4001792ab60283feba8c7f4a36bf0c33df`
   - `bounds_value.py` `7c67d4b546cb369aa69a7bf3c0ac9c699ff153491c3ce08e7d51d8c57ce7a7dc`
+
+### Amendment 2: the run and its finding (2026-12-24)
+
+- **Node.** 0 differences on the 352 cases, each within 2 seconds. Every file of H2 kept its answers: `npm test` passes 137 of 137.
+- **Java, first run.** The interpreter answered, but the test could not compile the generated classes: javac overflowed its stack on the code of a rule of depth 200, and an earlier attempt did not end within 10 minutes. This is finding F4 below.
+- **Java after the fix.** 0 differences on the 352 cases, in the interpreter and in the generated class, each within 2 seconds. The full suite passes, 1,164 tests with the database tests skipped; H2 holds.
+- No case was changed or removed.
+
+## Findings
+
+- **F4** (2026-12-24, the run). The generated Java of a deep rule nests one call per level. javac attributed its conditionals and lambdas speculatively at each level of overload resolution, which overflowed its stack. `RuleMethod` now casts each conditional and lambda, so each is attributed once, and the test compiles the generated classes in a thread with a stack of 512 MiB. A build of a generated application with a rule near depth 200 may need a larger stack for javac too, such as `-J-Xss512m`. That is stated, not measured.
