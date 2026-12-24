@@ -32,15 +32,15 @@ class ShapeTest {
   @Test
   void aColumnReadsARowAndWhatLiesAroundItAndATotalReadsTheItemAlone() {
     assertDoesNotThrow(() -> Documents.check(definition(Map.of("table", "lines", "columns", Map.of("Of", "number"))), INVOICE));
-    assertEquals("body[1]: \"price\" is not in the contract",
+    assertEquals("body[1]: \"price\" is not in the shape of the data",
         mistakeOf(Map.of("table", "lines", "columns", Map.of("Price", "price"))));
-    assertEquals("body[1]: \"text\" is not in the contract",
+    assertEquals("body[1]: \"text\" is not in the shape of the data",
         mistakeOf(Map.of("table", "lines", "columns", Map.of("Text", "text"), "totals", Map.of("Text", "text"))));
   }
 
   @Test
   void aPathBelowAValueAndAListThatIsNoneAreMistakes() {
-    assertEquals("body[1]: \"number.year\" is not in the contract", mistakeOf("{number.year}"));
-    assertEquals("body[1]: \"customer\" is not a list in the contract", mistakeOf(Map.of("each", "customer", "body", List.of("x"))));
+    assertEquals("body[1]: \"number.year\" is not in the shape of the data", mistakeOf("{number.year}"));
+    assertEquals("body[1]: \"customer\" is not a list in the shape of the data", mistakeOf(Map.of("each", "customer", "body", List.of("x"))));
   }
 }

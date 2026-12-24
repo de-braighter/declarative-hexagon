@@ -101,7 +101,8 @@ a value by its kind (`text`, `number`, `boolean`, `day`), with `?` where the dat
 
 A build that knows the shape reads a value that the item leaves out as no value. Without a shape, a path that the item lacks is refused, since it may be a typing mistake.
 
-[43 cases](../conformance/documents/check-cases.json) say what `check` refuses. The Java module does not read them yet: it judges against the contract, with words of its own, and it does not refuse a value that may be none in a comparison before the trial does.
+[43 cases](../conformance/documents/check-cases.json) say what `check` refuses, and both implementations answer them word for word: in Java `Documents.check(definition, shape, theme, images)` takes the same shape.
+The start of a Java application still judges against the contract, whose shape names no value that may be none. There the trial with the required properties alone finds a comparison of such a value, and not the reading before it.
 The builder for Node.js also knows the definitions that compute, which portloom's own runtime took. A host of this project builds with the core.
 
 [`node/documents-office`](../node/documents-office) turns the model into a file of Word or of Excel, with `renderDocx` and `renderXlsx`. No route answers such a file yet.

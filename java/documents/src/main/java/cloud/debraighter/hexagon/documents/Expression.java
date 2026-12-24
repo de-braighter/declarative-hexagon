@@ -99,7 +99,7 @@ sealed interface Expression {
     throw new IllegalArgumentException("\"" + shown(source) + "\" is not a number: " + Values.json(value));
   }
 
-  private static String shown(Expression expression) {
+  static String shown(Expression expression) {
     return switch (expression) {
       case Literal literal -> Values.text(literal.value());
       case Path path -> path.path();

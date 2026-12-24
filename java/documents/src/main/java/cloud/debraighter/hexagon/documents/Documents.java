@@ -65,6 +65,49 @@ public final class Documents {
    * @throws IllegalArgumentException with the place in the definition, when it does not fit its data or computes a value
    */
   public static Map<String, Object> model(Object definition, Map<String, Object> data, Object theme, Function<String, byte[]> images) {
+    Opened opened = opened(definition, theme, null);
+    Map<String, Object> own = opened.own();
+    Map<String, Object> base = opened.base();
+    Map<String, Object> look = opened.look();
+    Scope root = new Scope(data != null ? data : own.get("data") instanceof Map<?, ?> inline ? Values.object(inline) : Map.of(), null);
+    Context context = new Context(look, images, null);
+    String title = at("title", () -> filled(own.get("title") == null ? "" : Values.text(own.get("title")), root, context));
+    Scope banding = new Scope(Map.of("title", title), root);
+    Map<String, Object> model = new LinkedHashMap<>();
+    model.put("title", title);
+    model.put("theme", look);
+    model.put("page", at("page", () -> page(base, own)));
+    model.put("header", bandOf("header", "", own, base, banding, context));
+    model.put("footer", bandOf("footer", DEFAULT_FOOTER, own, base, banding, context));
+    model.put("blocks", blocks(own.get("body"), root, context, "body"));
+    return model;
+  }
+
+  /**
+   * Refuses a definition that will not print, when it is stored and no data is there. It must compute nothing, and
+   * each of its paths must lie in the shape of its data. Where the shape says of every part what it holds, the
+   * definition is then built three times from data made of the shape: with every value, the same with every
+   * {@code if} left out, and with only the values that the data must hold.
+   *
+   * @param shape a value by its kind (text, number, boolean, day, each with ? where the data may hold none), an
+   *     object by its members, a list by the shape of one row in a list of one entry, or any
+   * @param theme the parsed theme file, or null to take the definition's own `theme`
+   * @throws IllegalArgumentException with the place in the definition, or in the shape
+   */
+  public static void check(Object definition, Object shape, Object theme, Function<String, byte[]> images) {
+    DefinitionCheck.check(definition, shape, theme, images);
+  }
+
+  /** Judges a definition without data, as far as that goes: its keys, its theme, its page, the core and its paths in the shape. */
+  static void judge(Object definition, Object theme, Shape shape) {
+    Opened opened = opened(definition, theme, shape);
+    at("page", () -> page(opened.base(), opened.own()));
+  }
+
+  /** A definition as far as it is read without data: its own entries, those of its theme, and the look. */
+  private record Opened(Map<String, Object> own, Map<String, Object> base, Map<String, Object> look) {}
+
+  private static Opened opened(Object definition, Object theme, Shape shape) {
     if (!(definition instanceof Map<?, ?> given)) throw new IllegalArgumentException("a document needs title and body");
     Map<String, Object> own = Values.object(given);
     only(own, concat(List.of("title", "theme", "data", "body"), LAYOUT), "document");
@@ -81,19 +124,8 @@ public final class Documents {
     }
     LocaleForms.of(base.containsKey("locale") ? base.get("locale") : look.get("locale"));
     base.forEach((key, value) -> { if (!LAYOUT.contains(key)) look.put(key, value); });
-    Definitions.read(own, base, null);
-    Scope root = new Scope(data != null ? data : own.get("data") instanceof Map<?, ?> inline ? Values.object(inline) : Map.of(), null);
-    Context context = new Context(look, images, null);
-    String title = at("title", () -> filled(own.get("title") == null ? "" : Values.text(own.get("title")), root, context));
-    Scope banding = new Scope(Map.of("title", title), root);
-    Map<String, Object> model = new LinkedHashMap<>();
-    model.put("title", title);
-    model.put("theme", look);
-    model.put("page", at("page", () -> page(base, own)));
-    model.put("header", bandOf("header", "", own, base, banding, context));
-    model.put("footer", bandOf("footer", DEFAULT_FOOTER, own, base, banding, context));
-    model.put("blocks", blocks(own.get("body"), root, context, "body"));
-    return model;
+    Definitions.read(own, base, shape);
+    return new Opened(own, base, look);
   }
 
   /**

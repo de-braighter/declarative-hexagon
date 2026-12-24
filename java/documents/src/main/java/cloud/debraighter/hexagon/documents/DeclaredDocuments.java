@@ -35,8 +35,6 @@ public final class DeclaredDocuments implements DocumentCheck {
   private static final TypeReference<LinkedHashMap<String, Object>> OBJECT = new TypeReference<>() {};
   /** A name that a path of a definition can read. */
   private static final Pattern NAME = Pattern.compile("[A-Za-z_][A-Za-z0-9_]*");
-  private static final String LEAST = "an item that holds only what the contract requires: ";
-  private static final String BRANCHES = "with every block shown: ";
   /** What the schema says of a key that it does not know. */
   private static final List<String> UNKNOWN = List.of("is not defined in the schema", "is not evaluated and the schema does not allow");
 
@@ -108,34 +106,8 @@ public final class DeclaredDocuments implements DocumentCheck {
    */
   private static void tryOut(Map<String, Object> definition, ItemSchema schema) {
     Documents.model(definition, schema.full(), null, null);
-    at(BRANCHES, () -> Documents.model(shownAlways(definition), schema.full(), null, null));
-    at(LEAST, () -> Documents.model(definition, schema.least(), null, null));
-  }
-
-  private static void at(String what, Runnable build) {
-    try {
-      build.run();
-    } catch (IllegalArgumentException e) {
-      throw new IllegalArgumentException(what + e.getMessage(), e);
-    }
-  }
-
-  /** The definition without its conditions, so that a block which the tried item does not reach is built too. */
-  private static Map<String, Object> shownAlways(Map<String, Object> definition) {
-    Map<String, Object> copy = new LinkedHashMap<>(definition);
-    for (String part : List.of("body", "header", "footer")) copy.computeIfPresent(part, (key, value) -> unconditional(value));
-    return copy;
-  }
-
-  private static Object unconditional(Object value) {
-    if (value instanceof List<?> list) return list.stream().map(DeclaredDocuments::unconditional).toList();
-    if (!(value instanceof Map<?, ?> map)) return value;
-    Map<Object, Object> copy = new LinkedHashMap<>();
-    map.forEach((key, member) -> {
-      boolean blocks = List.of("body", "row", "first", "rest").contains(key);
-      if (!"if".equals(key)) copy.put(key, blocks ? unconditional(member) : member);
-    });
-    return copy;
+    DefinitionCheck.tryOut(DefinitionCheck.SHOWN, () -> Documents.model(DefinitionCheck.unconditional(definition), schema.full(), null, null));
+    DefinitionCheck.tryOut(DefinitionCheck.LEAST, () -> Documents.model(definition, schema.least(), null, null));
   }
 
   private static List<String> mistakes(JsonNode file) {

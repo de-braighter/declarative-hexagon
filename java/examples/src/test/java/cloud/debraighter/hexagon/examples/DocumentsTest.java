@@ -91,13 +91,13 @@ class DocumentsTest {
   @Test
   void aPathThatTheItemDoesNotHoldIsAMistakeOfTheStart() throws IOException {
     String mistake = mistakeOf("documents:\n  /invoices:\n    body:\n      - x\n      - fields: { Number: numbr }\n");
-    assertTrue(mistake.contains("documents: /invoices: body[2]: \"numbr\" is not in the contract"), mistake);
+    assertTrue(mistake.contains("documents: /invoices: body[2]: \"numbr\" is not in the shape of the data"), mistake);
   }
 
   @Test
   void aPathInABranchThatNoItemMayReachIsCheckedToo() throws IOException {
     String mistake = mistakeOf("documents:\n  /invoices:\n    body:\n      - if: total > 1000000\n        text: '{nota}'\n");
-    assertTrue(mistake.contains("documents: /invoices: body[1]: \"nota\" is not in the contract"), mistake);
+    assertTrue(mistake.contains("documents: /invoices: body[1]: \"nota\" is not in the shape of the data"), mistake);
   }
 
   @Test
@@ -109,7 +109,7 @@ class DocumentsTest {
   @Test
   void aTableNeedsAListOfTheContract() throws IOException {
     String mistake = mistakeOf("documents:\n  /invoices:\n    body:\n      - table: number\n");
-    assertTrue(mistake.contains("documents: /invoices: body[1]: \"number\" is not a list in the contract"), mistake);
+    assertTrue(mistake.contains("documents: /invoices: body[1]: \"number\" is not a list in the shape of the data"), mistake);
   }
 
   @Test
