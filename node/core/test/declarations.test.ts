@@ -1,5 +1,6 @@
-import { deepStrictEqual } from "node:assert";
-import { readFileSync } from "node:fs";
+import { deepStrictEqual, ok } from "node:assert";
+import { mkdtempSync, readFileSync, writeFileSync } from "node:fs";
+import { tmpdir } from "node:os";
 import { dirname, join, resolve } from "node:path";
 import { describe, it } from "node:test";
 import { fileURLToPath } from "node:url";
@@ -44,4 +45,33 @@ describe("every build reads the declarations alike", () => {
       deepStrictEqual(answerOf(weave), jsonOf(join(CASES, testCase.answer)));
     });
   }
+});
+
+const WEAVE_WITH_A_RULE = `
+openapi: openapi.yaml
+resources:
+  /expenses:
+    state: status
+    actions: { approve: { from: open, to: approved }, pay: { from: approved, to: paid } }
+    hooks: { usecase.beforeApprove: small }
+    ruleBindings:
+      small:
+        rule: small
+        inputs: { lines: stored.lines, reason: input.reason }
+        refusal: { property: reason, message: Too much }
+        checks: [ { stored: {}, input: {}, allowed: false } ]
+  /policies: {}
+`;
+
+it("a rule on an action has the right form, and without the package of the rules it is refused by name", () => {
+  const folder = mkdtempSync(join(tmpdir(), "weave-"));
+  const contract = readFileSync(join(ROOT, "example/expenses/openapi.yaml"), "utf8");
+  const amount = "        amount: { type: number, exclusiveMinimum: 0 }\n";
+  ok(contract.includes(amount));
+  const list = "        lines: { type: array, items: { type: object } }\n";
+  writeFileSync(join(folder, "openapi.yaml"), contract.replace(amount, amount + list));
+  writeFileSync(join(folder, "weave.yaml"), WEAVE_WITH_A_RULE);
+  deepStrictEqual(declarationsOf(join(folder, "weave.yaml")).problems, [
+    "/expenses: rule binding 'small' needs the package of the rules",
+  ]);
 });

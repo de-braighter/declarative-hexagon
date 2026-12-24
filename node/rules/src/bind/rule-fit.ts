@@ -11,7 +11,7 @@ import { isWithin } from "./rule-limits.ts";
  * @returns what does not fit and where, or undefined
  */
 export function misfitOf(schema: Json | undefined, expected: Type, root: Json): string | undefined {
-  if (isNullable(resolvedOf(schema, root))) {
+  if (isNullable(schema, root)) {
     return "may be null, and a rule takes no null for a whole input";
   }
   return misfitAt({ root, at: "" }, schema, expected);
@@ -29,7 +29,7 @@ const whereOf = (place: Place): string => (place.at === "" ? "" : ` at ${place.a
 /** The type of the rule has an end, so this has one too, even if the schema refers to itself. */
 function misfitAt(place: Place, declared: Json | undefined, expected: Type): string | undefined {
   const schema = resolvedOf(declared, place.root);
-  if (!expected.nullable && isNullable(schema)) {
+  if (!expected.nullable && allowsNull(schema)) {
     return `may be null${whereOf(place)}, which the rule does not take`;
   }
   const kind = singleTypeOf(schema);
@@ -113,7 +113,11 @@ function fieldMisfitOf(
 const isClosedObject = (schema: Json | undefined): boolean =>
   jsonAt(schema, "additionalProperties") === false && sizeOf(jsonAt(schema, "patternProperties")) === 0;
 
-export const isNullable = (schema: Json | undefined): boolean =>
+/** @param root the schema in which the references of the first one can be followed */
+export const isNullable = (schema: Json | undefined, root: Json): boolean =>
+  allowsNull(resolvedOf(schema, root));
+
+const allowsNull = (schema: Json | undefined): boolean =>
   isBooleanAt(schema, "nullable") || typeNamesOf(schema).includes(NULL);
 
 /** The schema that a chain of references leads to, or the schema itself. */

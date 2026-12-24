@@ -71,6 +71,12 @@ final class ResourceCode {
       parameters.put(name, Field.of(resource.path(), name, schema, parameter.path("required").asBoolean(),
           enumeration ? property.type() : null, problems));
     });
+    resource.hookNames().forEach((key, name) -> {
+      boolean onAction = Hook.Point.parse(key).filter(point -> point.operation().action).isPresent();
+      if (onAction && resource.ruleBindings().containsKey(name)) {
+        problems.add(resource.path() + ": the generator has no code for the rule '" + name + "' at " + key);
+      }
+    });
     operations.addAll(resource.operations());
     resource.receive().values().forEach(name -> operations.add(switch (name) {
       case "create" -> Operation.CREATE;

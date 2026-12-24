@@ -1,10 +1,18 @@
-import type { Entry, JsonObject } from "@de-braighter/hexagon-core";
+import {
+  type Action,
+  type Entry,
+  type JsonObject,
+  type Operation,
+  type Refusal,
+  segmentOf,
+} from "@de-braighter/hexagon-core";
 import type { Composition } from "../compositions.ts";
 import { require } from "../invalid.ts";
 import type { Plan } from "../plan.ts";
 import { Kind, recordType, scalarType, type Type } from "../type.ts";
 import { selectorOf, type VersionedPlan } from "../versioned-plan.ts";
 import type { VersionedRules } from "../versioned-rules.ts";
+import { isBooleanAt } from "./json-values.ts";
 import { outputPropertyOf } from "./output-properties.ts";
 import { type RuleOutput, selectedTypeOf } from "./outputs.ts";
 import { type Source, sortedOf, sourceOf } from "./sources.ts";
@@ -30,6 +38,7 @@ export interface BoundRule {
   readonly documents?: ReadonlyMap<string, string>;
   readonly allow: string | null;
   readonly outputs: ReadonlyMap<string, RuleOutput>;
+  readonly refusal?: Refusal;
   /** The folder of the decision archive, which only a versioned decision is recorded in. */
   readonly archive?: string;
 }
@@ -103,12 +112,31 @@ function allowOf(specification: Specification, isVersioned: boolean): string | n
   return specification.allow ?? (specification.store.size === 0 ? ROOT : null);
 }
 
+/** The refusal stands at something that the caller can change. */
+function checkRefusal(entry: Entry, refusal: Refusal | undefined, actions: readonly Operation[]): void {
+  const property = refusal?.property;
+  if (property === undefined) {
+    return;
+  }
+  const offered =
+    actions.length === 0
+      ? [entry.properties]
+      : actions.map((action) => entry.inputs.get(segmentOf(action))?.properties);
+  const isKnown = offered.every(
+    (properties) => properties?.has(property) === true && !isBooleanAt(properties.get(property), "readOnly"),
+  );
+  const what = actions.length === 0 ? "property that a caller can write" : "input of the action";
+  require(isKnown, `refusal: '${property}' is no ${what}`);
+}
+
 /** One binding, checked as Java's Rules.bind checks it before the examples run. */
 export function boundRuleOf(
   rules: CompiledRules,
   entry: Entry,
   specification: Specification,
   state: string | undefined,
+  actions: readonly Operation[],
+  transitions: ReadonlyMap<string, Action>,
 ): BoundRule {
   const selection = selectionOf(rules, specification);
   const isVersioned = selection.runs.versioned !== undefined;
@@ -121,7 +149,7 @@ export function boundRuleOf(
   const isExact =
     expected.length === specification.inputs.size && expected.every((name) => specification.inputs.has(name));
   require(isExact, `expected inputs [${[...expected].sort().join(", ")}]`);
-  const around = { entry, context: rules.context, weave: rules.weave };
+  const around = { entry, context: rules.context, weave: rules.weave, actions, transitions };
   const sources = new Map<string, Source>();
   for (const [argument, source] of specification.inputs) {
     sources.set(
@@ -129,8 +157,14 @@ export function boundRuleOf(
       sourceOf(around, source, selection.inputs.get(argument) ?? scalarType(Kind.string)),
     );
   }
+  const { refusal, store } = specification;
+  const isOnlyDeciding = actions.length === 0 || store.size === 0;
+  require(isOnlyDeciding, "a rule on an action only decides. What the action keeps stands under its 'set'");
+  const hasVerdict = refusal === undefined || allow !== null;
+  require(hasVerdict, "refusal: the rule only stores and never says no. Name its verdict with allow");
+  checkRefusal(entry, refusal, actions);
   const outputs = new Map<string, RuleOutput>();
-  for (const [property, path] of specification.store) {
+  for (const [property, path] of store) {
     outputs.set(property, outputPropertyOf(entry, state, property, path, selection.result));
   }
   return {
@@ -139,6 +173,7 @@ export function boundRuleOf(
     ...selection.runs,
     allow,
     outputs: sortedOf(outputs),
+    ...(refusal === undefined ? {} : { refusal }),
     ...(isVersioned && rules.archive !== undefined ? { archive: rules.archive } : {}),
   };
 }

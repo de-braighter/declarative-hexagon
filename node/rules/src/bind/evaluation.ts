@@ -1,4 +1,3 @@
-import type { Json } from "@de-braighter/hexagon-core";
 import { identifierOf, withEvidence } from "../archive.ts";
 import { runComposition } from "../compositions.ts";
 import { InvalidRule } from "../invalid.ts";
@@ -11,6 +10,7 @@ import { inputDescriptionsOf, outputPathsOf } from "./descriptions.ts";
 import { factAt } from "./json-values.ts";
 import { convertedOf, selectedOf } from "./outputs.ts";
 import { type Source, SourceKind } from "./sources.ts";
+import type { Facts } from "./specification.ts";
 
 /** The rule said no: the proposal is rejected, as Java's Problem of status 422 says. */
 export class Rejection extends Error {}
@@ -18,28 +18,26 @@ export class Rejection extends Error {}
 /** The rule could not be evaluated on the proposal, as Java's IllegalStateException of a binding says. */
 export class EvaluationFailure extends Error {}
 
-function factOf(source: Source, proposal: Json, stored: Json | undefined): Value {
+function factOf(source: Source, given: Facts): Value {
   switch (source.kind) {
     case SourceKind.proposed:
-      return factAt(proposal, source.property);
+      return factAt(given.proposed, source.property);
     case SourceKind.stored:
-      return factAt(stored, source.property);
+      return factAt(given.stored, source.property);
+    case SourceKind.input:
+      return factAt(given.input, source.property);
     case SourceKind.context:
       return source.value ?? null;
     default: {
-      const facts = factsOf(source.arguments, proposal, stored);
+      const facts = factsOf(source.arguments, given);
       // A source of kind jsonLogic always holds its provider.
       return source.provider === undefined ? null : runJsonLogic(source.provider, facts);
     }
   }
 }
 
-const factsOf = (
-  sources: ReadonlyMap<string, Source>,
-  proposal: Json,
-  stored: Json | undefined,
-): Map<string, Value> =>
-  new Map([...sources].map(([argument, source]) => [argument, factOf(source, proposal, stored)]));
+const factsOf = (sources: ReadonlyMap<string, Source>, given: Facts): Map<string, Value> =>
+  new Map([...sources].map(([argument, source]) => [argument, factOf(source, given)]));
 
 function resultOf(binding: BoundRule, facts: ReadonlyMap<string, Value>): Value {
   if (binding.versioned !== undefined) {
@@ -70,13 +68,13 @@ function identifiedOf(binding: BoundRule, facts: ReadonlyMap<string, Value>, res
   return withEvidence(result, evidence);
 }
 
-/** The outputs of a binding for a proposal; a false verdict rejects it, and a failure of the rule stops it. */
-export function outputsOf(binding: BoundRule, proposal: Json, stored: Json | undefined): Map<string, Value> {
+/** The outputs of a binding for what is given; a false verdict rejects it, and a failure of the rule stops it. */
+export function outputsOf(binding: BoundRule, given: Facts): Map<string, Value> {
   try {
-    const facts = factsOf(binding.sources, proposal, stored);
+    const facts = factsOf(binding.sources, given);
     const result = identifiedOf(binding, facts, resultOf(binding, facts));
     if (binding.allow !== null && !booleanOf(selectedOf(result, binding.allow))) {
-      throw new Rejection(`Rule '${binding.name}' rejected the proposal`);
+      throw new Rejection(binding.refusal?.message ?? `Rule '${binding.name}' rejected the proposal`);
     }
     return new Map([...binding.outputs].map(([property, output]) => [property, convertedOf(output, result)]));
   } catch (failure) {

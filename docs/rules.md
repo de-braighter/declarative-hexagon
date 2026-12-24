@@ -151,24 +151,26 @@ One reference reads at most 1,000 schemas, nested at most 50 deep, `$ref` includ
 ## Binding the rule to a write
 
 A write hook selects a named rule with `rule` or a named composition with `composition`. It may use the result as a verdict or map its values to stored fields.
-Each binding supplies exactly the declared argument names. The supported points are `usecase.beforeCreate` and `usecase.beforeUpdate`.
+Each binding supplies exactly the declared argument names. The supported points are `usecase.beforeCreate`, `usecase.beforeUpdate` and [`usecase.before<Action>`](#a-rule-before-an-action).
 
 | Source | Meaning |
 | --- | --- |
 | `proposed.<property>` | A required writable field of the validated proposal, which may be a list or an object. |
-| `stored.<property>` | A required readable field from the existing row identified by the request. Only before-update with CRUD and SQL delegates may use this source. |
+| `stored.<property>` | A required readable field from the existing row identified by the request. Only a rule before an update or an action, with CRUD and SQL delegates, may use this source. |
+| `input.<property>` | A required input of an action whose request body is required. Only a rule before this action may use it. |
 | `context.<name>` | A fixed scalar fact declared in the top-level `context` map in Weave. |
 | `{jsonLogic: document.json, inputs: {code: proposed.code}}` | A named rule input computed by an explicit JsonLogic provider over checked scalar sources. |
 
 Each field must be non-null and supply values within the rule's declared input contract, including any enumeration and value bounds.
 For a list or an object this holds down to the last field: what the rule needs must be required, of a type that fits, and within its bounds. If the rule names all fields, the contract must not allow others.
 The start decides this from `type`, `properties`, `required`, `additionalProperties`, `items`, `enum` and the bounds. It refuses what it cannot decide, such as `allOf` or `const` alone, although a value might fit. A limit beside a `$ref` counts inside a list or an object, and not beside the `$ref` of the property itself.
+What a rule reads of the stored item has to be there. A `readOnly` property needs a rule that stores it on creation, or an action that sets it on every way to the states in which the rule is asked. The start does not check this if handwritten hooks could fill it.
 It compares the contract of the item. If a message can create the item and its payload allows more, a value that the rule does not take fails the message.
 A number that a rule has stored may be longer than one that a rule can read. If another rule reads it, give the numbers of the request a `maximum`.
 Context values are checked against the contract at load time. They are fixed for each loaded release.
 Invalid rules or bindings stop the application or generation. Request schema errors return HTTP 400 before the rule runs.
 
-A binding may declare independent startup examples with `checks`. Each example supplies the proposed and, where needed, stored facts, the expected `allowed` verdict and the expected `outputs`.
+A binding may declare independent startup examples with `checks`. Each example supplies the proposed facts, or the input of an action, and, where needed, the stored facts, the expected `allowed` verdict and the expected `outputs`.
 The expected outputs of an approved example cover every mapped property. A refusal has no outputs.
 Both runtime startup and code generation execute the same checked binding against these examples. The examples do not record operational decision evidence.
 The [binding example tests](../java/spring-examples/src/test/java/cloud/debraighter/hexagon/examples/BindingExamplesTest.java) catch a type-correct swap of previous duration with proposed duration, and a change in the output mapping.
@@ -197,16 +199,44 @@ ruleBindings:
 
 The schemas that a rule can refer to know no limit such as `minItems`. A contract that limits its list names the form of the list a second time without the limit, here as `Lines`, with the same schema for an entry.
 
+### A rule before an action
+
+An action has its state, and sometimes a condition beside it: whoever declines a large claim has to give a good reason.
+
+```yaml
+actions:
+  decline: { from: open, to: declined, set: { note: reason } }
+hooks: { usecase.beforeDecline: wellFounded }
+ruleBindings:
+  wellFounded:
+    rule: wellFounded
+    inputs: { amount: stored.amount, reason: input.reason }
+    refusal: { property: reason, message: A claim of 1000 or more needs a reason of 20 characters }
+```
+
+The rule comes last. Who may not do it hears 403, a wrong form is 400, a missing version 428, an unknown item 404, an old version 412, and a state that does not allow the action 409. Only then the rule answers 422.
+It judges the stored item, and the write takes place only if this item is still the same. So nobody can change the amount between the decision and the write.
+Where an action sets a property that a rule reads as `stored`, the start judges the input of that action too: it may allow only what the rule takes. This holds for each action that can come before the rule. An action counts as filling a property only if no client can write the state, so with a `PUT` the state must be read-only.
+An action proposes no item, so `proposed` does not exist there, and the rule only decides: `store` is refused. What the action keeps stands under its `set`.
+A binding stands either before actions or before a creation and an update, because their inputs differ. Two bindings may name the same rule.
+A handwritten hook at `usecase.before<Action>` runs earlier, before the item is loaded.
+
+### What a person hears
+
+Without `refusal`, a rule that says no answers with its name, at every value that it reads from the caller. With it, the answer is the sentence, at the one property that the person should look at.
+Leave out `property` if the refusal is about no single one. The property must be one that the caller can write: a writable property of the item, or an input of the action.
+
 ## Binding and storing the result
 
-The result binding has two optional entries.
+The result binding has three optional entries.
 
 | Entry | Meaning |
 | --- | --- |
 | `allow` | A required non-null Boolean result path. False rejects the write with HTTP 422. |
+| `refusal` | What a person hears instead of the name of the rule, see [below](#what-a-person-hears). |
 | `store` | A map of managed OpenAPI properties to required non-null scalar result paths. The path `$` selects the result itself. |
 
-A binding without either entry uses its Boolean result as the verdict, as in the shop. A binding with `store` alone may store any valid result.
+A binding with neither `allow` nor `store` uses its Boolean result as the verdict, as in the shop. A binding with `store` alone may store any valid result.
 Select nested record fields with dotted paths. The rule or composition runs once. After approval, the binding validates all mapped values before passing them to storage.
 The target must be a read-only scalar property other than the ID or an action state. Required managed fields must be initialized by the create binding when creation is offered.
 Managed fields not assigned by an update retain their previous values. Incoming managed properties are ignored.
@@ -508,6 +538,8 @@ manual:
   jsonLogic: manual.json
   inputs: {code: proposed.title}
 ```
+
+Its sources are `proposed`, `stored` and `context`. It cannot read the `input` of an action.
 
 In the [renewal example](../example/renewal/manual.json), the provider tests whether the application code starts with `MAN-`.
 Use the `manualRenewal` composition and add the above source to the `activateRenewal` inputs. Its verdict retains the ordinary decision and sends otherwise accepted manual requests to review.

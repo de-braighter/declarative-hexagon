@@ -121,7 +121,27 @@ public record Resource(
   }
 
   public boolean usesStoredRule() {
-    return ruleBindings.values().stream().anyMatch(RuleBinding::usesStored);
+    return ruleBindings.entrySet().stream().anyMatch(rule -> rule.getValue().usesStored()
+        && rule.getKey().equals(hookNames.get("usecase.beforeUpdate")));
+  }
+
+  /** The rule before an action, or null. */
+  private RuleBinding rule(Operation<?, ?> action) {
+    String name = hookNames.get("usecase.before" + action);
+    return name == null ? null : ruleBindings.get(name);
+  }
+
+  boolean hasRulesOnActions() {
+    return operations.stream().anyMatch(operation -> operation.action && rule(operation) != null);
+  }
+
+  /**
+   * Ends the call if a rule does not allow the action. The use case for actions asks this once it knows that
+   * the state allows the action, and writes only if the item is still the one that the rule has seen.
+   */
+  public void judge(Operation<?, ?> action, ObjectNode stored, ObjectNode input) {
+    RuleBinding rule = rule(action);
+    if (rule != null) rule.judge(stored, input);
   }
 
   /** What the contract does not restrict is open. */

@@ -7,6 +7,8 @@ export type Layer = (typeof Layer)[keyof typeof Layer];
 /** A step that can be overridden, such as usecase.beforeCreate. */
 export interface HookPoint {
   readonly layer: Layer;
+  /** Whether it comes before the operation, not after it. */
+  readonly isBefore: boolean;
   readonly operation: Operation;
 }
 
@@ -26,5 +28,5 @@ export const hookPointOf = (key: string): HookPoint | undefined => {
   if (!isLayer(layer)) {
     return undefined;
   }
-  return { layer, operation: operationNamed(match?.[3] ?? "") };
+  return { layer, isBefore: match?.[2] === "before", operation: operationNamed(match?.[3] ?? "") };
 };

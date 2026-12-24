@@ -15,25 +15,29 @@ import com.fasterxml.jackson.databind.node.ObjectNode;
 import com.fasterxml.jackson.databind.node.JsonNodeFactory;
 import java.io.IOException;
 import java.nio.file.Path;
+import java.util.ArrayList;
+import java.util.Collection;
+import java.util.HashSet;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Objects;
 import java.util.Set;
+import java.util.TreeMap;
 import java.util.TreeSet;
+import java.util.stream.Collectors;
 
 /** Links a declared rule to the facts available at a hook. */
 final class Rules {
-  private static final Set<String> POINTS = Set.of("usecase.beforeCreate", "usecase.beforeUpdate");
-
   record Binding(String rule, String composition, String selector, Map<String, JsonNode> inputs,
-      String allow, Map<String, String> store, List<Example> checks) {
+      String allow, Map<String, String> store, RuleBinding.Refusal refusal, List<Example> checks) {
     Binding {
       // The file order of the outputs decides which problem is named first, as in every other build (BIND.md Amendment 3).
       store = store == null ? Map.of() : java.util.Collections.unmodifiableMap(new LinkedHashMap<>(store));
       checks = checks == null ? List.of() : List.copyOf(checks);
     }
   }
-  record Example(ObjectNode proposed, ObjectNode stored, boolean allowed, ObjectNode outputs) {}
+  record Example(ObjectNode proposed, ObjectNode stored, ObjectNode input, boolean allowed, ObjectNode outputs) {}
 
   private final Map<String, Plan> definitions;
   private final Map<String, RuleComposition> compositions;
@@ -66,7 +70,7 @@ final class Rules {
 
   Map<String, RuleBinding> bind(
       Contract.Entry entry, Resource.Delegates delegates, Map<String, String> hooks,
-      Map<String, Binding> bindings, String state) {
+      Map<String, Binding> bindings, String state, Map<String, Resource.Transition> transitions) {
     hooks.forEach((point, name) -> {
       require(!(definitions.containsKey(name) || compositions.containsKey(name)) || bindings.containsKey(name),
           "hook '" + name + "' needs a rule binding");
@@ -74,18 +78,15 @@ final class Rules {
     Map<String, RuleBinding> result = new LinkedHashMap<>();
     bindings.forEach((name, binding) -> {
       require(hooks.containsValue(name), "rule binding '" + name + "' has no hook");
-      hooks.forEach((point, hook) -> {
-        if (hook.equals(name)) {
-          require(POINTS.contains(point), "rule binding '" + name + "' does not fit " + point
-              + ": only usecase.beforeCreate and usecase.beforeUpdate are supported");
-        }
-      });
+      List<Operation<?, ?>> actions = actions(name, hooks);
       try {
-        RuleBinding checked = bind(entry, binding, state);
+        RuleBinding checked = bind(entry, binding, state, actions, earlier(entry, state, transitions, actions));
+        require(actions.isEmpty() || delegates.usecase().equals(Registry.CRUD),
+            "a rule on an action requires the default CRUD delegate");
         if (checked.usesStored()) {
           require(delegates.usecase().equals(Registry.CRUD) && delegates.driven().equals(Registry.SQL),
               "stored inputs require the default CRUD and SQL delegates");
-          require(hooks.entrySet().stream().filter(point -> name.equals(point.getValue()))
+          require(!actions.isEmpty() || hooks.entrySet().stream().filter(point -> name.equals(point.getValue()))
                   .allMatch(point -> point.getKey().equals("usecase.beforeUpdate")),
               "stored inputs require usecase.beforeUpdate");
           require(!hooks.containsKey("driven.beforeRead") && !hooks.containsKey("driven.afterRead"),
@@ -101,7 +102,9 @@ final class Rules {
         for (int index = 0; index < binding.checks().size(); index++) {
           Example example = binding.checks().get(index);
           try {
-            checked.check(example.proposed(), example.stored(), example.allowed(),
+            require(actions.isEmpty() ? example.proposed() != null : example.input() != null,
+                actions.isEmpty() ? "expected 'proposed'" : "expected 'input', as an action proposes no item");
+            checked.check(new RuleBinding.Facts(example.proposed(), example.stored(), example.input()), example.allowed(),
                 example.outputs() == null ? JsonNodeFactory.instance.objectNode() : example.outputs());
           } catch (IllegalArgumentException error) {
             throw new IllegalArgumentException("example " + (index + 1) + ": " + error.getMessage(), error);
@@ -112,12 +115,34 @@ final class Rules {
         throw new IllegalArgumentException("rule binding '" + name + "': " + error.getMessage(), error);
       }
     });
-    checkCreateOutputs(entry, hooks, result, state);
+    checkCreateOutputs(entry, hooks, result);
+    // Handwritten code may fill what no rule and no action does.
+    boolean declared = result.keySet().containsAll(hooks.values()) && delegates.driving().equals(Registry.REST);
+    if (declared && entry.operations().contains(Operation.CREATE)) checkStored(entry, hooks, result, state, transitions);
     return Map.copyOf(result);
   }
 
+  /** The actions that the rule stands before. One that stands before an action stands before nothing else. */
+  private static List<Operation<?, ?>> actions(String name, Map<String, String> hooks) {
+    List<Operation<?, ?>> actions = new ArrayList<>();
+    boolean writes = false;
+    for (var hook : hooks.entrySet()) {
+      if (!hook.getValue().equals(name)) continue;
+      Hook.Point point = Hook.Point.parse(hook.getKey()).orElse(null);
+      boolean before = point != null && point.layer() == Hook.Layer.USECASE && point.phase() == Hook.Phase.BEFORE;
+      boolean write = before && (point.operation() == Operation.CREATE || point.operation() == Operation.UPDATE);
+      require(write || before && point.operation().action, "rule binding '" + name + "' does not fit " + hook.getKey()
+          + ": only usecase.beforeCreate, usecase.beforeUpdate and usecase.before with an action are supported");
+      writes |= write;
+      if (!write) actions.add(point.operation());
+    }
+    require(!writes || actions.isEmpty(), "rule binding '" + name + "' stands before an action and before another write. "
+        + "They have different inputs, so each needs a binding of its own, which may name the same rule");
+    return actions;
+  }
+
   private static void checkCreateOutputs(Contract.Entry entry, Map<String, String> hooks,
-      Map<String, RuleBinding> bindings, String state) {
+      Map<String, RuleBinding> bindings) {
     if (!entry.operations().contains(Operation.CREATE)) return;
     Set<String> required = new TreeSet<>();
     for (RuleBinding binding : bindings.values()) {
@@ -126,18 +151,80 @@ final class Rules {
     RuleBinding create = bindings.get(hooks.get("usecase.beforeCreate"));
     if (create != null) required.removeAll(create.outputs().keySet());
     require(required.isEmpty(), "required managed outputs must be initialized on create: " + required);
-    if (!bindings.keySet().containsAll(hooks.values())) return; // Handwritten code may fill what no rule does.
+  }
+
+  /** What a rule reads of the stored item must be there in every state in which it is asked. */
+  private static void checkStored(Contract.Entry entry, Map<String, String> hooks, Map<String, RuleBinding> bindings,
+      String state, Map<String, Resource.Transition> transitions) {
+    RuleBinding create = bindings.get(hooks.get("usecase.beforeCreate"));
     bindings.forEach((name, binding) -> {
+      List<Operation<?, ?>> actions = actions(name, hooks);
       for (String property : binding.storedProperties()) {
-        JsonNode schema = entry.properties().get(property);
-        require(!schema.path("readOnly").asBoolean() || schema.has("default") || property.equals("id") || property.equals(state)
-                || create != null && create.outputs().containsKey(property),
-            "rule binding '" + name + "': nothing fills 'stored." + property + "' when an item is created");
+        boolean always = !entry.properties().get(property).path("readOnly").asBoolean() || property.equals("id") || property.equals(state)
+            || create != null && create.outputs().containsKey(property);
+        if (always) continue;
+        Set<String> filled = writable(entry, state) ? Set.of() : filled(property, entry.properties().get(state), transitions.values());
+        require(!actions.isEmpty() && actions.stream().allMatch(action -> isFilled(filled, transitions.get(action.segment()))),
+            "nothing fills 'stored." + property + "' before rule binding '" + name + "' reads it");
       }
     });
   }
 
-  private RuleBinding bind(Contract.Entry entry, Binding binding, String state) {
+  /** Whether a client reaches each state without an action. On create the application gives the first one. */
+  private static boolean writable(Contract.Entry entry, String state) {
+    return state != null && entry.operations().contains(Operation.UPDATE)
+        && entry.properties().containsKey(state) && !entry.properties().get(state).path("readOnly").asBoolean();
+  }
+
+  /** The actions that an item may have gone through when a rule before one of these actions is asked. */
+  private static Map<String, Resource.Transition> earlier(Contract.Entry entry, String state,
+      Map<String, Resource.Transition> transitions, List<Operation<?, ?>> actions) {
+    if (actions.isEmpty() || writable(entry, state)) return transitions;
+    Set<String> leading = new HashSet<>();
+    actions.stream().map(action -> transitions.get(action.segment())).filter(Objects::nonNull).forEach(one -> leading.addAll(one.from()));
+    boolean changed = true;
+    while (changed) {
+      changed = false;
+      for (Resource.Transition one : transitions.values()) {
+        if (leading.contains(one.to())) changed |= leading.addAll(one.from());
+      }
+    }
+    return transitions.entrySet().stream().filter(one -> leading.contains(one.getValue().to()))
+        .collect(Collectors.toMap(Map.Entry::getKey, Map.Entry::getValue));
+  }
+
+  /** What is wrong with an action that nobody has declared is said elsewhere. */
+  private static boolean isFilled(Set<String> filled, Resource.Transition transition) {
+    return transition == null || filled.containsAll(transition.from());
+  }
+
+  /** The states that an item reaches only with this property, because an action on the way there has set it. */
+  private static Set<String> filled(String property, JsonNode states, Collection<Resource.Transition> transitions) {
+    Set<String> filled = new HashSet<>();
+    if (states == null) return filled;
+    states.path("enum").forEach(one -> filled.add(one.asText()));
+    filled.remove(states.path("default").asText());
+    boolean changed = true;
+    while (changed) {
+      changed = false;
+      for (Resource.Transition one : transitions) {
+        // An action whose input is missing empties the property.
+        boolean stays = one.set().containsKey(property) ? sets(one, property) : filled.containsAll(one.from());
+        if (!stays) changed |= filled.remove(one.to());
+      }
+    }
+    return filled;
+  }
+
+  private static boolean sets(Resource.Transition transition, String property) {
+    String input = transition.set().get(property);
+    return input != null && transition.input() != null && transition.input().required()
+        && required(transition.input().schema(), input)
+        && !RuleFit.nullable(Nested.resolved(transition.input().properties().get(input), transition.input().schema()));
+  }
+
+  private RuleBinding bind(Contract.Entry entry, Binding binding, String state, List<Operation<?, ?>> actions,
+      Map<String, Resource.Transition> transitions) {
     int selected = (binding.rule() == null ? 0 : 1) + (binding.composition() == null ? 0 : 1)
         + (binding.selector() == null ? 0 : 1);
     require(selected == 1, "expected exactly one rule, composition or selector");
@@ -180,16 +267,32 @@ final class Rules {
     }
     require(inputs.keySet().equals(binding.inputs().keySet()), "expected inputs " + new TreeSet<>(inputs.keySet()));
     Map<String, RuleBinding.Source> sources = new LinkedHashMap<>();
-    binding.inputs().forEach((argument, source) -> sources.put(argument, source(entry, source, inputs.get(argument))));
+    binding.inputs().forEach((argument, source) -> sources.put(argument, source(entry, source, inputs.get(argument), actions, transitions)));
+    require(actions.isEmpty() || binding.store().isEmpty(), "a rule on an action only decides. What the action keeps stands under its 'set'");
+    require(binding.refusal() == null || allow != null, "refusal: the rule only stores and never says no. Name its verdict with allow");
+    checkRefusal(entry, binding.refusal(), actions);
     Type resultType = result;
     Map<String, RuleOutput> outputs = new LinkedHashMap<>();
     binding.store().forEach((property, path) -> outputs.put(property, output(entry, state, property, path, resultType)));
     return new RuleBinding(name, sources, rule, composition, versioned, allow, outputs,
-        versioned == null ? null : archive);
+        versioned == null ? null : archive, binding.refusal());
   }
 
-  private RuleBinding.Source source(Contract.Entry entry, JsonNode specification, Type expected) {
-    if (specification.isTextual()) return source(entry, specification.asText(), expected);
+  /** The refusal stands at something that the caller can change. */
+  private static void checkRefusal(Contract.Entry entry, RuleBinding.Refusal refusal, List<Operation<?, ?>> actions) {
+    if (refusal == null || refusal.property() == null) return;
+    String property = refusal.property();
+    JsonNode schema = entry.properties().get(property);
+    boolean known = actions.isEmpty() ? schema != null && !schema.path("readOnly").asBoolean()
+        : actions.stream().allMatch(action -> entry.inputs().containsKey(action.segment())
+            && entry.inputs().get(action.segment()).properties().containsKey(property)
+            && !entry.inputs().get(action.segment()).properties().get(property).path("readOnly").asBoolean());
+    require(known, "refusal: '" + property + "' is no " + (actions.isEmpty() ? "property that a caller can write" : "input of the action"));
+  }
+
+  private RuleBinding.Source source(Contract.Entry entry, JsonNode specification, Type expected, List<Operation<?, ?>> actions,
+      Map<String, Resource.Transition> transitions) {
+    if (specification.isTextual()) return source(entry, specification.asText(), expected, actions, transitions);
     String location = specification.path("jsonLogic").asText();
     Map<String, Type> contracts = new LinkedHashMap<>();
     Map<String, RuleBinding.Source> arguments = new LinkedHashMap<>();
@@ -197,7 +300,7 @@ final class Rules {
       String source = argument.getValue().asText();
       Type contract = providerInputType(entry, source);
       contracts.put(argument.getKey(), contract);
-      arguments.put(argument.getKey(), source(entry, source, contract));
+      arguments.put(argument.getKey(), source(entry, source, contract, actions, transitions));
     });
     try {
       JsonLogicProvider provider = JsonLogicProvider.load(weave.resolveSibling(location), contracts, expected);
@@ -261,11 +364,16 @@ final class Rules {
   }
 
   private static boolean required(Contract.Entry entry, String property) {
-    return entry.schema().path("required").valueStream().anyMatch(name -> name.asText().equals(property));
+    return required(entry.schema(), property);
   }
 
-  private RuleBinding.Source source(Contract.Entry entry, String source, Type expected) {
-    require(source.matches("(proposed|stored|context)\\.[^.]+"), "invalid rule input source '" + source + "'");
+  private static boolean required(JsonNode schema, String property) {
+    return schema.path("required").valueStream().anyMatch(name -> name.asText().equals(property));
+  }
+
+  private RuleBinding.Source source(Contract.Entry entry, String source, Type expected, List<Operation<?, ?>> actions,
+      Map<String, Resource.Transition> transitions) {
+    require(source.matches("(proposed|stored|input|context)\\.[^.]+"), "invalid rule input source '" + source + "'");
     int separator = source.indexOf('.');
     String property = source.substring(separator + 1);
     if (source.startsWith("context.")) {
@@ -274,7 +382,13 @@ final class Rules {
       Kernel.bind(Map.of(source, expected), Map.of(source, value));
       return new RuleBinding.Source(RuleBinding.Kind.CONTEXT, property, value);
     }
+    if (source.startsWith("input.")) {
+      require(!actions.isEmpty(), "source '" + source + "' exists before an action only");
+      for (Operation<?, ?> action : actions) checkInput(entry.inputs().get(action.segment()), action, source, property, expected);
+      return new RuleBinding.Source(RuleBinding.Kind.INPUT, property, null);
+    }
     boolean stored = source.startsWith("stored.");
+    require(stored || actions.isEmpty(), "source '" + source + "' does not exist before an action, which proposes no item");
     JsonNode schema = entry.properties().get(property);
     require(schema != null && !schema.path("nullable").asBoolean()
             && !schema.path(stored ? "writeOnly" : "readOnly").asBoolean()
@@ -282,7 +396,28 @@ final class Rules {
         "expected a required " + (stored ? "readable" : "writable") + " non-null source, got '" + source + "'");
     String unfit = RuleFit.problem(schema, expected, entry.schema());
     require(unfit == null, "source '" + source + "' " + unfit);
+    if (stored) checkSet(transitions, source, property, expected);
     return new RuleBinding.Source(stored ? RuleBinding.Kind.STORED : RuleBinding.Kind.PROPOSED, property, null);
+  }
+
+  /** An action writes its input into the item as it came, so the rule meets what the input allows. */
+  private static void checkSet(Map<String, Resource.Transition> transitions, String source, String property, Type expected) {
+    new TreeMap<>(transitions).forEach((action, transition) -> {
+      String name = transition.set().get(property);
+      JsonNode schema = name == null || transition.input() == null ? null : transition.input().properties().get(name);
+      if (schema == null) return; // Said elsewhere.
+      String unfit = RuleFit.problem(schema, expected, transition.input().schema());
+      require(unfit == null, "source '" + source + "': the action '" + action + "' sets it from the input '" + name + "', which " + unfit);
+    });
+  }
+
+  private static void checkInput(Resource.Input input, Operation<?, ?> action, String source, String property, Type expected) {
+    JsonNode schema = input == null ? null : input.properties().get(property);
+    require(schema != null, "source '" + source + "': the action '" + action.segment() + "' takes no such input");
+    require(!schema.path("readOnly").asBoolean() && input.required() && input.schema().path("required").valueStream().anyMatch(name -> name.asText().equals(property)),
+        "expected a required input of the action '" + action.segment() + "', got '" + source + "'");
+    String unfit = RuleFit.problem(schema, expected, input.schema());
+    require(unfit == null, "source '" + source + "' " + unfit);
   }
 
   private static void require(boolean condition, String message) {

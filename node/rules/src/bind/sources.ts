@@ -1,6 +1,14 @@
 import { readFileSync } from "node:fs";
 import { dirname, resolve } from "node:path";
-import { type Entry, type Json, type JsonObject, membersOf } from "@de-braighter/hexagon-core";
+import {
+  type Action,
+  type Entry,
+  type Json,
+  type JsonObject,
+  membersOf,
+  type Operation,
+  segmentOf,
+} from "@de-braighter/hexagon-core";
 import { InvalidRule, require } from "../invalid.ts";
 import { type JsonLogicProvider, jsonLogicProviderOf } from "../jsonlogic/provider.ts";
 import { bindingsOfInputs } from "../run.ts";
@@ -8,17 +16,19 @@ import { Kind, scalarType, type Type } from "../type.ts";
 import type { Value } from "../value.ts";
 import { isBooleanAt, isRequiredIn, jsonAt, kindAt, scalarAt, textAt } from "./json-values.ts";
 import { misfitOf } from "./rule-fit.ts";
+import { isAlwaysGiven } from "./stored-inputs.ts";
 
 /** Where a rule input comes from, as Java's RuleBinding.Kind names it. */
 export const SourceKind = {
   proposed: "proposed",
   stored: "stored",
+  input: "input",
   context: "context",
   jsonLogic: "jsonLogic",
 } as const;
 export type SourceKind = (typeof SourceKind)[keyof typeof SourceKind];
 
-/** A property of the proposal or the stored item, a fixed fact of the weave file, or a JsonLogic calculation. */
+/** A property of the proposal or the stored item, an input of an action, a fixed fact of the weave file, or a JsonLogic calculation. */
 export interface Source {
   readonly kind: SourceKind;
   readonly property: string;
@@ -32,9 +42,14 @@ export interface Surroundings {
   readonly entry: Entry;
   readonly context: JsonObject;
   readonly weave: string;
+  /** The actions that the rule stands before, or none. */
+  readonly actions: readonly Operation[];
+  /** The actions that may have come before, since one may have set what the rule reads. */
+  readonly transitions: ReadonlyMap<string, Action>;
 }
 
-const SOURCE = /^(proposed|stored|context)\.[^.]+$/;
+const SOURCE = /^(proposed|stored|input|context)\.[^.]+$/;
+const PROVIDER_SOURCE = /^(proposed|stored|context)\.[^.]+$/;
 const KINDS_BY_SCHEMA_TYPE: ReadonlyMap<string, Kind> = new Map([
   ["string", Kind.string],
   ["boolean", Kind.boolean],
@@ -74,7 +89,7 @@ function documentAt(weave: string, location: string): string {
 
 /** The scalar type of a JsonLogic input: the type of its property, or of its fixed fact's value. */
 function providerInputTypeOf(around: Surroundings, source: string): Type {
-  require(SOURCE.test(source), `invalid JsonLogic input source '${source}'`);
+  require(PROVIDER_SOURCE.test(source), `invalid JsonLogic input source '${source}'`);
   const property = propertyOf(source);
   const isContext = source.startsWith("context.");
   const schema = isContext ? jsonAt(around.context, property) : around.entry.properties.get(property);
@@ -94,8 +109,20 @@ function namedSourceOf(around: Surroundings, source: string, expected: Type): So
     bindingsOfInputs(new Map([[source, expected]]), new Map([[source, value]]));
     return { kind: SourceKind.context, property, value, arguments: new Map() };
   }
+  if (source.startsWith("input.")) {
+    require(around.actions.length > 0, `source '${source}' exists before an action only`);
+    for (const action of around.actions) {
+      requireInputFits(around.entry, action, source, expected);
+    }
+    return { kind: SourceKind.input, property, arguments: new Map() };
+  }
   const isStored = source.startsWith("stored.");
+  const isThere = isStored || around.actions.length === 0;
+  require(isThere, `source '${source}' does not exist before an action, which proposes no item`);
   requireSchemaFits(around.entry, source, expected);
+  if (isStored) {
+    requireSetsFit(around.transitions, source, expected);
+  }
   return { kind: isStored ? SourceKind.stored : SourceKind.proposed, property, arguments: new Map() };
 }
 
@@ -111,6 +138,33 @@ function requireSchemaFits(entry: Entry, source: string, expected: Type): void {
   const what = isStored ? "readable" : "writable";
   require(isOffered, `expected a required ${what} non-null source, got '${source}'`);
   const misfit = misfitOf(schema, expected, entry.schema);
+  require(misfit === undefined, `source '${source}' ${misfit}`);
+}
+
+/** An action writes its input into the item as it came, so the rule meets what the input allows. */
+function requireSetsFit(transitions: ReadonlyMap<string, Action>, source: string, expected: Type): void {
+  for (const [action, { set, input }] of sortedOf(transitions)) {
+    const name = set.get(propertyOf(source));
+    const schema = name === undefined ? undefined : input?.properties.get(name);
+    if (input !== undefined && schema !== undefined) {
+      const misfit = misfitOf(schema, expected, input.schema);
+      const setting = `the action '${action}' sets it from the input '${name}'`;
+      require(misfit === undefined, `source '${source}': ${setting}, which ${misfit}`);
+    }
+  }
+}
+
+/** An input of an action that every call gives, and whose values the rule takes. */
+function requireInputFits(entry: Entry, action: Operation, source: string, expected: Type): void {
+  const property = propertyOf(source);
+  const segment = segmentOf(action);
+  const input = entry.inputs.get(segment);
+  const schema = input?.properties.get(property);
+  const isKnown = input !== undefined && schema !== undefined;
+  require(isKnown, `source '${source}': the action '${segment}' takes no such input`);
+  const isGiven = !isBooleanAt(schema, "readOnly") && isAlwaysGiven(input, property);
+  require(isGiven, `expected a required input of the action '${segment}', got '${source}'`);
+  const misfit = misfitOf(schema, expected, input.schema);
   require(misfit === undefined, `source '${source}' ${misfit}`);
 }
 
