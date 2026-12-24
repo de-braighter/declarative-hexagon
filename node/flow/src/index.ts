@@ -11,7 +11,6 @@ export { crudOf } from "./crud.ts";
 export { decimalOrderOf, isMultipleText, isWholeText, placesOf, plainTextOf } from "./decimal.ts";
 export { jsonOfText, numberTextAt, textOfJson } from "./exact-json.ts";
 export { type Origin, withExactMember, withoutMember } from "./exact-member.ts";
-export { carryIntegerTexts, integerTextAt, noteIntegerText } from "./integer-texts.ts";
 export { jsonStringOf } from "./json-string.ts";
 export { memoryStoreOf } from "./memory-store.ts";
 export type { Part, Snapshot, SnapshotReader, Store } from "./part.ts";

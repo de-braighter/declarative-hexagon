@@ -1,11 +1,11 @@
 import {
+  carryIntegerTexts,
   type Json,
   type JsonObject,
   membersOf,
   objectOfMembers,
   type Resource,
 } from "@de-braighter/hexagon-core";
-import { carryIntegerTexts } from "./integer-texts.ts";
 
 /**
  * The item as a store of one column per property gives it back: its properties in the order of the columns, and

@@ -1,0 +1,67 @@
+[ {
+  "status" : 201,
+  "headers" : {
+    "Content-Type" : "application/json"
+  },
+  "body" : "{\"serial\":9007199254740993,\"id\":\"{1}\"}"
+}, {
+  "status" : 201,
+  "headers" : {
+    "Content-Type" : "application/json"
+  },
+  "body" : "{\"serial\":9223372036854775807,\"id\":\"{2}\"}"
+}, {
+  "status" : 201,
+  "headers" : {
+    "Content-Type" : "application/json"
+  },
+  "body" : "{\"serial\":-9223372036854775808,\"id\":\"{3}\"}"
+}, {
+  "status" : 201,
+  "headers" : {
+    "Content-Type" : "application/json"
+  },
+  "body" : "{\"serial\":9223372036854775807,\"id\":\"{4}\"}"
+}, {
+  "status" : 400,
+  "headers" : {
+    "Content-Type" : "application/problem+json"
+  },
+  "body" : "{\"status\":400,\"detail\":\"/serial: must have a maximum value of 9223372036854775807\",\"errors\":[{\"property\":\"serial\",\"message\":\"must have a maximum value of 9223372036854775807\",\"at\":\"/serial\"}]}"
+}, {
+  "status" : 400,
+  "headers" : {
+    "Content-Type" : "application/problem+json"
+  },
+  "body" : "{\"status\":400,\"detail\":\"/serial: must have a minimum value of -9223372036854775808\",\"errors\":[{\"property\":\"serial\",\"message\":\"must have a minimum value of -9223372036854775808\",\"at\":\"/serial\"}]}"
+}, {
+  "status" : 400,
+  "headers" : {
+    "Content-Type" : "application/problem+json"
+  },
+  "body" : "{\"status\":400,\"detail\":\"/batch: must have a minimum value of 9007199254740993\",\"errors\":[{\"property\":\"batch\",\"message\":\"must have a minimum value of 9007199254740993\",\"at\":\"/batch\"}]}"
+}, {
+  "status" : 201,
+  "headers" : {
+    "Content-Type" : "application/json"
+  },
+  "body" : "{\"batch\":9007199254740993,\"id\":\"{5}\"}"
+}, {
+  "status" : 400,
+  "headers" : {
+    "Content-Type" : "application/problem+json"
+  },
+  "body" : "{\"status\":400,\"detail\":\"/serial: number found, integer expected\",\"errors\":[{\"property\":\"serial\",\"message\":\"number found, integer expected\",\"at\":\"/serial\"}]}"
+}, {
+  "status" : 400,
+  "headers" : {
+    "Content-Type" : "application/problem+json"
+  },
+  "body" : "{\"status\":400,\"detail\":\"/serial: number found, integer expected\",\"errors\":[{\"property\":\"serial\",\"message\":\"number found, integer expected\",\"at\":\"/serial\"}]}"
+}, {
+  "status" : 400,
+  "headers" : {
+    "Content-Type" : "application/problem+json"
+  },
+  "body" : "{\"status\":400,\"detail\":\"/serial: number found, integer expected\",\"errors\":[{\"property\":\"serial\",\"message\":\"number found, integer expected\",\"at\":\"/serial\"}]}"
+} ]
