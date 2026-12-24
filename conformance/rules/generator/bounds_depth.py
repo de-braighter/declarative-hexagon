@@ -34,24 +34,35 @@ FORMS = {
     "a flat or": lambda depth: chain("or", name("false"), depth - 1),
     "a chain of powers": lambda depth: right_chain("**", ONE, depth - 1),
     "a chain of conditionals": lambda depth: nest(depth - 1, lambda tree: conditional(ONE, name("false"), tree), lit("2")),
-    "a nested sum on the right": lambda depth: nested_sum(depth),
-    "a comparison of a flat sum": lambda depth: binary("<", ONE, chain("+", ONE, depth - 2)),
+    **{f"a nested chain of {operator}": (lambda operator: lambda depth: nested_chain(operator, ONE, depth))(operator)
+       for operator in ("+", "-", "*", "/")},
+    **{f"a nested chain of {operator}": (lambda operator, leaf: lambda depth: nested_chain(operator, leaf, depth))(
+        operator, name(leaf)) for operator, leaf in (("and", "true"), ("or", "false"))},
+    **{f"a comparison {operator} of a flat sum": (lambda operator: lambda depth: binary(operator, ONE, chain("+", ONE, depth - 2)))(operator)
+       for operator in ("<", "<=", ">", ">=", "==", "!=")},
+    "signs in an exponent": lambda depth: binary("**", lit("2"), nest(depth - 2, lambda tree: unary("-", tree), ONE)),
     "round of round": lambda depth: nest(depth - 1, lambda tree: call("round", tree, lit("0"), name("HALF_UP")), ONE),
     "utf16Length in a flat sum": lambda depth: chain("+", call("utf16Length", lit("'a'")), depth - 2),
 }
 
 
-def nested_sum(depth):
-    """`1 + (1 + (... 1))`: each level is a sum and parentheses, so two levels of depth; an odd depth adds parentheses."""
-    tree = nest((depth - 1) // 2, lambda inner: binary("+", ONE, paren(inner)), ONE)
+def nested_chain(operator, leaf, depth):
+    """`1 + (1 + (... 1))`: each level is an operator and parentheses, two levels of depth; an odd depth adds parentheses."""
+    tree = nest((depth - 1) // 2, lambda inner: binary(operator, leaf, paren(inner)), leaf)
     return paren(tree) if depth_of(tree) < depth else tree
+
+
+def require(holds, problem):
+    """Stop the generator; unlike assert, this also holds under python3 -O."""
+    if not holds:
+        raise SystemExit(problem)
 
 
 def forms():
     for label, form in FORMS.items():
         for depth in (MAX_DEPTH, MAX_DEPTH + 1):
             tree = form(depth)
-            assert depth_of(tree) == depth, (label, depth, depth_of(tree))
+            require(depth_of(tree) == depth, f"{label}: depth {depth_of(tree)}, not {depth}")
             yield tree_row(LAW, f"{label} at depth {depth}", tree)
 
 
@@ -73,6 +84,11 @@ def kinds():
         yield kind_row(f"a field of acc in a step at depth {depth}", record, compiled, {"a": depth - 1})
         finish = fold_document("1", "1", "acc", finish="{r: " + repr_text(accumulated) + "}")
         yield kind_row(f"a field of a finish at depth {depth}", finish, compiled, {"r": depth})
+        for presence, answer in (("has", True), ("isNull", False)):
+            test = text_of(chain("and" if answer else "or", call(presence, field(name("acc"), "a")), depth - 3))
+            step = "{a: \"acc.a\", b: " + repr_text(test) + "}"
+            text = fold_document("1", "{a: \"1\", b: \"true\"}", step, raw=True)
+            yield kind_row(f"{presence} of a field of acc at depth {depth}", text, compiled, {"a": 1, "b": answer})
 
 
 def repr_text(text):
@@ -86,8 +102,12 @@ def fold_document(count, seed, step, finish=None, raw=False):
     return document(fold=parts)
 
 
+def exact(item):
+    return item if isinstance(item, bool) else Fraction(item)
+
+
 def kind_row(label, text, compiled, value):
-    answer = {name_: Fraction(item) for name_, item in value.items()} if isinstance(value, dict) else Fraction(value)
+    answer = {name_: exact(item) for name_, item in value.items()} if isinstance(value, dict) else exact(value)
     return row(LAW, label, text, expected=answer if compiled else None, invalid=None if compiled else "compile")
 
 
@@ -98,17 +118,23 @@ def templates():
             body = chain("+", X, body_operators)
             argument = chain("+", ONE, depth - 2 - body_operators)
             tree = template("t", body, argument)
-            assert depth_of(tree) == depth, (depth, body_operators, depth_of(tree))
+            require(depth_of(tree) == depth, f"template: depth {depth_of(tree)}, not {depth}")
             label = f"a template call at depth {depth}, {body_operators} operators in the body"
             yield tree_row(LAW, label, tree, templates=[("t", text_of(body))])
         nested = nest((depth - 1) // 2, lambda inner: template("t", binary("+", X, ONE), inner), ONE)
         nested = paren(nested) if depth_of(nested) < depth else nested
         yield tree_row(LAW, f"nested template calls at depth {depth}", nested, templates=[("t", "x + 1")])
+        hidden = template("t", ONE, chain("+", ONE, depth - 2))
+        yield tree_row(LAW, f"a body that ignores x, with an argument of depth {depth - 1}", hidden, templates=[("t", "1")])
+    hidden = document("t(1@pad@)", templates=[("t", "1")])
+    yield row(LAW, "a body that ignores x, with an argument of 100000 levels", hidden, invalid="compile", pad=(" + 1", 100_000))
     body = text_of(chain("+", X, MAX_DEPTH - 1))
     yield tree_row(LAW, "a body of depth 200 is 201 with its call", template("t", chain("+", X, MAX_DEPTH - 1), ONE),
                    templates=[("t", body)])
     unused = document("1", templates=[("u", text_of(chain("+", X, 300)))])
     yield row(LAW, "a template that nothing calls, deeper than 200", unused, expected=Fraction(1))
+    unused = document("1", templates=[("u", "x@pad@")])
+    yield row(LAW, "a template that nothing calls, of 100000 levels", unused, expected=Fraction(1), pad=(" + 1", 100_000))
 
 
 def huge():
@@ -118,10 +144,13 @@ def huge():
             leaf = "1" if unit != "not " else "true"
             text = document("@pad@" + leaf if unit != " + 1" else "1@pad@")
             yield row(LAW, f"{label} of {size} levels", text, invalid="compile", pad=(unit, size))
-    parentheses = "(" * HUGE[0] + "1" + ")" * HUGE[0]
-    yield row(LAW, f"{HUGE[0]} levels of parentheses", document(parentheses), invalid="compile")
-    nested = "{a: " * HUGE[0] + "1" + "}" * HUGE[0]
-    yield row(LAW, f"YAML nested {HUGE[0]} levels", f"r:\n  inputs: {{}}\n  result: \"1\"\nq: {nested}\n", invalid="compile")
+    for size in HUGE:
+        parentheses = "(" * size + "1" + ")" * size
+        yield row(LAW, f"{size} levels of parentheses", document(parentheses), invalid="compile")
+    for levels in (50, 51, HUGE[0]):
+        nested = "{a: " * (levels - 2) + "\"1\"" + "}" * (levels - 2)
+        text = f"r:\n  inputs: {{}}\n  result: {nested}\n"
+        yield row(LAW, f"a document whose collections nest {levels} levels", text, invalid="compile")
 
 
 # Wrappers that keep a numeric tree printable without new parentheses, with the depth each adds.

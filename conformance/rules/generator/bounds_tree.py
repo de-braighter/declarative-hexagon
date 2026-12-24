@@ -7,7 +7,7 @@ import math
 import sys
 from fractions import Fraction
 
-from exact import Invalid, divide, fact_of, literal_of, power, refuse, rounding_of
+from exact import power, refuse
 
 MAX_NUMBER_DIGITS = 10_000
 MAX_DEPTH = 200
@@ -80,7 +80,8 @@ def text_of(tree):
 
 
 def depth_of(tree, argument_depth=1):
-    """The depth of BOUNDS.md §3.2; inside a template's body, X has the depth of the call's argument."""
+    """The depth of BOUNDS.md §3.2; inside a template's body, X has the depth of the call's argument.
+    A call is one level deeper than its argument and than its body, so a body that ignores x hides nothing."""
     form = tree[0]
     if form in ("lit", "name"):
         return 1
@@ -92,7 +93,8 @@ def depth_of(tree, argument_depth=1):
         return 1 + max(depth_of(part, argument_depth) for part in tree[2 if form == "binary" else 1:])
     if form == "call":
         return 1 + max(depth_of(argument, argument_depth) for argument in tree[2])
-    return 1 + depth_of(tree[2], depth_of(tree[3], argument_depth))
+    argument = depth_of(tree[3], argument_depth)
+    return 1 + max(argument, depth_of(tree[2], argument))
 
 
 def digit_count(integer):

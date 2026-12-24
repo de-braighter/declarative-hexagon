@@ -48,14 +48,23 @@ def crafted():
     small = over(binary("**", A, lit("11")), binary("**", A, lit("11")))
     yield tree_row(LAW, "an intermediate beyond the bound whose quotient is 1", small, facts)
     yield tree_row(LAW, "control: the same quotient within the bound", over(binary("**", A, lit("10")), binary("**", A, lit("10"))), facts)
-    skipped = conditional(lit("1"), name("true"), binary("**", A, lit("11")))
-    yield tree_row(LAW, "a skipped branch beyond the bound", skipped, facts)
-    yield tree_row(LAW, "control: the branch taken", conditional(lit("1"), name("false"), binary("**", A, lit("11"))), facts)
-    lazy_and = binary("and", name("false"), binary(">", binary("**", A, lit("11")), lit("0")))
-    yield tree_row(LAW, "a skipped operand of and beyond the bound", lazy_and, facts)
-    for exponent in (5, 6):
-        sum_tree = plus(over(lit("1"), binary("**", A, lit(str(exponent)))), over(lit("1"), binary("**", B, lit("5"))))
-        yield tree_row(LAW, f"a sum over coprime denominators, a ** {exponent} and b ** 5", sum_tree, both)
+    beyond = binary("**", A, lit("11"))
+    yield tree_row(LAW, "a skipped branch beyond the bound gives a value", conditional(lit("1"), name("true"), beyond), facts)
+    yield tree_row(LAW, "the same branch taken is invalid", conditional(lit("1"), name("false"), beyond), facts)
+    test = binary(">", beyond, lit("0"))
+    yield tree_row(LAW, "a skipped operand of and gives a value", binary("and", name("false"), test), facts)
+    yield tree_row(LAW, "a skipped operand of or gives a value", binary("or", name("true"), test), facts)
+    yield tree_row(LAW, "the same operand of and evaluated is invalid", binary("and", name("true"), test), facts)
+    for digits in (10_000, 10_001):
+        # 10^(digits - 5000) and (10^1000 - 1)^5, which has 5,000 digits, share no factor.
+        sum_tree = plus(over(lit("1"), paren(ten_to(digits - 5000))), over(lit("1"), binary("**", B, lit("5"))))
+        yield tree_row(LAW, f"a sum over coprime denominators of {digits} digits in all", sum_tree, both)
+    tiny = over(lit("1"), paren(ten_to(9999)))
+    yield tree_row(LAW, "a sum whose unreduced denominator passes the bound and whose reduced one fits",
+                   plus(paren(tiny), paren(tiny)), facts)
+    near = over(paren(binary("-", paren(ten_to(9999)), lit("1"))), paren(ten_to(9999)))
+    nearer = over(paren(binary("-", paren(ten_to(9998)), lit("1"))), paren(ten_to(9998)))
+    yield tree_row(LAW, "a comparison whose cross products pass the bound", binary(">", near, nearer), facts)
     for places in (0, 1, 2, 18):
         amount = over(paren(ten_to(9999)), lit("7"))
         rounded = call("round", amount, lit(str(places)), name("HALF_UP"))
@@ -65,8 +74,9 @@ def crafted():
 
 def power_edges():
     """Powers where a precheck by digits could err: the smallest and the largest base of d digits."""
-    for divisor, count in ((33, 303), (99, 101), (101, 99), (303, 33), (909, 11), (20, 500), (25, 400), (100, 100), (625, 16)):
+    for divisor in (17, 20, 25, 33, 99, 100, 101, 303, 625, 909, 999):
         base = "1" + "0" * divisor
+        count = 9_999 // divisor  # 10^(divisor * count) has divisor * count + 1 digits
         for exponent in (count, count + 1, -count, -count - 1):
             power_tree = binary("**", lit(base), lit(str(abs(exponent))) if exponent > 0 else unary("-", lit(str(-exponent))))
             yield tree_row(LAW, f"10^{divisor} ** {exponent}", over(power_tree, power_tree))
@@ -97,11 +107,12 @@ def folds():
                         derive=[("big", '{fold: n, seed: "2", step: "acc * acc"}')])
         label = f"a fold of acc * acc over {count} steps, 2^(2^{count})"
         yield row(LAW, label, text, f'{{"n": {count}}}', answer, None if answer else "evaluate")
-    for count, answer in ((9, True), (10, None)):
-        text = document("big > 1", inputs=[("a", "number"), ("n", "integer")],
-                        derive=[("big", '{fold: n, seed: "a ** 10", step: "acc * 10"}')])
-        label = f"a fold of acc * 10 over {count} steps from 10^9990"
-        yield row(LAW, label, text, f'{{"a": {THOUSAND}, "n": {count}}}', answer, None if answer else "evaluate")
+    for step, steps in (("acc * 10", (9, 10)), ("acc * 2", (33, 34))):
+        for count, answer in zip(steps, (True, None)):
+            text = document("big > 1", inputs=[("a", "number"), ("n", "integer")],
+                            derive=[("big", f'{{fold: n, seed: "a ** 10", step: "{step}"}}')])
+            label = f"a fold of {step} over {count} steps from 10^9990"
+            yield row(LAW, label, text, f'{{"a": {THOUSAND}, "n": {count}}}', answer, None if answer else "evaluate")
 
 
 def cases(chance):

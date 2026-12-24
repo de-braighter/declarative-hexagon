@@ -37,7 +37,8 @@ The deepest compiled expression has 7 levels, with templates written out and par
 Every number that an operation yields must have, in lowest terms, a numerator of at most 10,000 decimal digits and a denominator of at most 10,000 decimal digits. The sign is no digit.
 The operations are `+`, `-`, `*`, `/`, `**`, the signs `-a` and `+a`, and `round`.
 
-- A number beyond the bound makes the rule `invalid` at `evaluate`, where the operation is evaluated. A number of exactly 10,000 digits is admitted.
+- A number beyond the bound makes the rule `invalid` at `evaluate`, where the operation is evaluated, also when every operand is a literal. A number of exactly 10,000 digits is admitted.
+- Only the reduced result counts. A sum whose unreduced denominator passes the bound is admitted when its reduced one fits, and a comparison counts no cross product.
 - An intermediate number counts as a final one: `a ** 11 / a ** 11` is invalid when `a ** 11` has more than 10,000 digits, though the quotient is 1.
 - An operation that is not evaluated, in a branch that L7 of LAWS.md skips, counts for nothing.
 - Facts and literals keep the bound of LAWS.md §3.3, 1,000 digits before or after the point. Comparisons, `utf16Length` and the fields of a record yield no number of their own.
@@ -56,17 +57,22 @@ The depth `d` of an expression text is defined over its form as written, by the 
 | `a if t else b` | 1 + max(d(a), d(t), d(b)) |
 | `e.name` | 1 + d(e) |
 | a call of an operation `f(e1, ..., en)`, such as `round`, `has` or `append` | 1 + max(d(e1), ..., d(en)) |
-| a call of a template `t(e)` | 1 + d(body of t), where each `x` of the body has depth d(e) |
+| a call of a template `t(e)` | 1 + max(d(e), d(body of t)), where each `x` of the body has depth d(e) |
 
 Associativity decides the grouping, as docs/rules.md states it. `1 + 1 + 1` is `(1 + 1) + 1` and has depth 3; `2 ** 2 ** 2` has depth 3 too.
 
 - Every expression text that the compiler parses must have a depth of at most 200. These are a guard, a derivation, a result, each field of a record of a result, a seed or a finish, the parts `fold`, `seed` and `step` of a fold, and the body of a template where it is called.
 - A deeper text makes the document `invalid` at `compile`. A depth of exactly 200 is admitted.
-- A template counts with its body written out, so a template cannot hide depth. A template that nothing calls is not parsed, as L13 of LAWS.md states, so its depth is not judged.
+- A template call counts its argument and its body as the table does, so neither can hide depth: a body that ignores `x` still counts its argument. A template that nothing calls is not parsed, as L13 of LAWS.md states, so its depth is not judged.
 - A build must refuse a deep text without overflowing its stack, also a text of 100,000 levels. It may refuse early, once the depth must exceed 200.
 - A record and a fold are no levels of an expression. Each of their texts is judged alone.
 
-### 3.3 W3: a template evaluates its argument once
+### 3.3 The nesting of a document
+
+A document whose YAML collections nest more than 50 levels is `invalid` at `compile`. This is the default of SnakeYAML, which Java reads with; Node must refuse such a document too.
+No valid rule nests deeper than 5 levels, so the bound decides no answer that the shape of a rule would not; it keeps a build from reading a deep document past its stack.
+
+### 3.4 W3: a template evaluates its argument once
 
 - A call of a template gives the answer of its body with the argument written in at each `x`. This holds as before.
 - At each evaluation of the call, the argument is evaluated at most once, and only when the body reads `x` on a path that it evaluates.
@@ -75,37 +81,42 @@ Associativity decides the grouping, as docs/rules.md states it. `1 + 1 + 1` is `
 
 ## 4. The generator
 
-`generator/bounds.py` writes `bounds.jsonl` beside this file, from `generator/bounds_cases.py` and the modules it names. It uses the standard library of Python only and shares no code with either build.
+`generator/bounds.py` writes `bounds.jsonl` beside this file, from `bounds_digits.py`, `bounds_depth.py` and `bounds_templates.py`, with `bounds_tree.py`, `bounds_value.py` and `bounds_row.py`. It uses the standard library of Python only and shares no code with either build.
 It must not change a module that `generate.py` reads, since the first amendment of LAWS.md froze them.
 
 - **Freeze.** `bounds.py`, the modules it reads and the sha256 of `bounds.jsonl` are recorded in the first amendment of this file before either build runs a case of it.
 - **Seed.** The seed is `20261225`. Every case is listed by its group, and a drawn part comes from that seed alone.
-- **Boundaries.** Each bound has its cases on both sides: a case at the bound that gives a value, and one beyond it that is `invalid`. Each invalid case has such a control.
+- **Boundaries.** Each bound has its cases on both sides: a case at the bound that gives a value, and one beyond it that is `invalid`. Each invalid case made on purpose has such a control. A drawn power may be invalid by chance; it keeps the oracle's answer and has no control, as in LAWS.md §4. The huge texts and deep documents of W2 and §3.3 have none either, since no text of their form at their size is valid.
 - **W1.**
-  - Numerators and denominators of exactly 10,000 and 10,001 digits, made by products, quotients, sums with coprime denominators, powers, signs and `round`, with facts of up to 1,000 digits.
-  - The power at its edge, where the precheck of a build could err: bases of 1, 2 and 1,000 digits, exponents from -600 to 600, results on both sides of the bound.
-  - Folds over a count of `acc * acc` and `acc * 2` from seeds that reach the bound in a known step; an intermediate beyond the bound whose final value is small; a skipped branch with a number beyond the bound.
+  - Numerators and denominators of exactly 10,000 and 10,001 digits, made by products, quotients, sums with coprime denominators, signs and `round`, with facts of up to 1,000 digits.
+  - A sum whose unreduced denominator passes the bound and whose reduced one fits, and a comparison whose cross products pass it.
+  - The power at its edge, where the precheck of a build could err: bases `10^k` from 18 to 1,000 digits with the exponents `n` and `n + 1` around `k * n = 9,999`, positive and negative; and bases `10^d - 1` with `d * n` around 10,000.
+  - 40 drawn bases of 2 to 1,000 digits as facts, with an exponent near the bound. A base of one digit cannot reach the bound below the exponent 600, so it is not drawn.
+  - Folds over a count of `acc * acc` from 2, and of `acc * 10` and `acc * 2` from `10^9990`, on both sides of the step that passes the bound; an intermediate beyond the bound whose final value is small; a skipped branch, a skipped operand of `and` and of `or` with a number beyond the bound, each with the same operand evaluated as its control.
   - At least 100 cases.
 - **W2.**
-  - Each form of the table at depth 200 and at 201: parentheses, signs, `not`, each binary operator as a flat chain and as a nested chain, the conditional, a field chain where a record allows one, and the calls of `round` and `utf16Length`.
+  - Each form of the table at depth 200 and at 201: parentheses, signs, `not`, each binary operator as a flat chain and as a nested chain, each comparison, the conditional, signs in an exponent, the calls of `round`, `utf16Length`, `has` and `isNull`, and `acc.a` in a fold. `append` needs a list type from OpenAPI and is not generated.
   - Each kind of text of 3.2: a guard, a derivation, a result, a record field, a fold part and a finish.
-  - Templates: a template call at depth 200 and 201, with the depth in the argument, in the body, or in both.
-  - A template that nothing calls, deeper than 200, which gives a value.
-  - Texts of 10,000 and 100,000 levels of parentheses and of flat chains, which must be refused at `compile` and must not crash. A document whose YAML nests 10,000 levels must be refused at `compile`.
+  - Templates: a call at depth 200 and 201, with the depth in the argument, in the body, or in both; a body that ignores `x` with a deep argument; nested calls.
+  - A template that nothing calls, of 301 and of 100,000 levels, which gives a value.
+  - Texts of 10,000 and 100,000 levels of parentheses, signs, `not` and flat sums, refused at `compile` without a crash; documents that nest 50, 51 and 10,000 levels.
+  - 25 drawn mixes of forms at 200 and at 201.
   - At least 100 cases.
 - **W3.**
   - Templates nested up to the depth bound, whose bodies read `x` twice or three times, with values known by construction, such as `a * 2^n`.
   - Bodies that read `x` only in one branch, with an argument that fails, in both branches.
   - A template inside the step of a fold, whose argument reads `acc`.
-  - Each case of W3 that gives a value has a pair: the same rule with every call written out by hand, in parentheses, where the depth allows, and both have one expected answer.
+  - Nested calls of up to 5 levels, every laziness case and the folds of a single call each have a pair: the same rule with every call written out by hand, in parentheses, with one expected answer.
   - At least 50 cases.
+- **Python.** The freeze records the version of Python, since `random` does not promise the same draws across versions.
 - **The oracle.** Python's integers and `fractions.Fraction` compute every expected number from the construction of its case: the generator knows the value it builds, such as `10^9999`. It counts digits exactly, with `sys.set_int_max_str_digits(0)`, and only for numbers whose bit length leaves it in doubt. It counts the depth of each text by the table of 3.2, from the tree it prints.
 
 Every case has the form of `generated.jsonl`: `id`, `law`, `label`, `document`, `rule`, `facts`, and `expected` or `invalid`. A long text may use the field `pad` of `documents.jsonl`.
 
 ## 5. Measure and decision
 
-- **Measure.** For each build and each Java path, the count of cases of `bounds.jsonl` whose answer differs from the expected answer, or that take longer than 2 seconds, by bound and by stage. The runs of H2 count their differences as before.
+- **Measure.** For each build and each Java path, the count of cases of `bounds.jsonl` whose answer differs from the expected answer, or that take longer than 2 seconds, by bound and by stage. The time is the wall time that the runner measures for one case, from reading its document to its answer, in one process. The runs of H2 count their differences as before; for `example/`, the measure is that the existing example tests of both builds pass unchanged.
+- **A case that hangs.** The Java runner stops a case after 10 seconds and counts it as a difference. Node cannot stop a running case from its own thread, so a hanging case fails the run by the time limit of the CI job; it is a difference too.
 - **Pass.** Zero differences in Node and in both Java paths on `bounds.jsonl`, and zero on every file of H2.
 - **Every case runs.** A crash of a build is a difference of its case and does not stop the run.
 - **A difference** is decided as in LAWS.md §5. The bounds of this file decide where docs/rules.md is silent. A case may only be corrected by an amendment that names the case and the reason. No case is removed to make a run pass.
@@ -116,6 +127,7 @@ Every case has the form of `generated.jsonl`: `id`, `law`, `label`, `document`, 
 - 2 seconds per case is a measure of this run on its machine, not a guarantee of latency.
 - The digits of W1 bound each number. They do not bound a list or a text: a fold over a list of a request may still take as long as the list is long.
 - The bound on texts is that of the YAML subset (3,145,728 code points per document). No bound on the count of rules in a document is stated.
-- JsonLogic export, compositions and versions are not judged. A JsonLogic export of a template writes its argument at each `x`, so its size may grow as the time did before W3. That export gets its laws when its step begins.
+- Compositions, versions and JsonLogic are not judged.
+- The identity of a compiled plan, which Java digests from its expression tree for checkpoints, changes for a rule with a template that reads `x` more than once, since that call is now a node of its own. No answer changes with it; a checkpoint written before must be started again.
 
 ## Amendments

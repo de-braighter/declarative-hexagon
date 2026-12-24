@@ -59,6 +59,8 @@ def laziness():
         tree = template("t", body, failing)
         yield tree_row(LAW, f"the body {label} with an argument that fails", tree, templates=[("t", label)])
         yield tree_row(LAW, f"control: the body {label} with 1", template("t", body, lit("1")), templates=[("t", label)])
+        yield tree_row(LAW, f"the body {label} with an argument that fails, written out",
+                       paren(substitute(body, paren(failing))))
 
 
 def folds():
@@ -66,6 +68,8 @@ def folds():
     for count in (1, 10, 600):
         text = document(fold=[("fold", f'"{count}"'), ("seed", '"1"'), ("step", '"t(acc)"')], templates=[("t", "x + x")])
         yield row(LAW, f"t(acc) with the body x + x over {count} steps", text, expected=Fraction(2) ** count)
+        text = document(fold=[("fold", f'"{count}"'), ("seed", '"1"'), ("step", '"(acc + acc)"')])
+        yield row(LAW, f"t(acc) with the body x + x over {count} steps, written out", text, expected=Fraction(2) ** count)
     for levels, count in ((3, 10), (20, 20)):
         step = text_of(nested(binary("+", X, X), levels, name("acc")))
         text = document(fold=[("fold", f'"{count}"'), ("seed", '"1"'), ("step", f'"{step}"')], templates=[("t", "x + x")])
