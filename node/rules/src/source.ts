@@ -5,6 +5,8 @@ export const MAX_DOCUMENT_CODE_POINTS = 3_145_728;
 
 /** The most aliases to a collection that a rule document may hold, as SnakeYAML's `maxAliasesForCollections`. */
 export const MAX_COLLECTION_ALIASES = 50;
+/** The most levels that collections of a document may nest, SnakeYAML's default (BOUNDS.md, §3.3). */
+export const MAX_COLLECTION_NESTING = 50;
 
 const LINE_FEED = 0xa;
 const CARRIAGE_RETURN = 0xd;

@@ -1,5 +1,5 @@
 import { require } from "./invalid.ts";
-import { KEYWORDS } from "./parser.ts";
+import { KEYWORDS } from "./primary.ts";
 
 const NAME = /^[A-Za-z_][A-Za-z0-9_]*$/;
 const RESERVED: ReadonlySet<string> = new Set([
