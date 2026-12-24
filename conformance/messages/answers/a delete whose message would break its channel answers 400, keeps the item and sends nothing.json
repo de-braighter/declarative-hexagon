@@ -1,0 +1,23 @@
+[ {
+  "status" : 201,
+  "body" : "{\"title\":\"Lamp\",\"tag\":\"home\",\"id\":\"{0}\"}",
+  "published" : {
+    "note.sealed" : [ "{\"tag\":\"home\",\"id\":\"{0}\"}" ]
+  },
+  "failures" : [ ]
+}, {
+  "status" : 200,
+  "body" : "{\"title\":\"Lamp\",\"id\":\"{0}\"}",
+  "published" : { },
+  "failures" : [ ]
+}, {
+  "status" : 400,
+  "body" : "{\"status\":400,\"detail\":\"note.dropped: $: required property 'tag' not found\"}",
+  "published" : { },
+  "failures" : [ ]
+}, {
+  "status" : 200,
+  "body" : "{\"id\":\"{0}\",\"title\":\"Lamp\"}",
+  "published" : { },
+  "failures" : [ ]
+} ]

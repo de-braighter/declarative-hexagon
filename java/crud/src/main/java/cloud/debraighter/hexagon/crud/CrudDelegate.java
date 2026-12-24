@@ -60,6 +60,7 @@ public class CrudDelegate extends Part {
       call.input().set(resource.state(), resource.properties().get(resource.state()).path("default"));
     }
     call.prepareManagedOutputs(resource.managedOutputs());
+    call.checkBeforeWrite(call.input());
     driven.handle(call);
   }
 
@@ -87,6 +88,7 @@ public class CrudDelegate extends Part {
     });
     call.unchanged(kept);
     call.prepareManagedOutputs(resource.managedOutputs());
+    call.checkBeforeWrite(call.input());
     driven.handle(call);
     if (call.output() == null) throw Problem.notFound(id);
   }
@@ -94,6 +96,7 @@ public class CrudDelegate extends Part {
   @Override
   protected void delete(Call<String, ObjectNode> call) {
     ObjectNode existing = existing(driven, call, call.input());
+    call.checkBeforeWrite(existing);
     driven.handle(call);
     call.output(existing); // so that a hook after the delete sees what is gone
   }

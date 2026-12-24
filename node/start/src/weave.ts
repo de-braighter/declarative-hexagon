@@ -6,7 +6,13 @@ import {
   type Resource,
 } from "@de-braighter/hexagon-core";
 import { crudOf, memoryStoreOf, type Part } from "@de-braighter/hexagon-flow";
-import { type Broker, type Messaging, receiveMessages, sendingOf } from "@de-braighter/hexagon-messages";
+import {
+  type Broker,
+  checkingStoreOf,
+  type Messaging,
+  receiveMessages,
+  sendingOf,
+} from "@de-braighter/hexagon-messages";
 import { checkOf, Judged, restDelegateOf, type Served } from "@de-braighter/hexagon-rest";
 import { compileRules } from "@de-braighter/hexagon-rules";
 import { formatRefusalsOf, nestedRefusalsOf, startProblemsOf } from "./start-problems.ts";
@@ -52,8 +58,11 @@ export const servedApplicationOf = (weaveFile: string, broker: Broker): ServedAp
 
 /** The use cases of CRUD over a store in memory, and after them the messages that the resource sends. */
 const useCasesOf = (resource: Resource, messaging: Messaging): Part => {
-  const useCases = crudOf(resource, memoryStoreOf(resource));
-  return resource.send.size === 0 ? useCases : sendingOf(resource, useCases, messaging);
+  if (resource.send.size === 0) {
+    return crudOf(resource, memoryStoreOf(resource));
+  }
+  const store = checkingStoreOf(resource, memoryStoreOf(resource), messaging);
+  return sendingOf(resource, crudOf(resource, store), messaging);
 };
 
 const refusalsOf = (application: ReadApplication): readonly string[] => [

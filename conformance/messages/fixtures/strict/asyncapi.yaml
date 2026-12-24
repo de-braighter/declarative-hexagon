@@ -1,0 +1,17 @@
+asyncapi: 3.0.0
+info: { title: Strict notes, version: 1.0.0 }
+
+channels:
+  sealed:
+    address: note.sealed
+    # The message asks for a tag that the item need not have.
+    messages:
+      sealed: { payload: { type: object, required: [id, tag], properties: { id: { type: string }, tag: { type: string } } } }
+  dropped:
+    address: note.dropped
+    messages:
+      dropped: { payload: { type: object, required: [id, tag], properties: { id: { type: string }, tag: { type: string } } } }
+
+operations:
+  sendSealed: { action: send, channel: { $ref: "#/channels/sealed" } }
+  sendDropped: { action: send, channel: { $ref: "#/channels/dropped" } }

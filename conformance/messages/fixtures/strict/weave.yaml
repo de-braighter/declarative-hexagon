@@ -1,0 +1,11 @@
+# yaml-language-server: $schema=../../../../schema/weave.schema.json
+# A resource whose create and delete send on channels that an item can break, so that the cases can ask
+# whether a create and a delete check their message before the store writes.
+openapi: ../notes/openapi.yaml
+asyncapi: asyncapi.yaml
+
+resources:
+  /notes:
+    send:
+      create: note.sealed
+      delete: note.dropped
