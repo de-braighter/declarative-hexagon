@@ -1,0 +1,33 @@
+[ {
+  "status" : 200,
+  "headers" : {
+    "Content-Type" : "application/json",
+    "Cache-Control" : "no-store"
+  },
+  "body" : "{\"name\":null,\"signIn\":false,\"may\":{\"/boxes\":{\"operations\":[],\"actions\":[]},\"/items\":{\"operations\":[\"list\",\"create\",\"read\",\"update\"],\"actions\":[\"annotate\",\"reopen\"]}}}"
+}, {
+  "status" : 201,
+  "headers" : {
+    "Content-Type" : "application/json"
+  },
+  "body" : "{\"title\":\"First\",\"price\":1,\"months\":1,\"id\":\"{1}\",\"status\":\"open\"}"
+}, {
+  "status" : 405,
+  "headers" : {
+    "Content-Type" : "application/problem+json",
+    "Allow" : "GET, PUT"
+  },
+  "body" : "{\"status\":405,\"detail\":\"The contract does not offer DELETE /items/1\"}"
+}, {
+  "status" : 404,
+  "headers" : {
+    "Content-Type" : "application/problem+json"
+  },
+  "body" : "{\"status\":404,\"detail\":\"No resource at /items/1/close\"}"
+}, {
+  "status" : 404,
+  "headers" : {
+    "Content-Type" : "application/problem+json"
+  },
+  "body" : "{\"status\":404,\"detail\":\"No resource at /boxes\"}"
+} ]

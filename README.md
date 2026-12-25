@@ -364,7 +364,7 @@ hide:
   - POST /library/loans/{id}/reject      # one call
 ```
 
-A hidden call answers like a path nobody has. An entry that hides nothing is a mistake, and so is hiding a message that a part needs and nobody inside sends. What a part hides stays hidden one level up.
+A hidden call answers like a path nobody has, and the page does not offer it. An entry that hides nothing is a mistake, and so is hiding a message that a part needs and nobody inside sends. What a part hides stays hidden one level up.
 
 A hidden message travels under a name of the application's own, such as `lending.inside.loan.approved`, after the folder of the weave file that hides it. So nobody outside hears it, and nobody outside can send it.
 
