@@ -14,6 +14,8 @@ import { FileKey, type WeaveFile, weaveFileOf } from "./weave-file.ts";
 /** Another weave file as a part of this one. */
 export interface Mount {
   readonly weaveFile: string;
+  /** Whether only the contract of the part is named, so that somebody has to choose an application for it. */
+  readonly isOpen: boolean;
   /** The path under which its resources are reached; absent if they keep their paths. */
   readonly at?: string;
 }
@@ -120,7 +122,11 @@ const mountsOf = (weaveFile: string, file: WeaveFile): ReadonlyMap<string, Mount
   new Map(
     [...file.parts].map(([name, part]) => [
       name,
-      { weaveFile: resolve(dirname(weaveFile), part.use), ...(part.at === undefined ? {} : { at: part.at }) },
+      {
+        weaveFile: resolve(dirname(weaveFile), part.use),
+        isOpen: part.isOpen,
+        ...(part.at === undefined ? {} : { at: part.at }),
+      },
     ]),
   );
 

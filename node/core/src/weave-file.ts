@@ -50,7 +50,10 @@ export interface Special extends Delegates {
 
 /** A part as the weave file names it. */
 export interface Use {
+  /** The weave file of the part, or of the contract it asks for. */
   readonly use: string;
+  /** Whether the part is only asked for by its contract, so that its name is an open place. */
+  readonly isOpen: boolean;
   readonly at?: string;
 }
 
@@ -180,6 +183,10 @@ const transitionOf = (value: Json): Transition => {
   };
 };
 
-const useOf = (value: Json): Use => ({ use: textAt(value, "use"), ...optionalText(value, "at") });
+/** The form of the file allows either use or contract, never both and never neither. */
+const useOf = (value: Json): Use => {
+  const isOpen = memberOf(value, "use") === undefined;
+  return { use: textAt(value, isOpen ? "contract" : "use"), isOpen, ...optionalText(value, "at") };
+};
 
 const contextOf = (value: Json | undefined): JsonObject => (isObject(value) ? value : {});

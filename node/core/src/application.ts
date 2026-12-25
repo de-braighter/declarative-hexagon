@@ -11,6 +11,8 @@ export interface ReadApplication {
   readonly name: string;
   readonly declarations: Declarations;
   readonly parts: ReadonlyMap<string, ReadApplication>;
+  /** Whether the file around it names only this file's contract, so that the part is still to be chosen. */
+  readonly isOpen: boolean;
 }
 
 /** Reads a weave file and, through it, the files it is made of. A file whose parts cannot be read raises. */
@@ -31,13 +33,17 @@ export const applicationOf = (
       problems.push(`parts.${partName}: the file would be a part of itself`);
     } else if (isFile(target)) {
       const nested = name === "" ? partName : `${name}.${partName}`;
-      parts.set(partName, applicationOf(target, nested, filesAround, compileRules));
+      const part = applicationOf(target, nested, filesAround, compileRules);
+      if (mount.isOpen && !part.declarations.isContract) {
+        problems.push(`parts.${partName}: contract names ${target}, which is no contract. Take it with use`);
+      }
+      parts.set(partName, { ...part, isOpen: mount.isOpen });
     } else {
       problems.push(`parts.${partName}: there is no weave file at ${target}`);
     }
   }
   raise(weaveFile, problems);
-  return { file, name, declarations, parts };
+  return { file, name, declarations, parts, isOpen: false };
 };
 
 /**

@@ -1,4 +1,4 @@
-import type { Declarations } from "./declarations.ts";
+import type { Declarations, Mount } from "./declarations.ts";
 import { type Operation, operationNamed, segmentOf } from "./operation.ts";
 import type { Resource } from "./resource.ts";
 import { sortedOf } from "./sorted.ts";
@@ -94,7 +94,7 @@ export const gatheredOf = (declarations: Declarations, parts: ReadonlyMap<string
     gatherResource(gathered, declarations, resource);
   }
   for (const [name, part] of parts) {
-    gatherPart(gathered, declarations.parts.get(name)?.at ?? "", name, part);
+    gatherPart(gathered, declarations.parts.get(name), name, part);
   }
   return gathered;
 };
@@ -126,7 +126,9 @@ const gatherResource = (gathered: Gathered, declarations: Declarations, resource
   }
 };
 
-const gatherPart = (gathered: Gathered, place: string, name: string, part: Description): void => {
+const gatherPart = (gathered: Gathered, mount: Mount | undefined, name: string, part: Description): void => {
+  const place = mount?.at ?? "";
+  const isOpen = mount?.isOpen === true;
   for (const call of part.calls) {
     gathered.calls.add(movedOf(call, place));
   }
@@ -138,6 +140,9 @@ const gatherPart = (gathered: Gathered, place: string, name: string, part: Descr
   }
   for (const slot of part.open) {
     gathered.open.add(slot === OpenPlace.http || slot === OpenPlace.broker ? slot : `${name}.${slot}`);
+  }
+  if (isOpen) {
+    gathered.open.add(name);
   }
   // Whether a part needs a message is the part's affair, so its answer stands one level up.
   for (const need of part.needs) {

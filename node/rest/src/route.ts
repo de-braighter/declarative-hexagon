@@ -8,6 +8,15 @@ export interface Served {
   readonly adapter: Part;
 }
 
+/**
+ * What an application serves at one place: its own resources by path, and the applications it is made of by the
+ * place they stand at. A part sees the paths of its own contract and does not know where it was put.
+ */
+export interface ServedPlace {
+  readonly servedByPath: ReadonlyMap<string, Served>;
+  readonly partsByPlace: ReadonlyMap<string, ServedPlace>;
+}
+
 /** Where a request leads: the resource, the id of an item if it names one, and the action if it calls one. */
 export interface Route {
   readonly served: Served;
