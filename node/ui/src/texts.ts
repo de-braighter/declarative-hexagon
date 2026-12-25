@@ -1,6 +1,5 @@
-import { lstatSync, readFileSync } from "node:fs";
-import { dirname, join, resolve } from "node:path";
 import { type Declarations, isObject, type Json, membersOf } from "@de-braighter/hexagon-core";
+import { besideFileOf, isUnread, type Unread } from "./beside-file.ts";
 import type { ViewObject } from "./drawing.ts";
 import { memberAt } from "./node-text.ts";
 
@@ -50,7 +49,7 @@ const textOf = (
   if (!NAME.test(name) || declarations.ui === undefined) {
     return undefined;
   }
-  const read = contentOf(resolve(dirname(declarations.ui)), name);
+  const read = textOfFile(declarations.ui, name);
   if (typeof read !== "string") {
     problems.push(`${where}: ${name} ${read.problem}`);
     return undefined;
@@ -59,27 +58,14 @@ const textOf = (
 };
 
 /** The words of the file, or what keeps a page from them. */
-const contentOf = (folder: string, name: string): string | { readonly problem: string } => {
-  let file = folder;
-  for (const segment of name.split("/")) {
-    file = join(file, segment);
-    if (isLink(file)) {
-      return { problem: "is a link, and a text is a file only" };
-    }
-  }
-  if (!isFile(file)) {
-    return { problem: "is no file" };
+const textOfFile = (ui: string, name: string): string | Unread => {
+  const read = besideFileOf(ui, name, MAX_BYTES);
+  if (isUnread(read)) {
+    return read;
   }
   try {
-    if (lstatSync(file).size > MAX_BYTES) {
-      return { problem: `is larger than ${MAX_BYTES} bytes` };
-    }
-    return UTF8.decode(readFileSync(file));
-  } catch (error) {
-    return { problem: error instanceof TypeError ? "is not UTF-8" : "cannot be read" };
+    return UTF8.decode(read);
+  } catch {
+    return { problem: "is not UTF-8" };
   }
 };
-
-const isLink = (file: string): boolean =>
-  lstatSync(file, { throwIfNoEntry: false })?.isSymbolicLink() === true;
-const isFile = (file: string): boolean => lstatSync(file, { throwIfNoEntry: false })?.isFile() === true;

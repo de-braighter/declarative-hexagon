@@ -1,4 +1,5 @@
 import type { Declarations, Json, Resource } from "@de-braighter/hexagon-core";
+import type { OwnFile } from "./own-files.ts";
 
 /** What the view of one application is drawn from: its declarations, and the problems it finds on the way. */
 export interface Drawing {
@@ -6,6 +7,10 @@ export interface Drawing {
   readonly problems: string[];
   /** The page's own words that ui.yaml names, if it names any. */
   readonly words?: Json;
+  /** Where the files of the application's own go that the view names, by their path below the start of the page. */
+  readonly ownFiles?: Map<string, OwnFile>;
+  /** The parts of the application's own that ui.yaml names, by the names of their elements. */
+  readonly parts?: Json;
 }
 
 /** The resource at a path, if the contract offers it over HTTP; a page can show no other. */

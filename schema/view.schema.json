@@ -14,6 +14,22 @@
       "type": "object",
       "additionalProperties": { "type": "string" }
     },
+    "look": {
+      "description": "The look of the application's own, if it names one: the addresses of its style and its logo, below the start of the page.",
+      "type": "object",
+      "additionalProperties": false,
+      "properties": { "style": { "type": "string" }, "logo": { "type": "string" } }
+    },
+    "parts": {
+      "description": "Parts of the application's own, if it names any: the name of each custom element and the address of its module.",
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["name", "script"],
+        "properties": { "name": { "type": "string" }, "script": { "type": "string" } }
+      }
+    },
     "start": {
       "description": "The page that the page opens on, if the application names one.",
       "type": "object",
@@ -82,6 +98,11 @@
           "minimum": 1
         },
         "actions": { "type": "array", "items": { "$ref": "#/$defs/action" } },
+        "parts": {
+          "description": "The names of the parts of the application's own that an item shows, after its values.",
+          "type": "array",
+          "items": { "type": "string" }
+        },
         "sections": {
           "description": "Groups of the fields of an item, each with a title and the names of its fields, in this order. A field that no section names follows after them.",
           "type": "array",

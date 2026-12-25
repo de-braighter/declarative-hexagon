@@ -58,7 +58,8 @@ public final class UiPages implements Pages {
       Map<String, File> own = Map.of("", file(INDEX, "text/html"), "ui.css", file("ui.css", "text/css"),
           "ui.js", file("ui.js", "text/javascript"), "fields.js", file("fields.js", "text/javascript"),
           "layout.js", file("layout.js", "text/javascript"), "words.js", file("words.js", "text/javascript"),
-          "lists.js", file("lists.js", "text/javascript"), "start.js", file("start.js", "text/javascript"));
+          "lists.js", file("lists.js", "text/javascript"), "start.js", file("start.js", "text/javascript"),
+          "own.js", file("own.js", "text/javascript"));
       return new UiPages(own);
     } catch (IOException e) {
       throw new UncheckedIOException(e);
@@ -115,11 +116,13 @@ public final class UiPages implements Pages {
     if (declarations.resources().values().stream().noneMatch(Resource::http)) return Map.of();
     try {
       List<String> mistakes = new ArrayList<>();
-      JsonNode view = new View(declarations, differences(declarations, mistakes), mistakes).draw();
+      View drawn = new View(declarations, differences(declarations, mistakes), mistakes);
+      JsonNode view = drawn.draw();
       // A field that is also a search is looked at twice.
       mistakes.stream().distinct().forEach(problems::add);
       Map<String, File> files = new HashMap<>();
       drawing.forEach((name, file) -> files.put(START + name, file));
+      drawn.ownFiles().forEach((name, file) -> files.put(START + name, file));
       files.put(START + "person.json", PERSON);
       files.put(START + "app.json", new File("application/json", new ObjectMapper().writeValueAsBytes(view)));
       return files;

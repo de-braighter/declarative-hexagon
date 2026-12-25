@@ -5,13 +5,9 @@ import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.node.ArrayNode;
 import com.fasterxml.jackson.databind.node.JsonNodeFactory;
 import com.fasterxml.jackson.databind.node.ObjectNode;
-import java.io.IOException;
 import java.nio.ByteBuffer;
 import java.nio.charset.CharacterCodingException;
 import java.nio.charset.StandardCharsets;
-import java.nio.file.Files;
-import java.nio.file.LinkOption;
-import java.nio.file.Path;
 import java.util.List;
 import java.util.regex.Pattern;
 
@@ -63,21 +59,12 @@ final class Texts {
 
   /** The words of the file, or null with the problem added. */
   private String content(String where, String name) {
-    Path folder = declarations.ui().toAbsolutePath().getParent();
-    Path file = folder;
-    for (String segment : name.split("/")) {
-      file = file.resolve(segment);
-      if (Files.isSymbolicLink(file)) return refused(where + ": " + name + " is a link, and a text is a file only");
-    }
-    if (!Files.isRegularFile(file, LinkOption.NOFOLLOW_LINKS)) return refused(where + ": " + name + " is no file");
+    byte[] bytes = BesideFile.read(declarations.ui(), where, name, MAX_BYTES, problems);
+    if (bytes == null) return null;
     try {
-      if (Files.size(file) > MAX_BYTES) return refused(where + ": " + name + " is larger than 65536 bytes");
-      byte[] bytes = Files.readAllBytes(file);
       return StandardCharsets.UTF_8.newDecoder().decode(ByteBuffer.wrap(bytes)).toString();
     } catch (CharacterCodingException e) {
       return refused(where + ": " + name + " is not UTF-8");
-    } catch (IOException e) {
-      return refused(where + ": " + name + " cannot be read");
     }
   }
 

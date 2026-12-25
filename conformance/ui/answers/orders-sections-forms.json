@@ -1,4 +1,4 @@
 {
-  "files" : [ "/ui/", "/ui/app.json", "/ui/fields.js", "/ui/layout.js", "/ui/lists.js", "/ui/person.json", "/ui/start.js", "/ui/ui.css", "/ui/ui.js", "/ui/words.js" ],
+  "files" : [ "/ui/", "/ui/app.json", "/ui/fields.js", "/ui/layout.js", "/ui/lists.js", "/ui/own.js", "/ui/person.json", "/ui/start.js", "/ui/ui.css", "/ui/ui.js", "/ui/words.js" ],
   "problems" : [ "ui: $.pages./orders.sections[0]: required property 'fields' not found", "ui: $.pages./orders.sections[1]: required property 'title' not found", "ui: $.pages./orders.sections[2].fields: must have at least 1 items but found 0", "ui: $.pages./orders.sections[3].fields: must have only unique items in the array", "ui: $.pages./orders.sections[4]: integer found, object expected", "ui: $.pages./orders.sections[5].title: integer found, string expected", "ui: $.pages./orders.sections[6].fields[1]: integer found, string expected", "ui: $.pages./orders.sections[6]: property 'colour' is not defined in the schema and the schema does not allow additional properties", "ui: /orders: sections: 'customer' stands in more than one section" ]
 }

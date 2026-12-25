@@ -357,3 +357,7 @@ fieldset.section > legend {
 .start .scroll {
   margin-bottom: 8px;
 }
+header .logo {
+  height: 28px;
+  width: auto;
+}

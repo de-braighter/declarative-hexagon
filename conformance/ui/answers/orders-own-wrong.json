@@ -1,0 +1,4 @@
+{
+  "files" : [ "/ui/", "/ui/app.json", "/ui/fields.js", "/ui/layout.js", "/ui/lists.js", "/ui/own.js", "/ui/person.json", "/ui/start.js", "/ui/ui.css", "/ui/ui.js", "/ui/words.js" ],
+  "problems" : [ "ui: $.pages./orders.parts[3]: integer found, string expected", "ui: $.parts.my-part: does not match the regex pattern ^[A-Za-z0-9_-]+(/[A-Za-z0-9_-]+)*\\.js$", "ui: $.parts: property 'Order' name is not valid: does not match the regex pattern ^[a-z][a-z0-9]*(-[a-z0-9]+)+$", "ui: /orders: parts: there is no part 'nowhere-part'", "ui: look: style: missing.css is no file", "ui: look: logo: linked.svg is a link, and ui.yaml names files only", "ui: parts: font-face: HTML keeps this name for itself", "ui: parts: order-way: way/order-way.js is a link, and ui.yaml names files only", "ui: parts: ok-part: folder.js is no file" ]
+}

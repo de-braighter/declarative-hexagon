@@ -34,6 +34,7 @@ class UiCasesTest {
   private static final ObjectMapper JSON = new ObjectMapper().enable(SerializationFeature.INDENT_OUTPUT);
   private static final boolean WRITE = Boolean.getBoolean("conformance.write");
   private static final String VIEW = "/ui/app.json";
+  private static final String OWN = "/ui/own/";
 
   @TestFactory
   Stream<DynamicTest> everyBuildDrawsTheViewAlike() throws IOException {
@@ -55,6 +56,11 @@ class UiCasesTest {
     ObjectNode answer = JSON.createObjectNode();
     answer.set("files", JSON.valueToTree(new TreeSet<>(files.keySet())));
     answer.set("problems", JSON.valueToTree(problems));
+    // The files of the application's own are told by their type and size; their bytes are those of the case.
+    ObjectNode own = JSON.createObjectNode();
+    new TreeSet<>(files.keySet()).stream().filter(path -> path.startsWith(OWN)).forEach(path ->
+        own.putObject(path).put("type", files.get(path).contentType()).put("bytes", files.get(path).content().length));
+    if (!own.isEmpty()) answer.set("own", own);
     Path answerFile = CASES.resolve("answers/" + name + ".json");
     Path viewFile = CASES.resolve("answers/" + name + ".app.json");
     byte[] view = problems.isEmpty() && files.containsKey(VIEW) ? files.get(VIEW).content() : null;

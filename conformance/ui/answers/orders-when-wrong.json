@@ -1,4 +1,4 @@
 {
-  "files" : [ "/ui/", "/ui/app.json", "/ui/fields.js", "/ui/layout.js", "/ui/lists.js", "/ui/person.json", "/ui/start.js", "/ui/ui.css", "/ui/ui.js", "/ui/words.js" ],
+  "files" : [ "/ui/", "/ui/app.json", "/ui/fields.js", "/ui/layout.js", "/ui/lists.js", "/ui/own.js", "/ui/person.json", "/ui/start.js", "/ui/ui.css", "/ui/ui.js", "/ui/words.js" ],
   "problems" : [ "ui: /orders: fields: customer: when: the contract has no property 'colour'", "ui: /orders: fields: feeConfirmed: when: a field cannot hang on itself", "ui: /orders: fields: currency: when: 'total' is no choice", "ui: /orders: fields: total: when: the contract has no value 'SLOW' of 'deliveryType'", "ui: /orders: fields: rejectionReason: when: 'id' is no choice" ]
 }

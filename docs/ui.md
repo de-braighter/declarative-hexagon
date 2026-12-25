@@ -30,6 +30,9 @@ The weave file names a second file with `ui: ui.yaml`. It follows the same idea:
 title: Einkauf
 language: de-CH
 words: { Save: Speichern, New: Neu, "New: {item}": "Neu: {item}", "Yes": Ja, "No": Nein }
+look: { style: look.css, logo: logo.svg }
+parts:
+  order-way: parts/order-way.js
 start:
   title: Übersicht
   show:
@@ -40,6 +43,7 @@ texts:
 pages:
   /orders:
     item: Bestellung
+    parts: [order-way]
     list: [title, customerId, amount, status]
     sections:
       - { title: Order, fields: [title, customerId, amount, status] }
@@ -61,7 +65,9 @@ pages:
 | `words` | The page's own words in other words, by their English words, such as `Save: Speichern`. The [schema](../schema/ui.schema.json) names every word there is. A `{name}` stands for what the page puts in; a word may leave it out, but name no other. In YAML, `Yes` and `No` must stand in quotes, or they become true and false. The application's own answers, such as its problems, keep their words |
 | `pages` | The resources in the order of the menu. What is not named follows after them |
 | `start` | The page that the application opens on, first in the menu: counts and lists of resources, each narrowed by values of its search under `where`. Only a list that the contract offers; a count only where the contract declares `X-Total-Count`; a choice only with a value that the contract names. A person sees only what this person may list |
-| `texts` | Pages of text by their path, after the pages of the resources. Each reads a Markdown file beside `ui.yaml`, of at most 64 KiB of UTF-8, never a link: headings with `#`, points with `-`, and paragraphs. Nothing else of Markdown, and no HTML |
+| `look` | The look of the application's own: a style sheet `style` that the page reads after its own, and a `logo` (SVG, PNG or WebP) beside its name. A style can set the page's colours, such as `--accent` |
+| `parts` | Parts of the application's own by the name of their custom element, such as `order-way`: each a JavaScript module that defines the element. A page names under `parts` those that an item shows, after its values; the element gets the properties `item`, `page` and `app`. A part only shows; the application decides |
+| `texts` | Pages of text by their path, after the pages of the resources. Each reads a Markdown file beside `ui.yaml`, of at most 64 KiB of UTF-8: headings with `#`, points with `-`, and paragraphs. Nothing else of Markdown, and no HTML |
 | `list` | The properties that the list shows, in this order |
 | `label` | The words for a field, an input or an action |
 | `entry` | The words for one entry of a list of objects. Default: the name of its schema |
@@ -107,5 +113,5 @@ The browser gets a view that is made for it, not the files. Tables, columns, hoo
 - The page speaks English. The words of fields, actions and titles can be in any language.
 - It has fields for text, numbers, yes or no, dates and choices, and for lists of objects that hold only these. Any other list or object inside an item is shown, but cannot be entered. The page sends it back as it was when somebody saves the item, and a page of your own has to do the same. That holds for a field too that nobody has changed. Only what the contract no longer knows inside a closed entry (`additionalProperties: false`) is left out, because the application would refuse it.
 - Long numbers stay exact, whether they were there or somebody types them. A browser from before 2025 would round them, so the page saves no item there that holds one.
-- `ui.yaml` knows the words of the page, a start page, pages of text, sections, tones and conditions of display, but no free layout and no condition that decides anything. An application that needs more has outgrown this page and brings its own.
+- `ui.yaml` knows the words and the look of the page, parts of one's own, a start page, pages of text, sections, tones and conditions of display, but no free layout and no condition that decides anything. An application that needs more has outgrown this page and brings its own.
 - The slim Spring application serves the page if the module is on its classpath. The readable code has none; the generator reports `ui` in the weave file.

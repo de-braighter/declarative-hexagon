@@ -3,6 +3,7 @@ package cloud.debraighter.hexagon.ui;
 import cloud.debraighter.hexagon.Declarations;
 import cloud.debraighter.hexagon.Nested;
 import cloud.debraighter.hexagon.Operation;
+import cloud.debraighter.hexagon.Pages;
 import cloud.debraighter.hexagon.Resource;
 import cloud.debraighter.hexagon.SearchParameters;
 import com.fasterxml.jackson.databind.JsonNode;
@@ -35,6 +36,7 @@ final class View {
   private final List<String> problems;
   private final Layout layout;
   private final Words words;
+  private final OwnFiles own;
 
   View(Declarations declarations, JsonNode differences, List<String> problems) {
     this.declarations = declarations;
@@ -42,6 +44,7 @@ final class View {
     this.problems = problems;
     this.layout = new Layout(problems);
     this.words = new Words(differences);
+    this.own = new OwnFiles(declarations, problems);
   }
 
   ObjectNode draw() {
@@ -58,7 +61,13 @@ final class View {
     paths.forEach(path -> pages.add(page(resource(path), differences.path("pages").path(path))));
     new StartPage(declarations, problems).put(view, differences, words);
     new Texts(declarations, problems).put(view, differences);
+    own.put(view, differences);
     return view;
+  }
+
+  /** The files of the application's own that the view names, by their path below the start of the page. */
+  Map<String, Pages.File> ownFiles() {
+    return own.files();
   }
 
   private Resource resource(String path) {
@@ -120,7 +129,19 @@ final class View {
         action.set("fields", fields(place, input.properties(), input.schema(), mine.path("fields"), null));
       }
     });
+    parts(where, own.path("parts"), page);
     return page;
+  }
+
+  /** The parts that an item of the page shows: only those that ui.yaml names. */
+  private void parts(String where, JsonNode own, ObjectNode page) {
+    if (!own.isArray()) return;
+    ArrayNode shown = page.putArray("parts");
+    for (JsonNode name : own) {
+      if (!name.isTextual()) continue;
+      if (differences.path("parts").has(name.asText())) shown.add(name.asText());
+      else problems.add(where + ": parts: there is no part '" + name.asText() + "'");
+    }
   }
 
   /** @param item the properties of the item whose fields these are, or null for an entry or an input; the id of an item gets no field */

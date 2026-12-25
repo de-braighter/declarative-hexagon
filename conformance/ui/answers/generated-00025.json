@@ -1,4 +1,4 @@
 {
-  "files" : [ "/ui/", "/ui/app.json", "/ui/fields.js", "/ui/layout.js", "/ui/lists.js", "/ui/person.json", "/ui/start.js", "/ui/ui.css", "/ui/ui.js", "/ui/words.js" ],
+  "files" : [ "/ui/", "/ui/app.json", "/ui/fields.js", "/ui/layout.js", "/ui/lists.js", "/ui/own.js", "/ui/person.json", "/ui/start.js", "/ui/ui.css", "/ui/ui.js", "/ui/words.js" ],
   "problems" : [ "ui: $.pages./straße-items.actions./.fields.~: has a missing property 'from' which is dependent required because 'show' is present", "ui: $.pages./straße-items.actions.ΣΑΣ.label: object found, string expected", "ui: $.pages./straße-items.fields.ŉumber.show: null found, string expected", "ui: $.pages./straße-items.fields.ŉumber: has a missing property 'from' which is dependent required because 'show' is present", "ui: $.pages./straße-items.fields.ŉumber: property 'colour' is not defined in the schema and the schema does not allow additional properties", "ui: /straße-items: actions: the contract has no action '/'", "ui: /straße-items: actions: the contract has no action 'ΣΑΣ'" ]
 }

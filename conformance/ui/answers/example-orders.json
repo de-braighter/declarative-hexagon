@@ -1,4 +1,18 @@
 {
-  "files" : [ "/ui/", "/ui/app.json", "/ui/fields.js", "/ui/layout.js", "/ui/lists.js", "/ui/person.json", "/ui/start.js", "/ui/ui.css", "/ui/ui.js", "/ui/words.js" ],
-  "problems" : [ ]
+  "files" : [ "/ui/", "/ui/app.json", "/ui/fields.js", "/ui/layout.js", "/ui/lists.js", "/ui/own.js", "/ui/own/logo.svg", "/ui/own/look.css", "/ui/own/parts/order-way.js", "/ui/person.json", "/ui/start.js", "/ui/ui.css", "/ui/ui.js", "/ui/words.js" ],
+  "problems" : [ ],
+  "own" : {
+    "/ui/own/logo.svg" : {
+      "type" : "image/svg+xml",
+      "bytes" : 215
+    },
+    "/ui/own/look.css" : {
+      "type" : "text/css; charset=utf-8",
+      "bytes" : 433
+    },
+    "/ui/own/parts/order-way.js" : {
+      "type" : "text/javascript; charset=utf-8",
+      "bytes" : 1072
+    }
+  }
 }

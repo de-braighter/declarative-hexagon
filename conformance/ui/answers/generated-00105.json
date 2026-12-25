@@ -1,4 +1,4 @@
 {
-  "files" : [ "/ui/", "/ui/app.json", "/ui/fields.js", "/ui/layout.js", "/ui/lists.js", "/ui/person.json", "/ui/start.js", "/ui/ui.css", "/ui/ui.js", "/ui/words.js" ],
+  "files" : [ "/ui/", "/ui/app.json", "/ui/fields.js", "/ui/layout.js", "/ui/lists.js", "/ui/own.js", "/ui/person.json", "/ui/start.js", "/ui/ui.css", "/ui/ui.js", "/ui/words.js" ],
   "problems" : [ "ui: $.pages./contracts.fields.decision.from: null found, string expected", "ui: $.pages./contracts.fields.priceCapCents.label: boolean found, string expected", "ui: $.pages./contracts.fields.priceCapCents: has a missing property 'from' which is dependent required because 'show' is present", "ui: $.pages./contracts.title: must be at least 1 characters long", "ui: $.pages./contracts: property 'colour' is not defined in the schema and the schema does not allow additional properties", "ui: $.title: array found, string expected", "ui: /contracts: fields: decision: from: the contract has no resource null", "ui: /contracts: list: the contract has no property 'colour'" ]
 }
