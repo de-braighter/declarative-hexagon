@@ -78,4 +78,8 @@ export const operationsOfRoute = (route: Route): readonly Operation[] =>
 
 export const lastOf = (path: string): string => path.slice(path.lastIndexOf("/") + 1);
 
+/** Whether a path is a place itself or lies below it, as a part, a sign-in or a page takes the paths below it. */
+export const isAtOrBelow = (path: string, place: string): boolean =>
+  path === place || path.startsWith(`${place}/`);
+
 export const parentOf = (path: string): string => path.slice(0, Math.max(0, path.lastIndexOf("/")));

@@ -1,0 +1,5 @@
+# A ui.yaml that names a resource the contract does not have.
+openapi: ../../notes/openapi.yaml
+ui: ui.yaml
+resources:
+  /notes: {}

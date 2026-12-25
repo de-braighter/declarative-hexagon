@@ -7,6 +7,7 @@ import { DatabaseKind, databaseOf } from "@de-braighter/hexagon-sql";
 import { BrokerChoice, startArgumentsOf } from "./arguments.ts";
 import { codeOf } from "./code.ts";
 import { type InventedPersons, inventedPersonsOf } from "./invented-persons.ts";
+import { drawnOf } from "./page.ts";
 import { rolesByNameOf } from "./persons-file.ts";
 import { servedApplicationOf } from "./weave.ts";
 
@@ -41,6 +42,7 @@ const application = await (async () => {
       signIn = persons.signIn;
       says("The persons are invented: whoever knows the key can be any of them");
     }
+    const drawn = drawnOf(argumentsOrProblem.page);
     const database = databaseOf(process.env, provider !== undefined);
     says(
       database.kind === DatabaseKind.memory
@@ -54,6 +56,7 @@ const application = await (async () => {
       says,
       await codeOf(argumentsOrProblem.code),
       signIn,
+      drawn,
     );
   } catch (error) {
     says(error instanceof Error ? error.message : String(error));

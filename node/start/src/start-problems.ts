@@ -23,20 +23,13 @@ const KEPT_TYPES: ReadonlySet<string> = new Set([
 
 /**
  * The problems for which the Java build does not start an application of these resources, in its words and its
- * order: per resource a hook that no code registers and a property that no store of rows keeps; only when there
- * is none of those, the problems of the sign-in.
+ * order: per resource a hook that no code registers and a property that no store of rows keeps.
  */
 export const startProblemsOf = (
   resources: readonly Resource[],
   hooksByName: ReadonlyMap<string, Hook>,
-  signInProblems: readonly string[],
-): readonly string[] => {
-  const checkProblems = resources.flatMap((resource) => [
-    ...hookProblemsOf(resource, hooksByName),
-    ...kindProblemsOf(resource),
-  ]);
-  return checkProblems.length > 0 ? checkProblems : signInProblems;
-};
+): readonly string[] =>
+  resources.flatMap((resource) => [...hookProblemsOf(resource, hooksByName), ...kindProblemsOf(resource)]);
 
 const kindProblemsOf = (resource: Resource): readonly string[] =>
   [...resource.properties]

@@ -15,6 +15,8 @@ export interface StartArguments {
   readonly code: readonly string[];
   /** The file of the invented persons, who may sign in by the key that the start prints. */
   readonly persons?: string;
+  /** The folder of another page, which the start serves at /ui/ in place of the own one. */
+  readonly page?: string;
 }
 
 const BROKERS: readonly BrokerChoice[] = Object.values(BrokerChoice);
@@ -24,7 +26,7 @@ const HIGHEST_PORT = 65_535;
 const DIGITS = /^\d+$/;
 
 const USAGE =
-  "Usage: hexagon-start --weave <weave.yaml> [--port <number>] [--broker memory|stdio] [--code [<part>=]<module>]... [--persons <persons.yaml>]";
+  "Usage: hexagon-start --weave <weave.yaml> [--port <number>] [--broker memory|stdio] [--code [<part>=]<module>]... [--persons <persons.yaml>] [--page <folder>]";
 
 /**
  * The arguments of the command line, or the text that tells the person what is wrong with them.
@@ -40,13 +42,19 @@ export const startArgumentsOf = (commandLine: readonly string[]): StartArguments
         broker: { type: "string", default: BrokerChoice.memory },
         code: { type: "string", multiple: true, default: [] },
         persons: { type: "string" },
+        page: { type: "string", multiple: true },
       },
       strict: true,
     });
     const startArguments = argumentsOfValues(values.weave, values.port, values.broker);
     const withModules =
       typeof startArguments === "string" ? startArguments : withCode(startArguments, values.code);
-    return typeof withModules === "string" ? withModules : withPersons(withModules, values.persons);
+    const withPeople =
+      typeof withModules === "string" ? withModules : withPersons(withModules, values.persons);
+    // The folder is judged at the start, as Java judges it, so a missing one is named in the words of the page.
+    // Java takes the first folder that is named, so a second one is never read.
+    const page = values.page?.[0];
+    return typeof withPeople === "string" || page === undefined ? withPeople : { ...withPeople, page };
   } catch (error) {
     return `${String(error instanceof Error ? error.message : error)}\n${USAGE}`;
   }

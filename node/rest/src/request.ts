@@ -16,7 +16,7 @@ export interface Answer {
   readonly status: number;
   readonly contentType?: string;
   readonly headers: Readonly<Record<string, string>>;
-  readonly body?: string;
+  readonly body?: string | Uint8Array;
 }
 
 /** The types of content that the endpoint answers with. */
@@ -39,11 +39,13 @@ export type ContentType = (typeof ContentType)[keyof typeof ContentType];
 export const Header = {
   allow: "Allow",
   cacheControl: "Cache-Control",
+  contentSecurityPolicy: "Content-Security-Policy",
   contentType: "content-type",
   cookie: "cookie",
   eTag: "ETag",
   host: "host",
   ifMatch: "if-match",
+  location: "Location",
   origin: "origin",
   fetchSite: "sec-fetch-site",
   totalCount: "X-Total-Count",
@@ -51,3 +53,7 @@ export const Header = {
   authenticate: "WWW-Authenticate",
 } as const;
 export type Header = (typeof Header)[keyof typeof Header];
+
+/** The body of an answer as text, for a caller that knows it is one, such as a test; empty without a body. */
+export const bodyTextOf = (answer: Answer): string =>
+  typeof answer.body === "string" ? answer.body : new TextDecoder().decode(answer.body ?? new Uint8Array());

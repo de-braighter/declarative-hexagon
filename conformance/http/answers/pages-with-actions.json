@@ -1,0 +1,16 @@
+[ {
+  "status" : 200,
+  "headers" : {
+    "Content-Type" : "application/json",
+    "Cache-Control" : "no-store"
+  },
+  "body" : "{\"name\":null,\"signIn\":false,\"may\":{\"/boxes\":{\"operations\":[\"list\",\"create\",\"read\",\"update\"],\"actions\":[\"open\",\"seal\"]},\"/items\":{\"operations\":[\"list\",\"create\",\"read\",\"update\",\"delete\"],\"actions\":[\"annotate\",\"close\",\"reopen\"]}}}"
+}, {
+  "status" : 200,
+  "headers" : {
+    "Content-Type" : "application/json",
+    "Cache-Control" : "no-cache",
+    "Content-Security-Policy" : "default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; font-src 'self'; connect-src 'self'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'"
+  },
+  "body" : "{\"title\":\"Fx\",\"pages\":[{\"path\":\"/boxes\",\"title\":\"Boxes\",\"item\":\"Box\",\"state\":\"state\",\"operations\":[\"list\",\"create\",\"read\",\"update\"],\"versioned\":false,\"fields\":[{\"name\":\"label\",\"schema\":{\"type\":\"string\"},\"label\":\"Label\",\"required\":true,\"readOnly\":false},{\"name\":\"months\",\"schema\":{\"type\":\"integer\"},\"label\":\"Months\",\"required\":true,\"readOnly\":false},{\"name\":\"state\",\"schema\":{\"type\":\"string\",\"enum\":[\"empty\",\"sealed\"],\"default\":\"empty\"},\"label\":\"State\",\"required\":false,\"readOnly\":true}],\"list\":[\"label\",\"months\",\"state\"],\"search\":[],\"actions\":[{\"name\":\"seal\",\"label\":\"Seal\",\"from\":[\"empty\"]},{\"name\":\"open\",\"label\":\"Open\",\"from\":[\"sealed\"]}]},{\"path\":\"/items\",\"title\":\"Items\",\"item\":\"Item\",\"state\":\"status\",\"operations\":[\"list\",\"create\",\"read\",\"update\",\"delete\"],\"versioned\":true,\"fields\":[{\"name\":\"title\",\"schema\":{\"type\":\"string\",\"minLength\":1},\"label\":\"Title\",\"required\":true,\"readOnly\":false},{\"name\":\"months\",\"schema\":{\"type\":\"integer\"},\"label\":\"Months\",\"required\":true,\"readOnly\":false},{\"name\":\"price\",\"schema\":{\"type\":\"number\"},\"label\":\"Price\",\"required\":true,\"readOnly\":false},{\"name\":\"status\",\"schema\":{\"type\":\"string\",\"enum\":[\"open\",\"closed\"],\"default\":\"open\"},\"label\":\"Status\",\"required\":true,\"readOnly\":true},{\"name\":\"note\",\"schema\":{\"type\":\"string\"},\"label\":\"Note\",\"required\":false,\"readOnly\":true}],\"list\":[\"title\",\"months\",\"price\",\"status\",\"note\"],\"search\":[],\"actions\":[{\"name\":\"close\",\"label\":\"Close\",\"from\":[\"open\"],\"fields\":[{\"name\":\"note\",\"schema\":{\"type\":\"string\",\"minLength\":2},\"label\":\"Note\",\"required\":true,\"readOnly\":false}]},{\"name\":\"reopen\",\"label\":\"Reopen\",\"from\":[\"closed\"]},{\"name\":\"annotate\",\"label\":\"Annotate\",\"from\":[\"open\",\"closed\"],\"fields\":[{\"name\":\"note\",\"schema\":{\"type\":\"string\"},\"label\":\"Note\",\"required\":false,\"readOnly\":false}]}]}]}"
+} ]

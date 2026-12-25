@@ -1,0 +1,6 @@
+# The whole application with a part whose file names a ui.yaml.
+openapi: ../../notes/openapi.yaml
+resources:
+  /notes: {}
+parts:
+  offers: { use: part/weave.yaml, at: /shop }

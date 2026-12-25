@@ -39,10 +39,12 @@ type Judged = { readonly folder: true } | { readonly type: string } | { readonly
  */
 export const pageOfFolder = (given: string): FolderPage => {
   const folder = javaPathTextOf(given);
-  if (!isFolder(given)) {
+  // Java's Path.of("") is the working folder, so an empty text names it too.
+  const place = given === "" ? "." : given;
+  if (!isFolder(place)) {
     return { problem: `${folder} is no folder` };
   }
-  const root = realpathSync(given);
+  const root = realpathSync(place);
   const drawn = new Map<string, DrawnFile>();
   for (const name of namesBelow(root, "").sort()) {
     const judged = judgedOf(folder, root, name);

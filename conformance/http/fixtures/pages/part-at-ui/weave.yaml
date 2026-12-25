@@ -1,0 +1,6 @@
+# A part at /ui, where the whole application serves its pages.
+openapi: ../../notes/openapi.yaml
+resources:
+  /notes: {}
+parts:
+  offers: { use: ../../places/weave.yaml, at: /ui }

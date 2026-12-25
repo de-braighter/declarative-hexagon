@@ -1,0 +1,4 @@
+# A resource below /ui, where the application serves its pages.
+openapi: openapi.yaml
+resources:
+  /ui/panels: {}

@@ -3,7 +3,7 @@
 Every build must answer the same requests to a woven resource with the same status, headers and body.
 
 `cases.json` names each case, the weave file it starts, from the root of the repository, and the requests it sends in order. `javaCommit` names the commit of the Java build the answers were taken from.
-`answers/<name>.json` holds, for each request, the status, the headers `Content-Type`, `Allow`, `X-Total-Count`, `Cache-Control` and `WWW-Authenticate`, and the body as its raw text.
+`answers/<name>.json` holds, for each request, the status, the headers `Content-Type`, `Allow`, `X-Total-Count`, `Cache-Control`, `WWW-Authenticate`, `Location` and `Content-Security-Policy`, and the body as its raw text.
 
 ## The form of a request
 
@@ -20,6 +20,7 @@ Every build must answer the same requests to a woven resource with the same stat
 The fixture `fixtures/notes/` declares one resource with a text, an integer, a decimal, a boolean and a date, and every list parameter: `q`, `sort`, `limit`, `offset` and a filter per property.
 The cases hold CRUD, read-only members, the order of members, mistakes of the schema, the place of each mistake, bodies that are no JSON object, numbers at Jackson's limit of 1000 digits and beyond a long, methods and `Allow`, paths with escapes, the decoding of a query as `java.net.URLDecoder` reads it, filters, search, sort and paging, the check of the origin, and texts with controls, emoji and lone surrogates.
 The fixture `fixtures/actions/` declares actions guarded by If-Match, with a required and an optional input, and rules before a create and an update, with and without a refusal; the case `actions` moves an item through its states and tries each answer on the way.
+The cases `pages…` ask for the page under `/ui/`: its files, a method that a page does not take, the way to `/ui/` from `/ui`, paths beside a file, and `person.json` without a sign-in, with one and with actions. The fixtures `fixtures/pages/` hold starts that are refused for the page: a resource at `/ui`, a part at `/ui`, a part that names a `ui.yaml`, and a `ui.yaml` that names a resource the contract lacks. A resource below `/ui`, such as `/ui/panels`, takes no file of the page, so the application starts.
 The fixture `fixtures/formats/` names one property per format of a string; `formats_cases.py` writes it and 545 probes, one case `formats-<property>` per format, each probe chosen to try one branch of the Java code that judges it.
 
 ## Answers that the cases settled
@@ -41,6 +42,8 @@ The fixture `fixtures/formats/` names one property per format of a string; `form
 - A YAML file is read up to the end of its first document, as Jackson reads one tree and stops, so what follows a `---` is never read, even where it is broken. A key that is a list or a mapping makes the file unreadable in both builds.
 - With a sign-in, the problems of the sign-in, such as a resource on its path, are named only once the weave file and its contract read without a problem of their own, as in Java.
 - An Origin that `java.net.URI` refuses, such as `http://host/a b`, names no site, so a change with a cookie is refused, in Node.js too.
+- A page answers only GET and HEAD, with 405 and `Allow: GET, HEAD` to every other method that the HTTP parser of Node.js reads (see below), before a part or a resource is asked. `/ui` leads to `ui/` by 308, relative to itself, and `/ui//`, `/UI/` or `/ui/person.json/` are no file.
+- A part that names a `ui.yaml` is told that only the whole application has pages, beside the other problems of its file, as in Java.
 - A sign that stands alone of a pair of UTF-16 is written as `?` in the page where somebody chooses who to be, as Java's encoder of UTF-8 writes it.
 - The roles of a person keep the order of the file in the page where somebody chooses who to be. Before, Java ordered them by their hashes.
 
@@ -49,6 +52,7 @@ The fixture `fixtures/formats/` names one property per format of a string; `form
 - Actions, states, rules and hooks: S3's later steps add them, judged by the suites of the shop and of the tasks.
 - Lists and objects inside an item: the Java build keeps them, and the Node.js build refuses to start a contract that declares one, until it does so too.
 - Parts under `at`, a store in SQL and messages, which their own cases and suites judge.
+- The bodies of the browser files: a HEAD shows that they are served, and `PageScenariosNodeTest` runs the scenarios on the page that the Node.js build serves. `person.json` of a signed-in person is judged there too.
 - A sign-in once a person is chosen: the key and the name of the cookie differ per start, so `ExpensesSuite` judges it over HTTP in both builds.
 - The formats `regex`, `idn-email`, `idn-hostname`, `iri` and `iri-reference`: their checks rest on Java's engine of regular expressions and its tables of Unicode, so the Node.js build refuses to start a contract that names one (stibe's decision of 2026-12-24).
 - A method that Node.js cannot parse, such as `FOO` or a lowercase `get`, which the JDK's server takes, and bytes beyond ASCII in a target, which it reads as Latin-1: the HTTP parser of Node.js refuses these with a bare 400.

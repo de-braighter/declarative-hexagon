@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import { describe, it } from "node:test";
 import { fileURLToPath } from "node:url";
 import { memoryBrokerOf } from "@de-braighter/hexagon-messages";
-import { endpointOf, type Request } from "@de-braighter/hexagon-rest";
+import { bodyTextOf, endpointOf, type Request } from "@de-braighter/hexagon-rest";
 import { DatabaseKind } from "@de-braighter/hexagon-sql";
 import { codeOf } from "../src/code.ts";
 import { servedApplicationOf } from "../src/weave.ts";
@@ -25,7 +25,7 @@ describe("servedApplicationOf with parts", () => {
     const endpoint = endpointOf(served.servedByPath, served);
     const loan = JSON.stringify({ bookId: "book-1", memberId: "member-1", days: 14 });
     const created = await endpoint(requestOf("POST", "/library/loans", loan));
-    const id = String(JSON.parse(created.body ?? "{}").id);
+    const id = String(JSON.parse(bodyTextOf(created) || "{}").id);
     await endpoint(requestOf("POST", `/library/loans/${id}/approve`));
     assert.equal((await endpoint(requestOf("GET", `/desk/pickups/${id}`))).status, 200);
     assert.equal((await endpoint(requestOf("GET", "/loans"))).status, 404);
