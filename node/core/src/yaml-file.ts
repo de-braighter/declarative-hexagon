@@ -1,10 +1,12 @@
 import { readFileSync } from "node:fs";
-import { Document, isAlias, isMap, isScalar, isSeq, type Node, parseAllDocuments, visit } from "yaml";
+import { Document, isAlias, isMap, isScalar, isSeq, type Node, parseAllDocuments } from "yaml";
 import { bigDecimalTextOf, doubleTextOf } from "./decimal-text.ts";
 import { noteIntegerText } from "./integer-texts.ts";
 import type { Json, JsonObject } from "./json.ts";
 import { noteWritten, objectOfMembers } from "./written.ts";
+import { hasAliases } from "./yaml-aliases.ts";
 import { integerOf, isDecimal, plainValueOf, UnreadableScalar } from "./yaml-scalar.ts";
+import { breaksBeyondAscii, holdsAliasKeys, holdsTags } from "./yaml-versions.ts";
 
 /** A file that cannot be read as YAML, or that holds a key twice at one place. Only its text is known. */
 export class Unreadable extends Error {
@@ -19,6 +21,11 @@ export interface Reading {
   readonly expandsAliases: boolean;
   /** Whether a decimal is a BigDecimal, as Jackson holds it with USE_BIG_DECIMAL_FOR_FLOATS; otherwise a double. */
   readonly holdsDecimalsExactly: boolean;
+  /**
+   * Whether a tag, such as !!str, an alias as a key, or a line broken by U+0085, U+2028 or U+2029 refuses the file,
+   * which the readers of YAML 1.1 and 1.2 read apart and the Java build refuses for that reason.
+   */
+  readonly refusesWhatVersionsReadApart?: boolean;
 }
 
 /** A contract of OpenAPI: strict, and an alias stands for what it names. */
@@ -40,9 +47,15 @@ export const yamlOf = (file: string, reading: Reading = CONTRACT): Json => {
 };
 
 export const yamlOfText = (text: string, file: string, reading: Reading = CONTRACT): Json => {
+  if (reading.refusesWhatVersionsReadApart === true && breaksBeyondAscii(text)) {
+    throw new Unreadable(`${file}: a line breaks at a sign that YAML 1.1 and 1.2 read apart`);
+  }
   const document = firstDocumentOf(text, reading);
   if (document.errors.length > 0) {
     throw new Unreadable(`${file}: ${document.errors.map((error) => error.message).join("; ")}`);
+  }
+  if (reading.refusesWhatVersionsReadApart === true && (holdsTags(document) || holdsAliasKeys(document))) {
+    throw new Unreadable(`${file}: a tag or an alias as a key, which the readers of YAML read apart`);
   }
   try {
     return jsonOf({ document, reading, file, around: new Set() }, document.contents);
@@ -178,23 +191,4 @@ const nameOf = (walk: Walk, key: unknown): string => {
     throw new UnreadableScalar("a key must be a single value, not a list or a mapping");
   }
   return isScalar(key) ? String(key.value) : String(jsonOf(walk, key));
-};
-
-const aliasesByDocument = new WeakMap<Document, boolean>();
-
-/** Whether the document holds an alias anywhere, which makes the Java build read it node by node. */
-const hasAliases = (document: Document): boolean => {
-  const known = aliasesByDocument.get(document);
-  if (known !== undefined) {
-    return known;
-  }
-  let isFound = false;
-  visit(document, {
-    Alias: () => {
-      isFound = true;
-      return visit.BREAK;
-    },
-  });
-  aliasesByDocument.set(document, isFound);
-  return isFound;
 };

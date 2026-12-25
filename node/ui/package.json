@@ -1,0 +1,17 @@
+{
+  "name": "@de-braighter/hexagon-ui",
+  "private": true,
+  "description": "The page of an application: the view of its declarations and of its ui.yaml, which the shared browser files draw.",
+  "license": "Apache-2.0",
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "dependencies": {
+    "@de-braighter/hexagon-core": "*",
+    "@de-braighter/hexagon-flow": "*"
+  },
+  "devDependencies": {
+    "@de-braighter/hexagon-rules": "*"
+  }
+}

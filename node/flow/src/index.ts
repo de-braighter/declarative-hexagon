@@ -14,7 +14,7 @@ export {
 } from "./call.ts";
 export { crudOf } from "./crud.ts";
 export { decimalOrderOf, isMultipleText, isWholeText, placesOf, plainTextOf } from "./decimal.ts";
-export { jsonOfText, numberTextAt, textOfJson } from "./exact-json.ts";
+export { jsonOfText, NumberForm, numberTextAt, textOfJson, textOfJsonIn } from "./exact-json.ts";
 export { type Origin, withExactMember, withoutMember } from "./exact-member.ts";
 export { hookedStoreOf } from "./hooked-store.ts";
 export { type Hook, type Hooks, type HookTools, hooksOf, NO_HOOKS, NO_HOOKS_BY_NAME } from "./hooks.ts";

@@ -1,0 +1,16 @@
+import type { Declarations, Json, Resource } from "@de-braighter/hexagon-core";
+
+/** What the view of one application is drawn from: its declarations, and the problems it finds on the way. */
+export interface Drawing {
+  readonly declarations: Declarations;
+  readonly problems: string[];
+}
+
+/** The resource at a path, if the contract offers it over HTTP; a page can show no other. */
+export const resourceAt = (drawing: Drawing, path: string): Resource | undefined => {
+  const resource = drawing.declarations.resources.get(path);
+  return resource?.http === true ? resource : undefined;
+};
+
+/** A member of the view, as Jackson's ObjectNode holds it in the order it was put. */
+export type ViewObject = Record<string, Json>;
