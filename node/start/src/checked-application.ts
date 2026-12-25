@@ -1,5 +1,5 @@
 import { DefaultPart, OpenPlace, type ReadApplication, type Resource } from "@de-braighter/hexagon-core";
-import { columnTypeProblemsOf, type Database, DatabaseKind } from "@de-braighter/hexagon-sql";
+import { columnTypeProblemsOf } from "@de-braighter/hexagon-sql";
 import { type Code, hooksOfPart } from "./code.ts";
 import { hookRefusalsOf } from "./hook-problems.ts";
 import { formatRefusalsOf, nestedRefusalsOf, startProblemsOf } from "./start-problems.ts";
@@ -9,14 +9,11 @@ import { formatRefusalsOf, nestedRefusalsOf, startProblemsOf } from "./start-pro
  * serve yet, so nobody takes it for the whole. Every file is checked before the first one is built, so a mistake in
  * one leaves no other half started, as in the Java build.
  */
-export const checkApplication = (application: ReadApplication, code: Code, database: Database): void => {
+export const checkApplication = (application: ReadApplication, code: Code): void => {
   raise(application.file, choiceProblemsOf(application));
   checkRunnable(application);
   checkFile(application, code);
-  const refusals = [
-    ...(application.parts.size > 0 && database.kind !== DatabaseKind.memory ? ["parts with a database"] : []),
-    ...refusalsOfTree(application),
-  ];
+  const refusals = refusalsOfTree(application);
   if (refusals.length > 0) {
     throw new Error(
       `${application.file}: the Node.js build cannot serve this yet:\n${refusals.map((one) => `- ${one}`).join("\n")}`,

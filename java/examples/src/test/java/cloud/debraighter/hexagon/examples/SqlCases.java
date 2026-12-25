@@ -82,19 +82,20 @@ final class SqlCases {
   private static ArrayNode answersOf(Starter first, Starter then, JsonNode testCase) throws Exception {
     Path weave = HttpCases.ROOT.resolve(testCase.path("weave").asText());
     String made = Postgres.schema();
-    // PostgreSQL folds a name of currentSchema without quotes to lower case, so the application works in the same schema.
-    String address = testCase.path("schemaInCapitals").asBoolean() ? inCapitals(made) : made;
-    for (JsonNode statement : testCase.path("setup")) execute(address, statement.asText());
+    String schema = made.substring(made.lastIndexOf(SCHEMA_SETTING) + SCHEMA_SETTING.length());
+    String address = addressOf(testCase, made, schema);
+    for (JsonNode statement : testCase.path("setup")) execute(address, statement.asText().replace(SCHEMA, schema));
     ArrayNode answers = JSON.createArrayNode();
     Seen seen = new Seen(new ArrayList<>(), new ArrayList<>());
-    HttpCases.Started started = startedOrRefusal(first, weave, address, answers);
+    HttpCases.Started started = startedOrRefusal(first, weave, address, answers, schema);
     try {
       for (JsonNode step : testCase.path("steps")) {
         if (step.has("restart")) {
           if (started != null) started.close();
-          started = startedOrRefusal(then, weave, address, answers);
+          started = startedOrRefusal(then, weave, address, answers, schema);
         } else if (step.has("tables")) {
-          answers.add(SqlTables.of(made));
+          // true names the schema of the application, a name such as b.c the schema of that part.
+          answers.add(SqlTables.of(address, step.path("tables").isTextual() ? step.path("tables").asText() : null));
         } else if (step.has("endIdleConnections")) {
           SqlTables.endIdleConnections(made);
         } else if (started != null) {
@@ -107,20 +108,38 @@ final class SqlCases {
     return answers;
   }
 
+  /** {schema} in a statement of the setup and in a refusal stands for the schema that the case works in. */
+  private static final String SCHEMA = "{schema}";
+
+  /**
+   * The address that the application gets. PostgreSQL folds a name of currentSchema without quotes to lower case,
+   * so the application works in the same schema; a name in quotes it keeps, so that schema is made first.
+   */
+  private static String addressOf(JsonNode testCase, String made, String schema) throws SQLException {
+    if (testCase.path("schemaInCapitals").asBoolean()) return inCapitals(made);
+    if (testCase.path("schemaMissing").asBoolean()) return made + "_gone";
+    if (!testCase.path("schemaQuoted").asBoolean()) return made;
+    String quoted = schema.toUpperCase(java.util.Locale.ROOT);
+    execute(made, "create schema \"" + quoted + "\"");
+    return made.substring(0, made.lastIndexOf(SCHEMA_SETTING) + SCHEMA_SETTING.length()) + "%22" + quoted + "%22";
+  }
+
   private static String inCapitals(String address) {
     int schema = address.lastIndexOf(SCHEMA_SETTING) + SCHEMA_SETTING.length();
     return address.substring(0, schema) + address.substring(schema).toUpperCase(java.util.Locale.ROOT);
   }
 
   /** The application, or null after the answer that names the problems for which it does not start. */
-  private static HttpCases.Started startedOrRefusal(Starter starter, Path weave, String address, ArrayNode answers) throws Exception {
+  private static HttpCases.Started startedOrRefusal(Starter starter, Path weave, String address, ArrayNode answers, String schema)
+      throws Exception {
     try {
       HttpCases.Started started = starter.start(weave, address);
       answers.add(JSON.createObjectNode().put("started", true));
       return started;
     } catch (IOException | RuntimeException refusal) {
       ArrayNode problems = answers.addObject().putArray("refused");
-      String text = String.valueOf(refusal.getMessage());
+      String text = String.valueOf(refusal.getMessage()).replace(schema, SCHEMA)
+          .replace(schema.toUpperCase(java.util.Locale.ROOT), SCHEMA);
       List<String> listed = text.lines().filter(line -> line.startsWith(PROBLEM)).map(line -> line.substring(PROBLEM.length())).sorted().toList();
       // A refusal of the database itself is one line: the message of the Java build, the last line of the process.
       (listed.isEmpty() ? text.lines().reduce((one, other) -> other).stream().toList() : listed).forEach(problems::add);

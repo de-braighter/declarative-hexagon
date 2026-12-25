@@ -13,7 +13,8 @@ import { type Code, hooksOfPart } from "./code.ts";
 /** What every file of an application is built with: the broker they share, the stores and the code. */
 export interface BuildInputs {
   readonly broker: Broker;
-  readonly storeOf: (resource: Resource) => Store;
+  /** The store of a resource of the file of a part, by the part's name, "" for the application itself. */
+  readonly storeOf: (part: string, resource: Resource) => Store;
   readonly code: Code;
 }
 
@@ -63,7 +64,12 @@ const ownServedOf = (
   const servedByPath = new Map<string, Served>();
   for (const declared of application.declarations.resources.values()) {
     const resource = resourceInsideOf(declared, insideAddressesByAddress);
-    const useCases = servedUseCasesOf(resource, inputs.storeOf(resource), messaging, hooksByName);
+    const useCases = servedUseCasesOf(
+      resource,
+      inputs.storeOf(application.name, resource),
+      messaging,
+      hooksByName,
+    );
     receiveMessages(resource, useCases, messaging);
     if (resource.http) {
       servedByPath.set(resource.path, { resource, adapter: restDelegateOf(resource, useCases) });

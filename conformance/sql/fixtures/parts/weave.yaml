@@ -1,0 +1,11 @@
+# yaml-language-server: $schema=../../../../schema/weave.schema.json
+# An application with notes of its own and two parts, one of which has a part of its own. Each keeps its tables
+# in a schema of its own, beside the schema of the application.
+openapi: ../../../http/fixtures/notes/openapi.yaml
+
+resources:
+  /notes: {}
+
+parts:
+  a: { use: ../../../http/fixtures/notes/weave.yaml, at: /a }
+  b: { use: inner/weave.yaml, at: /b }

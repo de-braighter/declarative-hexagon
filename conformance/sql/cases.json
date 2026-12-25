@@ -1,5 +1,5 @@
 {
-  "javaCommit": "6413cfb",
+  "javaCommit": "5fe4f4c",
   "cases": [
     {
       "name": "the catalog gets one table and a record of it",
@@ -612,6 +612,185 @@
       "steps": [
         {
           "tables": true
+        }
+      ]
+    },
+    {
+      "name": "each part keeps its tables in a schema of its own beside the application's",
+      "weave": "conformance/sql/fixtures/parts/weave.yaml",
+      "steps": [
+        {
+          "request": {
+            "method": "POST",
+            "path": "/notes",
+            "body": "{\"title\":\"top\"}"
+          }
+        },
+        {
+          "request": {
+            "method": "POST",
+            "path": "/a/notes",
+            "body": "{\"title\":\"in a\"}"
+          }
+        },
+        {
+          "request": {
+            "method": "POST",
+            "path": "/b/notes",
+            "body": "{\"title\":\"in b\"}"
+          }
+        },
+        {
+          "request": {
+            "method": "POST",
+            "path": "/b/c/notes",
+            "body": "{\"title\":\"in c\"}"
+          }
+        },
+        {
+          "request": {
+            "method": "GET",
+            "path": "/notes"
+          }
+        },
+        {
+          "request": {
+            "method": "GET",
+            "path": "/a/notes"
+          }
+        },
+        {
+          "request": {
+            "method": "GET",
+            "path": "/b/notes"
+          }
+        },
+        {
+          "request": {
+            "method": "GET",
+            "path": "/b/c/notes"
+          }
+        },
+        {
+          "tables": true
+        },
+        {
+          "tables": "a"
+        },
+        {
+          "tables": "b"
+        },
+        {
+          "tables": "b.c"
+        },
+        {
+          "restart": true
+        },
+        {
+          "request": {
+            "method": "GET",
+            "path": "/a/notes/{1}"
+          }
+        },
+        {
+          "request": {
+            "method": "GET",
+            "path": "/b/c/notes/{3}"
+          }
+        },
+        {
+          "request": {
+            "method": "GET",
+            "path": "/a/notes/{0}"
+          }
+        }
+      ]
+    },
+    {
+      "name": "a part that cannot start leaves the tables of every other part unmade",
+      "weave": "conformance/sql/fixtures/parts/weave.yaml",
+      "setup": [
+        "create schema \"{schema}-b\"",
+        "create table \"{schema}-b\".notes (id varchar)"
+      ],
+      "steps": [
+        {
+          "tables": true
+        },
+        {
+          "tables": "a"
+        },
+        {
+          "tables": "b"
+        },
+        {
+          "tables": "b.c"
+        }
+      ]
+    },
+    {
+      "name": "a part needs the schema that the address names",
+      "weave": "conformance/sql/fixtures/parts-only/weave.yaml",
+      "schemaMissing": true,
+      "steps": []
+    },
+    {
+      "name": "a part whose schema would have a name longer than PostgreSQL keeps stops the start",
+      "weave": "conformance/sql/fixtures/long-part/weave.yaml",
+      "steps": []
+    },
+    {
+      "name": "the schema of a part is named after the schema of the application exactly, also in quotes and capitals",
+      "weave": "conformance/sql/fixtures/parts/weave.yaml",
+      "schemaQuoted": true,
+      "steps": [
+        {
+          "request": {
+            "method": "POST",
+            "path": "/a/notes",
+            "body": "{\"title\":\"in a\"}"
+          }
+        },
+        {
+          "request": {
+            "method": "GET",
+            "path": "/a/notes"
+          }
+        },
+        {
+          "tables": "a"
+        }
+      ]
+    },
+    {
+      "name": "the problems of every part come at once, and the parts after one with a problem are prepared too",
+      "weave": "conformance/sql/fixtures/parts/weave.yaml",
+      "setup": [
+        "create schema \"{schema}-a\"",
+        "create table \"{schema}-a\".notes (id varchar)",
+        "create schema \"{schema}-b.c\"",
+        "create table \"{schema}-b.c\".notes (id varchar)"
+      ],
+      "steps": [
+        {
+          "tables": "b"
+        }
+      ]
+    },
+    {
+      "name": "the schema of a part is named after the schema that PostgreSQL folds the address to",
+      "weave": "conformance/sql/fixtures/parts/weave.yaml",
+      "schemaInCapitals": true,
+      "steps": [
+        {
+          "request": {
+            "method": "POST",
+            "path": "/a/notes",
+            "body": "{\"title\":\"in a\"}"
+          }
+        },
+        {
+          "tables": "a"
         }
       ]
     }
