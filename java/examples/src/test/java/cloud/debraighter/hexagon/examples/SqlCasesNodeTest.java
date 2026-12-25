@@ -10,8 +10,9 @@ import org.junit.jupiter.api.TestFactory;
 import org.junit.jupiter.api.condition.EnabledIfEnvironmentVariable;
 
 /**
- * The Node.js build must give the answers to the shared cases of the SQL store: alone, after the Java build on the
- * same database, and before it.
+ * The Node.js build must give the answers to the shared cases of the SQL store alone. SqlCasesJavaThenNodeTest and
+ * SqlCasesNodeThenJavaTest run it after the Java build on the same database, and before it, each as a class of its own,
+ * so that CI runs the three orders side by side.
  */
 @EnabledIfEnvironmentVariable(named = Postgres.ADDRESS, matches = ".+")
 class SqlCasesNodeTest {
@@ -47,9 +48,6 @@ class SqlCasesNodeTest {
 
   @TestFactory
   Stream<DynamicContainer> theNodeBuildAnswersTheCasesAsJavaDoes() throws IOException {
-    return Stream.of(
-        DynamicContainer.dynamicContainer("node, then node", SqlCases.tests(NODE, NODE, false, true)),
-        DynamicContainer.dynamicContainer("java, then node", SqlCases.tests(SqlCasesTest.JAVA, NODE, false, true)),
-        DynamicContainer.dynamicContainer("node, then java", SqlCases.tests(NODE, SqlCasesTest.JAVA, false, true)));
+    return Stream.of(DynamicContainer.dynamicContainer("node, then node", SqlCases.tests(NODE, NODE, false, true)));
   }
 }
