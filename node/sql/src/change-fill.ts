@@ -1,6 +1,7 @@
+import { SchemaType } from "@de-braighter/hexagon-core";
 import { type ChangeState, isServing } from "./change-state.ts";
 import { placeTextOf } from "./migration-place.ts";
-import { type Fill, isTypeFitting } from "./migration-values.ts";
+import { type Fill, isNumberType, isTypeFitting } from "./migration-values.ts";
 
 export const fillPlace = async (change: ChangeState, fill: Fill): Promise<void> => {
   const { statements } = change;
@@ -26,7 +27,7 @@ export const fillPlace = async (change: ChangeState, fill: Fill): Promise<void> 
     const isServed = isServing(change.made, place.table);
     await statements.makeColumn(place.table, name, type);
     columns.set(name, { type, isServed });
-  } else if (column.type === "integer" && type === "number") {
+  } else if (column.type === SchemaType.integer && type === SchemaType.number) {
     // A version that this database has never seen may have made it wider. Otherwise the contract says so later.
     await statements.widen(place.table, name);
     columns.set(name, { type, isServed: column.isServed });
@@ -36,7 +37,7 @@ export const fillPlace = async (change: ChangeState, fill: Fill): Promise<void> 
     );
     return;
   }
-  if ((await statements.fill(place.table, name, fill.bound)) > 0) {
+  if ((await statements.fill(place.table, name, fill.bound, isNumberType(type))) > 0) {
     change.changed.add(place.table);
   }
 };

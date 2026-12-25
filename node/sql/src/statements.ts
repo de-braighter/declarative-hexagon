@@ -18,8 +18,11 @@ export interface Statements {
   drop(table: string, column?: string): Promise<void>;
   /** How many rows the table holds, or how many of them have a value in the column. */
   rowsOf(table: string, column?: string): Promise<number>;
-  /** Gives the value to every row without one, and answers how many there were. */
-  fill(table: string, column: string, value: SqlValue): Promise<number>;
+  /**
+   * Gives the value to every row without one, and answers how many there were. A number is bound as a decimal, as
+   * the Java build binds a BigDecimal, so 5.0 fills a column of whole numbers with 5.
+   */
+  fill(table: string, column: string, value: SqlValue, isNumber: boolean): Promise<number>;
   /** Replaces each old text by its new one in one statement, so that two texts may change places. */
   replace(table: string, column: string, texts: ReadonlyMap<string, string>): Promise<number>;
   /** Whoever knows a version from before has to look again. */
@@ -76,10 +79,10 @@ const changesOf = (query: Query): Omit<Statements, keyof Readings | "query"> => 
         : `alter table ${quotedOf(table)} drop column ${quotedOf(column)}`,
     );
   },
-  fill: async (table, column, value) =>
+  fill: async (table, column, value, isNumber) =>
     countOf(
       await query(
-        `with changed as (update ${quotedOf(table)} set ${quotedOf(column)} = $1 where ${quotedOf(column)} is null returning 1) select count(*) as count from changed`,
+        `with changed as (update ${quotedOf(table)} set ${quotedOf(column)} = $1${isNumber ? "::numeric" : ""} where ${quotedOf(column)} is null returning 1) select count(*) as count from changed`,
         [value],
       ),
     ),

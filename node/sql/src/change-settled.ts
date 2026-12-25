@@ -12,20 +12,30 @@ export const isSettled = (made: Made, entries: readonly Entry[], resources: read
   entries.every((entry, position) => isSameRan(made.entries[position], ranOf(entry))) &&
   isHoldingWordsOf(made, entries) &&
   isSameMap(made.shapesByPlace, shapesOf(resources)) &&
-  [...made.columnsByTable].every(([table, columns]) =>
-    isSameMap(servedOf(columns), tableColumnsOf(resources, table)),
-  ) &&
-  [...wantedOf(resources).keys()].every(
-    (table) => checkOf(resources, table) === made.checkedByTable.get(table),
-  );
+  isServingColumnsOf(made, resources) &&
+  isCheckedOf(made, resources);
+
+const isServingColumnsOf = (made: Made, resources: readonly Resource[]): boolean => {
+  const isServingTable = ([table, columns]: readonly [string, ReadonlyMap<string, MadeColumn>]): boolean =>
+    isSameMap(servedOf(columns), tableColumnsOf(resources, table));
+  return [...made.columnsByTable].every(isServingTable);
+};
+
+const isCheckedOf = (made: Made, resources: readonly Resource[]): boolean => {
+  const isChecked = (table: string): boolean => checkOf(resources, table) === made.checkedByTable.get(table);
+  return [...wantedOf(resources).keys()].every(isChecked);
+};
 
 /** Whether the record holds the words of each entry, as the file has them, and no older version has visited. */
 const isHoldingWordsOf = (made: Made, entries: readonly Entry[]): boolean =>
-  made.wordsByPosition.size === entries.length &&
-  entries.every((entry, position) => {
+  made.wordsByPosition.size === entries.length && entries.every(isHoldingWordsAt(made));
+
+const isHoldingWordsAt =
+  (made: Made) =>
+  (entry: Entry, position: number): boolean => {
     const words = made.wordsByPosition.get(position);
     return words?.fingerprint === entry.fingerprint && words.words === entry.words && !words.isVisited;
-  });
+  };
 
 const isSameMap = (one: ReadonlyMap<string, string>, other: ReadonlyMap<string, string>): boolean =>
   one.size === other.size && [...one].every(([key, value]) => other.get(key) === value);

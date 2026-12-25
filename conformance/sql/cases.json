@@ -4680,6 +4680,92 @@
       ]
     },
     {
+      "name": "migrations: the way back: a fill that a not of this version refuses closes it",
+      "weave": "conformance/sql/fixtures/migrations/the-way-back--a-fill-that-a-not-of-this-version-refuses-clos/v0/weave.yaml",
+      "steps": [
+        {
+          "request": {
+            "method": "POST",
+            "path": "/requests",
+            "body": "{\"title\":\"Alps\",\"days\":3,\"status\":\"waiting\",\"note\":\"by train\"}"
+          }
+        },
+        {
+          "request": {
+            "method": "POST",
+            "path": "/requests",
+            "body": "{\"title\":\"Sea\",\"days\":10,\"status\":\"open\"}"
+          }
+        },
+        {
+          "request": {
+            "method": "POST",
+            "path": "/requests",
+            "body": "{\"title\":\"Home\",\"status\":\"done\",\"note\":\"quiet\"}"
+          }
+        },
+        {
+          "request": {
+            "method": "POST",
+            "path": "/people",
+            "body": "{\"name\":\"Ada\"}"
+          }
+        },
+        {
+          "start": "conformance/sql/fixtures/migrations/the-way-back--a-fill-that-a-not-of-this-version-refuses-clos/v1/weave.yaml"
+        },
+        {
+          "start": "conformance/sql/fixtures/migrations/the-way-back--a-fill-that-a-not-of-this-version-refuses-clos/v2/weave.yaml"
+        }
+      ]
+    },
+    {
+      "name": "migrations: a default of a decimal fills a column of whole numbers",
+      "weave": "conformance/sql/fixtures/migrations/a-default-of-a-decimal-fills-a-column-of-whole-numbers/v0/weave.yaml",
+      "steps": [
+        {
+          "request": {
+            "method": "POST",
+            "path": "/requests",
+            "body": "{\"title\":\"Alps\",\"days\":3,\"status\":\"waiting\",\"note\":\"by train\"}"
+          }
+        },
+        {
+          "request": {
+            "method": "POST",
+            "path": "/requests",
+            "body": "{\"title\":\"Sea\",\"days\":10,\"status\":\"open\"}"
+          }
+        },
+        {
+          "request": {
+            "method": "POST",
+            "path": "/requests",
+            "body": "{\"title\":\"Home\",\"status\":\"done\",\"note\":\"quiet\"}"
+          }
+        },
+        {
+          "request": {
+            "method": "POST",
+            "path": "/people",
+            "body": "{\"name\":\"Ada\"}"
+          }
+        },
+        {
+          "start": "conformance/sql/fixtures/migrations/a-default-of-a-decimal-fills-a-column-of-whole-numbers/v1/weave.yaml"
+        },
+        {
+          "request": {
+            "method": "GET",
+            "path": "/requests?sort=title"
+          }
+        },
+        {
+          "tables": true
+        }
+      ]
+    },
+    {
       "name": "migrations: limits that rows break are only said",
       "weave": "conformance/sql/fixtures/migrations/limits-that-rows-break-are-only-said/v0/weave.yaml",
       "steps": [

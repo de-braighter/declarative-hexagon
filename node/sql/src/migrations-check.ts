@@ -1,4 +1,4 @@
-import type { Resource } from "@de-braighter/hexagon-core";
+import { type Resource, SchemaType } from "@de-braighter/hexagon-core";
 import { beforeOf, type Known, knownTablesOf, NOTHING } from "./migration-known.ts";
 import { columnPlaceOf, type Place, placeTextOf } from "./migration-place.ts";
 import { isTypeFitting } from "./migration-values.ts";
@@ -74,7 +74,7 @@ const beforeValuesAndFill = (entry: Entry, then: Then, at: string): void => {
     if (known?.type === undefined) {
       continue;
     }
-    if (known.type !== "string") {
+    if (known.type !== SchemaType.string) {
       then.problems.push(`${at}${placeTextOf(place)} has the type ${known.type}, and values are for texts`);
       continue;
     }

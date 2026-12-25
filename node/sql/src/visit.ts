@@ -84,9 +84,7 @@ const reasonAt = (change: ChangeState, position: number): string | undefined => 
     ...entry.rename.map(([place]) => `It renames ${placeTextOf(place)}`),
     ...entry.fill
       .filter((fill) => isKnown(change, fill.place) && !isTaken(change.resources, fill))
-      .map(
-        (fill) => `It fills ${placeTextOf(fill.place)} with ${fill.shown}, which this version does not take`,
-      ),
+      .map(refusedFillTextOf),
     ...entry.values
       .filter(([place]) => isKnown(change, place))
       .map(([place]) => `It replaces the values of ${placeTextOf(place)}`),
@@ -94,6 +92,9 @@ const reasonAt = (change: ChangeState, position: number): string | undefined => 
   ];
   return reasons.length === 0 ? undefined : reasons.join(". ");
 };
+
+const refusedFillTextOf = (fill: Fill): string =>
+  `It fills ${placeTextOf(fill.place)} with ${fill.shown}, which this version does not take`;
 
 /** Whether the contract of this version has the table, or the column, with the revision of a table that tracks it. */
 const isKnown = (change: ChangeState, place: Place): boolean => {
@@ -110,13 +111,12 @@ const isKnown = (change: ChangeState, place: Place): boolean => {
 
 /** Whether every property of this version that the column holds takes the value, judged as the rows are. */
 const isTaken = (resources: readonly Resource[], fill: Fill): boolean =>
-  resources.every(
-    (resource) =>
-      resource.table !== fill.place.table ||
-      [...resource.properties].every(
-        ([property, schema]) =>
-          fill.place.column !== resource.columns.get(property) || isTakenBy(resource, schema, fill.value),
-      ),
+  resources.every((resource) => resource.table !== fill.place.table || isTakenByEvery(resource, fill));
+
+const isTakenByEvery = (resource: Resource, fill: Fill): boolean =>
+  [...resource.properties].every(
+    ([property, schema]) =>
+      fill.place.column !== resource.columns.get(property) || isTakenBy(resource, schema, fill.value),
   );
 
 const isTakenBy = (resource: Resource, property: Json, value: Json): boolean => {

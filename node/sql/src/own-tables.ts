@@ -169,7 +169,9 @@ const ownTablesOf = (running: OneConnection, made: Made, says: (line: string) =>
   const join = async (query: Query): Promise<void> => {
     await query(`select pg_advisory_lock_shared(${RUNNING})`);
     if (!isSameMade(await madeOf(query), made)) {
-      says(OUTDATED);
+      if (!isOutdated) {
+        says(OUTDATED); // two connections may find it at once
+      }
       isOutdated = true;
       throw new Error(OUTDATED);
     }

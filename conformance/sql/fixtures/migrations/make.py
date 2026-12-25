@@ -528,6 +528,13 @@ case("the way back: ids in another column close it").given() \
         "x: { rename: { requests.id: request_id }, fill: { requests.id: none }, keep: [requests.id] }")).tables() \
     .start(version())
 
+case("the way back: a fill that a not of this version refuses closes it").given() \
+    .start(version().migrations("x: { fill: { requests.note: legacy } }")) \
+    .start(version().with_("note", "{ type: string, not: { const: legacy } }"))
+
+case("a default of a decimal fills a column of whole numbers").given() \
+    .run(version().with_("rank", "{ type: integer, default: 5.0 }").requires("rank")).tables()
+
 case("limits that rows break are only said").given() \
     .start(version().with_("title", '{ type: string, minLength: 4, pattern: "^[A-H]" }')
            .with_("days", "{ type: integer, minimum: 5, multipleOf: 3 }")

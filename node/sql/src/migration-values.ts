@@ -75,3 +75,7 @@ export const isNested = (type: string): boolean => type === SchemaType.array || 
 /** A whole number is a number too. */
 export const isTypeFitting = (type: string, column: string): boolean =>
   type === column || (type === SchemaType.integer && column === SchemaType.number);
+
+/** Whether a value of the type is bound as a decimal, as the Java build binds a BigDecimal. */
+export const isNumberType = (type: string): boolean =>
+  type === SchemaType.integer || type === SchemaType.number;

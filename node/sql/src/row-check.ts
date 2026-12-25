@@ -17,22 +17,26 @@ interface Counts {
   readonly others: Map<string, number>;
 }
 
+/** Counts each mistake of one row once. */
+const countMistakes = (counts: Counts, mistakes: readonly SchemaMistake[]): void => {
+  const told = new Set<string>();
+  for (const mistake of mistakes) {
+    // Which entry of a list it is differs from row to row.
+    const words = mistake.message.replace(/(?<=\/)\d+(?=[/:])/g, "*");
+    if (!told.has(words)) {
+      told.add(words);
+      const kind = countsOf(counts, mistake);
+      kind.set(words, (kind.get(words) ?? 0) + 1);
+    }
+  }
+};
+
 /** Reads every item of the resource once and compares it with the contract, as the Java build's Change.checkRows does. */
 export const checkRows = async (change: ChangeState, resource: Resource): Promise<void> => {
   const judge = judgeOfSchema(resource.schema);
   const counts: Counts = { needed: new Map(), inside: new Map(), others: new Map() };
-  await eachRow(change.statements.query, resource.table, (row) => {
-    const told = new Set<string>();
-    for (const mistake of judge(itemOf(resource, row))) {
-      // Which entry of a list it is differs from row to row.
-      const words = mistake.message.replace(/(?<=\/)\d+(?=[/:])/g, "*");
-      if (!told.has(words)) {
-        told.add(words);
-        const kind = countsOf(counts, mistake);
-        kind.set(words, (kind.get(words) ?? 0) + 1);
-      }
-    }
-  });
+  const countRow = (row: Row): void => countMistakes(counts, judge(itemOf(resource, row)));
+  await eachRow(change.statements.query, resource.table, countRow);
   const where = (words: string, count: number): string =>
     `${resource.path}: ${rowsTextOf(count)} in the database: ${words}`;
   for (const [words, count] of sortedOf(counts.others)) {

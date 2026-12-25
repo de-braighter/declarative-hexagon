@@ -71,7 +71,7 @@ const jsonOf = (walk: Walk, node: unknown): Json => {
   if (isAlias(node)) {
     return walk.reading.expandsAliases ? jsonOf(walk, node.resolve(walk.document)) : node.source;
   }
-  // Only the empty document that stands for a file without one holds no text: Jackson reads it as no value.
+  // A scalar without text, such as the empty document of a file without one, holds no value, as Jackson reads it.
   if (isScalar(node) && node.value === null) {
     return null;
   }

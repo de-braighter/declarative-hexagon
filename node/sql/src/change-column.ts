@@ -1,6 +1,14 @@
-import { isList, isObject, REVISION_COLUMN, type Resource } from "@de-braighter/hexagon-core";
+import {
+  isList,
+  isObject,
+  REVISION_COLUMN,
+  type Resource,
+  SchemaType,
+  typeOf,
+} from "@de-braighter/hexagon-core";
 import { type ChangeState, rowsTextOf } from "./change-state.ts";
 import { type Place, placeTextOf } from "./migration-place.ts";
+import { isNumberType } from "./migration-values.ts";
 import type { MadeColumn } from "./record.ts";
 import { type SqlValue, sqlValueAt } from "./values.ts";
 
@@ -66,7 +74,7 @@ const isTyped = async (
   const name = place.column ?? "";
   if (before === undefined) {
     await change.statements.makeColumn(place.table, name, type);
-  } else if (before.type === "integer" && type === "number") {
+  } else if (before.type === SchemaType.integer && type === SchemaType.number) {
     await change.statements.widen(place.table, name);
   } else if (before.type !== type) {
     change.problems.push(
@@ -83,8 +91,10 @@ const isTyped = async (
 /** What is required and has a default is never missing in a new item, so it is not in an old one either. */
 export const giveDefault = async (change: ChangeState, place: Place): Promise<void> => {
   for (const resource of change.resources) {
-    for (const value of resource.table === place.table ? defaultsOf(resource, place.column ?? "") : []) {
-      if ((await change.statements.fill(place.table, place.column ?? "", value)) > 0) {
+    for (const [value, isNumber] of resource.table === place.table
+      ? defaultsOf(resource, place.column ?? "")
+      : []) {
+      if ((await change.statements.fill(place.table, place.column ?? "", value, isNumber)) > 0) {
         change.changed.add(place.table);
       }
     }
@@ -92,7 +102,7 @@ export const giveDefault = async (change: ChangeState, place: Place): Promise<vo
 };
 
 /** The defaults of the required properties of the resource that the column holds, as a statement binds them. */
-const defaultsOf = (resource: Resource, column: string): readonly SqlValue[] => {
+const defaultsOf = (resource: Resource, column: string): readonly (readonly [SqlValue, boolean])[] => {
   const required = resource.schema.required;
   return (isList(required) ? required : []).flatMap((property) => {
     const schema = typeof property === "string" ? resource.properties.get(property) : undefined;
@@ -100,7 +110,7 @@ const defaultsOf = (resource: Resource, column: string): readonly SqlValue[] => 
     const isHeld = typeof property === "string" && resource.columns.get(property) === column;
     // The default keeps the digits that the contract wrote where it stands.
     return isObject(schema) && isHeld && value !== undefined && value !== null
-      ? [sqlValueAt(schema, "default")]
+      ? [[sqlValueAt(schema, "default"), isNumberType(typeOf(schema))] as const]
       : [];
   });
 };

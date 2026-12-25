@@ -56,6 +56,7 @@ These differences are platform limits, named here and in the member `node` of an
 - `sslmode=prefer`, which pgjdbc takes when an address names none, asks the server for TLS in both builds, and reaches a server without TLS without it. The driver of Node.js cannot fall back by itself, so the first connection of a start tries, and every later one takes what it found. `sslmode=allow` connects without TLS in the Node.js build, where pgjdbc would try TLS after a refusal.
 - A failure that PostgreSQL answers is written as pgjdbc writes it, with its severity, detail, hint, position and where. Any other failure, such as a host that does not answer, is written in the words of the driver of Node.js.
 - The Java build sets the schema of a part on every connection it opens, and makes the schema again if somebody dropped it while the application runs. The Node.js build makes it once, at the start, and every connection names it.
+- A row that breaks a keyword whose words the Node.js build has not copied from networknt, such as `not`, `oneOf` or `contains`, is said in the words of ajv. Whether a row or a fill breaks the schema is judged alike.
 - A migrations file that YAML cannot read is refused in both builds, but in the words of each build's YAML reader.
 - The record's `checked` is the SHA-256 of what Java's `Map.toString` and Jackson write of the columns and the schema. A text of the schema with a lone surrogate may be written differently; no case holds one.
 
