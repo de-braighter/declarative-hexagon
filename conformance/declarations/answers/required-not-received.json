@@ -41,11 +41,13 @@
             },
             "bookId" : {
               "type" : "string",
-              "minLength" : 1
+              "minLength" : 1,
+              "maxLength" : 64
             },
             "memberId" : {
               "type" : "string",
-              "minLength" : 1
+              "minLength" : 1,
+              "maxLength" : 64
             },
             "days" : {
               "type" : "integer",
@@ -87,11 +89,13 @@
             },
             "bookId" : {
               "type" : "string",
-              "minLength" : 1
+              "minLength" : 1,
+              "maxLength" : 64
             },
             "memberId" : {
               "type" : "string",
-              "minLength" : 1
+              "minLength" : 1,
+              "maxLength" : 64
             },
             "days" : {
               "type" : "integer",
@@ -137,11 +141,13 @@
                   },
                   "bookId" : {
                     "type" : "string",
-                    "minLength" : 1
+                    "minLength" : 1,
+                    "maxLength" : 64
                   },
                   "memberId" : {
                     "type" : "string",
-                    "minLength" : 1
+                    "minLength" : 1,
+                    "maxLength" : 64
                   },
                   "days" : {
                     "type" : "integer",

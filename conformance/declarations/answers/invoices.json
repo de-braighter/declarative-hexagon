@@ -22,10 +22,12 @@
             },
             "name" : {
               "type" : "string",
-              "minLength" : 1
+              "minLength" : 1,
+              "maxLength" : 200
             },
             "email" : {
-              "type" : "string"
+              "type" : "string",
+              "maxLength" : 254
             }
           },
           "components" : {
@@ -50,10 +52,12 @@
                   },
                   "name" : {
                     "type" : "string",
-                    "minLength" : 1
+                    "minLength" : 1,
+                    "maxLength" : 200
                   },
                   "email" : {
-                    "type" : "string"
+                    "type" : "string",
+                    "maxLength" : 254
                   }
                 }
               },
@@ -67,7 +71,8 @@
                   },
                   "number" : {
                     "type" : "string",
-                    "minLength" : 1
+                    "minLength" : 1,
+                    "maxLength" : 64
                   },
                   "date" : {
                     "type" : "string",
@@ -75,10 +80,12 @@
                   },
                   "customer" : {
                     "type" : "string",
-                    "minLength" : 1
+                    "minLength" : 1,
+                    "maxLength" : 200
                   },
                   "note" : {
-                    "type" : "string"
+                    "type" : "string",
+                    "maxLength" : 500
                   },
                   "total" : {
                     "type" : "number",
@@ -212,7 +219,8 @@
             },
             "number" : {
               "type" : "string",
-              "minLength" : 1
+              "minLength" : 1,
+              "maxLength" : 64
             },
             "date" : {
               "type" : "string",
@@ -220,10 +228,12 @@
             },
             "customer" : {
               "type" : "string",
-              "minLength" : 1
+              "minLength" : 1,
+              "maxLength" : 200
             },
             "note" : {
-              "type" : "string"
+              "type" : "string",
+              "maxLength" : 500
             },
             "total" : {
               "type" : "number",
@@ -252,10 +262,12 @@
                   },
                   "name" : {
                     "type" : "string",
-                    "minLength" : 1
+                    "minLength" : 1,
+                    "maxLength" : 200
                   },
                   "email" : {
-                    "type" : "string"
+                    "type" : "string",
+                    "maxLength" : 254
                   }
                 }
               },
@@ -269,7 +281,8 @@
                   },
                   "number" : {
                     "type" : "string",
-                    "minLength" : 1
+                    "minLength" : 1,
+                    "maxLength" : 64
                   },
                   "date" : {
                     "type" : "string",
@@ -277,10 +290,12 @@
                   },
                   "customer" : {
                     "type" : "string",
-                    "minLength" : 1
+                    "minLength" : 1,
+                    "maxLength" : 200
                   },
                   "note" : {
-                    "type" : "string"
+                    "type" : "string",
+                    "maxLength" : 500
                   },
                   "total" : {
                     "type" : "number",

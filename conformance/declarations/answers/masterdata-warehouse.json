@@ -21,10 +21,12 @@
             },
             "name" : {
               "type" : "string",
-              "minLength" : 1
+              "minLength" : 1,
+              "maxLength" : 200
             },
             "sku" : {
-              "type" : "string"
+              "type" : "string",
+              "maxLength" : 64
             }
           },
           "examples" : [ {
@@ -49,10 +51,12 @@
             },
             "name" : {
               "type" : "string",
-              "minLength" : 1
+              "minLength" : 1,
+              "maxLength" : 200
             },
             "sku" : {
-              "type" : "string"
+              "type" : "string",
+              "maxLength" : 64
             }
           },
           "examples" : [ {
@@ -77,10 +81,12 @@
             },
             "name" : {
               "type" : "string",
-              "minLength" : 1
+              "minLength" : 1,
+              "maxLength" : 200
             },
             "sku" : {
-              "type" : "string"
+              "type" : "string",
+              "maxLength" : 64
             }
           },
           "examples" : [ {
@@ -108,10 +114,12 @@
             },
             "name" : {
               "type" : "string",
-              "minLength" : 1
+              "minLength" : 1,
+              "maxLength" : 200
             },
             "sku" : {
-              "type" : "string"
+              "type" : "string",
+              "maxLength" : 64
             }
           },
           "examples" : [ {
@@ -143,10 +151,12 @@
                   },
                   "name" : {
                     "type" : "string",
-                    "minLength" : 1
+                    "minLength" : 1,
+                    "maxLength" : 200
                   },
                   "sku" : {
-                    "type" : "string"
+                    "type" : "string",
+                    "maxLength" : 64
                   }
                 },
                 "examples" : [ {

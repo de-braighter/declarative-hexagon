@@ -30,17 +30,17 @@ components:
       required: [id, name]
       properties:
         id: { type: string, readOnly: true }
-        name: { type: string, minLength: 1 }
-        email: { type: string }
+        name: { type: string, minLength: 1, maxLength: 200 }
+        email: { type: string, maxLength: 254 }
     Invoice:
       type: object
       required: [id, number, date, customer, total]
       properties:
         id: { type: string, readOnly: true }
-        number: { type: string, minLength: 1 }
+        number: { type: string, minLength: 1, maxLength: 64 }
         date: { type: string, format: date }
-        customer: { type: string, minLength: 1 }
-        note: { type: string }
+        customer: { type: string, minLength: 1, maxLength: 200 }
+        note: { type: string, maxLength: 500 }
         total: { type: number, minimum: 0 }
 
   requestBodies:

@@ -29,6 +29,7 @@ The fixture `fixtures/formats/` names one property per format of a string; `form
 
 - An If-Match that names an old version, or an item that is not there, answers 412 or 404 before a rule is asked: the revision is pinned first, as Java's `Part.latest` does before the hooks.
 
+- `minLength` and `maxLength` count code points, as JSON Schema states: three emoji fit a `maxLength` of 3, though Java holds them as six UTF-16 units, and an `e` with a combining accent counts two. The case `text-lengths` on [`fixtures/lengths/`](fixtures/lengths/openapi.yaml) holds it.
 - A body that is no UTF-8 is no JSON, whatever charset its type names: both builds answer 400. Before, Java took the overlong C0 AF as a slash and made F4 90 80 80 into two lone surrogates.
 - A number whose exponent no int holds, such as `1e9999999999`, is no JSON either, as one of more than 1000 digits is. Before, Java answered 500.
 - The bounds of a number, `minimum`, `maximum`, the exclusive ones and `multipleOf`, are judged on every digit, so `-1e-400` is below a minimum of 0, and an integer has the bounds of a long where the contract sets none. A decimal given for an integer is refused for its type; against a bound that is a long it is cut toward zero first, as networknt does, so `50.0000000000000000001` names no maximum of 50. This holds for the parameters of a list too, also asked by an agent.

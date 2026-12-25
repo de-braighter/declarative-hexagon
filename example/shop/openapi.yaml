@@ -108,8 +108,8 @@ components:
       required: [id, name]
       properties:
         id: { type: string, readOnly: true }
-        name: { type: string, minLength: 1 }
-        email: { type: string }
+        name: { type: string, minLength: 1, maxLength: 200 }
+        email: { type: string, maxLength: 254 }
       examples:
         - { name: Ada, email: ada@example.org }
         - { name: Grace }
@@ -118,7 +118,7 @@ components:
       required: [id, label, price]
       properties:
         id: { type: string, readOnly: true }
-        label: { type: string, minLength: 1 }
+        label: { type: string, minLength: 1, maxLength: 200 }
         price: { type: number, minimum: 0 }
         available: { type: boolean }
       examples:
@@ -129,7 +129,7 @@ components:
       required: [id, title, months]
       properties:
         id: { type: string, readOnly: true }
-        title: { type: string, minLength: 1 }
+        title: { type: string, minLength: 1, maxLength: 200 }
         months: { type: integer, minimum: 1 }
       examples:
         - { title: Support, months: 12 }
@@ -139,7 +139,7 @@ components:
       required: [id, text, status]
       properties:
         id: { type: string, readOnly: true }
-        text: { type: string, minLength: 1 }
+        text: { type: string, minLength: 1, maxLength: 2000 }
         status: { type: string, readOnly: true, enum: [open, accepted, declined], default: open }
         note: { type: string, readOnly: true, description: What was said about the last decision }
       examples:
@@ -177,7 +177,7 @@ components:
       required: [id, name]
       properties:
         id: { type: string, readOnly: true }
-        name: { type: string }
+        name: { type: string, maxLength: 200 }
 
   requestBodies:
     Customer: { required: true, content: { application/json: { schema: { $ref: "#/components/schemas/Customer" } } } }

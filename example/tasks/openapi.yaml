@@ -39,7 +39,7 @@ components:
       required: [id, title, status]
       properties:
         id: { type: string, readOnly: true }
-        title: { type: string, minLength: 1 }
+        title: { type: string, minLength: 1, maxLength: 200 }
         status: { type: string, readOnly: true, enum: [open, done], default: open }
 
   requestBodies:

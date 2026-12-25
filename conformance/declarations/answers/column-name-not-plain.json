@@ -22,7 +22,8 @@
             },
             "title" : {
               "type" : "string",
-              "minLength" : 1
+              "minLength" : 1,
+              "maxLength" : 200
             },
             "status" : {
               "type" : "string",
@@ -69,7 +70,8 @@
                   },
                   "title" : {
                     "type" : "string",
-                    "minLength" : 1
+                    "minLength" : 1,
+                    "maxLength" : 200
                   },
                   "status" : {
                     "type" : "string",

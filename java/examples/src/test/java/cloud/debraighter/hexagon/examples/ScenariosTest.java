@@ -139,7 +139,7 @@ class ScenariosTest {
   @Test
   void anActionWithoutInputSendsAnEmptyForm() throws IOException {
     String contract = Files.readString(EXAMPLES.resolve("tasks/openapi.yaml"))
-        .replace("title: { type: string, minLength: 1 }", "title: { type: string, minLength: 1 }\n        note: { type: string, readOnly: true }");
+        .replace("title: { type: string, minLength: 1, maxLength: 200 }", "title: { type: string, minLength: 1, maxLength: 200 }\n        note: { type: string, readOnly: true }");
     String finish = "  /tasks/{id}/finish:\n    parameters: [ { $ref: \"#/components/parameters/id\" } ]\n    post:\n";
     assertTrue(contract.contains(finish));
     Files.writeString(directory.resolve("openapi.yaml"), contract.replace(finish, finish

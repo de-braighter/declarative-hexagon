@@ -1,0 +1,49 @@
+[ {
+  "status" : 201,
+  "headers" : {
+    "Content-Type" : "application/json"
+  },
+  "body" : "{\"text\":\"abc\",\"id\":\"{1}\"}"
+}, {
+  "status" : 400,
+  "headers" : {
+    "Content-Type" : "application/problem+json"
+  },
+  "body" : "{\"status\":400,\"detail\":\"/text: must be at most 3 characters long\",\"errors\":[{\"property\":\"text\",\"message\":\"must be at most 3 characters long\",\"at\":\"/text\"}]}"
+}, {
+  "status" : 201,
+  "headers" : {
+    "Content-Type" : "application/json"
+  },
+  "body" : "{\"text\":\"\\uD83D\\uDE00\\uD83D\\uDE00\\uD83D\\uDE00\",\"id\":\"{2}\"}"
+}, {
+  "status" : 400,
+  "headers" : {
+    "Content-Type" : "application/problem+json"
+  },
+  "body" : "{\"status\":400,\"detail\":\"/text: must be at most 3 characters long\",\"errors\":[{\"property\":\"text\",\"message\":\"must be at most 3 characters long\",\"at\":\"/text\"}]}"
+}, {
+  "status" : 400,
+  "headers" : {
+    "Content-Type" : "application/problem+json"
+  },
+  "body" : "{\"status\":400,\"detail\":\"/text: must be at least 2 characters long\",\"errors\":[{\"property\":\"text\",\"message\":\"must be at least 2 characters long\",\"at\":\"/text\"}]}"
+}, {
+  "status" : 400,
+  "headers" : {
+    "Content-Type" : "application/problem+json"
+  },
+  "body" : "{\"status\":400,\"detail\":\"/text: must be at most 3 characters long\",\"errors\":[{\"property\":\"text\",\"message\":\"must be at most 3 characters long\",\"at\":\"/text\"}]}"
+}, {
+  "status" : 201,
+  "headers" : {
+    "Content-Type" : "application/json"
+  },
+  "body" : "{\"text\":\"\\uD83D\\uDE00\\uD83D\\uDE00\\uD83D\\uDE00\",\"id\":\"{3}\"}"
+}, {
+  "status" : 400,
+  "headers" : {
+    "Content-Type" : "application/problem+json"
+  },
+  "body" : "{\"status\":400,\"detail\":\"/text: must be at least 2 characters long\",\"errors\":[{\"property\":\"text\",\"message\":\"must be at least 2 characters long\",\"at\":\"/text\"}]}"
+} ]
