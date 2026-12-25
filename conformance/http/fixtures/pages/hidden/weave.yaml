@@ -1,0 +1,41 @@
+# The actions of fixtures/actions, with calls hidden: one call, one action and a whole path.
+openapi: ../../actions/openapi.yaml
+rules: ../../actions/rules.yaml
+resources:
+  /items:
+    state: status
+    actions:
+      close: { from: open, to: closed, set: { note: note } }
+      reopen: { from: closed, to: open }
+      annotate: { from: [open, closed], to: open, set: { note: note } }
+    hooks:
+      usecase.beforeCreate: limitDuration
+      usecase.beforeUpdate: cheapUpdate
+    ruleBindings:
+      limitDuration:
+        rule: limitDuration
+        inputs: {months: proposed.months}
+      cheapUpdate:
+        rule: cheap
+        inputs: {price: proposed.price, months: proposed.months}
+  /boxes:
+    state: state
+    actions:
+      seal: { from: empty, to: sealed }
+      open: { from: sealed, to: empty }
+    hooks:
+      usecase.beforeCreate: refused
+      usecase.beforeUpdate: refusedPlain
+    ruleBindings:
+      refused:
+        rule: limitDuration
+        inputs: {months: proposed.months}
+        refusal: { property: months, message: Too long }
+      refusedPlain:
+        rule: limitDuration
+        inputs: {months: proposed.months}
+        refusal: { message: No way }
+hide:
+  - DELETE /items/{id}
+  - POST /items/{id}/close
+  - /boxes

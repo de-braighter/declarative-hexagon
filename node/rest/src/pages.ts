@@ -1,4 +1,4 @@
-import { EVERYBODY, segmentOf } from "@de-braighter/hexagon-core";
+import { callOf, EVERYBODY, type Operation, segmentOf } from "@de-braighter/hexagon-core";
 import { HttpStatus, type Person, textOfJson } from "@de-braighter/hexagon-flow";
 import { isAllowed } from "./access.ts";
 import { problemAnswerOf } from "./problem-answer.ts";
@@ -30,6 +30,8 @@ const FILE_HEADERS: Readonly<Record<string, string>> = {
 export interface Asked {
   readonly servedByPath: ReadonlyMap<string, Served>;
   readonly signIn: SignIn | undefined;
+  /** The calls that the application hides, which the page does not offer either. */
+  readonly hiddenCalls: ReadonlySet<string>;
 }
 
 /** The answer of the file at the path of the request, or none where no file is there, as Java's endpoint answers it. */
@@ -66,7 +68,7 @@ const whoAsksOf = (request: Request, asked: Asked): Answer => {
   const person = asked.signIn?.personOf(request);
   const mayByPath = [...asked.servedByPath]
     .sort(([one], [other]) => (one < other ? -1 : 1))
-    .map(([path, served]) => [path, mayOf(served, person)] as const);
+    .map(([path, served]) => [path, mayOf(served, person, asked.hiddenCalls)] as const);
   const answer = {
     name: person?.name ?? null,
     signIn: asked.signIn?.paths.has(SignInPath.in) ?? false,
@@ -80,11 +82,16 @@ const whoAsksOf = (request: Request, asked: Asked): Answer => {
   };
 };
 
-/** The operations and the actions of a resource that the person may call, each by its segment. */
-const mayOf = (served: Served, person: Person | undefined): { operations: string[]; actions: string[] } => {
-  const allowed = [...served.resource.operations.values()].filter((operation) =>
-    isAllowed(served.resource.accesses.get(operation.name) ?? EVERYBODY, person),
-  );
+/** The operations and the actions of a resource that the person may call and the outside finds, each by its segment. */
+const mayOf = (
+  served: Served,
+  person: Person | undefined,
+  hiddenCalls: ReadonlySet<string>,
+): { operations: string[]; actions: string[] } => {
+  const isOffered = (operation: Operation): boolean =>
+    !hiddenCalls.has(callOf(served.resource.path, operation)) &&
+    isAllowed(served.resource.accesses.get(operation.name) ?? EVERYBODY, person);
+  const allowed = [...served.resource.operations.values()].filter(isOffered);
   return {
     operations: allowed.filter((operation) => !operation.isAction).map(segmentOf),
     actions: allowed.filter((operation) => operation.isAction).map(segmentOf),

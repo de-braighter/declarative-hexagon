@@ -43,6 +43,7 @@ The fixture `fixtures/formats/` names one property per format of a string; `form
 - With a sign-in, the problems of the sign-in, such as a resource on its path, are named only once the weave file and its contract read without a problem of their own, as in Java.
 - An Origin that `java.net.URI` refuses, such as `http://host/a b`, names no site, so a change with a cookie is refused, in Node.js too.
 - A page answers only GET and HEAD, with 405 and `Allow: GET, HEAD` to every other method that the HTTP parser of Node.js reads (see below), before a part or a resource is asked. `/ui` leads to `ui/` by 308, relative to itself, and `/ui//`, `/UI/` or `/ui/person.json/` are no file.
+- `person.json` leaves out a call that the application hides, so the page offers no button whose press is always refused (issue 127, stibe's decision of 2026-12-25). Before, both builds listed it.
 - A part that names a `ui.yaml` is told that only the whole application has pages, beside the other problems of its file, as in Java.
 - A sign that stands alone of a pair of UTF-16 is written as `?` in the page where somebody chooses who to be, as Java's encoder of UTF-8 writes it.
 - The roles of a person keep the order of the file in the page where somebody chooses who to be. Before, Java ordered them by their hashes.

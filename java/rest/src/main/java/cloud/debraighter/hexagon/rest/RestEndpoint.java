@@ -250,7 +250,9 @@ public final class RestEndpoint {
       ObjectNode here = may.putObject(path);
       var operations = here.putArray("operations");
       var actions = here.putArray("actions");
-      woven.resource().operations().stream().filter(operation -> woven.resource().access(operation).allows(person))
+      // A hidden call is not there for the outside, so the page does not offer it either.
+      woven.resource().operations().stream().filter(operation -> !isHidden(woven, operation))
+          .filter(operation -> woven.resource().access(operation).allows(person))
           .forEach(operation -> (operation.action ? actions : operations).add(operation.segment()));
     });
     return new Answer(200, "application/json", Map.of("Cache-Control", "no-store"), JSON.writeValueAsBytes(answer));

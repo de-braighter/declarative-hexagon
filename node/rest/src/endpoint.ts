@@ -66,7 +66,11 @@ const answerOf = async (
     if (signIn?.paths.has(request.path)) {
       return await signInAnswerOf(signIn, request);
     }
-    const file = fileAnswerOf(outside.filesByPath, request, { servedByPath: served.servedByPath, signIn });
+    const file = fileAnswerOf(outside.filesByPath, request, {
+      servedByPath: served.servedByPath,
+      signIn,
+      hiddenCalls: outside.hiddenCalls,
+    });
     if (file !== undefined) {
       return file;
     }

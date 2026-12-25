@@ -5300,6 +5300,34 @@
       "name": "pages-mistake",
       "weave": "conformance/http/fixtures/pages/mistake/weave.yaml",
       "refused": true
+    },
+    {
+      "name": "pages-with-hidden-calls",
+      "weave": "conformance/http/fixtures/pages/hidden/weave.yaml",
+      "requests": [
+        {
+          "method": "GET",
+          "path": "/ui/person.json"
+        },
+        {
+          "method": "POST",
+          "path": "/items",
+          "body": "{\"title\":\"First\",\"price\":1,\"months\":1}"
+        },
+        {
+          "method": "DELETE",
+          "path": "/items/1"
+        },
+        {
+          "method": "POST",
+          "path": "/items/1/close",
+          "body": "{}"
+        },
+        {
+          "method": "GET",
+          "path": "/boxes"
+        }
+      ]
     }
   ]
 }
