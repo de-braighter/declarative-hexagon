@@ -1,0 +1,133 @@
+[ {
+  "status" : 201,
+  "headers" : {
+    "Content-Type" : "application/json"
+  },
+  "body" : "{\"title\":\"a\",\"months\":20,\"price\":1,\"id\":\"{1}\",\"status\":\"open\"}"
+}, {
+  "status" : 422,
+  "headers" : {
+    "Content-Type" : "application/problem+json"
+  },
+  "body" : "{\"status\":422,\"detail\":\"Rule 'limitDuration' rejected the proposal\",\"errors\":[{\"property\":\"months\",\"message\":\"Rule 'limitDuration' rejected the proposal\"}]}"
+}, {
+  "status" : 412,
+  "headers" : {
+    "Content-Type" : "application/problem+json"
+  },
+  "body" : "{\"status\":412,\"detail\":\"The item has changed since it was read\"}"
+}, {
+  "status" : 404,
+  "headers" : {
+    "Content-Type" : "application/problem+json"
+  },
+  "body" : "{\"status\":404,\"detail\":\"No item with id nope\"}"
+}, {
+  "status" : 428,
+  "headers" : {
+    "Content-Type" : "application/problem+json"
+  },
+  "body" : "{\"status\":428,\"detail\":\"Read the item first, and send its ETag in the header If-Match\"}"
+}, {
+  "status" : 422,
+  "headers" : {
+    "Content-Type" : "application/problem+json"
+  },
+  "body" : "{\"status\":422,\"detail\":\"Rule 'cheap' rejected the proposal\",\"errors\":[{\"property\":\"months\",\"message\":\"Rule 'cheap' rejected the proposal\"},{\"property\":\"price\",\"message\":\"Rule 'cheap' rejected the proposal\"}]}"
+}, {
+  "status" : 400,
+  "headers" : {
+    "Content-Type" : "application/problem+json"
+  },
+  "body" : "{\"status\":400,\"detail\":\"/note: must be at least 2 characters long\",\"errors\":[{\"property\":\"note\",\"message\":\"must be at least 2 characters long\",\"at\":\"/note\"}]}"
+}, {
+  "status" : 200,
+  "headers" : {
+    "Content-Type" : "application/json"
+  },
+  "body" : "{\"id\":\"{1}\",\"title\":\"a\",\"months\":20,\"price\":1,\"status\":\"closed\",\"note\":\"done\"}"
+}, {
+  "status" : 200,
+  "headers" : {
+    "Content-Type" : "application/json"
+  },
+  "body" : "{\"id\":\"{1}\",\"title\":\"a\",\"months\":20,\"price\":1,\"status\":\"closed\",\"note\":\"done\"}"
+}, {
+  "status" : 409,
+  "headers" : {
+    "Content-Type" : "application/problem+json"
+  },
+  "body" : "{\"status\":409,\"detail\":\"'close' is not allowed in state 'closed'\"}"
+}, {
+  "status" : 412,
+  "headers" : {
+    "Content-Type" : "application/problem+json"
+  },
+  "body" : "{\"status\":412,\"detail\":\"The item has changed since it was read\"}"
+}, {
+  "status" : 428,
+  "headers" : {
+    "Content-Type" : "application/problem+json"
+  },
+  "body" : "{\"status\":428,\"detail\":\"Read the item first, and send its ETag in the header If-Match\"}"
+}, {
+  "status" : 200,
+  "headers" : {
+    "Content-Type" : "application/json"
+  },
+  "body" : "{\"id\":\"{1}\",\"title\":\"a\",\"months\":20,\"price\":1,\"status\":\"open\"}"
+}, {
+  "status" : 200,
+  "headers" : {
+    "Content-Type" : "application/json"
+  },
+  "body" : "{\"id\":\"{1}\",\"title\":\"a\",\"months\":20,\"price\":1,\"status\":\"open\"}"
+}, {
+  "status" : 404,
+  "headers" : {
+    "Content-Type" : "application/problem+json"
+  },
+  "body" : "{\"status\":404,\"detail\":\"No item with id nope\"}"
+}, {
+  "status" : 422,
+  "headers" : {
+    "Content-Type" : "application/problem+json"
+  },
+  "body" : "{\"status\":422,\"detail\":\"Too long\",\"errors\":[{\"property\":\"months\",\"message\":\"Too long\"}]}"
+}, {
+  "status" : 201,
+  "headers" : {
+    "Content-Type" : "application/json"
+  },
+  "body" : "{\"label\":\"a\",\"months\":2,\"id\":\"{2}\",\"state\":\"empty\"}"
+}, {
+  "status" : 422,
+  "headers" : {
+    "Content-Type" : "application/problem+json"
+  },
+  "body" : "{\"status\":422,\"detail\":\"No way\"}"
+}, {
+  "status" : 200,
+  "headers" : {
+    "Content-Type" : "application/json"
+  },
+  "body" : "{\"id\":\"{2}\",\"label\":\"a\",\"months\":2,\"state\":\"sealed\"}"
+}, {
+  "status" : 409,
+  "headers" : {
+    "Content-Type" : "application/problem+json"
+  },
+  "body" : "{\"status\":409,\"detail\":\"'seal' is not allowed in state 'sealed'\"}"
+}, {
+  "status" : 200,
+  "headers" : {
+    "Content-Type" : "application/json"
+  },
+  "body" : "{\"id\":\"{2}\",\"label\":\"a\",\"months\":2,\"state\":\"empty\"}"
+}, {
+  "status" : 200,
+  "headers" : {
+    "Content-Type" : "application/json"
+  },
+  "body" : "{\"id\":\"{2}\",\"label\":\"a\",\"months\":2,\"state\":\"empty\"}"
+} ]

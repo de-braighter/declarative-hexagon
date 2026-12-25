@@ -14,6 +14,10 @@ const CATALOG = fileURLToPath(new URL("../../../example/masterdata/catalog/weave
 const FORMATS = fileURLToPath(new URL("fixtures/formats/weave.yaml", import.meta.url));
 const NESTED = fileURLToPath(new URL("fixtures/nested/weave.yaml", import.meta.url));
 const SHOP = fileURLToPath(new URL("../../../example/shop/weave.yaml", import.meta.url));
+const SHOP_FLOW = fileURLToPath(new URL("../../../conformance/suites/shop-flow/weave.yaml", import.meta.url));
+const DESK = fileURLToPath(new URL("../../../example/desk/weave.yaml", import.meta.url));
+const RECEIVE_ACTION = fileURLToPath(new URL("fixtures/receive-action/weave.yaml", import.meta.url));
+const RENEWAL = fileURLToPath(new URL("../../../example/renewal/weave.yaml", import.meta.url));
 
 const requestOf = (method: string, path: string, body = ""): Request => ({
   method,
@@ -39,8 +43,15 @@ describe("servedApplicationOf", () => {
     assert.deepEqual(broker.published("product.created"), [JSON.parse(created.body ?? "{}")]);
   });
 
-  it("refuses what it cannot serve yet, such as the rule bindings of the shop", async () => {
-    await assert.rejects(servedOf(SHOP), /cannot serve this yet/);
+  it("refuses what it cannot serve yet, such as the handwritten code of the shop", async () => {
+    await assert.rejects(
+      servedOf(SHOP),
+      /cannot serve this yet:\n- \/articles: the hook 'priceLimit' at driven.query\n- \/currencies: parts other than rest, crud and sql$/,
+    );
+  });
+  it("serves the actions and the rule of the shop without its handwritten code", async () => {
+    const served = await servedOf(SHOP_FLOW, memoryBrokerOf());
+    assert.deepStrictEqual([...served.servedByPath.keys()].sort(), ["/claims", "/contracts", "/customers"]);
   });
   it("refuses a format it does not check as Java does, rather than let it pass unchecked", async () => {
     await assert.rejects(servedOf(FORMATS), /the format idn-email of 'mail'/);
@@ -49,6 +60,25 @@ describe("servedApplicationOf", () => {
     await assert.rejects(
       servedOf(NESTED),
       /cannot serve this yet:\n- \/boxes: the list or object 'tags'\n- \/boxes: the list or object 'note'\n- \/boxes: the list or object 'address'$/,
+    );
+  });
+});
+
+describe("servedApplicationOf with actions and rules", () => {
+  it("refuses actions that a message would start or that would send one, which the messages do not carry out", async () => {
+    await assert.rejects(
+      servedOf(DESK),
+      /cannot serve this yet:\n- \/pickups: actions of a resource that sends messages$/,
+    );
+    await assert.rejects(
+      servedOf(RECEIVE_ACTION),
+      /cannot serve this yet:\n- \/boxes: the action 'seal' on a message of box.seal-asked$/,
+    );
+  });
+  it("refuses a rule that gives outputs or reads the stored item, such as those of the renewal", async () => {
+    await assert.rejects(
+      servedOf(RENEWAL),
+      /- \/contracts: the hook 'registerAgreement' at usecase.beforeCreate\n- \/contracts: the hook 'activateRenewal' at usecase.beforeUpdate$/,
     );
   });
 });

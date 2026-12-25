@@ -1,0 +1,34 @@
+# yaml-language-server: $schema=../../../schema/weave.schema.json
+# The shop of example/shop without the resources that need its handwritten code, so that a build without that code
+# runs the suite of the shop on actions, states and rules.
+# Weaves the OpenAPI contract, the delegates and the special cases together.
+openapi: openapi.yaml
+rules: ../../../example/shop/rules.yaml
+
+# One delegate per part: the key is the part, the value names the technology. They apply to every resource unless it says otherwise.
+delegates:
+  driving: rest
+  usecase: crud
+  driven: sql
+
+resources:
+  # Nothing special: everything is default.
+  /customers: {}
+
+  # A business rule, hooked into the default flow.
+  /contracts:
+    hooks:
+      usecase.beforeCreate: limitDuration
+      usecase.beforeUpdate: limitDuration
+    ruleBindings:
+      limitDuration:
+        rule: limitDuration
+        inputs: {months: proposed.months}
+
+  # Actions that take something besides the id, and where it is stored.
+  /claims:
+    state: status
+    actions:
+      accept: { from: open, to: accepted, set: { note: note } }
+      decline: { from: open, to: declined, set: { note: reason } }
+      reopen: { from: [accepted, declined], to: open }

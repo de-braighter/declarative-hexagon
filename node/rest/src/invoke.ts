@@ -1,12 +1,10 @@
-import { type Json, type Operation, Operations } from "@de-braighter/hexagon-core";
+import { type Json, type Operation, Operations, segmentOf } from "@de-braighter/hexagon-core";
 import {
   type Call,
   callOf,
-  HttpStatus,
   type IdCall,
   type ItemCall,
   type ListCall,
-  Problem,
   type Tags,
   tagsOf,
   withExactMember,
@@ -14,6 +12,7 @@ import {
 import { objectOfBody } from "./body.ts";
 import { queryOf } from "./query-string.ts";
 import { Header, type Request } from "./request.ts";
+import { actOn } from "./rest-delegate.ts";
 import type { Route } from "./route.ts";
 
 /** What a call answers: an item or a list of items, the count of all items, and the revision for the ETag. */
@@ -63,8 +62,19 @@ export const invoke = async (route: Route, operation: Operation, request: Reques
       return {};
     }
     default:
-      throw new Problem(HttpStatus.notImplemented, "The Node.js build does not carry out actions yet");
+      return act(route, withExpected(callOf(operation, id), expectedTagsOf()), request);
   }
+};
+
+/** Carries out an action, with what the caller gives where the contract lets it give anything. */
+const act = async (route: Route, call: IdCall, request: Request): Promise<Outcome> => {
+  const { resource, adapter } = route.served;
+  const asked = resource.actions.get(segmentOf(call.operation))?.input;
+  if (asked !== undefined && (asked.isRequired || request.body.length > 0)) {
+    call.arguments = objectOfBody(request.body);
+  }
+  await actOn(adapter, call);
+  return answerOf(call.output);
 };
 
 const answerOf = (output: Json | undefined): Outcome => (output === undefined ? {} : { answer: output });

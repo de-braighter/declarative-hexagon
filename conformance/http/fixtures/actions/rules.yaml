@@ -1,0 +1,9 @@
+limitDuration:
+  inputs: {months: integer}
+  guard: months > 0
+  returns: boolean
+  result: months <= 60
+cheap:
+  inputs: {price: number, months: integer}
+  returns: boolean
+  result: price * months < 100
