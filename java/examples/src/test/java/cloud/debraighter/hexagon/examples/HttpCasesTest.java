@@ -2,6 +2,7 @@ package cloud.debraighter.hexagon.examples;
 
 import cloud.debraighter.hexagon.messages.InMemoryBroker;
 import cloud.debraighter.hexagon.rest.Server;
+import cloud.debraighter.hexagon.start.InventedPersons;
 import cloud.debraighter.hexagon.start.Start;
 import java.io.IOException;
 import java.net.URI;
@@ -17,8 +18,9 @@ import org.junit.jupiter.api.TestFactory;
 class HttpCasesTest {
   @TestFactory
   Stream<DynamicTest> theJavaBuildAnswersTheCases() throws IOException {
-    return HttpCases.tests(weave -> {
-      Server server = Start.start(weave, 0, "http-cases-" + UUID.randomUUID(), new InMemoryBroker());
+    return HttpCases.tests((weave, persons) -> {
+      Server server = Start.start(weave, 0, "http-cases-" + UUID.randomUUID(), new InMemoryBroker(),
+          persons == null ? null : InventedPersons.read(persons));
       return new HttpCases.Started() {
         @Override
         public URI uri() {

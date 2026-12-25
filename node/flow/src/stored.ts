@@ -1,13 +1,17 @@
 import type { JsonObject } from "@de-braighter/hexagon-core";
 import { Operations } from "@de-braighter/hexagon-core";
-import { type Call, callOf, type IdCall } from "./call.ts";
+import { type Call, type IdCall, innerCallOf } from "./call.ts";
 import type { Store } from "./part.ts";
 import { changedProblemOf, notFoundProblemOf } from "./problem.ts";
 import { isAccepted, onlyTagsOf } from "./tags.ts";
 
-/** The item that the store holds under an id; there is none, the call ends with 404. */
-export const storedOf = async (driven: Store, id: string): Promise<JsonObject> => {
-  const read: IdCall = callOf(Operations.read, id);
+/** The item that the store holds under an id, read for the person of the call; there is none, the call ends with 404. */
+export const storedOf = async (
+  driven: Store,
+  id: string,
+  outer: Call<unknown, unknown>,
+): Promise<JsonObject> => {
+  const read: IdCall = innerCallOf(Operations.read, id, outer);
   await driven.read(read);
   if (read.output === undefined) {
     throw notFoundProblemOf(id);

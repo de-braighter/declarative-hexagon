@@ -5,7 +5,7 @@ import {
   raiseClaims,
 } from "@de-braighter/hexagon-core";
 import type { Broker } from "@de-braighter/hexagon-messages";
-import type { Served, ServedPlace } from "@de-braighter/hexagon-rest";
+import type { Served, ServedPlace, SignIn } from "@de-braighter/hexagon-rest";
 import { compileRules } from "@de-braighter/hexagon-rules";
 import type { Database } from "@de-braighter/hexagon-sql";
 import { checkApplication } from "./checked-application.ts";
@@ -18,6 +18,8 @@ export interface ServedApplication extends ServedPlace {
   readonly servedByPath: ReadonlyMap<string, Served>;
   /** The calls that exist inside and that the whole application does not offer to the outside. */
   readonly hiddenCalls: ReadonlySet<string>;
+  /** Who knows the person behind a request, where the application has a sign-in. */
+  readonly signIn?: SignIn;
   close(): Promise<void>;
 }
 
@@ -31,6 +33,7 @@ export const servedApplicationOf = async (
   database: Database,
   says: (line: string) => void,
   code: Code = NO_CODE,
+  signIn?: SignIn,
 ): Promise<ServedApplication> => {
   const application = applicationOf(weaveFile, "", [], compileRules);
   raiseClaims(application, weaveFile);
@@ -38,10 +41,11 @@ export const servedApplicationOf = async (
   const description = isSound(application)
     ? describeApplication(application, weaveFile, compileRules)
     : undefined;
-  checkApplication(application, code);
+  checkApplication(application, code, signIn?.paths);
   const stores = await storesOf(weaveFile, application, database, says);
   const served = servedOf(application, { broker, storeOf: stores.storeOf, code }, stores);
-  return { ...served, hiddenCalls: description?.hidden ?? new Set(), close: stores.close };
+  const hiddenCalls = description?.hidden ?? new Set<string>();
+  return { ...served, hiddenCalls, ...(signIn === undefined ? {} : { signIn }), close: stores.close };
 };
 
 /** Whatever stops the build after the stores are open closes them, as the Java build closes every storage. */

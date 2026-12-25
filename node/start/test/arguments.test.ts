@@ -99,4 +99,15 @@ describe("startArgumentsOf with code", () => {
       /The code missing.ts is no file/,
     );
   });
+  it("takes the file of the invented persons, and refuses one that is no file", () => {
+    assert.deepEqual(startArgumentsOf(["--weave", WEAVE, "--persons", WEAVE]), {
+      weave: WEAVE,
+      port: 0,
+      broker: "memory",
+      code: [],
+      persons: WEAVE,
+    });
+    const problem = startArgumentsOf(["--weave", WEAVE, "--persons", `${WEAVE}.missing`]);
+    assert.ok(typeof problem === "string" && problem.startsWith(`The persons ${WEAVE}.missing are no file.`));
+  });
 });

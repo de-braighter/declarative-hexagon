@@ -1,0 +1,3 @@
+{
+  "refused" : [ "/sign-in: the application serves /sign-in itself, so no part can have this place", "/sign-out: the application serves /sign-out itself, so no part can have this place" ]
+}

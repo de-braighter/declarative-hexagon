@@ -33,7 +33,8 @@ import org.junit.jupiter.api.DynamicTest;
 final class HttpCases {
   /** Starts the application of a weave file and gives its address; closing it stops the application. */
   interface Starter {
-    Started start(Path weave) throws Exception;
+    /** @param persons the file of the invented persons who may sign in, or null for an application without */
+    Started start(Path weave, Path persons) throws Exception;
   }
 
   interface Started extends AutoCloseable {
@@ -84,9 +85,10 @@ final class HttpCases {
   /** The answers to the requests of a case, or the problems for which the application does not start. */
   private static JsonNode answersOf(Starter starter, JsonNode testCase) throws Exception {
     Path weave = ROOT.resolve(testCase.path("weave").asText());
-    if (testCase.path("refused").asBoolean(false)) return refusalOf(starter, weave);
+    Path persons = testCase.has("persons") ? ROOT.resolve(testCase.path("persons").asText()) : null;
+    if (testCase.path("refused").asBoolean(false)) return refusalOf(starter, weave, persons);
     ArrayNode answers = JSON.createArrayNode();
-    try (Started started = starter.start(weave)) {
+    try (Started started = starter.start(weave, persons)) {
       List<String> ids = new ArrayList<>();
       for (JsonNode request : testCase.path("requests")) answers.add(answerOf(started.uri(), request, ids));
     }
@@ -96,15 +98,21 @@ final class HttpCases {
   /**
    * The problems that keep an application from starting, sorted, each as the start names it in a line of its own
    * that begins with "- ". The path of the weave file that heads them differs per machine, so it is left out.
+   * A file that keeps the start from reading it is named in one line that begins with its path, which is cut to
+   * the path in the repository.
    */
-  private static JsonNode refusalOf(Starter starter, Path weave) throws Exception {
-    try (Started started = starter.start(weave)) {
+  private static JsonNode refusalOf(Starter starter, Path weave, Path persons) throws Exception {
+    try (Started started = starter.start(weave, persons)) {
       return JSON.createObjectNode().put(REFUSED, "the application started");
     } catch (IOException | RuntimeException refusal) {
       ArrayNode problems = JSON.createObjectNode().putArray(REFUSED);
       String text = String.valueOf(refusal.getMessage());
       text.lines().filter(line -> line.startsWith(PROBLEM)).map(line -> line.substring(PROBLEM.length())).sorted()
           .forEach(problems::add);
+      String root = ROOT + "/";
+      if (problems.isEmpty()) {
+        text.lines().filter(line -> line.startsWith(root)).map(line -> line.substring(root.length())).forEach(problems::add);
+      }
       return JSON.createObjectNode().set(REFUSED, problems);
     }
   }

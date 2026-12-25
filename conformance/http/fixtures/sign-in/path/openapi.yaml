@@ -1,0 +1,86 @@
+# Who may do what stands where OpenAPI has a place for it: in "security".
+# As a rule an operation needs a person who is signed in. The operations below say what they need instead.
+openapi: 3.1.0
+info: { title: Expenses, version: 1.0.0 }
+security: [ { signIn: [] } ]
+
+paths:
+  /expenses:
+    get:
+      security: [ { signIn: [STAFF] }, { signIn: [LEAD] }, { signIn: [FINANCE] } ]   # one of them
+      responses: { "200": { $ref: "#/components/responses/Expenses" } }
+    post:
+      security: [ { signIn: [STAFF] } ]
+      requestBody: { $ref: "#/components/requestBodies/Expense" }
+      responses: { "201": { $ref: "#/components/responses/Expense" } }
+  /expenses/{id}:
+    parameters: [ { $ref: "#/components/parameters/id" } ]
+    get: { responses: { "200": { $ref: "#/components/responses/Expense" } } }
+    put:
+      security: [ { signIn: [STAFF] } ]
+      requestBody: { $ref: "#/components/requestBodies/Expense" }
+      responses: { "200": { $ref: "#/components/responses/Expense" } }
+    delete:
+      security: [ { signIn: [STAFF] }, { signIn: [LEAD] } ]
+      responses: { "204": { description: Deleted } }
+  /expenses/{id}/approve:
+    parameters: [ { $ref: "#/components/parameters/id" } ]
+    post:
+      security: [ { signIn: [LEAD] } ]
+      responses: { "200": { $ref: "#/components/responses/Expense" } }
+  /expenses/{id}/pay:
+    parameters: [ { $ref: "#/components/parameters/id" } ]
+    post:
+      security: [ { signIn: [FINANCE, LEAD] } ]   # both
+      responses: { "200": { $ref: "#/components/responses/Expense" } }
+
+  /sign-in:
+    get:
+      security: []   # everybody, also without a sign-in
+      responses: { "200": { $ref: "#/components/responses/Policies" } }
+    post:
+      security: [ { signIn: [LEAD] } ]
+      requestBody: { $ref: "#/components/requestBodies/Policy" }
+      responses: { "201": { $ref: "#/components/responses/Policy" } }
+  /sign-in/{id}:
+    parameters: [ { $ref: "#/components/parameters/id" } ]
+    get:
+      security: [ {}, { signIn: [LEAD] } ]   # everybody
+      responses: { "200": { $ref: "#/components/responses/Policy" } }
+
+components:
+  securitySchemes:
+    signIn: { type: http, scheme: bearer, description: How a person signs in is the matter of the application }
+
+  parameters:
+    id: { name: id, in: path, required: true, schema: { type: string } }
+
+  schemas:
+    Expense:
+      type: object
+      required: [id, title, amount, status]
+      properties:
+        id: { type: string, readOnly: true }
+        title: { type: string, minLength: 1 }
+        amount: { type: number, exclusiveMinimum: 0 }
+        status: { type: string, readOnly: true, enum: [open, approved, paid], default: open }
+    Policy:
+      type: object
+      required: [id, title]
+      properties:
+        id: { type: string, readOnly: true }
+        title: { type: string, minLength: 1 }
+
+  requestBodies:
+    Expense: { required: true, content: { application/json: { schema: { $ref: "#/components/schemas/Expense" } } } }
+    Policy: { required: true, content: { application/json: { schema: { $ref: "#/components/schemas/Policy" } } } }
+
+  responses:
+    Expense: { description: OK, content: { application/json: { schema: { $ref: "#/components/schemas/Expense" } } } }
+    Expenses:
+      description: OK
+      content: { application/json: { schema: { type: array, items: { $ref: "#/components/schemas/Expense" } } } }
+    Policy: { description: OK, content: { application/json: { schema: { $ref: "#/components/schemas/Policy" } } } }
+    Policies:
+      description: OK
+      content: { application/json: { schema: { type: array, items: { $ref: "#/components/schemas/Policy" } } } }

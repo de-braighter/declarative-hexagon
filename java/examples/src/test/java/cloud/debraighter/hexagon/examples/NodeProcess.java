@@ -28,10 +28,13 @@ final class NodeProcess implements AutoCloseable {
 
   private final Process process;
   private final URI uri;
+  private final String start;
 
-  private NodeProcess(Process process, URI uri) {
+  private NodeProcess(Process process, String line) {
     this.process = process;
-    this.uri = uri;
+    String[] parts = line.split(" ", 2);
+    this.uri = URI.create(parts[0]);
+    this.start = parts.length == 2 ? parts[1] : null;
   }
 
   static NodeProcess start(Path weave) throws IOException {
@@ -93,11 +96,11 @@ final class NodeProcess implements AutoCloseable {
   }
 
   /**
-   * A line of the process names its address. A process that ends before it, or takes too long, has failed to start.
+   * A line of the process names its address, and where invented persons begin. A process that ends before it, or takes too long, has failed to start.
    * The lines before it are the subscriptions of a joined broker, and the lines after it go to that broker; without
    * one they are read and dropped, so that a full pipe never blocks the process.
    */
-  private static URI addressOf(Process process, NodeBroker joined) throws IOException {
+  private static String addressOf(Process process, NodeBroker joined) throws IOException {
     CompletableFuture<String> firstLine = new CompletableFuture<>();
     Thread.ofVirtual().start(() -> readOutput(process, joined, firstLine));
     String line;
@@ -111,7 +114,7 @@ final class NodeProcess implements AutoCloseable {
       process.destroyForcibly();
       throw new IOException("The Node.js build did not start, it wrote: " + line);
     }
-    return URI.create(line.substring(LISTENING.length()));
+    return line.substring(LISTENING.length());
   }
 
   private static void readOutput(Process process, NodeBroker joined, CompletableFuture<String> firstLine) {
@@ -136,6 +139,11 @@ final class NodeProcess implements AutoCloseable {
 
   URI uri() {
     return uri;
+  }
+
+  /** Where invented persons begin, with the key, or null where the process has none. */
+  String start() {
+    return start;
   }
 
   boolean isAlive() {

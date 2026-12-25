@@ -54,4 +54,4 @@ export { SchemaType, typeOf } from "./schema-type.ts";
 export { SearchParameter, searchableOf, sortPropertyOf } from "./search-parameters.ts";
 export { Refused, type Special, type Transition, type WeaveFile } from "./weave-file.ts";
 export { noteWritten, objectOfMembers, type Written, withMember, writtenOf } from "./written.ts";
-export { Unreadable } from "./yaml-file.ts";
+export { MESSAGES, Unreadable, WEAVE, yamlOf } from "./yaml-file.ts";

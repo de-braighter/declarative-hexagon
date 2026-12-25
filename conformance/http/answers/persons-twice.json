@@ -1,0 +1,3 @@
+{
+  "refused" : [ "conformance/http/fixtures/sign-in/persons/twice.yaml: the persons cannot be read as YAML" ]
+}

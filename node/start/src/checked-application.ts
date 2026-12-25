@@ -2,17 +2,23 @@ import { DefaultPart, OpenPlace, type ReadApplication, type Resource } from "@de
 import { columnTypeProblemsOf } from "@de-braighter/hexagon-sql";
 import { type Code, hooksOfPart } from "./code.ts";
 import { hookRefusalsOf } from "./hook-problems.ts";
+import { signInProblemsOf } from "./sign-in-problems.ts";
 import { formatRefusalsOf, nestedRefusalsOf, startProblemsOf } from "./start-problems.ts";
 
 /**
  * Raises the problems of every file of the application, each with its own file, and refuses what this build cannot
  * serve yet, so nobody takes it for the whole. Every file is checked before the first one is built, so a mistake in
  * one leaves no other half started, as in the Java build.
+ * @param signInPaths the paths of the application's sign-in, or undefined where it has none
  */
-export const checkApplication = (application: ReadApplication, code: Code): void => {
+export const checkApplication = (
+  application: ReadApplication,
+  code: Code,
+  signInPaths: ReadonlySet<string> | undefined,
+): void => {
   raise(application.file, choiceProblemsOf(application));
   checkRunnable(application);
-  checkFile(application, code);
+  checkFile(application, code, signInPaths);
   const refusals = refusalsOfTree(application);
   if (refusals.length > 0) {
     throw new Error(
@@ -82,15 +88,23 @@ const checkRunnable = (application: ReadApplication): void => {
 const partNamesOf = (application: ReadApplication): readonly string[] =>
   [...application.parts.values()].flatMap((part) => [part.name, ...partNamesOf(part)]);
 
-const checkFile = (application: ReadApplication, code: Code): void => {
+const checkFile = (
+  application: ReadApplication,
+  code: Code,
+  signInPaths: ReadonlySet<string> | undefined,
+): void => {
   const resources = [...application.declarations.resources.values()];
   const problems = [
     ...application.declarations.problems,
-    ...startProblemsOf(resources, hooksOfPart(code, application.name)),
+    ...startProblemsOf(
+      resources,
+      hooksOfPart(code, application.name),
+      signInProblemsOf(application, signInPaths),
+    ),
   ];
   raise(application.file, problems.length > 0 ? problems : columnTypeProblemsOf(resources));
   for (const part of application.parts.values()) {
-    checkFile(part, code);
+    checkFile(part, code, undefined);
   }
 };
 

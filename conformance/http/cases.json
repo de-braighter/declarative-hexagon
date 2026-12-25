@@ -4965,6 +4965,129 @@
           "path": "/boxes/{2}"
         }
       ]
+    },
+    {
+      "name": "closed-with-sign-in",
+      "weave": "conformance/http/fixtures/closed/weave.yaml",
+      "persons": "conformance/http/fixtures/sign-in/persons/good.yaml",
+      "requests": [
+        {
+          "method": "POST",
+          "path": "/policies",
+          "body": "{}"
+        },
+        {
+          "method": "GET",
+          "path": "/sign-in"
+        },
+        {
+          "method": "GET",
+          "path": "/sign-in?key=guess"
+        },
+        {
+          "method": "GET",
+          "path": "/sign-out"
+        },
+        {
+          "method": "PUT",
+          "path": "/sign-in"
+        },
+        {
+          "method": "POST",
+          "path": "/sign-in?person=Lea"
+        },
+        {
+          "method": "GET",
+          "path": "/sign-in",
+          "headers": {
+            "Via": "1.1 proxy"
+          }
+        },
+        {
+          "method": "POST",
+          "path": "/policies",
+          "body": "{}",
+          "headers": {
+            "X-Forwarded-For": "10.0.0.1"
+          }
+        },
+        {
+          "method": "GET",
+          "path": "/sign-in/more"
+        }
+      ]
+    },
+    {
+      "name": "sign-in-path",
+      "weave": "conformance/http/fixtures/sign-in/path/weave.yaml",
+      "persons": "conformance/http/fixtures/sign-in/persons/good.yaml",
+      "refused": true
+    },
+    {
+      "name": "sign-in-place",
+      "weave": "conformance/http/fixtures/sign-in/place/weave.yaml",
+      "persons": "conformance/http/fixtures/sign-in/persons/good.yaml",
+      "refused": true
+    },
+    {
+      "name": "persons-scalar",
+      "weave": "conformance/http/fixtures/closed/weave.yaml",
+      "persons": "conformance/http/fixtures/sign-in/persons/scalar.yaml",
+      "refused": true
+    },
+    {
+      "name": "persons-boolean",
+      "weave": "conformance/http/fixtures/closed/weave.yaml",
+      "persons": "conformance/http/fixtures/sign-in/persons/boolean.yaml",
+      "refused": true
+    },
+    {
+      "name": "persons-number",
+      "weave": "conformance/http/fixtures/closed/weave.yaml",
+      "persons": "conformance/http/fixtures/sign-in/persons/number.yaml",
+      "refused": true
+    },
+    {
+      "name": "persons-list",
+      "weave": "conformance/http/fixtures/closed/weave.yaml",
+      "persons": "conformance/http/fixtures/sign-in/persons/list.yaml",
+      "refused": true
+    },
+    {
+      "name": "persons-nothing",
+      "weave": "conformance/http/fixtures/closed/weave.yaml",
+      "persons": "conformance/http/fixtures/sign-in/persons/nothing.yaml",
+      "refused": true
+    },
+    {
+      "name": "persons-empty",
+      "weave": "conformance/http/fixtures/closed/weave.yaml",
+      "persons": "conformance/http/fixtures/sign-in/persons/empty.yaml",
+      "refused": true
+    },
+    {
+      "name": "persons-twice",
+      "weave": "conformance/http/fixtures/closed/weave.yaml",
+      "persons": "conformance/http/fixtures/sign-in/persons/twice.yaml",
+      "refused": true
+    },
+    {
+      "name": "persons-alias",
+      "weave": "conformance/http/fixtures/closed/weave.yaml",
+      "persons": "conformance/http/fixtures/sign-in/persons/alias.yaml",
+      "refused": true
+    },
+    {
+      "name": "persons-broken",
+      "weave": "conformance/http/fixtures/closed/weave.yaml",
+      "persons": "conformance/http/fixtures/sign-in/persons/broken.yaml",
+      "refused": true
+    },
+    {
+      "name": "persons-nested",
+      "weave": "conformance/http/fixtures/closed/weave.yaml",
+      "persons": "conformance/http/fixtures/sign-in/persons/nested.yaml",
+      "refused": true
     }
   ]
 }

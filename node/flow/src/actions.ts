@@ -9,7 +9,7 @@ import {
   segmentOf,
   textAt,
 } from "@de-braighter/hexagon-core";
-import { callOf, checkBeforeWrite, type IdCall, type ItemCall } from "./call.ts";
+import { checkBeforeWrite, type IdCall, type ItemCall, innerCallOf } from "./call.ts";
 import { withExactMember, withoutMember } from "./exact-member.ts";
 import { type Hooks, NO_HOOKS } from "./hooks.ts";
 import type { Store } from "./part.ts";
@@ -31,14 +31,15 @@ export const actionUseCaseOf =
     }
     await pinRevision(driven, call, call.input);
     await hooks.run(Layer.usecase, true, call);
-    const item = await storedOf(driven, call.input);
+    const item = await storedOf(driven, call.input, call);
     const state = textAt(item, resource.state);
     if (!action.from.includes(state)) {
       throw conflictProblemOf(`'${name}' is not allowed in state '${state}'`);
     }
-    const update: ItemCall = callOf(
+    const update: ItemCall = innerCallOf(
       Operations.update,
       nextItemOf(item, resource.state, action, call.arguments),
+      call,
     );
     update.unchanged = basisOf(resource, item);
     if (call.expected !== undefined) {

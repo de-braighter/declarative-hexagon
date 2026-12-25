@@ -32,6 +32,16 @@ record Http(URI base) {
         response.headers());
   }
 
+  record Page(int status, String text, HttpHeaders headers) {}
+
+  /** The answer as text, whatever it holds, such as a page or nothing. */
+  Page page(String method, String path, String... headers) throws IOException, InterruptedException {
+    var request = HttpRequest.newBuilder(base.resolve(path)).method(method, BodyPublishers.noBody());
+    if (headers.length > 0) request.headers(headers);
+    var response = CLIENT.send(request.build(), BodyHandlers.ofString());
+    return new Page(response.statusCode(), response.body(), response.headers());
+  }
+
   /** Whatever is there, as text. */
   String text(String path, String... headers) throws IOException, InterruptedException {
     var request = HttpRequest.newBuilder(base.resolve(path));

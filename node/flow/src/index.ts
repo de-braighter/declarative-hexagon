@@ -6,6 +6,7 @@ export {
   checkBeforeWrite,
   type IdCall,
   type ItemCall,
+  innerCallOf,
   type ListCall,
   type Page,
   type Query,
@@ -19,6 +20,7 @@ export { type Hook, type Hooks, type HookTools, hooksOf, NO_HOOKS, NO_HOOKS_BY_N
 export { jsonStringOf } from "./json-string.ts";
 export { memoryStoreOf } from "./memory-store.ts";
 export type { Part, Snapshot, SnapshotReader, Store } from "./part.ts";
+export type { Person } from "./person.ts";
 export {
   changedProblemOf,
   conflictProblemOf,

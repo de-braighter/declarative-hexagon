@@ -3,7 +3,10 @@ package cloud.debraighter.hexagon.start;
 import cloud.debraighter.hexagon.Person;
 import cloud.debraighter.hexagon.Problem;
 import cloud.debraighter.hexagon.SignIn;
-import com.fasterxml.jackson.core.type.TypeReference;
+import com.fasterxml.jackson.core.JsonProcessingException;
+import com.fasterxml.jackson.core.StreamReadFeature;
+import com.fasterxml.jackson.databind.JsonNode;
+import com.fasterxml.jackson.databind.ObjectMapper;
 import com.fasterxml.jackson.dataformat.yaml.YAMLMapper;
 import java.io.IOException;
 import java.net.URLEncoder;
@@ -12,6 +15,7 @@ import java.nio.file.Path;
 import java.security.SecureRandom;
 import java.util.HexFormat;
 import java.util.LinkedHashMap;
+import java.util.LinkedHashSet;
 import java.util.Map;
 import java.util.Set;
 import java.util.stream.Collectors;
@@ -26,6 +30,9 @@ public final class InventedPersons implements SignIn {
   private static final int NAME_BYTES = 4;
   /** What a proxy adds. Behind one, the address of this machine no longer keeps strangers out. */
   private static final Set<String> PROXY = Set.of("forwarded", "via", "x-real-ip");
+
+  private static final ObjectMapper STRICT_YAML =
+      YAMLMapper.builder().enable(StreamReadFeature.STRICT_DUPLICATE_DETECTION).build();
 
   private final Map<String, Set<String>> roles;
   private final String key;
@@ -46,9 +53,31 @@ public final class InventedPersons implements SignIn {
   }
 
   /** Reads a YAML file with a line for each person, such as {@code Lea: [LEAD]}. */
-  static InventedPersons read(Path file) throws IOException {
-    return new InventedPersons(
-        new YAMLMapper().readValue(file.toFile(), new TypeReference<LinkedHashMap<String, Set<String>>>() {}));
+  public static InventedPersons read(Path file) throws IOException {
+    JsonNode persons;
+    try {
+      persons = STRICT_YAML.readTree(file.toFile());
+    } catch (JsonProcessingException unreadable) {
+      // The two builds read YAML with different libraries, so neither names the library's words.
+      throw new IllegalArgumentException(file + ": the persons cannot be read as YAML", unreadable);
+    }
+    Map<String, Set<String>> roles = new LinkedHashMap<>();
+    if (persons != null && persons.isObject()) {
+      persons.properties().forEach(person -> roles.put(person.getKey(), rolesOf(person.getValue())));
+    }
+    // A line that is no list of texts, such as Lea: LEAD or Lea: [yes], would let somebody in with other roles.
+    if (persons == null || !persons.isObject() || roles.containsValue(null)) {
+      throw new IllegalArgumentException(file + ": every line must name a person and a list of roles, such as Lea: [LEAD]");
+    }
+    return new InventedPersons(roles);
+  }
+
+  /** The roles of a list of texts, or null for anything else. */
+  private static Set<String> rolesOf(JsonNode list) {
+    if (!list.isArray() || !list.valueStream().allMatch(JsonNode::isTextual)) return null;
+    Set<String> roles = new LinkedHashSet<>();
+    list.forEach(role -> roles.add(role.textValue()));
+    return roles;
   }
 
   /** Where to begin. Whoever knows this address may choose a person. */

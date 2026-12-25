@@ -1,5 +1,4 @@
 import {
-  EVERYBODY,
   elementTextsOf,
   type Json,
   memberOf,
@@ -25,18 +24,18 @@ const KEPT_TYPES: ReadonlySet<string> = new Set([
 /**
  * The problems for which the Java build does not start an application of these resources, in its words and its
  * order: per resource a hook that no code registers and a property that no store of rows keeps; only when there
- * is none of those, an operation for a person where the application knows nobody. This build has no sign-in
- * yet, so every operation for a person is such a problem.
+ * is none of those, the problems of the sign-in.
  */
 export const startProblemsOf = (
   resources: readonly Resource[],
   hooksByName: ReadonlyMap<string, Hook>,
+  signInProblems: readonly string[],
 ): readonly string[] => {
   const checkProblems = resources.flatMap((resource) => [
     ...hookProblemsOf(resource, hooksByName),
     ...kindProblemsOf(resource),
   ]);
-  return checkProblems.length > 0 ? checkProblems : resources.flatMap(signInProblemsOf);
+  return checkProblems.length > 0 ? checkProblems : signInProblems;
 };
 
 const kindProblemsOf = (resource: Resource): readonly string[] =>
@@ -46,18 +45,6 @@ const kindProblemsOf = (resource: Resource): readonly string[] =>
       ([name]) =>
         `${resource.path}: property '${name}' is not a string, integer, number, boolean, list or object`,
     );
-
-const signInProblemsOf = (resource: Resource): readonly string[] => {
-  const closed = resource.operations
-    .values()
-    .filter((operation) => !(resource.accesses.get(operation.name) ?? EVERYBODY).isOpen)
-    .map((operation) => operation.name);
-  return closed.length === 0
-    ? []
-    : [
-        `${resource.path}: the contract asks for a person, but the application has no sign-in, see [${closed.join(", ")}]`,
-      ];
-};
 
 /**
  * The lists and objects of the contract. The Java build keeps them and checks what lies inside; this build
