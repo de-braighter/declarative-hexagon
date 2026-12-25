@@ -1,7 +1,9 @@
 export { actionUseCaseOf } from "./actions.ts";
 export {
+  addCheckBeforeWrite,
   type Call,
   callOf,
+  checkBeforeWrite,
   type IdCall,
   type ItemCall,
   type ListCall,

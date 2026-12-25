@@ -75,7 +75,7 @@ The form of a definition and the form of the model are described once, as JSON S
 Both came from portloom's `doc`, which is being retired, and belong to this repository since the module for Node.js.
 The model is a plain value of maps, lists, texts and numbers. A renderer for Word, Excel or PDF reads nothing else, in whatever language it is written.
 
-[`conformance/documents`](../conformance/documents) holds 104 cases: a definition with its data, and the model or the refusal that every implementation must answer.
+[`conformance/documents`](../conformance/documents) holds 107 cases: a definition with its data, and the model or the refusal that every implementation must answer.
 [`ConformanceTest`](../java/documents/src/test/java/cloud/debraighter/hexagon/documents/ConformanceTest.java) runs them all. This module answers each alike, value for value and message for message.
 The cases lie there once. [`node/documents`](../node/documents) writes them and Java reads the same file, so neither holds a copy.
 
@@ -111,6 +111,8 @@ The start of a Java application still judges against the contract, whose shape n
 The builder for Node.js also knows the definitions that compute, which portloom's own runtime took. A host of this project builds with the core.
 
 [`node/documents-office`](../node/documents-office) turns the model into a file of Word or of Excel, with `renderDocx` and `renderXlsx`. No route answers such a file yet.
+[`node/documents-html`](../node/documents-html) turns it into a static page of HTML, with `renderHtml`: one text without a script, a dependency or an address outside itself.
+The page of each shared case lies in `conformance/documents/html-cases.json`. The build in Java writes no page yet.
 
 ## A document computes nothing
 

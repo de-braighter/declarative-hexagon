@@ -6,13 +6,7 @@ import {
   type Resource,
 } from "@de-braighter/hexagon-core";
 import { memoryStoreOf, type Part, type Store, useCasesOf } from "@de-braighter/hexagon-flow";
-import {
-  type Broker,
-  checkingStoreOf,
-  type Messaging,
-  receiveMessages,
-  sendingOf,
-} from "@de-braighter/hexagon-messages";
+import { type Broker, type Messaging, receiveMessages, sendingOf } from "@de-braighter/hexagon-messages";
 import { checkOf, Judged, restDelegateOf, type Served } from "@de-braighter/hexagon-rest";
 import { compileRules } from "@de-braighter/hexagon-rules";
 import {
@@ -104,11 +98,8 @@ const storesOf = async (
 
 /** The use cases of CRUD and of the actions over the store, and after them the messages that the resource sends. */
 const servedUseCasesOf = (resource: Resource, kept: Store, messaging: Messaging, code: Code): Part => {
-  if (resource.send.size === 0) {
-    return useCasesOf(resource, kept, code.hooksByName);
-  }
-  const store = checkingStoreOf(resource, kept, messaging);
-  return sendingOf(resource, useCasesOf(resource, store, code.hooksByName), messaging);
+  const useCases = useCasesOf(resource, kept, code.hooksByName);
+  return resource.send.size === 0 ? useCases : sendingOf(resource, useCases, messaging);
 };
 
 const refusalsOf = (application: ReadApplication): readonly string[] => [
@@ -121,22 +112,8 @@ const refusalsOf = (application: ReadApplication): readonly string[] => [
 const resourceRefusalsOf = (resource: Resource): readonly string[] => [
   ...(isDefault(resource) ? [] : [`${resource.path}: parts other than rest, crud and sql`]),
   ...hookRefusalsOf(resource),
-  ...messageRefusalsOf(resource),
   ...nestedRefusalsOf(resource),
   ...formatRefusalsOf(resource),
-];
-
-/**
- * The actions that a message would start or that would send one, which the messages do not carry out yet: a
- * resource that sends loses the actions of its use cases, and a message names only the writes of CRUD.
- */
-const messageRefusalsOf = (resource: Resource): readonly string[] => [
-  ...(resource.actions.size > 0 && resource.send.size > 0
-    ? [`${resource.path}: actions of a resource that sends messages`]
-    : []),
-  ...[...resource.receive]
-    .filter(([, does]) => resource.actions.has(does))
-    .map(([address, does]) => `${resource.path}: the action '${does}' on a message of ${address}`),
 ];
 
 const isDefault = (resource: Resource): boolean =>

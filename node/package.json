@@ -10,6 +10,7 @@
   "workspaces": [
     "core",
     "documents",
+    "documents-html",
     "documents-office",
     "flow",
     "messages",

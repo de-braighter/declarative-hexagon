@@ -1,0 +1,21 @@
+[ {
+  "status" : 201,
+  "body" : "{\"title\":\"Lamp\",\"id\":\"{0}\",\"status\":\"open\"}",
+  "published" : { },
+  "failures" : [ ]
+}, {
+  "published" : {
+    "ticket.close-asked" : [ "{\"id\":\"{0}\"}" ]
+  },
+  "failures" : [ ]
+}, {
+  "published" : {
+    "ticket.close-asked" : [ "{\"id\":\"{0}\"}" ]
+  },
+  "failures" : [ "ticket.close-asked: 'close' is not allowed in state 'closed'" ]
+}, {
+  "status" : 200,
+  "body" : "{\"id\":\"{0}\",\"title\":\"Lamp\",\"status\":\"closed\"}",
+  "published" : { },
+  "failures" : [ ]
+} ]
