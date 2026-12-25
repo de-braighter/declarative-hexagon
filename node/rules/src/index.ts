@@ -31,6 +31,7 @@ export {
 } from "./compositions.ts";
 export { noSchemas, type SchemaTypes } from "./contract.ts";
 export { MAX_DEPTH } from "./depth.ts";
+export { exactTextOf, valueOfExactText } from "./exact-values.ts";
 export { canonicalJsonOf, compareByCodePoints, fingerprintOf } from "./fingerprint.ts";
 export { identityOf } from "./identity.ts";
 export { InvalidRule } from "./invalid.ts";
