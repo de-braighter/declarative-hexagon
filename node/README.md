@@ -19,6 +19,20 @@ node start/src/main.ts --weave ../example/masterdata/catalog/weave.yaml --port 8
 # a hook gets the call and tools, whose problemOf(status, detail) ends the call with that status
 ```
 
+## Embedding
+
+Another program starts the application inside its own process with `hexagonOf` of `@de-braighter/hexagon-start`, as Java's starter weaves it into a Spring application. It takes what the command takes, with the environment as an argument:
+
+```ts
+import { hexagonOf } from "@de-braighter/hexagon-start";
+
+const hexagon = await hexagonOf({ weave: "weave.yaml", environment: process.env, says: console.error });
+const answer = await hexagon.endpoint(request); // a program with a server of its own hands it the requests
+const server = await hexagon.listen(8080); // or the application serves them itself, as hexagon-start does
+```
+
+`hexagonOf` throws what is wrong with the files or the environment; the command prints it and ends with 1. `close()` ends the stores and their database; a server of `listen` and a broker that the program passed stay the program's to end. `endpoint` judges no Host header: `listen` refuses a host other than the loopback and the address of the sign-in with 421, as Java does, so a program with a server of its own must judge it there.
+
 ## One package per aspect
 
 Each Java module gets one package of the same name, such as `node/documents`. A package depends on `core` and on no other aspect.
