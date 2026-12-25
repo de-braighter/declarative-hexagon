@@ -4,8 +4,13 @@ import { fetchAddressOf } from "./fetch-address.ts";
 export const TIMEOUT_MILLISECONDS = 5_000;
 /** How often HttpURLConnection follows a redirect before it gives up, its default of http.maxRedirects. */
 const MAX_REDIRECTS = 20;
-/** The statuses that HttpURLConnection follows: 300 to 307, except 304, 305 and 306; never 308. */
+/**
+ * The statuses that HttpURLConnection follows to another address: 300 to 307, except 304 and 306; never 308. It
+ * follows 305 too, through the proxy that the answer names, which fetch cannot, so 305 is not followed here.
+ */
 const FOLLOWED: ReadonlySet<number> = new Set([300, 301, 302, 303, 307]);
+/** The headers that HttpURLConnection leaves out when a redirect leads to another host or port. */
+const OWN_TO_ITS_DESTINATION: readonly string[] = ["authorization", "cookie", "cookie2"];
 const KEEPS_ITS_METHOD = 307;
 const GET = "GET";
 const POST = "POST";
@@ -28,10 +33,14 @@ export interface Answered {
 }
 
 /** An answer larger than the call allows, named by the words of Nimbus's BoundedInputStream. */
-export class TooLarge extends Error {}
+export class TooLarge extends Error {
+  override readonly name = "TooLarge";
+}
 
 /** A provider that redirects more often than HttpURLConnection follows, in the words of its ProtocolException. */
-export class TooManyRedirects extends Error {}
+export class TooManyRedirects extends Error {
+  override readonly name = "TooManyRedirects";
+}
 
 /**
  * Calls the provider as Java's HttpURLConnection does: it follows a redirect only of the statuses it follows and
@@ -41,13 +50,14 @@ export class TooManyRedirects extends Error {}
 export const answerOf = (address: string, call: Call = {}): Promise<Answered> =>
   answerFollowing(address, call, 0);
 
+/** Java counts the redirects it followed, and gives up at the last one it may follow, so it sends 20 requests. */
 const answerFollowing = async (address: string, call: Call, redirects: number): Promise<Answered> => {
   const answered = await answerOnce(address, call);
-  const next = redirectOf(address, call, answered);
-  if (next === undefined) {
+  if (!("next" in answered)) {
     return answered;
   }
-  if (redirects >= MAX_REDIRECTS) {
+  const next = answered.next;
+  if (redirects + 1 >= MAX_REDIRECTS) {
     throw new TooManyRedirects(`Server redirected too many times (${MAX_REDIRECTS})`);
   }
   return answerFollowing(next.address, next.call, redirects + 1);
@@ -58,28 +68,40 @@ interface Target {
   readonly call: Call;
 }
 
-const redirectOf = (address: string, call: Call, answered: Answered): Target | undefined => {
-  const location = answered.headers.get("location");
-  if (!FOLLOWED.has(answered.status) || location === null || !URL.canParse(location, address)) {
+interface Redirected {
+  readonly next: Target;
+}
+
+const redirectOf = (address: string, call: Call, answer: Response): Target | undefined => {
+  const location = answer.headers.get("location");
+  // HttpURLConnection follows no Location that it cannot read as an address, and answers the redirect itself.
+  if (!FOLLOWED.has(answer.status) || location === null || !URL.canParse(location, address)) {
     return undefined;
   }
   const next = new URL(location, address);
-  if (next.protocol !== new URL(address).protocol) {
+  const own = new URL(address);
+  if (next.protocol !== own.protocol) {
     return undefined;
   }
-  const isPostKept = answered.status === KEEPS_ITS_METHOD || (call.method ?? GET) !== POST;
-  return { address: next.href, call: isPostKept ? call : withoutBodyOf(call) };
+  const isPostKept = answer.status === KEEPS_ITS_METHOD || (call.method ?? GET) !== POST;
+  const kept = isPostKept ? call : asGetOf(call);
+  return { address: next.href, call: next.host === own.host ? kept : withoutOwnHeadersOf(kept) };
 };
 
-/** HttpURLConnection sends a POST that a 300 to 303 redirects again as a GET, without its body. */
-const withoutBodyOf = (call: Call): Call => {
-  const headers = Object.fromEntries(
-    Object.entries(call.headers ?? {}).filter(([name]) => !name.toLowerCase().startsWith("content-")),
-  );
-  return { ...(call.limit === undefined ? {} : { limit: call.limit }), method: GET, headers };
+/** HttpURLConnection sends a POST that a 300 to 303 redirects again as a GET, without its body and its headers. */
+const asGetOf = (call: Call): Call => ({
+  ...(call.limit === undefined ? {} : { limit: call.limit }),
+  method: GET,
+});
+
+const withoutOwnHeadersOf = (call: Call): Call => {
+  const isKept = ([name]: readonly [string, string]): boolean =>
+    !OWN_TO_ITS_DESTINATION.includes(name.toLowerCase());
+  return { ...call, headers: Object.fromEntries(Object.entries(call.headers ?? {}).filter(isKept)) };
 };
 
-const answerOnce = async (address: string, call: Call): Promise<Answered> => {
+/** One request; the body of a redirect that is followed is never read, as Java disconnects before it. */
+const answerOnce = async (address: string, call: Call): Promise<Answered | Redirected> => {
   const patience = new Patience();
   try {
     const answer = await fetch(fetchAddressOf(address), {
@@ -90,6 +112,11 @@ const answerOnce = async (address: string, call: Call): Promise<Answered> => {
       signal: patience.signal,
     });
     patience.renew();
+    const next = redirectOf(address, call, answer);
+    if (next !== undefined) {
+      await answer.body?.cancel();
+      return { next };
+    }
     const body = await bodyOf(answer, patience, call.limit);
     return { status: answer.status, headers: answer.headers, body };
   } finally {
@@ -124,7 +151,7 @@ class Collected {
 
   add(chunk: Uint8Array): void {
     this.#size += chunk.byteLength;
-    if (this.#limit !== undefined && this.#size > this.#limit) {
+    if (this.#limit !== undefined && this.#size >= this.#limit) {
       this.#patience.end();
       throw new TooLarge(`Exceeded configured input limit of ${this.#limit} bytes`);
     }

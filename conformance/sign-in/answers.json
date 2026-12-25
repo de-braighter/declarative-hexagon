@@ -968,5 +968,91 @@
     "leave" : "303 {issuer}/authorize?response_type=code&client_id=expenses&redirect_uri=http%3A%2F%2Flocalhost%3A{port}%2Fsign-in%2Fcallback&scope=openid+profile&state={random}&nonce={random}&code_challenge={random}&code_challenge_method=S256",
     "back" : "502 ",
     "failure" : "A sign-in has failed: JWKSetRetrievalException"
+  },
+  "keys-moved-19-times" : {
+    "start" : "started",
+    "leave" : "303 {issuer}/authorize?response_type=code&client_id=expenses&redirect_uri=http%3A%2F%2Flocalhost%3A{port}%2Fsign-in%2Fcallback&scope=openid+profile&state={random}&nonce={random}&code_challenge={random}&code_challenge_method=S256",
+    "back" : "303 /ui/#/expenses",
+    "expenses" : 200,
+    "signOut" : "204 {issuer}/logout?client_id=expenses&post_logout_redirect_uri=http%3A%2F%2Flocalhost%3A{port}%2Fui%2F",
+    "failure" : ""
+  },
+  "keys-moved-20-times" : {
+    "start" : "started",
+    "leave" : "303 {issuer}/authorize?response_type=code&client_id=expenses&redirect_uri=http%3A%2F%2Flocalhost%3A{port}%2Fsign-in%2Fcallback&scope=openid+profile&state={random}&nonce={random}&code_challenge={random}&code_challenge_method=S256",
+    "back" : "502 ",
+    "failure" : "A sign-in has failed: JWKSetRetrievalException"
+  },
+  "token-moved-20-times" : {
+    "start" : "started",
+    "leave" : "303 {issuer}/authorize?response_type=code&client_id=expenses&redirect_uri=http%3A%2F%2Flocalhost%3A{port}%2Fsign-in%2Fcallback&scope=openid+profile&state={random}&nonce={random}&code_challenge={random}&code_challenge_method=S256",
+    "back" : "502 ",
+    "failure" : "A sign-in has failed: ProtocolException"
+  },
+  "keys-moved-stalls" : {
+    "start" : "started",
+    "leave" : "303 {issuer}/authorize?response_type=code&client_id=expenses&redirect_uri=http%3A%2F%2Flocalhost%3A{port}%2Fsign-in%2Fcallback&scope=openid+profile&state={random}&nonce={random}&code_challenge={random}&code_challenge_method=S256",
+    "back" : "502 ",
+    "failure" : "A sign-in has failed: JWKSetRetrievalException"
+  },
+  "keys-moved-unknown-protocol" : {
+    "start" : "started",
+    "leave" : "303 {issuer}/authorize?response_type=code&client_id=expenses&redirect_uri=http%3A%2F%2Flocalhost%3A{port}%2Fsign-in%2Fcallback&scope=openid+profile&state={random}&nonce={random}&code_challenge={random}&code_challenge_method=S256",
+    "back" : "502 ",
+    "failure" : "A sign-in has failed: JWKSetRetrievalException"
+  },
+  "keys-moved-bad-host" : {
+    "start" : "started",
+    "leave" : "303 {issuer}/authorize?response_type=code&client_id=expenses&redirect_uri=http%3A%2F%2Flocalhost%3A{port}%2Fsign-in%2Fcallback&scope=openid+profile&state={random}&nonce={random}&code_challenge={random}&code_challenge_method=S256",
+    "back" : "502 ",
+    "failure" : "A sign-in has failed: JWKSetRetrievalException"
+  },
+  "token-moved-unknown-protocol" : {
+    "start" : "started",
+    "leave" : "303 {issuer}/authorize?response_type=code&client_id=expenses&redirect_uri=http%3A%2F%2Flocalhost%3A{port}%2Fsign-in%2Fcallback&scope=openid+profile&state={random}&nonce={random}&code_challenge={random}&code_challenge_method=S256",
+    "back" : "502 ",
+    "failure" : "A sign-in has failed: no token"
+  },
+  "token-moved-elsewhere-307" : {
+    "start" : "started",
+    "leave" : "303 {issuer}/authorize?response_type=code&client_id=expenses&redirect_uri=http%3A%2F%2Flocalhost%3A{port}%2Fsign-in%2Fcallback&scope=openid+profile&state={random}&nonce={random}&code_challenge={random}&code_challenge_method=S256",
+    "back" : "502 ",
+    "failure" : "A sign-in has failed: no token"
+  },
+  "keys-moved-elsewhere" : {
+    "start" : "started",
+    "leave" : "303 {issuer}/authorize?response_type=code&client_id=expenses&redirect_uri=http%3A%2F%2Flocalhost%3A{port}%2Fsign-in%2Fcallback&scope=openid+profile&state={random}&nonce={random}&code_challenge={random}&code_challenge_method=S256",
+    "back" : "303 /ui/#/expenses",
+    "expenses" : 200,
+    "signOut" : "204 {issuer}/logout?client_id=expenses&post_logout_redirect_uri=http%3A%2F%2Flocalhost%3A{port}%2Fui%2F",
+    "failure" : ""
+  },
+  "keys-of-the-limit" : {
+    "start" : "started",
+    "leave" : "303 {issuer}/authorize?response_type=code&client_id=expenses&redirect_uri=http%3A%2F%2Flocalhost%3A{port}%2Fsign-in%2Fcallback&scope=openid+profile&state={random}&nonce={random}&code_challenge={random}&code_challenge_method=S256",
+    "back" : "502 ",
+    "failure" : "A sign-in has failed: JWKSetRetrievalException"
+  },
+  "keys-below-the-limit" : {
+    "start" : "started",
+    "leave" : "303 {issuer}/authorize?response_type=code&client_id=expenses&redirect_uri=http%3A%2F%2Flocalhost%3A{port}%2Fsign-in%2Fcallback&scope=openid+profile&state={random}&nonce={random}&code_challenge={random}&code_challenge_method=S256",
+    "back" : "303 /ui/#/expenses",
+    "expenses" : 200,
+    "signOut" : "204 {issuer}/logout?client_id=expenses&post_logout_redirect_uri=http%3A%2F%2Flocalhost%3A{port}%2Fui%2F",
+    "failure" : ""
+  },
+  "token-moved-bad-host" : {
+    "start" : "started",
+    "leave" : "303 {issuer}/authorize?response_type=code&client_id=expenses&redirect_uri=http%3A%2F%2Flocalhost%3A{port}%2Fsign-in%2Fcallback&scope=openid+profile&state={random}&nonce={random}&code_challenge={random}&code_challenge_method=S256",
+    "back" : "502 ",
+    "failure" : "A sign-in has failed: no token"
+  },
+  "token-moved-relative" : {
+    "start" : "started",
+    "leave" : "303 {issuer}/authorize?response_type=code&client_id=expenses&redirect_uri=http%3A%2F%2Flocalhost%3A{port}%2Fsign-in%2Fcallback&scope=openid+profile&state={random}&nonce={random}&code_challenge={random}&code_challenge_method=S256",
+    "back" : "303 /ui/#/expenses",
+    "expenses" : 200,
+    "signOut" : "204 {issuer}/logout?client_id=expenses&post_logout_redirect_uri=http%3A%2F%2Flocalhost%3A{port}%2Fui%2F",
+    "failure" : ""
   }
 }

@@ -1302,6 +1302,95 @@
           "jwks_uri": "{secureIssuer}/keys"
         }
       }
+    },
+    {
+      "name": "keys-moved-19-times",
+      "keys": {
+        "redirect": 302,
+        "redirects": 19
+      }
+    },
+    {
+      "name": "keys-moved-20-times",
+      "keys": {
+        "redirect": 302,
+        "redirects": 20
+      }
+    },
+    {
+      "name": "token-moved-20-times",
+      "tokenAnswer": {
+        "redirect": 307,
+        "redirects": 20
+      }
+    },
+    {
+      "name": "keys-moved-stalls",
+      "keys": {
+        "redirect": 302,
+        "stall": true
+      }
+    },
+    {
+      "name": "keys-moved-unknown-protocol",
+      "keys": {
+        "redirect": 302,
+        "location": "foo://localhost/keys"
+      }
+    },
+    {
+      "name": "keys-moved-bad-host",
+      "keys": {
+        "redirect": 302,
+        "location": "http://[bad/keys"
+      }
+    },
+    {
+      "name": "token-moved-unknown-protocol",
+      "tokenAnswer": {
+        "redirect": 307,
+        "location": "foo://localhost/token"
+      }
+    },
+    {
+      "name": "token-moved-elsewhere-307",
+      "tokenAnswer": {
+        "redirect": 307,
+        "location": "{elsewhere}/moved/token"
+      }
+    },
+    {
+      "name": "keys-moved-elsewhere",
+      "keys": {
+        "redirect": 302,
+        "location": "{elsewhere}/moved/keys"
+      }
+    },
+    {
+      "name": "keys-of-the-limit",
+      "keys": {
+        "padTo": 1048576
+      }
+    },
+    {
+      "name": "keys-below-the-limit",
+      "keys": {
+        "padTo": 1048575
+      }
+    },
+    {
+      "name": "token-moved-bad-host",
+      "tokenAnswer": {
+        "redirect": 307,
+        "location": "http://[bad/token"
+      }
+    },
+    {
+      "name": "token-moved-relative",
+      "tokenAnswer": {
+        "redirect": 307,
+        "location": "/moved/token"
+      }
     }
   ]
 }

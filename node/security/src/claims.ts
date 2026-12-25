@@ -67,7 +67,7 @@ const isOfItsType = (name: string, value: NimbusJson): boolean => {
  * The time of a claim in milliseconds as Nimbus computes it: the number as a Java long, times 1000, in the 64 bits
  * of a long, so a time past about 9.2e15 seconds wraps around as it does in Java.
  */
-const secondsOf = (value: NimbusJson | undefined): bigint | undefined =>
+const millisecondsOf = (value: NimbusJson | undefined): bigint | undefined =>
   value instanceof JavaNumber
     ? BigInt.asIntN(LONG_BITS, javaLongOf(value) * MILLISECONDS_PER_SECOND)
     : undefined;
@@ -102,8 +102,8 @@ export const checkClaims = (claims: NimbusObject, expected: Expected): void => {
   const audiences = claims.get("aud");
   const audience = audiencesOf(audiences);
   const party = claims.get("azp");
-  const expiry = secondsOf(claims.get("exp"));
-  const issued = secondsOf(claims.get("iat"));
+  const expiry = millisecondsOf(claims.get("exp"));
+  const issued = millisecondsOf(claims.get("iat"));
   const now = BigInt(expected.now());
   const isAlright =
     claims.get("iss") === expected.issuer &&

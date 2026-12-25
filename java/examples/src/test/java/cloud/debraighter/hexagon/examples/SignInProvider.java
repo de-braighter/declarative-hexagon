@@ -41,7 +41,7 @@ final class SignInProvider implements AutoCloseable {
   static final String SECRET = "planted-client-secret";
   private static final ObjectMapper JSON = new ObjectMapper();
   private static final JsonNodeFactory NODES = JsonNodeFactory.instance;
-  private static final Pattern PLACEHOLDER = Pattern.compile("\\{(issuer|secureIssuer|nonce|state|application|now)([+-]\\d+)?}");
+  private static final Pattern PLACEHOLDER = Pattern.compile("\\{(issuer|secureIssuer|elsewhere|nonce|state|application|now)([+-]\\d+)?}");
   private static final Base64.Encoder BASE64URL = Base64.getUrlEncoder().withoutPadding();
 
   private static final RSAKey PUBLISHED = rsa("published");
@@ -55,6 +55,9 @@ final class SignInProvider implements AutoCloseable {
   private static final long SILENCE_MILLISECONDS = 6_500;
 
   private final HttpServer server;
+  /** The same provider at another port, where a redirect may lead to another destination. */
+  private final HttpServer otherServer;
+  final String elsewhere;
   private final JsonNode testCase;
   final String issuer;
   String application;
@@ -65,19 +68,24 @@ final class SignInProvider implements AutoCloseable {
   SignInProvider(JsonNode testCase) throws IOException {
     this.testCase = testCase;
     server = HttpServer.create(new InetSocketAddress(InetAddress.getLoopbackAddress(), 0), 0);
+    otherServer = HttpServer.create(new InetSocketAddress(InetAddress.getLoopbackAddress(), 0), 0);
     issuer = "http://localhost:" + server.getAddress().getPort();
-    for (String place : new String[] {"", "/moved"}) {
-      server.createContext(place + "/.well-known/openid-configuration",
-          exchange -> answer(exchange, testCase.path("document"), this::document));
-      server.createContext(place + "/keys", exchange -> answer(exchange, testCase.path("keys"), this::keys));
-      server.createContext(place + "/token", this::token);
+    elsewhere = "http://localhost:" + otherServer.getAddress().getPort();
+    for (HttpServer each : new HttpServer[] {server, otherServer}) {
+      for (String place : new String[] {"", "/moved"}) {
+        each.createContext(place + "/.well-known/openid-configuration",
+            exchange -> answer(exchange, testCase.path("document"), this::document));
+        each.createContext(place + "/keys", exchange -> answer(exchange, testCase.path("keys"), this::keys));
+        each.createContext(place + "/token", this::token);
+      }
+      each.start();
     }
-    server.start();
   }
 
   @Override
   public void close() {
     server.stop(0);
+    otherServer.stop(0);
   }
 
   private interface Body {
@@ -97,14 +105,24 @@ final class SignInProvider implements AutoCloseable {
   }
 
   /**
-   * Whether the part answers otherwise than with a body: by a redirect to the same place under {@code /moved}, or by
-   * silence past the timeout of both builds.
+   * Whether the part answers otherwise than with a body: by a redirect, or by silence past the timeout of both builds.
+   * A redirect leads to the same place under {@code /moved}, after {@code redirects} hops at the place itself, or to
+   * its {@code location}; with {@code stall} its own body stalls past the timeout.
    */
   private boolean isDiverted(HttpExchange exchange, JsonNode part) throws IOException, InterruptedException {
     String path = exchange.getRequestURI().getPath();
+    String query = exchange.getRequestURI().getQuery();
+    int hop = query == null ? 0 : Integer.parseInt(query.replace("hop=", ""));
     if (part.has("redirect") && !path.startsWith("/moved")) {
-      exchange.getResponseHeaders().set("Location", issuer + "/moved" + path);
-      exchange.sendResponseHeaders(part.path("redirect").asInt(), -1);
+      String next = hop + 1 < part.path("redirects").asInt(1) ? issuer + path + "?hop=" + (hop + 1) : issuer + "/moved" + path;
+      exchange.getResponseHeaders().set("Location", part.has("location") ? resolved(part.path("location").asText()) : next);
+      boolean stalls = part.path("stall").asBoolean();
+      exchange.sendResponseHeaders(part.path("redirect").asInt(), stalls ? 0 : -1);
+      if (stalls) {
+        exchange.getResponseBody().write('{');
+        exchange.getResponseBody().flush();
+        Thread.sleep(SILENCE_MILLISECONDS);
+      }
       return true;
     }
     if (part.path("silent").asBoolean()) {
@@ -116,7 +134,8 @@ final class SignInProvider implements AutoCloseable {
 
   /** Sends the body with the status and the type of the part, in pieces with a pause between where it asks. */
   private static void send(HttpExchange exchange, JsonNode part, String body) throws IOException, InterruptedException {
-    byte[] bytes = body.getBytes(StandardCharsets.UTF_8);
+    byte[] bytes = (body + " ".repeat(Math.max(0, part.path("padTo").asInt() - body.getBytes(StandardCharsets.UTF_8).length)))
+        .getBytes(StandardCharsets.UTF_8);
     String type = part.path("type").asText("application/json");
     if (!type.isEmpty()) exchange.getResponseHeaders().set("Content-Type", type);
     int pieces = part.path("pieces").asInt(1);
@@ -253,6 +272,7 @@ final class SignInProvider implements AutoCloseable {
   String resolved(String text) {
     return PLACEHOLDER.matcher(text).replaceAll(found -> Matcher.quoteReplacement(switch (found.group(1)) {
       case "issuer" -> issuer;
+      case "elsewhere" -> elsewhere;
       case "secureIssuer" -> issuer.replaceFirst("^http:", "https:");
       case "nonce" -> String.valueOf(nonce);
       case "state" -> String.valueOf(state);

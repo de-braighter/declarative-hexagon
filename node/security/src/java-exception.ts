@@ -19,6 +19,7 @@ export const JavaException = {
   unknownHost: "UnknownHostException",
   socketTimeout: "SocketTimeoutException",
   ssl: "SSLException",
+  sslHandshake: "SSLHandshakeException",
   protocol: "ProtocolException",
 } as const;
 export type JavaException = (typeof JavaException)[keyof typeof JavaException];
@@ -51,7 +52,10 @@ const NETWORK_MESSAGES: Readonly<Partial<Record<JavaException, string>>> = {
   [JavaException.socketTimeout]: "Read timed out",
 };
 const TIMEOUT = "TimeoutError";
-const TLS_CODE = /^(?:ERR_SSL_|ERR_TLS_|EPROTO$)/;
+/** A peer that speaks no TLS, which Java's SSLSocket finds before any handshake. */
+const NO_TLS_CODE = /^(?:ERR_SSL_WRONG_VERSION_NUMBER|ERR_SSL_PACKET_LENGTH_TOO_LONG|EPROTO)$/;
+/** A handshake that failed, such as a certificate that is not trusted or names another host. */
+const HANDSHAKE_CODE = /^(?:ERR_SSL_|ERR_TLS_|CERT_|DEPTH_ZERO_|SELF_SIGNED_|UNABLE_TO_|HOSTNAME_)/;
 
 /** The name that the Java build logs for what was thrown; a failure of the network is an IOException there. */
 export const javaNameOf = (error: unknown): JavaException => {
@@ -64,8 +68,16 @@ export const javaNameOf = (error: unknown): JavaException => {
   if (error instanceof Error && error.name === TIMEOUT) {
     return JavaException.socketTimeout;
   }
-  const code = causeCodeOf(error);
-  return TLS_CODE.test(code) ? JavaException.ssl : (NETWORK_FAILURES[code] ?? JavaException.io);
+  return networkNameOf(causeCodeOf(error));
+};
+
+const networkNameOf = (code: string): JavaException => {
+  if (NO_TLS_CODE.test(code)) {
+    return JavaException.ssl;
+  }
+  return HANDSHAKE_CODE.test(code)
+    ? JavaException.sslHandshake
+    : (NETWORK_FAILURES[code] ?? JavaException.io);
 };
 
 /** The message of what was thrown, in Java's words where it is a failure of the network that Java names alike. */

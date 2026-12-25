@@ -11,9 +11,9 @@ Every build must sign a person in at a provider of OpenID Connect alike: it must
 - `keys` changes the keys at `/keys`: `list` names each key, one of the provider's own (`published`, `unknown`, `published-ec`) with `changes`, or the JSON of a key as `jwk`. `text` and `status` replace the answer.
 - `tokenAnswer` changes the answer of the token endpoint, where `{id_token}` stands for the ID token: `text`, `type` and `status`.
 - `idToken` changes the ID token: `header` and `claims` change their members, and `key` names the key that signs it, or `none` for no signature. `text` replaces the whole token. A token is signed by hand, so its header may name another algorithm than the one that signed it.
-- `document`, `keys` and `tokenAnswer` may also answer otherwise than with a body: `redirect` answers that status with a `Location` to the same place under `/moved`, `silent` answers nothing for longer than both builds wait, and `pieces` with `pauseMilliseconds` sends the body in that many pieces, with that pause between them.
+- `document`, `keys` and `tokenAnswer` may also answer otherwise than with a body: `redirect` answers that status with a `Location` to the same place under `/moved`, after `redirects` hops at the place itself, or to `location`, whose redirect body `stall`s where it says so; `padTo` pads the body with spaces to that many bytes, `silent` answers nothing for longer than both builds wait, and `pieces` with `pauseMilliseconds` sends the body in that many pieces, with that pause between them.
 - `back` is the query of the way back from the provider, by default `code=planted-code&state={state}`.
-- In every text, `{issuer}` stands for the address of the provider, `{secureIssuer}` for the same address with `https`, which the provider does not speak, `{state}` and `{nonce}` for those that the application gave the provider, and a text that is only `{now}`, `{now+300}` or `{now-3600}` for that time in seconds.
+- In every text, `{issuer}` stands for the address of the provider, `{secureIssuer}` for the same address with `https`, which the provider does not speak, `{elsewhere}` for the same provider at another port, `{state}` and `{nonce}` for those that the application gave the provider, and a text that is only `{now}`, `{now+300}` or `{now-3600}` for that time in seconds.
 
 ## The form of an answer
 
@@ -31,10 +31,12 @@ Every build must sign a person in at a provider of OpenID Connect alike: it must
 
 - Both refuse a key of RSA of fewer than 2048 bits, and an ID token whose header names `crit` or `b64`: a sign-in takes neither, so neither build verifies them (stibe's card, provisional).
 - Both read the times of an ID token as Nimbus does: the seconds as a Java long, times 1000 in 64 bits, so a time past about 9.2e15 seconds wraps around.
-- Both call the provider as Java's `HttpURLConnection` does: they wait five seconds for an answer and again for each read of it, they follow 300 to 303 and 307 within one protocol but never 308, and they stop reading the keys past 1 MiB, so a provider cannot fill the memory.
+- Both call the provider as Java's `HttpURLConnection` does: they wait five seconds for an answer and again for each read of it, they follow 300 to 303 and 307 within one protocol but never 308, at most 19 times, and no `Location` they cannot read. A POST that a 300 to 303 redirects goes again as a GET without its headers, and a redirect to another host or port leaves out `Authorization` and the cookies. They read no body of a redirect they follow, and refuse keys of 1 MiB or more while reading, so a provider cannot fill the memory.
 - Both name a failure of the network by Java's words, such as `SSLException` or `Read timed out`.
 
 ## Limits
 
+- Java follows a 305 through the proxy that it names, which fetch cannot; Node.js answers the 305 itself. No case holds it.
+- Node.js waits five seconds for the connection and the first answer together, where Java waits five for each, and it names a timeout of the connection `Read timed out`, where Java says `Connect timed out`.
 - A start refused because the network fails names the failure in Java's words only for a refused connection, a failed TLS handshake and a timeout. A case reaches only the timeout; the other two words were compared by hand.
 - The cache of keys is mirrored as Nimbus keeps it, five minutes and two reads in 30 seconds; its refresh ahead of time is not.
