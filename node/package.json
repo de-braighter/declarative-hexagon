@@ -16,6 +16,7 @@
     "messages",
     "rest",
     "rules",
+    "sql",
     "start"
   ],
   "scripts": {

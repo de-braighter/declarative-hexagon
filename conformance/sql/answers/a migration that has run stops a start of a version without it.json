@@ -1,0 +1,7 @@
+[ {
+  "refused" : [ "migrations: 'name the skus' has run in this database, and the file does not have it. Is this an older version of the application?" ]
+}, {
+  "columns" : [ "__hexagon_columns table_name character varying null", "__hexagon_columns column_name character varying null", "__hexagon_columns type character varying null", "__hexagon_columns served boolean null", "__hexagon_migrations position integer null", "__hexagon_migrations name character varying null", "__hexagon_migrations fingerprint character varying null", "__hexagon_tables table_name character varying null", "__hexagon_tables checked character varying null", "products id character varying C", "products name character varying C", "products sku character varying C" ],
+  "keys" : [ "__hexagon_columns table_name", "__hexagon_columns column_name", "__hexagon_migrations position", "__hexagon_tables table_name", "products id" ],
+  "record" : [ [ "products id string t", "products name string t", "products sku string t" ], [ "products 1f3aad56ab8280a2fd42b403e8a8b6fc51f3b0a9b43aff3d58b3b03b142c3daf" ], [ "0 name the skus b5bea41b6c623f7c09f1bf24de51e64bb3b5d01d2a7b0b0b2d8a0e0f3b4f6b8a" ] ]
+} ]

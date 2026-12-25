@@ -1,0 +1,19 @@
+[ {
+  "started" : true
+}, {
+  "status" : 201,
+  "body" : "{\"name\":\"Lamp\",\"id\":\"{0}\"}"
+}, {
+  "status" : 200,
+  "etag" : "\"{chosen}\"",
+  "body" : "{\"id\":\"{0}\",\"name\":\"Lamp\"}"
+}, {
+  "started" : true
+}, {
+  "status" : 200,
+  "body" : "{\"name\":\"Chair\",\"id\":\"{0}\"}"
+}, {
+  "status" : 200,
+  "etag" : "\"{chosen}\"",
+  "body" : "{\"id\":\"{0}\",\"name\":\"Chair\"}"
+} ]

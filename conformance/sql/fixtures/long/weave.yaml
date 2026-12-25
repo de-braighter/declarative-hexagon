@@ -1,0 +1,6 @@
+# yaml-language-server: $schema=../../../../schema/weave.schema.json
+# A table whose name PostgreSQL would cut off, without a word.
+openapi: ../../../http/fixtures/notes/openapi.yaml
+
+resources:
+  /notes: { table: a_table_whose_name_is_longer_than_the_sixty_three_signs_postgresql_keeps }
