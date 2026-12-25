@@ -1,8 +1,10 @@
 import type { Declarations, Json } from "@de-braighter/hexagon-core";
 import { type Drawing, resourceAt, type ViewObject } from "./drawing.ts";
 import { memberAt, namesOf, textOrNull } from "./node-text.ts";
-import { putWords } from "./own-words.ts";
+import { ownWordOf, putWords } from "./own-words.ts";
 import { pageOf } from "./page.ts";
+import { putStart } from "./start-page.ts";
+import { putTexts } from "./texts.ts";
 
 /**
  * What a page needs to know, and no more. It is public, so it names what goes into it one by one: nothing about
@@ -32,6 +34,12 @@ export const viewOf = (given: Drawing, differences: Json): ViewObject => {
     return resource === undefined ? null : pageOf(drawing, resource, memberAt(ownPages, path));
   };
   view.pages = [...paths].map(shownPageOf);
+  putStart(view, differences, {
+    declarations,
+    problems: drawing.problems,
+    startWord: ownWordOf(drawing, "Start"),
+  });
+  putTexts(view, differences, declarations, drawing.problems);
   return view;
 };
 

@@ -1,4 +1,4 @@
 {
-  "files" : [ "/ui/", "/ui/app.json", "/ui/fields.js", "/ui/layout.js", "/ui/person.json", "/ui/ui.css", "/ui/ui.js", "/ui/words.js" ],
+  "files" : [ "/ui/", "/ui/app.json", "/ui/fields.js", "/ui/layout.js", "/ui/lists.js", "/ui/person.json", "/ui/start.js", "/ui/ui.css", "/ui/ui.js", "/ui/words.js" ],
   "problems" : [ "ui: $.pages./contracts.fields.activated.show: null found, string expected", "ui: $.pages./contracts.fields.activated: has a missing property 'from' which is dependent required because 'show' is present", "ui: $.pages./contracts.fields.agreedNetCents: property 'colour' is not defined in the schema and the schema does not allow additional properties", "ui: $.pages./contracts.list: string found, array expected", "ui: /contracts: fields: title: only a list of objects with single values has fields and an entry", "ui: /contracts: fields: agreedNetCents: only a list of objects with single values has fields and an entry" ]
 }

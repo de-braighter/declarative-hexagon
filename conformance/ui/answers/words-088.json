@@ -1,4 +1,4 @@
 {
-  "files" : [ "/ui/", "/ui/app.json", "/ui/fields.js", "/ui/layout.js", "/ui/person.json", "/ui/ui.css", "/ui/ui.js", "/ui/words.js" ],
+  "files" : [ "/ui/", "/ui/app.json", "/ui/fields.js", "/ui/layout.js", "/ui/lists.js", "/ui/person.json", "/ui/start.js", "/ui/ui.css", "/ui/ui.js", "/ui/words.js" ],
   "problems" : [ "ui: $.language: does not match the regex pattern ^[a-z]{2,3}(-[A-Za-z0-9]{2,8})*$", "ui: words: 'Nothing here yet.' names {thing}, which the page does not put in", "ui: words: 'Sign out' names {total}, which the page does not put in" ]
 }

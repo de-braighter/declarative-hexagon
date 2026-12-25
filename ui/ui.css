@@ -326,3 +326,34 @@ fieldset.section > legend {
   font-size: 1.25rem;
   font-weight: bold;
 }
+/* The start page: counts beside each other, lists below them. */
+.start {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+  gap: 16px;
+}
+.start > section {
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  padding: 16px;
+}
+.start > section.listed {
+  grid-column: 1 / -1;
+}
+.start h2 {
+  margin: 0 0 8px;
+  font-size: 1rem;
+}
+.start .total {
+  margin: 0 0 8px;
+  font-size: 2rem;
+  font-weight: bold;
+}
+/* A page of text reads best in lines of moderate length. */
+.text {
+  max-width: 70ch;
+  line-height: 1.5;
+}
+.start .scroll {
+  margin-bottom: 8px;
+}

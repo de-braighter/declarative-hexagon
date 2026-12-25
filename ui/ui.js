@@ -7,7 +7,6 @@ import {
   element,
   formOf,
   has,
-  isNumber,
   listed,
   signIn,
   tableOf,
@@ -16,6 +15,8 @@ import {
   who,
 } from "./fields.js";
 import { groupsOf, isShown } from "./layout.js";
+import { listTableOf } from "./lists.js";
+import { drawStart, drawText } from "./start.js";
 import { inSentenceOf, takeWords, wordOf } from "./words.js";
 
 const app = await (await fetch("app.json")).json();
@@ -53,11 +54,6 @@ const drawList = async (page, query) => {
   const asked = Object.fromEntries(new URLSearchParams(query)),
     offset = Number(asked.offset ?? 0);
   delete asked.offset;
-  const text = textsOf(app),
-    shown = page.list.map(
-      (name) =>
-        page.fields.find((field) => field.name === name) ?? { name, label: wordOf("Id"), schema: { type: "string" } },
-    );
   const find = (values) => go(`${addressOf(page)}?${new URLSearchParams(values)}`);
   // An address knows only text, a field needs the value.
   const values = Object.fromEntries(
@@ -77,17 +73,6 @@ const drawList = async (page, query) => {
     if (!(error instanceof Refused)) throw error;
     return [top(page.title, tools), search, element("p", { class: "problem", role: "alert" }, complaint(error))];
   }
-  const cell = async (item, field, first) => {
-    const content = await text(field, item[field.name]);
-    const link = first && has(page, "read") && element("a", { href: addressOf(page, item.id) }, content);
-    return element("td", { class: isNumber(field) && "number" }, link || content);
-  };
-  const rows = await Promise.all(
-    part.items.map(async (item) =>
-      element("tr", {}, await Promise.all(shown.map((field, at) => cell(item, field, at === 0)))),
-    ),
-  );
-  const head = shown.map((field) => element("th", { scope: "col", class: isNumber(field) && "number" }, field.label));
   const turn = (label, to) =>
     element(
       "a",
@@ -101,13 +86,9 @@ const drawList = async (page, query) => {
   return [
     top(page.title, tools),
     search,
-    rows.length === 0
+    part.items.length === 0
       ? element("p", {}, query ? wordOf("Nothing found.") : wordOf("Nothing here yet."))
-      : element(
-          "div",
-          { class: "scroll", tabindex: 0, role: "region", "aria-label": page.title },
-          element("table", {}, element("thead", {}, element("tr", {}, head)), element("tbody", {}, rows)),
-        ),
+      : await listTableOf({ app, page, items: part.items, addressOf }),
     page.limit &&
       (offset > 0 || part.more) &&
       element(
@@ -301,28 +282,42 @@ const pageAt = (address) =>
     .filter((page) => address === page.path || address.startsWith(`${page.path}/`))
     .sort((a, b) => b.path.length - a.path.length)[0];
 
+/** A page of text, or the start page, which ui.yaml names. */
+const textAt = (address) => app.texts?.find((text) => text.path === address);
+const isStart = (address) => app.start !== undefined && (address === "" || address === "/");
+
+/** The start page first, then the pages of the resources, then the pages of text. */
+const menuOf = (address, page) => [
+  app.start && element("a", { href: "#/", "aria-current": isStart(address) && "page" }, app.start.title),
+  ...shownPages.map((one) => element("a", { href: addressOf(one), "aria-current": one === page && "page" }, one.title)),
+  ...(app.texts ?? []).map((text) =>
+    element("a", { href: `#${text.path}`, "aria-current": text.path === address && "page" }, text.title),
+  ),
+];
+
+/** What the address shows. */
+const drawnOf = ({ text, address, page, rest, query }) => {
+  if (text) return drawText(text);
+  if (isStart(address)) return drawStart({ app, shownPages, addressOf });
+  if (rest === NEW) return drawNew(page);
+  if (rest) return drawItem(page, decodeURIComponent(rest));
+  return has(page, "list") ? drawList(page, query) : drawEntrance(page);
+};
+
 let drawing = 0;
 async function draw() {
   const mine = (drawing += 1),
     [address, query] = location.hash.slice(1).split("?");
   const page = pageAt(address) ?? shownPages[0] ?? app.pages[0],
     rest = address.slice(page.path.length + 1);
+  const text = textAt(address),
+    isOwn = text !== undefined || isStart(address);
   person.replaceChildren(...drawPerson().filter(Boolean));
-  menu.replaceChildren(
-    ...shownPages.map((one) =>
-      element("a", { href: addressOf(one), "aria-current": one === page && "page" }, one.title),
-    ),
-  );
+  menu.replaceChildren(...menuOf(address, !isOwn && page).filter(Boolean));
   let drawn;
   try {
-    if (!shownPages.includes(page) || (rest === NEW && !has(page, "create"))) throw notForThisPerson();
-    drawn = await (rest === NEW
-      ? drawNew(page)
-      : rest
-        ? drawItem(page, decodeURIComponent(rest))
-        : has(page, "list")
-          ? drawList(page, query)
-          : drawEntrance(page));
+    if (!isOwn && (!shownPages.includes(page) || (rest === NEW && !has(page, "create")))) throw notForThisPerson();
+    drawn = await drawnOf({ text, address, page, rest, query });
   } catch (error) {
     if (!(error instanceof Refused)) throw error;
     drawn = [
