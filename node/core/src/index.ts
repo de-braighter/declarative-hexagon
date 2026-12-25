@@ -43,6 +43,8 @@ export {
   type Refusal,
   type Resource,
   type RuleBinding,
+  type RuleFacts,
+  RuleRejection,
   tracksRevision,
 } from "./resource.ts";
 export { type Bound, type CompileRules, compileNoRules, type RuleFiles, type Rules } from "./rules-port.ts";

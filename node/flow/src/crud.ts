@@ -2,22 +2,34 @@ import {
   type Json,
   type JsonObject,
   memberOf,
-  Operations,
   objectOfMembers,
   type Resource,
   textAt,
 } from "@de-braighter/hexagon-core";
-import { type Call, callOf, type IdCall, type ItemCall, type ListCall } from "./call.ts";
+import type { IdCall, ItemCall, ListCall } from "./call.ts";
 import { withExactMember } from "./exact-member.ts";
 import type { Part, Store } from "./part.ts";
-import { changedProblemOf, notFoundProblemOf } from "./problem.ts";
-import { isAccepted, onlyTagsOf } from "./tags.ts";
+import { notFoundProblemOf } from "./problem.ts";
+import { pinRevision, storedOf } from "./stored.ts";
 
-/** The use cases of CRUD for a resource: they give a new item its id and its first state, and keep what is read-only. */
-export const crudOf = (resource: Resource, driven: Store): Part => {
+/** What the use cases ask before they write a proposal: the hooks of the weave file, such as a rule. */
+export interface WriteChecks {
+  readonly create: (call: ItemCall) => void;
+  readonly update: (call: ItemCall) => void;
+}
+
+const NO_CHECKS: WriteChecks = { create: () => undefined, update: () => undefined };
+
+/**
+ * The use cases of CRUD for a resource: they give a new item its id and its first state, and keep what is
+ * read-only. The checks come where Java's hooks before the use case come: after the revision is pinned, before
+ * anything is read or changed.
+ */
+export const crudOf = (resource: Resource, driven: Store, checks: WriteChecks = NO_CHECKS): Part => {
   return {
     list: (call: ListCall) => driven.list(call),
     create: async (call: ItemCall) => {
+      checks.create(call);
       call.input = withFirstState(resource, withId(call.input));
       await driven.create(call);
     },
@@ -30,6 +42,7 @@ export const crudOf = (resource: Resource, driven: Store): Part => {
     update: async (call: ItemCall) => {
       const id = textAt(call.input, "id");
       await pinRevision(driven, call, id);
+      checks.update(call);
       const stored = await storedOf(driven, id);
       keepReadOnly(resource, call, stored);
       await driven.update(call);
@@ -44,34 +57,6 @@ export const crudOf = (resource: Resource, driven: Store): Part => {
       call.output = stored;
     },
   };
-};
-
-/** The item that the store holds under an id; there is none, the call ends with 404. */
-const storedOf = async (driven: Store, id: string): Promise<JsonObject> => {
-  const read: IdCall = callOf(Operations.read, id);
-  await driven.read(read);
-  if (read.output === undefined) {
-    throw notFoundProblemOf(id);
-  }
-  return read.output;
-};
-
-/**
- * Ends the call if the caller knows only an old version of the item. From here on the call stands for this one
- * version, also if the caller accepts any, so what is read next and what is written belong together.
- */
-const pinRevision = async (driven: Store, call: Call<unknown, unknown>, id: string): Promise<void> => {
-  if (call.expected === undefined) {
-    return;
-  }
-  const snapshot = await driven.snapshotOf(id);
-  if (snapshot === undefined) {
-    throw notFoundProblemOf(id);
-  }
-  if (!isAccepted(call.expected, snapshot.revision)) {
-    throw changedProblemOf();
-  }
-  call.expected = onlyTagsOf(snapshot.revision);
 };
 
 /** A driving adapter may bring the id along, as a message does. Otherwise the item gets a new one. */

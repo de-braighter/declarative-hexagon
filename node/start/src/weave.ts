@@ -5,7 +5,7 @@ import {
   type ReadApplication,
   type Resource,
 } from "@de-braighter/hexagon-core";
-import { crudOf, memoryStoreOf, type Part, type Store } from "@de-braighter/hexagon-flow";
+import { isRuleCheck, memoryStoreOf, type Part, type Store, useCasesOf } from "@de-braighter/hexagon-flow";
 import {
   type Broker,
   checkingStoreOf,
@@ -63,7 +63,7 @@ export const servedApplicationOf = async (
     schemaCheckOf: (schema) => checkOf(schema, Judged.body),
   };
   for (const resource of application.declarations.resources.values()) {
-    const useCases = useCasesOf(resource, stores.storeOf(resource), messaging);
+    const useCases = servedUseCasesOf(resource, stores.storeOf(resource), messaging);
     receiveMessages(resource, useCases, messaging);
     if (resource.http) {
       servedByPath.set(resource.path, { resource, adapter: restDelegateOf(resource, useCases) });
@@ -99,13 +99,13 @@ const storesOf = async (
   };
 };
 
-/** The use cases of CRUD over the store, and after them the messages that the resource sends. */
-const useCasesOf = (resource: Resource, kept: Store, messaging: Messaging): Part => {
+/** The use cases of CRUD and of the actions over the store, and after them the messages that the resource sends. */
+const servedUseCasesOf = (resource: Resource, kept: Store, messaging: Messaging): Part => {
   if (resource.send.size === 0) {
-    return crudOf(resource, kept);
+    return useCasesOf(resource, kept);
   }
   const store = checkingStoreOf(resource, kept, messaging);
-  return sendingOf(resource, crudOf(resource, store), messaging);
+  return sendingOf(resource, useCasesOf(resource, store), messaging);
 };
 
 const refusalsOf = (application: ReadApplication): readonly string[] => [
@@ -117,11 +117,35 @@ const refusalsOf = (application: ReadApplication): readonly string[] => [
 
 const resourceRefusalsOf = (resource: Resource): readonly string[] => [
   ...(isDefault(resource) ? [] : [`${resource.path}: parts other than rest, crud and sql`]),
-  ...(resource.actions.size > 0 ? [`${resource.path}: actions`] : []),
-  ...(resource.hookNames.size > 0 ? [`${resource.path}: hooks`] : []),
-  ...(resource.ruleBindings.size > 0 ? [`${resource.path}: rule bindings`] : []),
+  ...hookRefusalsOf(resource),
+  ...messageRefusalsOf(resource),
   ...nestedRefusalsOf(resource),
   ...formatRefusalsOf(resource),
+];
+
+/**
+ * The hooks that this build does not run yet: handwritten code, and a rule anywhere but before a create or an
+ * update in the use case, or one that reads the stored item, gives outputs or records its decisions.
+ */
+const hookRefusalsOf = (resource: Resource): readonly string[] =>
+  [...resource.hookNames]
+    .filter(
+      ([key, name]) =>
+        !isRuleCheck(resource, key, name) || resource.ruleBindings.get(name)?.isArchived === true,
+    )
+    .map(([key, name]) => `${resource.path}: the hook '${name}' at ${key}`);
+
+/**
+ * The actions that a message would start or that would send one, which the messages do not carry out yet: a
+ * resource that sends loses the actions of its use cases, and a message names only the writes of CRUD.
+ */
+const messageRefusalsOf = (resource: Resource): readonly string[] => [
+  ...(resource.actions.size > 0 && resource.send.size > 0
+    ? [`${resource.path}: actions of a resource that sends messages`]
+    : []),
+  ...[...resource.receive]
+    .filter(([, does]) => resource.actions.has(does))
+    .map(([address, does]) => `${resource.path}: the action '${does}' on a message of ${address}`),
 ];
 
 const isDefault = (resource: Resource): boolean =>

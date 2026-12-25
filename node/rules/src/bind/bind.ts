@@ -15,6 +15,7 @@ import { actionsBefore, pointsOf } from "./binding-points.ts";
 import { inputDescriptionsOf, outputPathsOf } from "./descriptions.ts";
 import { checkExamples } from "./examples.ts";
 import { isRequiredIn } from "./json-values.ts";
+import { judgeOf } from "./judge.ts";
 import { readsStored, storedPropertiesOf } from "./sources.ts";
 import { specificationOf } from "./specification.ts";
 import { checkFilled, earlierActionsOf } from "./stored-inputs.ts";
@@ -141,6 +142,8 @@ export const ruleBindingOf = (binding: BoundRule): RuleBinding => ({
   allow: binding.allow,
   paths: outputPathsOf(binding),
   ...(binding.refusal === undefined ? {} : { refusal: binding.refusal }),
+  isArchived: binding.archive !== undefined,
+  judge: judgeOf(binding),
 });
 
 /** The bindings of one resource, or the first problem, as Java's Rules.bind throws it. */

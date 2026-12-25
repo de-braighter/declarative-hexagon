@@ -15,6 +15,8 @@ export interface Part {
   update(call: ItemCall): Promise<void>;
   /** The output is the item that was deleted, if the part knows it. */
   delete(call: IdCall): Promise<void>;
+  /** An action of the contract, named by the operation; offered only by a part of a resource with actions. */
+  act?(call: IdCall): Promise<void>;
 }
 
 /** What a store keeps of one item beyond its values: the revision, which changes with every write. */

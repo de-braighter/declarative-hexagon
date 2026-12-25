@@ -1,0 +1,14 @@
+asyncapi: 3.0.0
+info: { title: Fx, version: 1.0.0 }
+channels:
+  sealAsked:
+    address: box.seal-asked
+    messages:
+      sealAsked:
+        payload:
+          type: object
+          required: [id]
+          properties:
+            id: { type: string }
+operations:
+  receiveSealAsked: { action: receive, channel: { $ref: "#/channels/sealAsked" } }
