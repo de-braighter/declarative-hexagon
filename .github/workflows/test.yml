@@ -13,11 +13,16 @@ concurrency:
   cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 jobs:
-  # The protection of main refers to this name.
-  test:
+  # The Java suites of both builds take about 23 minutes in a row, so shards run them side by side.
+  # Each shard runs the test classes that tools/test_shards.py gives it, on a machine of its own.
+  java:
+    name: java (${{ matrix.shard }} of ${{ strategy.job-total }})
     runs-on: ubuntu-latest
-    # The suites of both builds over HTTP and in a browser take about 20 minutes on this machine.
-    timeout-minutes: 30
+    timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      matrix:
+        shard: [1, 2, 3, 4]
     # The tests that need PostgreSQL run only where they find one.
     services:
       postgres:
@@ -44,8 +49,33 @@ jobs:
           cache-dependency-path: node/package-lock.json
       - run: npm ci
         working-directory: node
-      - run: mvn --batch-mode verify
-        working-directory: java
+      - name: mvn verify (the classes of this shard)
+        run: |
+          classes=$(python3 tools/test_shards.py list ${{ strategy.job-total }} ${{ matrix.shard }})
+          cd java && mvn --batch-mode verify -Dtest="$classes" -Dsurefire.failIfNoSpecifiedTests=false
+      - uses: actions/upload-artifact@v6
+        if: always()
+        with:
+          name: surefire-${{ matrix.shard }}
+          path: java/*/target/surefire-reports/TEST-*.xml
+          if-no-files-found: ignore
+          retention-days: 7
+
+  # The protection of main refers to this name. It passes only when every shard passed
+  # and every test class ran in exactly one of them, so no test is lost to the split.
+  test:
+    needs: java
+    if: always()
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - run: test "${{ needs.java.result }}" = success
+      - uses: actions/checkout@v7
+      - uses: actions/download-artifact@v7
+        with:
+          pattern: surefire-*
+          path: reports
+      - run: python3 tools/test_shards.py check reports
 
   node:
     runs-on: ubuntu-latest
