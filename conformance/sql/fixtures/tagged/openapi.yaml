@@ -1,0 +1,50 @@
+openapi: 3.1.0
+info: { title: Tagged things, version: 1.0.0 }
+
+paths:
+  /things:
+    get:
+      parameters:
+        - { name: q, in: query, schema: { type: string } }
+        - { name: sort, in: query, schema: { type: string, enum: [name, -name, size, -size] } }
+        - { name: limit, in: query, schema: { type: integer, minimum: 0 } }
+        - { name: offset, in: query, schema: { type: integer, minimum: 0 } }
+      responses:
+        "200":
+          description: OK
+          headers: { X-Total-Count: { schema: { type: integer } } }
+          content: { application/json: { schema: { type: array, items: { $ref: "#/components/schemas/Thing" } } } }
+    post:
+      requestBody: { $ref: "#/components/requestBodies/Thing" }
+      responses: { "201": { $ref: "#/components/responses/Thing" } }
+  /things/{id}:
+    parameters: [ { name: id, in: path, required: true, schema: { type: string } } ]
+    get: { responses: { "200": { $ref: "#/components/responses/ReadThing" } } }
+    put:
+      parameters: [ { $ref: "#/components/parameters/ifMatch" } ]
+      requestBody: { $ref: "#/components/requestBodies/Thing" }
+      responses: { "200": { $ref: "#/components/responses/Thing" } }
+    delete:
+      parameters: [ { $ref: "#/components/parameters/ifMatch" } ]
+      responses: { "204": { description: Deleted } }
+
+components:
+  parameters:
+    ifMatch: { name: If-Match, in: header, required: true, schema: { type: string } }
+  schemas:
+    Thing:
+      type: object
+      required: [id, name]
+      properties:
+        id: { type: string, readOnly: true }
+        name: { type: string, minLength: 1 }
+        size: { type: integer }
+        weight: { type: number }
+  requestBodies:
+    Thing: { required: true, content: { application/json: { schema: { $ref: "#/components/schemas/Thing" } } } }
+  responses:
+    Thing: { description: OK, content: { application/json: { schema: { $ref: "#/components/schemas/Thing" } } } }
+    ReadThing:
+      description: OK
+      headers: { ETag: { schema: { type: string } } }
+      content: { application/json: { schema: { $ref: "#/components/schemas/Thing" } } }

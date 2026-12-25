@@ -1,0 +1,199 @@
+{
+  "about": "What each build makes of the environment's DATABASE_URL, DATABASE_USER and DATABASE_PASSWORD before it opens a database. The answer is the kind of the database or the words of the refusal. A member node names an answer of the Node.js build that differs, as the README says why.",
+  "cases": [
+    {
+      "name": "no address keeps the data in memory",
+      "environment": {},
+      "answer": "memory"
+    },
+    {
+      "name": "a blank address keeps the data in memory",
+      "environment": {
+        "DATABASE_URL": " \t　"
+      },
+      "answer": "memory"
+    },
+    {
+      "name": "a space that does not break is no blank",
+      "environment": {
+        "DATABASE_URL": " "
+      },
+      "answer": "refused: DATABASE_URL must start with jdbc:h2:file: or jdbc:postgresql:, or be the word memory"
+    },
+    {
+      "name": "the word memory",
+      "environment": {
+        "DATABASE_URL": "memory"
+      },
+      "answer": "memory"
+    },
+    {
+      "name": "a database of H2 in memory",
+      "environment": {
+        "DATABASE_URL": "jdbc:h2:mem:other"
+      },
+      "answer": "memory"
+    },
+    {
+      "name": "a user without an address",
+      "environment": {
+        "DATABASE_USER": "hexagon"
+      },
+      "answer": "refused: There are settings for a database, but DATABASE_URL is missing"
+    },
+    {
+      "name": "an empty password without an address",
+      "environment": {
+        "DATABASE_PASSWORD": ""
+      },
+      "answer": "refused: There are settings for a database, but DATABASE_URL is missing"
+    },
+    {
+      "name": "an address of another database",
+      "environment": {
+        "DATABASE_URL": "jdbc:mysql://host/name"
+      },
+      "answer": "refused: DATABASE_URL must start with jdbc:h2:file: or jdbc:postgresql:, or be the word memory"
+    },
+    {
+      "name": "a word in another case",
+      "environment": {
+        "DATABASE_URL": "Memory"
+      },
+      "answer": "refused: DATABASE_URL must start with jdbc:h2:file: or jdbc:postgresql:, or be the word memory"
+    },
+    {
+      "name": "a user before the host",
+      "environment": {
+        "DATABASE_URL": "jdbc:postgresql://someone:secret@host/name"
+      },
+      "answer": "refused: DATABASE_URL must not hold a user before the host. Name them in DATABASE_USER and DATABASE_PASSWORD"
+    },
+    {
+      "name": "a sign @ after the settings start is no user",
+      "environment": {
+        "DATABASE_URL": "jdbc:postgresql://host/name?ApplicationName=a@b"
+      },
+      "answer": "postgresql host=host port=5432 database=name schema=- tls=prefer user=-"
+    },
+    {
+      "name": "a database of PostgreSQL",
+      "environment": {
+        "DATABASE_URL": "jdbc:postgresql://host:5433/name?currentSchema=shop",
+        "DATABASE_USER": "hexagon",
+        "DATABASE_PASSWORD": "secret"
+      },
+      "answer": "postgresql host=host port=5433 database=name schema=shop tls=prefer user=hexagon"
+    },
+    {
+      "name": "a database of PostgreSQL on this machine",
+      "environment": {
+        "DATABASE_URL": "jdbc:postgresql:name"
+      },
+      "answer": "postgresql host=localhost port=5432 database=name schema=- tls=prefer user=-"
+    },
+    {
+      "name": "a file with settings",
+      "environment": {
+        "DATABASE_URL": "jdbc:h2:file:./data;MODE=PostgreSQL"
+      },
+      "answer": "refused: DATABASE_URL must be the path of a file only, without settings after a semicolon"
+    },
+    {
+      "name": "a file of H2",
+      "environment": {
+        "DATABASE_URL": "jdbc:h2:file:./data"
+      },
+      "answer": "file",
+      "node": "refused: DATABASE_URL names a file of H2, which the Node.js build cannot open. Name a database of PostgreSQL, or write DATABASE_URL=memory"
+    },
+    {
+      "name": "a setting of the driver that Node.js does not read",
+      "environment": {
+        "DATABASE_URL": "jdbc:postgresql://host/name?tcpKeepAlive=true"
+      },
+      "answer": "postgresql host=host port=5432 database=name schema=- tls=prefer user=-",
+      "node": "refused: DATABASE_URL names the setting 'tcpKeepAlive', which the Node.js build does not read"
+    },
+    {
+      "name": "a port past the last port",
+      "environment": {
+        "DATABASE_URL": "jdbc:postgresql://host:99999/name"
+      },
+      "answer": "refused: DATABASE_URL is no address that the driver of PostgreSQL understands. It looks like jdbc:postgresql://host/name"
+    },
+    {
+      "name": "a schema in capitals is handed on as it is written",
+      "environment": {
+        "DATABASE_URL": "jdbc:postgresql://host/name?currentSchema=Shop,Public"
+      },
+      "answer": "postgresql host=host port=5432 database=name schema=Shop,Public tls=prefer user=-"
+    },
+    {
+      "name": "a plus stands for a space",
+      "environment": {
+        "DATABASE_URL": "jdbc:postgresql://host/a+b?currentSchema=c+d%2Be",
+        "DATABASE_USER": "x+y"
+      },
+      "answer": "postgresql host=host port=5432 database=a b schema=c d+e tls=prefer user=x+y"
+    },
+    {
+      "name": "ssl without a value asks for a checked server",
+      "environment": {
+        "DATABASE_URL": "jdbc:postgresql://host/name?ssl"
+      },
+      "answer": "postgresql host=host port=5432 database=name schema=- tls=verify-full user=-"
+    },
+    {
+      "name": "ssl=true asks for a checked server",
+      "environment": {
+        "DATABASE_URL": "jdbc:postgresql://host/name?ssl=true"
+      },
+      "answer": "postgresql host=host port=5432 database=name schema=- tls=verify-full user=-"
+    },
+    {
+      "name": "ssl=false still prefers TLS",
+      "environment": {
+        "DATABASE_URL": "jdbc:postgresql://host/name?ssl=false"
+      },
+      "answer": "postgresql host=host port=5432 database=name schema=- tls=prefer user=-"
+    },
+    {
+      "name": "an sslmode beside ssl decides",
+      "environment": {
+        "DATABASE_URL": "jdbc:postgresql://host/name?ssl=true&sslmode=require"
+      },
+      "answer": "postgresql host=host port=5432 database=name schema=- tls=require user=-"
+    },
+    {
+      "name": "an sslmode that the driver does not know",
+      "environment": {
+        "DATABASE_URL": "jdbc:postgresql://host/name?sslmode=sometimes"
+      },
+      "answer": "refused: Invalid sslmode value: sometimes",
+      "node": "refused: DATABASE_URL names the sslmode 'sometimes', which the driver of PostgreSQL does not know"
+    },
+    {
+      "name": "a user in the settings",
+      "environment": {
+        "DATABASE_URL": "jdbc:postgresql://host/name?user=hexagon"
+      },
+      "answer": "postgresql host=host port=5432 database=name schema=- tls=prefer user=hexagon"
+    },
+    {
+      "name": "DATABASE_USER wins over a user in the settings",
+      "environment": {
+        "DATABASE_URL": "jdbc:postgresql://host/name?user=hexagon",
+        "DATABASE_USER": "other"
+      },
+      "answer": "postgresql host=host port=5432 database=name schema=- tls=prefer user=other"
+    },
+    {
+      "name": "an address with a broken escape",
+      "environment": {
+        "DATABASE_URL": "jdbc:postgresql://host/name?currentSchema=%zz"
+      },
+      "answer": "refused: DATABASE_URL is no address that the driver of PostgreSQL understands. It looks like jdbc:postgresql://host/name"
+    }
+  ]
+}

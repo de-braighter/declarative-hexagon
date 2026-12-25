@@ -1,0 +1,18 @@
+{
+  "name": "@de-braighter/hexagon-sql",
+  "private": true,
+  "description": "Driven adapter: the items of each resource in a table of PostgreSQL, as the Java build keeps them.",
+  "license": "Apache-2.0",
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "dependencies": {
+    "@de-braighter/hexagon-core": "*",
+    "@de-braighter/hexagon-flow": "*",
+    "pg": "8.23.1"
+  },
+  "devDependencies": {
+    "@types/pg": "8.23.1"
+  }
+}
