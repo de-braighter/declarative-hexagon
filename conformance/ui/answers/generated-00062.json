@@ -1,4 +1,4 @@
 {
-  "files" : [ "/ui/", "/ui/app.json", "/ui/fields.js", "/ui/person.json", "/ui/ui.css", "/ui/ui.js" ],
+  "files" : [ "/ui/", "/ui/app.json", "/ui/fields.js", "/ui/layout.js", "/ui/person.json", "/ui/ui.css", "/ui/ui.js" ],
   "problems" : [ "ui: $.pages./contracts.list[2]: must be at least 1 characters long", "ui: /contracts: list: the contract has no property '-'", "ui: /contracts: list: the contract has no property ''" ]
 }

@@ -1,4 +1,5 @@
 // Values, forms and requests. Knows the view of the application, but no page.
+import { followWhen, groupsOf, tonedOf } from "./layout.js";
 
 /** Text goes into the page as text only, so nothing that somebody has typed can become markup. */
 export const element = (tag, attributes = {}, ...children) => {
@@ -131,6 +132,7 @@ export const textsOf = (app) => {
     if (value === undefined || value === null) return "–";
     if (typeof value === "boolean") return value ? "Yes" : "No";
     if (field.fields && Array.isArray(value)) return String(value.length);
+    if (field.tones) return tonedOf(field, value, written(value));
     if (!field.from || typeof value === "object") return written(value);
     const key = `${field.from}/${value}`;
     if (!names.has(key)) names.set(key, nameOf(app, field, value));
@@ -492,7 +494,7 @@ export const tableOf = async (field, value, text) =>
  * @param values what the fields begin with, if there is an item or a search already
  * @param renew what to do for the latest state of the item
  */
-export const formOf = async ({ app, fields, values, verb, submit, renew, search = false, tools = [] }) => {
+export const formOf = async ({ app, fields, values, verb, submit, renew, search = false, tools = [], sections, beside = [] }) => {
   const parts = await Promise.all(
     fields
       .filter(canEnter)
@@ -533,9 +535,22 @@ export const formOf = async ({ app, fields, values, verb, submit, renew, search 
   const form = element(
     "form",
     { novalidate: true, class: search ? "search" : undefined, role: search ? "search" : undefined, onsubmit },
-    parts.map(({ shown }) => shown),
+    arranged([...parts, ...beside], sections),
     general,
     element("div", { class: "tools" }, element("button", { class: search ? undefined : "main" }, verb), tools),
   );
+  followWhen(form, parts, (name) => values?.[name]);
   return form;
+};
+
+/** The parts of a form, and what stands beside them, in the groups of the sections, each named group a fieldset. */
+const arranged = (parts, sections) => {
+  if (!sections) return parts.map(({ shown }) => shown);
+  const partOfField = new Map(parts.map((part) => [part.field, part]));
+  return groupsOf(sections, parts.map(({ field }) => field)).flatMap(({ title, fields }) => {
+    const shown = fields.map((field) => partOfField.get(field).shown);
+    return title === undefined
+      ? shown
+      : element("fieldset", { class: "section" }, element("legend", {}, title), shown);
+  });
 };

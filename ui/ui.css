@@ -10,6 +10,10 @@
 * {
   box-sizing: border-box;
 }
+/* A field that shows only for some values is hidden by the attribute, whatever its own display. */
+[hidden] {
+  display: none !important;
+}
 body {
   margin: 0;
   font:
@@ -289,4 +293,36 @@ dialog::backdrop {
   dd {
     margin-bottom: 12px;
   }
+}
+
+/* A value of a choice with a tone. The words stay readable in both schemes, and the tone is never the only sign. */
+.badge {
+  border-radius: 1em;
+  padding: 0.1em 0.6em;
+  background: var(--tone);
+}
+.tone-neutral {
+  --tone: light-dark(#e5e7eb, #374151);
+}
+.tone-info {
+  --tone: light-dark(#dbeafe, #1e3a5f);
+}
+.tone-success {
+  --tone: light-dark(#dcfce7, #14532d);
+}
+.tone-warning {
+  --tone: light-dark(#fef3c7, #713f12);
+}
+.tone-danger {
+  --tone: light-dark(#fee2e2, #7f1d1d);
+}
+fieldset.section {
+  border: 0;
+  padding: 0;
+  margin: 0 0 16px;
+}
+fieldset.section > legend {
+  padding: 0;
+  font-size: 1.25rem;
+  font-weight: bold;
 }

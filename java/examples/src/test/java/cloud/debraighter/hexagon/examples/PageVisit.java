@@ -358,6 +358,8 @@ final class PageVisit implements Scenarios.Way {
       for (var input : step.with().properties()) {
         JsonNode field = named(fields, input.getKey());
         JsonNode value = Scenarios.value(input.getValue(), ids::get);
+        // A field that shows only for other values is not there for a person, and the page sends it as it is.
+        if (field.has("when") && control(part(tab), "", field) == null) continue;
         boolean entered = field.has("fields") ? enterList(tab, field, value) : enter(tab, part(tab), "", field, value);
         if (!entered) {
           expect(step.refused() == 400, "the page does not offer " + value + " for " + field.get("label").asText());

@@ -12,7 +12,7 @@ const CASES = join(ROOT, "conformance/ui");
 const jsonOf = (file: string): unknown => JSON.parse(readFileSync(file, "utf8"));
 
 const casesOf = (): readonly UiCase[] =>
-  ["cases.json", "generated.json"]
+  ["cases.json", "generated.json", "layout.json"]
     .map((file) => join(CASES, file))
     .filter((file) => existsSync(file))
     // The cases are files of this repository, which the Java build reads the same way.

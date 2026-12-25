@@ -1,0 +1,4 @@
+{
+  "files" : [ "/ui/", "/ui/app.json", "/ui/fields.js", "/ui/layout.js", "/ui/person.json", "/ui/ui.css", "/ui/ui.js" ],
+  "problems" : [ "ui: $.pages./contracts.sections[1].fields: must have at least 1 items but found 0", "ui: $.pages./contracts.sections[1].title: must be at least 1 characters long" ]
+}

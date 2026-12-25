@@ -1,0 +1,33 @@
+# yaml-language-server: $schema=../../../../schema/weave.schema.json
+openapi: openapi.yaml
+rules: rules.yaml
+
+resources:
+  /orders:
+    state: status
+    actions:
+      reject: { from: SUBMITTED, to: REJECTED, set: { rejectionReason: reason } }
+    hooks:
+      usecase.beforeCreate: place
+      usecase.beforeUpdate: change
+      usecase.beforeReject: wellFounded
+    ruleBindings:
+      place:
+        rule: placed
+        inputs: { lines: proposed.lines, deliveryType: proposed.deliveryType, feeConfirmed: proposed.feeConfirmed }
+        allow: allowed
+        store: { total: total }
+        refusal: { property: feeConfirmed, message: Please confirm the fee of the express delivery }
+      change:
+        rule: changed
+        inputs: { lines: proposed.lines, deliveryType: proposed.deliveryType, feeConfirmed: proposed.feeConfirmed, status: stored.status }
+        allow: allowed
+        store: { total: total }
+        refusal: { message: "Only a submitted order can change, and an express delivery needs the confirmation of its fee" }
+      wellFounded:
+        rule: wellFounded
+        inputs: { orderTotal: stored.total, reason: input.reason }
+        refusal: { property: reason, message: An order of 1000 or more needs a reason of at least 20 characters }
+        checks:
+          - { stored: { total: 999.99 }, input: { reason: Too much }, allowed: true, outputs: {} }
+          - { stored: { total: 1000 }, input: { reason: Too much }, allowed: false }

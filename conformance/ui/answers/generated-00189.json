@@ -1,4 +1,4 @@
 {
-  "files" : [ "/ui/", "/ui/app.json", "/ui/fields.js", "/ui/person.json", "/ui/ui.css", "/ui/ui.js" ],
+  "files" : [ "/ui/", "/ui/app.json", "/ui/fields.js", "/ui/layout.js", "/ui/person.json", "/ui/ui.css", "/ui/ui.js" ],
   "problems" : [ "ui: $.pages./tasks.fields.日本.fields.x\u0000y.from: does not match the regex pattern ^/", "ui: $.pages./tasks.fields.日本.fields.x\u0000y: property 'colour' is not defined in the schema and the schema does not allow additional properties", "ui: $.pages./tasks.fields.日本: has a missing property 'from' which is dependent required because 'show' is present", "ui: $.pages./tasks: property 'colour' is not defined in the schema and the schema does not allow additional properties", "ui: /tasks: fields: the contract has no property '日本'" ]
 }

@@ -1,0 +1,4 @@
+{
+  "files" : [ "/ui/", "/ui/app.json", "/ui/fields.js", "/ui/layout.js", "/ui/person.json", "/ui/ui.css", "/ui/ui.js" ],
+  "problems" : [ "ui: $.pages./tasks.fields.status.when.colour[2]: integer found, string expected", "ui: $.pages./tasks.sections[0]: required property 'fields' not found", "ui: /tasks: fields: status: when: the contract has no property 'colour'" ]
+}

@@ -12,6 +12,7 @@ import type { Drawing, ViewObject } from "./drawing.ts";
 import { fieldOf } from "./field.ts";
 import { fieldsOf } from "./fields.ts";
 import { javaIntAt } from "./java-int.ts";
+import { addSections } from "./layout.ts";
 import { memberAt, textOr, valueInPlace, visitedValuesOf } from "./node-text.ts";
 import { wordsOf } from "./words.ts";
 
@@ -40,8 +41,10 @@ export const pageOf = (drawing: Drawing, resource: Resource, own: Json | undefin
     schema: resource.schema,
     own: memberAt(own, "fields"),
     without: "id",
+    item: resource.properties,
   });
   page.list = listOf(drawing, where, resource, own);
+  addSections(drawing, where, own, resource.properties, page);
   page.search = searchOf(drawing, where, resource, own);
   const limit = resource.parameters.get(SearchParameter.limit);
   if (PAGING.every((name) => resource.parameters.has(name))) {

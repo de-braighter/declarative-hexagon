@@ -1,0 +1,1405 @@
+{
+  "seed": 20261225,
+  "cases": [
+    {
+      "name": "layout-000",
+      "input": {
+        "weave": "conformance/ui/fixtures/orders/weave.yaml",
+        "ui": "{\"pages\": {\"/orders\": {\"sections\": [{\"title\": \"Head\", \"fields\": [\"feeConfirmed\", \"total\"]}, {\"title\": \"Ä\", \"fields\": [\"customer\", \"rejectionReason\", \"lines\"]}], \"fields\": {\"rejectionReason\": {}, \"feeConfirmed\": {\"when\": {\"status\": 2.5}}}}}}"
+      }
+    },
+    {
+      "name": "layout-001",
+      "input": {
+        "weave": "example/tasks/weave.yaml",
+        "ui": "{\"pages\": {\"/tasks\": {\"fields\": {\"status\": {}}}}}"
+      }
+    },
+    {
+      "name": "layout-002",
+      "input": {
+        "weave": "example/shop/weave.yaml",
+        "ui": "{\"pages\": {\"/contracts\": {\"fields\": {\"months\": {}, \"title\": {}}}}}"
+      }
+    },
+    {
+      "name": "layout-003",
+      "input": {
+        "weave": "conformance/ui/fixtures/baskets/weave.yaml",
+        "ui": "{\"pages\": {\"/baskets\": {\"sections\": [{\"title\": \"Head\", \"fields\": [\"address\", \"gifts\", \"title\"]}, {\"title\": \"Lines\", \"fields\": [\"lines\", \"tags\"]}], \"fields\": {\"address\": {}, \"gifts\": {}}}}}"
+      }
+    },
+    {
+      "name": "layout-004",
+      "input": {
+        "weave": "conformance/ui/fixtures/baskets/weave.yaml",
+        "ui": "{\"pages\": {\"/baskets\": {\"sections\": [{\"title\": \"Lines\", \"fields\": [\"title\"]}, {\"title\": \"Ä\", \"fields\": [\"lines\", \"tags\"]}, {\"title\": \"Head\", \"fields\": [\"address\", \"gifts\"]}], \"fields\": {\"address\": {}, \"tags\": {}}}}}"
+      }
+    },
+    {
+      "name": "layout-005",
+      "input": {
+        "weave": "conformance/ui/fixtures/orders/weave.yaml",
+        "ui": "{\"pages\": {\"/orders\": {\"fields\": {\"total\": {\"when\": {\"deliveryType\": [\"1\", \"EXPRESS\"]}}, \"currency\": {}}}}}"
+      }
+    },
+    {
+      "name": "layout-006",
+      "input": {
+        "weave": "example/shop/weave.yaml",
+        "ui": "{\"pages\": {\"/customers\": {\"fields\": {\"email\": {}, \"name\": {}}}}}"
+      }
+    },
+    {
+      "name": "layout-007",
+      "input": {
+        "weave": "conformance/ui/fixtures/baskets/weave.yaml",
+        "ui": "{\"pages\": {\"/baskets\": {\"fields\": {\"tags\": {}, \"lines\": {}, \"address\": {}}}}}"
+      }
+    },
+    {
+      "name": "layout-008",
+      "input": {
+        "weave": "conformance/ui/fixtures/orders/weave.yaml",
+        "ui": "{\"pages\": {\"/orders\": {\"sections\": [{\"title\": \"Ä\", \"fields\": [\"feeConfirmed\"]}, {\"title\": \"Ä\", \"fields\": [\"lines\", \"customer\"]}], \"fields\": {\"total\": {\"when\": {\"currency\": [\"EUR\"], \"x\": [\"y\"]}}, \"deliveryType\": {\"tones\": {\"STANDARD\": \"neutral\"}}, \"lines\": {\"when\": {\"currency\": [\"EUR\"]}}}}}}"
+      }
+    },
+    {
+      "name": "layout-009",
+      "input": {
+        "weave": "example/shop/weave.yaml",
+        "ui": "{\"pages\": {\"/currencies\": {\"sections\": [{\"title\": \"Ä\", \"fields\": [\"name\"]}], \"fields\": {\"name\": {}}}}}"
+      }
+    },
+    {
+      "name": "layout-010",
+      "input": {
+        "weave": "example/shop/weave.yaml",
+        "ui": "{\"pages\": {\"/contracts\": {\"fields\": {\"title\": {}, \"months\": {}}}}}"
+      }
+    },
+    {
+      "name": "layout-011",
+      "input": {
+        "weave": "example/tasks/weave.yaml",
+        "ui": "{\"pages\": {\"/tasks\": {\"fields\": {\"title\": {}}}}}"
+      }
+    },
+    {
+      "name": "layout-012",
+      "input": {
+        "weave": "example/tasks/weave.yaml",
+        "ui": "{\"pages\": {\"/tasks\": {\"fields\": {\"status\": {\"tones\": {\"done\": \"warning\"}, \"when\": {\"title\": [\"colour\", null]}}, \"title\": {}}}}}"
+      }
+    },
+    {
+      "name": "layout-013",
+      "input": {
+        "weave": "conformance/ui/fixtures/baskets/weave.yaml",
+        "ui": "{\"pages\": {\"/baskets\": {\"sections\": [{\"title\": \"Lines\", \"fields\": [\"address\"]}, {\"title\": \"Ä\", \"fields\": [\"lines\"]}, {\"title\": \"Head\", \"fields\": [\"title\", \"gifts\", \"tags\"]}], \"fields\": {\"address\": {}, \"gifts\": {}}}}}"
+      }
+    },
+    {
+      "name": "layout-014",
+      "input": {
+        "weave": "conformance/ui/fixtures/orders/weave.yaml",
+        "ui": "{\"pages\": {\"/orders\": {\"sections\": [{\"title\": \"Ä\", \"fields\": [\"total\", \"feeConfirmed\"]}, {\"title\": \"Head\", \"fields\": [\"deliveryType\", \"lines\", \"customer\"]}, {\"title\": \"Ä\", \"fields\": [\"status\"]}], \"fields\": {\"currency\": {\"tones\": {\"EUR\": \"warning\"}, \"when\": {\"status\": [\"REJECTED\", \"SUBMITTED\"]}}, \"deliveryType\": {\"tones\": {\"STANDARD\": \"success\"}}}}}}"
+      }
+    },
+    {
+      "name": "layout-015",
+      "input": {
+        "weave": "example/tasks/weave.yaml",
+        "ui": "{\"pages\": {\"/tasks\": {\"fields\": {\"title\": {\"when\": {\"status\": [\"done\", \"open\"]}}, \"status\": {\"tones\": {\"done\": \"neutral\"}}}}}}"
+      }
+    },
+    {
+      "name": "layout-016",
+      "input": {
+        "weave": "example/tasks/weave.yaml",
+        "ui": "{\"pages\": {\"/tasks\": {\"fields\": {\"title\": {\"when\": {\"status\": [\"done\", \"open\"]}}}}}}"
+      }
+    },
+    {
+      "name": "layout-017",
+      "input": {
+        "weave": "conformance/ui/fixtures/orders/weave.yaml",
+        "ui": "{\"pages\": {\"/orders\": {\"sections\": [{\"title\": \"Lines\", \"fields\": [\"feeConfirmed\"]}], \"fields\": {\"rejectionReason\": {\"when\": {\"null\": [1, []]}}, \"customer\": {\"when\": {\"deliveryType\": [\"EXPRESS\", \"STANDARD\"]}}}}}}"
+      }
+    },
+    {
+      "name": "layout-018",
+      "input": {
+        "weave": "example/tasks/weave.yaml",
+        "ui": "{\"pages\": {\"/tasks\": {\"sections\": [{\"title\": \"Head\", \"fields\": [\"title\"]}], \"fields\": {\"title\": {}}}}}"
+      }
+    },
+    {
+      "name": "layout-019",
+      "input": {
+        "weave": "conformance/ui/fixtures/orders/weave.yaml",
+        "ui": "{\"pages\": {\"/orders\": {\"sections\": [{\"title\": \"Ä\", \"fields\": [\"total\"]}, {\"title\": \"Lines\", \"fields\": [\"deliveryType\"]}, {\"title\": \"Head\", \"fields\": [\"lines\", \"rejectionReason\"]}], \"fields\": {\"customer\": {\"when\": {\"currency\": [\"CHF\", \"EUR\"]}}, \"rejectionReason\": {}, \"status\": {\"tones\": {\"SUBMITTED\": \"warning\", \"REJECTED\": \"danger\"}, \"when\": {\"deliveryType\": [\"1\", \"EXPRESS\"]}}}}}}"
+      }
+    },
+    {
+      "name": "layout-020",
+      "input": {
+        "weave": "conformance/ui/fixtures/orders/weave.yaml",
+        "ui": "{\"pages\": {\"/orders\": {\"sections\": [{\"title\": \"Ä\", \"fields\": [\"deliveryType\", \"rejectionReason\"]}, {\"title\": \"Lines\", \"fields\": [\"currency\"]}, {\"title\": \"Head\", \"fields\": [\"status\"]}], \"fields\": {\"feeConfirmed\": {}, \"rejectionReason\": {}}}}}"
+      }
+    },
+    {
+      "name": "layout-021",
+      "input": {
+        "weave": "example/tasks/weave.yaml",
+        "ui": "{\"pages\": {\"/tasks\": {\"sections\": [{\"title\": \"Ä\"}], \"fields\": {\"title\": {\"when\": {\"status\": [\"done\", \"open\"]}}, \"status\": {\"tones\": {\"open\": \"success\", \"done\": \"danger\"}, \"when\": {\"colour\": [\"1\", \"ß\", 1]}}}}}}"
+      }
+    },
+    {
+      "name": "layout-022",
+      "input": {
+        "weave": "example/shop/weave.yaml",
+        "ui": "{\"pages\": {\"/customers\": {\"fields\": {\"email\": {}}}}}"
+      }
+    },
+    {
+      "name": "layout-023",
+      "input": {
+        "weave": "example/shop/weave.yaml",
+        "ui": "{\"pages\": {\"/currencies\": {\"fields\": {\"name\": {}}}}}"
+      }
+    },
+    {
+      "name": "layout-024",
+      "input": {
+        "weave": "conformance/ui/fixtures/baskets/weave.yaml",
+        "ui": "{\"pages\": {\"/baskets\": {\"sections\": [{\"title\": \"Lines\", \"fields\": [\"lines\", \"tags\", \"gifts\"]}], \"fields\": {\"colour\": {}, \"tags\": {}}}}}"
+      }
+    },
+    {
+      "name": "layout-025",
+      "input": {
+        "weave": "conformance/ui/fixtures/orders/weave.yaml",
+        "ui": "{\"pages\": {\"/orders\": {\"fields\": {\"feeConfirmed\": {\"when\": {\"deliveryType\": [\"EXPRESS\", \"STANDARD\"]}}, \"deliveryType\": {\"tones\": {\"EXPRESS\": \"neutral\", \"STANDARD\": \"warning\"}, \"when\": {\"status\": [\"REJECTED\", \"SUBMITTED\", \"true\"]}}, \"status\": {}, \"lines\": {\"when\": {\"currency\": [\"CHF\", \"EUR\"]}}}}}}"
+      }
+    },
+    {
+      "name": "layout-026",
+      "input": {
+        "weave": "conformance/ui/fixtures/orders/weave.yaml",
+        "ui": "{\"pages\": {\"/orders\": {\"sections\": [{\"title\": \"Ä\", \"fields\": [\"rejectionReason\", \"total\"]}, {\"title\": \"Ä\", \"fields\": [\"status\"]}, {\"title\": \"Lines\", \"fields\": [\"feeConfirmed\"]}], \"fields\": {\"lines\": {}}}}}"
+      }
+    },
+    {
+      "name": "layout-027",
+      "input": {
+        "weave": "conformance/ui/fixtures/baskets/weave.yaml",
+        "ui": "{\"pages\": {\"/baskets\": {\"fields\": {\"colour\": {}, \"gifts\": {\"fields\": {\"name\": {\"when\": {}}}}}}}}"
+      }
+    },
+    {
+      "name": "layout-028",
+      "input": {
+        "weave": "example/shop/weave.yaml",
+        "ui": "{\"pages\": {\"/customers\": {\"sections\": [{\"title\": \"Lines\", \"fields\": [\"name\", \"email\"]}, {\"title\": \"Head\", \"fields\": []}, {\"title\": \"Head\", \"fields\": [\"id\"]}], \"fields\": {\"email\": {}}}}}"
+      }
+    },
+    {
+      "name": "layout-029",
+      "input": {
+        "weave": "example/tasks/weave.yaml",
+        "ui": "{\"pages\": {\"/tasks\": {\"fields\": {\"status\": {\"when\": {\"status\": [\"done\"]}}}}}}"
+      }
+    },
+    {
+      "name": "layout-030",
+      "input": {
+        "weave": "conformance/ui/fixtures/baskets/weave.yaml",
+        "ui": "{\"pages\": {\"/baskets\": {\"fields\": {\"tags\": {\"tones\": {\"2.5\": \"danger\", \"id\": \"warning\"}}, \"lines\": {\"fields\": {\"urgent\": {\"when\": {\"gifts\": [\"colour\"]}}, \"quantity\": {\"when\": {\"lines\": [\"1\"]}}}}}}}}"
+      }
+    },
+    {
+      "name": "layout-031",
+      "input": {
+        "weave": "example/shop/weave.yaml",
+        "ui": "{\"pages\": {\"/claims\": {\"fields\": {\"text\": {}, \"note\": {}}}}}"
+      }
+    },
+    {
+      "name": "layout-032",
+      "input": {
+        "weave": "conformance/ui/fixtures/orders/weave.yaml",
+        "ui": "{\"pages\": {\"/orders\": {\"fields\": {\"deliveryType\": {\"tones\": {\"EXPRESS\": \"warning\", \"STANDARD\": \"warning\"}}, \"currency\": {\"tones\": {\"CHF\": \"warning\", \"EUR\": \"neutral\"}}, \"feeConfirmed\": {\"when\": {\"currency\": [\"CHF\", \"EUR\"]}}}}}}"
+      }
+    },
+    {
+      "name": "layout-033",
+      "input": {
+        "weave": "example/shop/weave.yaml",
+        "ui": "{\"pages\": {\"/articles\": {\"fields\": {\"label\": {}, \"available\": {}}}}}"
+      }
+    },
+    {
+      "name": "layout-034",
+      "input": {
+        "weave": "conformance/ui/fixtures/orders/weave.yaml",
+        "ui": "{\"pages\": {\"/orders\": {\"fields\": {\"total\": {}, \"status\": {\"tones\": {\"REJECTED\": \"danger\"}, \"when\": {\"deliveryType\": [\"EXPRESS\"]}}, \"lines\": {}, \"currency\": {\"tones\": {\"EUR\": \"neutral\"}}}}}}"
+      }
+    },
+    {
+      "name": "layout-035",
+      "input": {
+        "weave": "example/shop/weave.yaml",
+        "ui": "{\"pages\": {\"/claims\": {\"sections\": [{\"fields\": [\"note\", \"text\"]}], \"fields\": {\"note\": {\"when\": {\"note\": [\"id\"]}}, \"status\": {\"tones\": {\"accepted\": \"success\"}}}}}}"
+      }
+    },
+    {
+      "name": "layout-036",
+      "input": {
+        "weave": "conformance/ui/fixtures/orders/weave.yaml",
+        "ui": "{\"pages\": {\"/orders\": {\"fields\": {\"total\": {\"when\": {\"deliveryType\": [\"STANDARD\"]}}, \"lines\": {}}}}}"
+      }
+    },
+    {
+      "name": "layout-037",
+      "input": {
+        "weave": "conformance/ui/fixtures/baskets/weave.yaml",
+        "ui": "{\"pages\": {\"/baskets\": {\"sections\": [{\"title\": \"Ä\", \"fields\": [\"address\", \"gifts\"]}], \"fields\": {\"title\": {}, \"lines\": {}}}}}"
+      }
+    },
+    {
+      "name": "layout-038",
+      "input": {
+        "weave": "conformance/ui/fixtures/orders/weave.yaml",
+        "ui": "{\"pages\": {\"/orders\": {\"sections\": [{\"title\": \"Head\", \"fields\": [\"lines\"]}], \"fields\": {\"status\": {\"when\": {\"deliveryType\": [\"EXPRESS\", \"STANDARD\"]}}, \"currency\": {\"tones\": {\"EUR\": \"danger\", \"CHF\": \"success\"}, \"when\": {\"status\": [\"REJECTED\", \"SUBMITTED\", \"colour\"]}}, \"deliveryType\": {\"tones\": {\"STANDARD\": \"info\", \"EXPRESS\": \"neutral\"}, \"when\": {\"status\": [\"REJECTED\"]}}}}}}"
+      }
+    },
+    {
+      "name": "layout-039",
+      "input": {
+        "weave": "conformance/ui/fixtures/baskets/weave.yaml",
+        "ui": "{\"pages\": {\"/baskets\": {\"sections\": [{\"title\": \"Head\", \"fields\": [\"address\", \"tags\"]}], \"fields\": {\"address\": {}, \"title\": {}}}}}"
+      }
+    },
+    {
+      "name": "layout-040",
+      "input": {
+        "weave": "example/tasks/weave.yaml",
+        "ui": "{\"pages\": {\"/tasks\": {\"sections\": [{\"title\": \"Head\", \"fields\": [\"status\", \"title\"]}, {\"title\": \"Ä\", \"fields\": []}, {\"title\": \"Head\", \"fields\": []}], \"fields\": {\"status\": {\"tones\": {\"open\": \"danger\"}, \"when\": {\"title\": [\"Ünïcode\"]}}}}}}"
+      }
+    },
+    {
+      "name": "layout-041",
+      "input": {
+        "weave": "example/tasks/weave.yaml",
+        "ui": "{\"pages\": {\"/tasks\": {\"sections\": [{\"title\": \"Ä\", \"fields\": [\"title\", \"status\"]}], \"fields\": {\"title\": {\"when\": {\"status\": [\"done\", \"open\"]}}, \"colour\": {}}}}}"
+      }
+    },
+    {
+      "name": "layout-042",
+      "input": {
+        "weave": "example/tasks/weave.yaml",
+        "ui": "{\"pages\": {\"/tasks\": {\"sections\": [{\"title\": \"Ä\", \"fields\": [\"status\", \"title\"]}], \"fields\": {\"title\": {\"tones\": {\"2.5\": \"success\", \"[]\": \"info\"}, \"when\": {\"status\": [\"done\", \"open\"]}}}}}}"
+      }
+    },
+    {
+      "name": "layout-043",
+      "input": {
+        "weave": "example/shop/weave.yaml",
+        "ui": "{\"pages\": {\"/contracts\": {\"sections\": [{\"title\": \"Ä\", \"fields\": [\"months\", \"title\"]}], \"fields\": {\"title\": {}, \"months\": {}}}}}"
+      }
+    },
+    {
+      "name": "layout-044",
+      "input": {
+        "weave": "conformance/ui/fixtures/baskets/weave.yaml",
+        "ui": "{\"pages\": {\"/baskets\": {\"sections\": [{\"title\": \"Lines\", \"fields\": [\"lines\"]}, {\"title\": \"Ä\", \"fields\": [\"title\"]}], \"fields\": {\"title\": {}, \"tags\": {}, \"gifts\": {}}}}}"
+      }
+    },
+    {
+      "name": "layout-045",
+      "input": {
+        "weave": "conformance/ui/fixtures/baskets/weave.yaml",
+        "ui": "{\"pages\": {\"/baskets\": {\"sections\": [{\"title\": \"Lines\", \"fields\": [\"address\", \"title\", \"lines\"]}], \"fields\": {\"lines\": {}}}}}"
+      }
+    },
+    {
+      "name": "layout-046",
+      "input": {
+        "weave": "example/shop/weave.yaml",
+        "ui": "{\"pages\": {\"/currencies\": {\"sections\": [{\"title\": \"Lines\", \"fields\": [\"name\"]}, {\"title\": \"Lines\", \"fields\": [\"colour\"]}, {\"title\": \"Ä\", \"fields\": [\"null\"]}], \"fields\": {\"name\": {}}}}}"
+      }
+    },
+    {
+      "name": "layout-047",
+      "input": {
+        "weave": "conformance/ui/fixtures/orders/weave.yaml",
+        "ui": "{\"pages\": {\"/orders\": {\"sections\": [{\"title\": \"Head\", \"fields\": [\"feeConfirmed\", \"currency\"]}, {\"title\": \"Head\", \"fields\": [\"total\", \"deliveryType\"]}, {\"title\": \"Lines\", \"fields\": [\"rejectionReason\"]}], \"fields\": {\"customer\": {}}}}}"
+      }
+    },
+    {
+      "name": "layout-048",
+      "input": {
+        "weave": "example/shop/weave.yaml",
+        "ui": "{\"pages\": {\"/claims\": {\"sections\": [{\"title\": \"Ä\", \"fields\": [\"text\", \"note\"]}, {\"title\": \"Head\", \"fields\": [\"status\"]}], \"fields\": {\"note\": {}, \"status\": {\"tones\": {\"accepted\": \"neutral\", \"open\": \"success\"}, \"when\": {\"status\": [\"open\"]}}}}}}"
+      }
+    },
+    {
+      "name": "layout-049",
+      "input": {
+        "weave": "conformance/ui/fixtures/orders/weave.yaml",
+        "ui": "{\"pages\": {\"/orders\": {\"sections\": [{\"title\": \"Ä\", \"fields\": [\"deliveryType\"]}, {\"title\": \"Ä\", \"fields\": [\"lines\", \"feeConfirmed\", \"customer\"]}], \"fields\": {\"deliveryType\": {\"tones\": {\"EXPRESS\": \"success\", \"STANDARD\": \"neutral\"}}, \"customer\": {\"when\": {\"status\": [\"REJECTED\"], \"x\": [\"y\"]}}, \"status\": {}}}}}"
+      }
+    },
+    {
+      "name": "layout-050",
+      "input": {
+        "weave": "conformance/ui/fixtures/orders/weave.yaml",
+        "ui": "{\"pages\": {\"/orders\": {\"sections\": [{\"title\": \"Head\", \"fields\": [\"feeConfirmed\", \"lines\", \"status\", \"customer\"]}, {\"title\": \"Lines\", \"fields\": [\"currency\", \"rejectionReason\", \"deliveryType\"]}, {\"title\": \"Lines\", \"fields\": [\"total\"]}], \"fields\": {\"status\": {}, \"customer\": {}}}}}"
+      }
+    },
+    {
+      "name": "layout-051",
+      "input": {
+        "weave": "example/tasks/weave.yaml",
+        "ui": "{\"pages\": {\"/tasks\": {\"fields\": {\"status\": {\"tones\": {\"done\": \"neutral\", \"open\": \"warning\"}, \"when\": {\"status\": [\"done\", \"open\"]}}, \"title\": {\"when\": {\"status\": [\"done\", \"open\"]}}}}}}"
+      }
+    },
+    {
+      "name": "layout-052",
+      "input": {
+        "weave": "example/tasks/weave.yaml",
+        "ui": "{\"pages\": {\"/tasks\": {\"fields\": {\"title\": {}, \"status\": {\"tones\": {\"open\": \"danger\"}, \"when\": {\"title\": [\"1\", {}]}}}}}}"
+      }
+    },
+    {
+      "name": "layout-053",
+      "input": {
+        "weave": "example/tasks/weave.yaml",
+        "ui": "{\"pages\": {\"/tasks\": {\"sections\": [{\"title\": \"Head\", \"fields\": [\"status\", \"title\"]}, {\"title\": \"Ä\", \"fields\": []}], \"fields\": {\"status\": {\"tones\": {\"done\": \"info\", \"true\": \"warning\"}, \"when\": {\"status\": [\"open\"]}}}}}}"
+      }
+    },
+    {
+      "name": "layout-054",
+      "input": {
+        "weave": "conformance/ui/fixtures/orders/weave.yaml",
+        "ui": "{\"pages\": {\"/orders\": {\"fields\": {\"customer\": {\"when\": {\"currency\": [\"CHF\", \"EUR\"]}}, \"total\": {\"when\": {\"currency\": [\"EUR\"]}}}}}}"
+      }
+    },
+    {
+      "name": "layout-055",
+      "input": {
+        "weave": "example/shop/weave.yaml",
+        "ui": "{\"pages\": {\"/customers\": {\"sections\": [{\"title\": \"Ä\", \"fields\": [\"email\", \"name\"]}, {\"title\": \"Head\", \"fields\": []}], \"fields\": {\"name\": {}, \"email\": {}}}}}"
+      }
+    },
+    {
+      "name": "layout-056",
+      "input": {
+        "weave": "example/tasks/weave.yaml",
+        "ui": "{\"pages\": {\"/tasks\": {\"fields\": {\"title\": {\"when\": {\"status\": [\"open\"]}}, \"status\": {}}}}}"
+      }
+    },
+    {
+      "name": "layout-057",
+      "input": {
+        "weave": "conformance/ui/fixtures/orders/weave.yaml",
+        "ui": "{\"pages\": {\"/orders\": {\"sections\": [{\"title\": \"Head\", \"fields\": [\"currency\", \"total\", \"lines\"]}, {\"title\": \"Head\", \"fields\": [\"deliveryType\", \"feeConfirmed\"]}, {\"title\": \"Head\", \"fields\": [\"customer\"]}], \"fields\": {\"currency\": {\"tones\": {\"CHF\": \"info\"}}, \"feeConfirmed\": {\"when\": {\"currency\": [\"EUR\"]}}, \"total\": {}}}}}"
+      }
+    },
+    {
+      "name": "layout-058",
+      "input": {
+        "weave": "example/shop/weave.yaml",
+        "ui": "{\"pages\": {\"/articles\": {\"sections\": [{\"title\": \"Head\", \"fields\": [\"available\", \"label\", \"price\"]}], \"fields\": {\"price\": {}, \"available\": {}}}}}"
+      }
+    },
+    {
+      "name": "layout-059",
+      "input": {
+        "weave": "example/shop/weave.yaml",
+        "ui": "{\"pages\": {\"/currencies\": {\"fields\": {\"name\": {\"tones\": {\"None\": \"danger\", \"RED\": \"warning\", \"id\": \"info\"}}}}}}"
+      }
+    },
+    {
+      "name": "layout-060",
+      "input": {
+        "weave": "example/tasks/weave.yaml",
+        "ui": "{\"pages\": {\"/tasks\": {\"sections\": [{\"title\": \"Lines\", \"fields\": [\"status\", \"title\"]}, {\"title\": \"Ä\", \"fields\": []}], \"fields\": {\"status\": {}, \"title\": {}}}}}"
+      }
+    },
+    {
+      "name": "layout-061",
+      "input": {
+        "weave": "example/tasks/weave.yaml",
+        "ui": "{\"pages\": {\"/tasks\": {\"fields\": {\"title\": {\"when\": {\"status\": [\"done\", \"open\"]}}}}}}"
+      }
+    },
+    {
+      "name": "layout-062",
+      "input": {
+        "weave": "example/shop/weave.yaml",
+        "ui": "{\"pages\": {\"/contracts\": {\"fields\": {\"title\": {}}}}}"
+      }
+    },
+    {
+      "name": "layout-063",
+      "input": {
+        "weave": "example/shop/weave.yaml",
+        "ui": "{\"pages\": {\"/contracts\": {\"fields\": {\"title\": {}, \"months\": {}}}}}"
+      }
+    },
+    {
+      "name": "layout-064",
+      "input": {
+        "weave": "conformance/ui/fixtures/baskets/weave.yaml",
+        "ui": "{\"pages\": {\"/baskets\": {\"sections\": [{\"title\": \"Lines\", \"fields\": [\"title\"]}], \"fields\": {\"lines\": {}, \"gifts\": {\"fields\": {\"name\": {\"when\": {\"address\": [\"\", \"colour\", \"true\"]}}}}, \"address\": {}}}}}"
+      }
+    },
+    {
+      "name": "layout-065",
+      "input": {
+        "weave": "conformance/ui/fixtures/baskets/weave.yaml",
+        "ui": "{\"pages\": {\"/baskets\": {\"fields\": {\"address\": {}, \"gifts\": {\"fields\": {\"name\": {\"when\": {\"lines\": [{}]}}}}, \"lines\": {}}}}}"
+      }
+    },
+    {
+      "name": "layout-066",
+      "input": {
+        "weave": "conformance/ui/fixtures/baskets/weave.yaml",
+        "ui": "{\"pages\": {\"/baskets\": {\"sections\": [{\"title\": \"Ä\", \"fields\": [\"gifts\", \"title\", \"lines\"]}, {\"title\": \"Head\", \"fields\": [\"tags\"]}, {\"title\": \"Lines\", \"fields\": [\"address\", \"address\"]}], \"fields\": {\"gifts\": {}}}}}"
+      }
+    },
+    {
+      "name": "layout-067",
+      "input": {
+        "weave": "example/tasks/weave.yaml",
+        "ui": "{\"pages\": {\"/tasks\": {\"sections\": [{\"title\": \"Ä\", \"fields\": [\"title\"]}, {\"title\": \"Ä\", \"fields\": [\"status\"]}], \"fields\": {\"title\": {}, \"status\": {\"tones\": {\"done\": \"info\"}}}}}}"
+      }
+    },
+    {
+      "name": "layout-068",
+      "input": {
+        "weave": "conformance/ui/fixtures/orders/weave.yaml",
+        "ui": "{\"pages\": {\"/orders\": {\"sections\": [{\"title\": \"Head\", \"fields\": [\"customer\", \"deliveryType\"]}], \"fields\": {\"deliveryType\": {\"tones\": {\"STANDARD\": \"warning\"}, \"when\": {\"colour\": [\"colour\", null, {}]}}, \"status\": {}}}}}"
+      }
+    },
+    {
+      "name": "layout-069",
+      "input": {
+        "weave": "example/shop/weave.yaml",
+        "ui": "{\"pages\": {\"/articles\": {\"sections\": [{\"title\": \"Head\", \"fields\": [\"label\", \"available\", \"price\"]}], \"fields\": {\"label\": {}}}}}"
+      }
+    },
+    {
+      "name": "layout-070",
+      "input": {
+        "weave": "conformance/ui/fixtures/orders/weave.yaml",
+        "ui": "{\"pages\": {\"/orders\": {\"fields\": {\"status\": {\"tones\": {\"SUBMITTED\": \"info\", \"REJECTED\": \"danger\"}}}}}}"
+      }
+    },
+    {
+      "name": "layout-071",
+      "input": {
+        "weave": "example/shop/weave.yaml",
+        "ui": "{\"pages\": {\"/customers\": {\"fields\": {\"email\": {}, \"name\": {}}}}}"
+      }
+    },
+    {
+      "name": "layout-072",
+      "input": {
+        "weave": "example/tasks/weave.yaml",
+        "ui": "{\"pages\": {\"/tasks\": {\"fields\": {\"status\": {\"tones\": {\"open\": \"neutral\", \"done\": \"warning\"}}, \"title\": {}}}}}"
+      }
+    },
+    {
+      "name": "layout-073",
+      "input": {
+        "weave": "example/tasks/weave.yaml",
+        "ui": "{\"pages\": {\"/tasks\": {\"fields\": {\"title\": {}, \"status\": {\"when\": {\"status\": [\"done\", \"open\"]}}}}}}"
+      }
+    },
+    {
+      "name": "layout-074",
+      "input": {
+        "weave": "example/tasks/weave.yaml",
+        "ui": "{\"pages\": {\"/tasks\": {\"fields\": {\"status\": {\"tones\": {\"open\": \"info\"}, \"when\": {\"title\": [\"id\", null]}}, \"colour\": {\"when\": {\"status\": [\"done\"]}}}}}}"
+      }
+    },
+    {
+      "name": "layout-075",
+      "input": {
+        "weave": "example/tasks/weave.yaml",
+        "ui": "{\"pages\": {\"/tasks\": {\"sections\": [{\"title\": \"Lines\", \"fields\": [\"title\", \"status\"]}], \"fields\": {\"title\": {}}}}}"
+      }
+    },
+    {
+      "name": "layout-076",
+      "input": {
+        "weave": "conformance/ui/fixtures/orders/weave.yaml",
+        "ui": "{\"pages\": {\"/orders\": {\"fields\": {\"total\": {\"when\": {\"currency\": [\"CHF\", \"EUR\"]}}, \"customer\": {}}}}}"
+      }
+    },
+    {
+      "name": "layout-077",
+      "input": {
+        "weave": "example/shop/weave.yaml",
+        "ui": "{\"pages\": {\"/contracts\": {\"fields\": {\"months\": {}, \"title\": {}}}}}"
+      }
+    },
+    {
+      "name": "layout-078",
+      "input": {
+        "weave": "example/shop/weave.yaml",
+        "ui": "{\"pages\": {\"/contracts\": {\"fields\": {\"months\": {}, \"title\": {}}}}}"
+      }
+    },
+    {
+      "name": "layout-079",
+      "input": {
+        "weave": "example/tasks/weave.yaml",
+        "ui": "{\"pages\": {\"/tasks\": {\"sections\": [{\"title\": \"Head\", \"fields\": [\"title\"]}, {\"title\": \"Ä\", \"fields\": [\"status\"]}], \"fields\": {\"status\": {}}}}}"
+      }
+    },
+    {
+      "name": "layout-080",
+      "input": {
+        "weave": "example/tasks/weave.yaml",
+        "ui": "{\"pages\": {\"/tasks\": {\"sections\": [{\"title\": \"Ä\", \"fields\": [\"status\"]}, {\"title\": \"Ä\", \"fields\": [\"title\"]}], \"fields\": {\"title\": {\"tones\": {\"\": \"neutral\", \"id\": \"info\"}, \"when\": {\"status\": [\"done\", \"open\"]}}, \"status\": {\"tones\": {\"open\": \"neutral\"}, \"when\": {\"title\": [\"id\"]}}}}}}"
+      }
+    },
+    {
+      "name": "layout-081",
+      "input": {
+        "weave": "conformance/ui/fixtures/baskets/weave.yaml",
+        "ui": "{\"pages\": {\"/baskets\": {\"sections\": [{\"title\": \"Ä\", \"fields\": [\"lines\", \"address\", \"gifts\"]}], \"fields\": {\"gifts\": {}, \"title\": {}}}}}"
+      }
+    },
+    {
+      "name": "layout-082",
+      "input": {
+        "weave": "conformance/ui/fixtures/baskets/weave.yaml",
+        "ui": "{\"pages\": {\"/baskets\": {\"sections\": [{\"title\": \"Ä\", \"fields\": [\"lines\"]}, {\"title\": \"Head\", \"fields\": [\"tags\", \"gifts\"]}], \"fields\": {\"lines\": {\"fields\": {\"urgent\": {\"when\": {\"title\": [2.5, null, {}]}}}}}}}}"
+      }
+    },
+    {
+      "name": "layout-083",
+      "input": {
+        "weave": "conformance/ui/fixtures/orders/weave.yaml",
+        "ui": "{\"pages\": {\"/orders\": {\"sections\": [{\"title\": \"Ä\", \"fields\": [\"feeConfirmed\"]}, {\"title\": \"Ä\", \"fields\": [\"deliveryType\"]}, {\"title\": \"Lines\", \"fields\": [\"customer\", \"total\", \"rejectionReason\"]}], \"fields\": {\"lines\": {\"tones\": {\"\": \"danger\", \"[]\": \"warning\", \"colour\": \"warning\"}, \"fields\": {\"quantity\": {\"when\": {\"status\": [\"REJECTED\", \"SUBMITTED\"]}}, \"unitPrice\": {\"when\": {\"deliveryType\": [\"EXPRESS\"]}}}}}}}}"
+      }
+    },
+    {
+      "name": "layout-084",
+      "input": {
+        "weave": "conformance/ui/fixtures/baskets/weave.yaml",
+        "ui": "{\"pages\": {\"/baskets\": {\"fields\": {\"lines\": {}, \"tags\": {}}}}}"
+      }
+    },
+    {
+      "name": "layout-085",
+      "input": {
+        "weave": "example/shop/weave.yaml",
+        "ui": "{\"pages\": {\"/claims\": {\"fields\": {\"note\": {\"when\": {\"status\": [\"accepted\", \"declined\", \"open\"]}}, \"status\": {}}}}}"
+      }
+    },
+    {
+      "name": "layout-086",
+      "input": {
+        "weave": "example/shop/weave.yaml",
+        "ui": "{\"pages\": {\"/articles\": {\"sections\": [{\"title\": \"Lines\", \"fields\": [\"available\", \"label\"]}, {\"title\": \"Head\", \"fields\": [\"price\", \"label\"]}], \"fields\": {\"available\": {}, \"price\": {}}}}}"
+      }
+    },
+    {
+      "name": "layout-087",
+      "input": {
+        "weave": "conformance/ui/fixtures/baskets/weave.yaml",
+        "ui": "{\"pages\": {\"/baskets\": {\"fields\": {\"tags\": {}}}}}"
+      }
+    },
+    {
+      "name": "layout-088",
+      "input": {
+        "weave": "example/tasks/weave.yaml",
+        "ui": "{\"pages\": {\"/tasks\": {\"fields\": {\"status\": {\"when\": {\"status\": [\"open\"]}}, \"colour\": {\"when\": {\"status\": [\"done\"]}}, \"title\": {}}}}}"
+      }
+    },
+    {
+      "name": "layout-089",
+      "input": {
+        "weave": "conformance/ui/fixtures/orders/weave.yaml",
+        "ui": "{\"pages\": {\"/orders\": {\"sections\": [{\"title\": \"Lines\", \"fields\": [\"currency\", \"customer\"]}], \"fields\": {\"status\": {\"tones\": {\"REJECTED\": \"info\", \"SUBMITTED\": \"success\"}}}}}}"
+      }
+    },
+    {
+      "name": "layout-090",
+      "input": {
+        "weave": "example/tasks/weave.yaml",
+        "ui": "{\"pages\": {\"/tasks\": {\"sections\": [{\"title\": \"Lines\"}, {\"title\": \"Head\", \"fields\": [\"status\"]}], \"fields\": {\"title\": {}}}}}"
+      }
+    },
+    {
+      "name": "layout-091",
+      "input": {
+        "weave": "example/tasks/weave.yaml",
+        "ui": "{\"pages\": {\"/tasks\": {\"fields\": {\"title\": {\"when\": {\"status\": [\"done\", \"open\"]}}, \"status\": {\"tones\": {\"open\": \"success\"}, \"when\": {\"title\": [\"true\", 1]}}}}}}"
+      }
+    },
+    {
+      "name": "layout-092",
+      "input": {
+        "weave": "conformance/ui/fixtures/baskets/weave.yaml",
+        "ui": "{\"pages\": {\"/baskets\": {\"sections\": [{\"title\": \"Ä\", \"fields\": [\"lines\", \"gifts\", \"colour\"]}, {\"title\": \"Lines\", \"fields\": [\"tags\", \"title\"]}, {\"title\": \"Head\"}], \"fields\": {\"address\": {}}}}}"
+      }
+    },
+    {
+      "name": "layout-093",
+      "input": {
+        "weave": "example/shop/weave.yaml",
+        "ui": "{\"pages\": {\"/currencies\": {\"fields\": {\"name\": {}}}}}"
+      }
+    },
+    {
+      "name": "layout-094",
+      "input": {
+        "weave": "example/shop/weave.yaml",
+        "ui": "{\"pages\": {\"/contracts\": {\"sections\": [{\"title\": \"Head\", \"fields\": [\"title\", \"months\"]}, {\"title\": \"Ä\", \"fields\": []}], \"fields\": {\"months\": {}, \"title\": {}}}}}"
+      }
+    },
+    {
+      "name": "layout-095",
+      "input": {
+        "weave": "example/shop/weave.yaml",
+        "ui": "{\"pages\": {\"/articles\": {\"sections\": [{\"title\": \"Head\", \"fields\": [\"label\", \"price\", \"available\"]}, {\"title\": \"Lines\", \"fields\": []}], \"fields\": {\"available\": {}, \"price\": {}}}}}"
+      }
+    },
+    {
+      "name": "layout-096",
+      "input": {
+        "weave": "conformance/ui/fixtures/orders/weave.yaml",
+        "ui": "{\"pages\": {\"/orders\": {\"sections\": [{\"title\": \"Head\", \"fields\": [\"deliveryType\"]}], \"fields\": {\"lines\": {\"when\": {\"lines\": [[]]}}}}}}"
+      }
+    },
+    {
+      "name": "layout-097",
+      "input": {
+        "weave": "conformance/ui/fixtures/baskets/weave.yaml",
+        "ui": "{\"pages\": {\"/baskets\": {\"sections\": [{\"title\": \"Ä\", \"fields\": [\"lines\"]}, {\"title\": \"Lines\", \"fields\": [\"gifts\", \"address\"]}, {\"title\": \"Lines\", \"fields\": [\"title\", \"tags\"]}], \"fields\": {\"gifts\": {}, \"address\": {}}}}}"
+      }
+    },
+    {
+      "name": "layout-098",
+      "input": {
+        "weave": "conformance/ui/fixtures/baskets/weave.yaml",
+        "ui": "{\"pages\": {\"/baskets\": {\"sections\": [{\"title\": \"Head\", \"fields\": [\"title\", \"gifts\"]}], \"fields\": {\"lines\": {}, \"address\": {}, \"tags\": {}}}}}"
+      }
+    },
+    {
+      "name": "layout-099",
+      "input": {
+        "weave": "example/tasks/weave.yaml",
+        "ui": "{\"pages\": {\"/tasks\": {\"fields\": {\"colour\": {}, \"status\": {\"tones\": {\"done\": \"info\", \"open\": \"neutral\"}}}}}}"
+      }
+    },
+    {
+      "name": "layout-100",
+      "input": {
+        "weave": "example/tasks/weave.yaml",
+        "ui": "{\"pages\": {\"/tasks\": {\"sections\": [{\"title\": \"Lines\", \"fields\": [\"status\", \"title\"]}, {\"title\": \"Lines\", \"fields\": []}], \"fields\": {\"status\": {\"tones\": {\"open\": \"neutral\"}, \"when\": {\"title\": [\"colour\", 1]}}, \"title\": {}}}}}"
+      }
+    },
+    {
+      "name": "layout-101",
+      "input": {
+        "weave": "conformance/ui/fixtures/baskets/weave.yaml",
+        "ui": "{\"pages\": {\"/baskets\": {\"fields\": {\"title\": {}, \"address\": {}, \"lines\": {}}}}}"
+      }
+    },
+    {
+      "name": "layout-102",
+      "input": {
+        "weave": "conformance/ui/fixtures/baskets/weave.yaml",
+        "ui": "{\"pages\": {\"/baskets\": {\"fields\": {\"gifts\": {}, \"tags\": {}, \"lines\": {}, \"title\": {}}}}}"
+      }
+    },
+    {
+      "name": "layout-103",
+      "input": {
+        "weave": "conformance/ui/fixtures/orders/weave.yaml",
+        "ui": "{\"pages\": {\"/orders\": {\"sections\": [{\"title\": \"Ä\", \"fields\": [\"deliveryType\", \"lines\"]}, {\"title\": \"Head\", \"fields\": [\"currency\"]}], \"fields\": {\"customer\": {}, \"lines\": {\"when\": {\"currency\": [\"CHF\"]}}}}}}"
+      }
+    },
+    {
+      "name": "layout-104",
+      "input": {
+        "weave": "example/shop/weave.yaml",
+        "ui": "{\"pages\": {\"/claims\": {\"sections\": [{\"title\": \"Lines\", \"fields\": [\"note\", \"status\", \"text\"]}], \"fields\": {\"note\": {}, \"status\": {\"tones\": {\"declined\": \"neutral\"}}}}}}"
+      }
+    },
+    {
+      "name": "layout-105",
+      "input": {
+        "weave": "example/shop/weave.yaml",
+        "ui": "{\"pages\": {\"/currencies\": {\"sections\": [{\"title\": \"Lines\", \"fields\": [\"name\", \"colour\"]}, {\"title\": \"Ä\", \"fields\": [\"name\"]}], \"fields\": {\"name\": {}}}}}"
+      }
+    },
+    {
+      "name": "layout-106",
+      "input": {
+        "weave": "conformance/ui/fixtures/orders/weave.yaml",
+        "ui": "{\"pages\": {\"/orders\": {\"sections\": [{\"title\": \"Head\", \"fields\": [\"feeConfirmed\", \"rejectionReason\", \"deliveryType\"]}, {\"title\": \"Ä\", \"fields\": [\"customer\"]}], \"fields\": {\"rejectionReason\": {}, \"lines\": {\"when\": {\"status\": [\"1\", \"SUBMITTED\"], \"x\": [\"y\"]}, \"fields\": {\"1\": {\"when\": {\"currency\": [\"EUR\"]}}}}, \"status\": {}}}}}"
+      }
+    },
+    {
+      "name": "layout-107",
+      "input": {
+        "weave": "conformance/ui/fixtures/orders/weave.yaml",
+        "ui": "{\"pages\": {\"/orders\": {\"fields\": {\"currency\": {}, \"customer\": {\"when\": {\"status\": [\"REJECTED\", \"SUBMITTED\"]}}, \"feeConfirmed\": {}}}}}"
+      }
+    },
+    {
+      "name": "layout-108",
+      "input": {
+        "weave": "conformance/ui/fixtures/baskets/weave.yaml",
+        "ui": "{\"pages\": {\"/baskets\": {\"fields\": {\"address\": {}}}}}"
+      }
+    },
+    {
+      "name": "layout-109",
+      "input": {
+        "weave": "conformance/ui/fixtures/baskets/weave.yaml",
+        "ui": "{\"pages\": {\"/baskets\": {\"sections\": [{\"title\": \"Head\", \"fields\": [\"gifts\", \"address\"]}, {\"title\": \"Lines\", \"fields\": [\"lines\", \"title\", \"tags\", \"tags\"]}], \"fields\": {\"title\": {}}}}}"
+      }
+    },
+    {
+      "name": "layout-110",
+      "input": {
+        "weave": "conformance/ui/fixtures/baskets/weave.yaml",
+        "ui": "{\"pages\": {\"/baskets\": {\"fields\": {\"gifts\": {}, \"tags\": {}}}}}"
+      }
+    },
+    {
+      "name": "layout-111",
+      "input": {
+        "weave": "example/shop/weave.yaml",
+        "ui": "{\"pages\": {\"/articles\": {\"sections\": [{\"title\": \"Head\", \"fields\": [\"available\", \"label\"]}, {\"title\": \"Ä\", \"fields\": [\"price\"]}], \"fields\": {\"available\": {}, \"label\": {}, \"colour\": {}}}}}"
+      }
+    },
+    {
+      "name": "layout-112",
+      "input": {
+        "weave": "example/tasks/weave.yaml",
+        "ui": "{\"pages\": {\"/tasks\": {\"sections\": [{\"title\": \"Ä\", \"fields\": [\"status\"]}], \"fields\": {\"status\": {\"tones\": {\"open\": \"neutral\"}, \"when\": {\"status\": [\"done\", \"open\"]}}, \"title\": {\"when\": {\"status\": [\"done\", []]}}}}}}"
+      }
+    },
+    {
+      "name": "layout-113",
+      "input": {
+        "weave": "conformance/ui/fixtures/orders/weave.yaml",
+        "ui": "{\"pages\": {\"/orders\": {\"sections\": [{\"title\": \"Head\", \"fields\": [\"deliveryType\"]}, {\"title\": \"Head\", \"fields\": [\"feeConfirmed\", \"total\"]}, {\"title\": \"Ä\", \"fields\": [\"lines\"]}], \"fields\": {\"feeConfirmed\": {}}}}}"
+      }
+    },
+    {
+      "name": "layout-114",
+      "input": {
+        "weave": "conformance/ui/fixtures/baskets/weave.yaml",
+        "ui": "{\"pages\": {\"/baskets\": {\"sections\": [{\"title\": \"Head\", \"fields\": [\"gifts\"]}, {\"title\": \"Head\", \"fields\": [\"address\"]}], \"fields\": {\"tags\": {\"tones\": {\"RED\": \"success\", \"true\": \"warning\", \"Ünïcode\": \"neutral\"}}, \"title\": {}}}}}"
+      }
+    },
+    {
+      "name": "layout-115",
+      "input": {
+        "weave": "conformance/ui/fixtures/orders/weave.yaml",
+        "ui": "{\"pages\": {\"/orders\": {\"sections\": [{\"fields\": [\"total\", \"status\"]}], \"fields\": {\"currency\": {\"tones\": {\"EUR\": \"danger\"}}, \"feeConfirmed\": {}, \"customer\": {}}}}}"
+      }
+    },
+    {
+      "name": "layout-116",
+      "input": {
+        "weave": "example/shop/weave.yaml",
+        "ui": "{\"pages\": {\"/customers\": {\"sections\": [{\"title\": \"Lines\", \"fields\": [\"name\"]}, {\"title\": \"Head\", \"fields\": [\"email\"]}, {\"title\": \"Ä\", \"fields\": []}], \"fields\": {\"name\": {}, \"email\": {}}}}}"
+      }
+    },
+    {
+      "name": "layout-117",
+      "input": {
+        "weave": "conformance/ui/fixtures/baskets/weave.yaml",
+        "ui": "{\"pages\": {\"/baskets\": {\"sections\": \"RED\", \"fields\": {\"address\": {}, \"tags\": {}}}}}"
+      }
+    },
+    {
+      "name": "layout-118",
+      "input": {
+        "weave": "example/shop/weave.yaml",
+        "ui": "{\"pages\": {\"/articles\": {\"fields\": {\"available\": {}, \"price\": {}}}}}"
+      }
+    },
+    {
+      "name": "layout-119",
+      "input": {
+        "weave": "conformance/ui/fixtures/orders/weave.yaml",
+        "ui": "{\"pages\": {\"/orders\": {\"sections\": [{\"title\": \"Ä\", \"fields\": [\"feeConfirmed\", \"deliveryType\", \"status\"]}, {\"title\": \"Ä\", \"fields\": [\"customer\", \"currency\", \"lines\"]}, {\"title\": \"Lines\", \"fields\": [\"rejectionReason\", \"total\"]}], \"fields\": {\"feeConfirmed\": {\"when\": {\"status\": [\"REJECTED\"]}}, \"total\": {\"tones\": {\"[]\": \"info\", \"colour\": \"success\", \"\": \"warning\"}}, \"status\": {\"tones\": {\"REJECTED\": \"neutral\", \"SUBMITTED\": \"info\"}, \"when\": {\"currency\": [\"CHF\", \"EUR\"]}}}}}}"
+      }
+    },
+    {
+      "name": "layout-120",
+      "input": {
+        "weave": "example/tasks/weave.yaml",
+        "ui": "{\"pages\": {\"/tasks\": {\"fields\": {\"colour\": {\"when\": {\"status\": 2.5}}, \"title\": {\"when\": {\"status\": [\"done\", \"open\"]}}}}}}"
+      }
+    },
+    {
+      "name": "layout-121",
+      "input": {
+        "weave": "conformance/ui/fixtures/baskets/weave.yaml",
+        "ui": "{\"pages\": {\"/baskets\": {\"fields\": {\"gifts\": {}}}}}"
+      }
+    },
+    {
+      "name": "layout-122",
+      "input": {
+        "weave": "example/shop/weave.yaml",
+        "ui": "{\"pages\": {\"/currencies\": {\"sections\": [{\"title\": \"Ä\", \"fields\": [\"name\"]}, {\"title\": \"Head\", \"fields\": []}, {\"title\": \"Ä\", \"fields\": []}], \"fields\": {\"name\": {}}}}}"
+      }
+    },
+    {
+      "name": "layout-123",
+      "input": {
+        "weave": "conformance/ui/fixtures/orders/weave.yaml",
+        "ui": "{\"pages\": {\"/orders\": {\"sections\": [{\"title\": \"Head\", \"fields\": [\"customer\", \"total\"]}, {\"title\": \"Lines\", \"fields\": [\"deliveryType\"]}], \"fields\": {\"deliveryType\": {\"tones\": {\"EXPRESS\": \"info\", \"STANDARD\": \"success\"}, \"when\": {\"status\": [\"REJECTED\", \"SUBMITTED\"]}}, \"feeConfirmed\": {}, \"total\": {\"when\": {\"status\": [\"REJECTED\"]}}}}}}"
+      }
+    },
+    {
+      "name": "layout-124",
+      "input": {
+        "weave": "example/shop/weave.yaml",
+        "ui": "{\"pages\": {\"/currencies\": {\"fields\": {\"name\": {}}}}}"
+      }
+    },
+    {
+      "name": "layout-125",
+      "input": {
+        "weave": "example/shop/weave.yaml",
+        "ui": "{\"pages\": {\"/articles\": {\"fields\": {\"price\": {}, \"available\": {}}}}}"
+      }
+    },
+    {
+      "name": "layout-126",
+      "input": {
+        "weave": "conformance/ui/fixtures/baskets/weave.yaml",
+        "ui": "{\"pages\": {\"/baskets\": {\"fields\": {\"address\": {}, \"lines\": {}, \"title\": {}}}}}"
+      }
+    },
+    {
+      "name": "layout-127",
+      "input": {
+        "weave": "conformance/ui/fixtures/baskets/weave.yaml",
+        "ui": "{\"pages\": {\"/baskets\": {\"sections\": [{\"title\": \"Lines\", \"fields\": [\"address\"]}, {\"title\": \"RED\", \"fields\": [\"gifts\", \"lines\"]}, {\"title\": \"Head\", \"fields\": [\"tags\"]}], \"fields\": {\"lines\": {}, \"gifts\": {}, \"title\": {}}}}}"
+      }
+    },
+    {
+      "name": "layout-128",
+      "input": {
+        "weave": "example/shop/weave.yaml",
+        "ui": "{\"pages\": {\"/articles\": {\"fields\": {\"label\": {}}}}}"
+      }
+    },
+    {
+      "name": "layout-129",
+      "input": {
+        "weave": "conformance/ui/fixtures/baskets/weave.yaml",
+        "ui": "{\"pages\": {\"/baskets\": {\"sections\": [{\"title\": \"Ä\", \"fields\": [\"address\", \"gifts\"]}], \"fields\": {\"tags\": {}}}}}"
+      }
+    },
+    {
+      "name": "layout-130",
+      "input": {
+        "weave": "example/tasks/weave.yaml",
+        "ui": "{\"pages\": {\"/tasks\": {\"fields\": {\"title\": {}, \"status\": {\"tones\": {\"done\": \"danger\"}, \"when\": {\"status\": [\"done\"]}}}}}}"
+      }
+    },
+    {
+      "name": "layout-131",
+      "input": {
+        "weave": "example/shop/weave.yaml",
+        "ui": "{\"pages\": {\"/contracts\": {\"sections\": [{\"title\": \"Ä\", \"fields\": [\"title\", \"months\"]}], \"fields\": {\"title\": {}, \"colour\": {}}}}}"
+      }
+    },
+    {
+      "name": "layout-132",
+      "input": {
+        "weave": "example/shop/weave.yaml",
+        "ui": "{\"pages\": {\"/customers\": {\"fields\": {\"name\": {}, \"email\": {}}}}}"
+      }
+    },
+    {
+      "name": "layout-133",
+      "input": {
+        "weave": "conformance/ui/fixtures/orders/weave.yaml",
+        "ui": "{\"pages\": {\"/orders\": {\"sections\": [{\"title\": \"Head\", \"fields\": [\"customer\", \"feeConfirmed\", \"currency\"]}, {\"title\": \"Lines\", \"fields\": [\"rejectionReason\", \"total\"]}, {\"title\": \"Ä\", \"fields\": [\"status\", \"lines\"]}], \"fields\": {\"feeConfirmed\": {\"when\": {\"status\": [\"SUBMITTED\"]}}, \"customer\": {}, \"rejectionReason\": {}}}}}"
+      }
+    },
+    {
+      "name": "layout-134",
+      "input": {
+        "weave": "conformance/ui/fixtures/orders/weave.yaml",
+        "ui": "{\"pages\": {\"/orders\": {\"fields\": {\"lines\": {\"when\": {\"deliveryType\": [\"STANDARD\"]}, \"fields\": {\"quantity\": {\"when\": {\"status\": [\"REJECTED\", \"SUBMITTED\"]}}, \"unitPrice\": {\"when\": {\"currency\": [\"CHF\", \"EUR\"]}}}}, \"deliveryType\": {\"tones\": {\"EXPRESS\": \"danger\", \"STANDARD\": \"neutral\"}}, \"feeConfirmed\": {\"when\": {\"feeConfirmed\": [\"\", \"Ünïcode\", 2.5]}}}}}}"
+      }
+    },
+    {
+      "name": "layout-135",
+      "input": {
+        "weave": "example/tasks/weave.yaml",
+        "ui": "{\"pages\": {\"/tasks\": {\"sections\": [{\"title\": \"Head\", \"fields\": [\"title\", \"status\", \"colour\"]}], \"fields\": {\"status\": {\"tones\": {\"open\": \"success\", \"Ünïcode\": \"danger\"}}, \"title\": {}}}}}"
+      }
+    },
+    {
+      "name": "layout-136",
+      "input": {
+        "weave": "example/shop/weave.yaml",
+        "ui": "{\"pages\": {\"/contracts\": {\"fields\": {\"months\": {}, \"title\": {}}}}}"
+      }
+    },
+    {
+      "name": "layout-137",
+      "input": {
+        "weave": "conformance/ui/fixtures/baskets/weave.yaml",
+        "ui": "{\"pages\": {\"/baskets\": {\"sections\": [{\"title\": \"Ä\", \"fields\": [\"lines\", \"address\", \"title\"]}, {\"title\": \"Head\", \"fields\": [\"gifts\", \"tags\", \"gifts\"]}, {\"title\": \"Head\", \"fields\": []}], \"fields\": {\"lines\": {}, \"tags\": {}}}}}"
+      }
+    },
+    {
+      "name": "layout-138",
+      "input": {
+        "weave": "example/shop/weave.yaml",
+        "ui": "{\"pages\": {\"/currencies\": {\"fields\": {\"name\": {}}}}}"
+      }
+    },
+    {
+      "name": "layout-139",
+      "input": {
+        "weave": "example/shop/weave.yaml",
+        "ui": "{\"pages\": {\"/claims\": {\"sections\": [{\"title\": \"Head\", \"fields\": [\"text\"]}, {\"title\": \"Lines\", \"fields\": [\"note\", \"status\"]}, {\"title\": \"Ä\", \"fields\": []}], \"fields\": {\"note\": {\"tones\": [], \"when\": {\"status\": [\"accepted\", \"declined\"]}}}}}}"
+      }
+    },
+    {
+      "name": "layout-140",
+      "input": {
+        "weave": "example/shop/weave.yaml",
+        "ui": "{\"pages\": {\"/currencies\": {\"fields\": {\"name\": {}}}}}"
+      }
+    },
+    {
+      "name": "layout-141",
+      "input": {
+        "weave": "conformance/ui/fixtures/baskets/weave.yaml",
+        "ui": "{\"pages\": {\"/baskets\": {\"sections\": [{\"title\": \"Head\", \"fields\": [\"lines\"]}, {\"title\": \"Head\", \"fields\": [\"tags\", \"address\", \"title\", \"gifts\"]}], \"fields\": {\"title\": {}, \"lines\": {}, \"gifts\": {}}}}}"
+      }
+    },
+    {
+      "name": "layout-142",
+      "input": {
+        "weave": "conformance/ui/fixtures/baskets/weave.yaml",
+        "ui": "{\"pages\": {\"/baskets\": {\"sections\": [{\"title\": \"Lines\", \"fields\": [\"address\", \"title\", \"lines\"]}, {\"title\": \"Head\", \"fields\": [\"tags\", \"gifts\"]}, {\"title\": \"Ä\", \"fields\": []}], \"fields\": {\"address\": {}, \"title\": {}}}}}"
+      }
+    },
+    {
+      "name": "layout-143",
+      "input": {
+        "weave": "conformance/ui/fixtures/baskets/weave.yaml",
+        "ui": "{\"pages\": {\"/baskets\": {\"fields\": {\"lines\": {}}}}}"
+      }
+    },
+    {
+      "name": "layout-144",
+      "input": {
+        "weave": "example/tasks/weave.yaml",
+        "ui": "{\"pages\": {\"/tasks\": {\"fields\": {\"status\": {\"tones\": {\"open\": \"neutral\", \"[]\": \"success\"}, \"when\": {\"status\": [\"done\", \"open\"]}}, \"title\": {\"tones\": {\"RED\": \"neutral\"}}}}}}"
+      }
+    },
+    {
+      "name": "layout-145",
+      "input": {
+        "weave": "example/shop/weave.yaml",
+        "ui": "{\"pages\": {\"/currencies\": {\"fields\": {\"name\": {}}}}}"
+      }
+    },
+    {
+      "name": "layout-146",
+      "input": {
+        "weave": "example/shop/weave.yaml",
+        "ui": "{\"pages\": {\"/currencies\": {\"sections\": [{\"title\": \"Ä\", \"fields\": [\"name\"]}, {\"title\": \"Head\"}], \"fields\": {\"name\": {}}}}}"
+      }
+    },
+    {
+      "name": "layout-147",
+      "input": {
+        "weave": "conformance/ui/fixtures/orders/weave.yaml",
+        "ui": "{\"pages\": {\"/orders\": {\"sections\": [{\"title\": \"Ä\", \"fields\": [\"total\", \"status\"]}], \"fields\": {\"rejectionReason\": {}, \"lines\": {\"when\": {\"deliveryType\": {}}}, \"currency\": {\"tones\": {\"1\": \"warning\"}, \"when\": {\"deliveryType\": [\"EXPRESS\", \"STANDARD\"]}}, \"feeConfirmed\": {}}}}}"
+      }
+    },
+    {
+      "name": "layout-148",
+      "input": {
+        "weave": "example/shop/weave.yaml",
+        "ui": "{\"pages\": {\"/claims\": {\"fields\": {\"note\": {\"when\": {\"status\": [\"declined\"]}}, \"status\": {\"when\": {\"status\": [\"accepted\", \"declined\"]}}}}}}"
+      }
+    },
+    {
+      "name": "layout-149",
+      "input": {
+        "weave": "conformance/ui/fixtures/orders/weave.yaml",
+        "ui": "{\"pages\": {\"/orders\": {\"sections\": [{\"title\": \"Head\", \"fields\": [\"status\", \"rejectionReason\"]}, {\"title\": \"Head\", \"fields\": [\"lines\"]}], \"fields\": {\"lines\": {}}}}}"
+      }
+    },
+    {
+      "name": "layout-150",
+      "input": {
+        "weave": "conformance/ui/fixtures/orders/weave.yaml",
+        "ui": "{\"pages\": {\"/orders\": {\"sections\": [{\"title\": \"Lines\", \"fields\": [\"lines\", \"deliveryType\"]}, {\"title\": \"Head\", \"fields\": [\"total\", \"customer\", \"currency\"]}], \"fields\": {\"feeConfirmed\": {\"when\": {\"currency\": [\"CHF\"]}}, \"rejectionReason\": {\"when\": {\"rejectionReason\": [\"\", \"ß\"], \"x\": [\"y\"]}}, \"total\": {}}}}}"
+      }
+    },
+    {
+      "name": "layout-151",
+      "input": {
+        "weave": "example/tasks/weave.yaml",
+        "ui": "{\"pages\": {\"/tasks\": {\"fields\": {\"status\": {\"tones\": {\"done\": \"neutral\"}, \"when\": {\"title\": [\"1\", \"ß\", null]}}}}}}"
+      }
+    },
+    {
+      "name": "layout-152",
+      "input": {
+        "weave": "example/tasks/weave.yaml",
+        "ui": "{\"pages\": {\"/tasks\": {\"sections\": [{\"title\": \"Head\", \"fields\": [\"title\"]}, {\"title\": \"Head\", \"fields\": [\"status\"]}], \"fields\": {\"status\": {\"tones\": {\"open\": \"info\", \"done\": \"info\"}}, \"title\": {}}}}}"
+      }
+    },
+    {
+      "name": "layout-153",
+      "input": {
+        "weave": "example/tasks/weave.yaml",
+        "ui": "{\"pages\": {\"/tasks\": {\"fields\": {\"title\": {}, \"status\": {\"tones\": {\"done\": \"neutral\", \"open\": \"neutral\", \"id\": \"neutral\"}, \"when\": {\"title\": [\"true\"]}}}}}}"
+      }
+    },
+    {
+      "name": "layout-154",
+      "input": {
+        "weave": "conformance/ui/fixtures/baskets/weave.yaml",
+        "ui": "{\"pages\": {\"/baskets\": {\"fields\": {\"address\": {}}}}}"
+      }
+    },
+    {
+      "name": "layout-155",
+      "input": {
+        "weave": "conformance/ui/fixtures/baskets/weave.yaml",
+        "ui": "{\"pages\": {\"/baskets\": {\"fields\": {\"title\": {}, \"lines\": {}, \"tags\": {}}}}}"
+      }
+    },
+    {
+      "name": "layout-156",
+      "input": {
+        "weave": "example/tasks/weave.yaml",
+        "ui": "{\"pages\": {\"/tasks\": {\"fields\": {\"status\": {\"when\": {\"title\": [\"\", 2.5]}}}}}}"
+      }
+    },
+    {
+      "name": "layout-157",
+      "input": {
+        "weave": "conformance/ui/fixtures/orders/weave.yaml",
+        "ui": "{\"pages\": {\"/orders\": {\"sections\": [{\"title\": \"Head\", \"fields\": [\"lines\", \"status\", \"rejectionReason\"]}], \"fields\": {\"feeConfirmed\": {\"when\": {\"feeConfirmed\": [\"\", \"null\"]}}}}}}"
+      }
+    },
+    {
+      "name": "layout-158",
+      "input": {
+        "weave": "example/tasks/weave.yaml",
+        "ui": "{\"pages\": {\"/tasks\": {\"fields\": {\"status\": {\"tones\": {\"open\": \"danger\"}}}}}}"
+      }
+    },
+    {
+      "name": "layout-159",
+      "input": {
+        "weave": "example/tasks/weave.yaml",
+        "ui": "{\"pages\": {\"/tasks\": {\"sections\": [{\"title\": \"Ä\", \"fields\": [\"title\", \"status\"]}, {\"title\": \"Lines\", \"fields\": []}, {\"title\": \"Lines\", \"fields\": []}], \"fields\": {\"title\": {\"when\": \"null\"}, \"status\": {}}}}}"
+      }
+    },
+    {
+      "name": "layout-160",
+      "input": {
+        "weave": "example/shop/weave.yaml",
+        "ui": "{\"pages\": {\"/claims\": {\"sections\": [{\"title\": \"Ünïcode\", \"fields\": [\"text\", \"status\", \"note\"]}, {\"title\": \"Head\", \"fields\": []}, {\"title\": \"Head\", \"fields\": []}], \"fields\": {\"text\": {}, \"status\": {\"tones\": {\"declined\": \"success\", \"open\": \"danger\"}}, \"note\": {\"when\": {\"status\": [\"declined\", \"open\"], \"x\": [\"y\"]}}}}}}"
+      }
+    },
+    {
+      "name": "layout-161",
+      "input": {
+        "weave": "example/tasks/weave.yaml",
+        "ui": "{\"pages\": {\"/tasks\": {\"sections\": [{\"title\": \"Lines\", \"fields\": [\"title\", \"status\"]}, {\"title\": \"colour\", \"fields\": []}, {\"title\": \"Lines\", \"fields\": []}], \"fields\": {\"status\": {\"tones\": {\"done\": \"neutral\", \"open\": \"neutral\"}}, \"title\": {}}}}}"
+      }
+    },
+    {
+      "name": "layout-162",
+      "input": {
+        "weave": "conformance/ui/fixtures/orders/weave.yaml",
+        "ui": "{\"pages\": {\"/orders\": {\"sections\": [{\"title\": \"Ä\", \"fields\": [\"status\", \"customer\"]}, {\"title\": \"Ä\", \"fields\": [\"rejectionReason\", \"feeConfirmed\"]}, {\"title\": \"Ä\", \"fields\": [\"currency\", \"total\"]}], \"fields\": {\"lines\": {\"when\": {\"status\": [\"SUBMITTED\", 2.5]}}, \"rejectionReason\": {}, \"total\": {}, \"feeConfirmed\": {\"when\": {\"status\": [\"REJECTED\"]}}}}}}"
+      }
+    },
+    {
+      "name": "layout-163",
+      "input": {
+        "weave": "example/shop/weave.yaml",
+        "ui": "{\"pages\": {\"/contracts\": {\"sections\": [{\"title\": \"Lines\", \"fields\": [\"months\"]}, {\"title\": \"Head\", \"fields\": [\"title\"]}], \"fields\": {\"months\": {}}}}}"
+      }
+    },
+    {
+      "name": "layout-164",
+      "input": {
+        "weave": "conformance/ui/fixtures/baskets/weave.yaml",
+        "ui": "{\"pages\": {\"/baskets\": {\"sections\": [{\"title\": \"Ä\", \"fields\": [\"gifts\"]}], \"fields\": {\"address\": {}, \"tags\": {}}}}}"
+      }
+    },
+    {
+      "name": "layout-165",
+      "input": {
+        "weave": "example/tasks/weave.yaml",
+        "ui": "{\"pages\": {\"/tasks\": {\"sections\": [{\"title\": \"Head\", \"fields\": [\"title\", \"status\"]}, {\"title\": \"Head\", \"fields\": []}], \"fields\": {\"title\": {\"when\": {\"status\": [\"done\"]}}, \"status\": {\"tones\": {\"open\": \"danger\"}}}}}}"
+      }
+    },
+    {
+      "name": "layout-166",
+      "input": {
+        "weave": "conformance/ui/fixtures/baskets/weave.yaml",
+        "ui": "{\"pages\": {\"/baskets\": {\"sections\": [{\"title\": \"Head\", \"fields\": [\"tags\"]}, {\"title\": \"Ä\", \"fields\": [\"title\"]}], \"fields\": {\"tags\": {}, \"gifts\": {}, \"address\": {}}}}}"
+      }
+    },
+    {
+      "name": "layout-167",
+      "input": {
+        "weave": "example/shop/weave.yaml",
+        "ui": "{\"pages\": {\"/contracts\": {\"sections\": [{\"title\": \"Head\", \"fields\": [\"months\", \"title\"]}, {\"title\": \"\", \"fields\": []}], \"fields\": {\"months\": {}, \"title\": {}}}}}"
+      }
+    },
+    {
+      "name": "layout-168",
+      "input": {
+        "weave": "conformance/ui/fixtures/orders/weave.yaml",
+        "ui": "{\"pages\": {\"/orders\": {\"sections\": [{\"title\": \"Lines\", \"fields\": [\"feeConfirmed\", \"lines\", \"deliveryType\"]}, {\"title\": \"Head\", \"fields\": [\"customer\"]}], \"fields\": {\"total\": {}, \"currency\": {\"when\": {\"status\": [\"REJECTED\", \"SUBMITTED\"]}}}}}}"
+      }
+    },
+    {
+      "name": "layout-169",
+      "input": {
+        "weave": "conformance/ui/fixtures/baskets/weave.yaml",
+        "ui": "{\"pages\": {\"/baskets\": {\"sections\": [{\"title\": \"Head\", \"fields\": [\"title\"]}, {\"title\": \"Lines\", \"fields\": [\"address\", \"gifts\"]}], \"fields\": {\"title\": {}, \"gifts\": {\"tones\": {\"1\": \"success\", \"[]\": \"danger\"}}, \"address\": {}}}}}"
+      }
+    },
+    {
+      "name": "layout-170",
+      "input": {
+        "weave": "conformance/ui/fixtures/baskets/weave.yaml",
+        "ui": "{\"pages\": {\"/baskets\": {\"fields\": {\"lines\": {}, \"tags\": {}}}}}"
+      }
+    },
+    {
+      "name": "layout-171",
+      "input": {
+        "weave": "conformance/ui/fixtures/orders/weave.yaml",
+        "ui": "{\"pages\": {\"/orders\": {\"sections\": [{\"title\": \"Lines\", \"fields\": [\"customer\"]}], \"fields\": {\"rejectionReason\": {\"when\": {\"currency\": [\"EUR\"]}}}}}}"
+      }
+    },
+    {
+      "name": "layout-172",
+      "input": {
+        "weave": "example/tasks/weave.yaml",
+        "ui": "{\"pages\": {\"/tasks\": {\"sections\": [{\"title\": \"Lines\", \"fields\": [\"status\", \"id\"]}], \"fields\": {\"status\": {\"tones\": {\"open\": \"warning\", \"done\": \"success\"}}}}}}"
+      }
+    },
+    {
+      "name": "layout-173",
+      "input": {
+        "weave": "conformance/ui/fixtures/baskets/weave.yaml",
+        "ui": "{\"pages\": {\"/baskets\": {\"fields\": {\"gifts\": {}}}}}"
+      }
+    },
+    {
+      "name": "layout-174",
+      "input": {
+        "weave": "example/shop/weave.yaml",
+        "ui": "{\"pages\": {\"/customers\": {\"sections\": [{\"title\": \"Ä\", \"fields\": [\"email\", \"name\"]}], \"fields\": {\"email\": {}}}}}"
+      }
+    },
+    {
+      "name": "layout-175",
+      "input": {
+        "weave": "example/shop/weave.yaml",
+        "ui": "{\"pages\": {\"/articles\": {\"sections\": [{\"title\": \"Ünïcode\", \"fields\": [\"label\", \"available\"]}, {\"title\": \"Head\", \"fields\": [\"price\"]}], \"fields\": {\"price\": {}, \"available\": {}, \"label\": {}}}}}"
+      }
+    },
+    {
+      "name": "layout-176",
+      "input": {
+        "weave": "example/tasks/weave.yaml",
+        "ui": "{\"pages\": {\"/tasks\": {\"fields\": {\"status\": {}, \"title\": {}}}}}"
+      }
+    },
+    {
+      "name": "layout-177",
+      "input": {
+        "weave": "conformance/ui/fixtures/orders/weave.yaml",
+        "ui": "{\"pages\": {\"/orders\": {\"fields\": {\"feeConfirmed\": {\"when\": {\"currency\": [\"CHF\"]}}, \"lines\": {}, \"currency\": {\"tones\": {\"CHF\": \"neutral\", \"EUR\": \"success\"}, \"when\": {\"deliveryType\": [\"STANDARD\"]}}}}}}"
+      }
+    },
+    {
+      "name": "layout-178",
+      "input": {
+        "weave": "example/shop/weave.yaml",
+        "ui": "{\"pages\": {\"/claims\": {\"fields\": {\"status\": {\"tones\": {\"accepted\": \"warning\", \"RED\": \"success\", \"open\": \"neutral\"}}, \"note\": {}}}}}"
+      }
+    },
+    {
+      "name": "layout-179",
+      "input": {
+        "weave": "example/tasks/weave.yaml",
+        "ui": "{\"pages\": {\"/tasks\": {\"fields\": {\"title\": {\"when\": {\"title\": [1, 2.5]}}}}}}"
+      }
+    },
+    {
+      "name": "layout-180",
+      "input": {
+        "weave": "example/tasks/weave.yaml",
+        "ui": "{\"pages\": {\"/tasks\": {\"fields\": {\"title\": {\"when\": {\"status\": [\"open\"]}}}}}}"
+      }
+    },
+    {
+      "name": "layout-181",
+      "input": {
+        "weave": "conformance/ui/fixtures/baskets/weave.yaml",
+        "ui": "{\"pages\": {\"/baskets\": {\"sections\": [{\"title\": \"Head\", \"fields\": [\"address\", \"title\", \"lines\"]}, {\"title\": \"Head\", \"fields\": [\"gifts\", \"tags\"]}, {\"title\": \"Ä\"}], \"fields\": {\"title\": {}}}}}"
+      }
+    },
+    {
+      "name": "layout-182",
+      "input": {
+        "weave": "conformance/ui/fixtures/baskets/weave.yaml",
+        "ui": "{\"pages\": {\"/baskets\": {\"fields\": {\"gifts\": {}}}}}"
+      }
+    },
+    {
+      "name": "layout-183",
+      "input": {
+        "weave": "conformance/ui/fixtures/orders/weave.yaml",
+        "ui": "{\"pages\": {\"/orders\": {\"sections\": [{\"title\": \"Head\", \"fields\": [\"lines\", \"rejectionReason\", \"feeConfirmed\"]}, {\"title\": \"Head\", \"fields\": [\"status\", \"total\", \"currency\"]}], \"fields\": {\"total\": {}, \"lines\": {}}}}}"
+      }
+    },
+    {
+      "name": "layout-184",
+      "input": {
+        "weave": "conformance/ui/fixtures/baskets/weave.yaml",
+        "ui": "{\"pages\": {\"/baskets\": {\"fields\": {\"lines\": {\"fields\": {\"unit\": {\"when\": {\"address\": [\"RED\", \"null\"]}}, \"sku\": {\"when\": {\"tags\": [\"RED\", \"ß\"]}}}}, \"gifts\": {}, \"title\": {}}}}}"
+      }
+    },
+    {
+      "name": "layout-185",
+      "input": {
+        "weave": "conformance/ui/fixtures/baskets/weave.yaml",
+        "ui": "{\"pages\": {\"/baskets\": {\"fields\": {\"address\": {}}}}}"
+      }
+    },
+    {
+      "name": "layout-186",
+      "input": {
+        "weave": "conformance/ui/fixtures/baskets/weave.yaml",
+        "ui": "{\"pages\": {\"/baskets\": {\"sections\": [{\"title\": \"Ä\", \"fields\": [\"lines\", \"title\"]}], \"fields\": {\"gifts\": {}, \"title\": {}, \"address\": {}, \"lines\": {}}}}}"
+      }
+    },
+    {
+      "name": "layout-187",
+      "input": {
+        "weave": "conformance/ui/fixtures/baskets/weave.yaml",
+        "ui": "{\"pages\": {\"/baskets\": {\"fields\": {\"address\": {}}}}}"
+      }
+    },
+    {
+      "name": "layout-188",
+      "input": {
+        "weave": "example/shop/weave.yaml",
+        "ui": "{\"pages\": {\"/contracts\": {\"fields\": {\"months\": {}, \"title\": {}}}}}"
+      }
+    },
+    {
+      "name": "layout-189",
+      "input": {
+        "weave": "conformance/ui/fixtures/baskets/weave.yaml",
+        "ui": "{\"pages\": {\"/baskets\": {\"sections\": [{\"title\": \"Lines\", \"fields\": [\"title\", \"gifts\"]}, {\"title\": \"Head\", \"fields\": [\"lines\", \"address\", \"tags\"]}], \"fields\": {\"lines\": {\"fields\": {\"unit\": {\"when\": {\"lines\": [\"null\"]}}, \"urgent\": {\"when\": {\"gifts\": 2.5}}}}}}}}"
+      }
+    },
+    {
+      "name": "layout-190",
+      "input": {
+        "weave": "conformance/ui/fixtures/baskets/weave.yaml",
+        "ui": "{\"pages\": {\"/baskets\": {\"sections\": [{\"title\": \"Ä\", \"fields\": [\"lines\", \"tags\"]}, {\"title\": \"Lines\", \"fields\": [\"gifts\"]}], \"fields\": {\"gifts\": {}, \"title\": {}}}}}"
+      }
+    },
+    {
+      "name": "layout-191",
+      "input": {
+        "weave": "conformance/ui/fixtures/baskets/weave.yaml",
+        "ui": "{\"pages\": {\"/baskets\": {\"sections\": [{\"title\": \"Lines\", \"fields\": [\"gifts\", \"address\"]}, {\"title\": \"Ä\", \"fields\": [\"title\", \"tags\", \"lines\"]}, {\"title\": \"Head\", \"fields\": []}], \"fields\": {\"lines\": {\"fields\": {\"quantity\": {\"when\": {\"address\": [\"colour\", 2.5, null]}}, \"unit\": {\"when\": {\"address\": [\"colour\", []]}}}}, \"title\": {}}}}}"
+      }
+    },
+    {
+      "name": "layout-192",
+      "input": {
+        "weave": "conformance/ui/fixtures/baskets/weave.yaml",
+        "ui": "{\"pages\": {\"/baskets\": {\"fields\": {\"gifts\": {}, \"title\": {}, \"lines\": {}}}}}"
+      }
+    },
+    {
+      "name": "layout-193",
+      "input": {
+        "weave": "example/shop/weave.yaml",
+        "ui": "{\"pages\": {\"/contracts\": {\"fields\": {\"title\": {}}}}}"
+      }
+    },
+    {
+      "name": "layout-194",
+      "input": {
+        "weave": "example/tasks/weave.yaml",
+        "ui": "{\"pages\": {\"/tasks\": {\"fields\": {\"title\": {}, \"status\": {}}}}}"
+      }
+    },
+    {
+      "name": "layout-195",
+      "input": {
+        "weave": "conformance/ui/fixtures/orders/weave.yaml",
+        "ui": "{\"pages\": {\"/orders\": {\"fields\": {\"status\": {\"tones\": \"ß\"}, \"currency\": {\"tones\": {\"EUR\": \"warning\", \"CHF\": \"danger\"}, \"when\": {\"status\": \"ß\"}}}}}}"
+      }
+    },
+    {
+      "name": "layout-196",
+      "input": {
+        "weave": "conformance/ui/fixtures/orders/weave.yaml",
+        "ui": "{\"pages\": {\"/orders\": {\"fields\": {\"status\": {}, \"lines\": {}}}}}"
+      }
+    },
+    {
+      "name": "layout-197",
+      "input": {
+        "weave": "conformance/ui/fixtures/baskets/weave.yaml",
+        "ui": "{\"pages\": {\"/baskets\": {\"fields\": {\"lines\": {}}}}}"
+      }
+    },
+    {
+      "name": "layout-198",
+      "input": {
+        "weave": "example/shop/weave.yaml",
+        "ui": "{\"pages\": {\"/currencies\": {\"fields\": {\"name\": {}}}}}"
+      }
+    },
+    {
+      "name": "layout-199",
+      "input": {
+        "weave": "conformance/ui/fixtures/orders/weave.yaml",
+        "ui": "{\"pages\": {\"/orders\": {\"sections\": [{\"title\": \"Ä\", \"fields\": [\"status\", \"lines\"]}, {\"title\": \"Lines\", \"fields\": [\"feeConfirmed\", \"colour\"]}, {\"title\": \"Head\", \"fields\": [\"total\", \"currency\", \"customer\"]}], \"fields\": {\"total\": {}, \"deliveryType\": {}}}}}"
+      }
+    }
+  ]
+}
