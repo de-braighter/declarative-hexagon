@@ -1,0 +1,12 @@
+openapi: 3.1.0
+info: { title: Notes, version: 1.0.0 }
+paths:
+  /notes:
+    get:
+      responses:
+        "200":
+          description: OK
+          content: { application/json: { schema: { type: array, items: { $ref: "note.yaml#/Note" } } } }
+components:
+  schemas:
+    Note: { type: object, properties: { id: { type: string, readOnly: true }, text: { type: string } } }

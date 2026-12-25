@@ -13,6 +13,7 @@ import com.networknt.schema.JsonSchemaFactory;
 import com.networknt.schema.SpecVersion.VersionFlag;
 import com.networknt.schema.ValidationMessage;
 import java.io.IOException;
+import java.io.UncheckedIOException;
 import java.io.InputStream;
 import java.nio.file.Path;
 import java.util.ArrayList;
@@ -123,8 +124,18 @@ public record Declarations(Map<String, Resource> resources, Map<String, Channels
     return document;
   }
 
+  /** The channels of the AsyncAPI contract; a contract that cannot be read refuses the weave file, as a weave file would. */
+  private static Map<String, Channels.Channel> channelsOf(Path file, List<String> problems) throws IOException {
+    try {
+      return Channels.read(file, problems);
+    } catch (UncheckedIOException unreadable) {
+      throw unreadable.getCause();
+    }
+  }
+
   /** Mistakes in how the files fit together are collected as problems. A malformed weave file is thrown at once. */
   public static Declarations read(Path weaveFile) throws IOException {
+    YamlVersions.check(weaveFile);
     JsonNode tree = STRICT_YAML.readTree(weaveFile.toFile());
     List<String> mistakes = schema().validate(tree).stream().map(ValidationMessage::getMessage).sorted().toList();
     if (!mistakes.isEmpty()) {
@@ -137,7 +148,7 @@ public record Declarations(Map<String, Resource> resources, Map<String, Channels
     if (openapi != null) problems.addAll(OpenApi.mistakes(openapi));
     Map<String, Contract.Entry> contract = openapi == null ? Map.of() : Contract.read(openapi, problems);
     Map<String, Channels.Channel> channels = file.asyncapi() == null ? Map.of()
-        : Channels.read(weaveFile.resolveSibling(file.asyncapi()), problems);
+        : channelsOf(weaveFile.resolveSibling(file.asyncapi()), problems);
     Map<String, Path> ruleSchemas = file.openapi() == null ? Map.of()
         : Map.of("openapi", weaveFile.resolveSibling(file.openapi()));
     Rules rules = Rules.compile(

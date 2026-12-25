@@ -3,8 +3,8 @@ import {
   isObject,
   type Json,
   membersOf,
+  PERSONS,
   Unreadable,
-  WEAVE,
   yamlOf,
 } from "@de-braighter/hexagon-core";
 
@@ -31,7 +31,7 @@ export const rolesByNameOf = (file: string): RolesByName => {
 /** The YAML of the file. The two builds read YAML with different libraries, so neither names the library's words. */
 const personsOf = (file: string): Json => {
   try {
-    return yamlOf(file, WEAVE);
+    return yamlOf(file, PERSONS);
   } catch (error) {
     if (error instanceof Unreadable) {
       throw new Error(`${file}: the persons cannot be read as YAML`);

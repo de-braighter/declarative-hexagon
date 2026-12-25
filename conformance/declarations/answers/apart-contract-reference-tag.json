@@ -1,0 +1,13 @@
+{
+  "model" : {
+    "title" : "Notes",
+    "ui" : null,
+    "documents" : null,
+    "parts" : { },
+    "hide" : [ ],
+    "required" : { },
+    "channels" : { },
+    "resources" : { }
+  },
+  "problems" : [ "$ref note.yaml#/Note in openapi.yaml: the file cannot be read", "/notes: all operations must use the same item schema, found []", "/notes: woven, but there is no usable resource in the contract", "GET /notes response: needs an application/json schema that refers to #/components/schemas/..." ]
+}

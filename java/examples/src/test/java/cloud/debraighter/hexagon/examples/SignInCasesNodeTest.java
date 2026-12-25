@@ -17,10 +17,12 @@ class SignInCasesNodeTest {
   private static final Path CODE = SignInCases.ROOT.resolve("conformance/suites/expenses/code.ts");
   /** The process writes its errors on its own; a moment lets the last line arrive. */
   private static final long LAST_LINE_MILLISECONDS = 200;
+  /** How many cases run at once: most of a case's time is a process that starts or a provider that waits. */
+  private static final int AT_ONCE = 6;
 
   @TestFactory
   Stream<DynamicTest> theNodeBuildAnswersTheCasesAsJavaDoes() throws IOException {
-    return SignInCases.tests(SignInCasesNodeTest::start, false);
+    return SignInCases.tests(SignInCasesNodeTest::start, false, AT_ONCE);
   }
 
   private static SignInCases.Started start(String issuer, URI address) throws IOException {

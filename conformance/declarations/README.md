@@ -20,6 +20,8 @@ The cases of `fixtures/reader/`, which `reader_cases.py` writes, hold how Java k
 - a decimal is never equal to a whole number (`enum: [1.0]` differs from `enum: [1]`), and a bound or an example value keeps every digit;
 - `e3` is a text, and a float in base 60 such as `1:30.5` refuses the file.
 
+The cases of `fixtures/apart/`, which `apart_cases.py` writes, hold what the readers of YAML 1.1 and 1.2 read apart, which refuses a weave file and every contract, as it refuses a `ui.yaml`: a tag other than the plain `!`, such as `!!str`, an alias as a key, and a line broken by U+0085, U+2028 or U+2029. A tag in a later document of the file changes nothing, since a build reads only the first; such a line break refuses the whole text. A file that a contract refers to and that holds them cannot be read, as any other.
+
 The words of a schema validator are not compared, with one exception: a value of the wrong type is named `<found> found, <expected> expected`, as Java's validator names it, `1.0` a number and `1` an integer.
 
 ## What the cases leave out

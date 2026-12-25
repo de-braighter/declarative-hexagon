@@ -102,6 +102,7 @@ final class OpenApi {
    * role, so what it stands for is put in its place first.
    */
   private static JsonNode read(Path file, ObjectMapper yaml) throws IOException {
+    YamlVersions.check(file);
     if (!hasAlias(file)) return yaml.readTree(file.toFile());
     try (Reader reader = Files.newBufferedReader(file)) {
       return expand(new Yaml().compose(reader), yaml, Collections.newSetFromMap(new IdentityHashMap<>()));

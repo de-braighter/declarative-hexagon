@@ -29,7 +29,7 @@ Every build must sign a person in at a provider of OpenID Connect alike: it must
 - Both read the keys of the provider as Nimbus's `JWKSet.parse` does: a key of a type it does not know is left out, a key with a blank use, an unknown operation, operations against its use, or a point beside its curve refuses them all. Both match a key to a token by its type, use, algorithm, curve, name and `x5t#S256`.
 - Both hold a text blank as Java's `String.isBlank` does, and trim it as `String.trim`, so `code=%00` is a code and `error=%E2%80%83` is none.
 
-- Both refuse a key of RSA of fewer than 2048 bits, and an ID token whose header names `crit` or `b64`: a sign-in takes neither, so neither build verifies them (stibe's card, provisional).
+- Both refuse a key of RSA of fewer than 2048 bits, and an ID token whose header names `crit` or `b64`: a sign-in takes neither, so neither build verifies them (stibe's card of 25 December 2026).
 - Both read the times of an ID token as Nimbus does: the seconds as a Java long, times 1000 in 64 bits, so a time past about 9.2e15 seconds wraps around.
 - Both call the provider as Java's `HttpURLConnection` does: they wait five seconds for an answer and again for each read of it, they follow 300 to 303 and 307 within one protocol but never 308, at most 19 times, and no `Location` they cannot read. A POST that a 300 to 303 redirects goes again as a GET without its headers, and a redirect to another host or port leaves out `Authorization` and the cookies. They read no body of a redirect they follow, and refuse keys of 1 MiB or more while reading, so a provider cannot fill the memory.
 - Both name a failure of the network by Java's words, such as `SSLException` or `Read timed out`.

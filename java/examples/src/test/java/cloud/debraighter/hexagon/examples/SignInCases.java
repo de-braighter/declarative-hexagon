@@ -17,7 +17,11 @@ import java.net.http.HttpResponse;
 import java.net.http.HttpResponse.BodyHandlers;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.util.LinkedHashMap;
 import java.util.Map;
+import java.util.concurrent.ExecutorService;
+import java.util.concurrent.Executors;
+import java.util.concurrent.Future;
 import java.util.stream.Collectors;
 import java.util.stream.Stream;
 import java.util.stream.StreamSupport;
@@ -53,13 +57,28 @@ final class SignInCases {
   }
 
   static Stream<DynamicTest> tests(Starter starter, boolean write) throws IOException {
+    return tests(starter, write, 1);
+  }
+
+  /**
+   * @param atOnce how many cases run at the same time. A case of a provider that waits takes seconds, so a build that
+   *     runs as its own process asks several at once; one that shares this process with the test, and its output,
+   *     asks one after the other.
+   */
+  static Stream<DynamicTest> tests(Starter starter, boolean write, int atOnce) throws IOException {
     JsonNode cases = JSON.readTree(CASES.resolve("cases.json").toFile());
     Path file = CASES.resolve("answers.json");
     ObjectNode written = JSON.createObjectNode();
     JsonNode expected = write ? null : JSON.readTree(file.toFile());
+    ExecutorService runner = Executors.newFixedThreadPool(atOnce);
+    Map<String, Future<JsonNode>> answersByName = new LinkedHashMap<>();
+    for (JsonNode testCase : cases.path("cases")) {
+      answersByName.put(testCase.path("name").asText(), runner.submit(() -> answerOf(starter, testCase)));
+    }
+    runner.shutdown();
     Stream<DynamicTest> tests = StreamSupport.stream(cases.path("cases").spliterator(), false).map(testCase -> dynamicTest(
         testCase.path("name").asText(), () -> {
-          JsonNode answer = answerOf(starter, testCase);
+          JsonNode answer = answersByName.get(testCase.path("name").asText()).get();
           if (write) {
             written.set(testCase.path("name").asText(), answer);
           } else {
