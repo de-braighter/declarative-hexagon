@@ -50,7 +50,7 @@ A new run with another Node.js changes the table where CLDR changed; read its di
 ## What it does not do
 
 - It reads no weave file and no contract. A host hands it the shape of the data.
-- It writes no file. [`node/documents-office`](../documents-office) turns the model into a file of Word or of Excel.
+- It writes no file. [`node/documents-office`](../documents-office) turns the model into a file of Word or of Excel, and [`node/documents-html`](../documents-html) into a static page of HTML.
 - It is not published as a package.
 - It writes a day in the calendar of ISO 8601 only, and it ignores an extension of a tag, such as `-u-nu-latn`.
 - With a shape that is open in any part (`any`), `check` builds nothing on trial. It then judges the core and the paths that the shape knows, and not the keys of a block.

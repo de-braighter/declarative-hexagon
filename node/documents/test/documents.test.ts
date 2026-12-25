@@ -28,8 +28,8 @@ describe("the shared cases", () => {
   it("hold a model, a refusal and a refusal of the core, so every kind of answer is compared", () => {
     const all = cases("cases.json"),
       core = all.filter((one) => one.core);
-    assert.equal(all.length, 104);
-    assert.equal(core.length, 84);
+    assert.equal(all.length, 107);
+    assert.equal(core.length, 87);
     assert.ok(
       core.some((one) => one.model !== undefined) &&
         core.some((one) => one.error !== undefined) &&
