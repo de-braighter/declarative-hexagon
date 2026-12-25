@@ -30,7 +30,7 @@ TESTCASE_SECONDS = re.compile(r'<testcase [^>]*time="([0-9.]+)"')
 def test_classes():
     """The simple names of the test classes, sorted; two classes of one name would share a shard."""
     names = [os.path.basename(path)[: -len(".java")]
-             for path in glob.glob("java/*/src/test/java/**/*.java", recursive=True)
+             for path in glob.glob("java/**/src/test/java/**/*.java", recursive=True)
              if TEST_CLASS.match(os.path.basename(path))]
     doubles = sorted({name for name in names if names.count(name) > 1})
     if doubles:
