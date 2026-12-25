@@ -503,7 +503,7 @@
     "start" : "started",
     "leave" : "303 {issuer}/authorize?response_type=code&client_id=expenses&redirect_uri=http%3A%2F%2Flocalhost%3A{port}%2Fsign-in%2Fcallback&scope=openid+profile&state={random}&nonce={random}&code_challenge={random}&code_challenge_method=S256",
     "back" : "502 ",
-    "failure" : "A sign-in has failed: BadJWSException"
+    "failure" : "A sign-in has failed: ParseException"
   },
   "id-token-critical-text" : {
     "start" : "started",
@@ -752,5 +752,221 @@
     "leave" : "303 {issuer}/authorize?response_type=code&client_id=expenses&redirect_uri=http%3A%2F%2Flocalhost%3A{port}%2Fsign-in%2Fcallback&scope=openid+profile&state={random}&nonce={random}&code_challenge={random}&code_challenge_method=S256",
     "back" : "502 ",
     "failure" : "A sign-in has failed: ParseException"
+  },
+  "id-token-critical-empty" : {
+    "start" : "started",
+    "leave" : "303 {issuer}/authorize?response_type=code&client_id=expenses&redirect_uri=http%3A%2F%2Flocalhost%3A{port}%2Fsign-in%2Fcallback&scope=openid+profile&state={random}&nonce={random}&code_challenge={random}&code_challenge_method=S256",
+    "back" : "502 ",
+    "failure" : "A sign-in has failed: ParseException"
+  },
+  "id-token-critical-unencoded" : {
+    "start" : "started",
+    "leave" : "303 {issuer}/authorize?response_type=code&client_id=expenses&redirect_uri=http%3A%2F%2Flocalhost%3A{port}%2Fsign-in%2Fcallback&scope=openid+profile&state={random}&nonce={random}&code_challenge={random}&code_challenge_method=S256",
+    "back" : "502 ",
+    "failure" : "A sign-in has failed: ParseException"
+  },
+  "id-token-unencoded" : {
+    "start" : "started",
+    "leave" : "303 {issuer}/authorize?response_type=code&client_id=expenses&redirect_uri=http%3A%2F%2Flocalhost%3A{port}%2Fsign-in%2Fcallback&scope=openid+profile&state={random}&nonce={random}&code_challenge={random}&code_challenge_method=S256",
+    "back" : "502 ",
+    "failure" : "A sign-in has failed: ParseException"
+  },
+  "id-token-unencoded-alone" : {
+    "start" : "started",
+    "leave" : "303 {issuer}/authorize?response_type=code&client_id=expenses&redirect_uri=http%3A%2F%2Flocalhost%3A{port}%2Fsign-in%2Fcallback&scope=openid+profile&state={random}&nonce={random}&code_challenge={random}&code_challenge_method=S256",
+    "back" : "502 ",
+    "failure" : "A sign-in has failed: ParseException"
+  },
+  "id-token-encoded-alone" : {
+    "start" : "started",
+    "leave" : "303 {issuer}/authorize?response_type=code&client_id=expenses&redirect_uri=http%3A%2F%2Flocalhost%3A{port}%2Fsign-in%2Fcallback&scope=openid+profile&state={random}&nonce={random}&code_challenge={random}&code_challenge_method=S256",
+    "back" : "502 ",
+    "failure" : "A sign-in has failed: ParseException"
+  },
+  "keys-short-rsa" : {
+    "start" : "started",
+    "leave" : "303 {issuer}/authorize?response_type=code&client_id=expenses&redirect_uri=http%3A%2F%2Flocalhost%3A{port}%2Fsign-in%2Fcallback&scope=openid+profile&state={random}&nonce={random}&code_challenge={random}&code_challenge_method=S256",
+    "back" : "502 ",
+    "failure" : "A sign-in has failed: BadJOSEException"
+  },
+  "keys-short-rsa-beside" : {
+    "start" : "started",
+    "leave" : "303 {issuer}/authorize?response_type=code&client_id=expenses&redirect_uri=http%3A%2F%2Flocalhost%3A{port}%2Fsign-in%2Fcallback&scope=openid+profile&state={random}&nonce={random}&code_challenge={random}&code_challenge_method=S256",
+    "back" : "303 /ui/#/expenses",
+    "expenses" : 200,
+    "signOut" : "204 {issuer}/logout?client_id=expenses&post_logout_redirect_uri=http%3A%2F%2Flocalhost%3A{port}%2Fui%2F",
+    "failure" : ""
+  },
+  "keys-short-rsa-of-no-name" : {
+    "start" : "started",
+    "leave" : "303 {issuer}/authorize?response_type=code&client_id=expenses&redirect_uri=http%3A%2F%2Flocalhost%3A{port}%2Fsign-in%2Fcallback&scope=openid+profile&state={random}&nonce={random}&code_challenge={random}&code_challenge_method=S256",
+    "back" : "502 ",
+    "failure" : "A sign-in has failed: BadJOSEException"
+  },
+  "id-token-expiry-past-long" : {
+    "start" : "started",
+    "leave" : "303 {issuer}/authorize?response_type=code&client_id=expenses&redirect_uri=http%3A%2F%2Flocalhost%3A{port}%2Fsign-in%2Fcallback&scope=openid+profile&state={random}&nonce={random}&code_challenge={random}&code_challenge_method=S256",
+    "back" : "502 ",
+    "failure" : "A sign-in has failed: BadJWTException"
+  },
+  "id-token-expiry-huge" : {
+    "start" : "started",
+    "leave" : "303 {issuer}/authorize?response_type=code&client_id=expenses&redirect_uri=http%3A%2F%2Flocalhost%3A{port}%2Fsign-in%2Fcallback&scope=openid+profile&state={random}&nonce={random}&code_challenge={random}&code_challenge_method=S256",
+    "back" : "502 ",
+    "failure" : "A sign-in has failed: BadJWTException"
+  },
+  "id-token-expiry-wraps" : {
+    "start" : "started",
+    "leave" : "303 {issuer}/authorize?response_type=code&client_id=expenses&redirect_uri=http%3A%2F%2Flocalhost%3A{port}%2Fsign-in%2Fcallback&scope=openid+profile&state={random}&nonce={random}&code_challenge={random}&code_challenge_method=S256",
+    "back" : "502 ",
+    "failure" : "A sign-in has failed: BadJWTException"
+  },
+  "id-token-issued-past-long" : {
+    "start" : "started",
+    "leave" : "303 {issuer}/authorize?response_type=code&client_id=expenses&redirect_uri=http%3A%2F%2Flocalhost%3A{port}%2Fsign-in%2Fcallback&scope=openid+profile&state={random}&nonce={random}&code_challenge={random}&code_challenge_method=S256",
+    "back" : "303 /ui/#/expenses",
+    "expenses" : 200,
+    "signOut" : "204 {issuer}/logout?client_id=expenses&post_logout_redirect_uri=http%3A%2F%2Flocalhost%3A{port}%2Fui%2F",
+    "failure" : ""
+  },
+  "id-token-issued-wraps" : {
+    "start" : "started",
+    "leave" : "303 {issuer}/authorize?response_type=code&client_id=expenses&redirect_uri=http%3A%2F%2Flocalhost%3A{port}%2Fsign-in%2Fcallback&scope=openid+profile&state={random}&nonce={random}&code_challenge={random}&code_challenge_method=S256",
+    "back" : "502 ",
+    "failure" : "A sign-in has failed: BadJWTException"
+  },
+  "document-slow" : {
+    "start" : "started",
+    "leave" : "303 {issuer}/authorize?response_type=code&client_id=expenses&redirect_uri=http%3A%2F%2Flocalhost%3A{port}%2Fsign-in%2Fcallback&scope=openid+profile&state={random}&nonce={random}&code_challenge={random}&code_challenge_method=S256",
+    "back" : "303 /ui/#/expenses",
+    "expenses" : 200,
+    "signOut" : "204 {issuer}/logout?client_id=expenses&post_logout_redirect_uri=http%3A%2F%2Flocalhost%3A{port}%2Fui%2F",
+    "failure" : ""
+  },
+  "keys-slow" : {
+    "start" : "started",
+    "leave" : "303 {issuer}/authorize?response_type=code&client_id=expenses&redirect_uri=http%3A%2F%2Flocalhost%3A{port}%2Fsign-in%2Fcallback&scope=openid+profile&state={random}&nonce={random}&code_challenge={random}&code_challenge_method=S256",
+    "back" : "303 /ui/#/expenses",
+    "expenses" : 200,
+    "signOut" : "204 {issuer}/logout?client_id=expenses&post_logout_redirect_uri=http%3A%2F%2Flocalhost%3A{port}%2Fui%2F",
+    "failure" : ""
+  },
+  "token-slow" : {
+    "start" : "started",
+    "leave" : "303 {issuer}/authorize?response_type=code&client_id=expenses&redirect_uri=http%3A%2F%2Flocalhost%3A{port}%2Fsign-in%2Fcallback&scope=openid+profile&state={random}&nonce={random}&code_challenge={random}&code_challenge_method=S256",
+    "back" : "303 /ui/#/expenses",
+    "expenses" : 200,
+    "signOut" : "204 {issuer}/logout?client_id=expenses&post_logout_redirect_uri=http%3A%2F%2Flocalhost%3A{port}%2Fui%2F",
+    "failure" : ""
+  },
+  "document-silent" : {
+    "start" : "The provider {issuer} does not answer as one of OpenID Connect: Read timed out"
+  },
+  "keys-silent" : {
+    "start" : "started",
+    "leave" : "303 {issuer}/authorize?response_type=code&client_id=expenses&redirect_uri=http%3A%2F%2Flocalhost%3A{port}%2Fsign-in%2Fcallback&scope=openid+profile&state={random}&nonce={random}&code_challenge={random}&code_challenge_method=S256",
+    "back" : "502 ",
+    "failure" : "A sign-in has failed: JWKSetRetrievalException"
+  },
+  "token-silent" : {
+    "start" : "started",
+    "leave" : "303 {issuer}/authorize?response_type=code&client_id=expenses&redirect_uri=http%3A%2F%2Flocalhost%3A{port}%2Fsign-in%2Fcallback&scope=openid+profile&state={random}&nonce={random}&code_challenge={random}&code_challenge_method=S256",
+    "back" : "502 ",
+    "failure" : "A sign-in has failed: SocketTimeoutException"
+  },
+  "document-moved-301" : {
+    "start" : "started",
+    "leave" : "303 {issuer}/authorize?response_type=code&client_id=expenses&redirect_uri=http%3A%2F%2Flocalhost%3A{port}%2Fsign-in%2Fcallback&scope=openid+profile&state={random}&nonce={random}&code_challenge={random}&code_challenge_method=S256",
+    "back" : "303 /ui/#/expenses",
+    "expenses" : 200,
+    "signOut" : "204 {issuer}/logout?client_id=expenses&post_logout_redirect_uri=http%3A%2F%2Flocalhost%3A{port}%2Fui%2F",
+    "failure" : ""
+  },
+  "keys-moved-301" : {
+    "start" : "started",
+    "leave" : "303 {issuer}/authorize?response_type=code&client_id=expenses&redirect_uri=http%3A%2F%2Flocalhost%3A{port}%2Fsign-in%2Fcallback&scope=openid+profile&state={random}&nonce={random}&code_challenge={random}&code_challenge_method=S256",
+    "back" : "303 /ui/#/expenses",
+    "expenses" : 200,
+    "signOut" : "204 {issuer}/logout?client_id=expenses&post_logout_redirect_uri=http%3A%2F%2Flocalhost%3A{port}%2Fui%2F",
+    "failure" : ""
+  },
+  "token-moved-301" : {
+    "start" : "started",
+    "leave" : "303 {issuer}/authorize?response_type=code&client_id=expenses&redirect_uri=http%3A%2F%2Flocalhost%3A{port}%2Fsign-in%2Fcallback&scope=openid+profile&state={random}&nonce={random}&code_challenge={random}&code_challenge_method=S256",
+    "back" : "502 ",
+    "failure" : "A sign-in has failed: no token"
+  },
+  "document-moved-302" : {
+    "start" : "started",
+    "leave" : "303 {issuer}/authorize?response_type=code&client_id=expenses&redirect_uri=http%3A%2F%2Flocalhost%3A{port}%2Fsign-in%2Fcallback&scope=openid+profile&state={random}&nonce={random}&code_challenge={random}&code_challenge_method=S256",
+    "back" : "303 /ui/#/expenses",
+    "expenses" : 200,
+    "signOut" : "204 {issuer}/logout?client_id=expenses&post_logout_redirect_uri=http%3A%2F%2Flocalhost%3A{port}%2Fui%2F",
+    "failure" : ""
+  },
+  "keys-moved-302" : {
+    "start" : "started",
+    "leave" : "303 {issuer}/authorize?response_type=code&client_id=expenses&redirect_uri=http%3A%2F%2Flocalhost%3A{port}%2Fsign-in%2Fcallback&scope=openid+profile&state={random}&nonce={random}&code_challenge={random}&code_challenge_method=S256",
+    "back" : "303 /ui/#/expenses",
+    "expenses" : 200,
+    "signOut" : "204 {issuer}/logout?client_id=expenses&post_logout_redirect_uri=http%3A%2F%2Flocalhost%3A{port}%2Fui%2F",
+    "failure" : ""
+  },
+  "token-moved-302" : {
+    "start" : "started",
+    "leave" : "303 {issuer}/authorize?response_type=code&client_id=expenses&redirect_uri=http%3A%2F%2Flocalhost%3A{port}%2Fsign-in%2Fcallback&scope=openid+profile&state={random}&nonce={random}&code_challenge={random}&code_challenge_method=S256",
+    "back" : "502 ",
+    "failure" : "A sign-in has failed: no token"
+  },
+  "document-moved-307" : {
+    "start" : "started",
+    "leave" : "303 {issuer}/authorize?response_type=code&client_id=expenses&redirect_uri=http%3A%2F%2Flocalhost%3A{port}%2Fsign-in%2Fcallback&scope=openid+profile&state={random}&nonce={random}&code_challenge={random}&code_challenge_method=S256",
+    "back" : "303 /ui/#/expenses",
+    "expenses" : 200,
+    "signOut" : "204 {issuer}/logout?client_id=expenses&post_logout_redirect_uri=http%3A%2F%2Flocalhost%3A{port}%2Fui%2F",
+    "failure" : ""
+  },
+  "keys-moved-307" : {
+    "start" : "started",
+    "leave" : "303 {issuer}/authorize?response_type=code&client_id=expenses&redirect_uri=http%3A%2F%2Flocalhost%3A{port}%2Fsign-in%2Fcallback&scope=openid+profile&state={random}&nonce={random}&code_challenge={random}&code_challenge_method=S256",
+    "back" : "303 /ui/#/expenses",
+    "expenses" : 200,
+    "signOut" : "204 {issuer}/logout?client_id=expenses&post_logout_redirect_uri=http%3A%2F%2Flocalhost%3A{port}%2Fui%2F",
+    "failure" : ""
+  },
+  "token-moved-307" : {
+    "start" : "started",
+    "leave" : "303 {issuer}/authorize?response_type=code&client_id=expenses&redirect_uri=http%3A%2F%2Flocalhost%3A{port}%2Fsign-in%2Fcallback&scope=openid+profile&state={random}&nonce={random}&code_challenge={random}&code_challenge_method=S256",
+    "back" : "303 /ui/#/expenses",
+    "expenses" : 200,
+    "signOut" : "204 {issuer}/logout?client_id=expenses&post_logout_redirect_uri=http%3A%2F%2Flocalhost%3A{port}%2Fui%2F",
+    "failure" : ""
+  },
+  "document-moved-308" : {
+    "start" : "The provider {issuer} does not answer as one of OpenID Connect: Couldn't download OpenID Provider metadata from {issuer}/.well-known/openid-configuration: Status code 308"
+  },
+  "keys-moved-308" : {
+    "start" : "started",
+    "leave" : "303 {issuer}/authorize?response_type=code&client_id=expenses&redirect_uri=http%3A%2F%2Flocalhost%3A{port}%2Fsign-in%2Fcallback&scope=openid+profile&state={random}&nonce={random}&code_challenge={random}&code_challenge_method=S256",
+    "back" : "502 ",
+    "failure" : "A sign-in has failed: JWKSetRetrievalException"
+  },
+  "token-moved-308" : {
+    "start" : "started",
+    "leave" : "303 {issuer}/authorize?response_type=code&client_id=expenses&redirect_uri=http%3A%2F%2Flocalhost%3A{port}%2Fsign-in%2Fcallback&scope=openid+profile&state={random}&nonce={random}&code_challenge={random}&code_challenge_method=S256",
+    "back" : "502 ",
+    "failure" : "A sign-in has failed: no token"
+  },
+  "token-without-tls" : {
+    "start" : "started",
+    "leave" : "303 {issuer}/authorize?response_type=code&client_id=expenses&redirect_uri=http%3A%2F%2Flocalhost%3A{port}%2Fsign-in%2Fcallback&scope=openid+profile&state={random}&nonce={random}&code_challenge={random}&code_challenge_method=S256",
+    "back" : "502 ",
+    "failure" : "A sign-in has failed: SSLException"
+  },
+  "keys-without-tls" : {
+    "start" : "started",
+    "leave" : "303 {issuer}/authorize?response_type=code&client_id=expenses&redirect_uri=http%3A%2F%2Flocalhost%3A{port}%2Fsign-in%2Fcallback&scope=openid+profile&state={random}&nonce={random}&code_challenge={random}&code_challenge_method=S256",
+    "back" : "502 ",
+    "failure" : "A sign-in has failed: JWKSetRetrievalException"
   }
 }

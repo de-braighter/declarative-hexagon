@@ -31,53 +31,74 @@ interface Entry<Value> {
   readonly used: number;
 }
 
-export const keptOf = <Value>(keeping: Keeping, now: () => number = Date.now): Kept<Value> => {
-  const entries = new Map<string, Entry<Value>>();
-  const isOver = (entry: Entry<Value>): boolean =>
-    now() >= entry.end || now() >= entry.used + keeping.idleMilliseconds;
-  const keepAs = (name: string, value: Value): boolean => {
-    for (const [secret, entry] of entries) {
-      if (isOver(entry)) {
-        entries.delete(secret);
-      }
-    }
-    if (entries.has(name)) {
+export const keptOf = <Value>(keeping: Keeping, now: () => number = Date.now): Kept<Value> =>
+  new Keeper<Value>(keeping, now);
+
+/** The entries in the order they came, which Java's LinkedHashMap keeps too. */
+class Keeper<Value> implements Kept<Value> {
+  readonly #entries = new Map<string, Entry<Value>>();
+  readonly #keeping: Keeping;
+  readonly #now: () => number;
+
+  constructor(keeping: Keeping, now: () => number) {
+    this.#keeping = keeping;
+    this.#now = now;
+  }
+
+  readonly keep = (value: Value): string => {
+    const secret = randomBytes(SECRET_BYTES).toString(Charset.base64url);
+    this.keepAs(secret, value);
+    return secret;
+  };
+
+  readonly keepAs = (name: string, value: Value): boolean => {
+    this.#dropOver();
+    if (this.#entries.has(name)) {
       return false;
     }
-    const oldest = entries.keys().next();
-    if (entries.size >= keeping.limit && oldest.done !== true) {
-      entries.delete(oldest.value);
+    const oldest = this.#entries.keys().next();
+    if (this.#entries.size >= this.#keeping.limit && oldest.done !== true) {
+      this.#entries.delete(oldest.value);
     }
-    entries.set(name, { value, end: now() + keeping.lifeMilliseconds, used: now() });
+    this.#entries.set(name, { value, end: this.#now() + this.#keeping.lifeMilliseconds, used: this.#now() });
     return true;
   };
-  const find = (secret: string | undefined): Value | undefined => {
-    const entry = secret === undefined ? undefined : entries.get(secret);
+
+  readonly find = (secret: string | undefined): Value | undefined => {
+    const entry = secret === undefined ? undefined : this.#entries.get(secret);
     if (secret === undefined || entry === undefined) {
       return undefined;
     }
-    if (isOver(entry)) {
-      entries.delete(secret);
+    if (this.#isOver(entry)) {
+      this.#entries.delete(secret);
       return undefined;
     }
     // Java puts the entry anew in its place, which keeps the order of the map.
-    entries.set(secret, { ...entry, used: now() });
+    this.#entries.set(secret, { ...entry, used: this.#now() });
     return entry.value;
   };
-  return {
-    keep: (value) => {
-      const secret = randomBytes(SECRET_BYTES).toString(Charset.base64url);
-      keepAs(secret, value);
-      return secret;
-    },
-    keepAs,
-    find,
-    take: (secret) => {
-      const found = find(secret);
-      if (secret !== undefined) {
-        entries.delete(secret);
-      }
-      return found;
-    },
+
+  readonly take = (secret: string | undefined): Value | undefined => {
+    const found = this.find(secret);
+    if (secret !== undefined) {
+      this.#entries.delete(secret);
+    }
+    return found;
   };
-};
+
+  #dropOver(): void {
+    for (const [secret, entry] of this.#entries) {
+      this.#dropIfOver(secret, entry);
+    }
+  }
+
+  #dropIfOver(secret: string, entry: Entry<Value>): void {
+    if (this.#isOver(entry)) {
+      this.#entries.delete(secret);
+    }
+  }
+
+  #isOver(entry: Entry<Value>): boolean {
+    return this.#now() >= entry.end || this.#now() >= entry.used + this.#keeping.idleMilliseconds;
+  }
+}

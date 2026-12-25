@@ -20,6 +20,14 @@ export const SIGNATURES: readonly string[] = [
 ];
 
 const JWT_TYPE = "jwt";
+/**
+ * Members of a header that no provider of OpenID Connect needs, and that Nimbus and jose would each judge by rules
+ * of their own: both builds refuse a token that names them.
+ */
+const SPECIAL_MEMBERS: readonly string[] = ["crit", "b64"];
+/** An RSA key of fewer bits can be broken; neither build verifies with one, and jose would refuse it. */
+const LEAST_RSA_BITS = 2048;
+const BITS_PER_BYTE = 8;
 const CURVE_OF_SIGNATURE: Readonly<Record<string, string>> = {
   ES256: "P-256",
   ES384: "P-384",
@@ -40,6 +48,9 @@ export const claimsOfIdToken = async (token: string, expected: Expected): Promis
     fail(JavaException.badJwt, "Decryption of JWTs not configured");
   }
   const header = headerOf(jwt.parts[0] ?? "");
+  if (SPECIAL_MEMBERS.some((member) => header.has(member))) {
+    fail(JavaException.parse, "The header of the ID token names crit or b64, which a sign-in does not take");
+  }
   const type = header.get("typ");
   if (typeof type === "string" && type.toLowerCase() !== JWT_TYPE) {
     fail(JavaException.badJose, `JOSE header typ (type) ${type} not allowed`);
@@ -68,10 +79,11 @@ const verifySignature = async (token: string, header: NimbusObject, expected: Ex
     fail(JavaException.badJose, NO_KEY);
   }
   const isFit = (key: Key): boolean => isKeyFor(key, signature, header);
-  let candidates = (await expected.keys.keys()).filter(isFit);
-  if (candidates.length === 0) {
-    candidates = (await expected.keys.keysAgain()).filter(isFit);
+  let fitting = (await expected.keys.keys()).filter(isFit);
+  if (fitting.length === 0) {
+    fitting = (await expected.keys.keysAgain()).filter(isFit);
   }
+  const candidates = fitting.filter(isStrong);
   if (candidates.length === 0) {
     fail(JavaException.badJose, NO_KEY);
   }
@@ -114,4 +126,13 @@ const THUMBPRINT = "x5t#S256";
 const isNamedAlike = (key: Key, header: NimbusObject, member: string): boolean => {
   const named = header.get(member);
   return typeof named !== "string" || key[member] === named;
+};
+
+/** Java's StrongKeys leaves a short RSA key out after Nimbus selected it, so the keys are not read again for it. */
+const isStrong = (key: Key): boolean => key.kty !== "RSA" || modulusBitsOf(key.n ?? "") >= LEAST_RSA_BITS;
+
+const modulusBitsOf = (encoded: string): number => {
+  const bytes = Buffer.from(encoded, Charset.base64url);
+  const first = bytes.findIndex((byte) => byte !== 0);
+  return first < 0 ? 0 : (bytes.length - first - 1) * BITS_PER_BYTE + (bytes[first] ?? 0).toString(2).length;
 };

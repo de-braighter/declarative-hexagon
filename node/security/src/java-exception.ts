@@ -1,3 +1,5 @@
+import { TooLarge, TooManyRedirects } from "./provider-call.ts";
+
 /**
  * The simple names of the Java exceptions that the Java build throws for a failed sign-in. Its log names the
  * failure by them alone, so the Node.js build names the same failure by the same name.
@@ -16,6 +18,8 @@ export const JavaException = {
   connect: "ConnectException",
   unknownHost: "UnknownHostException",
   socketTimeout: "SocketTimeoutException",
+  ssl: "SSLException",
+  protocol: "ProtocolException",
 } as const;
 export type JavaException = (typeof JavaException)[keyof typeof JavaException];
 
@@ -40,17 +44,40 @@ const NETWORK_FAILURES: Readonly<Record<string, JavaException>> = {
   ENOTFOUND: JavaException.unknownHost,
   EAI_AGAIN: JavaException.unknownHost,
 };
+/** The words of the same failures, as the Java build's refusal of a start quotes them. */
+const NETWORK_MESSAGES: Readonly<Partial<Record<JavaException, string>>> = {
+  [JavaException.connect]: "Connection refused (connect failed)",
+  [JavaException.ssl]: "Unsupported or unrecognized SSL message",
+  [JavaException.socketTimeout]: "Read timed out",
+};
 const TIMEOUT = "TimeoutError";
+const TLS_CODE = /^(?:ERR_SSL_|ERR_TLS_|EPROTO$)/;
 
 /** The name that the Java build logs for what was thrown; a failure of the network is an IOException there. */
 export const javaNameOf = (error: unknown): JavaException => {
   if (error instanceof JavaFailure) {
     return error.javaName;
   }
+  if (error instanceof TooManyRedirects) {
+    return JavaException.protocol;
+  }
   if (error instanceof Error && error.name === TIMEOUT) {
     return JavaException.socketTimeout;
   }
+  const code = causeCodeOf(error);
+  return TLS_CODE.test(code) ? JavaException.ssl : (NETWORK_FAILURES[code] ?? JavaException.io);
+};
+
+/** The message of what was thrown, in Java's words where it is a failure of the network that Java names alike. */
+export const javaMessageOf = (error: unknown): string => {
+  const own = error instanceof Error ? error.message : String(error);
+  if (error instanceof JavaFailure || error instanceof TooManyRedirects || error instanceof TooLarge) {
+    return own;
+  }
+  return NETWORK_MESSAGES[javaNameOf(error)] ?? own;
+};
+
+const causeCodeOf = (error: unknown): string => {
   const cause: unknown = error instanceof Error ? error.cause : undefined;
-  const code = cause instanceof Error && "code" in cause ? String(cause.code) : "";
-  return NETWORK_FAILURES[code] ?? JavaException.io;
+  return cause instanceof Error && "code" in cause ? String(cause.code) : "";
 };

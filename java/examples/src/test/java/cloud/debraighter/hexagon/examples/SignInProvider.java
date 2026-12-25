@@ -41,12 +41,18 @@ final class SignInProvider implements AutoCloseable {
   static final String SECRET = "planted-client-secret";
   private static final ObjectMapper JSON = new ObjectMapper();
   private static final JsonNodeFactory NODES = JsonNodeFactory.instance;
-  private static final Pattern PLACEHOLDER = Pattern.compile("\\{(issuer|nonce|state|application|now)([+-]\\d+)?}");
+  private static final Pattern PLACEHOLDER = Pattern.compile("\\{(issuer|secureIssuer|nonce|state|application|now)([+-]\\d+)?}");
   private static final Base64.Encoder BASE64URL = Base64.getUrlEncoder().withoutPadding();
 
   private static final RSAKey PUBLISHED = rsa("published");
   private static final RSAKey UNKNOWN = rsa("unknown");
   private static final ECKey PUBLISHED_EC = ec("published-ec");
+  /** A key too short to trust, which neither build verifies with. */
+  private static final RSAKey SHORT = rsa("short", 1024);
+  /** The answer of the token endpoint to a client that does not prove itself. */
+  private static final JsonNode REFUSED = NODES.objectNode().put("status", 401).put("type", "");
+  /** Longer than both builds wait for an answer. */
+  private static final long SILENCE_MILLISECONDS = 6_500;
 
   private final HttpServer server;
   private final JsonNode testCase;
@@ -60,9 +66,12 @@ final class SignInProvider implements AutoCloseable {
     this.testCase = testCase;
     server = HttpServer.create(new InetSocketAddress(InetAddress.getLoopbackAddress(), 0), 0);
     issuer = "http://localhost:" + server.getAddress().getPort();
-    server.createContext("/.well-known/openid-configuration", exchange -> answer(exchange, testCase.path("document"), this::document));
-    server.createContext("/keys", exchange -> answer(exchange, testCase.path("keys"), this::keys));
-    server.createContext("/token", this::token);
+    for (String place : new String[] {"", "/moved"}) {
+      server.createContext(place + "/.well-known/openid-configuration",
+          exchange -> answer(exchange, testCase.path("document"), this::document));
+      server.createContext(place + "/keys", exchange -> answer(exchange, testCase.path("keys"), this::keys));
+      server.createContext(place + "/token", this::token);
+    }
     server.start();
   }
 
@@ -79,18 +88,44 @@ final class SignInProvider implements AutoCloseable {
   private void answer(HttpExchange exchange, JsonNode part, Body made) throws IOException {
     try (exchange) {
       exchange.getRequestBody().readAllBytes();
+      if (isDiverted(exchange, part)) return;
       String body = part.has("text") ? resolved(part.path("text").asText()) : made.of(part);
-      send(exchange, part.path("status").asInt(200), part.path("type").asText("application/json"), body);
+      send(exchange, part, body);
     } catch (Exception failure) {
       throw new IOException(failure);
     }
   }
 
-  private static void send(HttpExchange exchange, int status, String type, String body) throws IOException {
+  /**
+   * Whether the part answers otherwise than with a body: by a redirect to the same place under {@code /moved}, or by
+   * silence past the timeout of both builds.
+   */
+  private boolean isDiverted(HttpExchange exchange, JsonNode part) throws IOException, InterruptedException {
+    String path = exchange.getRequestURI().getPath();
+    if (part.has("redirect") && !path.startsWith("/moved")) {
+      exchange.getResponseHeaders().set("Location", issuer + "/moved" + path);
+      exchange.sendResponseHeaders(part.path("redirect").asInt(), -1);
+      return true;
+    }
+    if (part.path("silent").asBoolean()) {
+      Thread.sleep(SILENCE_MILLISECONDS);
+      return true;
+    }
+    return false;
+  }
+
+  /** Sends the body with the status and the type of the part, in pieces with a pause between where it asks. */
+  private static void send(HttpExchange exchange, JsonNode part, String body) throws IOException, InterruptedException {
     byte[] bytes = body.getBytes(StandardCharsets.UTF_8);
+    String type = part.path("type").asText("application/json");
     if (!type.isEmpty()) exchange.getResponseHeaders().set("Content-Type", type);
-    exchange.sendResponseHeaders(status, bytes.length == 0 ? -1 : bytes.length);
-    if (bytes.length > 0) exchange.getResponseBody().write(bytes);
+    int pieces = part.path("pieces").asInt(1);
+    exchange.sendResponseHeaders(part.path("status").asInt(200), bytes.length == 0 ? -1 : pieces > 1 ? 0 : bytes.length);
+    for (int piece = 0; piece < pieces && bytes.length > 0; piece++) {
+      if (piece > 0) Thread.sleep(part.path("pauseMilliseconds").asLong());
+      exchange.getResponseBody().write(bytes, bytes.length * piece / pieces, bytes.length * (piece + 1) / pieces - bytes.length * piece / pieces);
+      exchange.getResponseBody().flush();
+    }
   }
 
   private String document(JsonNode part) throws IOException {
@@ -122,6 +157,7 @@ final class SignInProvider implements AutoCloseable {
     if (!listed.has("key")) return listed.path("jwk");
     JWK key = switch (listed.path("key").asText()) {
       case "unknown" -> UNKNOWN;
+      case "short" -> SHORT;
       case "published-ec" -> PUBLISHED_EC;
       default -> PUBLISHED;
     };
@@ -139,15 +175,16 @@ final class SignInProvider implements AutoCloseable {
       String secret = exchange.getRequestHeaders().getFirst("Authorization");
       String own = "Basic " + Base64.getEncoder().encodeToString((CLIENT + ":" + SECRET).getBytes(StandardCharsets.UTF_8));
       if (!own.equals(secret) || challenge == null || !challenge.equals(sha256(asked.getOrDefault("code_verifier", "")))) {
-        send(exchange, 401, "", "");
+        send(exchange, REFUSED, "");
         return;
       }
       JsonNode part = testCase.path("tokenAnswer");
+      if (isDiverted(exchange, part)) return;
       String body = part.has("text") ? part.path("text").asText()
           : "{\"access_token\":\"planted-access-token\",\"token_type\":\"Bearer\",\"id_token\":\"{id_token}\"}";
       body = resolved(body).replace("{id_token}", idToken());
-      send(exchange, part.path("status").asInt(200), part.path("type").asText("application/json"), body);
-    } catch (GeneralSecurityException failure) {
+      send(exchange, part, body);
+    } catch (GeneralSecurityException | InterruptedException failure) {
       throw new IOException(failure);
     }
   }
@@ -170,8 +207,12 @@ final class SignInProvider implements AutoCloseable {
     try {
       Signature signature = key.equals("published-ec") ? Signature.getInstance("SHA256withECDSAinP1363Format")
           : Signature.getInstance("SHA256withRSA");
-      signature.initSign(key.equals("published-ec") ? PUBLISHED_EC.toPrivateKey()
-          : (key.equals("unknown") ? UNKNOWN : PUBLISHED).toPrivateKey());
+      signature.initSign(switch (key) {
+        case "published-ec" -> PUBLISHED_EC.toPrivateKey();
+        case "unknown" -> UNKNOWN.toPrivateKey();
+        case "short" -> SHORT.toPrivateKey();
+        default -> PUBLISHED.toPrivateKey();
+      });
       signature.update(signed.getBytes(StandardCharsets.US_ASCII));
       return signature.sign();
     } catch (JOSEException failure) {
@@ -212,6 +253,7 @@ final class SignInProvider implements AutoCloseable {
   String resolved(String text) {
     return PLACEHOLDER.matcher(text).replaceAll(found -> Matcher.quoteReplacement(switch (found.group(1)) {
       case "issuer" -> issuer;
+      case "secureIssuer" -> issuer.replaceFirst("^http:", "https:");
       case "nonce" -> String.valueOf(nonce);
       case "state" -> String.valueOf(state);
       case "application" -> String.valueOf(application);
@@ -237,8 +279,12 @@ final class SignInProvider implements AutoCloseable {
   }
 
   private static RSAKey rsa(String name) {
+    return rsa(name, 2048);
+  }
+
+  private static RSAKey rsa(String name, int bits) {
     try {
-      return new RSAKeyGenerator(2048).keyID(name).generate();
+      return new RSAKeyGenerator(bits, true).keyID(name).generate();
     } catch (JOSEException failure) {
       throw new IllegalStateException(failure);
     }

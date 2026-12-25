@@ -7,10 +7,11 @@ import com.nimbusds.jose.JOSEException;
 import com.nimbusds.jose.JWSAlgorithm;
 import com.nimbusds.jose.jwk.source.JWKSourceBuilder;
 import com.nimbusds.jose.proc.BadJOSEException;
-import com.nimbusds.jose.proc.JWSVerificationKeySelector;
 import com.nimbusds.jose.proc.SecurityContext;
 import com.nimbusds.jose.util.DefaultResourceRetriever;
 import com.nimbusds.jose.util.Resource;
+import com.nimbusds.jwt.JWT;
+import com.nimbusds.jwt.SignedJWT;
 import com.nimbusds.oauth2.sdk.AuthorizationCode;
 import com.nimbusds.oauth2.sdk.AuthorizationCodeGrant;
 import com.nimbusds.oauth2.sdk.GeneralException;
@@ -133,7 +134,7 @@ public final class OpenIdSignIn implements SignIn {
     }).build();
     tokens = new AccessTokens(metadata.issuer(), SIGNATURES, keys, () -> keysAreKnown, clock);
     ClientID client = new ClientID(provider.client());
-    validator = new IDTokenValidator(new Issuer(metadata.issuer()), client, new JWSVerificationKeySelector<>(offered, keys), null);
+    validator = new IDTokenValidator(new Issuer(metadata.issuer()), client, new StrongKeys(offered, keys), null);
     List<String> methods = metadata.methods();
     Secret secret = new Secret(provider.secret());
     authentication = methods == null || methods.contains(ClientAuthenticationMethod.CLIENT_SECRET_BASIC.getValue())
@@ -240,11 +241,29 @@ public final class OpenIdSignIn implements SignIn {
     if (!response.indicatesSuccess()) return null;
     var token = OIDCTokenResponse.parse(strictlyRead(response)).getOIDCTokens().getIDToken();
     if (token == null) return null;
+    refuseSpecialHeader(token);
     IDTokenClaimsSet claims = validator.validate(token, mine.nonce());
     if (claims.getAuthorizedParty() != null && !claims.getAuthorizedParty().getValue().equals(provider.client())) {
       throw new BadJOSEException("The token was made for another application");
     }
     return known(claims.toJSONObject());
+  }
+
+  /**
+   * Refuses a signed token whose header names critical members or an unencoded payload. No provider of OpenID
+   * Connect needs them, and Nimbus and the Node.js build's jose would each judge them by rules of their own.
+   */
+  private static void refuseSpecialHeader(JWT token) throws ParseException {
+    if (!(token instanceof SignedJWT signed)) return;
+    Map<String, Object> header;
+    try {
+      header = com.nimbusds.jose.util.JSONObjectUtils.parse(signed.getHeader().getParsedBase64URL().decodeToString());
+    } catch (java.text.ParseException e) {
+      throw new ParseException(e.getMessage(), e);
+    }
+    if (header.containsKey("crit") || header.containsKey("b64")) {
+      throw new ParseException("The header of the ID token names crit or b64, which a sign-in does not take");
+    }
   }
 
   /**

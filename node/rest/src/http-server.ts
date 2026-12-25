@@ -33,14 +33,12 @@ const NAME_AND_VALUE = 2;
 export const startHttpServer = (endpoint: Endpoint, port: number, publicHost?: string): Promise<Server> =>
   new Promise((resolve, reject) => {
     // The Host header is judged below, as the JDK's server judges it, not by Node.js.
-    const server = createServer(
-      { requireHostHeader: false, maxHeaderSize: MAX_HEADER_BYTES },
-      (incoming, response) => {
-        exchange(endpoint, incoming, response, publicHost).catch((error: unknown) =>
-          failExchange(response, error),
-        );
-      },
-    );
+    const answerRequest = (incoming: IncomingMessage, response: ServerResponse): void => {
+      exchange(endpoint, incoming, response, publicHost).catch((error: unknown) =>
+        failExchange(response, error),
+      );
+    };
+    const server = createServer({ requireHostHeader: false, maxHeaderSize: MAX_HEADER_BYTES }, answerRequest);
     server.on("clientError", answerUnparsed);
     server.once("error", reject);
     server.listen(port, LOOPBACK, () => resolve(server));

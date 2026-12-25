@@ -1,10 +1,11 @@
-import { fetchAddressOf } from "./fetch-address.ts";
+import { javaMessageOf } from "./java-exception.ts";
 import { isJsonType } from "./json-type.ts";
 import { type NimbusObject, nimbusObjectOf } from "./nimbus-json.ts";
 import { checkEncrypted, type Provider } from "./provider.ts";
+import { answerOf } from "./provider-call.ts";
 
 /** How long the application waits for the provider, as Java's sign-in does. */
-export const TIMEOUT_MILLISECONDS = 5_000;
+export { TIMEOUT_MILLISECONDS } from "./provider-call.ts";
 
 const WELL_KNOWN = "/.well-known/openid-configuration";
 const HTTP_OK = 200;
@@ -32,9 +33,7 @@ export interface Metadata {
  */
 export const metadataOf = async (provider: Provider): Promise<Metadata> => {
   const own = provider.issuer;
-  const metadata = await readMetadata(own).catch((error: unknown) => {
-    throw new Error(`The provider ${own} does not answer as one of OpenID Connect: ${messageOf(error)}`);
-  });
+  const metadata = await readMetadata(own).catch(refuseAsSilent(own));
   try {
     checkEncrypted("its authorization_endpoint", metadata.authorizationEndpoint);
     checkEncrypted("its token_endpoint", metadata.tokenEndpoint);
@@ -47,6 +46,15 @@ export const metadataOf = async (provider: Provider): Promise<Metadata> => {
   }
   return metadata;
 };
+
+/** A provider whose description cannot be read is named with Java's words for the failure. */
+const refuseAsSilent =
+  (issuer: string) =>
+  (error: unknown): never => {
+    throw new Error(
+      `The provider ${issuer} does not answer as one of OpenID Connect: ${javaMessageOf(error)}`,
+    );
+  };
 
 const messageOf = (error: unknown): string => (error instanceof Error ? error.message : String(error));
 
@@ -61,14 +69,14 @@ const configurationAddressOf = (issuer: string): string => {
 
 const readMetadata = async (issuer: string): Promise<Metadata> => {
   const address = configurationAddressOf(issuer);
-  const answer = await fetch(fetchAddressOf(address), { signal: AbortSignal.timeout(TIMEOUT_MILLISECONDS) });
+  const answer = await answerOf(address);
   if (answer.status !== HTTP_OK) {
     throw new Error(
       `Couldn't download OpenID Provider metadata from ${address}: Status code ${answer.status}`,
     );
   }
   checkJsonType(answer.headers.get("content-type"));
-  const members = nimbusObjectOf(await answer.text());
+  const members = nimbusObjectOf(new TextDecoder().decode(answer.body));
   const named = issuerOf(members);
   if (named !== issuer) {
     throw new Error(`The returned issuer doesn't match the expected: ${named}`);

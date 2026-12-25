@@ -14,8 +14,12 @@ export interface Expected {
 }
 
 /** How far the clocks of the provider and of this application may differ, as Nimbus allows. */
-const CLOCK_SKEW_MILLISECONDS = 60_000;
-const MILLISECONDS_PER_SECOND = 1_000;
+const CLOCK_SKEW_MILLISECONDS = 60_000n;
+const MILLISECONDS_PER_SECOND = 1_000n;
+const LONG_BITS = 64;
+const LONG_MAX = 9_223_372_036_854_775_807n;
+const LONG_MIN = -9_223_372_036_854_775_808n;
+const INTEGER_TEXT = /^-?\d+$/;
 const TIMES: readonly string[] = ["exp", "nbf", "iat"];
 const TEXTS: readonly string[] = ["iss", "jti"];
 
@@ -59,8 +63,32 @@ const isOfItsType = (name: string, value: NimbusJson): boolean => {
   return true;
 };
 
-const secondsOf = (value: NimbusJson | undefined): number | undefined =>
-  value instanceof JavaNumber ? Math.trunc(value.value) * MILLISECONDS_PER_SECOND : undefined;
+/**
+ * The time of a claim in milliseconds as Nimbus computes it: the number as a Java long, times 1000, in the 64 bits
+ * of a long, so a time past about 9.2e15 seconds wraps around as it does in Java.
+ */
+const secondsOf = (value: NimbusJson | undefined): bigint | undefined =>
+  value instanceof JavaNumber
+    ? BigInt.asIntN(LONG_BITS, javaLongOf(value) * MILLISECONDS_PER_SECOND)
+    : undefined;
+
+/** Gson reads an integer that fits as a Long, any other number as a Double, which longValue cuts and bounds. */
+const javaLongOf = (number: JavaNumber): bigint => {
+  if (INTEGER_TEXT.test(number.text) && BigInt(number.text) <= LONG_MAX && BigInt(number.text) >= LONG_MIN) {
+    return BigInt(number.text);
+  }
+  if (Number.isNaN(number.value)) {
+    return 0n;
+  }
+  const whole = BigInt(Math.trunc(Math.max(Math.min(number.value, Number.MAX_VALUE), -Number.MAX_VALUE)));
+  if (whole > LONG_MAX) {
+    return LONG_MAX;
+  }
+  return whole < LONG_MIN ? LONG_MIN : whole;
+};
+
+/** Nimbus's DateUtils.isAfter and isBefore move a time by the clock skew in a long, which may wrap as well. */
+const movedOf = (time: bigint, by: bigint): bigint => BigInt.asIntN(LONG_BITS, time + by);
 
 const audiencesOf = (audiences: NimbusJson | undefined): readonly NimbusJson[] => {
   if (typeof audiences === "string") {
@@ -76,7 +104,7 @@ export const checkClaims = (claims: NimbusObject, expected: Expected): void => {
   const party = claims.get("azp");
   const expiry = secondsOf(claims.get("exp"));
   const issued = secondsOf(claims.get("iat"));
-  const now = expected.now();
+  const now = BigInt(expected.now());
   const isAlright =
     claims.get("iss") === expected.issuer &&
     claims.get("sub") !== null &&
@@ -85,8 +113,8 @@ export const checkClaims = (claims: NimbusObject, expected: Expected): void => {
     (party === undefined || party === null || typeof party === "string") &&
     expiry !== undefined &&
     issued !== undefined &&
-    expiry + CLOCK_SKEW_MILLISECONDS > now &&
-    (issued === now || issued - CLOCK_SKEW_MILLISECONDS < now) &&
+    movedOf(expiry, CLOCK_SKEW_MILLISECONDS) > now &&
+    (issued === now || movedOf(issued, -CLOCK_SKEW_MILLISECONDS) < now) &&
     claims.get("nonce") === expected.nonce;
   if (!isAlright) {
     fail(JavaException.badJwt, "The ID token was not made for this sign-in");

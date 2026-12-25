@@ -1,7 +1,6 @@
-import { fetchAddressOf } from "./fetch-address.ts";
 import { fail, JavaException, JavaFailure } from "./java-exception.ts";
-import { TIMEOUT_MILLISECONDS } from "./metadata.ts";
 import { nimbusObjectOf } from "./nimbus-json.ts";
+import { answerOf } from "./provider-call.ts";
 import { type Key, keysOfSet } from "./provider-key.ts";
 
 export type { Key } from "./provider-key.ts";
@@ -63,20 +62,13 @@ const keysAt = async (address: string): Promise<readonly Key[]> => {
   }
 };
 
-const bodyAt = async (address: string): Promise<ArrayBuffer> => {
+const bodyAt = async (address: string): Promise<Uint8Array> => {
   try {
-    const answer = await fetch(fetchAddressOf(address), {
-      signal: AbortSignal.timeout(TIMEOUT_MILLISECONDS),
-    });
-    const body = await answer.arrayBuffer();
-    if (
-      answer.status < LOWEST_SUCCESS ||
-      answer.status > HIGHEST_SUCCESS ||
-      body.byteLength > MAX_KEY_BYTES
-    ) {
+    const answer = await answerOf(address, { limit: MAX_KEY_BYTES });
+    if (answer.status < LOWEST_SUCCESS || answer.status > HIGHEST_SUCCESS) {
       fail(JavaException.keySetRetrieval, `HTTP ${answer.status}`);
     }
-    return body;
+    return answer.body;
   } catch (error) {
     if (error instanceof JavaFailure) {
       throw error;

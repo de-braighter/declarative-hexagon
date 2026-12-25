@@ -1,12 +1,11 @@
 import { formEncodedOf } from "@de-braighter/hexagon-rest";
 import { checkAccessToken, checkOptionalText, isBlank, javaTrimmedOf } from "./access-token.ts";
 import { Charset } from "./charset.ts";
-import { fetchAddressOf } from "./fetch-address.ts";
 import { fail, JavaException } from "./java-exception.ts";
 import { isJsonType } from "./json-type.ts";
 import { jwtOf } from "./jwt-syntax.ts";
-import { TIMEOUT_MILLISECONDS } from "./metadata.ts";
 import { type NimbusObject, nimbusObjectOf, UnreadableJson } from "./nimbus-json.ts";
+import { answerOf } from "./provider-call.ts";
 
 /** How this application proves itself at the token endpoint, as the provider says it lets it. */
 export const Authentication = { basic: "client_secret_basic", post: "client_secret_post" } as const;
@@ -35,13 +34,12 @@ const IDENTIFIERS: readonly string[] = ["refresh_token", "device_secret"];
  * OIDCTokenResponse read it. Throws where the answer cannot be read.
  */
 export const idTokenOf = async (exchange: Exchange): Promise<string | undefined> => {
-  const answer = await fetch(fetchAddressOf(exchange.endpoint), {
+  const answer = await answerOf(exchange.endpoint, {
     method: POST,
     headers: headersOf(exchange),
     body: formOf(fieldsOf(exchange)),
-    signal: AbortSignal.timeout(TIMEOUT_MILLISECONDS),
   });
-  const text = await answer.text();
+  const text = new TextDecoder().decode(answer.body);
   if (answer.status < LOWEST_SUCCESS || answer.status > HIGHEST_SUCCESS) {
     return undefined;
   }
