@@ -1,0 +1,24 @@
+# What has to be true of an order beside its form. The amounts are invented.
+placed:
+  inputs: { lines: "openapi#/components/schemas/Lines", deliveryType: string, feeConfirmed: boolean }
+  returns: openapi#/components/schemas/Decision
+  derive:
+    - total: &total { fold: lines, seed: 0, step: acc + item.quantity * item.unitPrice }
+  result:
+    allowed: &paid deliveryType != 'EXPRESS' or feeConfirmed
+    total: total
+
+changed:
+  inputs: { lines: "openapi#/components/schemas/Lines", deliveryType: string, feeConfirmed: boolean, status: string }
+  returns: openapi#/components/schemas/Decision
+  derive:
+    - total: *total
+    - paid: *paid
+  result:
+    allowed: status == 'SUBMITTED' and paid
+    total: total
+
+wellFounded:
+  inputs: { orderTotal: number, reason: string }
+  returns: boolean
+  result: orderTotal < 1000 or utf16Length(reason) >= 20

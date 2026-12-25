@@ -1,0 +1,4 @@
+{
+  "files" : [ "/ui/", "/ui/app.json", "/ui/fields.js", "/ui/layout.js", "/ui/person.json", "/ui/ui.css", "/ui/ui.js", "/ui/words.js" ],
+  "problems" : [ "ui: $.pages./orders.fields.customer.when.deliveryType: string found, array expected", "ui: $.pages./orders.fields.feeConfirmed.when: must have at most 1 properties", "ui: $.pages./orders.fields.status.tones.SUBMITTED: does not have a value in the enumeration [\"neutral\", \"info\", \"success\", \"warning\", \"danger\"]", "ui: $.pages./orders.fields.total.tones: must have at least 1 properties", "ui: $.pages./orders.fields.total.when: must have at least 1 properties", "ui: $.pages./orders.sections: must have at least 1 items but found 0", "ui: /orders: fields: total: tones: only a choice has tones" ]
+}

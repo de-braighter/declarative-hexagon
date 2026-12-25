@@ -12,7 +12,9 @@ import type { Drawing, ViewObject } from "./drawing.ts";
 import { fieldOf } from "./field.ts";
 import { fieldsOf } from "./fields.ts";
 import { javaIntAt } from "./java-int.ts";
+import { addSections } from "./layout.ts";
 import { memberAt, textOr, valueInPlace, visitedValuesOf } from "./node-text.ts";
+import { ownWordOf } from "./own-words.ts";
 import { wordsOf } from "./words.ts";
 
 /** The items on one page, if the contract allows as many. */
@@ -26,7 +28,7 @@ export const pageOf = (drawing: Drawing, resource: Resource, own: Json | undefin
   const page: ViewObject = {
     path: resource.path,
     title: textOr(own, "title", wordsOf(lastSegmentOf(resource.path))),
-    item: wordsOf(resource.name),
+    item: textOr(own, "item", wordsOf(resource.name)),
     state: resource.state ?? null,
     operations: resource.operations
       .values()
@@ -40,8 +42,10 @@ export const pageOf = (drawing: Drawing, resource: Resource, own: Json | undefin
     schema: resource.schema,
     own: memberAt(own, "fields"),
     without: "id",
+    item: resource.properties,
   });
   page.list = listOf(drawing, where, resource, own);
+  addSections(drawing, where, own, resource.properties, page);
   page.search = searchOf(drawing, where, resource, own);
   const limit = resource.parameters.get(SearchParameter.limit);
   if (PAGING.every((name) => resource.parameters.has(name))) {
@@ -81,10 +85,10 @@ const searchFieldOf = (
   const schema = valueInPlace({ holder: parameter, key: "schema" }) ?? null;
   const shown = fieldOf(drawing, where, name, schema, { value, mayDiffer });
   if (name === SearchParameter.text) {
-    shown.label = "Search";
+    shown.label = ownWordOf(drawing, "Search");
   }
   if (name === SearchParameter.sort) {
-    shown.label = "Sort by";
+    shown.label = ownWordOf(drawing, "Sort by");
   }
   shown.required = isTrueAt(parameter, "required");
   return shown;

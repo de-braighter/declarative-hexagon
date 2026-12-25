@@ -8,6 +8,12 @@
   "required": ["title", "pages"],
   "properties": {
     "title": { "description": "The name of the application.", "type": "string" },
+    "language": { "description": "The language of the page's words, if the application names one.", "type": "string" },
+    "words": {
+      "description": "The page's own words in other words, by their English words, if the application names any.",
+      "type": "object",
+      "additionalProperties": { "type": "string" }
+    },
     "pages": {
       "description": "One for each resource, in the order of the menu.",
       "type": "array",
@@ -42,7 +48,20 @@
           "type": "integer",
           "minimum": 1
         },
-        "actions": { "type": "array", "items": { "$ref": "#/$defs/action" } }
+        "actions": { "type": "array", "items": { "$ref": "#/$defs/action" } },
+        "sections": {
+          "description": "Groups of the fields of an item, each with a title and the names of its fields, in this order. A field that no section names follows after them.",
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["title", "fields"],
+            "properties": {
+              "title": { "type": "string" },
+              "fields": { "type": "array", "items": { "type": "string" } }
+            }
+          }
+        }
       }
     },
     "field": {
@@ -80,6 +99,16 @@
         "show": { "description": "The property of the other item that a person knows it by.", "type": "string" },
         "closed": { "description": "Of a list that a person can enter: the application refuses an entry with other names than these fields, so a page leaves out what an old entry still has. Without this word, other names go back as they were.", "const": true },
         "entry": { "description": "Of a list that a person can enter: the words for one entry.", "type": "string" },
+        "tones": {
+          "description": "Of a choice: the tone of the badge that shows a value, by the value.",
+          "type": "object",
+          "additionalProperties": { "enum": ["neutral", "info", "success", "warning", "danger"] }
+        },
+        "when": {
+          "description": "Of a field of an item: it shows only while the named field holds one of these values. The application decides all the same.",
+          "type": "object",
+          "additionalProperties": { "type": "array", "items": { "type": "string" } }
+        },
         "fields": {
           "description": "Of a list that a person can enter: the single values of an entry. A list or an object without fields is shown and not entered, and goes back as it was when the item is saved.",
           "type": "array",

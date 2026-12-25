@@ -1,0 +1,4 @@
+{
+  "files" : [ "/ui/", "/ui/app.json", "/ui/fields.js", "/ui/layout.js", "/ui/person.json", "/ui/ui.css", "/ui/ui.js", "/ui/words.js" ],
+  "problems" : [ "ui: $.words: property 'Save ' is not defined in the schema and the schema does not allow additional properties", "ui: words: 'Save ' names {total}, which the page does not put in" ]
+}

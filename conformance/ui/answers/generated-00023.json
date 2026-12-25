@@ -1,4 +1,4 @@
 {
-  "files" : [ "/ui/", "/ui/app.json", "/ui/fields.js", "/ui/person.json", "/ui/ui.css", "/ui/ui.js" ],
+  "files" : [ "/ui/", "/ui/app.json", "/ui/fields.js", "/ui/layout.js", "/ui/person.json", "/ui/ui.css", "/ui/ui.js", "/ui/words.js" ],
   "problems" : [ "ui: $.pages./nothing.title: array found, string expected", "ui: $.pages.x.fields.status: has a missing property 'from' which is dependent required because 'show' is present", "ui: $.pages: property 'x' name is not valid: does not match the regex pattern ^/", "ui: pages: the contract has no resource /nothing", "ui: pages: the contract has no resource x" ]
 }

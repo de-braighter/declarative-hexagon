@@ -1,0 +1,4 @@
+{
+  "files" : [ "/ui/", "/ui/app.json", "/ui/fields.js", "/ui/layout.js", "/ui/person.json", "/ui/ui.css", "/ui/ui.js", "/ui/words.js" ],
+  "problems" : [ "ui: /orders: fields: lines: fields: quantity: when: only a field of an item shows when", "ui: /orders: fields: lines: fields: unitPrice: when: only a field of an item shows when", "ui: /orders: fields: lines: tones: only a choice has tones" ]
+}

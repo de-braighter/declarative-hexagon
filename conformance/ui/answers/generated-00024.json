@@ -1,4 +1,4 @@
 {
-  "files" : [ "/ui/", "/ui/app.json", "/ui/fields.js", "/ui/person.json", "/ui/ui.css", "/ui/ui.js" ],
+  "files" : [ "/ui/", "/ui/app.json", "/ui/fields.js", "/ui/layout.js", "/ui/person.json", "/ui/ui.css", "/ui/ui.js", "/ui/words.js" ],
   "problems" : [ "ui: $.pages./nothing.list: must have at least 1 items but found 0", "ui: $.pages./nothing: property 'colour' is not defined in the schema and the schema does not allow additional properties", "ui: $.pages./tasks.fields.title: property 'colour' is not defined in the schema and the schema does not allow additional properties", "ui: $.pages.x.fields.title.from: integer found, string expected", "ui: $.pages.x.fields.title: property 'colour' is not defined in the schema and the schema does not allow additional properties", "ui: $.pages: property 'x' name is not valid: does not match the regex pattern ^/", "ui: pages: the contract has no resource /nothing", "ui: pages: the contract has no resource x", "ui: /tasks: fields: title: only a list of objects with single values has fields and an entry", "ui: /tasks: list: the contract has no property 'Ünïcode ß'" ]
 }

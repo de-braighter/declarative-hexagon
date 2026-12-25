@@ -33,16 +33,21 @@ final class View {
   private final Declarations declarations;
   private final JsonNode differences;
   private final List<String> problems;
+  private final Layout layout;
+  private final Words words;
 
   View(Declarations declarations, JsonNode differences, List<String> problems) {
     this.declarations = declarations;
     this.differences = differences;
     this.problems = problems;
+    this.layout = new Layout(problems);
+    this.words = new Words(differences);
   }
 
   ObjectNode draw() {
     ObjectNode view = JsonNodeFactory.instance.objectNode();
     view.put("title", differences.path("title").asText(declarations.title()));
+    words.put(view, differences, problems);
     Set<String> paths = new LinkedHashSet<>();
     differences.path("pages").fieldNames().forEachRemaining(path -> {
       if (resource(path) == null) problems.add("ui: pages: the contract has no resource " + path);
@@ -65,7 +70,7 @@ final class View {
     page.put("path", resource.path());
     String last = resource.path().substring(resource.path().lastIndexOf('/') + 1);
     page.put("title", own.path("title").asText(words(last)));
-    page.put("item", words(resource.name()));
+    page.put("item", own.path("item").asText(words(resource.name())));
     page.put("state", resource.state());
     ArrayNode operations = page.putArray("operations");
     resource.operations().stream().filter(operation -> !operation.action).forEach(o -> operations.add(o.segment()));
@@ -73,7 +78,7 @@ final class View {
     page.put("versioned", resource.versioning().expected());
 
     Map<String, ObjectNode> properties = resource.properties();
-    page.set("fields", fields(where, properties, resource.schema(), own.path("fields"), "id"));
+    page.set("fields", fields(where, properties, resource.schema(), own.path("fields"), properties));
     ArrayNode list = page.putArray("list");
     own.path("list").forEach(name -> {
       if (!properties.containsKey(name.asText())) {
@@ -82,6 +87,7 @@ final class View {
       list.add(name);
     });
     if (list.isEmpty()) properties.keySet().stream().filter(name -> !name.equals("id")).forEach(list::add);
+    layout.sections(where, own, properties, page);
 
     ArrayNode search = page.putArray("search");
     resource.parameters().forEach((name, parameter) -> {
@@ -89,8 +95,8 @@ final class View {
       // A parameter named like a property looks like it.
       JsonNode mine = properties.containsKey(name) ? own.path("fields").path(name) : null;
       ObjectNode shown = field(where, name, (ObjectNode) parameter.path("schema"), mine);
-      if (name.equals(SearchParameters.TEXT)) shown.put("label", "Search");
-      if (name.equals(SearchParameters.SORT)) shown.put("label", "Sort by");
+      if (name.equals(SearchParameters.TEXT)) shown.put("label", words.of("Search"));
+      if (name.equals(SearchParameters.SORT)) shown.put("label", words.of("Sort by"));
       search.add(shown.put("required", parameter.path("required").asBoolean()));
     });
     if (resource.parameters().keySet().containsAll(PAGING)) {
@@ -115,17 +121,21 @@ final class View {
     return page;
   }
 
+  /** @param item the properties of the item whose fields these are, or null for an entry or an input; the id of an item gets no field */
   private ArrayNode fields(
-      String where, Map<String, ObjectNode> properties, JsonNode schema, JsonNode own, String without) {
+      String where, Map<String, ObjectNode> properties, JsonNode schema, JsonNode own, Map<String, ObjectNode> item) {
     named(where + ": fields", own, properties.keySet(), "property");
     Set<String> required = new HashSet<>();
     schema.path("required").forEach(name -> required.add(name.asText()));
     ArrayNode fields = JsonNodeFactory.instance.arrayNode();
     properties.forEach((name, property) -> {
-      if (name.equals(without)) return;
+      if (item != null && name.equals("id")) return;
       ObjectNode field = field(where, name, property, own.path(name))
           .put("required", required.contains(name)).put("readOnly", property.path("readOnly").asBoolean());
-      entries(where + ": fields: " + name, property, schema, own.path(name), field);
+      String place = where + ": fields: " + name;
+      entries(place, property, schema, own.path(name), field);
+      layout.tones(place, property, own.path(name), field);
+      layout.when(place, name, own.path(name), item, field);
       fields.add(field);
     });
     return fields;

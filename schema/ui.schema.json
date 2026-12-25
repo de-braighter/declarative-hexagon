@@ -10,6 +10,61 @@
       "description": "The name of the application. Default: the title of the contract.",
       "$ref": "#/$defs/text"
     },
+    "language": {
+      "description": "The language of the page's words, as a tag of BCP 47 such as de-CH. Default: en.",
+      "type": "string",
+      "pattern": "^[a-z]{2,3}(-[A-Za-z0-9]{2,8})*$"
+    },
+    "words": {
+      "description": "The page's own words in other words, by their English words. A {name} stands for what the page puts in; a word may leave it out, but name no other. What is not named stays English. The application's own answers, such as its problems, keep their words.",
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "Add {entry}": { "$ref": "#/$defs/text" },
+        "All": { "$ref": "#/$defs/text" },
+        "Back": { "$ref": "#/$defs/text" },
+        "Back to the list": { "$ref": "#/$defs/text" },
+        "Cancel": { "$ref": "#/$defs/text" },
+        "Choose": { "$ref": "#/$defs/text" },
+        "Delete": { "$ref": "#/$defs/text" },
+        "Delete this {item}?": { "$ref": "#/$defs/text" },
+        "Deleted": { "$ref": "#/$defs/text" },
+        "Id": { "$ref": "#/$defs/text" },
+        "Load the latest state": { "$ref": "#/$defs/text" },
+        "New": { "$ref": "#/$defs/text" },
+        "New: {item}": { "$ref": "#/$defs/text" },
+        "Next": { "$ref": "#/$defs/text" },
+        "No": { "$ref": "#/$defs/text" },
+        "Nothing found.": { "$ref": "#/$defs/text" },
+        "Nothing here yet.": { "$ref": "#/$defs/text" },
+        "Open": { "$ref": "#/$defs/text" },
+        "Open another one": { "$ref": "#/$defs/text" },
+        "Previous": { "$ref": "#/$defs/text" },
+        "Remove {entry} {number}": { "$ref": "#/$defs/text" },
+        "Save": { "$ref": "#/$defs/text" },
+        "Saved": { "$ref": "#/$defs/text" },
+        "Search": { "$ref": "#/$defs/text" },
+        "Search {field}": { "$ref": "#/$defs/text" },
+        "Show more": { "$ref": "#/$defs/text" },
+        "Sign in": { "$ref": "#/$defs/text" },
+        "Sign in first": { "$ref": "#/$defs/text" },
+        "Sign out": { "$ref": "#/$defs/text" },
+        "Sort by": { "$ref": "#/$defs/text" },
+        "The application answered {status}": { "$ref": "#/$defs/text" },
+        "The application cannot be reached": { "$ref": "#/$defs/text" },
+        "There is nothing here for {name}": { "$ref": "#/$defs/text" },
+        "This browser would round the long numbers here. Please update it to save.": { "$ref": "#/$defs/text" },
+        "Yes": { "$ref": "#/$defs/text" },
+        "is not complete": { "$ref": "#/$defs/text" },
+        "is required": { "$ref": "#/$defs/text" },
+        "is too long for this browser": { "$ref": "#/$defs/text" },
+        "optional": { "$ref": "#/$defs/text" },
+        "{action}: done": { "$ref": "#/$defs/text" },
+        "{entry} {number}": { "$ref": "#/$defs/text" },
+        "{from} to {to}": { "$ref": "#/$defs/text" },
+        "{from} to {to} of {total}": { "$ref": "#/$defs/text" }
+      }
+    },
     "pages": {
       "description": "The resources by path, in the order of the menu. What is not named follows after them. An empty entry means: everything is default.",
       "type": "object",
@@ -27,6 +82,10 @@
           "description": "Default: the last part of the path in words.",
           "$ref": "#/$defs/text"
         },
+        "item": {
+          "description": "The words for one item. Default: the name of the resource in words.",
+          "$ref": "#/$defs/text"
+        },
         "list": {
           "description": "The properties that the list shows, in this order. Default: all but the id.",
           "type": "array",
@@ -39,10 +98,31 @@
           "type": "object",
           "additionalProperties": { "$ref": "#/$defs/field" }
         },
+        "sections": {
+          "description": "Groups of the fields of an item, each with a title, in this order. A field that no section names follows after them.",
+          "type": "array",
+          "minItems": 1,
+          "items": { "$ref": "#/$defs/section" }
+        },
         "actions": {
           "description": "The differences of single actions by name.",
           "type": "object",
           "additionalProperties": { "$ref": "#/$defs/action" }
+        }
+      }
+    },
+    "section": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["title", "fields"],
+      "properties": {
+        "title": { "$ref": "#/$defs/text" },
+        "fields": {
+          "description": "The properties of the item, in this order.",
+          "type": "array",
+          "items": { "$ref": "#/$defs/text" },
+          "minItems": 1,
+          "uniqueItems": true
         }
       }
     },
@@ -67,6 +147,24 @@
         "entry": {
           "description": "The words for one entry of a list of objects. Default: the name of its schema in words.",
           "$ref": "#/$defs/text"
+        },
+        "tones": {
+          "description": "A badge for the values of a choice: a tone for each value, by the value.",
+          "type": "object",
+          "minProperties": 1,
+          "additionalProperties": { "enum": ["neutral", "info", "success", "warning", "danger"] }
+        },
+        "when": {
+          "description": "The field of an item shows only while another choice of the item holds one of these values. It changes only what the page shows; the application decides all the same.",
+          "type": "object",
+          "minProperties": 1,
+          "maxProperties": 1,
+          "additionalProperties": {
+            "type": "array",
+            "items": { "$ref": "#/$defs/text" },
+            "minItems": 1,
+            "uniqueItems": true
+          }
         },
         "fields": {
           "description": "The differences of single values in the entries of a list, by name.",

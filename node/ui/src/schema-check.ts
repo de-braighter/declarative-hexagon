@@ -7,6 +7,7 @@ import {
   memberOf,
 } from "@de-braighter/hexagon-core";
 import { namesOf, placeAt, valueInPlace } from "./node-text.ts";
+import { COUNTS, type Count } from "./schema-counts.ts";
 import { isDecimalMember, pathAt, pathOfItem, typeNameOf } from "./schema-words.ts";
 
 /**
@@ -179,7 +180,13 @@ const judgeDependentRequired: Keyword = (judging, schema, { value }, path) => {
   }
 };
 
+const keywordOf =
+  (count: Count): Keyword =>
+  (judging, schema, { value }, path) =>
+    count(judging.mistakes, schema, value, path);
+
 const KEYWORDS: ReadonlyMap<string, Keyword> = new Map([
+  ...COUNTS.map(([name, count]): [string, Keyword] => [name, keywordOf(count)]),
   ["$ref", judgeReference],
   ["type", judgeType],
   ["properties", judgeProperties],

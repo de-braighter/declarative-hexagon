@@ -1,0 +1,4 @@
+{
+  "files" : [ "/ui/", "/ui/app.json", "/ui/fields.js", "/ui/layout.js", "/ui/person.json", "/ui/ui.css", "/ui/ui.js", "/ui/words.js" ],
+  "problems" : [ "ui: $.pages./baskets.fields.gifts.fields.name.when.lines[0]: object found, string expected", "ui: /baskets: fields: gifts: fields: name: when: only a field of an item shows when" ]
+}

@@ -1,15 +1,19 @@
 import type { Declarations, Json } from "@de-braighter/hexagon-core";
 import { type Drawing, resourceAt, type ViewObject } from "./drawing.ts";
 import { memberAt, namesOf, textOrNull } from "./node-text.ts";
+import { putWords } from "./own-words.ts";
 import { pageOf } from "./page.ts";
 
 /**
  * What a page needs to know, and no more. It is public, so it names what goes into it one by one: nothing about
  * tables, columns, hooks, rules or their context. Problems of the differences go to the drawing's problems.
  */
-export const viewOf = (drawing: Drawing, differences: Json): ViewObject => {
-  const { declarations } = drawing;
+export const viewOf = (given: Drawing, differences: Json): ViewObject => {
+  const { declarations } = given;
   const view: ViewObject = { title: textOrNull(differences, "title", declarations.title ?? null) };
+  putWords(view, differences, given.problems);
+  const words = memberAt(differences, "words");
+  const drawing: Drawing = words === undefined ? given : { ...given, words };
   const ownPages = memberAt(differences, "pages");
   const paths = new Set<string>();
   for (const path of namesOf(ownPages)) {

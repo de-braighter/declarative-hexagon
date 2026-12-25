@@ -1,4 +1,4 @@
 {
-  "files" : [ "/ui/", "/ui/app.json", "/ui/fields.js", "/ui/person.json", "/ui/ui.css", "/ui/ui.js" ],
+  "files" : [ "/ui/", "/ui/app.json", "/ui/fields.js", "/ui/layout.js", "/ui/person.json", "/ui/ui.css", "/ui/ui.js", "/ui/words.js" ],
   "problems" : [ "ui: $.pages./baskets: property 'colour' is not defined in the schema and the schema does not allow additional properties", "ui: $: property 'colour' is not defined in the schema and the schema does not allow additional properties", "ui: /baskets: list: the contract has no property 'İ'" ]
 }

@@ -1,4 +1,4 @@
 {
-  "files" : [ "/ui/", "/ui/app.json", "/ui/fields.js", "/ui/person.json", "/ui/ui.css", "/ui/ui.js" ],
+  "files" : [ "/ui/", "/ui/app.json", "/ui/fields.js", "/ui/layout.js", "/ui/person.json", "/ui/ui.css", "/ui/ui.js", "/ui/words.js" ],
   "problems" : [ "ui: $.pages./tasks.list: must have only unique items in the array", "ui: $.pages.x.fields.-.entry: must be at least 1 characters long", "ui: $.pages.x.fields.-.show: integer found, string expected", "ui: $.pages.x.fields.-: has a missing property 'from' which is dependent required because 'show' is present", "ui: $.pages.x.fields.-: property 'colour' is not defined in the schema and the schema does not allow additional properties", "ui: $.pages.x.fields.title.from: null found, string expected", "ui: $.pages.x.fields.title: property 'colour' is not defined in the schema and the schema does not allow additional properties", "ui: $.pages.x.title: integer found, string expected", "ui: $.pages: property 'x' name is not valid: does not match the regex pattern ^/", "ui: pages: the contract has no resource /nothing", "ui: pages: the contract has no resource x" ]
 }

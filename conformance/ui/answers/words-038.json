@@ -1,0 +1,4 @@
+{
+  "files" : [ "/ui/", "/ui/app.json", "/ui/fields.js", "/ui/layout.js", "/ui/person.json", "/ui/ui.css", "/ui/ui.js", "/ui/words.js" ],
+  "problems" : [ "ui: $.language: does not match the regex pattern ^[a-z]{2,3}(-[A-Za-z0-9]{2,8})*$", "ui: $.words.is too long for this browser: array found, string expected", "ui: words: 'Choose' names {item}, which the page does not put in" ]
+}

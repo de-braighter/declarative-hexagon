@@ -1,0 +1,4 @@
+{
+  "files" : [ "/ui/", "/ui/app.json", "/ui/fields.js", "/ui/layout.js", "/ui/person.json", "/ui/ui.css", "/ui/ui.js", "/ui/words.js" ],
+  "problems" : [ "ui: $.pages./orders.fields.lines.when: must have at most 1 properties", "ui: /orders: fields: lines: fields: the contract has no property '1'", "ui: /orders: fields: lines: when: the contract has no value '1' of 'status'", "ui: /orders: fields: lines: when: the contract has no property 'x'" ]
+}

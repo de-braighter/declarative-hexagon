@@ -1,4 +1,6 @@
 // Values, forms and requests. Knows the view of the application, but no page.
+import { followWhen, groupsOf, tonedOf } from "./layout.js";
+import { inSentenceOf, wordOf } from "./words.js";
 
 /** Text goes into the page as text only, so nothing that somebody has typed can become markup. */
 export const element = (tag, attributes = {}, ...children) => {
@@ -20,7 +22,7 @@ export const signIn = () =>
   element(
     "a",
     { class: "button", href: `../sign-in?back=${encodeURIComponent(location.pathname + location.hash)}` },
-    "Sign in",
+    wordOf("Sign in"),
   );
 
 /** A request that was refused. The errors name single properties. */
@@ -64,11 +66,12 @@ const send = async (method, path, body, tag) => {
   try {
     answer = await fetch(`..${path}`, { method, headers, body: body === undefined ? undefined : JSON.stringify(body) });
   } catch {
-    throw new Refused("The application cannot be reached");
+    throw new Refused(wordOf("The application cannot be reached"));
   }
   if (answer.ok) return answer;
   const problem = await answer.json().catch(() => ({}));
-  throw new Refused(problem.detail ?? `The application answered ${answer.status}`, problem.errors, answer.status);
+  const said = problem.detail ?? wordOf("The application answered {status}", { status: answer.status });
+  throw new Refused(said, problem.errors, answer.status);
 };
 /** @param tag the state of the item that the request is meant for, if the application asks for it */
 export const call = async (method, path, body, tag) => {
@@ -129,8 +132,9 @@ export const textsOf = (app) => {
   const names = new Map();
   return async (field, value) => {
     if (value === undefined || value === null) return "–";
-    if (typeof value === "boolean") return value ? "Yes" : "No";
+    if (typeof value === "boolean") return value ? wordOf("Yes") : wordOf("No");
     if (field.fields && Array.isArray(value)) return String(value.length);
+    if (field.tones) return tonedOf(field, value, written(value));
     if (!field.from || typeof value === "object") return written(value);
     const key = `${field.from}/${value}`;
     if (!names.has(key)) names.set(key, nameOf(app, field, value));
@@ -152,7 +156,7 @@ const option = (value, text, chosen) =>
 const chooser = async (app, field, attributes, chosen, open, within) => {
   const other = app.pages.find((page) => page.path === field.from);
   const select = element("select", attributes),
-    empty = () => option(undefined, open ? "All" : "Choose");
+    empty = () => option(undefined, open ? wordOf("All") : wordOf("Choose"));
   /** The name of a part that is there once in every entry begins with the words of the entry. */
   const partNamed = (name) => ({
     id: `${attributes.id}-${name}`,
@@ -161,7 +165,7 @@ const chooser = async (app, field, attributes, chosen, open, within) => {
   const more = element(
     "button",
     { type: "button", ...partNamed("more"), onclick: () => load(part.end) },
-    "Show more",
+    wordOf("Show more"),
   );
   let part,
     asked = "";
@@ -192,8 +196,8 @@ const chooser = async (app, field, attributes, chosen, open, within) => {
     element("input", {
       type: "search",
       ...partNamed("search"),
-      "aria-label": `Search ${field.label}`,
-      placeholder: "Search",
+      "aria-label": wordOf("Search {field}", { field: field.label }),
+      placeholder: wordOf("Search"),
       oninput: (event) => {
         asked = event.target.value.trim();
         clearTimeout(find.timer);
@@ -221,15 +225,15 @@ const controlOf = async (app, field, attributes, value, open, within) => {
     schema.enum?.filter((one) => one !== null).map((one) => [one, String(one)]) ??
     (schema.type === "boolean" && open
       ? [
-          [true, "Yes"],
-          [false, "No"],
+          [true, wordOf("Yes")],
+          [false, wordOf("No")],
         ]
       : undefined);
   if (choices) {
     const select = element(
       "select",
       attributes,
-      option(undefined, open ? "All" : "Choose"),
+      option(undefined, open ? wordOf("All") : wordOf("Choose")),
       choices.map(([one, text]) => option(one, text, value)),
     );
     return [select, select];
@@ -254,20 +258,22 @@ const controlOf = async (app, field, attributes, value, open, within) => {
 
 const valueOf = (field, control) => {
   if (control.type === "checkbox") return control.checked;
-  if (control.validity.badInput) throw new Refused("", [{ property: field.name, message: "is not complete" }]);
+  if (control.validity.badInput) throw new Refused("", [{ property: field.name, message: wordOf("is not complete") }]);
   if (control.value === "") return undefined;
   if (control.tagName === "SELECT") return JSON.parse(control.value);
   if (!isNumber(field)) return control.value;
   const number = Number(control.value);
   if (isExact(number, control.value)) return number;
   if (keepsNumbers) return JSON.rawJSON(control.value.replace(/^(-?)0+(?=\d)/, "$1").replace(/^(-?)(?=\.)/, "$10"));
-  throw new Refused("", [{ property: field.name, message: "is too long for this browser" }]);
+  throw new Refused("", [{ property: field.name, message: wordOf("is too long for this browser") }]);
 };
 
 /** What was refused, and the way on: to the sign-in, or to the latest state of an item that has changed. */
 export const complaint = (refused, renew) => [
   refused.message,
-  refused.status === 412 && renew && element("button", { type: "button", onclick: renew }, "Load the latest state"),
+  refused.status === 412 &&
+    renew &&
+    element("button", { type: "button", onclick: renew }, wordOf("Load the latest state")),
   refused.status === 401 && signIn(),
 ];
 
@@ -304,7 +310,7 @@ const partOf = async (app, field, value, { search, isKept, within }) => {
     !search &&
     !field.required &&
     field.schema.type !== "boolean" &&
-    element("span", { class: "optional" }, " (optional)");
+    element("span", { class: "optional" }, ` (${wordOf("optional")})`);
   const hint = field.schema.description && element("p", { class: "hint", id: `${id}-hint` }, field.schema.description);
   return {
     field,
@@ -334,16 +340,16 @@ const wayTo = ({ at }) =>
 /** A list in a form: a group of fields for each entry, with buttons to add and to remove one. */
 const listOf = async (app, field, given) => {
   const id = `field-${(count += 1)}`,
-    name = field.entry.toLowerCase();
+    name = inSentenceOf(field.entry);
   const rows = [],
     coming = new Set(),
     entries = element("div", { class: "entries" });
   const problem = element("p", { class: "problem", id: `${id}-problem` });
-  const add = element("button", { type: "button", onclick: () => more() }, `Add ${name}`);
+  const add = element("button", { type: "button", onclick: () => more() }, wordOf("Add {entry}", { entry: name }));
   const number = () =>
     rows.forEach((row, at) => {
-      row.words.textContent = `${field.entry} ${at + 1}`;
-      row.remove.textContent = `Remove ${name} ${at + 1}`;
+      row.words.textContent = wordOf("{entry} {number}", { entry: field.entry, number: at + 1 });
+      row.remove.textContent = wordOf("Remove {entry} {number}", { entry: name, number: at + 1 });
     });
   /** @param isKept whether the entry comes from the application. What it holds beside its fields then stays with it. */
   const rowOf = async (entry, isKept) => {
@@ -408,7 +414,7 @@ const listOf = async (app, field, given) => {
     const goes = ([name, value]) => value !== undefined && (known.has(name) || !field.closed);
     return Object.fromEntries(Object.entries({ ...row.entry, ...Object.fromEntries(values) }).filter(goes));
   };
-  const optional = !field.required && element("span", { class: "optional" }, " (optional)");
+  const optional = !field.required && element("span", { class: "optional" }, ` (${wordOf("optional")})`);
   const hint = field.schema.description && element("p", { class: "hint", id: `${id}-hint` }, field.schema.description);
   const shown = element(
     "fieldset",
@@ -441,7 +447,9 @@ const listOf = async (app, field, given) => {
       );
       const others = [...left].map((error) => {
         const [entry] = wayTo(error);
-        return entry === undefined ? error : { message: `${field.entry} ${Number(entry) + 1} ${error.message}` };
+        if (entry === undefined) return error;
+        const where = wordOf("{entry} {number}", { entry: field.entry, number: Number(entry) + 1 });
+        return { message: `${where} ${error.message}` };
       });
       if (tell(problem, others)) shown.setAttribute("aria-invalid", "true");
       else shown.removeAttribute("aria-invalid");
@@ -492,7 +500,7 @@ export const tableOf = async (field, value, text) =>
  * @param values what the fields begin with, if there is an item or a search already
  * @param renew what to do for the latest state of the item
  */
-export const formOf = async ({ app, fields, values, verb, submit, renew, search = false, tools = [] }) => {
+export const formOf = async ({ app, fields, values, verb, submit, renew, search = false, tools = [], sections, beside = [] }) => {
   const parts = await Promise.all(
     fields
       .filter(canEnter)
@@ -533,9 +541,22 @@ export const formOf = async ({ app, fields, values, verb, submit, renew, search 
   const form = element(
     "form",
     { novalidate: true, class: search ? "search" : undefined, role: search ? "search" : undefined, onsubmit },
-    parts.map(({ shown }) => shown),
+    arranged([...parts, ...beside], sections),
     general,
     element("div", { class: "tools" }, element("button", { class: search ? undefined : "main" }, verb), tools),
   );
+  followWhen(form, parts, (name) => values?.[name]);
   return form;
+};
+
+/** The parts of a form, and what stands beside them, in the groups of the sections, each named group a fieldset. */
+const arranged = (parts, sections) => {
+  if (!sections) return parts.map(({ shown }) => shown);
+  const partOfField = new Map(parts.map((part) => [part.field, part]));
+  return groupsOf(sections, parts.map(({ field }) => field)).flatMap(({ title, fields }) => {
+    const shown = fields.map((field) => partOfField.get(field).shown);
+    return title === undefined
+      ? shown
+      : element("fieldset", { class: "section" }, element("legend", {}, title), shown);
+  });
 };

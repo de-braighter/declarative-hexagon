@@ -1,0 +1,4 @@
+{
+  "files" : [ "/ui/", "/ui/app.json", "/ui/fields.js", "/ui/layout.js", "/ui/person.json", "/ui/ui.css", "/ui/ui.js", "/ui/words.js" ],
+  "problems" : [ "ui: $.pages./tasks.fields.status.when.title[1]: integer found, string expected", "ui: /tasks: fields: status: when: 'title' is no choice" ]
+}

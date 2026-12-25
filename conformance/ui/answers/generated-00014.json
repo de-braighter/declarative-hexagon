@@ -1,4 +1,4 @@
 {
-  "files" : [ "/ui/", "/ui/app.json", "/ui/fields.js", "/ui/person.json", "/ui/ui.css", "/ui/ui.js" ],
+  "files" : [ "/ui/", "/ui/app.json", "/ui/fields.js", "/ui/layout.js", "/ui/person.json", "/ui/ui.css", "/ui/ui.js", "/ui/words.js" ],
   "problems" : [ "ui: $.pages./articles: property 'colour' is not defined in the schema and the schema does not allow additional properties", "ui: $.pages./currencies.fields.name.fields.ΣΑΣ.from: does not match the regex pattern ^/", "ui: $.pages./currencies.fields.name.fields.ΣΑΣ: property 'colour' is not defined in the schema and the schema does not allow additional properties", "ui: /currencies: fields: name: only a list of objects with single values has fields and an entry" ]
 }

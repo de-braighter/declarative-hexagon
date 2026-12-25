@@ -1,0 +1,4 @@
+{
+  "files" : [ "/ui/", "/ui/app.json", "/ui/fields.js", "/ui/layout.js", "/ui/person.json", "/ui/ui.css", "/ui/ui.js", "/ui/words.js" ],
+  "problems" : [ "ui: $.pages./orders.fields.feeConfirmed.when.feeConfirmed[0]: must be at least 1 characters long", "ui: /orders: fields: feeConfirmed: when: a field cannot hang on itself" ]
+}
