@@ -128,4 +128,4 @@ There is no verb for a value that has to be computed from others, or for a chang
 - Backups are the matter of whoever runs the database.
 - The sessions of a [sign-in](sign-in.md) and the messages of the broker in `Start` stay in one process. A second instance shares the data, and not those.
 - The [Spring starter](spring.md) uses the `DataSource` of the application, H2 or PostgreSQL. It makes tables that are missing and compares nothing, because the application may care for its tables itself. It refuses a weave file with `migrations`. The readable Spring code uses H2.
-- [Large runs in chunks](rules.md) keep their progress in H2.
+- [Large runs in chunks](rules.md) keep their progress in H2 or PostgreSQL.

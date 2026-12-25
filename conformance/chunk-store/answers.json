@@ -1,0 +1,2710 @@
+[ {
+  "name" : "the-test-of-java",
+  "steps" : [ "ok", "ok", "ok", {
+    "first" : "{token1}"
+  }, "ok", {
+    "token" : "{token1}",
+    "items" : "AQUAAAABBgAAAAIAAAACAGkAZAQAAAABAEEAAAAFAHAAcgBpAGMAZQMAAAAEADEAMAAwADEAAAAEADEAMAAwADA=",
+    "next" : "{token2}"
+  }, {
+    "refused" : "unexpected successor"
+  }, "ok", "ok", "ok", {
+    "first" : "{token3}"
+  }, "ok", 0, {
+    "first" : "{token1}"
+  }, {
+    "token" : "{token1}",
+    "items" : "AQUAAAABBgAAAAIAAAACAGkAZAQAAAABAEEAAAAFAHAAcgBpAGMAZQMAAAAEADEAMAAwADEAAAAEADEAMAAwADA=",
+    "next" : "{token2}"
+  }, {
+    "token" : "{token2}",
+    "items" : "AQUAAAABBgAAAAIAAAACAGkAZAQAAAABAEIAAAAFAHAAcgBpAGMAZQMAAAAEADEAMgA1ADEAAAADADUAMAAw",
+    "next" : "{token4}"
+  }, 1, {
+    "token" : "{token4}",
+    "items" : "AQUAAAABBgAAAAIAAAACAGkAZAQAAAABAEMAAAAFAHAAcgBpAGMAZQMAAAAEADEAMgA1ADEAAAADADUAMAAw",
+    "next" : null
+  }, 1, "ok", "ok", 0, {
+    "token" : "{token3}",
+    "items" : "AQUAAAADBgAAAAIAAAACAGkAZAQAAAABAEMAAAAFAHAAcgBpAGMAZQMAAAAEADEAMgA1ADEAAAADADUAMAAwBgAAAAIAAAACAGkAZAQAAAABAEQAAAAFAHAAcgBpAGMAZQMAAAABADQAAAABADEGAAAAAgAAAAIAaQBkBAAAAAEAQQAAAAUAcAByAGkAYwBlAwAAAAEAOAAAAAEAMQ==",
+    "next" : null
+  }, "ok", 1, {
+    "first" : "{token5}"
+  }, "ok", "ok", "ok", 0, "ok", 3, {
+    "refused" : "closed run"
+  }, "ok", {
+    "first" : "{token6}"
+  }, {
+    "token" : "{token6}",
+    "items" : "AQUAAAAA",
+    "next" : null
+  }, "ok", {
+    "refused" : "closed run"
+  }, {
+    "refused" : "completed run"
+  } ]
+}, {
+  "name" : "limits",
+  "steps" : [ "ok", {
+    "first" : "{token1}"
+  }, {
+    "refused" : "invalid chunk limit"
+  }, {
+    "refused" : "invalid chunk limit"
+  }, {
+    "refused" : "invalid chunk limit"
+  }, {
+    "token" : "{token1}",
+    "items" : "AQUAAAABBgAAAAIAAAACAGkAZAQAAAABAEEAAAAFAHAAcgBpAGMAZQMAAAABADEAAAABADE=",
+    "next" : null
+  } ]
+}, {
+  "name" : "finish-too-early",
+  "steps" : [ "ok", "ok", {
+    "first" : "{token1}"
+  }, {
+    "refused" : "no final delivery"
+  }, {
+    "token" : "{token1}",
+    "items" : "AQUAAAABBgAAAAIAAAACAGkAZAQAAAABAEEAAAAFAHAAcgBpAGMAZQMAAAABADEAAAABADE=",
+    "next" : "{token2}"
+  }, {
+    "refused" : "unexpected final acknowledgement"
+  }, {
+    "refused" : "unexpected final acknowledgement"
+  } ]
+}, {
+  "name" : "unknown-run",
+  "steps" : [ "ok", {
+    "revision" : 0,
+    "phase" : "READING",
+    "token" : "x",
+    "checkpoint" : null,
+    "result" : null
+  }, {
+    "refused" : "the case has not opened r"
+  } ]
+}, {
+  "name" : "order-of-prices",
+  "steps" : [ "ok", "ok", "ok", "ok", "ok", {
+    "first" : "{token1}"
+  }, {
+    "token" : "{token1}",
+    "items" : "AQUAAAAFBgAAAAIAAAACAGkAZAQAAAABAEEAAAAFAHAAcgBpAGMAZQMAAAABADAAAAABADEGAAAAAgAAAAIAaQBkBAAAAAEAQgAAAAUAcAByAGkAYwBlAwAAAAEAMQAAAAEAMQYAAAACAAAAAgBpAGQEAAAAAQBDAAAABQBwAHIAaQBjAGUDAAAAAQAxAAAAAQAxBgAAAAIAAAACAGkAZAQAAAABAEQAAAAFAHAAcgBpAGMAZQMAAAAEADEAMAAwADEAAAAEADEAMAAwADAGAAAAAgAAAAIAaQBkBAAAAAEARQAAAAUAcAByAGkAYwBlAwAAAAQAMQAyADUAMQAAAAMANQAwADA=",
+    "next" : null
+  } ]
+}, {
+  "name" : "same-price-by-id",
+  "steps" : [ "ok", "ok", "ok", {
+    "first" : "{token1}"
+  }, {
+    "token" : "{token1}",
+    "items" : "AQUAAAADBgAAAAIAAAACAGkAZAQAAAABAEEAAAAFAHAAcgBpAGMAZQMAAAABADEAAAABADEGAAAAAgAAAAIAaQBkBAAAAAEAQgAAAAUAcAByAGkAYwBlAwAAAAEAMQAAAAEAMQYAAAACAAAAAgBpAGQEAAAAAQBDAAAABQBwAHIAaQBjAGUDAAAAAQAxAAAAAQAx",
+    "next" : null
+  } ]
+}, {
+  "name" : "checkpoints",
+  "steps" : [ "ok", {
+    "revision" : 0,
+    "phase" : "READING",
+    "token" : "one",
+    "checkpoint" : null,
+    "result" : null
+  }, "ok", {
+    "refused" : "worker run belongs to another delivery"
+  }, true, {
+    "revision" : 1,
+    "phase" : "READING",
+    "token" : "t2",
+    "checkpoint" : "c",
+    "result" : null
+  }, false, {
+    "refused" : "invalid checkpoint advance"
+  }, true, {
+    "revision" : 2,
+    "phase" : "FINAL_PENDING",
+    "token" : "t5",
+    "checkpoint" : "c",
+    "result" : "r"
+  }, true, {
+    "revision" : 3,
+    "phase" : "DONE",
+    "token" : "t5",
+    "checkpoint" : "c",
+    "result" : "r"
+  } ]
+}, {
+  "name" : "states-refused",
+  "steps" : [ "ok", {
+    "refused" : "invalid checkpoint revision"
+  }, {
+    "refused" : "invalid worker phase"
+  }, {
+    "refused" : "invalid worker phase"
+  } ]
+}, {
+  "name" : "texts-refused",
+  "steps" : [ {
+    "refused" : "malformed text"
+  }, "ok", "ok", {
+    "refused" : "malformed text"
+  }, "ok", {
+    "refused" : "malformed text"
+  }, {
+    "refused" : "malformed text"
+  }, {
+    "first" : "{token1}"
+  }, {
+    "token" : "{token1}",
+    "items" : "AQUAAAADBgAAAAIAAAACAGkAZAQAAAABAD8AAAAFAHAAcgBpAGMAZQMAAAABADIAAAABADEGAAAAAgAAAAIAaQBkBAAAAAH//QAAAAUAcAByAGkAYwBlAwAAAAEAMwAAAAEAMQYAAAACAAAAAgBpAGQEAAAAAtg93gAAAAAFAHAAcgBpAGMAZQMAAAABADUAAAABADE=",
+    "next" : null
+  }, {
+    "refused" : "malformed text"
+  }, {
+    "refused" : "malformed text"
+  }, "ok", {
+    "refused" : "malformed text"
+  }, {
+    "refused" : "malformed text"
+  }, true, {
+    "revision" : 1,
+    "phase" : "READING",
+    "token" : "t",
+    "checkpoint" : "😀",
+    "result" : null
+  } ]
+}, {
+  "name" : "prices",
+  "steps" : [ {
+    "refused" : "invalid price"
+  }, {
+    "refused" : "invalid price"
+  }, {
+    "refused" : "invalid price"
+  }, {
+    "refused" : "invalid price"
+  }, {
+    "refused" : "invalid price"
+  }, {
+    "refused" : "invalid price"
+  }, "ok", "ok", "ok", "ok", "ok", "ok", "ok", "ok", "ok", {
+    "refused" : "invalid price"
+  }, "ok", {
+    "refused" : "invalid price"
+  }, "ok", {
+    "refused" : "invalid price"
+  }, "ok", {
+    "refused" : "invalid price"
+  }, "ok", {
+    "refused" : "invalid price"
+  }, {
+    "first" : "{token1}"
+  }, {
+    "token" : "{token1}",
+    "items" : "AQUAAAANBgAAAAIAAAACAGkAZAQAAAADAHAAMQAyAAAABQBwAHIAaQBjAGUDAAAAAQAwAAAAAQAxBgAAAAIAAAACAGkAZAQAAAADAHAAMQA4AAAABQBwAHIAaQBjAGUDAAAAAQAxAAAD6QAxADAAMAAwADAAMAAwADAAMAAwADAAMAAwADAAMAAwADAAMAAwADAAMAAwADAAMAAwADAAMAAwADAAMAAwADAAMAAwADAAMAAwADAAMAAwADAAMAAwADAAMAAwADAAMAAwADAAMAAwADAAMAAwADAAMAAwADAAMAAwADAAMAAwADAAMAAwADAAMAAwADAAMAAwADAAMAAwADAAMAAwADAAMAAwADAAMAAwADAAMAAwADAAMAAwADAAMAAwADAAMAAwADAAMAAwADAAMAAwADAAMAAwADAAMAAwADAAMAAwADAAMAAwADAAMAAwADAAMAAwADAAMAAwADAAMAAwADAAMAAwADAAMAAwADAAMAAwADAAMAAwADAAMAAwADAAMAAwADAAMAAwADAAMAAwADAAMAAwADAAMAAwADAAMAAwADAAMAAwADAAMAAwADAAMAAwADAAMAAwADAAMAAwADAAMAAwADAAMAAwADAAMAAwADAAMAAwADAAMAAwADAAMAAwADAAMAAwADAAMAAwADAAMAAwADAAMAAwADAAMAAwADAAMAAwADAAMAAwADAAMAAwADAAMAAwADAAMAAwADAAMAAwADAAMAAwADAAMAAwADAAMAAwADAAMAAwADAAMAAwADAAMAAwADAAMAAwADAAMAAwADAAMAAwADAAMAAwADAAMAAwADAAMAAwADAAMAAwADAAMAAwADAAMAAwADAAMAAwADAAMAAwADAAMAAwADAAMAAwADAAMAAwADAAMAAwADAAMAAwADAAMAAwADAAMAAwADAAMAAwADAAMAAwADAAMAAwADAAMAAwADAAMAAwADAAMAAwADAAMAAwADAAMAAwADAAMAAwADAAMAAwADAAMAAwADAAMAAwADAAMAAwADAAMAAwADAAMAAwADAAMAAwADAAMAAwADAAMAAwADAAMAAwADAAMAAwADAAMAAwADAAMAAwADAAMAAwADAAMAAwADAAMAAwADAAMAAwADAAMAAwADAAMAAwADAAMAAwADAAMAAwADAAMAAwADAAMAAwADAAMAAwADAAMAAwADAAMAAwADAAMAAwADAAMAAwADAAMAAwADAAMAAwADAAMAAwADAAMAAwADAAMAAwADAAMAAwADAAMAAwADAAMAAwADAAMAAwADAAMAAwADAAMAAwADAAMAAwADAAMAAwADAAMAAwADAAMAAwADAAMAAwADAAMAAwADAAMAAwADAAMAAwADAAMAAwADAAMAAwADAAMAAwADAAMAAwADAAMAAwADAAMAAwADAAMAAwADAAMAAwADAAMAAwADAAMAAwADAAMAAwADAAMAAwADAAMAAwADAAMAAwADAAMAAwADAAMAAwADAAMAAwADAAMAAwADAAMAAwADAAMAAwADAAMAAwADAAMAAwADAAMAAwADAAMAAwADAAMAAwADAAMAAwADAAMAAwADAAMAAwADAAMAAwADAAMAAwADAAMAAwADAAMAAwADAAMAAwADAAMAAwADAAMAAwADAAMAAwADAAMAAwADAAMAAwADAAMAAwADAAMAAwADAAMAAwADAAMAAwADAAMAAwADAAMAAwADAAMAAwADAAMAAwADAAMAAwADAAMAAwADAAMAAwADAAMAAwADAAMAAwADAAMAAwADAAMAAwADAAMAAwADAAMAAwADAAMAAwADAAMAAwADAAMAAwADAAMAAwADAAMAAwADAAMAAwADAAMAAwADAAMAAwADAAMAAwADAAMAAwADAAMAAwADAAMAAwADAAMAAwADAAMAAwADAAMAAwADAAMAAwADAAMAAwADAAMAAwADAAMAAwADAAMAAwADAAMAAwADAAMAAwADAAMAAwADAAMAAwADAAMAAwADAAMAAwADAAMAAwADAAMAAwADAAMAAwADAAMAAwADAAMAAwADAAMAAwADAAMAAwADAAMAAwADAAMAAwADAAMAAwADAAMAAwADAAMAAwADAAMAAwADAAMAAwADAAMAAwADAAMAAwADAAMAAwADAAMAAwADAAMAAwADAAMAAwADAAMAAwADAAMAAwADAAMAAwADAAMAAwADAAMAAwADAAMAAwADAAMAAwADAAMAAwADAAMAAwADAAMAAwADAAMAAwADAAMAAwADAAMAAwADAAMAAwADAAMAAwADAAMAAwADAAMAAwADAAMAAwADAAMAAwADAAMAAwADAAMAAwADAAMAAwADAAMAAwADAAMAAwADAAMAAwADAAMAAwADAAMAAwADAAMAAwADAAMAAwADAAMAAwADAAMAAwADAAMAAwADAAMAAwADAAMAAwADAAMAAwADAAMAAwADAAMAAwADAAMAAwADAAMAAwADAAMAAwADAAMAAwADAAMAAwADAAMAAwADAAMAAwADAAMAAwADAAMAAwADAAMAAwADAAMAAwADAAMAAwADAAMAAwADAAMAAwADAAMAAwADAAMAAwADAAMAAwADAAMAAwADAAMAAwADAAMAAwADAAMAAwADAAMAAwADAAMAAwADAAMAAwADAAMAAwADAAMAAwADAAMAAwADAAMAAwADAAMAAwADAAMAAwADAAMAAwADAAMAAwADAAMAAwADAAMAAwADAAMAAwADAAMAAwADAAMAAwADAAMAAwADAAMAAwADAAMAAwADAGAAAAAgAAAAIAaQBkBAAAAAMAcAAyADIAAAAFAHAAcgBpAGMAZQMAAAABADEAAAPpADEAMAAwADAAMAAwADAAMAAwADAAMAAwADAAMAAwADAAMAAwADAAMAAwADAAMAAwADAAMAAwADAAMAAwADAAMAAwADAAMAAwADAAMAAwADAAMAAwADAAMAAwADAAMAAwADAAMAAwADAAMAAwADAAMAAwADAAMAAwADAAMAAwADAAMAAwADAAMAAwADAAMAAwADAAMAAwADAAMAAwADAAMAAwADAAMAAwADAAMAAwADAAMAAwADAAMAAwADAAMAAwADAAMAAwADAAMAAwADAAMAAwADAAMAAwADAAMAAwADAAMAAwADAAMAAwADAAMAAwADAAMAAwADAAMAAwADAAMAAwADAAMAAwADAAMAAwADAAMAAwADAAMAAwADAAMAAwADAAMAAwADAAMAAwADAAMAAwADAAMAAwADAAMAAwADAAMAAwADAAMAAwADAAMAAwADAAMAAwADAAMAAwADAAMAAwADAAMAAwADAAMAAwADAAMAAwADAAMAAwADAAMAAwADAAMAAwADAAMAAwADAAMAAwADAAMAAwADAAMAAwADAAMAAwADAAMAAwADAAMAAwADAAMAAwADAAMAAwADAAMAAwADAAMAAwADAAMAAwADAAMAAwADAAMAAwADAAMAAwADAAMAAwADAAMAAwADAAMAAwADAAMAAwADAAMAAwADAAMAAwADAAMAAwADAAMAAwADAAMAAwADAAMAAwADAAMAAwADAAMAAwADAAMAAwADAAMAAwADAAMAAwADAAMAAwADAAMAAwADAAMAAwADAAMAAwADAAMAAwADAAMAAwADAAMAAwADAAMAAwADAAMAAwADAAMAAwADAAMAAwADAAMAAwADAAMAAwADAAMAAwADAAMAAwADAAMAAwADAAMAAwADAAMAAwADAAMAAwADAAMAAwADAAMAAwADAAMAAwADAAMAAwADAAMAAwADAAMAAwADAAMAAwADAAMAAwADAAMAAwADAAMAAwADAAMAAwADAAMAAwADAAMAAwADAAMAAwADAAMAAwADAAMAAwADAAMAAwADAAMAAwADAAMAAwADAAMAAwADAAMAAwADAAMAAwADAAMAAwADAAMAAwADAAMAAwADAAMAAwADAAMAAwADAAMAAwADAAMAAwADAAMAAwADAAMAAwADAAMAAwADAAMAAwADAAMAAwADAAMAAwADAAMAAwADAAMAAwADAAMAAwADAAMAAwADAAMAAwADAAMAAwADAAMAAwADAAMAAwADAAMAAwADAAMAAwADAAMAAwADAAMAAwADAAMAAwADAAMAAwADAAMAAwADAAMAAwADAAMAAwADAAMAAwADAAMAAwADAAMAAwADAAMAAwADAAMAAwADAAMAAwADAAMAAwADAAMAAwADAAMAAwADAAMAAwADAAMAAwADAAMAAwADAAMAAwADAAMAAwADAAMAAwADAAMAAwADAAMAAwADAAMAAwADAAMAAwADAAMAAwADAAMAAwADAAMAAwADAAMAAwADAAMAAwADAAMAAwADAAMAAwADAAMAAwADAAMAAwADAAMAAwADAAMAAwADAAMAAwADAAMAAwADAAMAAwADAAMAAwADAAMAAwADAAMAAwADAAMAAwADAAMAAwADAAMAAwADAAMAAwADAAMAAwADAAMAAwADAAMAAwADAAMAAwADAAMAAwADAAMAAwADAAMAAwADAAMAAwADAAMAAwADAAMAAwADAAMAAwADAAMAAwADAAMAAwADAAMAAwADAAMAAwADAAMAAwADAAMAAwADAAMAAwADAAMAAwADAAMAAwADAAMAAwADAAMAAwADAAMAAwADAAMAAwADAAMAAwADAAMAAwADAAMAAwADAAMAAwADAAMAAwADAAMAAwADAAMAAwADAAMAAwADAAMAAwADAAMAAwADAAMAAwADAAMAAwADAAMAAwADAAMAAwADAAMAAwADAAMAAwADAAMAAwADAAMAAwADAAMAAwADAAMAAwADAAMAAwADAAMAAwADAAMAAwADAAMAAwADAAMAAwADAAMAAwADAAMAAwADAAMAAwADAAMAAwADAAMAAwADAAMAAwADAAMAAwADAAMAAwADAAMAAwADAAMAAwADAAMAAwADAAMAAwADAAMAAwADAAMAAwADAAMAAwADAAMAAwADAAMAAwADAAMAAwADAAMAAwADAAMAAwADAAMAAwADAAMAAwADAAMAAwADAAMAAwADAAMAAwADAAMAAwADAAMAAwADAAMAAwADAAMAAwADAAMAAwADAAMAAwADAAMAAwADAAMAAwADAAMAAwADAAMAAwADAAMAAwADAAMAAwADAAMAAwADAAMAAwADAAMAAwADAAMAAwADAAMAAwADAAMAAwADAAMAAwADAAMAAwADAAMAAwADAAMAAwADAAMAAwADAAMAAwADAAMAAwADAAMAAwADAAMAAwADAAMAAwADAAMAAwADAAMAAwADAAMAAwADAAMAAwADAAMAAwADAAMAAwADAAMAAwADAAMAAwADAAMAAwADAAMAAwADAAMAAwADAAMAAwADAAMAAwADAAMAAwADAAMAAwADAAMAAwADAAMAAwADAAMAAwADAAMAAwADAAMAAwADAAMAAwADAAMAAwADAAMAAwADAAMAAwADAAMAAwADAAMAYAAAACAAAAAgBpAGQEAAAAAwBwADEAMQAAAAUAcAByAGkAYwBlAwAAAAEAMQAAAAMAMQAwADAGAAAAAgAAAAIAaQBkBAAAAAIAcAA3AAAABQBwAHIAaQBjAGUDAAAAAQAxAAAAAQAyBgAAAAIAAAACAGkAZAQAAAADAHAAMQAzAAAABQBwAHIAaQBjAGUDAAAAAgAxADEAAAACADEAMAYAAAACAAAAAgBpAGQEAAAAAwBwADEANAAAAAUAcAByAGkAYwBlAwAAAAIAMQAxAAAAAgAxADAGAAAAAgAAAAIAaQBkBAAAAAIAcAA2AAAABQBwAHIAaQBjAGUDAAAAAQA1AAAAAQAxBgAAAAIAAAACAGkAZAQAAAACAHAAOAAAAAUAcAByAGkAYwBlAwAAAAEANQAAAAEAMQYAAAACAAAAAgBpAGQEAAAAAwBwADEAMAAAAAUAcAByAGkAYwBlAwAAAAQAMQAwADAAMAAAAAEAMQYAAAACAAAAAgBpAGQEAAAAAgBwADkAAAAFAHAAcgBpAGMAZQMAAAAEADEAMAAwADAAAAABADEGAAAAAgAAAAIAaQBkBAAAAAMAcAAxADYAAAAFAHAAcgBpAGMAZQMAAAPoADEAMAAwADAAMAAwADAAMAAwADAAMAAwADAAMAAwADAAMAAwADAAMAAwADAAMAAwADAAMAAwADAAMAAwADAAMAAwADAAMAAwADAAMAAwADAAMAAwADAAMAAwADAAMAAwADAAMAAwADAAMAAwADAAMAAwADAAMAAwADAAMAAwADAAMAAwADAAMAAwADAAMAAwADAAMAAwADAAMAAwADAAMAAwADAAMAAwADAAMAAwADAAMAAwADAAMAAwADAAMAAwADAAMAAwADAAMAAwADAAMAAwADAAMAAwADAAMAAwADAAMAAwADAAMAAwADAAMAAwADAAMAAwADAAMAAwADAAMAAwADAAMAAwADAAMAAwADAAMAAwADAAMAAwADAAMAAwADAAMAAwADAAMAAwADAAMAAwADAAMAAwADAAMAAwADAAMAAwADAAMAAwADAAMAAwADAAMAAwADAAMAAwADAAMAAwADAAMAAwADAAMAAwADAAMAAwADAAMAAwADAAMAAwADAAMAAwADAAMAAwADAAMAAwADAAMAAwADAAMAAwADAAMAAwADAAMAAwADAAMAAwADAAMAAwADAAMAAwADAAMAAwADAAMAAwADAAMAAwADAAMAAwADAAMAAwADAAMAAwADAAMAAwADAAMAAwADAAMAAwADAAMAAwADAAMAAwADAAMAAwADAAMAAwADAAMAAwADAAMAAwADAAMAAwADAAMAAwADAAMAAwADAAMAAwADAAMAAwADAAMAAwADAAMAAwADAAMAAwADAAMAAwADAAMAAwADAAMAAwADAAMAAwADAAMAAwADAAMAAwADAAMAAwADAAMAAwADAAMAAwADAAMAAwADAAMAAwADAAMAAwADAAMAAwADAAMAAwADAAMAAwADAAMAAwADAAMAAwADAAMAAwADAAMAAwADAAMAAwADAAMAAwADAAMAAwADAAMAAwADAAMAAwADAAMAAwADAAMAAwADAAMAAwADAAMAAwADAAMAAwADAAMAAwADAAMAAwADAAMAAwADAAMAAwADAAMAAwADAAMAAwADAAMAAwADAAMAAwADAAMAAwADAAMAAwADAAMAAwADAAMAAwADAAMAAwADAAMAAwADAAMAAwADAAMAAwADAAMAAwADAAMAAwADAAMAAwADAAMAAwADAAMAAwADAAMAAwADAAMAAwADAAMAAwADAAMAAwADAAMAAwADAAMAAwADAAMAAwADAAMAAwADAAMAAwADAAMAAwADAAMAAwADAAMAAwADAAMAAwADAAMAAwADAAMAAwADAAMAAwADAAMAAwADAAMAAwADAAMAAwADAAMAAwADAAMAAwADAAMAAwADAAMAAwADAAMAAwADAAMAAwADAAMAAwADAAMAAwADAAMAAwADAAMAAwADAAMAAwADAAMAAwADAAMAAwADAAMAAwADAAMAAwADAAMAAwADAAMAAwADAAMAAwADAAMAAwADAAMAAwADAAMAAwADAAMAAwADAAMAAwADAAMAAwADAAMAAwADAAMAAwADAAMAAwADAAMAAwADAAMAAwADAAMAAwADAAMAAwADAAMAAwADAAMAAwADAAMAAwADAAMAAwADAAMAAwADAAMAAwADAAMAAwADAAMAAwADAAMAAwADAAMAAwADAAMAAwADAAMAAwADAAMAAwADAAMAAwADAAMAAwADAAMAAwADAAMAAwADAAMAAwADAAMAAwADAAMAAwADAAMAAwADAAMAAwADAAMAAwADAAMAAwADAAMAAwADAAMAAwADAAMAAwADAAMAAwADAAMAAwADAAMAAwADAAMAAwADAAMAAwADAAMAAwADAAMAAwADAAMAAwADAAMAAwADAAMAAwADAAMAAwADAAMAAwADAAMAAwADAAMAAwADAAMAAwADAAMAAwADAAMAAwADAAMAAwADAAMAAwADAAMAAwADAAMAAwADAAMAAwADAAMAAwADAAMAAwADAAMAAwADAAMAAwADAAMAAwADAAMAAwADAAMAAwADAAMAAwADAAMAAwADAAMAAwADAAMAAwADAAMAAwADAAMAAwADAAMAAwADAAMAAwADAAMAAwADAAMAAwADAAMAAwADAAMAAwADAAMAAwADAAMAAwADAAMAAwADAAMAAwADAAMAAwADAAMAAwADAAMAAwADAAMAAwADAAMAAwADAAMAAwADAAMAAwADAAMAAwADAAMAAwADAAMAAwADAAMAAwADAAMAAwADAAMAAwADAAMAAwADAAMAAwADAAMAAwADAAMAAwADAAMAAwADAAMAAwADAAMAAwADAAMAAwADAAMAAwADAAMAAwADAAMAAwADAAMAAwADAAMAAwADAAMAAwADAAMAAwADAAMAAwADAAMAAwADAAMAAwADAAMAAwADAAMAAwADAAMAAwADAAMAAwADAAMAAwADAAMAAwADAAMAAwADAAMAAwADAAMAAwADAAMAAwADAAMAAwADAAMAAwADAAMAAwADAAMAAwADAAMAAwADAAMAAwADAAMAAwADAAMAAwADAAMAAwADAAMAAwADAAMAAwADAAMAAwADAAMAAwADAAMAAwADAAMAAwADAAMAAwADAAMAAwADAAMAAwADAAMAAwADAAMAAwADAAMAAwADAAMAAwADAAMAAwADAAAAABADEGAAAAAgAAAAIAaQBkBAAAAAMAcAAyADAAAAAFAHAAcgBpAGMAZQMAAAPoADEAMQAxADEAMQAxADEAMQAxADEAMQAxADEAMQAxADEAMQAxADEAMQAxADEAMQAxADEAMQAxADEAMQAxADEAMQAxADEAMQAxADEAMQAxADEAMQAxADEAMQAxADEAMQAxADEAMQAxADEAMQAxADEAMQAxADEAMQAxADEAMQAxADEAMQAxADEAMQAxADEAMQAxADEAMQAxADEAMQAxADEAMQAxADEAMQAxADEAMQAxADEAMQAxADEAMQAxADEAMQAxADEAMQAxADEAMQAxADEAMQAxADEAMQAxADEAMQAxADEAMQAxADEAMQAxADEAMQAxADEAMQAxADEAMQAxADEAMQAxADEAMQAxADEAMQAxADEAMQAxADEAMQAxADEAMQAxADEAMQAxADEAMQAxADEAMQAxADEAMQAxADEAMQAxADEAMQAxADEAMQAxADEAMQAxADEAMQAxADEAMQAxADEAMQAxADEAMQAxADEAMQAxADEAMQAxADEAMQAxADEAMQAxADEAMQAxADEAMQAxADEAMQAxADEAMQAxADEAMQAxADEAMQAxADEAMQAxADEAMQAxADEAMQAxADEAMQAxADEAMQAxADEAMQAxADEAMQAxADEAMQAxADEAMQAxADEAMQAxADEAMQAxADEAMQAxADEAMQAxADEAMQAxADEAMQAxADEAMQAxADEAMQAxADEAMQAxADEAMQAxADEAMQAxADEAMQAxADEAMQAxADEAMQAxADEAMQAxADEAMQAxADEAMQAxADEAMQAxADEAMQAxADEAMQAxADEAMQAxADEAMQAxADEAMQAxADEAMQAxADEAMQAxADEAMQAxADEAMQAxADEAMQAxADEAMQAxADEAMQAxADEAMQAxADEAMQAxADEAMQAxADEAMQAxADEAMQAxADEAMQAxADEAMQAxADEAMQAxADEAMQAxADEAMQAxADEAMQAxADEAMQAxADEAMQAxADEAMQAxADEAMQAxADEAMQAxADEAMQAxADEAMQAxADEAMQAxADEAMQAxADEAMQAxADEAMQAxADEAMQAxADEAMQAxADEAMQAxADEAMQAxADEAMQAxADEAMQAxADEAMQAxADEAMQAxADEAMQAxADEAMQAxADEAMQAxADEAMQAxADEAMQAxADEAMQAxADEAMQAxADEAMQAxADEAMQAxADEAMQAxADEAMQAxADEAMQAxADEAMQAxADEAMQAxADEAMQAxADEAMQAxADEAMQAxADEAMQAxADEAMQAxADEAMQAxADEAMQAxADEAMQAxADEAMQAxADEAMQAxADEAMQAxADEAMQAxADEAMQAxADEAMQAxADEAMQAxADEAMQAxADEAMQAxADEAMQAxADEAMQAxADEAMQAxADEAMQAxADEAMQAxADEAMQAxADEAMQAxADEAMQAxADEAMQAxADEAMQAxADEAMQAxADEAMQAxADEAMQAxADEAMQAxADEAMQAxADEAMQAxADEAMQAxADEAMQAxADEAMQAxADEAMQAxADEAMQAxADEAMQAxADEAMQAxADEAMQAxADEAMQAxADEAMQAxADEAMQAxADEAMQAxADEAMQAxADEAMQAxADEAMQAxADEAMQAxADEAMQAxADEAMQAxADEAMQAxADEAMQAxADEAMQAxADEAMQAxADEAMQAxADEAMQAxADEAMQAxADEAMQAxADEAMQAxADEAMQAxADEAMQAxADEAMQAxADEAMQAxADEAMQAxADEAMQAxADEAMQAxADEAMQAxADEAMQAxADEAMQAxADEAMQAxADEAMQAxADEAMQAxADEAMQAxADEAMQAxADEAMQAxADEAMQAxADEAMQAxADEAMQAxADEAMQAxADEAMQAxADEAMQAxADEAMQAxADEAMQAxADEAMQAxADEAMQAxADEAMQAxADEAMQAxADEAMQAxADEAMQAxADEAMQAxADEAMQAxADEAMQAxADEAMQAxADEAMQAxADEAMQAxADEAMQAxADEAMQAxADEAMQAxADEAMQAxADEAMQAxADEAMQAxADEAMQAxADEAMQAxADEAMQAxADEAMQAxADEAMQAxADEAMQAxADEAMQAxADEAMQAxADEAMQAxADEAMQAxADEAMQAxADEAMQAxADEAMQAxADEAMQAxADEAMQAxADEAMQAxADEAMQAxADEAMQAxADEAMQAxADEAMQAxADEAMQAxADEAMQAxADEAMQAxADEAMQAxADEAMQAxADEAMQAxADEAMQAxADEAMQAxADEAMQAxADEAMQAxADEAMQAxADEAMQAxADEAMQAxADEAMQAxADEAMQAxADEAMQAxADEAMQAxADEAMQAxADEAMQAxADEAMQAxADEAMQAxADEAMQAxADEAMQAxADEAMQAxADEAMQAxADEAMQAxADEAMQAxADEAMQAxADEAMQAxADEAMQAxADEAMQAxADEAMQAxADEAMQAxADEAMQAxADEAMQAxADEAMQAxADEAMQAxADEAMQAxADEAMQAxADEAMQAxADEAMQAxADEAMQAxADEAMQAxADEAMQAxADEAMQAxADEAMQAxADEAMQAxADEAMQAxADEAMQAxADEAMQAxADEAMQAxADEAMQAxADEAMQAxADEAMQAxADEAMQAxADEAMQAxADEAMQAxADEAMQAxADEAAAABADE=",
+    "next" : null
+  } ]
+}, {
+  "name" : "malformed",
+  "steps" : [ "ok", {
+    "first" : "{token1}"
+  }, {
+    "refused" : "malformed case"
+  }, {
+    "refused" : "malformed case"
+  }, {
+    "refused" : "malformed case"
+  }, {
+    "refused" : "malformed case"
+  }, {
+    "refused" : "malformed case"
+  }, {
+    "refused" : "malformed case"
+  }, {
+    "refused" : "malformed case"
+  }, {
+    "refused" : "unknown step jump"
+  }, "ok", {
+    "refused" : "malformed case"
+  }, {
+    "refused" : "malformed case"
+  }, {
+    "refused" : "malformed case"
+  }, {
+    "refused" : "malformed case"
+  }, {
+    "revision" : 0,
+    "phase" : "READING",
+    "token" : "one",
+    "checkpoint" : null,
+    "result" : null
+  } ]
+}, {
+  "name" : "generated-0",
+  "steps" : [ "ok", "ok", 0, "ok", "ok", {
+    "first" : "{token1}"
+  }, {
+    "first" : "{token2}"
+  }, {
+    "refused" : "unexpected delivery token"
+  }, "ok", {
+    "first" : "{token2}"
+  }, {
+    "refused" : "unexpected delivery token"
+  }, {
+    "refused" : "unexpected delivery token"
+  }, "ok", {
+    "refused" : "unexpected delivery token"
+  }, {
+    "first" : "{token3}"
+  }, {
+    "refused" : "unexpected delivery token"
+  } ]
+}, {
+  "name" : "generated-1",
+  "steps" : [ {
+    "first" : "{token1}"
+  }, "ok", 0, "ok", {
+    "first" : "{token2}"
+  }, "ok", {
+    "first" : "{token3}"
+  }, {
+    "refused" : "unexpected delivery token"
+  }, {
+    "first" : "{token1}"
+  }, "ok", "ok", "ok", {
+    "refused" : "unexpected delivery token"
+  }, {
+    "refused" : "unexpected final acknowledgement"
+  }, "ok", "ok", "ok", {
+    "refused" : "unexpected final acknowledgement"
+  }, "ok", {
+    "refused" : "closed run"
+  }, "ok", "ok", {
+    "refused" : "closed run"
+  }, {
+    "refused" : "unexpected delivery token"
+  }, {
+    "refused" : "unexpected delivery token"
+  }, {
+    "refused" : "unexpected final acknowledgement"
+  }, "ok", {
+    "refused" : "closed run"
+  }, "ok" ]
+}, {
+  "name" : "generated-2",
+  "steps" : [ {
+    "first" : "{token1}"
+  }, {
+    "first" : "{token2}"
+  }, "ok", "ok", "ok", {
+    "first" : "{token3}"
+  }, 0, {
+    "refused" : "unexpected final acknowledgement"
+  }, "ok", "ok", "ok", {
+    "refused" : "unexpected final acknowledgement"
+  }, {
+    "refused" : "closed run"
+  }, "ok", {
+    "refused" : "closed run"
+  } ]
+}, {
+  "name" : "generated-3",
+  "steps" : [ "ok", {
+    "first" : "{token1}"
+  }, {
+    "first" : "{token2}"
+  }, 0, {
+    "refused" : "unexpected delivery token"
+  }, {
+    "refused" : "unexpected delivery token"
+  }, {
+    "refused" : "unexpected delivery token"
+  } ]
+}, {
+  "name" : "generated-4",
+  "steps" : [ 0, "ok", 0, {
+    "first" : "{token1}"
+  }, {
+    "first" : "{token2}"
+  }, {
+    "refused" : "no final delivery"
+  }, "ok" ]
+}, {
+  "name" : "generated-5",
+  "steps" : [ {
+    "first" : "{token1}"
+  }, {
+    "first" : "{token2}"
+  }, {
+    "first" : "{token3}"
+  }, {
+    "token" : "{token2}",
+    "items" : "AQUAAAAA",
+    "next" : null
+  }, {
+    "refused" : "unexpected successor"
+  }, "ok", "ok", {
+    "refused" : "unexpected delivery token"
+  }, 0, {
+    "refused" : "unexpected delivery token"
+  }, {
+    "refused" : "unexpected delivery token"
+  }, {
+    "refused" : "unexpected delivery token"
+  }, "ok", {
+    "token" : "{token2}",
+    "items" : "AQUAAAAA",
+    "next" : null
+  }, {
+    "token" : "{token2}",
+    "items" : "AQUAAAAA",
+    "next" : null
+  }, "ok", "ok", "ok", "ok" ]
+}, {
+  "name" : "generated-6",
+  "steps" : [ {
+    "first" : "{token1}"
+  }, "ok", "ok", {
+    "first" : "{token2}"
+  }, 0, {
+    "first" : "{token3}"
+  }, {
+    "refused" : "unexpected delivery token"
+  }, "ok", "ok", {
+    "token" : "{token2}",
+    "items" : "AQUAAAABBgAAAAIAAAACAGkAZAQAAAABAEIAAAAFAHAAcgBpAGMAZQMAAAACAC0AMwAAAAEAMQ==",
+    "next" : null
+  }, {
+    "refused" : "unexpected delivery token"
+  }, {
+    "refused" : "unexpected final acknowledgement"
+  }, {
+    "refused" : "unexpected final acknowledgement"
+  }, "ok", "ok", "ok", "ok", {
+    "refused" : "closed run"
+  }, 1, "ok", "ok", {
+    "refused" : "completed run"
+  }, {
+    "refused" : "closed run"
+  }, {
+    "refused" : "completed run"
+  }, 1, "ok", {
+    "first" : "{token1}"
+  }, "ok", "ok", {
+    "first" : "{token3}"
+  } ]
+}, {
+  "name" : "generated-7",
+  "steps" : [ "ok", {
+    "first" : "{token1}"
+  }, "ok", {
+    "first" : "{token2}"
+  }, {
+    "first" : "{token3}"
+  }, "ok", 0, "ok", {
+    "refused" : "unexpected delivery token"
+  }, {
+    "refused" : "unexpected delivery token"
+  }, {
+    "refused" : "unexpected delivery token"
+  }, "ok", {
+    "refused" : "unexpected delivery token"
+  }, {
+    "token" : "{token3}",
+    "items" : "AQUAAAABBgAAAAIAAAACAGkAZAQAAAABAEEAAAAFAHAAcgBpAGMAZQMAAAABADEAAAABADE=",
+    "next" : null
+  } ]
+}, {
+  "name" : "generated-8",
+  "steps" : [ {
+    "first" : "{token1}"
+  }, "ok", "ok", "ok", {
+    "first" : "{token2}"
+  }, {
+    "first" : "{token3}"
+  }, {
+    "refused" : "closed run"
+  } ]
+}, {
+  "name" : "generated-9",
+  "steps" : [ {
+    "first" : "{token1}"
+  }, "ok", {
+    "first" : "{token2}"
+  }, 0, "ok", {
+    "refused" : "closed run"
+  }, {
+    "first" : "{token3}"
+  }, {
+    "refused" : "unexpected delivery token"
+  } ]
+}, {
+  "name" : "generated-10",
+  "steps" : [ {
+    "first" : "{token1}"
+  }, 0, {
+    "first" : "{token2}"
+  }, "ok", {
+    "first" : "{token1}"
+  }, {
+    "token" : "{token2}",
+    "items" : "AQUAAAAA",
+    "next" : null
+  }, {
+    "refused" : "unexpected delivery token"
+  }, "ok", {
+    "first" : "{token3}"
+  }, "ok" ]
+}, {
+  "name" : "generated-11",
+  "steps" : [ "ok", {
+    "first" : "{token1}"
+  }, "ok", {
+    "first" : "{token2}"
+  }, {
+    "first" : "{token3}"
+  }, "ok", "ok", "ok", "ok", {
+    "refused" : "unexpected final acknowledgement"
+  }, "ok", {
+    "refused" : "closed run"
+  }, {
+    "token" : "{token1}",
+    "items" : "AQUAAAAA",
+    "next" : null
+  }, 0, "ok" ]
+}, {
+  "name" : "generated-12",
+  "steps" : [ {
+    "first" : "{token1}"
+  }, {
+    "first" : "{token2}"
+  }, "ok", 0, 0, {
+    "refused" : "unexpected delivery token"
+  }, "ok" ]
+}, {
+  "name" : "generated-13",
+  "steps" : [ {
+    "first" : "{token1}"
+  }, {
+    "refused" : "unexpected delivery token"
+  }, {
+    "first" : "{token2}"
+  }, "ok", {
+    "first" : "{token3}"
+  }, {
+    "first" : "{token3}"
+  }, 0, "ok", "ok", {
+    "token" : "{token2}",
+    "items" : "AQUAAAAA",
+    "next" : null
+  }, "ok", "ok", 0, "ok", "ok", {
+    "refused" : "unexpected final acknowledgement"
+  }, {
+    "refused" : "unexpected final acknowledgement"
+  }, {
+    "refused" : "closed run"
+  }, "ok", "ok" ]
+}, {
+  "name" : "generated-14",
+  "steps" : [ "ok", "ok", {
+    "first" : "{token1}"
+  }, "ok", 0, {
+    "first" : "{token2}"
+  }, "ok", {
+    "first" : "{token3}"
+  }, 0, "ok", "ok", "ok", {
+    "refused" : "unexpected final acknowledgement"
+  }, "ok", "ok", "ok", {
+    "refused" : "unexpected final acknowledgement"
+  }, {
+    "refused" : "closed run"
+  }, {
+    "token" : "{token1}",
+    "items" : "AQUAAAACBgAAAAIAAAACAGkAZAQAAAABAEUAAAAFAHAAcgBpAGMAZQMAAAADADkAOQA5AAAAAwAxADAAMAYAAAACAAAAAgBpAGQEAAAAAQBDAAAABQBwAHIAaQBjAGUDAAAAAgAxADAAAAABADE=",
+    "next" : null
+  }, "ok", {
+    "refused" : "unexpected successor"
+  }, "ok", "ok", 3, {
+    "first" : "{token1}"
+  }, {
+    "refused" : "unexpected successor"
+  }, "ok", "ok" ]
+}, {
+  "name" : "generated-15",
+  "steps" : [ "ok", "ok", {
+    "first" : "{token1}"
+  }, "ok", 0, "ok", {
+    "first" : "{token2}"
+  }, {
+    "first" : "{token1}"
+  } ]
+}, {
+  "name" : "generated-16",
+  "steps" : [ {
+    "first" : "{token1}"
+  }, "ok", {
+    "first" : "{token2}"
+  }, "ok", {
+    "refused" : "unexpected delivery token"
+  }, {
+    "first" : "{token3}"
+  }, {
+    "refused" : "unexpected delivery token"
+  }, {
+    "refused" : "no final delivery"
+  }, {
+    "refused" : "unexpected delivery token"
+  }, "ok", "ok", {
+    "refused" : "unexpected final acknowledgement"
+  }, {
+    "refused" : "closed run"
+  } ]
+}, {
+  "name" : "generated-17",
+  "steps" : [ "ok", {
+    "first" : "{token1}"
+  }, "ok", {
+    "first" : "{token2}"
+  }, "ok", {
+    "refused" : "unexpected delivery token"
+  }, {
+    "first" : "{token1}"
+  }, {
+    "first" : "{token2}"
+  }, "ok", "ok", {
+    "first" : "{token1}"
+  }, {
+    "refused" : "unexpected delivery token"
+  }, {
+    "refused" : "unexpected delivery token"
+  }, {
+    "first" : "{token3}"
+  }, "ok", {
+    "first" : "{token1}"
+  }, {
+    "refused" : "unexpected delivery token"
+  }, {
+    "refused" : "unexpected final acknowledgement"
+  }, {
+    "first" : "{token2}"
+  }, {
+    "token" : "{token1}",
+    "items" : "AQUAAAABBgAAAAIAAAACAGkAZAQAAAABAEIAAAAFAHAAcgBpAGMAZQMAAAACAC0AMwAAAAEAMQ==",
+    "next" : null
+  }, "ok", "ok", "ok", "ok", {
+    "refused" : "closed run"
+  } ]
+}, {
+  "name" : "generated-18",
+  "steps" : [ {
+    "first" : "{token1}"
+  }, {
+    "first" : "{token2}"
+  }, "ok", {
+    "first" : "{token3}"
+  }, {
+    "refused" : "unexpected delivery token"
+  }, "ok", {
+    "refused" : "closed run"
+  }, "ok", {
+    "refused" : "unexpected delivery token"
+  }, "ok", 0, "ok", {
+    "refused" : "unexpected final acknowledgement"
+  }, {
+    "refused" : "closed run"
+  } ]
+}, {
+  "name" : "generated-19",
+  "steps" : [ {
+    "first" : "{token1}"
+  }, {
+    "first" : "{token2}"
+  }, "ok", "ok", {
+    "first" : "{token3}"
+  }, {
+    "refused" : "unexpected delivery token"
+  } ]
+}, {
+  "name" : "generated-20",
+  "steps" : [ 0, {
+    "first" : "{token1}"
+  }, {
+    "first" : "{token2}"
+  }, {
+    "token" : "{token2}",
+    "items" : "AQUAAAAA",
+    "next" : null
+  }, "ok", {
+    "refused" : "unexpected successor"
+  }, {
+    "first" : "{token1}"
+  }, "ok", "ok", "ok", "ok", 0, {
+    "refused" : "unexpected final acknowledgement"
+  }, "ok", "ok", "ok", "ok", 3, "ok", {
+    "refused" : "unexpected delivery token"
+  }, {
+    "first" : "{token3}"
+  } ]
+}, {
+  "name" : "generated-21",
+  "steps" : [ {
+    "first" : "{token1}"
+  }, {
+    "first" : "{token2}"
+  }, "ok", {
+    "first" : "{token2}"
+  }, {
+    "first" : "{token2}"
+  }, 0, {
+    "refused" : "unexpected final acknowledgement"
+  }, {
+    "first" : "{token3}"
+  } ]
+}, {
+  "name" : "generated-22",
+  "steps" : [ 0, {
+    "first" : "{token1}"
+  }, "ok", "ok", {
+    "first" : "{token2}"
+  }, {
+    "refused" : "unexpected delivery token"
+  }, {
+    "first" : "{token3}"
+  }, "ok", {
+    "refused" : "no final delivery"
+  }, {
+    "refused" : "unexpected final acknowledgement"
+  }, {
+    "refused" : "unexpected delivery token"
+  }, "ok", "ok", "ok", "ok", "ok", {
+    "refused" : "closed run"
+  }, {
+    "refused" : "unexpected delivery token"
+  }, {
+    "refused" : "closed run"
+  }, {
+    "refused" : "unexpected final acknowledgement"
+  }, "ok", {
+    "refused" : "closed run"
+  }, {
+    "first" : "{token2}"
+  }, {
+    "refused" : "unexpected final acknowledgement"
+  }, "ok", {
+    "refused" : "unexpected delivery token"
+  }, "ok", {
+    "refused" : "closed run"
+  } ]
+}, {
+  "name" : "generated-23",
+  "steps" : [ "ok", {
+    "first" : "{token1}"
+  }, {
+    "first" : "{token2}"
+  }, "ok", {
+    "first" : "{token3}"
+  }, "ok", "ok", {
+    "refused" : "unexpected final acknowledgement"
+  }, {
+    "refused" : "closed run"
+  }, "ok" ]
+}, {
+  "name" : "generated-24",
+  "steps" : [ "ok", {
+    "first" : "{token1}"
+  }, {
+    "first" : "{token2}"
+  }, {
+    "refused" : "unexpected delivery token"
+  }, "ok", "ok", {
+    "refused" : "unexpected delivery token"
+  }, "ok", "ok", "ok", {
+    "first" : "{token3}"
+  }, "ok", "ok", {
+    "first" : "{token2}"
+  }, {
+    "token" : "{token1}",
+    "items" : "AQUAAAAA",
+    "next" : null
+  }, {
+    "first" : "{token2}"
+  }, {
+    "refused" : "unexpected successor"
+  }, {
+    "refused" : "closed run"
+  } ]
+}, {
+  "name" : "generated-25",
+  "steps" : [ "ok", "ok", {
+    "first" : "{token1}"
+  }, {
+    "first" : "{token2}"
+  }, "ok", "ok", {
+    "first" : "{token3}"
+  }, {
+    "refused" : "unexpected final acknowledgement"
+  }, {
+    "token" : "{token3}",
+    "items" : "AQUAAAACBgAAAAIAAAACAGkAZAQAAAABAEEAAAAFAHAAcgBpAGMAZQMAAAACADEAMAAAAAEAMQYAAAACAAAAAgBpAGQEAAAAAQBDAAAABQBwAHIAaQBjAGUDAAAAAgAxADAAAAABADE=",
+    "next" : "{token4}"
+  }, "ok", {
+    "refused" : "unexpected final acknowledgement"
+  }, {
+    "token" : "{token3}",
+    "items" : "AQUAAAACBgAAAAIAAAACAGkAZAQAAAABAEEAAAAFAHAAcgBpAGMAZQMAAAACADEAMAAAAAEAMQYAAAACAAAAAgBpAGQEAAAAAQBDAAAABQBwAHIAaQBjAGUDAAAAAgAxADAAAAABADE=",
+    "next" : "{token4}"
+  }, {
+    "refused" : "unexpected delivery token"
+  }, {
+    "refused" : "closed run"
+  } ]
+}, {
+  "name" : "generated-26",
+  "steps" : [ {
+    "first" : "{token1}"
+  }, {
+    "first" : "{token2}"
+  }, "ok", {
+    "first" : "{token3}"
+  }, "ok", {
+    "token" : "{token1}",
+    "items" : "AQUAAAAA",
+    "next" : null
+  } ]
+}, {
+  "name" : "generated-27",
+  "steps" : [ "ok", {
+    "first" : "{token1}"
+  }, "ok", {
+    "first" : "{token2}"
+  }, 0, {
+    "token" : "{token1}",
+    "items" : "AQUAAAAA",
+    "next" : null
+  }, {
+    "refused" : "unexpected delivery token"
+  }, {
+    "first" : "{token3}"
+  }, 0, "ok", "ok", {
+    "refused" : "unexpected delivery token"
+  }, {
+    "refused" : "unexpected successor"
+  }, {
+    "refused" : "unexpected successor"
+  }, {
+    "token" : "{token1}",
+    "items" : "AQUAAAAA",
+    "next" : null
+  }, {
+    "token" : "{token1}",
+    "items" : "AQUAAAAA",
+    "next" : null
+  }, {
+    "first" : "{token3}"
+  }, {
+    "refused" : "unexpected successor"
+  }, "ok", 1, {
+    "refused" : "unexpected final acknowledgement"
+  }, {
+    "refused" : "unexpected successor"
+  }, 0, 0, "ok", "ok" ]
+}, {
+  "name" : "generated-28",
+  "steps" : [ "ok", {
+    "first" : "{token1}"
+  }, {
+    "refused" : "unexpected delivery token"
+  }, "ok", "ok", 0, {
+    "first" : "{token1}"
+  }, {
+    "first" : "{token2}"
+  }, {
+    "refused" : "unexpected delivery token"
+  }, 0, {
+    "refused" : "unexpected delivery token"
+  }, "ok", {
+    "first" : "{token3}"
+  }, "ok", {
+    "refused" : "unexpected delivery token"
+  }, 0, {
+    "refused" : "unexpected delivery token"
+  }, 0, "ok", {
+    "first" : "{token1}"
+  }, {
+    "refused" : "unexpected delivery token"
+  }, "ok", {
+    "first" : "{token2}"
+  }, {
+    "refused" : "unexpected delivery token"
+  }, 1, "ok" ]
+}, {
+  "name" : "generated-29",
+  "steps" : [ 0, {
+    "first" : "{token1}"
+  }, {
+    "first" : "{token2}"
+  }, "ok", {
+    "first" : "{token2}"
+  }, {
+    "first" : "{token3}"
+  }, {
+    "refused" : "closed run"
+  }, {
+    "refused" : "unexpected delivery token"
+  }, "ok", "ok", {
+    "refused" : "unexpected final acknowledgement"
+  }, {
+    "refused" : "unexpected delivery token"
+  }, "ok", {
+    "first" : "{token3}"
+  }, {
+    "first" : "{token1}"
+  }, {
+    "refused" : "unexpected final acknowledgement"
+  }, {
+    "refused" : "unexpected final acknowledgement"
+  }, "ok" ]
+}, {
+  "name" : "generated-30",
+  "steps" : [ {
+    "first" : "{token1}"
+  }, "ok", "ok", {
+    "first" : "{token2}"
+  }, "ok", "ok", {
+    "refused" : "unexpected delivery token"
+  }, {
+    "refused" : "closed run"
+  }, "ok", "ok", {
+    "refused" : "unexpected delivery token"
+  } ]
+}, {
+  "name" : "generated-31",
+  "steps" : [ {
+    "first" : "{token1}"
+  }, {
+    "refused" : "no final delivery"
+  }, {
+    "refused" : "unexpected delivery token"
+  }, "ok", {
+    "first" : "{token2}"
+  }, {
+    "refused" : "unexpected delivery token"
+  }, "ok", 0 ]
+}, {
+  "name" : "generated-32",
+  "steps" : [ {
+    "first" : "{token1}"
+  }, {
+    "first" : "{token2}"
+  }, {
+    "first" : "{token3}"
+  }, "ok", {
+    "first" : "{token2}"
+  }, "ok", {
+    "refused" : "unexpected delivery token"
+  }, 0, {
+    "refused" : "unexpected final acknowledgement"
+  }, "ok", "ok", "ok", "ok", {
+    "refused" : "closed run"
+  }, "ok", {
+    "refused" : "unexpected delivery token"
+  }, "ok", "ok" ]
+}, {
+  "name" : "generated-33",
+  "steps" : [ "ok", 0, 0, "ok", {
+    "first" : "{token1}"
+  }, "ok", {
+    "first" : "{token2}"
+  }, "ok", "ok", {
+    "first" : "{token1}"
+  }, {
+    "first" : "{token1}"
+  } ]
+}, {
+  "name" : "generated-34",
+  "steps" : [ {
+    "first" : "{token1}"
+  }, "ok", {
+    "first" : "{token2}"
+  }, {
+    "first" : "{token3}"
+  }, "ok", {
+    "token" : "{token3}",
+    "items" : "AQUAAAABBgAAAAIAAAACAGkAZAQAAAABAEQAAAAFAHAAcgBpAGMAZQMAAAADADkAOQA5AAAAAwAxADAAMA==",
+    "next" : null
+  }, "ok", "ok", "ok", {
+    "refused" : "closed run"
+  }, "ok", "ok", "ok", "ok", {
+    "refused" : "unexpected final acknowledgement"
+  }, 3, {
+    "first" : "{token3}"
+  }, "ok" ]
+}, {
+  "name" : "generated-35",
+  "steps" : [ {
+    "first" : "{token1}"
+  }, "ok", {
+    "first" : "{token2}"
+  }, 0, {
+    "refused" : "unexpected delivery token"
+  }, "ok", {
+    "refused" : "unexpected delivery token"
+  } ]
+}, {
+  "name" : "generated-36",
+  "steps" : [ "ok", {
+    "first" : "{token1}"
+  }, {
+    "refused" : "unexpected final acknowledgement"
+  }, {
+    "refused" : "unexpected delivery token"
+  }, "ok", {
+    "first" : "{token2}"
+  }, {
+    "refused" : "unexpected delivery token"
+  }, "ok", {
+    "refused" : "unexpected delivery token"
+  }, "ok", "ok", {
+    "first" : "{token3}"
+  }, {
+    "first" : "{token3}"
+  }, "ok", {
+    "refused" : "unexpected delivery token"
+  }, "ok" ]
+}, {
+  "name" : "generated-37",
+  "steps" : [ "ok", {
+    "first" : "{token1}"
+  }, "ok", {
+    "first" : "{token2}"
+  }, {
+    "refused" : "unexpected delivery token"
+  }, {
+    "refused" : "unexpected final acknowledgement"
+  }, {
+    "refused" : "unexpected final acknowledgement"
+  }, {
+    "token" : "{token1}",
+    "items" : "AQUAAAABBgAAAAIAAAACAGkAZAQAAAABAEEAAAAFAHAAcgBpAGMAZQMAAAAEADEAMgA1ADEAAAADADUAMAAw",
+    "next" : null
+  }, "ok", "ok", "ok", {
+    "first" : "{token3}"
+  }, "ok", "ok", 1, {
+    "refused" : "unexpected delivery token"
+  }, 0, "ok", "ok", 2, {
+    "refused" : "closed run"
+  }, "ok", "ok", 0 ]
+}, {
+  "name" : "generated-38",
+  "steps" : [ {
+    "first" : "{token1}"
+  }, "ok", "ok", {
+    "first" : "{token2}"
+  }, {
+    "first" : "{token1}"
+  }, {
+    "refused" : "unexpected delivery token"
+  }, {
+    "first" : "{token3}"
+  }, {
+    "token" : "{token3}",
+    "items" : "AQUAAAACBgAAAAIAAAACAGkAZAQAAAABAEQAAAAFAHAAcgBpAGMAZQMAAAABADEAAAABADEGAAAAAgAAAAIAaQBkBAAAAAEAQQAAAAUAcAByAGkAYwBlAwAAAAMAOQA5ADkAAAADADEAMAAw",
+    "next" : null
+  }, 0, "ok", {
+    "token" : "{token2}",
+    "items" : "AQUAAAABBgAAAAIAAAACAGkAZAQAAAABAEQAAAAFAHAAcgBpAGMAZQMAAAABADEAAAABADE=",
+    "next" : "{token4}"
+  }, "ok", {
+    "token" : "{token2}",
+    "items" : "AQUAAAABBgAAAAIAAAACAGkAZAQAAAABAEQAAAAFAHAAcgBpAGMAZQMAAAABADEAAAABADE=",
+    "next" : "{token4}"
+  }, {
+    "token" : "{token1}",
+    "items" : "AQUAAAAA",
+    "next" : null
+  }, {
+    "refused" : "unexpected successor"
+  }, "ok", {
+    "first" : "{token2}"
+  }, {
+    "token" : "{token2}",
+    "items" : "AQUAAAABBgAAAAIAAAACAGkAZAQAAAABAEQAAAAFAHAAcgBpAGMAZQMAAAABADEAAAABADE=",
+    "next" : "{token4}"
+  }, 0, "ok", "ok", {
+    "first" : "{token2}"
+  }, "ok", {
+    "refused" : "unexpected final acknowledgement"
+  }, 0 ]
+}, {
+  "name" : "generated-39",
+  "steps" : [ "ok", "ok", {
+    "first" : "{token1}"
+  }, "ok", {
+    "first" : "{token2}"
+  }, "ok", "ok", {
+    "first" : "{token3}"
+  }, "ok", {
+    "refused" : "unexpected delivery token"
+  }, "ok", {
+    "first" : "{token1}"
+  }, {
+    "refused" : "unexpected delivery token"
+  }, "ok", {
+    "refused" : "closed run"
+  }, {
+    "refused" : "unexpected final acknowledgement"
+  }, "ok", "ok", {
+    "refused" : "closed run"
+  }, {
+    "refused" : "unexpected final acknowledgement"
+  }, {
+    "token" : "{token3}",
+    "items" : "AQUAAAADBgAAAAIAAAACAGkAZAQAAAABAEMAAAAFAHAAcgBpAGMAZQMAAAACAC0AMwAAAAEAMQYAAAACAAAAAgBpAGQEAAAAAQBCAAAABQBwAHIAaQBjAGUDAAAAAQAxAAAAAQAxBgAAAAIAAAACAGkAZAQAAAABAEUAAAAFAHAAcgBpAGMAZQMAAAABADEAAAABADE=",
+    "next" : null
+  }, "ok", {
+    "refused" : "unexpected final acknowledgement"
+  }, {
+    "refused" : "unexpected delivery token"
+  }, "ok", {
+    "first" : "{token3}"
+  }, {
+    "refused" : "unexpected final acknowledgement"
+  } ]
+}, {
+  "name" : "generated-40",
+  "steps" : [ {
+    "first" : "{token1}"
+  }, "ok", {
+    "refused" : "unexpected delivery token"
+  }, {
+    "first" : "{token2}"
+  }, "ok", {
+    "first" : "{token3}"
+  }, {
+    "refused" : "unexpected delivery token"
+  }, "ok", "ok", "ok", {
+    "refused" : "unexpected delivery token"
+  }, {
+    "refused" : "unexpected delivery token"
+  }, {
+    "refused" : "unexpected delivery token"
+  }, "ok", {
+    "refused" : "unexpected delivery token"
+  }, "ok", 0, 0, "ok", {
+    "refused" : "unexpected final acknowledgement"
+  }, {
+    "refused" : "unexpected delivery token"
+  }, {
+    "refused" : "closed run"
+  }, {
+    "refused" : "unexpected delivery token"
+  }, 0 ]
+}, {
+  "name" : "generated-41",
+  "steps" : [ "ok", {
+    "first" : "{token1}"
+  }, 0, {
+    "first" : "{token2}"
+  }, {
+    "first" : "{token3}"
+  }, "ok", "ok", "ok", "ok", {
+    "refused" : "unexpected final acknowledgement"
+  }, {
+    "token" : "{token2}",
+    "items" : "AQUAAAABBgAAAAIAAAACAGkAZAQAAAABAEMAAAAFAHAAcgBpAGMAZQMAAAABADEAAAABADE=",
+    "next" : null
+  }, "ok", {
+    "refused" : "closed run"
+  }, {
+    "refused" : "unexpected final acknowledgement"
+  }, {
+    "refused" : "unexpected final acknowledgement"
+  }, {
+    "refused" : "unexpected delivery token"
+  }, {
+    "refused" : "unexpected delivery token"
+  } ]
+}, {
+  "name" : "generated-42",
+  "steps" : [ {
+    "first" : "{token1}"
+  }, {
+    "token" : "{token1}",
+    "items" : "AQUAAAAA",
+    "next" : null
+  }, {
+    "refused" : "unexpected successor"
+  }, {
+    "first" : "{token2}"
+  }, "ok", {
+    "first" : "{token2}"
+  }, {
+    "first" : "{token3}"
+  }, {
+    "first" : "{token3}"
+  }, "ok", "ok", "ok", {
+    "refused" : "no final delivery"
+  }, {
+    "token" : "{token3}",
+    "items" : "AQUAAAABBgAAAAIAAAACAGkAZAQAAAABAEQAAAAFAHAAcgBpAGMAZQMAAAABADEAAAABADE=",
+    "next" : null
+  }, {
+    "refused" : "unexpected final acknowledgement"
+  }, "ok", {
+    "refused" : "unexpected final acknowledgement"
+  }, {
+    "refused" : "unexpected delivery token"
+  }, {
+    "first" : "{token3}"
+  }, "ok", "ok", "ok" ]
+}, {
+  "name" : "generated-43",
+  "steps" : [ {
+    "first" : "{token1}"
+  }, {
+    "first" : "{token2}"
+  }, "ok", {
+    "first" : "{token3}"
+  }, {
+    "refused" : "unexpected delivery token"
+  }, {
+    "first" : "{token1}"
+  }, "ok", "ok", {
+    "refused" : "unexpected final acknowledgement"
+  }, {
+    "first" : "{token1}"
+  }, {
+    "first" : "{token1}"
+  }, "ok", "ok", {
+    "token" : "{token1}",
+    "items" : "AQUAAAAA",
+    "next" : null
+  }, {
+    "token" : "{token1}",
+    "items" : "AQUAAAAA",
+    "next" : null
+  }, "ok", 2, "ok" ]
+}, {
+  "name" : "generated-44",
+  "steps" : [ {
+    "first" : "{token1}"
+  }, {
+    "first" : "{token2}"
+  }, 0, {
+    "token" : "{token1}",
+    "items" : "AQUAAAAA",
+    "next" : null
+  }, {
+    "first" : "{token3}"
+  }, "ok", {
+    "token" : "{token2}",
+    "items" : "AQUAAAAA",
+    "next" : null
+  }, {
+    "refused" : "unexpected successor"
+  }, "ok", "ok", "ok", "ok", 0, {
+    "refused" : "unexpected final acknowledgement"
+  } ]
+}, {
+  "name" : "generated-45",
+  "steps" : [ "ok", "ok", {
+    "first" : "{token1}"
+  }, 0, 0, 0, {
+    "first" : "{token2}"
+  }, 0, {
+    "first" : "{token3}"
+  }, {
+    "token" : "{token2}",
+    "items" : "AQUAAAACBgAAAAIAAAACAGkAZAQAAAABAEEAAAAFAHAAcgBpAGMAZQMAAAABADAAAAABADEGAAAAAgAAAAIAaQBkBAAAAAEAQwAAAAUAcAByAGkAYwBlAwAAAAMAOQA5ADkAAAADADEAMAAw",
+    "next" : null
+  }, {
+    "first" : "{token2}"
+  }, "ok", "ok", {
+    "refused" : "unexpected delivery token"
+  }, "ok", {
+    "refused" : "unexpected delivery token"
+  }, {
+    "first" : "{token2}"
+  }, "ok", {
+    "refused" : "unexpected delivery token"
+  }, 0, "ok", {
+    "refused" : "no final delivery"
+  }, "ok", {
+    "refused" : "unexpected delivery token"
+  }, "ok", 0, {
+    "refused" : "closed run"
+  } ]
+}, {
+  "name" : "generated-46",
+  "steps" : [ {
+    "first" : "{token1}"
+  }, "ok", {
+    "first" : "{token2}"
+  }, {
+    "refused" : "unexpected delivery token"
+  }, "ok", {
+    "refused" : "unexpected final acknowledgement"
+  }, 0, 0, {
+    "first" : "{token2}"
+  }, "ok", {
+    "refused" : "unexpected delivery token"
+  } ]
+}, {
+  "name" : "generated-47",
+  "steps" : [ {
+    "first" : "{token1}"
+  }, "ok", {
+    "refused" : "unexpected delivery token"
+  }, {
+    "first" : "{token2}"
+  }, {
+    "refused" : "unexpected delivery token"
+  }, {
+    "first" : "{token3}"
+  }, 0, "ok", "ok", {
+    "refused" : "closed run"
+  }, {
+    "refused" : "unexpected delivery token"
+  }, {
+    "refused" : "closed run"
+  }, "ok", {
+    "refused" : "unexpected final acknowledgement"
+  }, {
+    "refused" : "closed run"
+  }, "ok", {
+    "refused" : "closed run"
+  }, {
+    "refused" : "unexpected delivery token"
+  }, "ok", "ok", {
+    "first" : "{token2}"
+  }, 1, "ok", {
+    "refused" : "closed run"
+  }, "ok", "ok", {
+    "refused" : "unexpected final acknowledgement"
+  }, "ok" ]
+}, {
+  "name" : "generated-48",
+  "steps" : [ "ok", "ok", {
+    "first" : "{token1}"
+  }, {
+    "first" : "{token2}"
+  }, {
+    "refused" : "unexpected delivery token"
+  }, "ok", {
+    "first" : "{token3}"
+  }, 0, {
+    "refused" : "unexpected delivery token"
+  }, "ok", {
+    "first" : "{token2}"
+  } ]
+}, {
+  "name" : "generated-49",
+  "steps" : [ "ok", "ok", {
+    "first" : "{token1}"
+  }, {
+    "first" : "{token2}"
+  }, {
+    "first" : "{token1}"
+  }, {
+    "refused" : "unexpected final acknowledgement"
+  }, {
+    "first" : "{token2}"
+  }, "ok", "ok", {
+    "refused" : "unexpected delivery token"
+  }, {
+    "first" : "{token3}"
+  }, "ok", "ok", "ok", "ok" ]
+}, {
+  "name" : "generated-50",
+  "steps" : [ {
+    "first" : "{token1}"
+  }, {
+    "first" : "{token2}"
+  }, {
+    "first" : "{token3}"
+  }, "ok", {
+    "refused" : "unexpected delivery token"
+  }, "ok", "ok", {
+    "refused" : "unexpected delivery token"
+  }, {
+    "token" : "{token1}",
+    "items" : "AQUAAAAA",
+    "next" : null
+  }, "ok", {
+    "first" : "{token1}"
+  } ]
+}, {
+  "name" : "generated-51",
+  "steps" : [ {
+    "first" : "{token1}"
+  }, "ok", {
+    "refused" : "unexpected final acknowledgement"
+  }, "ok", {
+    "first" : "{token2}"
+  }, "ok", {
+    "first" : "{token3}"
+  }, {
+    "refused" : "unexpected delivery token"
+  }, {
+    "refused" : "no final delivery"
+  }, "ok", "ok" ]
+}, {
+  "name" : "generated-52",
+  "steps" : [ "ok", 0, "ok", {
+    "first" : "{token1}"
+  }, {
+    "token" : "{token1}",
+    "items" : "AQUAAAABBgAAAAIAAAACAGkAZAQAAAABAEMAAAAFAHAAcgBpAGMAZQMAAAACADEAMAAAAAEAMQ==",
+    "next" : null
+  }, {
+    "refused" : "unexpected successor"
+  }, {
+    "first" : "{token2}"
+  }, {
+    "first" : "{token3}"
+  }, "ok", {
+    "token" : "{token1}",
+    "items" : "AQUAAAABBgAAAAIAAAACAGkAZAQAAAABAEMAAAAFAHAAcgBpAGMAZQMAAAACADEAMAAAAAEAMQ==",
+    "next" : null
+  }, "ok", {
+    "first" : "{token1}"
+  }, "ok", {
+    "token" : "{token1}",
+    "items" : "AQUAAAABBgAAAAIAAAACAGkAZAQAAAABAEMAAAAFAHAAcgBpAGMAZQMAAAACADEAMAAAAAEAMQ==",
+    "next" : null
+  }, 0, "ok", {
+    "refused" : "unexpected successor"
+  }, {
+    "refused" : "unexpected successor"
+  }, "ok", {
+    "first" : "{token1}"
+  }, "ok", {
+    "first" : "{token2}"
+  }, {
+    "token" : "{token1}",
+    "items" : "AQUAAAABBgAAAAIAAAACAGkAZAQAAAABAEMAAAAFAHAAcgBpAGMAZQMAAAACADEAMAAAAAEAMQ==",
+    "next" : null
+  }, "ok", {
+    "refused" : "closed run"
+  }, "ok", "ok", {
+    "first" : "{token3}"
+  }, "ok" ]
+}, {
+  "name" : "generated-53",
+  "steps" : [ 0, {
+    "first" : "{token1}"
+  }, {
+    "first" : "{token1}"
+  }, {
+    "refused" : "unexpected delivery token"
+  }, {
+    "first" : "{token2}"
+  }, {
+    "first" : "{token3}"
+  }, "ok", 0, {
+    "refused" : "unexpected delivery token"
+  }, "ok", {
+    "token" : "{token2}",
+    "items" : "AQUAAAAA",
+    "next" : null
+  }, {
+    "first" : "{token3}"
+  }, "ok", {
+    "refused" : "unexpected delivery token"
+  }, "ok" ]
+}, {
+  "name" : "generated-54",
+  "steps" : [ {
+    "first" : "{token1}"
+  }, 0, "ok", 0, "ok", {
+    "refused" : "no final delivery"
+  }, 0, {
+    "first" : "{token2}"
+  }, "ok", "ok", "ok", {
+    "refused" : "unexpected delivery token"
+  }, {
+    "first" : "{token1}"
+  }, {
+    "first" : "{token3}"
+  } ]
+}, {
+  "name" : "generated-55",
+  "steps" : [ "ok", "ok", "ok", {
+    "first" : "{token1}"
+  }, {
+    "refused" : "unexpected delivery token"
+  }, {
+    "first" : "{token1}"
+  }, "ok", {
+    "first" : "{token2}"
+  }, 0 ]
+}, {
+  "name" : "generated-56",
+  "steps" : [ {
+    "first" : "{token1}"
+  }, "ok", {
+    "first" : "{token2}"
+  }, "ok", "ok", {
+    "refused" : "closed run"
+  }, 0, {
+    "refused" : "unexpected final acknowledgement"
+  } ]
+}, {
+  "name" : "generated-57",
+  "steps" : [ {
+    "first" : "{token1}"
+  }, {
+    "refused" : "unexpected delivery token"
+  }, {
+    "refused" : "unexpected final acknowledgement"
+  }, {
+    "first" : "{token2}"
+  }, {
+    "refused" : "unexpected delivery token"
+  }, "ok", {
+    "refused" : "unexpected delivery token"
+  }, {
+    "refused" : "unexpected final acknowledgement"
+  }, {
+    "refused" : "unexpected delivery token"
+  }, "ok", {
+    "refused" : "unexpected delivery token"
+  }, "ok", "ok", {
+    "first" : "{token3}"
+  }, "ok" ]
+}, {
+  "name" : "generated-58",
+  "steps" : [ "ok", {
+    "first" : "{token1}"
+  }, {
+    "first" : "{token2}"
+  }, {
+    "first" : "{token1}"
+  }, {
+    "first" : "{token3}"
+  }, "ok", {
+    "token" : "{token2}",
+    "items" : "AQUAAAABBgAAAAIAAAACAGkAZAQAAAABAEEAAAAFAHAAcgBpAGMAZQMAAAABADEAAAABADE=",
+    "next" : null
+  }, "ok", {
+    "token" : "{token2}",
+    "items" : "AQUAAAABBgAAAAIAAAACAGkAZAQAAAABAEEAAAAFAHAAcgBpAGMAZQMAAAABADEAAAABADE=",
+    "next" : null
+  }, "ok", {
+    "refused" : "unexpected delivery token"
+  }, {
+    "refused" : "unexpected final acknowledgement"
+  }, {
+    "refused" : "unexpected final acknowledgement"
+  }, "ok", "ok", {
+    "refused" : "unexpected successor"
+  } ]
+}, {
+  "name" : "generated-59",
+  "steps" : [ "ok", {
+    "first" : "{token1}"
+  }, "ok", {
+    "refused" : "unexpected final acknowledgement"
+  }, "ok", "ok", {
+    "first" : "{token2}"
+  }, {
+    "refused" : "unexpected delivery token"
+  }, {
+    "first" : "{token3}"
+  }, "ok", "ok", "ok", {
+    "refused" : "no final delivery"
+  }, "ok", "ok", "ok", "ok", "ok", 2, {
+    "refused" : "unexpected final acknowledgement"
+  }, "ok", {
+    "refused" : "closed run"
+  }, {
+    "refused" : "unexpected delivery token"
+  }, {
+    "first" : "{token3}"
+  }, "ok", "ok", 2, "ok", {
+    "first" : "{token3}"
+  }, 0 ]
+}, {
+  "name" : "generated-60",
+  "steps" : [ 0, "ok", {
+    "first" : "{token1}"
+  }, {
+    "refused" : "unexpected delivery token"
+  }, {
+    "first" : "{token2}"
+  }, "ok", "ok", "ok" ]
+}, {
+  "name" : "generated-61",
+  "steps" : [ {
+    "first" : "{token1}"
+  }, {
+    "first" : "{token2}"
+  }, "ok", {
+    "refused" : "unexpected delivery token"
+  }, {
+    "first" : "{token1}"
+  }, "ok", "ok", "ok", "ok", "ok", {
+    "first" : "{token3}"
+  } ]
+}, {
+  "name" : "generated-62",
+  "steps" : [ "ok", {
+    "first" : "{token1}"
+  }, 0, 0, "ok", {
+    "first" : "{token2}"
+  }, "ok", {
+    "refused" : "unexpected delivery token"
+  }, {
+    "first" : "{token3}"
+  } ]
+}, {
+  "name" : "generated-63",
+  "steps" : [ {
+    "first" : "{token1}"
+  }, {
+    "first" : "{token2}"
+  }, "ok", {
+    "first" : "{token3}"
+  }, "ok", "ok", 0, "ok", 0, "ok", {
+    "first" : "{token3}"
+  }, "ok" ]
+}, {
+  "name" : "generated-64",
+  "steps" : [ "ok", 0, 0, {
+    "first" : "{token1}"
+  }, "ok", {
+    "first" : "{token2}"
+  }, "ok", {
+    "refused" : "unexpected final acknowledgement"
+  }, {
+    "first" : "{token3}"
+  }, 0, {
+    "refused" : "unexpected delivery token"
+  }, {
+    "first" : "{token2}"
+  }, {
+    "refused" : "closed run"
+  }, {
+    "refused" : "unexpected delivery token"
+  } ]
+}, {
+  "name" : "generated-65",
+  "steps" : [ {
+    "first" : "{token1}"
+  }, {
+    "first" : "{token2}"
+  }, {
+    "first" : "{token3}"
+  }, "ok" ]
+}, {
+  "name" : "generated-66",
+  "steps" : [ {
+    "first" : "{token1}"
+  }, {
+    "first" : "{token2}"
+  }, "ok", {
+    "first" : "{token3}"
+  }, 0, {
+    "refused" : "unexpected delivery token"
+  }, {
+    "first" : "{token3}"
+  }, "ok", "ok", "ok" ]
+}, {
+  "name" : "generated-67",
+  "steps" : [ {
+    "first" : "{token1}"
+  }, "ok", {
+    "first" : "{token2}"
+  }, {
+    "first" : "{token3}"
+  }, {
+    "refused" : "closed run"
+  }, {
+    "first" : "{token3}"
+  }, "ok", {
+    "refused" : "unexpected delivery token"
+  }, {
+    "refused" : "unexpected delivery token"
+  }, {
+    "refused" : "unexpected delivery token"
+  }, "ok", {
+    "refused" : "closed run"
+  }, {
+    "first" : "{token1}"
+  }, {
+    "refused" : "closed run"
+  }, "ok", {
+    "refused" : "unexpected delivery token"
+  }, "ok", {
+    "refused" : "unexpected final acknowledgement"
+  }, "ok", {
+    "refused" : "unexpected final acknowledgement"
+  }, {
+    "refused" : "unexpected final acknowledgement"
+  }, "ok", {
+    "refused" : "closed run"
+  }, "ok" ]
+}, {
+  "name" : "generated-68",
+  "steps" : [ {
+    "first" : "{token1}"
+  }, {
+    "first" : "{token2}"
+  }, {
+    "token" : "{token2}",
+    "items" : "AQUAAAAA",
+    "next" : null
+  }, 0 ]
+}, {
+  "name" : "generated-69",
+  "steps" : [ {
+    "first" : "{token1}"
+  }, 0, {
+    "first" : "{token2}"
+  }, "ok", 0, {
+    "first" : "{token2}"
+  }, "ok", "ok", {
+    "first" : "{token3}"
+  }, "ok" ]
+}, {
+  "name" : "generated-70",
+  "steps" : [ "ok", {
+    "first" : "{token1}"
+  }, {
+    "first" : "{token1}"
+  }, "ok", "ok", "ok", "ok", {
+    "first" : "{token2}"
+  }, "ok", 1, "ok", {
+    "refused" : "unexpected delivery token"
+  }, {
+    "refused" : "unexpected delivery token"
+  }, {
+    "first" : "{token3}"
+  }, "ok", {
+    "refused" : "unexpected delivery token"
+  } ]
+}, {
+  "name" : "generated-71",
+  "steps" : [ "ok", "ok", {
+    "first" : "{token1}"
+  }, "ok", 1, {
+    "first" : "{token2}"
+  }, "ok", "ok", "ok", "ok", "ok", {
+    "first" : "{token3}"
+  }, 0 ]
+}, {
+  "name" : "generated-72",
+  "steps" : [ 0, {
+    "first" : "{token1}"
+  }, "ok", {
+    "refused" : "unexpected delivery token"
+  }, "ok", "ok", 0, {
+    "first" : "{token2}"
+  }, "ok", {
+    "first" : "{token3}"
+  }, {
+    "refused" : "unexpected final acknowledgement"
+  }, "ok", "ok", "ok", 0, {
+    "refused" : "unexpected delivery token"
+  }, "ok", "ok", "ok", 0, {
+    "refused" : "unexpected final acknowledgement"
+  }, "ok", {
+    "refused" : "unexpected delivery token"
+  }, {
+    "refused" : "closed run"
+  }, "ok", "ok", {
+    "refused" : "unexpected final acknowledgement"
+  }, "ok" ]
+}, {
+  "name" : "generated-73",
+  "steps" : [ "ok", "ok", {
+    "first" : "{token1}"
+  }, "ok", "ok", "ok", "ok", {
+    "first" : "{token1}"
+  }, "ok", {
+    "first" : "{token2}"
+  }, {
+    "first" : "{token2}"
+  }, 3, {
+    "refused" : "closed run"
+  }, "ok" ]
+}, {
+  "name" : "generated-74",
+  "steps" : [ 0, {
+    "first" : "{token1}"
+  }, {
+    "first" : "{token2}"
+  }, 0, {
+    "token" : "{token2}",
+    "items" : "AQUAAAAA",
+    "next" : null
+  }, "ok", {
+    "first" : "{token2}"
+  }, {
+    "first" : "{token3}"
+  }, {
+    "refused" : "unexpected delivery token"
+  }, {
+    "refused" : "unexpected final acknowledgement"
+  }, 0, "ok", {
+    "first" : "{token1}"
+  }, "ok" ]
+}, {
+  "name" : "generated-75",
+  "steps" : [ {
+    "first" : "{token1}"
+  }, "ok", "ok", 0, {
+    "refused" : "unexpected delivery token"
+  }, {
+    "first" : "{token2}"
+  }, "ok", "ok", {
+    "refused" : "unexpected final acknowledgement"
+  }, 0, "ok", "ok", "ok", {
+    "refused" : "unexpected final acknowledgement"
+  }, {
+    "refused" : "unexpected delivery token"
+  }, 2, {
+    "first" : "{token3}"
+  }, 0, {
+    "refused" : "closed run"
+  }, {
+    "refused" : "unexpected delivery token"
+  }, {
+    "refused" : "unexpected delivery token"
+  }, "ok" ]
+}, {
+  "name" : "generated-76",
+  "steps" : [ {
+    "first" : "{token1}"
+  }, "ok", {
+    "first" : "{token2}"
+  }, {
+    "refused" : "unexpected delivery token"
+  }, {
+    "token" : "{token1}",
+    "items" : "AQUAAAAA",
+    "next" : null
+  } ]
+}, {
+  "name" : "generated-77",
+  "steps" : [ {
+    "first" : "{token1}"
+  }, {
+    "refused" : "unexpected delivery token"
+  }, {
+    "first" : "{token2}"
+  }, {
+    "refused" : "unexpected delivery token"
+  }, "ok", "ok", {
+    "first" : "{token1}"
+  }, "ok", {
+    "refused" : "unexpected delivery token"
+  }, {
+    "refused" : "unexpected delivery token"
+  }, 0, {
+    "refused" : "unexpected delivery token"
+  }, 0, {
+    "token" : "{token1}",
+    "items" : "AQUAAAAA",
+    "next" : null
+  } ]
+}, {
+  "name" : "generated-78",
+  "steps" : [ "ok", "ok", {
+    "first" : "{token1}"
+  }, {
+    "first" : "{token2}"
+  }, {
+    "refused" : "unexpected final acknowledgement"
+  }, "ok", {
+    "refused" : "unexpected final acknowledgement"
+  }, {
+    "refused" : "unexpected delivery token"
+  }, "ok", 0, "ok", "ok", {
+    "first" : "{token3}"
+  } ]
+}, {
+  "name" : "generated-79",
+  "steps" : [ 0, "ok", {
+    "first" : "{token1}"
+  }, "ok", {
+    "first" : "{token2}"
+  }, "ok", "ok", {
+    "refused" : "unexpected final acknowledgement"
+  }, {
+    "refused" : "unexpected final acknowledgement"
+  }, 0, "ok", "ok", "ok", {
+    "refused" : "unexpected delivery token"
+  }, {
+    "refused" : "closed run"
+  }, {
+    "first" : "{token3}"
+  } ]
+}, {
+  "name" : "generated-80",
+  "steps" : [ "ok", "ok", {
+    "first" : "{token1}"
+  }, {
+    "refused" : "unexpected delivery token"
+  }, 0, {
+    "first" : "{token2}"
+  }, 0, 0, {
+    "first" : "{token3}"
+  }, {
+    "refused" : "unexpected delivery token"
+  }, {
+    "first" : "{token1}"
+  }, 0, "ok", {
+    "refused" : "unexpected final acknowledgement"
+  }, {
+    "first" : "{token2}"
+  }, {
+    "token" : "{token3}",
+    "items" : "AQUAAAACBgAAAAIAAAACAGkAZAQAAAABAEEAAAAFAHAAcgBpAGMAZQMAAAAEADEAMAAwADEAAAAEADEAMAAwADAGAAAAAgAAAAIAaQBkBAAAAAEAQgAAAAUAcAByAGkAYwBlAwAAAAQAMQAwADAAMQAAAAQAMQAwADAAMA==",
+    "next" : null
+  }, "ok", "ok", {
+    "refused" : "unexpected final acknowledgement"
+  }, {
+    "token" : "{token3}",
+    "items" : "AQUAAAACBgAAAAIAAAACAGkAZAQAAAABAEEAAAAFAHAAcgBpAGMAZQMAAAAEADEAMAAwADEAAAAEADEAMAAwADAGAAAAAgAAAAIAaQBkBAAAAAEAQgAAAAUAcAByAGkAYwBlAwAAAAQAMQAwADAAMQAAAAQAMQAwADAAMA==",
+    "next" : null
+  }, "ok", "ok", "ok", "ok", {
+    "refused" : "unexpected final acknowledgement"
+  }, {
+    "refused" : "closed run"
+  }, 1, {
+    "refused" : "closed run"
+  }, {
+    "refused" : "closed run"
+  }, "ok" ]
+}, {
+  "name" : "generated-81",
+  "steps" : [ {
+    "first" : "{token1}"
+  }, {
+    "refused" : "no final delivery"
+  }, {
+    "refused" : "unexpected delivery token"
+  }, "ok", {
+    "first" : "{token2}"
+  }, {
+    "first" : "{token3}"
+  }, 0, {
+    "token" : "{token2}",
+    "items" : "AQUAAAABBgAAAAIAAAACAGkAZAQAAAABAEMAAAAFAHAAcgBpAGMAZQMAAAAVADIAMAAwADAAMAAwADAAMAAwADAAMAAwADAAMAAwADAAMAAwADAAMAAxAAAAAQAy",
+    "next" : null
+  }, {
+    "refused" : "unexpected successor"
+  }, {
+    "refused" : "unexpected delivery token"
+  }, {
+    "refused" : "unexpected delivery token"
+  }, 0, {
+    "refused" : "unexpected successor"
+  }, "ok", {
+    "first" : "{token2}"
+  }, {
+    "token" : "{token3}",
+    "items" : "AQUAAAABBgAAAAIAAAACAGkAZAQAAAABAEMAAAAFAHAAcgBpAGMAZQMAAAAVADIAMAAwADAAMAAwADAAMAAwADAAMAAwADAAMAAwADAAMAAwADAAMAAxAAAAAQAy",
+    "next" : null
+  }, "ok", {
+    "token" : "{token2}",
+    "items" : "AQUAAAABBgAAAAIAAAACAGkAZAQAAAABAEMAAAAFAHAAcgBpAGMAZQMAAAAVADIAMAAwADAAMAAwADAAMAAwADAAMAAwADAAMAAwADAAMAAwADAAMAAxAAAAAQAy",
+    "next" : null
+  }, "ok", "ok", 1, {
+    "refused" : "closed run"
+  }, "ok", {
+    "refused" : "unexpected final acknowledgement"
+  } ]
+}, {
+  "name" : "generated-82",
+  "steps" : [ {
+    "first" : "{token1}"
+  }, {
+    "first" : "{token2}"
+  }, 0, {
+    "first" : "{token3}"
+  }, {
+    "refused" : "unexpected delivery token"
+  }, {
+    "token" : "{token3}",
+    "items" : "AQUAAAAA",
+    "next" : null
+  }, "ok", "ok", "ok", "ok", "ok", "ok", {
+    "first" : "{token3}"
+  }, {
+    "refused" : "closed run"
+  }, {
+    "refused" : "unexpected final acknowledgement"
+  }, {
+    "refused" : "unexpected final acknowledgement"
+  }, "ok", {
+    "refused" : "unexpected delivery token"
+  } ]
+}, {
+  "name" : "generated-83",
+  "steps" : [ {
+    "first" : "{token1}"
+  }, {
+    "first" : "{token1}"
+  }, 0, {
+    "first" : "{token2}"
+  }, "ok", {
+    "first" : "{token3}"
+  }, {
+    "refused" : "unexpected delivery token"
+  }, {
+    "token" : "{token3}",
+    "items" : "AQUAAAAA",
+    "next" : null
+  }, 0, "ok", {
+    "refused" : "unexpected delivery token"
+  }, {
+    "refused" : "unexpected delivery token"
+  }, {
+    "refused" : "closed run"
+  }, "ok" ]
+}, {
+  "name" : "generated-84",
+  "steps" : [ {
+    "first" : "{token1}"
+  }, {
+    "first" : "{token2}"
+  }, {
+    "refused" : "unexpected delivery token"
+  }, "ok", "ok", "ok", 0, {
+    "first" : "{token2}"
+  }, "ok", {
+    "refused" : "closed run"
+  }, "ok", {
+    "refused" : "unexpected final acknowledgement"
+  }, {
+    "refused" : "closed run"
+  }, {
+    "refused" : "closed run"
+  } ]
+}, {
+  "name" : "generated-85",
+  "steps" : [ {
+    "first" : "{token1}"
+  }, {
+    "first" : "{token2}"
+  }, {
+    "first" : "{token3}"
+  }, {
+    "refused" : "unexpected delivery token"
+  }, "ok", {
+    "refused" : "unexpected delivery token"
+  }, "ok", {
+    "refused" : "unexpected delivery token"
+  }, {
+    "refused" : "closed run"
+  }, {
+    "refused" : "closed run"
+  }, "ok", {
+    "refused" : "unexpected final acknowledgement"
+  }, {
+    "refused" : "unexpected final acknowledgement"
+  }, 0, {
+    "refused" : "unexpected delivery token"
+  }, {
+    "refused" : "unexpected delivery token"
+  }, "ok", {
+    "refused" : "unexpected final acknowledgement"
+  }, "ok", {
+    "first" : "{token2}"
+  }, "ok", {
+    "refused" : "closed run"
+  }, "ok", {
+    "refused" : "unexpected final acknowledgement"
+  }, {
+    "refused" : "unexpected delivery token"
+  }, "ok", 2, "ok" ]
+}, {
+  "name" : "generated-86",
+  "steps" : [ "ok", {
+    "first" : "{token1}"
+  }, "ok", {
+    "first" : "{token2}"
+  }, "ok", {
+    "refused" : "unexpected final acknowledgement"
+  }, 0, "ok", {
+    "first" : "{token3}"
+  }, "ok", "ok", "ok", "ok", {
+    "refused" : "unexpected delivery token"
+  }, {
+    "first" : "{token2}"
+  }, {
+    "refused" : "closed run"
+  }, {
+    "first" : "{token1}"
+  }, {
+    "refused" : "unexpected final acknowledgement"
+  }, {
+    "refused" : "unexpected delivery token"
+  }, "ok", 0, {
+    "refused" : "unexpected delivery token"
+  }, "ok", 0, {
+    "first" : "{token2}"
+  }, "ok" ]
+}, {
+  "name" : "generated-87",
+  "steps" : [ "ok", "ok", {
+    "first" : "{token1}"
+  }, {
+    "refused" : "unexpected delivery token"
+  }, {
+    "first" : "{token2}"
+  }, {
+    "first" : "{token3}"
+  }, "ok", "ok", {
+    "token" : "{token3}",
+    "items" : "AQUAAAABBgAAAAIAAAACAGkAZAQAAAABAEQAAAAFAHAAcgBpAGMAZQMAAAABADEAAAABADE=",
+    "next" : null
+  }, {
+    "refused" : "unexpected final acknowledgement"
+  }, {
+    "refused" : "unexpected successor"
+  }, "ok", {
+    "first" : "{token2}"
+  }, 0, {
+    "refused" : "unexpected final acknowledgement"
+  }, {
+    "refused" : "unexpected delivery token"
+  }, {
+    "refused" : "unexpected final acknowledgement"
+  }, {
+    "refused" : "unexpected delivery token"
+  } ]
+}, {
+  "name" : "generated-88",
+  "steps" : [ "ok", {
+    "first" : "{token1}"
+  }, {
+    "first" : "{token2}"
+  }, "ok" ]
+}, {
+  "name" : "generated-89",
+  "steps" : [ "ok", "ok", 1, {
+    "first" : "{token1}"
+  }, "ok", {
+    "first" : "{token2}"
+  }, {
+    "first" : "{token3}"
+  }, {
+    "refused" : "unexpected delivery token"
+  }, {
+    "refused" : "unexpected delivery token"
+  }, "ok" ]
+}, {
+  "name" : "generated-90",
+  "steps" : [ "ok", {
+    "first" : "{token1}"
+  }, "ok", {
+    "first" : "{token2}"
+  }, {
+    "first" : "{token3}"
+  } ]
+}, {
+  "name" : "generated-91",
+  "steps" : [ {
+    "first" : "{token1}"
+  }, {
+    "first" : "{token2}"
+  }, {
+    "refused" : "unexpected delivery token"
+  }, 0, "ok", {
+    "refused" : "unexpected final acknowledgement"
+  }, "ok", "ok", "ok", {
+    "refused" : "unexpected final acknowledgement"
+  }, {
+    "first" : "{token3}"
+  }, {
+    "refused" : "unexpected delivery token"
+  }, "ok", {
+    "first" : "{token2}"
+  }, "ok", 0, "ok", "ok", "ok", {
+    "refused" : "unexpected delivery token"
+  }, {
+    "first" : "{token3}"
+  }, {
+    "token" : "{token2}",
+    "items" : "AQUAAAAA",
+    "next" : null
+  }, {
+    "refused" : "unexpected delivery token"
+  }, "ok", "ok", {
+    "refused" : "unexpected final acknowledgement"
+  }, "ok", "ok", "ok" ]
+}, {
+  "name" : "generated-92",
+  "steps" : [ {
+    "first" : "{token1}"
+  }, "ok", {
+    "refused" : "unexpected delivery token"
+  }, {
+    "first" : "{token2}"
+  }, "ok", {
+    "first" : "{token3}"
+  }, {
+    "refused" : "unexpected final acknowledgement"
+  }, {
+    "token" : "{token2}",
+    "items" : "AQUAAAABBgAAAAIAAAACAGkAZAQAAAABAEUAAAAFAHAAcgBpAGMAZQMAAAABADAAAAABADE=",
+    "next" : null
+  }, {
+    "refused" : "unexpected delivery token"
+  }, {
+    "refused" : "unexpected delivery token"
+  }, "ok", "ok", {
+    "first" : "{token3}"
+  }, "ok", 0, {
+    "refused" : "unexpected delivery token"
+  }, {
+    "first" : "{token2}"
+  }, {
+    "refused" : "no final delivery"
+  }, "ok", {
+    "refused" : "closed run"
+  }, {
+    "refused" : "unexpected final acknowledgement"
+  }, 0, {
+    "token" : "{token3}",
+    "items" : "AQUAAAACBgAAAAIAAAACAGkAZAQAAAABAEMAAAAFAHAAcgBpAGMAZQMAAAACAC0AMwAAAAEAMQYAAAACAAAAAgBpAGQEAAAAAQBFAAAABQBwAHIAaQBjAGUDAAAAAQAwAAAAAQAx",
+    "next" : null
+  }, 0 ]
+}, {
+  "name" : "generated-93",
+  "steps" : [ 0, {
+    "first" : "{token1}"
+  }, {
+    "first" : "{token2}"
+  }, {
+    "token" : "{token1}",
+    "items" : "AQUAAAAA",
+    "next" : null
+  }, "ok", 0, {
+    "token" : "{token1}",
+    "items" : "AQUAAAAA",
+    "next" : null
+  }, {
+    "first" : "{token3}"
+  }, {
+    "first" : "{token2}"
+  }, "ok", {
+    "refused" : "unexpected delivery token"
+  }, "ok", {
+    "refused" : "unexpected delivery token"
+  }, {
+    "token" : "{token3}",
+    "items" : "AQUAAAABBgAAAAIAAAACAGkAZAQAAAABAEIAAAAFAHAAcgBpAGMAZQMAAAACADEAMAAAAAEAMQ==",
+    "next" : null
+  }, "ok", {
+    "first" : "{token2}"
+  }, "ok", "ok", {
+    "refused" : "closed run"
+  }, {
+    "token" : "{token3}",
+    "items" : "AQUAAAABBgAAAAIAAAACAGkAZAQAAAABAEIAAAAFAHAAcgBpAGMAZQMAAAACADEAMAAAAAEAMQ==",
+    "next" : null
+  } ]
+}, {
+  "name" : "generated-94",
+  "steps" : [ {
+    "first" : "{token1}"
+  }, {
+    "refused" : "unexpected delivery token"
+  }, {
+    "refused" : "unexpected final acknowledgement"
+  }, {
+    "first" : "{token2}"
+  }, 0, {
+    "refused" : "unexpected delivery token"
+  }, {
+    "first" : "{token3}"
+  }, {
+    "refused" : "unexpected delivery token"
+  }, "ok", {
+    "refused" : "unexpected final acknowledgement"
+  }, "ok" ]
+}, {
+  "name" : "generated-95",
+  "steps" : [ {
+    "first" : "{token1}"
+  }, {
+    "first" : "{token2}"
+  }, "ok", "ok", "ok", {
+    "refused" : "unexpected delivery token"
+  }, "ok", "ok", {
+    "first" : "{token2}"
+  }, "ok", "ok", {
+    "refused" : "unexpected delivery token"
+  }, "ok", {
+    "refused" : "unexpected delivery token"
+  }, {
+    "first" : "{token3}"
+  }, "ok", {
+    "first" : "{token2}"
+  }, "ok", "ok", "ok", "ok", {
+    "refused" : "closed run"
+  }, "ok", {
+    "refused" : "unexpected delivery token"
+  }, {
+    "refused" : "unexpected delivery token"
+  }, {
+    "first" : "{token1}"
+  }, "ok", {
+    "refused" : "unexpected delivery token"
+  }, {
+    "token" : "{token1}",
+    "items" : "AQUAAAAA",
+    "next" : null
+  } ]
+}, {
+  "name" : "generated-96",
+  "steps" : [ {
+    "first" : "{token1}"
+  }, "ok", {
+    "first" : "{token2}"
+  }, 0, "ok", {
+    "first" : "{token3}"
+  }, "ok", {
+    "token" : "{token2}",
+    "items" : "AQUAAAABBgAAAAIAAAACAGkAZAQAAAABAEQAAAAFAHAAcgBpAGMAZQMAAAABADEAAAABADE=",
+    "next" : null
+  }, "ok" ]
+}, {
+  "name" : "generated-97",
+  "steps" : [ {
+    "first" : "{token1}"
+  }, "ok", {
+    "first" : "{token2}"
+  }, 0, {
+    "refused" : "unexpected delivery token"
+  }, "ok", "ok" ]
+}, {
+  "name" : "generated-98",
+  "steps" : [ {
+    "first" : "{token1}"
+  }, "ok", {
+    "first" : "{token2}"
+  }, {
+    "first" : "{token3}"
+  }, "ok", 0, "ok", {
+    "first" : "{token2}"
+  }, {
+    "refused" : "unexpected delivery token"
+  }, {
+    "refused" : "unexpected final acknowledgement"
+  }, "ok", {
+    "refused" : "unexpected final acknowledgement"
+  }, {
+    "refused" : "closed run"
+  }, 0, {
+    "refused" : "unexpected final acknowledgement"
+  }, {
+    "refused" : "unexpected delivery token"
+  }, {
+    "refused" : "closed run"
+  }, {
+    "first" : "{token1}"
+  }, 0, "ok", {
+    "refused" : "unexpected delivery token"
+  }, "ok", {
+    "refused" : "unexpected final acknowledgement"
+  }, "ok", {
+    "token" : "{token2}",
+    "items" : "AQUAAAAA",
+    "next" : null
+  } ]
+}, {
+  "name" : "generated-99",
+  "steps" : [ {
+    "first" : "{token1}"
+  }, "ok", "ok", 0, {
+    "first" : "{token2}"
+  }, "ok", {
+    "first" : "{token3}"
+  } ]
+}, {
+  "name" : "generated-100",
+  "steps" : [ {
+    "first" : "{token1}"
+  }, "ok", "ok", {
+    "first" : "{token2}"
+  }, 0, "ok", "ok", {
+    "first" : "{token3}"
+  }, {
+    "refused" : "unexpected delivery token"
+  }, 0, "ok", {
+    "refused" : "no final delivery"
+  }, {
+    "refused" : "unexpected delivery token"
+  }, {
+    "refused" : "unexpected delivery token"
+  }, {
+    "refused" : "unexpected delivery token"
+  }, {
+    "refused" : "unexpected delivery token"
+  }, 0, {
+    "first" : "{token1}"
+  }, {
+    "refused" : "unexpected delivery token"
+  } ]
+}, {
+  "name" : "generated-101",
+  "steps" : [ "ok", 0, {
+    "first" : "{token1}"
+  }, {
+    "first" : "{token2}"
+  }, "ok", {
+    "first" : "{token3}"
+  }, "ok", {
+    "refused" : "closed run"
+  } ]
+}, {
+  "name" : "generated-102",
+  "steps" : [ {
+    "first" : "{token1}"
+  }, {
+    "refused" : "unexpected delivery token"
+  }, "ok", 0, {
+    "refused" : "unexpected delivery token"
+  }, {
+    "first" : "{token2}"
+  }, {
+    "refused" : "unexpected delivery token"
+  }, "ok", "ok", {
+    "refused" : "unexpected final acknowledgement"
+  } ]
+}, {
+  "name" : "generated-103",
+  "steps" : [ {
+    "first" : "{token1}"
+  }, {
+    "first" : "{token2}"
+  }, {
+    "first" : "{token3}"
+  }, {
+    "refused" : "unexpected delivery token"
+  }, {
+    "refused" : "no final delivery"
+  }, {
+    "first" : "{token3}"
+  }, {
+    "refused" : "unexpected delivery token"
+  }, "ok", {
+    "refused" : "unexpected final acknowledgement"
+  }, {
+    "refused" : "unexpected delivery token"
+  }, {
+    "refused" : "unexpected delivery token"
+  }, {
+    "token" : "{token1}",
+    "items" : "AQUAAAAA",
+    "next" : null
+  }, {
+    "refused" : "unexpected delivery token"
+  }, {
+    "refused" : "unexpected final acknowledgement"
+  }, "ok", 0, {
+    "refused" : "unexpected final acknowledgement"
+  }, {
+    "refused" : "unexpected delivery token"
+  }, "ok", {
+    "first" : "{token2}"
+  }, {
+    "refused" : "unexpected final acknowledgement"
+  }, {
+    "refused" : "unexpected delivery token"
+  }, {
+    "first" : "{token2}"
+  }, "ok", {
+    "refused" : "unexpected final acknowledgement"
+  }, {
+    "first" : "{token3}"
+  }, "ok", {
+    "refused" : "unexpected delivery token"
+  }, {
+    "refused" : "unexpected delivery token"
+  }, {
+    "refused" : "unexpected successor"
+  } ]
+}, {
+  "name" : "generated-104",
+  "steps" : [ {
+    "first" : "{token1}"
+  }, {
+    "first" : "{token2}"
+  }, "ok", "ok", "ok", "ok", {
+    "refused" : "unexpected delivery token"
+  }, {
+    "first" : "{token3}"
+  }, {
+    "first" : "{token1}"
+  }, {
+    "refused" : "unexpected delivery token"
+  }, "ok" ]
+}, {
+  "name" : "generated-105",
+  "steps" : [ {
+    "first" : "{token1}"
+  }, {
+    "first" : "{token2}"
+  }, "ok", {
+    "token" : "{token2}",
+    "items" : "AQUAAAAA",
+    "next" : null
+  }, "ok", {
+    "refused" : "unexpected delivery token"
+  }, {
+    "refused" : "unexpected successor"
+  }, {
+    "refused" : "unexpected successor"
+  }, 0, {
+    "refused" : "unexpected delivery token"
+  }, "ok", {
+    "first" : "{token2}"
+  }, {
+    "first" : "{token3}"
+  }, "ok", "ok", "ok", "ok", {
+    "refused" : "closed run"
+  }, {
+    "first" : "{token3}"
+  }, {
+    "first" : "{token1}"
+  }, "ok", "ok", {
+    "refused" : "closed run"
+  }, 1, {
+    "refused" : "closed run"
+  }, "ok" ]
+}, {
+  "name" : "generated-106",
+  "steps" : [ {
+    "first" : "{token1}"
+  }, {
+    "first" : "{token2}"
+  }, {
+    "first" : "{token1}"
+  }, "ok", "ok", {
+    "refused" : "unexpected final acknowledgement"
+  }, "ok", "ok", "ok", "ok", "ok" ]
+}, {
+  "name" : "generated-107",
+  "steps" : [ {
+    "first" : "{token1}"
+  }, "ok", 0, 0, {
+    "first" : "{token2}"
+  } ]
+}, {
+  "name" : "generated-108",
+  "steps" : [ 0, {
+    "first" : "{token1}"
+  }, {
+    "first" : "{token2}"
+  }, {
+    "first" : "{token3}"
+  }, {
+    "refused" : "unexpected delivery token"
+  }, "ok", {
+    "refused" : "unexpected delivery token"
+  }, "ok", {
+    "refused" : "unexpected delivery token"
+  }, {
+    "refused" : "unexpected final acknowledgement"
+  }, {
+    "refused" : "unexpected delivery token"
+  }, "ok", {
+    "refused" : "unexpected final acknowledgement"
+  }, {
+    "first" : "{token3}"
+  }, {
+    "refused" : "no final delivery"
+  }, {
+    "refused" : "unexpected delivery token"
+  }, {
+    "first" : "{token2}"
+  }, {
+    "refused" : "no final delivery"
+  }, "ok", {
+    "first" : "{token1}"
+  }, {
+    "refused" : "unexpected final acknowledgement"
+  }, {
+    "first" : "{token3}"
+  }, 1, "ok", "ok", {
+    "token" : "{token2}",
+    "items" : "AQUAAAAA",
+    "next" : null
+  }, {
+    "refused" : "unexpected delivery token"
+  }, 1 ]
+}, {
+  "name" : "generated-109",
+  "steps" : [ {
+    "first" : "{token1}"
+  }, "ok", "ok", 0, {
+    "first" : "{token2}"
+  }, "ok", "ok", "ok", 0, 0, {
+    "refused" : "unexpected delivery token"
+  } ]
+}, {
+  "name" : "generated-110",
+  "steps" : [ {
+    "first" : "{token1}"
+  }, "ok", "ok", {
+    "first" : "{token2}"
+  }, "ok", {
+    "first" : "{token1}"
+  }, 0, "ok", "ok", "ok", {
+    "first" : "{token3}"
+  }, "ok", {
+    "refused" : "unexpected final acknowledgement"
+  }, "ok", 0, {
+    "first" : "{token2}"
+  }, {
+    "refused" : "unexpected final acknowledgement"
+  }, 0, {
+    "refused" : "unexpected delivery token"
+  }, {
+    "refused" : "unexpected delivery token"
+  }, "ok" ]
+}, {
+  "name" : "generated-111",
+  "steps" : [ 0, {
+    "first" : "{token1}"
+  }, {
+    "first" : "{token2}"
+  }, "ok", 0, 0, {
+    "first" : "{token3}"
+  }, {
+    "refused" : "unexpected delivery token"
+  }, {
+    "refused" : "unexpected final acknowledgement"
+  }, "ok", 0, {
+    "refused" : "unexpected delivery token"
+  }, "ok", "ok", {
+    "refused" : "closed run"
+  }, {
+    "first" : "{token1}"
+  }, "ok", "ok", {
+    "first" : "{token2}"
+  }, {
+    "refused" : "unexpected final acknowledgement"
+  } ]
+}, {
+  "name" : "generated-112",
+  "steps" : [ "ok", "ok", {
+    "first" : "{token1}"
+  }, {
+    "refused" : "unexpected final acknowledgement"
+  }, "ok", {
+    "first" : "{token2}"
+  }, "ok", {
+    "first" : "{token3}"
+  }, {
+    "token" : "{token1}",
+    "items" : "AQUAAAACBgAAAAIAAAACAGkAZAQAAAABAEEAAAAFAHAAcgBpAGMAZQMAAAACADEAMAAAAAEAMQYAAAACAAAAAgBpAGQEAAAAAQBDAAAABQBwAHIAaQBjAGUDAAAAAgAxADAAAAABADE=",
+    "next" : null
+  } ]
+}, {
+  "name" : "generated-113",
+  "steps" : [ {
+    "first" : "{token1}"
+  }, {
+    "first" : "{token1}"
+  }, {
+    "refused" : "unexpected delivery token"
+  }, {
+    "first" : "{token1}"
+  }, "ok", "ok", "ok", {
+    "first" : "{token2}"
+  }, {
+    "first" : "{token3}"
+  }, {
+    "token" : "{token1}",
+    "items" : "AQUAAAAA",
+    "next" : null
+  } ]
+}, {
+  "name" : "generated-114",
+  "steps" : [ "ok", 0, {
+    "first" : "{token1}"
+  }, "ok", {
+    "first" : "{token2}"
+  }, {
+    "refused" : "no final delivery"
+  }, 0, "ok", "ok", "ok" ]
+}, {
+  "name" : "generated-115",
+  "steps" : [ {
+    "first" : "{token1}"
+  }, "ok", {
+    "first" : "{token2}"
+  }, {
+    "refused" : "unexpected delivery token"
+  }, 0, "ok", "ok", {
+    "refused" : "unexpected delivery token"
+  } ]
+}, {
+  "name" : "generated-116",
+  "steps" : [ "ok", "ok", {
+    "first" : "{token1}"
+  }, {
+    "first" : "{token2}"
+  } ]
+}, {
+  "name" : "generated-117",
+  "steps" : [ 0, "ok", "ok", {
+    "first" : "{token1}"
+  }, {
+    "first" : "{token2}"
+  }, "ok", {
+    "refused" : "unexpected delivery token"
+  }, {
+    "first" : "{token3}"
+  } ]
+}, {
+  "name" : "generated-118",
+  "steps" : [ "ok", {
+    "first" : "{token1}"
+  }, "ok", {
+    "first" : "{token2}"
+  }, "ok", "ok", "ok", "ok", {
+    "refused" : "unexpected final acknowledgement"
+  }, {
+    "refused" : "no final delivery"
+  }, 1, "ok", "ok", 1, 0, {
+    "refused" : "unexpected delivery token"
+  }, {
+    "refused" : "unexpected final acknowledgement"
+  }, "ok", "ok", "ok", {
+    "refused" : "unexpected delivery token"
+  }, 2, "ok", {
+    "first" : "{token3}"
+  }, {
+    "refused" : "unexpected final acknowledgement"
+  }, {
+    "refused" : "unexpected delivery token"
+  }, {
+    "token" : "{token3}",
+    "items" : "AQUAAAACBgAAAAIAAAACAGkAZAQAAAABAEMAAAAFAHAAcgBpAGMAZQMAAAACAC0AMwAAAAEAMQYAAAACAAAAAgBpAGQEAAAAAQBCAAAABQBwAHIAaQBjAGUDAAAAAQAxAAAAAQAx",
+    "next" : "{token4}"
+  } ]
+}, {
+  "name" : "generated-119",
+  "steps" : [ "ok", {
+    "first" : "{token1}"
+  }, "ok", {
+    "first" : "{token2}"
+  }, 0, "ok", {
+    "refused" : "unexpected delivery token"
+  }, {
+    "refused" : "unexpected delivery token"
+  }, "ok", "ok", {
+    "refused" : "unexpected final acknowledgement"
+  }, "ok", 0, {
+    "first" : "{token3}"
+  } ]
+} ]

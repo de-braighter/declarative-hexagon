@@ -12,13 +12,14 @@ import java.util.Map;
 import java.util.Objects;
 import java.util.UUID;
 
-/** A versioned H2 feed ordered by price and id, sharing history across pinned readers. */
+/** A versioned feed in H2 or PostgreSQL, ordered by price and id, sharing history across pinned readers. */
 public final class VersionedChunkSource {
   private final DataSource database;
 
   public VersionedChunkSource(DataSource database) throws SQLException {
     this.database = Objects.requireNonNull(database);
     ChunkTransactions.commit(database, connection -> {
+      var types = ChunkTransactions.typesOf(connection);
       try (var sql = connection.createStatement()) {
         sql.execute("""
             create table if not exists hexagon_chunk_revision (
@@ -30,21 +31,21 @@ public final class VersionedChunkSource {
             """);
         sql.execute("""
             create table if not exists hexagon_chunk_version (
-              item_id varchar not null, price decfloat not null, payload clob not null,
+              item_id varchar not null, price %1$s not null, payload %2$s not null,
               born bigint not null, retired bigint,
               primary key(item_id,born), check(retired is null or retired>born))
-            """);
+            """.formatted(types.decimal(), types.text()));
         sql.execute("""
             create table if not exists hexagon_chunk_reader (
               run_id varchar primary key, pinned bigint not null,
               first_token varchar not null, delivery_token varchar not null, done boolean not null,
               cancelled boolean not null default false,
-              last_price decfloat, last_id varchar,
-              offered_items clob, successor varchar,
-              offered_price decfloat, offered_id varchar,
+              last_price %1$s, last_id varchar,
+              offered_items %2$s, successor varchar,
+              offered_price %1$s, offered_id varchar,
               check((last_price is null)=(last_id is null)),
               check((offered_price is null)=(offered_id is null)))
-            """);
+            """.formatted(types.decimal(), types.text()));
         sql.execute("create index if not exists hexagon_chunk_order on hexagon_chunk_version(price,item_id,born,retired)");
       }
       return null;
@@ -53,8 +54,8 @@ public final class VersionedChunkSource {
 
   /** Insert or replace a current item. Earlier versions are retained while readers need them. */
   public void put(String id, BigDecimal price, Map<String, ?> item) throws SQLException {
-    Objects.requireNonNull(id);
-    Objects.requireNonNull(price);
+    ChunkTransactions.plain(Objects.requireNonNull(id));
+    ChunkTransactions.price(Objects.requireNonNull(price));
     String payload = ExactValues.encode(item);
     ChunkTransactions.commit(database, connection -> {
       long revision = nextRevision(connection);
@@ -73,7 +74,7 @@ public final class VersionedChunkSource {
   }
 
   public void remove(String id) throws SQLException {
-    Objects.requireNonNull(id);
+    ChunkTransactions.plain(Objects.requireNonNull(id));
     ChunkTransactions.commit(database, connection -> {
       retire(connection, id, nextRevision(connection));
       return null;
@@ -82,7 +83,7 @@ public final class VersionedChunkSource {
 
   /** Retrying the same run returns its original continuation token and its pinned revision. */
   public Session open(String run) throws SQLException {
-    Objects.requireNonNull(run);
+    ChunkTransactions.plain(Objects.requireNonNull(run));
     return ChunkTransactions.commit(database, connection -> {
       long revision = lock(connection);
       try (var sql = connection.prepareStatement("select first_token from hexagon_chunk_reader where run_id=?")) {

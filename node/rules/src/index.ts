@@ -57,6 +57,6 @@ export {
   MAX_DOCUMENT_CODE_POINTS,
 } from "./source.ts";
 export { Kind, scalarType, type Type } from "./type.ts";
-export { NumberText, ruleValueOf, type Value } from "./value.ts";
+export { isRecord, NumberText, type RecordValue, ruleValueOf, type Value } from "./value.ts";
 export { runVersioned, selectorOf, type VersionedPlan } from "./versioned-plan.ts";
 export { fingerprintsOf, loadVersioned, type VersionedRules } from "./versioned-rules.ts";
