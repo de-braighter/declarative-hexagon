@@ -38,9 +38,12 @@ final class SqlTables {
     }
   }
 
-  static ObjectNode of(String address) throws SQLException {
+  /** @param part such as b.c for the schema of that part, beside the schema of the address, or null for that one */
+  static ObjectNode of(String address, String part) throws SQLException {
     ObjectNode tables = JSON.createObjectNode();
     try (Connection connection = DriverManager.getConnection(address)) {
+      // The driver names the schema in quotes, so it is the one of that name exactly.
+      if (part != null) connection.setSchema(connection.getSchema() + "-" + part);
       tables.set("columns", rows(connection, COLUMNS));
       tables.set("keys", rows(connection, KEYS));
       ArrayNode record = tables.putArray("record");

@@ -22,3 +22,7 @@ export const databaseWordsOf = (error: unknown): string => {
   );
   return `${error.severity ?? "ERROR"}: ${error.message}${parts.join("")}`;
 };
+
+/** A failure of the database while the tables of a start are prepared, in the Java build's words. */
+export const preparationFailureOf = (error: unknown): Error =>
+  new Error(`The tables could not be prepared: ${databaseWordsOf(error)}`, { cause: error });

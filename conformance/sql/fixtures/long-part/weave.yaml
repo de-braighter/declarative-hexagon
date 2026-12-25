@@ -1,0 +1,4 @@
+# yaml-language-server: $schema=../../../../schema/weave.schema.json
+# A part whose name makes the name of its schema longer than PostgreSQL keeps.
+parts:
+  a-part-whose-name-is-far-too-long: { use: ../../../http/fixtures/notes/weave.yaml, at: /a }
