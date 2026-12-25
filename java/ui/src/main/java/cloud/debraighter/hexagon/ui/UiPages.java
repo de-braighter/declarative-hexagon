@@ -46,10 +46,16 @@ public final class UiPages implements Pages {
   }
 
   public static Aspect aspect() {
+    Pages own = pages();
+    return registry -> registry.pages(own);
+  }
+
+  /** The own page, without a registry, as the shared cases of the page ask it. */
+  public static Pages pages() {
     try {
       Map<String, File> own = Map.of("", file(INDEX, "text/html"), "ui.css", file("ui.css", "text/css"),
           "ui.js", file("ui.js", "text/javascript"), "fields.js", file("fields.js", "text/javascript"));
-      return registry -> registry.pages(new UiPages(own));
+      return new UiPages(own);
     } catch (IOException e) {
       throw new UncheckedIOException(e);
     }
@@ -102,13 +108,7 @@ public final class UiPages implements Pages {
   /** What the file of the application says. A mistake in its form is reported with its place. */
   private static JsonNode differences(Declarations declarations, List<String> problems) throws IOException {
     if (declarations.ui() == null) return YAML.createObjectNode();
-    JsonNode differences;
-    try {
-      differences = YAML.readTree(declarations.ui().toFile());
-    } catch (IOException e) {
-      problems.add("ui: " + e.getMessage());
-      return YAML.createObjectNode();
-    }
+    JsonNode differences = UiFile.read(declarations.ui(), problems);
     if (differences.isMissingNode() || differences.isNull()) return YAML.createObjectNode();
     try (InputStream schema = UiPages.class.getResourceAsStream("/ui.schema.json")) {
       JsonSchemaFactory.getInstance(VersionFlag.V202012).getSchema(schema).validate(differences).stream()

@@ -1,0 +1,4 @@
+{
+  "files" : [ "/ui/", "/ui/app.json", "/ui/fields.js", "/ui/person.json", "/ui/ui.css", "/ui/ui.js" ],
+  "problems" : [ "ui: $.pages./claims.actions. .fields.note.from: does not match the regex pattern ^/", "ui: $.pages./claims: property 'colour' is not defined in the schema and the schema does not allow additional properties", "ui: /claims: fields: note: from: the contract has no resource /nothing", "ui: /claims: actions: the contract has no action ' '", "ui: /claims: actions: accept: fields: the contract has no property 'reason'" ]
+}

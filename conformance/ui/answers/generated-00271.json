@@ -1,0 +1,4 @@
+{
+  "files" : [ "/ui/", "/ui/app.json", "/ui/fields.js", "/ui/person.json", "/ui/ui.css", "/ui/ui.js" ],
+  "problems" : [ "ui: $.pages./contracts.fields.costCents: has a missing property 'from' which is dependent required because 'show' is present", "ui: $.pages.x.fields.decision.from: does not match the regex pattern ^/", "ui: $.pages: property 'x' name is not valid: does not match the regex pattern ^/", "ui: pages: the contract has no resource /nothing", "ui: pages: the contract has no resource x", "ui: /contracts: fields: the contract has no property 'İ'", "ui: /contracts: fields: costCents: only a list of objects with single values has fields and an entry" ]
+}

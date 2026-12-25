@@ -1,0 +1,4 @@
+{
+  "files" : [ "/ui/", "/ui/app.json", "/ui/fields.js", "/ui/person.json", "/ui/ui.css", "/ui/ui.js" ],
+  "problems" : [ "ui: $.pages./articles: property 'colour' is not defined in the schema and the schema does not allow additional properties", "ui: $.pages./claims.fields.İ.fields.line\\nbreak: property 'colour' is not defined in the schema and the schema does not allow additional properties", "ui: /claims: fields: the contract has no property 'İ'", "ui: /articles: actions: the contract has no action ''" ]
+}

@@ -1,0 +1,4 @@
+{
+  "files" : [ "/ui/", "/ui/app.json", "/ui/fields.js", "/ui/person.json", "/ui/ui.css", "/ui/ui.js" ],
+  "problems" : [ "ui: $.pages./owners.actions.line\\nbreak.label: object found, string expected", "ui: $.pages./straße-items.fields.ownerId.entry: integer found, string expected", "ui: $.pages./straße-items.fields.ownerId.from: integer found, string expected", "ui: $.pages./straße-items.fields.x_y-zId: integer found, object expected", "ui: $.pages./straße-items: property 'colour' is not defined in the schema and the schema does not allow additional properties", "ui: /straße-items: fields: ownerId: from: the contract has no resource 5", "ui: /straße-items: fields: ownerId: only a list of objects with single values has fields and an entry", "ui: /owners: actions: the contract has no action '~'", "ui: /owners: actions: the contract has no action 'line\nbreak'" ]
+}

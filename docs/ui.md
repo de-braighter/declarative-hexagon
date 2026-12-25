@@ -1,6 +1,6 @@
 # The page
 
-The module [`ui`](../java/ui) draws an application for a person. It reads what is there anyway: the contract says which resources, fields and limits there are, the weave file says which action is allowed in which state. So an application has a page before anybody has written one.
+The module [`ui`](../java/ui) draws an application for a person; its browser files lie in [`ui/`](../ui/), where the Node.js build [`node/ui`](../node/ui/) reads them too. It reads what is there anyway: the contract says which resources, fields and limits there are, the weave file says which action is allowed in which state. So an application has a page before anybody has written one.
 
 ```sh
 mvn compile exec:java -pl examples -am   # in java/, then open http://localhost:8080/ui/
@@ -49,7 +49,7 @@ pages:
 | `fields` below a field | The differences of the values in an entry, by name |
 | `from`, `show` | The property holds the id of an item of another resource. A person chooses it by the property `show` |
 
-The [schema](../schema/ui.schema.json) describes the format. A name that the contract does not know is reported at the start, or without a start by `Start --check weave.yaml`. The format belongs to this project and to no drawing.
+The [schema](../schema/ui.schema.json) describes the format. The file must be UTF-8; a file that is not is reported as `ui: the file cannot be read as YAML`, and so is a tag such as `!!str`, which YAML 1.1 and 1.2 read apart. A name that the contract does not know is reported at the start, or without a start by `Start --check weave.yaml`. The format belongs to this project and to no drawing.
 
 ## Another page
 

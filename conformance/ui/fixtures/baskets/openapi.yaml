@@ -1,0 +1,40 @@
+openapi: 3.1.0
+info: { title: Baskets, version: 1.0.0 }
+paths:
+  /baskets:
+    get:
+      responses: { "200": { description: OK, content: { application/json: { schema: { type: array, items: { $ref: "#/components/schemas/Basket" } } } } } }
+    post:
+      requestBody: { $ref: "#/components/requestBodies/Basket" }
+      responses: { "201": { $ref: "#/components/responses/Basket" } }
+  /baskets/{id}:
+    parameters: [ { name: id, in: path, required: true, schema: { type: string } } ]
+    get: { responses: { "200": { $ref: "#/components/responses/Basket" } } }
+    put:
+      requestBody: { $ref: "#/components/requestBodies/Basket" }
+      responses: { "200": { $ref: "#/components/responses/Basket" } }
+components:
+  schemas:
+    Basket:
+      type: object
+      required: [id, lines]
+      properties:
+        id: { type: string, readOnly: true }
+        title: { type: string }
+        lines: { type: array, minItems: 1, items: { $ref: "#/components/schemas/Line" } }
+        gifts: { type: array, items: { $ref: "#/components/schemas/Gift" } }
+        tags: { type: array, items: { type: string } }
+        address: { type: object, properties: { street: { type: string } } }
+    Line:
+      type: object
+      required: [sku, quantity]
+      properties:
+        sku: { type: string, minLength: 1 }
+        quantity: { type: integer, minimum: 1 }
+        unit: { type: string, enum: [piece, box] }
+        urgent: { type: boolean }
+    Gift: { type: object, properties: { name: { type: string } } }
+  requestBodies:
+    Basket: { required: true, content: { application/json: { schema: { $ref: "#/components/schemas/Basket" } } } }
+  responses:
+    Basket: { description: OK, content: { application/json: { schema: { $ref: "#/components/schemas/Basket" } } } }

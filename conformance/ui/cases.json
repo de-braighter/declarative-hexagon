@@ -1,0 +1,502 @@
+{
+  "javaCommit": "81ec787",
+  "cases": [
+    {
+      "name": "example-chunks",
+      "input": {
+        "weave": "example/chunks/weave.yaml"
+      }
+    },
+    {
+      "name": "example-desk",
+      "input": {
+        "weave": "example/desk/weave.yaml"
+      }
+    },
+    {
+      "name": "example-expenses",
+      "input": {
+        "weave": "example/expenses/weave.yaml"
+      }
+    },
+    {
+      "name": "example-invoices",
+      "input": {
+        "weave": "example/invoices/weave.yaml"
+      }
+    },
+    {
+      "name": "example-lending-local",
+      "input": {
+        "weave": "example/lending-local/weave.yaml"
+      }
+    },
+    {
+      "name": "example-lending",
+      "input": {
+        "weave": "example/lending/weave.yaml"
+      }
+    },
+    {
+      "name": "example-library",
+      "input": {
+        "weave": "example/library/weave.yaml"
+      }
+    },
+    {
+      "name": "example-orders",
+      "input": {
+        "weave": "example/orders/weave.yaml"
+      }
+    },
+    {
+      "name": "example-pickup-point",
+      "input": {
+        "weave": "example/pickup-point/weave.yaml"
+      }
+    },
+    {
+      "name": "example-renewal",
+      "input": {
+        "weave": "example/renewal/weave.yaml"
+      }
+    },
+    {
+      "name": "example-shop",
+      "input": {
+        "weave": "example/shop/weave.yaml"
+      }
+    },
+    {
+      "name": "example-tasks",
+      "input": {
+        "weave": "example/tasks/weave.yaml"
+      }
+    },
+    {
+      "name": "example-versioned-renewal",
+      "input": {
+        "weave": "example/versioned-renewal/weave.yaml"
+      }
+    },
+    {
+      "name": "shop-differences",
+      "input": {
+        "weave": "example/shop/weave.yaml",
+        "ui": "title: Corner shop\npages:\n  /contracts:\n    list: [months, title]\n    fields:\n      title: { label: Subject, from: /customers }\n  /claims:\n    actions:\n      decline: { label: Turn down, fields: { reason: { label: Why } } }\n"
+      }
+    },
+    {
+      "name": "shop-mistakes",
+      "input": {
+        "weave": "example/shop/weave.yaml",
+        "ui": "pages:\n  /invoices: {}\n  /claims:\n    list: [text, state]\n    colour: red\n    fields:\n      txt: { label: Text }\n      text: { from: /suppliers }\n      note: { from: /customers, show: fullName }\n      status: { show: name }\n    actions:\n      cancel: { label: Withdraw }\n      reopen: { fields: { note: { label: Note } } }\n      decline: { fields: { note: { label: Note } } }\n  /articles:\n    fields:\n      available: { from: /customers }\n"
+      }
+    },
+    {
+      "name": "shop-empty-file",
+      "input": {
+        "weave": "example/shop/weave.yaml",
+        "ui": ""
+      }
+    },
+    {
+      "name": "shop-only-a-title",
+      "input": {
+        "weave": "example/shop/weave.yaml",
+        "ui": "title: Shop"
+      }
+    },
+    {
+      "name": "shop-not-yaml",
+      "input": {
+        "weave": "example/shop/weave.yaml",
+        "ui": "title: ["
+      }
+    },
+    {
+      "name": "shop-key-twice",
+      "input": {
+        "weave": "example/shop/weave.yaml",
+        "ui": "title: A\ntitle: B"
+      }
+    },
+    {
+      "name": "shop-file-is-a-list",
+      "input": {
+        "weave": "example/shop/weave.yaml",
+        "ui": "- a\n- b"
+      }
+    },
+    {
+      "name": "shop-file-is-a-text",
+      "input": {
+        "weave": "example/shop/weave.yaml",
+        "ui": "just words"
+      }
+    },
+    {
+      "name": "shop-wrong-types",
+      "input": {
+        "weave": "example/shop/weave.yaml",
+        "ui": "title: 5\npages:\n  /claims:\n    title: ''\n    list: []\n    fields: { text: { label: yes, from: claims } }\n  claims: {}\n"
+      }
+    },
+    {
+      "name": "shop-list-twice",
+      "input": {
+        "weave": "example/shop/weave.yaml",
+        "ui": "pages: { /claims: { list: [text, text] } }"
+      }
+    },
+    {
+      "name": "shop-list-as-object",
+      "input": {
+        "weave": "example/shop/weave.yaml",
+        "ui": "pages: { /claims: { list: { a: state, b: state } } }"
+      }
+    },
+    {
+      "name": "shop-null-entries",
+      "input": {
+        "weave": "example/shop/weave.yaml",
+        "ui": "pages: { /claims: , /customers: { fields: { name: , email: { from: } } } }"
+      }
+    },
+    {
+      "name": "baskets-default",
+      "input": {
+        "weave": "conformance/ui/fixtures/baskets/weave.yaml",
+        "ui": ""
+      }
+    },
+    {
+      "name": "baskets-entries",
+      "input": {
+        "weave": "conformance/ui/fixtures/baskets/weave.yaml",
+        "ui": "pages:\n  /baskets:\n    fields:\n      lines: { entry: Line of goods, fields: { sku: { label: Article }, colour: { label: x } } }\n      gifts: { entry: Present }\n      tags: { entry: Tag, fields: { a: {} } }\n      address: { fields: { street: {} } }\n"
+      }
+    },
+    {
+      "name": "names-default",
+      "input": {
+        "weave": "conformance/ui/fixtures/names/weave.yaml"
+      }
+    },
+    {
+      "name": "names-references",
+      "input": {
+        "weave": "conformance/ui/fixtures/names/weave.yaml",
+        "ui": "pages:\n  /straße-items:\n    fields:\n      ownerId: { from: /owners }\n      istanbulId: { from: /owners, show: nr }\n      Id: { from: /owners }\n      lines: { fields: { b: { label: B } } }\n"
+      }
+    },
+    {
+      "name": "shop-tag-of-a-text",
+      "input": {
+        "weave": "example/shop/weave.yaml",
+        "ui": "title: !!str 5"
+      }
+    },
+    {
+      "name": "shop-tag-of-a-number",
+      "input": {
+        "weave": "example/shop/weave.yaml",
+        "ui": "title: !!int \"5\""
+      }
+    },
+    {
+      "name": "shop-plain-tag",
+      "input": {
+        "weave": "example/shop/weave.yaml",
+        "ui": "title: ! Shop"
+      }
+    },
+    {
+      "name": "shop-tag-of-a-mapping",
+      "input": {
+        "weave": "example/shop/weave.yaml",
+        "ui": "pages: !!map { /claims: {} }"
+      }
+    },
+    {
+      "name": "shop-tag-in-a-later-document",
+      "input": {
+        "weave": "example/shop/weave.yaml",
+        "ui": "title: Shop\n---\ntitle: !!str 5\n"
+      }
+    },
+    {
+      "name": "shop-broken-later-document",
+      "input": {
+        "weave": "example/shop/weave.yaml",
+        "ui": "title: Shop\n---\ntitle: [\n"
+      }
+    },
+    {
+      "name": "shop-next-line-in-a-text",
+      "input": {
+        "weave": "example/shop/weave.yaml",
+        "ui": "title: \"ab\""
+      }
+    },
+    {
+      "name": "shop-line-separator-in-a-text",
+      "input": {
+        "weave": "example/shop/weave.yaml",
+        "ui": "title: \"a b\""
+      }
+    },
+    {
+      "name": "shop-paragraph-separator",
+      "input": {
+        "weave": "example/shop/weave.yaml",
+        "ui": "title: a "
+      }
+    },
+    {
+      "name": "shop-escaped-next-line",
+      "input": {
+        "weave": "example/shop/weave.yaml",
+        "ui": "title: \"a\\x85b\""
+      }
+    },
+    {
+      "name": "shop-mark-of-the-byte-order",
+      "input": {
+        "weave": "example/shop/weave.yaml",
+        "ui": "﻿title: Shop"
+      }
+    },
+    {
+      "name": "shop-decimal-file",
+      "input": {
+        "weave": "example/shop/weave.yaml",
+        "ui": "1.0 # a number"
+      }
+    },
+    {
+      "name": "shop-whole-file",
+      "input": {
+        "weave": "example/shop/weave.yaml",
+        "ui": "7"
+      }
+    },
+    {
+      "name": "shop-hash-names",
+      "input": {
+        "weave": "example/shop/weave.yaml",
+        "ui": "pages: { /claims: { \"#colour\": red, fields: { \"#x\": { label: \"\" } } } }\n\"#top\": 1"
+      }
+    },
+    {
+      "name": "shop-comments-only",
+      "input": {
+        "weave": "example/shop/weave.yaml",
+        "ui": "# nothing\n---\n# still nothing\n"
+      }
+    },
+    {
+      "name": "shop-control-in-a-text",
+      "input": {
+        "weave": "example/shop/weave.yaml",
+        "ui": "title: \"x\\u0000y\""
+      }
+    },
+    {
+      "name": "shop-no-utf-8",
+      "input": {
+        "weave": "example/shop/weave.yaml",
+        "uiHex": "7469746c653a2053686f70ff0a"
+      }
+    },
+    {
+      "name": "shop-utf-16",
+      "input": {
+        "weave": "example/shop/weave.yaml",
+        "uiHex": "fffe740069007400"
+      }
+    },
+    {
+      "name": "shop-control-raw",
+      "input": {
+        "weave": "example/shop/weave.yaml",
+        "ui": "title: a\u0001b\n"
+      }
+    },
+    {
+      "name": "shop-vertical-tab",
+      "input": {
+        "weave": "example/shop/weave.yaml",
+        "ui": "title: a\u000bb\n"
+      }
+    },
+    {
+      "name": "shop-delete-sign",
+      "input": {
+        "weave": "example/shop/weave.yaml",
+        "ui": "title: ab\n"
+      }
+    },
+    {
+      "name": "shop-c1-sign",
+      "input": {
+        "weave": "example/shop/weave.yaml",
+        "ui": "title: ab\n"
+      }
+    },
+    {
+      "name": "shop-noncharacter",
+      "input": {
+        "weave": "example/shop/weave.yaml",
+        "ui": "title: a￾b\n"
+      }
+    },
+    {
+      "name": "shop-control-in-a-comment",
+      "input": {
+        "weave": "example/shop/weave.yaml",
+        "ui": "title: Shop # a\u0001\n"
+      }
+    },
+    {
+      "name": "shop-control-only-in-a-comment",
+      "input": {
+        "weave": "example/shop/weave.yaml",
+        "ui": "# a\u0001b\n"
+      }
+    },
+    {
+      "name": "shop-nel-only-in-a-comment",
+      "input": {
+        "weave": "example/shop/weave.yaml",
+        "ui": "# ab\n"
+      }
+    },
+    {
+      "name": "shop-control-in-a-later-document",
+      "input": {
+        "weave": "example/shop/weave.yaml",
+        "ui": "title: Shop\n# pad\n# pad\n# pad\n# pad\n# pad\n# pad\n# pad\n# pad\n# pad\n# pad\n# pad\n# pad\n# pad\n# pad\n# pad\n# pad\n# pad\n# pad\n# pad\n# pad\n# pad\n# pad\n# pad\n# pad\n# pad\n# pad\n# pad\n# pad\n# pad\n# pad\n# pad\n# pad\n# pad\n# pad\n# pad\n# pad\n# pad\n# pad\n# pad\n# pad\n# pad\n# pad\n# pad\n# pad\n# pad\n# pad\n# pad\n# pad\n# pad\n# pad\n# pad\n# pad\n# pad\n# pad\n# pad\n# pad\n# pad\n# pad\n# pad\n# pad\n# pad\n# pad\n# pad\n# pad\n# pad\n# pad\n# pad\n# pad\n# pad\n# pad\n# pad\n# pad\n# pad\n# pad\n# pad\n# pad\n# pad\n# pad\n# pad\n# pad\n# pad\n# pad\n# pad\n# pad\n# pad\n# pad\n# pad\n# pad\n# pad\n# pad\n# pad\n# pad\n# pad\n# pad\n# pad\n# pad\n# pad\n# pad\n# pad\n# pad\n# pad\n# pad\n# pad\n# pad\n# pad\n# pad\n# pad\n# pad\n# pad\n# pad\n# pad\n# pad\n# pad\n# pad\n# pad\n# pad\n# pad\n# pad\n# pad\n# pad\n# pad\n# pad\n# pad\n# pad\n# pad\n# pad\n# pad\n# pad\n# pad\n# pad\n# pad\n# pad\n# pad\n# pad\n# pad\n# pad\n# pad\n# pad\n# pad\n# pad\n# pad\n# pad\n# pad\n# pad\n# pad\n# pad\n# pad\n# pad\n# pad\n# pad\n# pad\n# pad\n# pad\n# pad\n# pad\n# pad\n# pad\n# pad\n# pad\n# pad\n# pad\n# pad\n# pad\n# pad\n# pad\n# pad\n# pad\n# pad\n# pad\n# pad\n# pad\n# pad\n# pad\n# pad\n# pad\n# pad\n# pad\n# pad\n# pad\n# pad\n# pad\n# pad\n# pad\n# pad\n# pad\n# pad\n# pad\n# pad\n# pad\n# pad\n# pad\n# pad\n# pad\n# pad\n# pad\n# pad\n# pad\n# pad\n# pad\n# pad\n# pad\n# pad\n# pad\n# pad\n# pad\n# pad\n# pad\n# pad\n# pad\n# pad\n# pad\n# pad\n# pad\n# pad\n# pad\n# pad\n# pad\n# pad\n# pad\n# pad\n# pad\n# pad\n# pad\n# pad\n# pad\n# pad\n# pad\n# pad\n# pad\n# pad\n# pad\n# pad\n# pad\n# pad\n# pad\n# pad\n# pad\n# pad\n# pad\n# pad\n# pad\n# pad\n# pad\n# pad\n# pad\n# pad\n# pad\n# pad\n# pad\n# pad\n# pad\n# pad\n# pad\n# pad\n# pad\n# pad\n# pad\n# pad\n# pad\n# pad\n# pad\n# pad\n# pad\n# pad\n# pad\n# pad\n# pad\n# pad\n# pad\n# pad\n# pad\n# pad\n# pad\n# pad\n# pad\n# pad\n# pad\n# pad\n# pad\n# pad\n# pad\n# pad\n# pad\n# pad\n# pad\n# pad\n# pad\n# pad\n# pad\n# pad\n# pad\n# pad\n# pad\n# pad\n# pad\n# pad\n# pad\n# pad\n# pad\n# pad\n# pad\n# pad\n# pad\n# pad\n# pad\n# pad\n# pad\n# pad\n# pad\n# pad\n# pad\n# pad\n# pad\n# pad\n# pad\n# pad\n# pad\n# pad\n# pad\n# pad\n# pad\n# pad\n# pad\n# pad\n# pad\n# pad\n# pad\n# pad\n# pad\n# pad\n# pad\n# pad\n# pad\n# pad\n# pad\n# pad\n# pad\n# pad\n# pad\n# pad\n# pad\n# pad\n# pad\n# pad\n# pad\n# pad\n# pad\n# pad\n# pad\n# pad\n# pad\n# pad\n# pad\n# pad\n# pad\n# pad\n# pad\n# pad\n# pad\n# pad\n# pad\n# pad\n# pad\n# pad\n# pad\n# pad\n# pad\n# pad\n# pad\n# pad\n# pad\n# pad\n# pad\n# pad\n# pad\n# pad\n# pad\n# pad\n# pad\n# pad\n# pad\n# pad\n# pad\n# pad\n# pad\n# pad\n# pad\n# pad\n# pad\n# pad\n# pad\n# pad\n# pad\n# pad\n# pad\n# pad\n# pad\n# pad\n# pad\n# pad\n---\nx: a\u0001\n"
+      }
+    },
+    {
+      "name": "shop-lone-carriage-return",
+      "input": {
+        "weave": "example/shop/weave.yaml",
+        "ui": "title: Shop\r"
+      }
+    },
+    {
+      "name": "shop-lone-carriage-returns",
+      "input": {
+        "weave": "example/shop/weave.yaml",
+        "ui": "title: Shop\rpages: {}\r"
+      }
+    },
+    {
+      "name": "shop-crlf",
+      "input": {
+        "weave": "example/shop/weave.yaml",
+        "ui": "title: Shop\r\npages: {}\r\n"
+      }
+    },
+    {
+      "name": "shop-tab-after-colon",
+      "input": {
+        "weave": "example/shop/weave.yaml",
+        "ui": "title:\tShop\n"
+      }
+    },
+    {
+      "name": "shop-tab-in-flow",
+      "input": {
+        "weave": "example/shop/weave.yaml",
+        "ui": "{title:\tShop}\n"
+      }
+    },
+    {
+      "name": "shop-tab-at-the-end",
+      "input": {
+        "weave": "example/shop/weave.yaml",
+        "ui": "title: Shop\t\n"
+      }
+    },
+    {
+      "name": "shop-document-end-only",
+      "input": {
+        "weave": "example/shop/weave.yaml",
+        "ui": "...\n"
+      }
+    },
+    {
+      "name": "shop-document-end-first",
+      "input": {
+        "weave": "example/shop/weave.yaml",
+        "ui": "...\ntitle: Shop\n"
+      }
+    },
+    {
+      "name": "shop-document-end-after",
+      "input": {
+        "weave": "example/shop/weave.yaml",
+        "ui": "title: Shop\n...\n"
+      }
+    },
+    {
+      "name": "shop-directive-only",
+      "input": {
+        "weave": "example/shop/weave.yaml",
+        "ui": "%YAML 1.2\n"
+      }
+    },
+    {
+      "name": "shop-directive-1-1",
+      "input": {
+        "weave": "example/shop/weave.yaml",
+        "ui": "%YAML 1.1\n---\ntitle: Shop\n"
+      }
+    },
+    {
+      "name": "shop-marked-decimal",
+      "input": {
+        "weave": "example/shop/weave.yaml",
+        "ui": "--- 1.0\n"
+      }
+    },
+    {
+      "name": "shop-alias-as-key",
+      "input": {
+        "weave": "example/shop/weave.yaml",
+        "ui": "pages: { &p /orders : {}, *p : {} }\n"
+      }
+    },
+    {
+      "name": "shop-depth-1000",
+      "input": {
+        "weave": "example/shop/weave.yaml",
+        "ui": "title: [[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]\n"
+      }
+    },
+    {
+      "name": "shop-depth-1001",
+      "input": {
+        "weave": "example/shop/weave.yaml",
+        "ui": "title: [[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]\n"
+      }
+    },
+    {
+      "name": "shop-root-depth-1000",
+      "input": {
+        "weave": "example/shop/weave.yaml",
+        "ui": "[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]\n"
+      }
+    },
+    {
+      "name": "shop-root-depth-1001",
+      "input": {
+        "weave": "example/shop/weave.yaml",
+        "ui": "[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]\n"
+      }
+    }
+  ]
+}

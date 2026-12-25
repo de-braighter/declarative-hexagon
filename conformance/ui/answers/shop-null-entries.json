@@ -1,0 +1,4 @@
+{
+  "files" : [ "/ui/", "/ui/app.json", "/ui/fields.js", "/ui/person.json", "/ui/ui.css", "/ui/ui.js" ],
+  "problems" : [ "ui: $.pages./claims: null found, object expected", "ui: $.pages./customers.fields.email.from: null found, string expected", "ui: $.pages./customers.fields.name: null found, object expected", "ui: /customers: fields: email: from: the contract has no resource null" ]
+}

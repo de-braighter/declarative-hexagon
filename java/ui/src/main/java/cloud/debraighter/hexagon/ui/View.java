@@ -13,6 +13,7 @@ import java.util.HashSet;
 import java.util.LinkedHashMap;
 import java.util.LinkedHashSet;
 import java.util.List;
+import java.util.Locale;
 import java.util.Map;
 import java.util.Set;
 
@@ -192,8 +193,11 @@ final class View {
   }
 
   /** The name as a person reads it: bookId becomes Book id, leave-requests becomes Leave requests. */
-  private static String words(String name) {
-    String text = name.replaceAll("([a-z0-9])([A-Z])", "$1 $2").replaceAll("[-_]", " ").toLowerCase();
-    return Character.toUpperCase(text.charAt(0)) + text.substring(1);
+  static String words(String name) {
+    String text = name.replaceAll("([a-z0-9])([A-Z])", "$1 $2").replaceAll("[-_]", " ").toLowerCase(Locale.ROOT);
+    if (text.isEmpty()) return text;
+    // The whole first sign, as every build writes it in capitals: ß becomes SS, and a sign beyond 16 bits counts.
+    int first = Character.charCount(text.codePointAt(0));
+    return text.substring(0, first).toUpperCase(Locale.ROOT) + text.substring(first);
   }
 }

@@ -19,7 +19,8 @@
     "rules",
     "sql",
     "security",
-    "start"
+    "start",
+    "ui"
   ],
   "scripts": {
     "check": "tsc -p . && biome check .",
