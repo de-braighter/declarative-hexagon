@@ -1,0 +1,4 @@
+{
+  "files" : [ "/ui/", "/ui/app.json", "/ui/fields.js", "/ui/person.json", "/ui/ui.css", "/ui/ui.js" ],
+  "problems" : [ "ui: $.pages./articles.actions. .fields. : has a missing property 'from' which is dependent required because 'show' is present", "ui: $.pages./claims: property 'colour' is not defined in the schema and the schema does not allow additional properties", "ui: /articles: actions: the contract has no action ' '", "ui: /articles: actions: the contract has no action '''" ]
+}

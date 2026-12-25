@@ -1,0 +1,4 @@
+{
+  "files" : [ "/ui/", "/ui/app.json", "/ui/fields.js", "/ui/person.json", "/ui/ui.css", "/ui/ui.js" ],
+  "problems" : [ "ui: /baskets: fields: lines: fields: the contract has no property 'colour'", "ui: /baskets: fields: tags: only a list of objects with single values has fields and an entry", "ui: /baskets: fields: address: only a list of objects with single values has fields and an entry" ]
+}

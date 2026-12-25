@@ -1,0 +1,4 @@
+{
+  "files" : [ "/ui/", "/ui/app.json", "/ui/fields.js", "/ui/person.json", "/ui/ui.css", "/ui/ui.js" ],
+  "problems" : [ "ui: $.pages./owners.fields./.entry: integer found, string expected", "ui: $.pages./owners.fields./.from: does not match the regex pattern ^/", "ui: $.pages./owners.list: must have at least 1 items but found 0", "ui: $.pages./owners.title: object found, string expected", "ui: /owners: fields: the contract has no property '/'", "ui: /owners: fields: label: from: the contract has no resource /nothing" ]
+}

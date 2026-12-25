@@ -1,0 +1,1 @@
+{"title":"Chunked price summary","pages":[{"path":"/summaries","title":"Summaries","item":"Summary","state":null,"operations":["read"],"versioned":false,"fields":[{"name":"total","schema":{"type":"number"},"label":"Total","required":true,"readOnly":true}],"list":["total"],"search":[],"actions":[]}]}

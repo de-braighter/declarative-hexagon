@@ -1,0 +1,4 @@
+{
+  "files" : [ "/ui/", "/ui/app.json", "/ui/fields.js", "/ui/person.json", "/ui/ui.css", "/ui/ui.js" ],
+  "problems" : [ "ui: $.pages./baskets.actions.//.fields.x\u0000y.entry: number found, string expected", "ui: $.pages./baskets.actions.//.fields.x\u0000y: has a missing property 'from' which is dependent required because 'show' is present", "ui: /baskets: actions: the contract has no action '//'", "ui: /baskets: actions: the contract has no action ''" ]
+}

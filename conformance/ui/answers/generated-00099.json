@@ -1,0 +1,4 @@
+{
+  "files" : [ "/ui/", "/ui/app.json", "/ui/fields.js", "/ui/person.json", "/ui/ui.css", "/ui/ui.js" ],
+  "problems" : [ "ui: $.pages./baskets.fields.title.from: does not match the regex pattern ^/", "ui: /baskets: fields: title: from: the contract has no resource owners", "ui: /baskets: fields: title: only a list of objects with single values has fields and an entry" ]
+}

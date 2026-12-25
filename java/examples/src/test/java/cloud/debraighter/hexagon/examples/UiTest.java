@@ -155,7 +155,7 @@ class UiTest {
   }
 
   @ParameterizedTest
-  @CsvSource(nullValues = "none", value = {"none, ui.yaml", "'title: [', ui: ", "'title: A\ntitle: B', Duplicate field 'title'"})
+  @CsvSource(nullValues = "none", value = {"none, 'ui: the file cannot be read'", "'title: [', 'ui: the file cannot be read as YAML'", "'title: A\ntitle: B', 'ui: the file cannot be read as YAML'"})
   void aFileThatCannotBeReadIsReported(String ui, String message) throws Exception {
     Path weave = shop(ui == null ? "" : ui.replace("\\n", "\n"));
     if (ui == null) Files.delete(directory.resolve("ui.yaml"));

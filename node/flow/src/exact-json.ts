@@ -85,25 +85,36 @@ const isHolder = (value: unknown): value is object => typeof value === "object" 
 export const numberTextAt = (holder: object, key: string, number: number): string =>
   writtenOf(holder).decimalTexts.get(key) ?? integerTextAt(holder, key) ?? String(number);
 
-/** The JSON text of a value, with each decimal written plain as Jackson writes it, and the members in their order. */
-export const textOfJson = (value: Json): string => textOfMember(value, undefined, "");
+/** How a decimal is written: plain, as Jackson's WRITE_BIGDECIMAL_AS_PLAIN writes it, or as BigDecimal's toString. */
+export const NumberForm = { plain: "plain", scientific: "scientific" } as const;
+export type NumberForm = (typeof NumberForm)[keyof typeof NumberForm];
 
-const textOfMember = (value: Json, holder: object | undefined, key: string): string => {
+/** The JSON text of a value, with each decimal written plain as Jackson writes it, and the members in their order. */
+export const textOfJson = (value: Json): string => textOfMember(value, undefined, "", NumberForm.plain);
+
+/** The JSON text of a value, with each decimal written in this form. */
+export const textOfJsonIn = (value: Json, form: NumberForm): string =>
+  textOfMember(value, undefined, "", form);
+
+const textOfMember = (value: Json, holder: object | undefined, key: string, form: NumberForm): string => {
   if (typeof value === "number") {
-    return holder === undefined ? String(value) : plainTextOf(numberTextAt(holder, key, value));
+    return holder === undefined ? String(value) : numberTextOf(numberTextAt(holder, key, value), form);
   }
   if (isList(value)) {
-    return `[${value.map((element, position) => textOfMember(element, value, String(position))).join(",")}]`;
+    return `[${value.map((element, position) => textOfMember(element, value, String(position), form)).join(",")}]`;
   }
   if (isObject(value)) {
-    return textOfObject(value);
+    return textOfObject(value, form);
   }
   return typeof value === "string" ? jsonStringOf(value) : JSON.stringify(value);
 };
 
-const textOfObject = (object: JsonObject): string => {
+const numberTextOf = (text: string, form: NumberForm): string =>
+  form === NumberForm.plain ? plainTextOf(text) : text;
+
+const textOfObject = (object: JsonObject, form: NumberForm): string => {
   const members = membersOf(object).map(
-    ([name, member]) => `${jsonStringOf(name)}:${textOfMember(member, object, name)}`,
+    ([name, member]) => `${jsonStringOf(name)}:${textOfMember(member, object, name, form)}`,
   );
   return `{${members.join(",")}}`;
 };

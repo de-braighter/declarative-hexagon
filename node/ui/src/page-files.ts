@@ -1,0 +1,67 @@
+import { readFileSync } from "node:fs";
+import { fileURLToPath } from "node:url";
+import type { Declarations } from "@de-braighter/hexagon-core";
+import { NumberForm, textOfJsonIn } from "@de-braighter/hexagon-flow";
+import { differencesOf } from "./differences.ts";
+import { httpPathsOf, viewOf } from "./view.ts";
+
+/** Where the pages of an application begin. */
+export const START = "/ui/";
+
+/** The file that a page reads to know who has it open, which the driving adapter answers for each request. */
+export const PERSON = "person.json";
+/** The file that holds the view. */
+export const VIEW = "app.json";
+
+/** One file as it is sent, or the answer about the person, which only the request can give. */
+export type PageFile = { readonly contentType: string; readonly content: Uint8Array } | typeof PERSON_FILE;
+
+/** Stands for the answer of who asks, as Java's Pages.PERSON does. */
+export const PERSON_FILE = { person: true } as const;
+
+/** The files of a page by their path below the start; "" is the start page itself. */
+export type Drawn = ReadonlyMap<string, Exclude<PageFile, typeof PERSON_FILE>>;
+
+/** The browser files that every build shares, at the root of the repository. */
+const OWN_FOLDER = new URL("../../../ui/", import.meta.url);
+
+const OWN_FILES: readonly (readonly [string, string, string])[] = [
+  ["", "index.html", "text/html; charset=utf-8"],
+  ["ui.css", "ui.css", "text/css; charset=utf-8"],
+  ["ui.js", "ui.js", "text/javascript; charset=utf-8"],
+  ["fields.js", "fields.js", "text/javascript; charset=utf-8"],
+];
+
+/** The page that this project draws. */
+export const ownDrawn = (): Drawn =>
+  new Map(
+    OWN_FILES.map(([path, file, contentType]) => [
+      path,
+      { contentType, content: readFileSync(fileURLToPath(new URL(file, OWN_FOLDER))) },
+    ]),
+  );
+
+/** The files of the pages, by their path, and the mistakes of ui.yaml with their places. */
+export interface PageFiles {
+  readonly files: ReadonlyMap<string, PageFile>;
+  readonly problems: readonly string[];
+}
+
+/**
+ * A page for every resource of the contract, below /ui/. The browser gets a view of the declarations and draws
+ * it. An application that lives on messages only has nobody to show a page to, so it has none.
+ */
+export const pageFilesOf = (declarations: Declarations, drawn: Drawn): PageFiles => {
+  if (httpPathsOf(declarations).length === 0) {
+    return { files: new Map(), problems: [] };
+  }
+  const { differences, problems } = differencesOf(declarations.ui);
+  const drawing = { declarations, problems: [...problems] };
+  const view = viewOf(drawing, differences);
+  const files = new Map<string, PageFile>([...drawn].map(([path, file]) => [START + path, file]));
+  files.set(START + PERSON, PERSON_FILE);
+  const json = textOfJsonIn(view, NumberForm.scientific);
+  files.set(START + VIEW, { contentType: "application/json", content: new TextEncoder().encode(json) });
+  // A field that is also a search is looked at twice.
+  return { files, problems: [...new Set(drawing.problems)] };
+};

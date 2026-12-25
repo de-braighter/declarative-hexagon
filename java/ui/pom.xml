@@ -18,4 +18,14 @@
       <version>${project.version}</version>
     </dependency>
   </dependencies>
+
+  <build>
+    <resources>
+      <!-- The browser files of the page are shared by every build, and lie at the root. -->
+      <resource>
+        <directory>../../ui</directory>
+        <targetPath>hexagon-ui</targetPath>
+      </resource>
+    </resources>
+  </build>
 </project>

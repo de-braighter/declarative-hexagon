@@ -1,0 +1,6 @@
+openapi: openapi.yaml
+resources:
+  /straße-items:
+    table: odd_items
+    columns: { ßeta: beta, ǆungla: dzungla, ᾳlpha: alpha, ﬁle: file, ΣΑΣ: sas, ŉumber: number_n, Id: id_only }
+  /owners: {}
