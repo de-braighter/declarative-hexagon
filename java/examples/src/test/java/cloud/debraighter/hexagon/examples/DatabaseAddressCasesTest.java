@@ -33,7 +33,7 @@ class DatabaseAddressCasesTest {
     Map<String, String> environment = new TreeMap<>();
     testCase.path("environment").properties().forEach(entry -> environment.put(entry.getKey(), entry.getValue().asText()));
     try {
-      Database database = Database.of(environment, false);
+      Database database = Database.of(environment, testCase.path("signsIn").asBoolean(false));
       String address = database.address();
       if (address.startsWith("jdbc:h2:mem:")) return "memory";
       return address.startsWith("jdbc:h2:file:") ? "file" : postgresqlOf(database);

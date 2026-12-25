@@ -1,5 +1,5 @@
 {
-  "about": "What each build makes of the environment's DATABASE_URL, DATABASE_USER and DATABASE_PASSWORD before it opens a database. The answer is the kind of the database or the words of the refusal. A member node names an answer of the Node.js build that differs, as the README says why.",
+  "about": "What each build makes of the environment's DATABASE_URL, DATABASE_USER and DATABASE_PASSWORD before it opens a database, where persons sign in or not (signsIn). The answer is the kind of the database or the words of the refusal. A member node names an answer of the Node.js build that differs, as the README says why.",
   "cases": [
     {
       "name": "no address keeps the data in memory",
@@ -194,6 +194,36 @@
         "DATABASE_URL": "jdbc:postgresql://host/name?currentSchema=%zz"
       },
       "answer": "refused: DATABASE_URL is no address that the driver of PostgreSQL understands. It looks like jdbc:postgresql://host/name"
+    },
+    {
+      "name": "persons who sign in need an address",
+      "environment": {},
+      "signsIn": true,
+      "answer": "refused: Persons sign in, but nothing says where their data goes. Name a database in DATABASE_URL, or write DATABASE_URL=memory if it may be lost"
+    },
+    {
+      "name": "persons who sign in need an address that is not blank",
+      "environment": {
+        "DATABASE_URL": " \t"
+      },
+      "signsIn": true,
+      "answer": "refused: Persons sign in, but nothing says where their data goes. Name a database in DATABASE_URL, or write DATABASE_URL=memory if it may be lost"
+    },
+    {
+      "name": "persons who sign in may keep their data in memory when the address says so",
+      "environment": {
+        "DATABASE_URL": "memory"
+      },
+      "signsIn": true,
+      "answer": "memory"
+    },
+    {
+      "name": "settings without an address are named first, also when persons sign in",
+      "environment": {
+        "DATABASE_USER": "app"
+      },
+      "signsIn": true,
+      "answer": "refused: There are settings for a database, but DATABASE_URL is missing"
     }
   ]
 }
