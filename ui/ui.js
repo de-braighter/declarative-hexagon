@@ -16,8 +16,11 @@ import {
   who,
 } from "./fields.js";
 import { groupsOf, isShown } from "./layout.js";
+import { inSentenceOf, takeWords, wordOf } from "./words.js";
 
 const app = await (await fetch("app.json")).json();
+takeWords(app.words, app.language);
+if (app.language) document.documentElement.lang = app.language;
 // What this person may not do is not offered.
 for (const page of app.pages) {
   const may = who.may?.[page.path] ?? { operations: [], actions: [] };
@@ -52,7 +55,8 @@ const drawList = async (page, query) => {
   delete asked.offset;
   const text = textsOf(app),
     shown = page.list.map(
-      (name) => page.fields.find((field) => field.name === name) ?? { name, label: "Id", schema: { type: "string" } },
+      (name) =>
+        page.fields.find((field) => field.name === name) ?? { name, label: wordOf("Id"), schema: { type: "string" } },
     );
   const find = (values) => go(`${addressOf(page)}?${new URLSearchParams(values)}`);
   // An address knows only text, a field needs the value.
@@ -63,8 +67,9 @@ const drawList = async (page, query) => {
   );
   const search =
     page.search.length > 0 &&
-    (await formOf({ app, fields: page.search, values, verb: "Search", submit: find, search: true }));
-  const tools = has(page, "create") && element("a", { class: "button main", href: addressOf(page, NEW) }, "New");
+    (await formOf({ app, fields: page.search, values, verb: wordOf("Search"), submit: find, search: true }));
+  const tools =
+    has(page, "create") && element("a", { class: "button main", href: addressOf(page, NEW) }, wordOf("New"));
   let part;
   try {
     part = await listed(page, asked, offset);
@@ -89,13 +94,15 @@ const drawList = async (page, query) => {
       { class: "button", href: `${addressOf(page)}?${new URLSearchParams({ ...asked, offset: to })}` },
       label,
     );
+  const words = { from: offset + 1, to: part.end, total: part.total };
   const range =
-    part.items.length > 0 && `${offset + 1} to ${part.end}${part.total === undefined ? "" : ` of ${part.total}`}`;
+    part.items.length > 0 &&
+    (part.total === undefined ? wordOf("{from} to {to}", words) : wordOf("{from} to {to} of {total}", words));
   return [
     top(page.title, tools),
     search,
     rows.length === 0
-      ? element("p", {}, query ? "Nothing found." : "Nothing here yet.")
+      ? element("p", {}, query ? wordOf("Nothing found.") : wordOf("Nothing here yet."))
       : element(
           "div",
           { class: "scroll", tabindex: 0, role: "region", "aria-label": page.title },
@@ -106,39 +113,42 @@ const drawList = async (page, query) => {
       element(
         "div",
         { class: "tools" },
-        offset > 0 && turn("Previous", Math.max(0, offset - page.limit)),
+        offset > 0 && turn(wordOf("Previous"), Math.max(0, offset - page.limit)),
         element("span", {}, range),
-        part.more && turn("Next", part.end),
+        part.more && turn(wordOf("Next"), part.end),
       ),
   ];
 };
 
 /** For a resource without a list: whoever knows the id can open the item. */
 const drawEntrance = async (page) => [
-  top(page.title, has(page, "create") && element("a", { class: "button main", href: addressOf(page, NEW) }, "New")),
+  top(
+    page.title,
+    has(page, "create") && element("a", { class: "button main", href: addressOf(page, NEW) }, wordOf("New")),
+  ),
   has(page, "read") &&
     (await formOf({
       app,
-      fields: [{ name: "id", label: "Id", required: true, schema: { type: "string" } }],
-      verb: "Open",
+      fields: [{ name: "id", label: wordOf("Id"), required: true, schema: { type: "string" } }],
+      verb: wordOf("Open"),
       submit: async ({ id }) => {
-        if (id === undefined) throw new Refused("", [{ property: "id", message: "is required" }]);
+        if (id === undefined) throw new Refused("", [{ property: "id", message: wordOf("is required") }]);
         go(addressOf(page, id));
       },
     })),
 ];
 
 const drawNew = async (page) => [
-  top(`New: ${page.item}`),
+  top(wordOf("New: {item}", { item: page.item })),
   await formOf({
     app,
     fields: page.fields.filter((field) => !field.readOnly),
     sections: page.sections,
-    verb: "Save",
-    tools: [element("a", { href: addressOf(page) }, "Cancel")],
+    verb: wordOf("Save"),
+    tools: [element("a", { href: addressOf(page) }, wordOf("Cancel"))],
     submit: async (values) => {
       const made = await call("POST", page.path, values);
-      say("Saved");
+      say(wordOf("Saved"));
       go(addressOf(page, has(page, "read") ? made.id : undefined));
     },
   }),
@@ -160,7 +170,7 @@ const ask = async (question, fields, verb, submit) => {
         dialog.close();
         draw();
       },
-      tools: [element("button", { type: "button", onclick: () => dialog.close() }, "Cancel")],
+      tools: [element("button", { type: "button", onclick: () => dialog.close() }, wordOf("Cancel"))],
       submit: async (values) => {
         await submit(values);
         dialog.close();
@@ -181,7 +191,7 @@ const drawItem = async (page, id) => {
   const problem = element("p", { class: "problem", role: "alert" });
   const act = async (action, values) => {
     await change("POST", `${path}/${action.name}`, values);
-    say(`${action.label}: done`);
+    say(wordOf("{action}: done", { action: action.label }));
   };
   const start = async (action) => {
     problem.textContent = "";
@@ -194,10 +204,11 @@ const drawItem = async (page, id) => {
       problem.replaceChildren(...complaint(error, draw).filter(Boolean));
     }
   };
+  const question = wordOf("Delete this {item}?", { item: inSentenceOf(page.item) });
   const remove = () =>
-    ask(`Delete this ${page.item.toLowerCase()}?`, [], "Delete", async () => {
+    ask(question, [], wordOf("Delete"), async () => {
       await change("DELETE", path);
-      say("Deleted");
+      say(wordOf("Deleted"));
       history.replaceState(null, "", addressOf(page));
     });
   // Only what the state allows is offered. The application decides all the same.
@@ -228,7 +239,7 @@ const drawItem = async (page, id) => {
     ]),
   );
   const facts = [
-    ...(has(page, "list") ? [] : [listOfFacts([["Id", id]])]),
+    ...(has(page, "list") ? [] : [listOfFacts([[wordOf("Id"), id]])]),
     ...groups.map(([title, shown]) =>
       title === undefined ? listOfFacts(shown) : element("section", {}, element("h2", {}, title), listOfFacts(shown)),
     ),
@@ -236,7 +247,11 @@ const drawItem = async (page, id) => {
   return [
     top(
       page.item,
-      element("a", { href: addressOf(page) }, has(page, "list") ? "Back to the list" : "Open another one"),
+      element(
+        "a",
+        { href: addressOf(page) },
+        has(page, "list") ? wordOf("Back to the list") : wordOf("Open another one"),
+      ),
     ),
     ...facts,
     editable.length > 0 &&
@@ -246,12 +261,14 @@ const drawItem = async (page, id) => {
         sections: page.sections,
         beside,
         values: item,
-        verb: "Save",
+        verb: wordOf("Save"),
         renew: draw,
         submit: async (values) => {
-          if (!canKeep) throw new Refused("This browser would round the long numbers here. Please update it to save.");
+          if (!canKeep) {
+            throw new Refused(wordOf("This browser would round the long numbers here. Please update it to save."));
+          }
           await change("PUT", path, { ...kept, ...values });
-          say("Saved");
+          say(wordOf("Saved"));
           await draw();
         },
       })),
@@ -260,7 +277,7 @@ const drawItem = async (page, id) => {
       "div",
       { class: "tools" },
       actions.map((action) => element("button", { class: "main", onclick: () => start(action) }, action.label)),
-      has(page, "delete") && element("button", { onclick: remove }, "Delete"),
+      has(page, "delete") && element("button", { onclick: remove }, wordOf("Delete")),
     ),
   ];
 };
@@ -272,11 +289,12 @@ const signOut = async () => {
 };
 const drawPerson = () =>
   who.name
-    ? [element("span", {}, who.name), who.signIn && element("button", { onclick: signOut }, "Sign out")]
+    ? [element("span", {}, who.name), who.signIn && element("button", { onclick: signOut }, wordOf("Sign out"))]
     : [signIn()];
 
 const notForThisPerson = () =>
-  who.name ? new Refused(`There is nothing here for ${who.name}`) : new Refused("Sign in first", [], 401);
+  who.name ? new Refused(wordOf("There is nothing here for {name}", { name: who.name }))
+    : new Refused(wordOf("Sign in first"), [], 401);
 
 const pageAt = (address) =>
   app.pages
@@ -308,7 +326,7 @@ async function draw() {
   } catch (error) {
     if (!(error instanceof Refused)) throw error;
     drawn = [
-      top(page.title, shownPages.includes(page) && element("a", { href: addressOf(page) }, "Back")),
+      top(page.title, shownPages.includes(page) && element("a", { href: addressOf(page) }, wordOf("Back"))),
       element("p", { class: "problem", role: "alert" }, complaint(error)),
     ];
   }

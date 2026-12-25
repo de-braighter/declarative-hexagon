@@ -27,9 +27,12 @@ If the contract declares `ETag` and `If-Match`, the page sends back the version 
 The weave file names a second file with `ui: ui.yaml`. It follows the same idea: an empty entry means that everything is default, and only the difference is written.
 
 ```yaml
-title: Purchasing
+title: Einkauf
+language: de-CH
+words: { Save: Speichern, New: Neu, "New: {item}": "Neu: {item}", "Yes": Ja, "No": Nein }
 pages:
   /orders:
+    item: Bestellung
     list: [title, customerId, amount, status]
     sections:
       - { title: Order, fields: [title, customerId, amount, status] }
@@ -46,6 +49,9 @@ pages:
 | Entry | Meaning |
 | :--- | :--- |
 | `title` | The name of the application or of a page |
+| `item` | The words for one item of a page. Default: the name of the resource |
+| `language` | The language of the page's words, as a tag such as `de-CH`. Default: English |
+| `words` | The page's own words in other words, by their English words, such as `Save: Speichern`. The [schema](../schema/ui.schema.json) names every word there is. A `{name}` stands for what the page puts in; a word may leave it out, but name no other. In YAML, `Yes` and `No` must stand in quotes, or they become true and false. The application's own answers, such as its problems, keep their words |
 | `pages` | The resources in the order of the menu. What is not named follows after them |
 | `list` | The properties that the list shows, in this order |
 | `label` | The words for a field, an input or an action |
@@ -92,5 +98,5 @@ The browser gets a view that is made for it, not the files. Tables, columns, hoo
 - The page speaks English. The words of fields, actions and titles can be in any language.
 - It has fields for text, numbers, yes or no, dates and choices, and for lists of objects that hold only these. Any other list or object inside an item is shown, but cannot be entered. The page sends it back as it was when somebody saves the item, and a page of your own has to do the same. That holds for a field too that nobody has changed. Only what the contract no longer knows inside a closed entry (`additionalProperties: false`) is left out, because the application would refuse it.
 - Long numbers stay exact, whether they were there or somebody types them. A browser from before 2025 would round them, so the page saves no item there that holds one.
-- `ui.yaml` knows sections, tones and conditions of display, but no free layout and no condition that decides anything. An application that needs more has outgrown this page and brings its own.
+- `ui.yaml` knows the words of the page, sections, tones and conditions of display, but no free layout and no condition that decides anything. An application that needs more has outgrown this page and brings its own.
 - The slim Spring application serves the page if the module is on its classpath. The readable code has none; the generator reports `ui` in the weave file.

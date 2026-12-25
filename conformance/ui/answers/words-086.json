@@ -1,0 +1,4 @@
+{
+  "files" : [ "/ui/", "/ui/app.json", "/ui/fields.js", "/ui/layout.js", "/ui/person.json", "/ui/ui.css", "/ui/ui.js", "/ui/words.js" ],
+  "problems" : [ "ui: words: 'Id' names {total}, which the page does not put in", "ui: words: 'Nothing here yet.' names {name}, which the page does not put in", "ui: words: 'Delete' names {total}, which the page does not put in" ]
+}

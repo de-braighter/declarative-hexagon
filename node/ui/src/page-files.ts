@@ -37,6 +37,7 @@ const OWN_FILES: readonly (readonly [string, string, string])[] = [
   ["ui.js", "ui.js", "text/javascript; charset=utf-8"],
   ["fields.js", "fields.js", "text/javascript; charset=utf-8"],
   ["layout.js", "layout.js", "text/javascript; charset=utf-8"],
+  ["words.js", "words.js", "text/javascript; charset=utf-8"],
 ];
 
 /** The page that this project draws. */

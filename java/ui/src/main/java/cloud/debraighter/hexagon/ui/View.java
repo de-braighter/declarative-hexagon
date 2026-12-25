@@ -34,17 +34,20 @@ final class View {
   private final JsonNode differences;
   private final List<String> problems;
   private final Layout layout;
+  private final Words words;
 
   View(Declarations declarations, JsonNode differences, List<String> problems) {
     this.declarations = declarations;
     this.differences = differences;
     this.problems = problems;
     this.layout = new Layout(problems);
+    this.words = new Words(differences);
   }
 
   ObjectNode draw() {
     ObjectNode view = JsonNodeFactory.instance.objectNode();
     view.put("title", differences.path("title").asText(declarations.title()));
+    words.put(view, differences, problems);
     Set<String> paths = new LinkedHashSet<>();
     differences.path("pages").fieldNames().forEachRemaining(path -> {
       if (resource(path) == null) problems.add("ui: pages: the contract has no resource " + path);
@@ -67,7 +70,7 @@ final class View {
     page.put("path", resource.path());
     String last = resource.path().substring(resource.path().lastIndexOf('/') + 1);
     page.put("title", own.path("title").asText(words(last)));
-    page.put("item", words(resource.name()));
+    page.put("item", own.path("item").asText(words(resource.name())));
     page.put("state", resource.state());
     ArrayNode operations = page.putArray("operations");
     resource.operations().stream().filter(operation -> !operation.action).forEach(o -> operations.add(o.segment()));
@@ -92,8 +95,8 @@ final class View {
       // A parameter named like a property looks like it.
       JsonNode mine = properties.containsKey(name) ? own.path("fields").path(name) : null;
       ObjectNode shown = field(where, name, (ObjectNode) parameter.path("schema"), mine);
-      if (name.equals(SearchParameters.TEXT)) shown.put("label", "Search");
-      if (name.equals(SearchParameters.SORT)) shown.put("label", "Sort by");
+      if (name.equals(SearchParameters.TEXT)) shown.put("label", words.of("Search"));
+      if (name.equals(SearchParameters.SORT)) shown.put("label", words.of("Sort by"));
       search.add(shown.put("required", parameter.path("required").asBoolean()));
     });
     if (resource.parameters().keySet().containsAll(PAGING)) {
