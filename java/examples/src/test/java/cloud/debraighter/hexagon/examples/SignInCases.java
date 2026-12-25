@@ -152,9 +152,21 @@ final class SignInCases {
     return held.replace(String.valueOf(URI.create(provider.application).getPort()), "{port}");
   }
 
+  /**
+   * Below the range from which the system hands out a port to whoever asks for any, so that no other program of the
+   * run takes it between this check and the start of the application, and never twice to cases that run at once.
+   */
+  private static final java.util.concurrent.atomic.AtomicInteger NEXT_PORT =
+      new java.util.concurrent.atomic.AtomicInteger(20_000 + (int) (ProcessHandle.current().pid() % 1_000) * 10);
+
   private static int freePort() throws IOException {
-    try (ServerSocket free = new ServerSocket(0)) {
-      return free.getLocalPort();
+    while (true) {
+      int port = NEXT_PORT.getAndIncrement();
+      try (ServerSocket free = new ServerSocket(port)) {
+        return free.getLocalPort();
+      } catch (IOException taken) {
+        // Another program holds it; the next one may be free.
+      }
     }
   }
 }
