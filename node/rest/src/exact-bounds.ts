@@ -9,7 +9,13 @@ import {
   SchemaType,
   typeOf,
 } from "@de-braighter/hexagon-core";
-import { decimalOrderOf, isMultipleText, isWholeText, numberTextAt } from "@de-braighter/hexagon-flow";
+import {
+  decimalOrderOf,
+  isMultipleText,
+  isWholeText,
+  numberTextAt,
+  truncatedTextOf,
+} from "@de-braighter/hexagon-flow";
 import type { Mistake } from "./mistake.ts";
 import { pointerOf } from "./pointer.ts";
 
@@ -36,10 +42,19 @@ type NumberBound = (typeof NumberBound)[keyof typeof NumberBound];
 const LEAST_LONG = String(-(2n ** 63n));
 const MOST_LONG = String(2n ** 63n - 1n);
 
-/** A bound of a property: its keyword and the exact text of its number. */
+/**
+ * How a bound judges a number that is not whole. Of an integer property, the Java build's validator cuts it toward
+ * zero against a bound that is a long, so 50.5 passes a maximum of 50, and its range of a long judges only a whole
+ * number; the type alone then refuses the number.
+ */
+const OfDecimal = { exact: "exact", truncated: "truncated", skipped: "skipped" } as const;
+type OfDecimal = (typeof OfDecimal)[keyof typeof OfDecimal];
+
+/** A bound of a property: its keyword, the exact text of its number and how it judges a decimal. */
 interface Bound {
   readonly keyword: NumberBound | typeof WHOLE;
   readonly text: string;
+  readonly ofDecimal: OfDecimal;
 }
 
 /** The schema of a property without the bounds of a number, which ajv would judge on doubles. */
@@ -70,17 +85,34 @@ const boundsOf = (property: JsonObject): readonly Bound[] => {
     .map(([name, value]) => ({
       keyword: name as NumberBound,
       text: numberTextAt(property, name, value as number),
+      ofDecimal: OfDecimal.exact,
     })); // checked by isBound and typeof
   if (typeOf(property) !== SchemaType.integer) {
     return written;
   }
+  if (mayBeDecimal(property)) {
+    return [...written, ...longBoundsOf(written, OfDecimal.exact)];
+  }
   return [
-    ...(mayBeDecimal(property) ? [] : [{ keyword: WHOLE, text: SchemaType.integer } as const]),
-    ...written,
-    ...(written.some(isLower) ? [] : [{ keyword: NumberBound.minimum, text: LEAST_LONG }]),
-    ...(written.some(isUpper) ? [] : [{ keyword: NumberBound.maximum, text: MOST_LONG }]),
+    { keyword: WHOLE, text: SchemaType.integer, ofDecimal: OfDecimal.exact },
+    ...written.map(asIntegerBound),
+    ...longBoundsOf(written, OfDecimal.skipped),
   ];
 };
+
+const longBoundsOf = (written: readonly Bound[], ofDecimal: OfDecimal): readonly Bound[] => [
+  ...(written.some(isLower) ? [] : [{ keyword: NumberBound.minimum, text: LEAST_LONG, ofDecimal }]),
+  ...(written.some(isUpper) ? [] : [{ keyword: NumberBound.maximum, text: MOST_LONG, ofDecimal }]),
+];
+
+/** A bound of an integer property that is a long, which the Java build's validator judges on the cut number. */
+const asIntegerBound = (bound: Bound): Bound =>
+  bound.keyword !== NumberBound.multipleOf && isWholeText(bound.text) && isLong(bound.text)
+    ? { ...bound, ofDecimal: OfDecimal.truncated }
+    : bound;
+
+const isLong = (text: string): boolean =>
+  decimalOrderOf(text, LEAST_LONG) >= 0 && decimalOrderOf(text, MOST_LONG) <= 0;
 
 /** The mistakes of the numbers of an item against the bounds of their properties, in the words of the Java build. */
 export const boundMistakesOf = (
@@ -100,10 +132,15 @@ export const boundMistakesOf = (
       : [],
   );
 
-const isWithin = (text: string, bound: Bound): boolean => {
+const isWithin = (given: string, bound: Bound): boolean => {
   if (bound.keyword === WHOLE) {
-    return isWholeText(text) || !Number.isInteger(Number(text));
+    return isWholeText(given) || !Number.isInteger(Number(given));
   }
+  if (bound.ofDecimal === OfDecimal.skipped && !isWholeText(given)) {
+    return true;
+  }
+  const text =
+    bound.ofDecimal === OfDecimal.truncated && !isWholeText(given) ? truncatedTextOf(given) : given;
   const order = decimalOrderOf(text, bound.text);
   switch (bound.keyword) {
     case NumberBound.minimum:

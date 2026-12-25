@@ -33,12 +33,20 @@ import org.junit.jupiter.api.DynamicTest;
 final class HttpCases {
   /** Starts the application of a weave file and gives its address; closing it stops the application. */
   interface Starter {
-    /** @param persons the file of the invented persons who may sign in, or null for an application without */
-    Started start(Path weave, Path persons) throws Exception;
+    /**
+     * @param persons the file of the invented persons who may sign in, or null for an application without
+     * @param mcp whether agents may come in at /mcp
+     */
+    Started start(Path weave, Path persons, boolean mcp) throws Exception;
   }
 
   interface Started extends AutoCloseable {
     URI uri();
+
+    /** Where invented persons begin, such as /sign-in?key=…, or null without them. */
+    default String start() {
+      return null;
+    }
   }
 
   static final Path ROOT = Path.of("../..").toAbsolutePath().normalize();
@@ -87,11 +95,13 @@ final class HttpCases {
   private static JsonNode answersOf(Starter starter, JsonNode testCase) throws Exception {
     Path weave = ROOT.resolve(testCase.path("weave").asText());
     Path persons = testCase.has("persons") ? ROOT.resolve(testCase.path("persons").asText()) : null;
-    if (testCase.path("refused").asBoolean(false)) return refusalOf(starter, weave, persons);
+    boolean mcp = testCase.path("mcp").asBoolean(false);
+    if (testCase.path("refused").asBoolean(false)) return refusalOf(starter, weave, persons, mcp);
     ArrayNode answers = JSON.createArrayNode();
-    try (Started started = starter.start(weave, persons)) {
+    try (Started started = starter.start(weave, persons, mcp)) {
       List<String> ids = new ArrayList<>();
-      for (JsonNode request : testCase.path("requests")) answers.add(answerOf(started.uri(), request, ids));
+      String key = started.start() == null ? "" : started.start().replaceFirst(".*key=", "");
+      for (JsonNode request : testCase.path("requests")) answers.add(answerOf(started.uri(), withKey(request, key), ids));
     }
     return answers;
   }
@@ -102,8 +112,8 @@ final class HttpCases {
    * A file that keeps the start from reading it is named in one line that begins with its path, which is cut to
    * the path in the repository.
    */
-  private static JsonNode refusalOf(Starter starter, Path weave, Path persons) throws Exception {
-    try (Started started = starter.start(weave, persons)) {
+  private static JsonNode refusalOf(Starter starter, Path weave, Path persons, boolean mcp) throws Exception {
+    try (Started started = starter.start(weave, persons, mcp)) {
       return JSON.createObjectNode().put(REFUSED, "the application started");
     } catch (IOException | RuntimeException refusal) {
       ArrayNode problems = JSON.createObjectNode().putArray(REFUSED);
@@ -116,6 +126,15 @@ final class HttpCases {
       }
       return JSON.createObjectNode().set(REFUSED, problems);
     }
+  }
+
+  /** {key} in a header stands for the key of the invented persons, which differs per start. */
+  private static JsonNode withKey(JsonNode request, String key) {
+    if (!request.has("headers")) return request;
+    ObjectNode copy = request.deepCopy();
+    ObjectNode headers = copy.putObject("headers");
+    request.path("headers").properties().forEach(header -> headers.put(header.getKey(), header.getValue().asText().replace("{key}", key)));
+    return copy;
   }
 
   private static ObjectNode answerOf(URI base, JsonNode request, List<String> ids) throws IOException, InterruptedException {
@@ -164,10 +183,21 @@ final class HttpCases {
     ObjectNode copy = answer.deepCopy();
     JsonNode body = JSON.readTree(copy.path("body").asText());
     if (body instanceof ObjectNode problem && problem.has("detail")) {
-      problem.remove("detail");
-      problem.path("errors").forEach(error -> ((ObjectNode) error).remove("message"));
+      withoutWords(problem);
       copy.set("body", problem);
     }
+    // An agent hears the problem twice, as text and as structured content; the structured one is compared.
+    if (body instanceof ObjectNode said && said.path("result").path("structuredContent") instanceof ObjectNode problem
+        && problem.has("detail")) {
+      withoutWords(problem);
+      ((ObjectNode) said.get("result")).remove("content");
+      copy.set("body", said);
+    }
     return copy;
+  }
+
+  private static void withoutWords(ObjectNode problem) {
+    problem.remove("detail");
+    problem.path("errors").forEach(error -> ((ObjectNode) error).remove("message"));
   }
 }

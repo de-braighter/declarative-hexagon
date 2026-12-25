@@ -5,15 +5,9 @@ import {
   memberOf,
   membersOf,
   objectOfMembers,
-  SchemaType,
-  typeOf,
   withMember,
 } from "@de-braighter/hexagon-core";
 import { withoutBoundsOf } from "./exact-bounds.ts";
-
-/** The range of a long of Java. A JavaScript number holds the lower end exactly and the upper one as 2^63. */
-const LEAST_LONG = -(2 ** 63);
-const MOST_LONG = 2 ** 63 - 1;
 
 /**
  * The schema of an item or of an input as it applies to requests: a required read-only property is required in
@@ -47,7 +41,10 @@ const requiredNamesOf = (schema: JsonObject): readonly string[] => {
   return Array.isArray(required) ? required.filter((name): name is string => typeof name === "string") : [];
 };
 
-/** The schema of the search parameters, with the components of the contract for its references. */
+/**
+ * The schema of the search parameters, with the components of the contract for its references. The bounds of a number,
+ * those of a long of Java included, are judged on every digit beside it, as for a body.
+ */
 export const parameterSchemaOf = (
   parameters: ReadonlyMap<string, JsonObject>,
   components: Json | undefined,
@@ -55,7 +52,7 @@ export const parameterSchemaOf = (
   const properties = objectOfMembers(
     [...parameters].map(([name, parameter]) => {
       const schema = memberOf(parameter, "schema");
-      return [name, isObject(schema) ? within64BitsOf(schema) : (schema ?? null)] as const;
+      return [name, isObject(schema) ? withoutBoundsOf(schema) : (schema ?? null)] as const;
     }),
   );
   return objectOfMembers(
@@ -66,16 +63,4 @@ export const parameterSchemaOf = (
           ["components", components],
         ],
   );
-};
-
-/** Larger integers would be valid JSON, but no layer below could handle them. */
-const within64BitsOf = (property: Json): Json => {
-  if (!isObject(property) || typeOf(property) !== SchemaType.integer) {
-    return property;
-  }
-  const withLeast =
-    memberOf(property, "minimum") === undefined ? withMember(property, "minimum", LEAST_LONG) : property;
-  return memberOf(withLeast, "maximum") === undefined
-    ? withMember(withLeast, "maximum", MOST_LONG)
-    : withLeast;
 };

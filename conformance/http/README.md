@@ -9,10 +9,11 @@ Every build must answer the same requests to a woven resource with the same stat
 
 - `method`, `path`, and optionally `headers` and `body`, a text sent as UTF-8, so a case can send what is no JSON. With `"hex": true` the body is bytes in hex, which need not be UTF-8.
 - `raw` instead holds the whole request as text, written to a socket byte by byte, for what Java's HTTP client refuses to send, such as two Host headers or a target in absolute form. `{host}` stands for the host and port of the application.
-- `persons` names a file of invented persons, as `--persons` gives it to the start, so the application has a sign-in.
+- `persons` names a file of invented persons, as `--persons` gives it to the start, so the application has a sign-in. `{key}` in a header stands for the key that the start prints.
+- `"mcp": true` starts the application with the door for agents at `/mcp`, as `--mcp` does in Node.js.
 - A case with `"refused": true` sends nothing: the application must not start. Its answer names the problems of the start, sorted, without the path of the weave file. A file that the start cannot take, such as a file of persons, is named by its path in the repository.
 - `{n}` in a path stands for the id of the answer of the n-th request that answered 201, counted from 1. Ids are chosen by the server, so in a recorded body each id is written as `{n}` too.
-- `"words": false` leaves out the words of a problem, `detail` and each `errors[].message`, and compares only the status, the property, its place `at` and the form. Two validators of JSON Schema word a mistake differently. Without it, every word must agree.
+- `"words": false` leaves out the words of a problem, `detail` and each `errors[].message`, and compares only the status, the property, its place `at` and the form. Two validators of JSON Schema word a mistake differently. In an answer of the door for agents it is the structured content that is compared, and its text, which repeats it, is left out. Without it, every word must agree.
 - Where two rows tie in the order of a list, their order depends on their ids, which differ per run; a case must then sort, page or limit so that no tie shows.
 
 ## What the cases hold
@@ -21,6 +22,7 @@ The fixture `fixtures/notes/` declares one resource with a text, an integer, a d
 The cases hold CRUD, read-only members, the order of members, mistakes of the schema, the place of each mistake, bodies that are no JSON object, numbers at Jackson's limit of 1000 digits and beyond a long, methods and `Allow`, paths with escapes, the decoding of a query as `java.net.URLDecoder` reads it, filters, search, sort and paging, the check of the origin, and texts with controls, emoji and lone surrogates.
 The fixture `fixtures/actions/` declares actions guarded by If-Match, with a required and an optional input, and rules before a create and an update, with and without a refusal; the case `actions` moves an item through its states and tries each answer on the way.
 The cases `pages…` ask for the page under `/ui/`: its files, a method that a page does not take, the way to `/ui/` from `/ui`, paths beside a file, and `person.json` without a sign-in, with one and with actions. The fixtures `fixtures/pages/` hold starts that are refused for the page: a resource at `/ui`, a part at `/ui`, a part that names a `ui.yaml`, and a `ui.yaml` that names a resource the contract lacks. A resource below `/ui`, such as `/ui/panels`, takes no file of the page, so the application starts. The fixture `fixtures/pages/hidden/` hides one call, one action and a whole path, which `person.json` leaves out.
+The cases `mcp-…`, which `mcp_cases.py` writes, ask the door for agents: messages that are no JSON or no JSON-RPC, the headers of MCP and its versions, the arguments of each kind of tool, numbers as list parameters, methods other than POST, and the header Authorization of an agent in many forms. `fixtures/mcp/taken/` puts a resource at `/mcp`, so the start with the door is refused.
 The fixture `fixtures/formats/` names one property per format of a string; `formats_cases.py` writes it and 545 probes, one case `formats-<property>` per format, each probe chosen to try one branch of the Java code that judges it.
 
 ## Answers that the cases settled
@@ -29,7 +31,7 @@ The fixture `fixtures/formats/` names one property per format of a string; `form
 
 - A body that is no UTF-8 is no JSON, whatever charset its type names: both builds answer 400. Before, Java took the overlong C0 AF as a slash and made F4 90 80 80 into two lone surrogates.
 - A number whose exponent no int holds, such as `1e9999999999`, is no JSON either, as one of more than 1000 digits is. Before, Java answered 500.
-- The bounds of a number, `minimum`, `maximum`, the exclusive ones and `multipleOf`, are judged on every digit, so `-1e-400` is below a minimum of 0, and an integer has the bounds of a long where the contract sets none.
+- The bounds of a number, `minimum`, `maximum`, the exclusive ones and `multipleOf`, are judged on every digit, so `-1e-400` is below a minimum of 0, and an integer has the bounds of a long where the contract sets none. A decimal given for an integer is refused for its type; against a bound that is a long it is cut toward zero first, as networknt does, so `50.0000000000000000001` names no maximum of 50. This holds for the parameters of a list too, also asked by an agent.
 - A whole number that no double holds, such as `9007199254740993.0` or a bound of 9223372036854775807, keeps every digit in both builds.
 - A target that java.net.URI refuses gets the JDK's own page of HTML, and so does a request with two Host headers, or one of HTTP/1.1 without any.
 - Every format judges as networknt 1.5.9 does, through the code it calls: ethlo ITU 1.14.0 for `date-time`, `java.net.URI` for `uri` and `uri-reference`, and Apache's `EmailValidator` with its lists of top-level domains for `email`. So `2016-12-31T23:59:60` is a date-time without an offset, `2024-02-29T10:00:00Zxyz` is one too, `a@b.c` is no email, and `http://` is a URI. The Node.js build ports that code in `node/rest/src/formats/`, and `node/rest/test/formats.test.ts` judges the probes there too.
@@ -47,6 +49,12 @@ The fixture `fixtures/formats/` names one property per format of a string; `form
 - A part that names a `ui.yaml` is told that only the whole application has pages, beside the other problems of its file, as in Java.
 - A sign that stands alone of a pair of UTF-16 is written as `?` in the page where somebody chooses who to be, as Java's encoder of UTF-8 writes it.
 - The roles of a person keep the order of the file in the page where somebody chooses who to be. Before, Java ordered them by their hashes.
+
+- A tab in the value of a header is a space, as the JDK's server reads it, so `Bearer<tab>key.Sam` names Sam in both builds.
+- An action must not have the name of a CRUD operation, such as `create`: both builds refuse to start, since a hook and a tool of that name would mean two things. Before, Java took it and Node.js mixed the two.
+- A name of a member that holds more than 50,000 signs, or half of a pair of surrogates alone, such as `\ud800`, is no JSON, as Jackson 2.22 reads it, in a body of REST and to an agent. A lone surrogate in a value is read as it is.
+- The header Mcp-Name in Base64 is read as Java's `new String` of its bytes: a leading BOM stays, so it names no tool, and an encoded surrogate is one U+FFFD. The text beside the structured content holds a surrogate as it is, as `writeValueAsString` writes it, and the answer escapes it once.
+- To an agent, a message that is no UTF-8, or holds a number whose exponent no int holds, is no JSON: both builds answer -32700. Before, Java read UTF-16 as JSON and answered 500 to `1e9999999999`.
 
 ## What the cases leave out
 

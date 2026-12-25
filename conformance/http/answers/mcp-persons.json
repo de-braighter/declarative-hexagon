@@ -1,0 +1,167 @@
+[ {
+  "status" : 200,
+  "headers" : {
+    "Content-Type" : "application/json",
+    "Cache-Control" : "no-store"
+  },
+  "body" : "{\"jsonrpc\":\"2.0\",\"id\":1,\"result\":{\"tools\":[{\"name\":\"expenses_list\",\"description\":\"Lists the items of /expenses (Expense). What has no tool here does not exist, or this person may not do it.\",\"inputSchema\":{\"type\":\"object\",\"properties\":{},\"additionalProperties\":false},\"annotations\":{\"readOnlyHint\":true,\"openWorldHint\":false}},{\"name\":\"expenses_create\",\"description\":\"Creates a new item in /expenses (Expense).\",\"inputSchema\":{\"type\":\"object\",\"properties\":{\"values\":{\"type\":\"object\",\"required\":[\"title\",\"amount\"],\"properties\":{\"title\":{\"type\":\"string\",\"minLength\":1},\"amount\":{\"type\":\"number\",\"exclusiveMinimum\":0}},\"additionalProperties\":false}},\"required\":[\"values\"],\"additionalProperties\":false},\"annotations\":{\"readOnlyHint\":false,\"destructiveHint\":false,\"openWorldHint\":false}},{\"name\":\"expenses_read\",\"description\":\"Reads one item of /expenses (Expense).\",\"inputSchema\":{\"type\":\"object\",\"properties\":{\"id\":{\"type\":\"string\",\"minLength\":1}},\"required\":[\"id\"],\"additionalProperties\":false},\"annotations\":{\"readOnlyHint\":true,\"openWorldHint\":false}},{\"name\":\"expenses_update\",\"description\":\"Changes one item of /expenses (Expense). It replaces the whole item, so give every value that has to stay.\",\"inputSchema\":{\"type\":\"object\",\"properties\":{\"id\":{\"type\":\"string\",\"minLength\":1},\"values\":{\"type\":\"object\",\"required\":[\"title\",\"amount\"],\"properties\":{\"title\":{\"type\":\"string\",\"minLength\":1},\"amount\":{\"type\":\"number\",\"exclusiveMinimum\":0}},\"additionalProperties\":false}},\"required\":[\"id\",\"values\"],\"additionalProperties\":false},\"annotations\":{\"readOnlyHint\":false,\"destructiveHint\":true,\"idempotentHint\":true,\"openWorldHint\":false}},{\"name\":\"expenses_delete\",\"description\":\"Deletes one item of /expenses (Expense).\",\"inputSchema\":{\"type\":\"object\",\"properties\":{\"id\":{\"type\":\"string\",\"minLength\":1}},\"required\":[\"id\"],\"additionalProperties\":false},\"annotations\":{\"readOnlyHint\":false,\"destructiveHint\":true,\"idempotentHint\":true,\"openWorldHint\":false}},{\"name\":\"policies_list\",\"description\":\"Lists the items of /policies (Policy). What has no tool here does not exist, or this person may not do it.\",\"inputSchema\":{\"type\":\"object\",\"properties\":{},\"additionalProperties\":false},\"annotations\":{\"readOnlyHint\":true,\"openWorldHint\":false}},{\"name\":\"policies_read\",\"description\":\"Reads one item of /policies (Policy).\",\"inputSchema\":{\"type\":\"object\",\"properties\":{\"id\":{\"type\":\"string\",\"minLength\":1}},\"required\":[\"id\"],\"additionalProperties\":false},\"annotations\":{\"readOnlyHint\":true,\"openWorldHint\":false}}],\"ttlMs\":60000,\"cacheScope\":\"private\",\"resultType\":\"complete\",\"_meta\":{\"io.modelcontextprotocol/serverInfo\":{\"name\":\"declarative-hexagon\",\"version\":\"0.1.0\"}}}}"
+}, {
+  "status" : 200,
+  "headers" : {
+    "Content-Type" : "application/json",
+    "Cache-Control" : "no-store"
+  },
+  "body" : "{\"jsonrpc\":\"2.0\",\"id\":1,\"result\":{\"tools\":[{\"name\":\"expenses_list\",\"description\":\"Lists the items of /expenses (Expense). What has no tool here does not exist, or this person may not do it.\",\"inputSchema\":{\"type\":\"object\",\"properties\":{},\"additionalProperties\":false},\"annotations\":{\"readOnlyHint\":true,\"openWorldHint\":false}},{\"name\":\"expenses_create\",\"description\":\"Creates a new item in /expenses (Expense).\",\"inputSchema\":{\"type\":\"object\",\"properties\":{\"values\":{\"type\":\"object\",\"required\":[\"title\",\"amount\"],\"properties\":{\"title\":{\"type\":\"string\",\"minLength\":1},\"amount\":{\"type\":\"number\",\"exclusiveMinimum\":0}},\"additionalProperties\":false}},\"required\":[\"values\"],\"additionalProperties\":false},\"annotations\":{\"readOnlyHint\":false,\"destructiveHint\":false,\"openWorldHint\":false}},{\"name\":\"expenses_read\",\"description\":\"Reads one item of /expenses (Expense).\",\"inputSchema\":{\"type\":\"object\",\"properties\":{\"id\":{\"type\":\"string\",\"minLength\":1}},\"required\":[\"id\"],\"additionalProperties\":false},\"annotations\":{\"readOnlyHint\":true,\"openWorldHint\":false}},{\"name\":\"expenses_update\",\"description\":\"Changes one item of /expenses (Expense). It replaces the whole item, so give every value that has to stay.\",\"inputSchema\":{\"type\":\"object\",\"properties\":{\"id\":{\"type\":\"string\",\"minLength\":1},\"values\":{\"type\":\"object\",\"required\":[\"title\",\"amount\"],\"properties\":{\"title\":{\"type\":\"string\",\"minLength\":1},\"amount\":{\"type\":\"number\",\"exclusiveMinimum\":0}},\"additionalProperties\":false}},\"required\":[\"id\",\"values\"],\"additionalProperties\":false},\"annotations\":{\"readOnlyHint\":false,\"destructiveHint\":true,\"idempotentHint\":true,\"openWorldHint\":false}},{\"name\":\"expenses_delete\",\"description\":\"Deletes one item of /expenses (Expense).\",\"inputSchema\":{\"type\":\"object\",\"properties\":{\"id\":{\"type\":\"string\",\"minLength\":1}},\"required\":[\"id\"],\"additionalProperties\":false},\"annotations\":{\"readOnlyHint\":false,\"destructiveHint\":true,\"idempotentHint\":true,\"openWorldHint\":false}},{\"name\":\"policies_list\",\"description\":\"Lists the items of /policies (Policy). What has no tool here does not exist, or this person may not do it.\",\"inputSchema\":{\"type\":\"object\",\"properties\":{},\"additionalProperties\":false},\"annotations\":{\"readOnlyHint\":true,\"openWorldHint\":false}},{\"name\":\"policies_read\",\"description\":\"Reads one item of /policies (Policy).\",\"inputSchema\":{\"type\":\"object\",\"properties\":{\"id\":{\"type\":\"string\",\"minLength\":1}},\"required\":[\"id\"],\"additionalProperties\":false},\"annotations\":{\"readOnlyHint\":true,\"openWorldHint\":false}}],\"ttlMs\":60000,\"cacheScope\":\"private\",\"resultType\":\"complete\",\"_meta\":{\"io.modelcontextprotocol/serverInfo\":{\"name\":\"declarative-hexagon\",\"version\":\"0.1.0\"}}}}"
+}, {
+  "status" : 200,
+  "headers" : {
+    "Content-Type" : "application/json",
+    "Cache-Control" : "no-store"
+  },
+  "body" : "{\"jsonrpc\":\"2.0\",\"id\":1,\"result\":{\"tools\":[{\"name\":\"expenses_list\",\"description\":\"Lists the items of /expenses (Expense). What has no tool here does not exist, or this person may not do it.\",\"inputSchema\":{\"type\":\"object\",\"properties\":{},\"additionalProperties\":false},\"annotations\":{\"readOnlyHint\":true,\"openWorldHint\":false}},{\"name\":\"expenses_create\",\"description\":\"Creates a new item in /expenses (Expense).\",\"inputSchema\":{\"type\":\"object\",\"properties\":{\"values\":{\"type\":\"object\",\"required\":[\"title\",\"amount\"],\"properties\":{\"title\":{\"type\":\"string\",\"minLength\":1},\"amount\":{\"type\":\"number\",\"exclusiveMinimum\":0}},\"additionalProperties\":false}},\"required\":[\"values\"],\"additionalProperties\":false},\"annotations\":{\"readOnlyHint\":false,\"destructiveHint\":false,\"openWorldHint\":false}},{\"name\":\"expenses_read\",\"description\":\"Reads one item of /expenses (Expense).\",\"inputSchema\":{\"type\":\"object\",\"properties\":{\"id\":{\"type\":\"string\",\"minLength\":1}},\"required\":[\"id\"],\"additionalProperties\":false},\"annotations\":{\"readOnlyHint\":true,\"openWorldHint\":false}},{\"name\":\"expenses_update\",\"description\":\"Changes one item of /expenses (Expense). It replaces the whole item, so give every value that has to stay.\",\"inputSchema\":{\"type\":\"object\",\"properties\":{\"id\":{\"type\":\"string\",\"minLength\":1},\"values\":{\"type\":\"object\",\"required\":[\"title\",\"amount\"],\"properties\":{\"title\":{\"type\":\"string\",\"minLength\":1},\"amount\":{\"type\":\"number\",\"exclusiveMinimum\":0}},\"additionalProperties\":false}},\"required\":[\"id\",\"values\"],\"additionalProperties\":false},\"annotations\":{\"readOnlyHint\":false,\"destructiveHint\":true,\"idempotentHint\":true,\"openWorldHint\":false}},{\"name\":\"expenses_delete\",\"description\":\"Deletes one item of /expenses (Expense).\",\"inputSchema\":{\"type\":\"object\",\"properties\":{\"id\":{\"type\":\"string\",\"minLength\":1}},\"required\":[\"id\"],\"additionalProperties\":false},\"annotations\":{\"readOnlyHint\":false,\"destructiveHint\":true,\"idempotentHint\":true,\"openWorldHint\":false}},{\"name\":\"policies_list\",\"description\":\"Lists the items of /policies (Policy). What has no tool here does not exist, or this person may not do it.\",\"inputSchema\":{\"type\":\"object\",\"properties\":{},\"additionalProperties\":false},\"annotations\":{\"readOnlyHint\":true,\"openWorldHint\":false}},{\"name\":\"policies_read\",\"description\":\"Reads one item of /policies (Policy).\",\"inputSchema\":{\"type\":\"object\",\"properties\":{\"id\":{\"type\":\"string\",\"minLength\":1}},\"required\":[\"id\"],\"additionalProperties\":false},\"annotations\":{\"readOnlyHint\":true,\"openWorldHint\":false}}],\"ttlMs\":60000,\"cacheScope\":\"private\",\"resultType\":\"complete\",\"_meta\":{\"io.modelcontextprotocol/serverInfo\":{\"name\":\"declarative-hexagon\",\"version\":\"0.1.0\"}}}}"
+}, {
+  "status" : 200,
+  "headers" : {
+    "Content-Type" : "application/json",
+    "Cache-Control" : "no-store"
+  },
+  "body" : "{\"jsonrpc\":\"2.0\",\"id\":1,\"result\":{\"tools\":[{\"name\":\"expenses_list\",\"description\":\"Lists the items of /expenses (Expense). What has no tool here does not exist, or this person may not do it.\",\"inputSchema\":{\"type\":\"object\",\"properties\":{},\"additionalProperties\":false},\"annotations\":{\"readOnlyHint\":true,\"openWorldHint\":false}},{\"name\":\"expenses_create\",\"description\":\"Creates a new item in /expenses (Expense).\",\"inputSchema\":{\"type\":\"object\",\"properties\":{\"values\":{\"type\":\"object\",\"required\":[\"title\",\"amount\"],\"properties\":{\"title\":{\"type\":\"string\",\"minLength\":1},\"amount\":{\"type\":\"number\",\"exclusiveMinimum\":0}},\"additionalProperties\":false}},\"required\":[\"values\"],\"additionalProperties\":false},\"annotations\":{\"readOnlyHint\":false,\"destructiveHint\":false,\"openWorldHint\":false}},{\"name\":\"expenses_read\",\"description\":\"Reads one item of /expenses (Expense).\",\"inputSchema\":{\"type\":\"object\",\"properties\":{\"id\":{\"type\":\"string\",\"minLength\":1}},\"required\":[\"id\"],\"additionalProperties\":false},\"annotations\":{\"readOnlyHint\":true,\"openWorldHint\":false}},{\"name\":\"expenses_update\",\"description\":\"Changes one item of /expenses (Expense). It replaces the whole item, so give every value that has to stay.\",\"inputSchema\":{\"type\":\"object\",\"properties\":{\"id\":{\"type\":\"string\",\"minLength\":1},\"values\":{\"type\":\"object\",\"required\":[\"title\",\"amount\"],\"properties\":{\"title\":{\"type\":\"string\",\"minLength\":1},\"amount\":{\"type\":\"number\",\"exclusiveMinimum\":0}},\"additionalProperties\":false}},\"required\":[\"id\",\"values\"],\"additionalProperties\":false},\"annotations\":{\"readOnlyHint\":false,\"destructiveHint\":true,\"idempotentHint\":true,\"openWorldHint\":false}},{\"name\":\"expenses_delete\",\"description\":\"Deletes one item of /expenses (Expense).\",\"inputSchema\":{\"type\":\"object\",\"properties\":{\"id\":{\"type\":\"string\",\"minLength\":1}},\"required\":[\"id\"],\"additionalProperties\":false},\"annotations\":{\"readOnlyHint\":false,\"destructiveHint\":true,\"idempotentHint\":true,\"openWorldHint\":false}},{\"name\":\"policies_list\",\"description\":\"Lists the items of /policies (Policy). What has no tool here does not exist, or this person may not do it.\",\"inputSchema\":{\"type\":\"object\",\"properties\":{},\"additionalProperties\":false},\"annotations\":{\"readOnlyHint\":true,\"openWorldHint\":false}},{\"name\":\"policies_read\",\"description\":\"Reads one item of /policies (Policy).\",\"inputSchema\":{\"type\":\"object\",\"properties\":{\"id\":{\"type\":\"string\",\"minLength\":1}},\"required\":[\"id\"],\"additionalProperties\":false},\"annotations\":{\"readOnlyHint\":true,\"openWorldHint\":false}}],\"ttlMs\":60000,\"cacheScope\":\"private\",\"resultType\":\"complete\",\"_meta\":{\"io.modelcontextprotocol/serverInfo\":{\"name\":\"declarative-hexagon\",\"version\":\"0.1.0\"}}}}"
+}, {
+  "status" : 200,
+  "headers" : {
+    "Content-Type" : "application/json",
+    "Cache-Control" : "no-store"
+  },
+  "body" : "{\"jsonrpc\":\"2.0\",\"id\":1,\"result\":{\"tools\":[{\"name\":\"expenses_list\",\"description\":\"Lists the items of /expenses (Expense). What has no tool here does not exist, or this person may not do it.\",\"inputSchema\":{\"type\":\"object\",\"properties\":{},\"additionalProperties\":false},\"annotations\":{\"readOnlyHint\":true,\"openWorldHint\":false}},{\"name\":\"expenses_create\",\"description\":\"Creates a new item in /expenses (Expense).\",\"inputSchema\":{\"type\":\"object\",\"properties\":{\"values\":{\"type\":\"object\",\"required\":[\"title\",\"amount\"],\"properties\":{\"title\":{\"type\":\"string\",\"minLength\":1},\"amount\":{\"type\":\"number\",\"exclusiveMinimum\":0}},\"additionalProperties\":false}},\"required\":[\"values\"],\"additionalProperties\":false},\"annotations\":{\"readOnlyHint\":false,\"destructiveHint\":false,\"openWorldHint\":false}},{\"name\":\"expenses_read\",\"description\":\"Reads one item of /expenses (Expense).\",\"inputSchema\":{\"type\":\"object\",\"properties\":{\"id\":{\"type\":\"string\",\"minLength\":1}},\"required\":[\"id\"],\"additionalProperties\":false},\"annotations\":{\"readOnlyHint\":true,\"openWorldHint\":false}},{\"name\":\"expenses_update\",\"description\":\"Changes one item of /expenses (Expense). It replaces the whole item, so give every value that has to stay.\",\"inputSchema\":{\"type\":\"object\",\"properties\":{\"id\":{\"type\":\"string\",\"minLength\":1},\"values\":{\"type\":\"object\",\"required\":[\"title\",\"amount\"],\"properties\":{\"title\":{\"type\":\"string\",\"minLength\":1},\"amount\":{\"type\":\"number\",\"exclusiveMinimum\":0}},\"additionalProperties\":false}},\"required\":[\"id\",\"values\"],\"additionalProperties\":false},\"annotations\":{\"readOnlyHint\":false,\"destructiveHint\":true,\"idempotentHint\":true,\"openWorldHint\":false}},{\"name\":\"expenses_delete\",\"description\":\"Deletes one item of /expenses (Expense).\",\"inputSchema\":{\"type\":\"object\",\"properties\":{\"id\":{\"type\":\"string\",\"minLength\":1}},\"required\":[\"id\"],\"additionalProperties\":false},\"annotations\":{\"readOnlyHint\":false,\"destructiveHint\":true,\"idempotentHint\":true,\"openWorldHint\":false}},{\"name\":\"policies_list\",\"description\":\"Lists the items of /policies (Policy). What has no tool here does not exist, or this person may not do it.\",\"inputSchema\":{\"type\":\"object\",\"properties\":{},\"additionalProperties\":false},\"annotations\":{\"readOnlyHint\":true,\"openWorldHint\":false}},{\"name\":\"policies_read\",\"description\":\"Reads one item of /policies (Policy).\",\"inputSchema\":{\"type\":\"object\",\"properties\":{\"id\":{\"type\":\"string\",\"minLength\":1}},\"required\":[\"id\"],\"additionalProperties\":false},\"annotations\":{\"readOnlyHint\":true,\"openWorldHint\":false}}],\"ttlMs\":60000,\"cacheScope\":\"private\",\"resultType\":\"complete\",\"_meta\":{\"io.modelcontextprotocol/serverInfo\":{\"name\":\"declarative-hexagon\",\"version\":\"0.1.0\"}}}}"
+}, {
+  "status" : 200,
+  "headers" : {
+    "Content-Type" : "application/json",
+    "Cache-Control" : "no-store"
+  },
+  "body" : "{\"jsonrpc\":\"2.0\",\"id\":1,\"result\":{\"tools\":[{\"name\":\"expenses_list\",\"description\":\"Lists the items of /expenses (Expense). What has no tool here does not exist, or this person may not do it.\",\"inputSchema\":{\"type\":\"object\",\"properties\":{},\"additionalProperties\":false},\"annotations\":{\"readOnlyHint\":true,\"openWorldHint\":false}},{\"name\":\"expenses_create\",\"description\":\"Creates a new item in /expenses (Expense).\",\"inputSchema\":{\"type\":\"object\",\"properties\":{\"values\":{\"type\":\"object\",\"required\":[\"title\",\"amount\"],\"properties\":{\"title\":{\"type\":\"string\",\"minLength\":1},\"amount\":{\"type\":\"number\",\"exclusiveMinimum\":0}},\"additionalProperties\":false}},\"required\":[\"values\"],\"additionalProperties\":false},\"annotations\":{\"readOnlyHint\":false,\"destructiveHint\":false,\"openWorldHint\":false}},{\"name\":\"expenses_read\",\"description\":\"Reads one item of /expenses (Expense).\",\"inputSchema\":{\"type\":\"object\",\"properties\":{\"id\":{\"type\":\"string\",\"minLength\":1}},\"required\":[\"id\"],\"additionalProperties\":false},\"annotations\":{\"readOnlyHint\":true,\"openWorldHint\":false}},{\"name\":\"expenses_update\",\"description\":\"Changes one item of /expenses (Expense). It replaces the whole item, so give every value that has to stay.\",\"inputSchema\":{\"type\":\"object\",\"properties\":{\"id\":{\"type\":\"string\",\"minLength\":1},\"values\":{\"type\":\"object\",\"required\":[\"title\",\"amount\"],\"properties\":{\"title\":{\"type\":\"string\",\"minLength\":1},\"amount\":{\"type\":\"number\",\"exclusiveMinimum\":0}},\"additionalProperties\":false}},\"required\":[\"id\",\"values\"],\"additionalProperties\":false},\"annotations\":{\"readOnlyHint\":false,\"destructiveHint\":true,\"idempotentHint\":true,\"openWorldHint\":false}},{\"name\":\"expenses_delete\",\"description\":\"Deletes one item of /expenses (Expense).\",\"inputSchema\":{\"type\":\"object\",\"properties\":{\"id\":{\"type\":\"string\",\"minLength\":1}},\"required\":[\"id\"],\"additionalProperties\":false},\"annotations\":{\"readOnlyHint\":false,\"destructiveHint\":true,\"idempotentHint\":true,\"openWorldHint\":false}},{\"name\":\"policies_list\",\"description\":\"Lists the items of /policies (Policy). What has no tool here does not exist, or this person may not do it.\",\"inputSchema\":{\"type\":\"object\",\"properties\":{},\"additionalProperties\":false},\"annotations\":{\"readOnlyHint\":true,\"openWorldHint\":false}},{\"name\":\"policies_read\",\"description\":\"Reads one item of /policies (Policy).\",\"inputSchema\":{\"type\":\"object\",\"properties\":{\"id\":{\"type\":\"string\",\"minLength\":1}},\"required\":[\"id\"],\"additionalProperties\":false},\"annotations\":{\"readOnlyHint\":true,\"openWorldHint\":false}}],\"ttlMs\":60000,\"cacheScope\":\"private\",\"resultType\":\"complete\",\"_meta\":{\"io.modelcontextprotocol/serverInfo\":{\"name\":\"declarative-hexagon\",\"version\":\"0.1.0\"}}}}"
+}, {
+  "status" : 400,
+  "headers" : {
+    "Content-Type" : "application/problem+json"
+  },
+  "body" : "{\"status\":400,\"detail\":\"The request is not encoded as a URL\"}"
+}, {
+  "status" : 401,
+  "headers" : {
+    "Content-Type" : "application/json",
+    "Cache-Control" : "no-store",
+    "WWW-Authenticate" : "Bearer"
+  },
+  "body" : "{\"status\":401,\"detail\":\"The header Authorization must be Bearer, the key that the application has printed, a dot and the name of a person\"}"
+}, {
+  "status" : 401,
+  "headers" : {
+    "Content-Type" : "application/json",
+    "Cache-Control" : "no-store",
+    "WWW-Authenticate" : "Bearer"
+  },
+  "body" : "{\"status\":401,\"detail\":\"The header Authorization must be Bearer, the key that the application has printed, a dot and the name of a person\"}"
+}, {
+  "status" : 401,
+  "headers" : {
+    "Content-Type" : "application/json",
+    "Cache-Control" : "no-store",
+    "WWW-Authenticate" : "Bearer"
+  },
+  "body" : "{\"status\":401,\"detail\":\"The header Authorization must be Bearer, the key that the application has printed, a dot and the name of a person\"}"
+}, {
+  "status" : 401,
+  "headers" : {
+    "Content-Type" : "application/json",
+    "Cache-Control" : "no-store",
+    "WWW-Authenticate" : "Bearer"
+  },
+  "body" : "{\"status\":401,\"detail\":\"The header Authorization must be Bearer, the key that the application has printed, a dot and the name of a person\"}"
+}, {
+  "status" : 401,
+  "headers" : {
+    "Content-Type" : "application/json",
+    "Cache-Control" : "no-store",
+    "WWW-Authenticate" : "Bearer"
+  },
+  "body" : "{\"status\":401,\"detail\":\"The header Authorization must be Bearer, the key that the application has printed, a dot and the name of a person\"}"
+}, {
+  "status" : 401,
+  "headers" : {
+    "Content-Type" : "application/json",
+    "Cache-Control" : "no-store",
+    "WWW-Authenticate" : "Bearer"
+  },
+  "body" : "{\"status\":401,\"detail\":\"The header Authorization must be Bearer, the key that the application has printed, a dot and the name of a person\"}"
+}, {
+  "status" : 401,
+  "headers" : {
+    "Content-Type" : "application/json",
+    "Cache-Control" : "no-store",
+    "WWW-Authenticate" : "Bearer"
+  },
+  "body" : "{\"status\":401,\"detail\":\"The header Authorization must be Bearer, the key that the application has printed, a dot and the name of a person\"}"
+}, {
+  "status" : 200,
+  "headers" : {
+    "Content-Type" : "application/json",
+    "Cache-Control" : "no-store"
+  },
+  "body" : "{\"jsonrpc\":\"2.0\",\"id\":1,\"result\":{\"tools\":[{\"name\":\"expenses_list\",\"description\":\"Lists the items of /expenses (Expense). What has no tool here does not exist, or this person may not do it.\",\"inputSchema\":{\"type\":\"object\",\"properties\":{},\"additionalProperties\":false},\"annotations\":{\"readOnlyHint\":true,\"openWorldHint\":false}},{\"name\":\"expenses_create\",\"description\":\"Creates a new item in /expenses (Expense).\",\"inputSchema\":{\"type\":\"object\",\"properties\":{\"values\":{\"type\":\"object\",\"required\":[\"title\",\"amount\"],\"properties\":{\"title\":{\"type\":\"string\",\"minLength\":1},\"amount\":{\"type\":\"number\",\"exclusiveMinimum\":0}},\"additionalProperties\":false}},\"required\":[\"values\"],\"additionalProperties\":false},\"annotations\":{\"readOnlyHint\":false,\"destructiveHint\":false,\"openWorldHint\":false}},{\"name\":\"expenses_read\",\"description\":\"Reads one item of /expenses (Expense).\",\"inputSchema\":{\"type\":\"object\",\"properties\":{\"id\":{\"type\":\"string\",\"minLength\":1}},\"required\":[\"id\"],\"additionalProperties\":false},\"annotations\":{\"readOnlyHint\":true,\"openWorldHint\":false}},{\"name\":\"expenses_update\",\"description\":\"Changes one item of /expenses (Expense). It replaces the whole item, so give every value that has to stay.\",\"inputSchema\":{\"type\":\"object\",\"properties\":{\"id\":{\"type\":\"string\",\"minLength\":1},\"values\":{\"type\":\"object\",\"required\":[\"title\",\"amount\"],\"properties\":{\"title\":{\"type\":\"string\",\"minLength\":1},\"amount\":{\"type\":\"number\",\"exclusiveMinimum\":0}},\"additionalProperties\":false}},\"required\":[\"id\",\"values\"],\"additionalProperties\":false},\"annotations\":{\"readOnlyHint\":false,\"destructiveHint\":true,\"idempotentHint\":true,\"openWorldHint\":false}},{\"name\":\"expenses_delete\",\"description\":\"Deletes one item of /expenses (Expense).\",\"inputSchema\":{\"type\":\"object\",\"properties\":{\"id\":{\"type\":\"string\",\"minLength\":1}},\"required\":[\"id\"],\"additionalProperties\":false},\"annotations\":{\"readOnlyHint\":false,\"destructiveHint\":true,\"idempotentHint\":true,\"openWorldHint\":false}},{\"name\":\"policies_list\",\"description\":\"Lists the items of /policies (Policy). What has no tool here does not exist, or this person may not do it.\",\"inputSchema\":{\"type\":\"object\",\"properties\":{},\"additionalProperties\":false},\"annotations\":{\"readOnlyHint\":true,\"openWorldHint\":false}},{\"name\":\"policies_read\",\"description\":\"Reads one item of /policies (Policy).\",\"inputSchema\":{\"type\":\"object\",\"properties\":{\"id\":{\"type\":\"string\",\"minLength\":1}},\"required\":[\"id\"],\"additionalProperties\":false},\"annotations\":{\"readOnlyHint\":true,\"openWorldHint\":false}}],\"ttlMs\":60000,\"cacheScope\":\"private\",\"resultType\":\"complete\",\"_meta\":{\"io.modelcontextprotocol/serverInfo\":{\"name\":\"declarative-hexagon\",\"version\":\"0.1.0\"}}}}"
+}, {
+  "status" : 401,
+  "headers" : {
+    "Content-Type" : "application/json",
+    "Cache-Control" : "no-store",
+    "WWW-Authenticate" : "Bearer"
+  },
+  "body" : "{\"status\":401,\"detail\":\"The header Authorization must be Bearer, the key that the application has printed, a dot and the name of a person\"}"
+}, {
+  "status" : 403,
+  "headers" : {
+    "Content-Type" : "application/problem+json"
+  },
+  "body" : "{\"status\":403,\"detail\":\"Invented persons are for this machine only, and this request came through a proxy\"}"
+}, {
+  "status" : 403,
+  "headers" : {
+    "Content-Type" : "application/problem+json"
+  },
+  "body" : "{\"status\":403,\"detail\":\"Invented persons are for this machine only, and this request came through a proxy\"}"
+}, {
+  "status" : 200,
+  "headers" : {
+    "Content-Type" : "application/json",
+    "Cache-Control" : "no-store"
+  },
+  "body" : "{\"jsonrpc\":\"2.0\",\"id\":1,\"result\":{\"content\":[{\"type\":\"text\",\"text\":\"{\\\"status\\\":403,\\\"detail\\\":\\\"This needs a role that Fay does not have\\\"}\"}],\"structuredContent\":{\"status\":403,\"detail\":\"This needs a role that Fay does not have\"},\"isError\":true,\"resultType\":\"complete\",\"_meta\":{\"io.modelcontextprotocol/serverInfo\":{\"name\":\"declarative-hexagon\",\"version\":\"0.1.0\"}}}}"
+}, {
+  "status" : 200,
+  "headers" : {
+    "Content-Type" : "application/json",
+    "Cache-Control" : "no-store"
+  },
+  "body" : "{\"jsonrpc\":\"2.0\",\"id\":1,\"result\":{\"content\":[{\"type\":\"text\",\"text\":\"{\\\"status\\\":401,\\\"detail\\\":\\\"Sign in first\\\"}\"}],\"structuredContent\":{\"status\":401,\"detail\":\"Sign in first\"},\"isError\":true,\"resultType\":\"complete\",\"_meta\":{\"io.modelcontextprotocol/serverInfo\":{\"name\":\"declarative-hexagon\",\"version\":\"0.1.0\"}}}}"
+}, {
+  "status" : 200,
+  "headers" : {
+    "Content-Type" : "application/json",
+    "Cache-Control" : "no-store"
+  },
+  "body" : "{\"jsonrpc\":\"2.0\",\"id\":1,\"result\":{\"content\":[{\"type\":\"text\",\"text\":\"{\\\"status\\\":400,\\\"detail\\\":\\\"'/amount' has a number of more than 1000 digits\\\",\\\"errors\\\":[{\\\"property\\\":\\\"amount\\\",\\\"message\\\":\\\"has a number of more than 1000 digits\\\",\\\"at\\\":\\\"/amount\\\"}]}\"}],\"structuredContent\":{\"status\":400,\"detail\":\"'/amount' has a number of more than 1000 digits\",\"errors\":[{\"property\":\"amount\",\"message\":\"has a number of more than 1000 digits\",\"at\":\"/amount\"}]},\"isError\":true,\"resultType\":\"complete\",\"_meta\":{\"io.modelcontextprotocol/serverInfo\":{\"name\":\"declarative-hexagon\",\"version\":\"0.1.0\"}}}}"
+}, {
+  "status" : 200,
+  "headers" : {
+    "Content-Type" : "application/json",
+    "Cache-Control" : "no-store"
+  },
+  "body" : "{\"jsonrpc\":\"2.0\",\"id\":1,\"result\":{\"content\":[{\"type\":\"text\",\"text\":\"{\\\"status\\\":400,\\\"detail\\\":\\\"/amount: must have an exclusive minimum value of 0\\\",\\\"errors\\\":[{\\\"property\\\":\\\"amount\\\",\\\"message\\\":\\\"must have an exclusive minimum value of 0\\\",\\\"at\\\":\\\"/amount\\\"}]}\"}],\"structuredContent\":{\"status\":400,\"detail\":\"/amount: must have an exclusive minimum value of 0\",\"errors\":[{\"property\":\"amount\",\"message\":\"must have an exclusive minimum value of 0\",\"at\":\"/amount\"}]},\"isError\":true,\"resultType\":\"complete\",\"_meta\":{\"io.modelcontextprotocol/serverInfo\":{\"name\":\"declarative-hexagon\",\"version\":\"0.1.0\"}}}}"
+}, {
+  "status" : 200,
+  "headers" : {
+    "Content-Type" : "application/json",
+    "Cache-Control" : "no-store"
+  },
+  "body" : "{\"jsonrpc\":\"2.0\",\"id\":1,\"result\":{\"content\":[{\"type\":\"text\",\"text\":\"{\\\"items\\\":[]}\"}],\"structuredContent\":{\"items\":[]},\"isError\":false,\"resultType\":\"complete\",\"_meta\":{\"io.modelcontextprotocol/serverInfo\":{\"name\":\"declarative-hexagon\",\"version\":\"0.1.0\"}}}}"
+} ]

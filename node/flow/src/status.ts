@@ -2,6 +2,7 @@
 export const HttpStatus = {
   ok: 200,
   created: 201,
+  accepted: 202,
   noContent: 204,
   seeOther: 303,
   permanentRedirect: 308,
@@ -17,6 +18,7 @@ export const HttpStatus = {
   misdirectedRequest: 421,
   unprocessableContent: 422,
   preconditionRequired: 428,
+  tooManyRequests: 429,
   internalServerError: 500,
   notImplemented: 501,
   badGateway: 502,

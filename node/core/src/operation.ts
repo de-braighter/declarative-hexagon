@@ -44,6 +44,9 @@ export const Operations = {
 
 const CRUD: readonly Operation[] = Object.values(Operations);
 
+/** Whether the name, such as Create, is the name of an operation of CRUD. */
+export const isCrud = (name: string): boolean => CRUD.some((operation) => operation.name === name);
+
 /** The name with its first letter in capitals, such as Approve of approve. */
 export const withCapitalOf = (name: string): string => name.charAt(0).toUpperCase() + name.slice(1);
 

@@ -2,7 +2,10 @@ import { callOf, type Operation } from "@de-braighter/hexagon-core";
 import { HttpStatus, Problem, tagTextOf, textOfJson } from "@de-braighter/hexagon-flow";
 import { accessOf, allow } from "./access.ts";
 import { checkBody } from "./body.ts";
-import { invoke } from "./invoke.ts";
+import type { Calls, Door } from "./door.ts";
+import { answerThroughDoor, doorsByPathOf } from "./door-answer.ts";
+import { callsOf } from "./door-calls.ts";
+import { inputOfRequest, invoke } from "./invoke.ts";
 import { checkOrigin } from "./origin.ts";
 import { fileAnswerOf, type ServedFile } from "./pages.ts";
 import { answerOfProblem, problemAnswerOf } from "./problem-answer.ts";
@@ -25,6 +28,9 @@ interface Outside {
   readonly hiddenCalls: ReadonlySet<string>;
   /** The files of the pages of the whole application, by their path. */
   readonly filesByPath: ReadonlyMap<string, ServedFile>;
+  /** The other ways into the whole application, by the paths they stand at, and what they can do there. */
+  readonly doorsByPath: ReadonlyMap<string, Door>;
+  readonly calls: Calls;
 }
 
 /** The type of a page that a sign-in answers, as Java's endpoint names it. */
@@ -40,20 +46,25 @@ export interface Inside {
   readonly signIn?: SignIn;
   /** The files of the pages, by their path; only the whole has some. */
   readonly filesByPath?: ReadonlyMap<string, ServedFile>;
+  /** The other ways into the application, such as the one of agents; only the whole has some. */
+  readonly doors?: readonly Door[];
 }
 
 /** The endpoint of an application whose resources are these, by path. Every answer says that its type is meant. */
-export const endpointOf =
-  (servedByPath: ReadonlyMap<string, Served>, inside: Inside = {}): Endpoint =>
-  async (request) => {
-    const served = { servedByPath, partsByPlace: inside.partsByPlace ?? new Map() };
-    const outside = {
-      hiddenCalls: inside.hiddenCalls ?? new Set<string>(),
-      filesByPath: inside.filesByPath ?? new Map(),
-    };
+export const endpointOf = (servedByPath: ReadonlyMap<string, Served>, inside: Inside = {}): Endpoint => {
+  const served = { servedByPath, partsByPlace: inside.partsByPlace ?? new Map() };
+  const hiddenCalls = inside.hiddenCalls ?? new Set<string>();
+  const outside = {
+    hiddenCalls,
+    filesByPath: inside.filesByPath ?? new Map(),
+    doorsByPath: doorsByPathOf(inside.doors ?? []),
+    calls: callsOf(served, hiddenCalls, inside.signIn),
+  };
+  return async (request) => {
     const answer = await answerOf(served, outside, request, inside.signIn);
     return { ...answer, headers: { ...answer.headers, [Header.noSniff]: "nosniff" } };
   };
+};
 
 const answerOf = async (
   served: ServedPlace,
@@ -62,6 +73,10 @@ const answerOf = async (
   signIn: SignIn | undefined,
 ): Promise<Answer> => {
   try {
+    const door = outside.doorsByPath.get(request.path);
+    if (door !== undefined) {
+      return await answerThroughDoor(door, outside.calls, request, signIn);
+    }
     checkOrigin(request, signIn);
     if (signIn?.paths.has(request.path)) {
       return await signInAnswerOf(signIn, request);
@@ -142,7 +157,7 @@ const dispatch = async (
   const person = signIn?.personOf(request);
   allow(accessOf(route, operation), person);
   checkBody(request.body, request.headers.get(Header.contentType));
-  const outcome = await invoke(route, operation, request, person);
+  const outcome = await invoke(route, operation, inputOfRequest(operation, request), person);
   const headers: Record<string, string> = {};
   if (!accessOf(route, operation).isOpen) {
     // The next person at this browser may be another one.

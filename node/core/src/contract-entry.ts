@@ -25,6 +25,8 @@ export interface Entry {
   readonly countsTotal: boolean;
   readonly versioning: Versioning;
   readonly accesses: ReadonlyMap<string, Access>;
+  /** What the contract says of an operation in words, by its name, where it says anything. */
+  readonly words: ReadonlyMap<string, string>;
   /** The inputs of the actions by segment, such as approve. */
   readonly inputs: ReadonlyMap<string, Input>;
 }
@@ -36,6 +38,7 @@ export interface CollectionFindings {
   parameters: ReadonlyMap<string, JsonObject>;
   readonly inputs: Map<string, Input>;
   readonly accesses: Map<string, Access>;
+  readonly words: Map<string, string>;
   readonly conditional: OperationSet;
 }
 
@@ -76,6 +79,7 @@ export const entryOf = (
     countsTotal: memberOf(memberOf(list, "headers"), "X-Total-Count") !== undefined,
     versioning: versioningOf(reading, path, found),
     accesses: found.accesses,
+    words: found.words,
     inputs: found.inputs,
   };
 };
