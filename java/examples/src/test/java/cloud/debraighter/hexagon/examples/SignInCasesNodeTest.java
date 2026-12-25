@@ -45,7 +45,7 @@ class SignInCasesNodeTest {
     NodeProcess node;
     try {
       node = NodeProcess.start(SignInCases.EXPENSES, null, environment,
-          List.of("--code", CODE.toString(), "--port", String.valueOf(address.getPort())));
+          List.of("--code", CODE.toString(), "--port", String.valueOf(address.getPort()), "--mcp"));
     } catch (IOException refused) {
       witness.stop(0);
       // The process names no address and writes its refusal to its errors, which the message holds after it.

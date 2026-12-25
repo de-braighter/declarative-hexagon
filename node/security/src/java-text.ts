@@ -1,9 +1,13 @@
 import type { NimbusJson } from "./nimbus-json.ts";
 
-/** What Java's String.isBlank takes for white space: Character.isWhitespace, never a space that does not break. */
-const JAVA_BLANK =
-  // biome-ignore lint/suspicious/noControlCharactersInRegex: Character.isWhitespace holds the separators U+001C to U+001F.
-  /^[\t\n\v\f\r\u001C-\u001F \u1680\u2000-\u2006\u2008-\u200A\u2028\u2029\u205F\u3000]*$/;
+/** What Java takes for white space: Character.isWhitespace, never a space that does not break. */
+const JAVA_WHITE_SPACE =
+  "\\t\\n\\v\\f\\r\\u001C-\\u001F \\u1680\\u2000-\\u2006\\u2008-\\u200A\\u2028\\u2029\\u205F\\u3000";
+const JAVA_BLANK = new RegExp(`^[${JAVA_WHITE_SPACE}]*$`);
+const JAVA_STRIPPED = new RegExp(`^[${JAVA_WHITE_SPACE}]+|[${JAVA_WHITE_SPACE}]+$`, "g");
+
+/** The text without white space at its ends, as Java's String.strip takes it. */
+export const javaStrippedOf = (text: string): string => text.replace(JAVA_STRIPPED, "");
 
 /** Whether Java's String.isBlank, and so Nimbus's StringUtils.isBlank, holds the text blank. */
 export const isJavaBlank = (text: string): boolean => JAVA_BLANK.test(text);

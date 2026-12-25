@@ -241,7 +241,7 @@ public final class OpenIdSignIn implements SignIn {
     if (!response.indicatesSuccess()) return null;
     var token = OIDCTokenResponse.parse(strictlyRead(response)).getOIDCTokens().getIDToken();
     if (token == null) return null;
-    refuseSpecialHeader(token);
+    refuseUnplain(token);
     IDTokenClaimsSet claims = validator.validate(token, mine.nonce());
     if (claims.getAuthorizedParty() != null && !claims.getAuthorizedParty().getValue().equals(provider.client())) {
       throw new BadJOSEException("The token was made for another application");
@@ -249,20 +249,14 @@ public final class OpenIdSignIn implements SignIn {
     return known(claims.toJSONObject());
   }
 
-  /**
-   * Refuses a signed token whose header names critical members or an unencoded payload. No provider of OpenID
-   * Connect needs them, and Nimbus and the Node.js build's jose would each judge them by rules of their own.
-   */
-  private static void refuseSpecialHeader(JWT token) throws ParseException {
+  /** Refuses a signed token that is not written plainly, as {@link PlainTokens} says, before its keys are read. */
+  private static void refuseUnplain(JWT token) throws ParseException {
     if (!(token instanceof SignedJWT signed)) return;
-    Map<String, Object> header;
     try {
-      header = com.nimbusds.jose.util.JSONObjectUtils.parse(signed.getHeader().getParsedBase64URL().decodeToString());
+      PlainTokens.plainHeader(signed.getParsedString());
+      PlainTokens.refuseNullAudience(signed);
     } catch (java.text.ParseException e) {
       throw new ParseException(e.getMessage(), e);
-    }
-    if (header.containsKey("crit") || header.containsKey("b64")) {
-      throw new ParseException("The header of the ID token names crit or b64, which a sign-in does not take");
     }
   }
 

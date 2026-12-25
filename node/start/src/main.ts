@@ -1,13 +1,14 @@
 #!/usr/bin/env node
 import process from "node:process";
-import { MCP_PATH, mcpDoorOf } from "@de-braighter/hexagon-mcp";
+import { mcpDoorOf } from "@de-braighter/hexagon-mcp";
 import { memoryBrokerOf, stdioBrokerOf } from "@de-braighter/hexagon-messages";
 import { addressOf, endpointOf, type SignIn, startHttpServer } from "@de-braighter/hexagon-rest";
 import { authorityOf, openIdSignInOf, providerOf } from "@de-braighter/hexagon-security";
 import { DatabaseKind, databaseOf } from "@de-braighter/hexagon-sql";
+import { agentsLineOf } from "./agents-line.ts";
 import { BrokerChoice, startArgumentsOf } from "./arguments.ts";
 import { codeOf } from "./code.ts";
-import { bearerOf, type InventedPersons, inventedPersonsOf } from "./invented-persons.ts";
+import { type InventedPersons, inventedPersonsOf } from "./invented-persons.ts";
 import { drawnOf } from "./page.ts";
 import { rolesByNameOf } from "./persons-file.ts";
 import { servedApplicationOf } from "./weave.ts";
@@ -43,10 +44,6 @@ const application = await (async () => {
       signIn = persons.signIn;
       says("The persons are invented: whoever knows the key can be any of them");
     }
-    if (argumentsOrProblem.mcp && provider !== undefined) {
-      // Java takes an access token of the provider at the door; this build does not read such tokens yet.
-      throw new Error("The Node.js build cannot serve agents with a sign-in at a provider yet");
-    }
     const drawn = drawnOf(argumentsOrProblem.page);
     const database = databaseOf(process.env, provider !== undefined);
     says(
@@ -79,11 +76,7 @@ process.stdout.write(
   `${LISTENING} ${addressOf(server)}${persons === undefined ? "" : ` ${persons.start}`}\n`,
 );
 if (argumentsOrProblem.mcp) {
-  const how =
-    persons === undefined
-      ? ""
-      : `, and act for a person with the header Authorization: ${bearerOf(persons, "NAME")}`;
-  says(`Agents find their tools at ${addressOf(server).replace(/\/$/, "")}${MCP_PATH}${how}`);
+  says(agentsLineOf(addressOf(server), signIn?.address, persons));
 }
 // The test hears every subscription before the address, so it may publish as soon as it knows where to call.
 stdioBroker?.open();

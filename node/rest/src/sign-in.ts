@@ -29,7 +29,7 @@ export interface SignIn {
    * The person in whose name a program sends the request, by the header Authorization alone and never a cookie, or
    * undefined. What stands there and is wrong is thrown as a Problem of 401, as is nothing where there is an issuer.
    */
-  readonly agentOf?: (request: Request) => Person | undefined;
+  readonly agentOf?: (request: Request) => Person | undefined | Promise<Person | undefined>;
   /** A sign-in at a provider asks it on the way, so its answer may come later. */
   readonly answerOf: (request: Request) => SignInAnswer | Promise<SignInAnswer>;
 }

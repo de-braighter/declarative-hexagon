@@ -50,7 +50,7 @@ const answerOf = async (request: Request, calls: Calls, kept: Kept): Promise<Ans
   if (request.method !== POST) {
     return { status: HttpStatus.methodNotAllowed, headers: { [Header.allow]: POST } };
   }
-  const personOrAnswer = personOrAnswerOf(request, calls);
+  const personOrAnswer = await personOrAnswerOf(request, calls);
   if (personOrAnswer instanceof Unsigned) {
     return personOrAnswer.answer;
   }
@@ -80,12 +80,12 @@ class Unsigned {
   }
 }
 
-const personOrAnswerOf = (
+const personOrAnswerOf = async (
   request: Request,
   calls: Calls,
-): { readonly person: Person | undefined } | Unsigned => {
+): Promise<{ readonly person: Person | undefined } | Unsigned> => {
   try {
-    return { person: calls.personOf(request) };
+    return { person: await calls.personOf(request) };
   } catch (error) {
     if (!(error instanceof Problem) || error.status !== HttpStatus.unauthorized) {
       throw error;

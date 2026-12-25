@@ -17,19 +17,28 @@ export interface KeySet {
   readonly keys: () => Promise<readonly Key[]>;
   /** The keys read again, for a key that the kept ones lack; refused where they were read twice just now. */
   readonly keysAgain: () => Promise<readonly Key[]>;
+  /** Whether the provider answered when its keys were asked for the last time, as Java's keysAreKnown. */
+  readonly isAnswering: () => boolean;
+}
+
+/** Whether the last read of the keys got an answer, whatever its body held. */
+interface Heard {
+  isAnswering: boolean;
 }
 
 export const keySetOf = (address: string, now: () => number): KeySet => {
   let kept: { keys: readonly Key[]; readAt: number } | undefined;
   const limit = { opensAt: Number.NEGATIVE_INFINITY, left: 0 };
+  const heard: Heard = { isAnswering: false };
   const read = async (): Promise<readonly Key[]> => {
     takeTurn(limit, now());
-    kept = { keys: await keysAt(address), readAt: now() };
+    kept = { keys: await keysAt(address, heard), readAt: now() };
     return kept.keys;
   };
   return {
     keys: () => (kept !== undefined && now() - kept.readAt < KEPT_FOR ? Promise.resolve(kept.keys) : read()),
     keysAgain: read,
+    isAnswering: () => heard.isAnswering,
   };
 };
 
@@ -50,8 +59,10 @@ const takeTurn = (limit: { opensAt: number; left: number }, now: number): void =
 };
 
 /** A provider that answers without end would otherwise fill the memory of the application. */
-const keysAt = async (address: string): Promise<readonly Key[]> => {
+const keysAt = async (address: string, heard: Heard): Promise<readonly Key[]> => {
+  heard.isAnswering = false;
   const body = await bodyAt(address);
+  heard.isAnswering = true;
   try {
     return keysOfSet(nimbusObjectOf(new TextDecoder().decode(body)));
   } catch (error) {

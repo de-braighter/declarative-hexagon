@@ -104,7 +104,8 @@ final class SignInCases {
       }
       try (started) {
         answer.put("start", "started");
-        signIn(provider, address, testCase, answer);
+        if (testCase.has("accessToken")) answer.put("agent", agentAnswerOf(provider, address, testCase));
+        else signIn(provider, address, testCase, answer);
         answer.put("failure", failureOf(started.log()));
       }
     }
@@ -129,6 +130,26 @@ final class SignInCases {
     answer.put("expenses", send(address, "GET", "/expenses", "Cookie", session).statusCode());
     var out = send(address, "POST", "/sign-out", "Cookie", session, "Origin", address.toString());
     answer.put("signOut", out.statusCode() + " " + placeheld(out.headers().firstValue("Location").orElse(""), provider));
+  }
+
+  /**
+   * What the door for agents answers to a program that brings the access token of the case: its status, its
+   * challenge, and the tools it offers or the words of its refusal.
+   */
+  private static String agentAnswerOf(SignInProvider provider, URI address, JsonNode testCase) throws Exception {
+    String authorization = testCase.path("authorization").asText("Bearer {token}").replace("{token}", provider.accessToken());
+    String list = "{\"jsonrpc\":\"2.0\",\"id\":1,\"method\":\"tools/list\",\"params\":{\"_meta\":{"
+        + "\"io.modelcontextprotocol/protocolVersion\":\"2026-07-28\",\"io.modelcontextprotocol/clientCapabilities\":{}}}}";
+    var request = HttpRequest.newBuilder(address.resolve(testCase.path("door").asText("/mcp")))
+        .POST(BodyPublishers.ofString(list)).header("Content-Type", "application/json")
+        .header("MCP-Protocol-Version", "2026-07-28").header("Mcp-Method", "tools/list");
+    if (!authorization.isEmpty()) request.header("Authorization", authorization);
+    var answer = BROWSER.send(request.build(), BodyHandlers.ofString());
+    JsonNode body = JSON.readTree(answer.body());
+    String said = body.has("result") ? StreamSupport.stream(body.path("result").path("tools").spliterator(), false)
+        .map(tool -> tool.path("name").asText()).collect(Collectors.joining(",")) : body.path("detail").asText();
+    return answer.statusCode() + " " + placeheld(answer.headers().firstValue("WWW-Authenticate").orElse("-"), provider)
+        + " " + said;
   }
 
   private static HttpResponse<String> send(URI address, String method, String path, String... headers) throws Exception {

@@ -32,7 +32,7 @@ export interface Calls {
   /** Every offer, always in the same order; what the application hides is not among them. */
   readonly offers: readonly Offer[];
   /** In whose name a program sends the request, by the header Authorization alone; a wrong one is thrown as a 401. */
-  readonly personOf: (request: Request) => Person | undefined;
+  readonly personOf: (request: Request) => Person | undefined | Promise<Person | undefined>;
   /** The provider that gives a program the token of a person, where there is one. */
   readonly issuer?: string;
   /** Where the outside reaches the application, where it is known. */

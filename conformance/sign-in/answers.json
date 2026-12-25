@@ -1054,5 +1054,574 @@
     "expenses" : 200,
     "signOut" : "204 {issuer}/logout?client_id=expenses&post_logout_redirect_uri=http%3A%2F%2Flocalhost%3A{port}%2Fui%2F",
     "failure" : ""
+  },
+  "agent-works" : {
+    "start" : "started",
+    "agent" : "200 - expenses_list,expenses_create,expenses_read,expenses_update,expenses_delete,policies_list,policies_read",
+    "failure" : ""
+  },
+  "agent-none" : {
+    "start" : "started",
+    "agent" : "401 Bearer resource_metadata=\"{application}/.well-known/oauth-protected-resource/mcp\" An access token of the provider is needed",
+    "failure" : ""
+  },
+  "agent-basic" : {
+    "start" : "started",
+    "agent" : "401 Bearer error=\"invalid_token\", resource_metadata=\"{application}/.well-known/oauth-protected-resource/mcp\" This access token does not count here",
+    "failure" : ""
+  },
+  "agent-lower-case" : {
+    "start" : "started",
+    "agent" : "200 - expenses_list,expenses_create,expenses_read,expenses_update,expenses_delete,policies_list,policies_read",
+    "failure" : ""
+  },
+  "agent-spaces" : {
+    "start" : "started",
+    "agent" : "200 - expenses_list,expenses_create,expenses_read,expenses_update,expenses_delete,policies_list,policies_read",
+    "failure" : ""
+  },
+  "agent-no-space" : {
+    "start" : "started",
+    "agent" : "401 Bearer error=\"invalid_token\", resource_metadata=\"{application}/.well-known/oauth-protected-resource/mcp\" This access token does not count here",
+    "failure" : ""
+  },
+  "agent-too-long" : {
+    "start" : "started",
+    "agent" : "401 Bearer error=\"invalid_token\", resource_metadata=\"{application}/.well-known/oauth-protected-resource/mcp\" This access token does not count here",
+    "failure" : ""
+  },
+  "agent-two-tokens" : {
+    "start" : "started",
+    "agent" : "401 Bearer error=\"invalid_token\", resource_metadata=\"{application}/.well-known/oauth-protected-resource/mcp\" This access token does not count here",
+    "failure" : ""
+  },
+  "agent-typ-JWT" : {
+    "start" : "started",
+    "agent" : "200 - expenses_list,expenses_create,expenses_read,expenses_update,expenses_delete,policies_list,policies_read",
+    "failure" : ""
+  },
+  "agent-typ-jwt" : {
+    "start" : "started",
+    "agent" : "200 - expenses_list,expenses_create,expenses_read,expenses_update,expenses_delete,policies_list,policies_read",
+    "failure" : ""
+  },
+  "agent-typ-application-at-jwt" : {
+    "start" : "started",
+    "agent" : "200 - expenses_list,expenses_create,expenses_read,expenses_update,expenses_delete,policies_list,policies_read",
+    "failure" : ""
+  },
+  "agent-typ-AT-JWT" : {
+    "start" : "started",
+    "agent" : "200 - expenses_list,expenses_create,expenses_read,expenses_update,expenses_delete,policies_list,policies_read",
+    "failure" : ""
+  },
+  "agent-typ-none" : {
+    "start" : "started",
+    "agent" : "200 - expenses_list,expenses_create,expenses_read,expenses_update,expenses_delete,policies_list,policies_read",
+    "failure" : ""
+  },
+  "agent-typ-id-jwt" : {
+    "start" : "started",
+    "agent" : "401 Bearer error=\"invalid_token\", resource_metadata=\"{application}/.well-known/oauth-protected-resource/mcp\" This access token does not count here",
+    "failure" : ""
+  },
+  "agent-typ-empty" : {
+    "start" : "started",
+    "agent" : "401 Bearer error=\"invalid_token\", resource_metadata=\"{application}/.well-known/oauth-protected-resource/mcp\" This access token does not count here",
+    "failure" : ""
+  },
+  "agent-typ-JOSE" : {
+    "start" : "started",
+    "agent" : "401 Bearer error=\"invalid_token\", resource_metadata=\"{application}/.well-known/oauth-protected-resource/mcp\" This access token does not count here",
+    "failure" : ""
+  },
+  "agent-claim-typ-ID" : {
+    "start" : "started",
+    "agent" : "401 Bearer error=\"invalid_token\", resource_metadata=\"{application}/.well-known/oauth-protected-resource/mcp\" This access token does not count here",
+    "failure" : ""
+  },
+  "agent-claim-typ-id" : {
+    "start" : "started",
+    "agent" : "401 Bearer error=\"invalid_token\", resource_metadata=\"{application}/.well-known/oauth-protected-resource/mcp\" This access token does not count here",
+    "failure" : ""
+  },
+  "agent-claim-typ-u0130D" : {
+    "start" : "started",
+    "agent" : "401 Bearer error=\"invalid_token\", resource_metadata=\"{application}/.well-known/oauth-protected-resource/mcp\" This access token does not count here",
+    "failure" : ""
+  },
+  "agent-claim-typ-u0131d" : {
+    "start" : "started",
+    "agent" : "401 Bearer error=\"invalid_token\", resource_metadata=\"{application}/.well-known/oauth-protected-resource/mcp\" This access token does not count here",
+    "failure" : ""
+  },
+  "agent-claim-typ-IDs" : {
+    "start" : "started",
+    "agent" : "200 - expenses_list,expenses_create,expenses_read,expenses_update,expenses_delete,policies_list,policies_read",
+    "failure" : ""
+  },
+  "agent-claim-typ-Bearer" : {
+    "start" : "started",
+    "agent" : "200 - expenses_list,expenses_create,expenses_read,expenses_update,expenses_delete,policies_list,policies_read",
+    "failure" : ""
+  },
+  "agent-with-nonce" : {
+    "start" : "started",
+    "agent" : "401 Bearer error=\"invalid_token\", resource_metadata=\"{application}/.well-known/oauth-protected-resource/mcp\" This access token does not count here",
+    "failure" : ""
+  },
+  "agent-with-at_hash" : {
+    "start" : "started",
+    "agent" : "401 Bearer error=\"invalid_token\", resource_metadata=\"{application}/.well-known/oauth-protected-resource/mcp\" This access token does not count here",
+    "failure" : ""
+  },
+  "agent-with-c_hash" : {
+    "start" : "started",
+    "agent" : "401 Bearer error=\"invalid_token\", resource_metadata=\"{application}/.well-known/oauth-protected-resource/mcp\" This access token does not count here",
+    "failure" : ""
+  },
+  "agent-with-nonce-null" : {
+    "start" : "started",
+    "agent" : "200 - expenses_list,expenses_create,expenses_read,expenses_update,expenses_delete,policies_list,policies_read",
+    "failure" : ""
+  },
+  "agent-audience-client" : {
+    "start" : "started",
+    "agent" : "401 Bearer error=\"invalid_token\", resource_metadata=\"{application}/.well-known/oauth-protected-resource/mcp\" This access token does not count here",
+    "failure" : ""
+  },
+  "agent-audience-list" : {
+    "start" : "started",
+    "agent" : "200 - expenses_list,expenses_create,expenses_read,expenses_update,expenses_delete,policies_list,policies_read",
+    "failure" : ""
+  },
+  "agent-audience-among" : {
+    "start" : "started",
+    "agent" : "200 - expenses_list,expenses_create,expenses_read,expenses_update,expenses_delete,policies_list,policies_read",
+    "failure" : ""
+  },
+  "agent-audience-slash" : {
+    "start" : "started",
+    "agent" : "401 Bearer error=\"invalid_token\", resource_metadata=\"{application}/.well-known/oauth-protected-resource/mcp\" This access token does not count here",
+    "failure" : ""
+  },
+  "agent-audience-application" : {
+    "start" : "started",
+    "agent" : "401 Bearer error=\"invalid_token\", resource_metadata=\"{application}/.well-known/oauth-protected-resource/mcp\" This access token does not count here",
+    "failure" : ""
+  },
+  "agent-audience-none" : {
+    "start" : "started",
+    "agent" : "401 Bearer error=\"invalid_token\", resource_metadata=\"{application}/.well-known/oauth-protected-resource/mcp\" This access token does not count here",
+    "failure" : ""
+  },
+  "agent-audience-number" : {
+    "start" : "started",
+    "agent" : "401 Bearer error=\"invalid_token\", resource_metadata=\"{application}/.well-known/oauth-protected-resource/mcp\" This access token does not count here",
+    "failure" : ""
+  },
+  "agent-audience-empty" : {
+    "start" : "started",
+    "agent" : "401 Bearer error=\"invalid_token\", resource_metadata=\"{application}/.well-known/oauth-protected-resource/mcp\" This access token does not count here",
+    "failure" : ""
+  },
+  "agent-audience-elsewhere" : {
+    "start" : "started",
+    "agent" : "401 Bearer error=\"invalid_token\", resource_metadata=\"{application}/.well-known/oauth-protected-resource/mcp\" This access token does not count here",
+    "failure" : ""
+  },
+  "agent-expiry-past-in-skew" : {
+    "start" : "started",
+    "agent" : "200 - expenses_list,expenses_create,expenses_read,expenses_update,expenses_delete,policies_list,policies_read",
+    "failure" : ""
+  },
+  "agent-expiry-past" : {
+    "start" : "started",
+    "agent" : "401 Bearer error=\"invalid_token\", resource_metadata=\"{application}/.well-known/oauth-protected-resource/mcp\" This access token does not count here",
+    "failure" : ""
+  },
+  "agent-expiry-none" : {
+    "start" : "started",
+    "agent" : "401 Bearer error=\"invalid_token\", resource_metadata=\"{application}/.well-known/oauth-protected-resource/mcp\" This access token does not count here",
+    "failure" : ""
+  },
+  "agent-expiry-text" : {
+    "start" : "started",
+    "agent" : "401 Bearer error=\"invalid_token\", resource_metadata=\"{application}/.well-known/oauth-protected-resource/mcp\" This access token does not count here",
+    "failure" : ""
+  },
+  "agent-expiry-decimal" : {
+    "start" : "started",
+    "agent" : "200 - expenses_list,expenses_create,expenses_read,expenses_update,expenses_delete,policies_list,policies_read",
+    "failure" : ""
+  },
+  "agent-not-before-in-skew" : {
+    "start" : "started",
+    "agent" : "200 - expenses_list,expenses_create,expenses_read,expenses_update,expenses_delete,policies_list,policies_read",
+    "failure" : ""
+  },
+  "agent-not-before-future" : {
+    "start" : "started",
+    "agent" : "401 Bearer error=\"invalid_token\", resource_metadata=\"{application}/.well-known/oauth-protected-resource/mcp\" This access token does not count here",
+    "failure" : ""
+  },
+  "agent-not-before-past" : {
+    "start" : "started",
+    "agent" : "200 - expenses_list,expenses_create,expenses_read,expenses_update,expenses_delete,policies_list,policies_read",
+    "failure" : ""
+  },
+  "agent-issuer-other" : {
+    "start" : "started",
+    "agent" : "401 Bearer error=\"invalid_token\", resource_metadata=\"{application}/.well-known/oauth-protected-resource/mcp\" This access token does not count here",
+    "failure" : ""
+  },
+  "agent-issuer-none" : {
+    "start" : "started",
+    "agent" : "401 Bearer error=\"invalid_token\", resource_metadata=\"{application}/.well-known/oauth-protected-resource/mcp\" This access token does not count here",
+    "failure" : ""
+  },
+  "agent-issuer-secure" : {
+    "start" : "started",
+    "agent" : "401 Bearer error=\"invalid_token\", resource_metadata=\"{application}/.well-known/oauth-protected-resource/mcp\" This access token does not count here",
+    "failure" : ""
+  },
+  "agent-issuer-slash" : {
+    "start" : "started",
+    "agent" : "401 Bearer error=\"invalid_token\", resource_metadata=\"{application}/.well-known/oauth-protected-resource/mcp\" This access token does not count here",
+    "failure" : ""
+  },
+  "agent-subject-none" : {
+    "start" : "started",
+    "agent" : "401 Bearer error=\"invalid_token\", resource_metadata=\"{application}/.well-known/oauth-protected-resource/mcp\" This access token does not count here",
+    "failure" : ""
+  },
+  "agent-subject-empty" : {
+    "start" : "started",
+    "agent" : "401 Bearer error=\"invalid_token\", resource_metadata=\"{application}/.well-known/oauth-protected-resource/mcp\" This access token does not count here",
+    "failure" : ""
+  },
+  "agent-subject-blank" : {
+    "start" : "started",
+    "agent" : "401 Bearer error=\"invalid_token\", resource_metadata=\"{application}/.well-known/oauth-protected-resource/mcp\" This access token does not count here",
+    "failure" : ""
+  },
+  "agent-subject-number" : {
+    "start" : "started",
+    "agent" : "200 - expenses_list,expenses_create,expenses_read,expenses_update,expenses_delete,policies_list,policies_read",
+    "failure" : ""
+  },
+  "agent-subject-clients" : {
+    "start" : "started",
+    "agent" : "401 Bearer error=\"invalid_token\", resource_metadata=\"{application}/.well-known/oauth-protected-resource/mcp\" This access token does not count here",
+    "failure" : ""
+  },
+  "agent-subject-is-client-id" : {
+    "start" : "started",
+    "agent" : "401 Bearer error=\"invalid_token\", resource_metadata=\"{application}/.well-known/oauth-protected-resource/mcp\" This access token does not count here",
+    "failure" : ""
+  },
+  "agent-subject-is-azp" : {
+    "start" : "started",
+    "agent" : "401 Bearer error=\"invalid_token\", resource_metadata=\"{application}/.well-known/oauth-protected-resource/mcp\" This access token does not count here",
+    "failure" : ""
+  },
+  "agent-subject-is-appid" : {
+    "start" : "started",
+    "agent" : "401 Bearer error=\"invalid_token\", resource_metadata=\"{application}/.well-known/oauth-protected-resource/mcp\" This access token does not count here",
+    "failure" : ""
+  },
+  "agent-subject-is-oid" : {
+    "start" : "started",
+    "agent" : "401 Bearer error=\"invalid_token\", resource_metadata=\"{application}/.well-known/oauth-protected-resource/mcp\" This access token does not count here",
+    "failure" : ""
+  },
+  "agent-subject-is-oid-with-scope" : {
+    "start" : "started",
+    "agent" : "200 - expenses_list,expenses_create,expenses_read,expenses_update,expenses_delete,policies_list,policies_read",
+    "failure" : ""
+  },
+  "agent-idtyp-app" : {
+    "start" : "started",
+    "agent" : "401 Bearer error=\"invalid_token\", resource_metadata=\"{application}/.well-known/oauth-protected-resource/mcp\" This access token does not count here",
+    "failure" : ""
+  },
+  "agent-idtyp-user" : {
+    "start" : "started",
+    "agent" : "200 - expenses_list,expenses_create,expenses_read,expenses_update,expenses_delete,policies_list,policies_read",
+    "failure" : ""
+  },
+  "agent-grant-dash" : {
+    "start" : "started",
+    "agent" : "401 Bearer error=\"invalid_token\", resource_metadata=\"{application}/.well-known/oauth-protected-resource/mcp\" This access token does not count here",
+    "failure" : ""
+  },
+  "agent-grant-underscore" : {
+    "start" : "started",
+    "agent" : "401 Bearer error=\"invalid_token\", resource_metadata=\"{application}/.well-known/oauth-protected-resource/mcp\" This access token does not count here",
+    "failure" : ""
+  },
+  "agent-grant-list" : {
+    "start" : "started",
+    "agent" : "200 - expenses_list,expenses_create,expenses_read,expenses_update,expenses_delete,policies_list,policies_read",
+    "failure" : ""
+  },
+  "agent-service-account" : {
+    "start" : "started",
+    "agent" : "401 Bearer error=\"invalid_token\", resource_metadata=\"{application}/.well-known/oauth-protected-resource/mcp\" This access token does not count here",
+    "failure" : ""
+  },
+  "agent-no-roles" : {
+    "start" : "started",
+    "agent" : "200 - expenses_read,policies_list,policies_read",
+    "failure" : ""
+  },
+  "agent-lead" : {
+    "start" : "started",
+    "agent" : "200 - expenses_list,expenses_read,expenses_delete,expenses_approve,policies_list,policies_create,policies_read",
+    "failure" : ""
+  },
+  "agent-key-unknown" : {
+    "start" : "started",
+    "agent" : "401 Bearer error=\"invalid_token\", resource_metadata=\"{application}/.well-known/oauth-protected-resource/mcp\" This access token does not count here",
+    "failure" : ""
+  },
+  "agent-key-short" : {
+    "start" : "started",
+    "agent" : "401 Bearer error=\"invalid_token\", resource_metadata=\"{application}/.well-known/oauth-protected-resource/mcp\" This access token does not count here",
+    "failure" : ""
+  },
+  "agent-key-none" : {
+    "start" : "started",
+    "agent" : "401 Bearer error=\"invalid_token\", resource_metadata=\"{application}/.well-known/oauth-protected-resource/mcp\" This access token does not count here",
+    "failure" : ""
+  },
+  "agent-key-ec" : {
+    "start" : "started",
+    "agent" : "401 Bearer error=\"invalid_token\", resource_metadata=\"{application}/.well-known/oauth-protected-resource/mcp\" This access token does not count here",
+    "failure" : ""
+  },
+  "agent-alg-hs256" : {
+    "start" : "started",
+    "agent" : "401 Bearer error=\"invalid_token\", resource_metadata=\"{application}/.well-known/oauth-protected-resource/mcp\" This access token does not count here",
+    "failure" : ""
+  },
+  "agent-alg-none" : {
+    "start" : "started",
+    "agent" : "401 Bearer error=\"invalid_token\", resource_metadata=\"{application}/.well-known/oauth-protected-resource/mcp\" This access token does not count here",
+    "failure" : ""
+  },
+  "agent-crit" : {
+    "start" : "started",
+    "agent" : "401 Bearer error=\"invalid_token\", resource_metadata=\"{application}/.well-known/oauth-protected-resource/mcp\" This access token does not count here",
+    "failure" : ""
+  },
+  "agent-b64" : {
+    "start" : "started",
+    "agent" : "401 Bearer error=\"invalid_token\", resource_metadata=\"{application}/.well-known/oauth-protected-resource/mcp\" This access token does not count here",
+    "failure" : ""
+  },
+  "agent-kid-other" : {
+    "start" : "started",
+    "agent" : "401 Bearer error=\"invalid_token\", resource_metadata=\"{application}/.well-known/oauth-protected-resource/mcp\" This access token does not count here",
+    "failure" : ""
+  },
+  "agent-text-garbage" : {
+    "start" : "started",
+    "agent" : "401 Bearer error=\"invalid_token\", resource_metadata=\"{application}/.well-known/oauth-protected-resource/mcp\" This access token does not count here",
+    "failure" : ""
+  },
+  "agent-text-three-parts" : {
+    "start" : "started",
+    "agent" : "401 Bearer error=\"invalid_token\", resource_metadata=\"{application}/.well-known/oauth-protected-resource/mcp\" This access token does not count here",
+    "failure" : ""
+  },
+  "agent-text-five-parts" : {
+    "start" : "started",
+    "agent" : "401 Bearer error=\"invalid_token\", resource_metadata=\"{application}/.well-known/oauth-protected-resource/mcp\" This access token does not count here",
+    "failure" : ""
+  },
+  "agent-keys-status-500" : {
+    "start" : "started",
+    "agent" : "503 - The provider cannot be reached to check the access token. Try again later",
+    "failure" : ""
+  },
+  "agent-keys-no-json" : {
+    "start" : "started",
+    "agent" : "503 - The provider cannot be reached to check the access token. Try again later",
+    "failure" : ""
+  },
+  "agent-keys-silent" : {
+    "start" : "started",
+    "agent" : "503 - The provider cannot be reached to check the access token. Try again later",
+    "failure" : ""
+  },
+  "agent-header-enc" : {
+    "start" : "started",
+    "agent" : "401 Bearer error=\"invalid_token\", resource_metadata=\"{application}/.well-known/oauth-protected-resource/mcp\" This access token does not count here",
+    "failure" : ""
+  },
+  "agent-header-enc-null" : {
+    "start" : "started",
+    "agent" : "401 Bearer error=\"invalid_token\", resource_metadata=\"{application}/.well-known/oauth-protected-resource/mcp\" This access token does not count here",
+    "failure" : ""
+  },
+  "agent-header-jwk" : {
+    "start" : "started",
+    "agent" : "401 Bearer error=\"invalid_token\", resource_metadata=\"{application}/.well-known/oauth-protected-resource/mcp\" This access token does not count here",
+    "failure" : ""
+  },
+  "agent-header-x5c" : {
+    "start" : "started",
+    "agent" : "401 Bearer error=\"invalid_token\", resource_metadata=\"{application}/.well-known/oauth-protected-resource/mcp\" This access token does not count here",
+    "failure" : ""
+  },
+  "agent-header-jku" : {
+    "start" : "started",
+    "agent" : "401 Bearer error=\"invalid_token\", resource_metadata=\"{application}/.well-known/oauth-protected-resource/mcp\" This access token does not count here",
+    "failure" : ""
+  },
+  "agent-header-x5u" : {
+    "start" : "started",
+    "agent" : "401 Bearer error=\"invalid_token\", resource_metadata=\"{application}/.well-known/oauth-protected-resource/mcp\" This access token does not count here",
+    "failure" : ""
+  },
+  "agent-header-crit-empty" : {
+    "start" : "started",
+    "agent" : "401 Bearer error=\"invalid_token\", resource_metadata=\"{application}/.well-known/oauth-protected-resource/mcp\" This access token does not count here",
+    "failure" : ""
+  },
+  "agent-header-crit-null" : {
+    "start" : "started",
+    "agent" : "401 Bearer error=\"invalid_token\", resource_metadata=\"{application}/.well-known/oauth-protected-resource/mcp\" This access token does not count here",
+    "failure" : ""
+  },
+  "agent-header-b64-true" : {
+    "start" : "started",
+    "agent" : "401 Bearer error=\"invalid_token\", resource_metadata=\"{application}/.well-known/oauth-protected-resource/mcp\" This access token does not count here",
+    "failure" : ""
+  },
+  "agent-spelling-standard" : {
+    "start" : "started",
+    "agent" : "401 Bearer error=\"invalid_token\", resource_metadata=\"{application}/.well-known/oauth-protected-resource/mcp\" This access token does not count here",
+    "failure" : ""
+  },
+  "agent-spelling-signature-standard" : {
+    "start" : "started",
+    "agent" : "401 Bearer error=\"invalid_token\", resource_metadata=\"{application}/.well-known/oauth-protected-resource/mcp\" This access token does not count here",
+    "failure" : ""
+  },
+  "agent-spelling-stray" : {
+    "start" : "started",
+    "agent" : "401 Bearer error=\"invalid_token\", resource_metadata=\"{application}/.well-known/oauth-protected-resource/mcp\" This access token does not count here",
+    "failure" : ""
+  },
+  "agent-spelling-pairs" : {
+    "start" : "started",
+    "agent" : "401 Bearer error=\"invalid_token\", resource_metadata=\"{application}/.well-known/oauth-protected-resource/mcp\" This access token does not count here",
+    "failure" : ""
+  },
+  "agent-audience-null-inside" : {
+    "start" : "started",
+    "agent" : "401 Bearer error=\"invalid_token\", resource_metadata=\"{application}/.well-known/oauth-protected-resource/mcp\" This access token does not count here",
+    "failure" : ""
+  },
+  "agent-enc-keys-silent" : {
+    "start" : "started",
+    "agent" : "401 Bearer error=\"invalid_token\", resource_metadata=\"{application}/.well-known/oauth-protected-resource/mcp\" This access token does not count here",
+    "failure" : ""
+  },
+  "agent-expiry-null" : {
+    "start" : "started",
+    "agent" : "401 Bearer error=\"invalid_token\", resource_metadata=\"{application}/.well-known/oauth-protected-resource/mcp\" This access token does not count here",
+    "failure" : ""
+  },
+  "agent-name-null" : {
+    "start" : "started",
+    "agent" : "200 - expenses_list,expenses_create,expenses_read,expenses_update,expenses_delete,policies_list,policies_read",
+    "failure" : ""
+  },
+  "id-token-header-enc" : {
+    "start" : "started",
+    "leave" : "303 {issuer}/authorize?response_type=code&client_id=expenses&redirect_uri=http%3A%2F%2Flocalhost%3A{port}%2Fsign-in%2Fcallback&scope=openid+profile&state={random}&nonce={random}&code_challenge={random}&code_challenge_method=S256",
+    "back" : "502 ",
+    "failure" : "A sign-in has failed: ParseException"
+  },
+  "id-token-header-enc-null" : {
+    "start" : "started",
+    "leave" : "303 {issuer}/authorize?response_type=code&client_id=expenses&redirect_uri=http%3A%2F%2Flocalhost%3A{port}%2Fsign-in%2Fcallback&scope=openid+profile&state={random}&nonce={random}&code_challenge={random}&code_challenge_method=S256",
+    "back" : "502 ",
+    "failure" : "A sign-in has failed: ParseException"
+  },
+  "id-token-header-jwk" : {
+    "start" : "started",
+    "leave" : "303 {issuer}/authorize?response_type=code&client_id=expenses&redirect_uri=http%3A%2F%2Flocalhost%3A{port}%2Fsign-in%2Fcallback&scope=openid+profile&state={random}&nonce={random}&code_challenge={random}&code_challenge_method=S256",
+    "back" : "502 ",
+    "failure" : "A sign-in has failed: ParseException"
+  },
+  "id-token-header-x5c" : {
+    "start" : "started",
+    "leave" : "303 {issuer}/authorize?response_type=code&client_id=expenses&redirect_uri=http%3A%2F%2Flocalhost%3A{port}%2Fsign-in%2Fcallback&scope=openid+profile&state={random}&nonce={random}&code_challenge={random}&code_challenge_method=S256",
+    "back" : "502 ",
+    "failure" : "A sign-in has failed: ParseException"
+  },
+  "id-token-header-jku" : {
+    "start" : "started",
+    "leave" : "303 {issuer}/authorize?response_type=code&client_id=expenses&redirect_uri=http%3A%2F%2Flocalhost%3A{port}%2Fsign-in%2Fcallback&scope=openid+profile&state={random}&nonce={random}&code_challenge={random}&code_challenge_method=S256",
+    "back" : "502 ",
+    "failure" : "A sign-in has failed: ParseException"
+  },
+  "id-token-header-x5u" : {
+    "start" : "started",
+    "leave" : "303 {issuer}/authorize?response_type=code&client_id=expenses&redirect_uri=http%3A%2F%2Flocalhost%3A{port}%2Fsign-in%2Fcallback&scope=openid+profile&state={random}&nonce={random}&code_challenge={random}&code_challenge_method=S256",
+    "back" : "502 ",
+    "failure" : "A sign-in has failed: ParseException"
+  },
+  "id-token-header-crit-empty" : {
+    "start" : "started",
+    "leave" : "303 {issuer}/authorize?response_type=code&client_id=expenses&redirect_uri=http%3A%2F%2Flocalhost%3A{port}%2Fsign-in%2Fcallback&scope=openid+profile&state={random}&nonce={random}&code_challenge={random}&code_challenge_method=S256",
+    "back" : "502 ",
+    "failure" : "A sign-in has failed: ParseException"
+  },
+  "id-token-header-crit-null" : {
+    "start" : "started",
+    "leave" : "303 {issuer}/authorize?response_type=code&client_id=expenses&redirect_uri=http%3A%2F%2Flocalhost%3A{port}%2Fsign-in%2Fcallback&scope=openid+profile&state={random}&nonce={random}&code_challenge={random}&code_challenge_method=S256",
+    "back" : "502 ",
+    "failure" : "A sign-in has failed: ParseException"
+  },
+  "id-token-header-b64-true" : {
+    "start" : "started",
+    "leave" : "303 {issuer}/authorize?response_type=code&client_id=expenses&redirect_uri=http%3A%2F%2Flocalhost%3A{port}%2Fsign-in%2Fcallback&scope=openid+profile&state={random}&nonce={random}&code_challenge={random}&code_challenge_method=S256",
+    "back" : "502 ",
+    "failure" : "A sign-in has failed: ParseException"
+  },
+  "id-token-spelling-standard" : {
+    "start" : "started",
+    "leave" : "303 {issuer}/authorize?response_type=code&client_id=expenses&redirect_uri=http%3A%2F%2Flocalhost%3A{port}%2Fsign-in%2Fcallback&scope=openid+profile&state={random}&nonce={random}&code_challenge={random}&code_challenge_method=S256",
+    "back" : "502 ",
+    "failure" : "A sign-in has failed: ParseException"
+  },
+  "id-token-spelling-signature-standard" : {
+    "start" : "started",
+    "leave" : "303 {issuer}/authorize?response_type=code&client_id=expenses&redirect_uri=http%3A%2F%2Flocalhost%3A{port}%2Fsign-in%2Fcallback&scope=openid+profile&state={random}&nonce={random}&code_challenge={random}&code_challenge_method=S256",
+    "back" : "502 ",
+    "failure" : "A sign-in has failed: ParseException"
+  },
+  "id-token-spelling-stray" : {
+    "start" : "started",
+    "leave" : "303 {issuer}/authorize?response_type=code&client_id=expenses&redirect_uri=http%3A%2F%2Flocalhost%3A{port}%2Fsign-in%2Fcallback&scope=openid+profile&state={random}&nonce={random}&code_challenge={random}&code_challenge_method=S256",
+    "back" : "502 ",
+    "failure" : "A sign-in has failed: ParseException"
+  },
+  "id-token-spelling-pairs" : {
+    "start" : "started",
+    "leave" : "303 {issuer}/authorize?response_type=code&client_id=expenses&redirect_uri=http%3A%2F%2Flocalhost%3A{port}%2Fsign-in%2Fcallback&scope=openid+profile&state={random}&nonce={random}&code_challenge={random}&code_challenge_method=S256",
+    "back" : "502 ",
+    "failure" : "A sign-in has failed: ParseException"
+  },
+  "id-token-audience-null-inside" : {
+    "start" : "started",
+    "leave" : "303 {issuer}/authorize?response_type=code&client_id=expenses&redirect_uri=http%3A%2F%2Flocalhost%3A{port}%2Fsign-in%2Fcallback&scope=openid+profile&state={random}&nonce={random}&code_challenge={random}&code_challenge_method=S256",
+    "back" : "502 ",
+    "failure" : "A sign-in has failed: ParseException"
   }
 }
