@@ -1,0 +1,10238 @@
+{
+  "cases": [
+    {
+      "name": "the-test-of-java",
+      "steps": [
+        {
+          "do": "put",
+          "id": "A",
+          "price": "1.001"
+        },
+        {
+          "do": "put",
+          "id": "B",
+          "price": "2.502"
+        },
+        {
+          "do": "put",
+          "id": "C",
+          "price": "2.502"
+        },
+        {
+          "do": "open",
+          "run": "early"
+        },
+        {
+          "do": "checkpoint",
+          "run": "early",
+          "token": "first"
+        },
+        {
+          "do": "request",
+          "run": "early",
+          "token": "first",
+          "limit": 1
+        },
+        {
+          "do": "request",
+          "run": "early",
+          "token": "wrong-token",
+          "limit": 1
+        },
+        {
+          "do": "put",
+          "id": "A",
+          "price": "8"
+        },
+        {
+          "do": "remove",
+          "id": "B"
+        },
+        {
+          "do": "put",
+          "id": "D",
+          "price": "4"
+        },
+        {
+          "do": "open",
+          "run": "late"
+        },
+        {
+          "do": "put",
+          "id": "C",
+          "price": "9"
+        },
+        {
+          "do": "collect"
+        },
+        {
+          "do": "open",
+          "run": "early"
+        },
+        {
+          "do": "request",
+          "run": "early",
+          "token": "first",
+          "limit": 2
+        },
+        {
+          "do": "request",
+          "run": "early",
+          "token": "next",
+          "limit": 1
+        },
+        {
+          "do": "collect"
+        },
+        {
+          "do": "request",
+          "run": "early",
+          "token": "next",
+          "limit": 1
+        },
+        {
+          "do": "collect"
+        },
+        {
+          "do": "finish",
+          "run": "early",
+          "token": "last"
+        },
+        {
+          "do": "finish",
+          "run": "early",
+          "token": "last"
+        },
+        {
+          "do": "collect"
+        },
+        {
+          "do": "request",
+          "run": "late",
+          "token": "first",
+          "limit": 10
+        },
+        {
+          "do": "finish",
+          "run": "late",
+          "token": "last"
+        },
+        {
+          "do": "collect"
+        },
+        {
+          "do": "open",
+          "run": "cancelled"
+        },
+        {
+          "do": "remove",
+          "id": "A"
+        },
+        {
+          "do": "remove",
+          "id": "C"
+        },
+        {
+          "do": "remove",
+          "id": "D"
+        },
+        {
+          "do": "collect"
+        },
+        {
+          "do": "cancel",
+          "run": "cancelled"
+        },
+        {
+          "do": "collect"
+        },
+        {
+          "do": "request",
+          "run": "cancelled",
+          "token": "first",
+          "limit": 1
+        },
+        {
+          "do": "cancel",
+          "run": "cancelled"
+        },
+        {
+          "do": "open",
+          "run": "empty"
+        },
+        {
+          "do": "request",
+          "run": "empty",
+          "token": "first",
+          "limit": 1
+        },
+        {
+          "do": "finish",
+          "run": "empty",
+          "token": "last"
+        },
+        {
+          "do": "request",
+          "run": "empty",
+          "token": "first",
+          "limit": 1
+        },
+        {
+          "do": "cancel",
+          "run": "empty"
+        }
+      ]
+    },
+    {
+      "name": "limits",
+      "steps": [
+        {
+          "do": "put",
+          "id": "A",
+          "price": "1"
+        },
+        {
+          "do": "open",
+          "run": "r"
+        },
+        {
+          "do": "request",
+          "run": "r",
+          "token": "first",
+          "limit": 0
+        },
+        {
+          "do": "request",
+          "run": "r",
+          "token": "first",
+          "limit": -1
+        },
+        {
+          "do": "request",
+          "run": "r",
+          "token": "first",
+          "limit": 2147483647
+        },
+        {
+          "do": "request",
+          "run": "r",
+          "token": "first",
+          "limit": 2147483646
+        }
+      ]
+    },
+    {
+      "name": "finish-too-early",
+      "steps": [
+        {
+          "do": "put",
+          "id": "A",
+          "price": "1"
+        },
+        {
+          "do": "put",
+          "id": "B",
+          "price": "2"
+        },
+        {
+          "do": "open",
+          "run": "r"
+        },
+        {
+          "do": "finish",
+          "run": "r",
+          "token": "first"
+        },
+        {
+          "do": "request",
+          "run": "r",
+          "token": "first",
+          "limit": 1
+        },
+        {
+          "do": "finish",
+          "run": "r",
+          "token": "last"
+        },
+        {
+          "do": "finish",
+          "run": "r",
+          "token": "next"
+        }
+      ]
+    },
+    {
+      "name": "unknown-run",
+      "steps": [
+        {
+          "do": "checkpoint",
+          "run": "r",
+          "token": "x"
+        },
+        {
+          "do": "load",
+          "run": "r"
+        },
+        {
+          "do": "commit",
+          "run": "r",
+          "expected": {
+            "revision": 0,
+            "phase": "READING",
+            "token": "first",
+            "checkpoint": null,
+            "result": null
+          },
+          "next": {
+            "revision": 1,
+            "phase": "READING",
+            "token": "first",
+            "checkpoint": null,
+            "result": null
+          }
+        }
+      ]
+    },
+    {
+      "name": "order-of-prices",
+      "steps": [
+        {
+          "do": "put",
+          "id": "A",
+          "price": "0"
+        },
+        {
+          "do": "put",
+          "id": "B",
+          "price": "1"
+        },
+        {
+          "do": "put",
+          "id": "C",
+          "price": "1.0"
+        },
+        {
+          "do": "put",
+          "id": "D",
+          "price": "1.001"
+        },
+        {
+          "do": "put",
+          "id": "E",
+          "price": "2.502"
+        },
+        {
+          "do": "open",
+          "run": "r"
+        },
+        {
+          "do": "request",
+          "run": "r",
+          "token": "first",
+          "limit": 10
+        }
+      ]
+    },
+    {
+      "name": "same-price-by-id",
+      "steps": [
+        {
+          "do": "put",
+          "id": "B",
+          "price": "1"
+        },
+        {
+          "do": "put",
+          "id": "A",
+          "price": "1.0"
+        },
+        {
+          "do": "put",
+          "id": "C",
+          "price": "1.00"
+        },
+        {
+          "do": "open",
+          "run": "r"
+        },
+        {
+          "do": "request",
+          "run": "r",
+          "token": "first",
+          "limit": 10
+        }
+      ]
+    },
+    {
+      "name": "checkpoints",
+      "steps": [
+        {
+          "do": "checkpoint",
+          "run": "r",
+          "token": "one"
+        },
+        {
+          "do": "load",
+          "run": "r"
+        },
+        {
+          "do": "checkpoint",
+          "run": "r",
+          "token": "one"
+        },
+        {
+          "do": "checkpoint",
+          "run": "r",
+          "token": "two"
+        },
+        {
+          "do": "commit",
+          "run": "r",
+          "expected": {
+            "revision": 0,
+            "phase": "READING",
+            "token": "one",
+            "checkpoint": null,
+            "result": null
+          },
+          "next": {
+            "revision": 1,
+            "phase": "READING",
+            "token": "t2",
+            "checkpoint": "c",
+            "result": null
+          }
+        },
+        {
+          "do": "load",
+          "run": "r"
+        },
+        {
+          "do": "commit",
+          "run": "r",
+          "expected": {
+            "revision": 0,
+            "phase": "READING",
+            "token": "one",
+            "checkpoint": null,
+            "result": null
+          },
+          "next": {
+            "revision": 1,
+            "phase": "READING",
+            "token": "t3",
+            "checkpoint": null,
+            "result": null
+          }
+        },
+        {
+          "do": "commit",
+          "run": "r",
+          "expected": {
+            "revision": 1,
+            "phase": "READING",
+            "token": "t2",
+            "checkpoint": null,
+            "result": null
+          },
+          "next": {
+            "revision": 3,
+            "phase": "READING",
+            "token": "t4",
+            "checkpoint": null,
+            "result": null
+          }
+        },
+        {
+          "do": "commit",
+          "run": "r",
+          "expected": {
+            "revision": 1,
+            "phase": "READING",
+            "token": "t2",
+            "checkpoint": null,
+            "result": null
+          },
+          "next": {
+            "revision": 2,
+            "phase": "FINAL_PENDING",
+            "token": "t5",
+            "checkpoint": "c",
+            "result": "r"
+          }
+        },
+        {
+          "do": "load",
+          "run": "r"
+        },
+        {
+          "do": "commit",
+          "run": "r",
+          "expected": {
+            "revision": 2,
+            "phase": "FINAL_PENDING",
+            "token": "t5",
+            "checkpoint": "c",
+            "result": "r"
+          },
+          "next": {
+            "revision": 3,
+            "phase": "DONE",
+            "token": "t5",
+            "checkpoint": "c",
+            "result": "r"
+          }
+        },
+        {
+          "do": "load",
+          "run": "r"
+        }
+      ]
+    },
+    {
+      "name": "states-refused",
+      "steps": [
+        {
+          "do": "checkpoint",
+          "run": "r",
+          "token": "one"
+        },
+        {
+          "do": "commit",
+          "run": "r",
+          "expected": {
+            "revision": -1,
+            "phase": "READING",
+            "token": "one",
+            "checkpoint": null,
+            "result": null
+          },
+          "next": {
+            "revision": 0,
+            "phase": "READING",
+            "token": "one",
+            "checkpoint": null,
+            "result": null
+          }
+        },
+        {
+          "do": "commit",
+          "run": "r",
+          "expected": {
+            "revision": 0,
+            "phase": "READING",
+            "token": "one",
+            "checkpoint": null,
+            "result": null
+          },
+          "next": {
+            "revision": 1,
+            "phase": "FINAL_PENDING",
+            "token": "x",
+            "checkpoint": null,
+            "result": "r"
+          }
+        },
+        {
+          "do": "commit",
+          "run": "r",
+          "expected": {
+            "revision": 0,
+            "phase": "READING",
+            "token": "one",
+            "checkpoint": null,
+            "result": null
+          },
+          "next": {
+            "revision": 1,
+            "phase": "READING",
+            "token": "x",
+            "checkpoint": "c",
+            "result": "r"
+          }
+        }
+      ]
+    },
+    {
+      "name": "texts-refused",
+      "steps": [
+        {
+          "do": "put",
+          "id": "\ud800",
+          "price": "1"
+        },
+        {
+          "do": "put",
+          "id": "?",
+          "price": "2"
+        },
+        {
+          "do": "put",
+          "id": "\ufffd",
+          "price": "3"
+        },
+        {
+          "do": "put",
+          "id": "a\u0000b",
+          "price": "4"
+        },
+        {
+          "do": "put",
+          "id": "\ud83d\ude00",
+          "price": "5"
+        },
+        {
+          "do": "remove",
+          "id": "\udc00"
+        },
+        {
+          "do": "open",
+          "run": "\u0000"
+        },
+        {
+          "do": "open",
+          "run": "r"
+        },
+        {
+          "do": "request",
+          "run": "r",
+          "token": "first",
+          "limit": 10
+        },
+        {
+          "do": "checkpoint",
+          "run": "x\ud800y",
+          "token": "one"
+        },
+        {
+          "do": "checkpoint",
+          "run": "r",
+          "token": "a\u0000"
+        },
+        {
+          "do": "checkpoint",
+          "run": "r",
+          "token": "one"
+        },
+        {
+          "do": "commit",
+          "run": "r",
+          "expected": {
+            "revision": 0,
+            "phase": "READING",
+            "token": "one",
+            "checkpoint": null,
+            "result": null
+          },
+          "next": {
+            "revision": 1,
+            "phase": "READING",
+            "token": "t\ud800",
+            "checkpoint": null,
+            "result": null
+          }
+        },
+        {
+          "do": "commit",
+          "run": "r",
+          "expected": {
+            "revision": 0,
+            "phase": "READING",
+            "token": "one",
+            "checkpoint": null,
+            "result": null
+          },
+          "next": {
+            "revision": 1,
+            "phase": "READING",
+            "token": "t",
+            "checkpoint": "c\u0000",
+            "result": null
+          }
+        },
+        {
+          "do": "commit",
+          "run": "r",
+          "expected": {
+            "revision": 0,
+            "phase": "READING",
+            "token": "one",
+            "checkpoint": null,
+            "result": null
+          },
+          "next": {
+            "revision": 1,
+            "phase": "READING",
+            "token": "t",
+            "checkpoint": "\ud83d\ude00",
+            "result": null
+          }
+        },
+        {
+          "do": "load",
+          "run": "r"
+        }
+      ]
+    },
+    {
+      "name": "prices",
+      "steps": [
+        {
+          "do": "put",
+          "id": "p0",
+          "price": "abc"
+        },
+        {
+          "do": "put",
+          "id": "p1",
+          "price": ""
+        },
+        {
+          "do": "put",
+          "id": "p2",
+          "price": "1e"
+        },
+        {
+          "do": "put",
+          "id": "p3",
+          "price": "NaN"
+        },
+        {
+          "do": "put",
+          "id": "p4",
+          "price": "Infinity"
+        },
+        {
+          "do": "put",
+          "id": "p5",
+          "price": " 4 "
+        },
+        {
+          "do": "put",
+          "id": "p6",
+          "price": "+5"
+        },
+        {
+          "do": "put",
+          "id": "p7",
+          "price": ".5"
+        },
+        {
+          "do": "put",
+          "id": "p8",
+          "price": "5."
+        },
+        {
+          "do": "put",
+          "id": "p9",
+          "price": "1e3"
+        },
+        {
+          "do": "put",
+          "id": "p10",
+          "price": "1E+3"
+        },
+        {
+          "do": "put",
+          "id": "p11",
+          "price": "1E-2"
+        },
+        {
+          "do": "put",
+          "id": "p12",
+          "price": "-0"
+        },
+        {
+          "do": "put",
+          "id": "p13",
+          "price": "1.10"
+        },
+        {
+          "do": "put",
+          "id": "p14",
+          "price": "1.1"
+        },
+        {
+          "do": "put",
+          "id": "p15",
+          "price": "0E+5000"
+        },
+        {
+          "do": "put",
+          "id": "p16",
+          "price": "1E+999"
+        },
+        {
+          "do": "put",
+          "id": "p17",
+          "price": "1E+1000"
+        },
+        {
+          "do": "put",
+          "id": "p18",
+          "price": "1E-1000"
+        },
+        {
+          "do": "put",
+          "id": "p19",
+          "price": "1E-1001"
+        },
+        {
+          "do": "put",
+          "id": "p20",
+          "price": "1111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111"
+        },
+        {
+          "do": "put",
+          "id": "p21",
+          "price": "11111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111"
+        },
+        {
+          "do": "put",
+          "id": "p22",
+          "price": "0.0000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000001"
+        },
+        {
+          "do": "put",
+          "id": "p23",
+          "price": "1e99999999999"
+        },
+        {
+          "do": "open",
+          "run": "r"
+        },
+        {
+          "do": "request",
+          "run": "r",
+          "token": "first",
+          "limit": 100
+        }
+      ]
+    },
+    {
+      "name": "malformed",
+      "steps": [
+        {
+          "do": "put",
+          "id": "A",
+          "price": "1"
+        },
+        {
+          "do": "open",
+          "run": "r"
+        },
+        {
+          "do": "request",
+          "run": "r",
+          "token": "first",
+          "limit": 1.5
+        },
+        {
+          "do": "request",
+          "run": "r",
+          "token": "first",
+          "limit": 4294967297
+        },
+        {
+          "do": "request",
+          "run": "r",
+          "token": "first",
+          "limit": "2"
+        },
+        {
+          "do": "put",
+          "id": 5,
+          "price": "1"
+        },
+        {
+          "do": "put",
+          "id": "B",
+          "price": 1
+        },
+        {
+          "do": "put"
+        },
+        {
+          "do": "open",
+          "run": 7
+        },
+        {
+          "do": "jump"
+        },
+        {
+          "do": "checkpoint",
+          "run": "r",
+          "token": "one"
+        },
+        {
+          "do": "commit",
+          "run": "r",
+          "expected": {
+            "revision": 0,
+            "phase": "BOGUS",
+            "token": "one",
+            "checkpoint": null,
+            "result": null
+          },
+          "next": {
+            "revision": 1,
+            "phase": "READING",
+            "token": "t",
+            "checkpoint": null,
+            "result": null
+          }
+        },
+        {
+          "do": "commit",
+          "run": "r",
+          "expected": {
+            "revision": 9007199254740993,
+            "phase": "READING",
+            "token": "one",
+            "checkpoint": null,
+            "result": null
+          },
+          "next": {
+            "revision": 9007199254740994,
+            "phase": "READING",
+            "token": "t",
+            "checkpoint": null,
+            "result": null
+          }
+        },
+        {
+          "do": "commit",
+          "run": "r",
+          "expected": {
+            "revision": 0.5,
+            "phase": "READING",
+            "token": "one",
+            "checkpoint": null,
+            "result": null
+          },
+          "next": {
+            "revision": 1,
+            "phase": "READING",
+            "token": "t",
+            "checkpoint": null,
+            "result": null
+          }
+        },
+        {
+          "do": "commit",
+          "run": "r",
+          "expected": {
+            "revision": 0,
+            "phase": "READING",
+            "token": "one",
+            "checkpoint": null,
+            "result": null
+          }
+        },
+        {
+          "do": "load",
+          "run": "r"
+        }
+      ]
+    },
+    {
+      "name": "generated-0",
+      "steps": [
+        {
+          "do": "put",
+          "id": "C",
+          "price": "1.0"
+        },
+        {
+          "do": "remove",
+          "id": "A"
+        },
+        {
+          "do": "collect"
+        },
+        {
+          "do": "put",
+          "id": "D",
+          "price": "9.99"
+        },
+        {
+          "do": "put",
+          "id": "B",
+          "price": "1.001"
+        },
+        {
+          "do": "open",
+          "run": "r3"
+        },
+        {
+          "do": "open",
+          "run": "r2"
+        },
+        {
+          "do": "request",
+          "run": "r3",
+          "token": "last",
+          "limit": 1
+        },
+        {
+          "do": "put",
+          "id": "E",
+          "price": "1.0"
+        },
+        {
+          "do": "open",
+          "run": "r2"
+        },
+        {
+          "do": "request",
+          "run": "r3",
+          "token": "last",
+          "limit": 3
+        },
+        {
+          "do": "request",
+          "run": "r3",
+          "token": "next",
+          "limit": 1
+        },
+        {
+          "do": "put",
+          "id": "A",
+          "price": "-3"
+        },
+        {
+          "do": "request",
+          "run": "r3",
+          "token": "next",
+          "limit": 3
+        },
+        {
+          "do": "open",
+          "run": "r1"
+        },
+        {
+          "do": "request",
+          "run": "r3",
+          "token": "next",
+          "limit": 2
+        }
+      ]
+    },
+    {
+      "name": "generated-1",
+      "steps": [
+        {
+          "do": "open",
+          "run": "r2"
+        },
+        {
+          "do": "remove",
+          "id": "B"
+        },
+        {
+          "do": "collect"
+        },
+        {
+          "do": "cancel",
+          "run": "r2"
+        },
+        {
+          "do": "open",
+          "run": "r1"
+        },
+        {
+          "do": "cancel",
+          "run": "r2"
+        },
+        {
+          "do": "open",
+          "run": "r3"
+        },
+        {
+          "do": "request",
+          "run": "r3",
+          "token": "next",
+          "limit": 2
+        },
+        {
+          "do": "open",
+          "run": "r2"
+        },
+        {
+          "do": "remove",
+          "id": "E"
+        },
+        {
+          "do": "put",
+          "id": "D",
+          "price": "2.502"
+        },
+        {
+          "do": "put",
+          "id": "B",
+          "price": "100000000000000000000.5"
+        },
+        {
+          "do": "request",
+          "run": "r3",
+          "token": "next",
+          "limit": 2
+        },
+        {
+          "do": "finish",
+          "run": "r3",
+          "token": "last"
+        },
+        {
+          "do": "remove",
+          "id": "B"
+        },
+        {
+          "do": "put",
+          "id": "B",
+          "price": "2.502"
+        },
+        {
+          "do": "put",
+          "id": "E",
+          "price": "1.001"
+        },
+        {
+          "do": "finish",
+          "run": "r3",
+          "token": "last"
+        },
+        {
+          "do": "put",
+          "id": "C",
+          "price": "-3"
+        },
+        {
+          "do": "request",
+          "run": "r2",
+          "token": "last",
+          "limit": 3
+        },
+        {
+          "do": "cancel",
+          "run": "r1"
+        },
+        {
+          "do": "put",
+          "id": "B",
+          "price": "9.99"
+        },
+        {
+          "do": "request",
+          "run": "r2",
+          "token": "wrong",
+          "limit": 2
+        },
+        {
+          "do": "request",
+          "run": "r3",
+          "token": "next",
+          "limit": 2
+        },
+        {
+          "do": "request",
+          "run": "r3",
+          "token": "next",
+          "limit": 3
+        },
+        {
+          "do": "finish",
+          "run": "r3",
+          "token": "next"
+        },
+        {
+          "do": "put",
+          "id": "B",
+          "price": "10"
+        },
+        {
+          "do": "request",
+          "run": "r1",
+          "token": "next",
+          "limit": 1
+        },
+        {
+          "do": "put",
+          "id": "A",
+          "price": "10"
+        }
+      ]
+    },
+    {
+      "name": "generated-2",
+      "steps": [
+        {
+          "do": "open",
+          "run": "r3"
+        },
+        {
+          "do": "open",
+          "run": "r1"
+        },
+        {
+          "do": "put",
+          "id": "B",
+          "price": "1.001"
+        },
+        {
+          "do": "cancel",
+          "run": "r1"
+        },
+        {
+          "do": "put",
+          "id": "E",
+          "price": "100000000000000000000.5"
+        },
+        {
+          "do": "open",
+          "run": "r2"
+        },
+        {
+          "do": "collect"
+        },
+        {
+          "do": "finish",
+          "run": "r2",
+          "token": "next"
+        },
+        {
+          "do": "cancel",
+          "run": "r2"
+        },
+        {
+          "do": "cancel",
+          "run": "r3"
+        },
+        {
+          "do": "put",
+          "id": "A",
+          "price": "9.99"
+        },
+        {
+          "do": "finish",
+          "run": "r3",
+          "token": "last"
+        },
+        {
+          "do": "request",
+          "run": "r2",
+          "token": "next",
+          "limit": 3
+        },
+        {
+          "do": "put",
+          "id": "A",
+          "price": "-3"
+        },
+        {
+          "do": "request",
+          "run": "r2",
+          "token": "first",
+          "limit": 3
+        }
+      ]
+    },
+    {
+      "name": "generated-3",
+      "steps": [
+        {
+          "do": "remove",
+          "id": "B"
+        },
+        {
+          "do": "open",
+          "run": "r1"
+        },
+        {
+          "do": "open",
+          "run": "r3"
+        },
+        {
+          "do": "collect"
+        },
+        {
+          "do": "request",
+          "run": "r3",
+          "token": "last",
+          "limit": 3
+        },
+        {
+          "do": "request",
+          "run": "r1",
+          "token": "next",
+          "limit": 3
+        },
+        {
+          "do": "request",
+          "run": "r1",
+          "token": "next",
+          "limit": 2
+        }
+      ]
+    },
+    {
+      "name": "generated-4",
+      "steps": [
+        {
+          "do": "collect"
+        },
+        {
+          "do": "remove",
+          "id": "E"
+        },
+        {
+          "do": "collect"
+        },
+        {
+          "do": "open",
+          "run": "r2"
+        },
+        {
+          "do": "open",
+          "run": "r1"
+        },
+        {
+          "do": "finish",
+          "run": "r1",
+          "token": "first"
+        },
+        {
+          "do": "cancel",
+          "run": "r1"
+        }
+      ]
+    },
+    {
+      "name": "generated-5",
+      "steps": [
+        {
+          "do": "open",
+          "run": "r3"
+        },
+        {
+          "do": "open",
+          "run": "r2"
+        },
+        {
+          "do": "open",
+          "run": "r1"
+        },
+        {
+          "do": "request",
+          "run": "r2",
+          "token": "first",
+          "limit": 1
+        },
+        {
+          "do": "request",
+          "run": "r2",
+          "token": "next",
+          "limit": 3
+        },
+        {
+          "do": "put",
+          "id": "E",
+          "price": "10"
+        },
+        {
+          "do": "put",
+          "id": "D",
+          "price": "100000000000000000000.5"
+        },
+        {
+          "do": "request",
+          "run": "r3",
+          "token": "next",
+          "limit": 2
+        },
+        {
+          "do": "collect"
+        },
+        {
+          "do": "request",
+          "run": "r3",
+          "token": "wrong",
+          "limit": 2
+        },
+        {
+          "do": "request",
+          "run": "r1",
+          "token": "last",
+          "limit": 2
+        },
+        {
+          "do": "request",
+          "run": "r1",
+          "token": "next",
+          "limit": 3
+        },
+        {
+          "do": "remove",
+          "id": "C"
+        },
+        {
+          "do": "request",
+          "run": "r2",
+          "token": "first",
+          "limit": 2
+        },
+        {
+          "do": "request",
+          "run": "r2",
+          "token": "last",
+          "limit": 2
+        },
+        {
+          "do": "put",
+          "id": "A",
+          "price": "100000000000000000000.5"
+        },
+        {
+          "do": "remove",
+          "id": "D"
+        },
+        {
+          "do": "put",
+          "id": "A",
+          "price": "10"
+        },
+        {
+          "do": "remove",
+          "id": "E"
+        }
+      ]
+    },
+    {
+      "name": "generated-6",
+      "steps": [
+        {
+          "do": "open",
+          "run": "r2"
+        },
+        {
+          "do": "remove",
+          "id": "E"
+        },
+        {
+          "do": "put",
+          "id": "B",
+          "price": "-3"
+        },
+        {
+          "do": "open",
+          "run": "r3"
+        },
+        {
+          "do": "collect"
+        },
+        {
+          "do": "open",
+          "run": "r1"
+        },
+        {
+          "do": "request",
+          "run": "r3",
+          "token": "next",
+          "limit": 3
+        },
+        {
+          "do": "remove",
+          "id": "D"
+        },
+        {
+          "do": "cancel",
+          "run": "r1"
+        },
+        {
+          "do": "request",
+          "run": "r3",
+          "token": "first",
+          "limit": 1
+        },
+        {
+          "do": "request",
+          "run": "r2",
+          "token": "wrong",
+          "limit": 2
+        },
+        {
+          "do": "finish",
+          "run": "r1",
+          "token": "last"
+        },
+        {
+          "do": "finish",
+          "run": "r3",
+          "token": "next"
+        },
+        {
+          "do": "put",
+          "id": "B",
+          "price": "100000000000000000000.5"
+        },
+        {
+          "do": "cancel",
+          "run": "r2"
+        },
+        {
+          "do": "finish",
+          "run": "r3",
+          "token": "last"
+        },
+        {
+          "do": "put",
+          "id": "E",
+          "price": "1"
+        },
+        {
+          "do": "request",
+          "run": "r1",
+          "token": "first",
+          "limit": 1
+        },
+        {
+          "do": "collect"
+        },
+        {
+          "do": "put",
+          "id": "C",
+          "price": "10"
+        },
+        {
+          "do": "remove",
+          "id": "B"
+        },
+        {
+          "do": "cancel",
+          "run": "r3"
+        },
+        {
+          "do": "request",
+          "run": "r2",
+          "token": "wrong",
+          "limit": 2
+        },
+        {
+          "do": "cancel",
+          "run": "r3"
+        },
+        {
+          "do": "collect"
+        },
+        {
+          "do": "put",
+          "id": "E",
+          "price": "10"
+        },
+        {
+          "do": "open",
+          "run": "r2"
+        },
+        {
+          "do": "put",
+          "id": "D",
+          "price": "10"
+        },
+        {
+          "do": "put",
+          "id": "B",
+          "price": "-3"
+        },
+        {
+          "do": "open",
+          "run": "r1"
+        }
+      ]
+    },
+    {
+      "name": "generated-7",
+      "steps": [
+        {
+          "do": "put",
+          "id": "A",
+          "price": "1.0"
+        },
+        {
+          "do": "open",
+          "run": "r3"
+        },
+        {
+          "do": "remove",
+          "id": "B"
+        },
+        {
+          "do": "open",
+          "run": "r1"
+        },
+        {
+          "do": "open",
+          "run": "r2"
+        },
+        {
+          "do": "put",
+          "id": "B",
+          "price": "10"
+        },
+        {
+          "do": "collect"
+        },
+        {
+          "do": "remove",
+          "id": "B"
+        },
+        {
+          "do": "request",
+          "run": "r2",
+          "token": "last",
+          "limit": 2
+        },
+        {
+          "do": "request",
+          "run": "r2",
+          "token": "wrong",
+          "limit": 1
+        },
+        {
+          "do": "request",
+          "run": "r1",
+          "token": "next",
+          "limit": 2
+        },
+        {
+          "do": "cancel",
+          "run": "r3"
+        },
+        {
+          "do": "request",
+          "run": "r1",
+          "token": "last",
+          "limit": 1
+        },
+        {
+          "do": "request",
+          "run": "r2",
+          "token": "first",
+          "limit": 1
+        }
+      ]
+    },
+    {
+      "name": "generated-8",
+      "steps": [
+        {
+          "do": "open",
+          "run": "r2"
+        },
+        {
+          "do": "remove",
+          "id": "A"
+        },
+        {
+          "do": "put",
+          "id": "E",
+          "price": "1.0"
+        },
+        {
+          "do": "cancel",
+          "run": "r2"
+        },
+        {
+          "do": "open",
+          "run": "r3"
+        },
+        {
+          "do": "open",
+          "run": "r1"
+        },
+        {
+          "do": "request",
+          "run": "r2",
+          "token": "last",
+          "limit": 3
+        }
+      ]
+    },
+    {
+      "name": "generated-9",
+      "steps": [
+        {
+          "do": "open",
+          "run": "r3"
+        },
+        {
+          "do": "remove",
+          "id": "A"
+        },
+        {
+          "do": "open",
+          "run": "r1"
+        },
+        {
+          "do": "collect"
+        },
+        {
+          "do": "cancel",
+          "run": "r3"
+        },
+        {
+          "do": "request",
+          "run": "r3",
+          "token": "last",
+          "limit": 2
+        },
+        {
+          "do": "open",
+          "run": "r2"
+        },
+        {
+          "do": "request",
+          "run": "r1",
+          "token": "last",
+          "limit": 3
+        }
+      ]
+    },
+    {
+      "name": "generated-10",
+      "steps": [
+        {
+          "do": "open",
+          "run": "r1"
+        },
+        {
+          "do": "collect"
+        },
+        {
+          "do": "open",
+          "run": "r3"
+        },
+        {
+          "do": "remove",
+          "id": "E"
+        },
+        {
+          "do": "open",
+          "run": "r1"
+        },
+        {
+          "do": "request",
+          "run": "r3",
+          "token": "first",
+          "limit": 2
+        },
+        {
+          "do": "request",
+          "run": "r1",
+          "token": "next",
+          "limit": 1
+        },
+        {
+          "do": "put",
+          "id": "C",
+          "price": "1.001"
+        },
+        {
+          "do": "open",
+          "run": "r2"
+        },
+        {
+          "do": "put",
+          "id": "C",
+          "price": "100000000000000000000.5"
+        }
+      ]
+    },
+    {
+      "name": "generated-11",
+      "steps": [
+        {
+          "do": "remove",
+          "id": "B"
+        },
+        {
+          "do": "open",
+          "run": "r1"
+        },
+        {
+          "do": "remove",
+          "id": "D"
+        },
+        {
+          "do": "open",
+          "run": "r3"
+        },
+        {
+          "do": "open",
+          "run": "r2"
+        },
+        {
+          "do": "cancel",
+          "run": "r3"
+        },
+        {
+          "do": "cancel",
+          "run": "r2"
+        },
+        {
+          "do": "put",
+          "id": "C",
+          "price": "2.502"
+        },
+        {
+          "do": "remove",
+          "id": "D"
+        },
+        {
+          "do": "finish",
+          "run": "r2",
+          "token": "next"
+        },
+        {
+          "do": "put",
+          "id": "D",
+          "price": "100000000000000000000.5"
+        },
+        {
+          "do": "request",
+          "run": "r2",
+          "token": "last",
+          "limit": 3
+        },
+        {
+          "do": "request",
+          "run": "r1",
+          "token": "first",
+          "limit": 3
+        },
+        {
+          "do": "collect"
+        },
+        {
+          "do": "remove",
+          "id": "A"
+        }
+      ]
+    },
+    {
+      "name": "generated-12",
+      "steps": [
+        {
+          "do": "open",
+          "run": "r3"
+        },
+        {
+          "do": "open",
+          "run": "r2"
+        },
+        {
+          "do": "put",
+          "id": "D",
+          "price": "-3"
+        },
+        {
+          "do": "collect"
+        },
+        {
+          "do": "collect"
+        },
+        {
+          "do": "request",
+          "run": "r2",
+          "token": "next",
+          "limit": 1
+        },
+        {
+          "do": "put",
+          "id": "C",
+          "price": "100000000000000000000.5"
+        }
+      ]
+    },
+    {
+      "name": "generated-13",
+      "steps": [
+        {
+          "do": "open",
+          "run": "r1"
+        },
+        {
+          "do": "request",
+          "run": "r1",
+          "token": "last",
+          "limit": 3
+        },
+        {
+          "do": "open",
+          "run": "r2"
+        },
+        {
+          "do": "put",
+          "id": "E",
+          "price": "1.001"
+        },
+        {
+          "do": "open",
+          "run": "r3"
+        },
+        {
+          "do": "open",
+          "run": "r3"
+        },
+        {
+          "do": "collect"
+        },
+        {
+          "do": "remove",
+          "id": "D"
+        },
+        {
+          "do": "put",
+          "id": "D",
+          "price": "2.502"
+        },
+        {
+          "do": "request",
+          "run": "r2",
+          "token": "first",
+          "limit": 1
+        },
+        {
+          "do": "put",
+          "id": "A",
+          "price": "1.001"
+        },
+        {
+          "do": "put",
+          "id": "C",
+          "price": "0"
+        },
+        {
+          "do": "collect"
+        },
+        {
+          "do": "remove",
+          "id": "E"
+        },
+        {
+          "do": "cancel",
+          "run": "r2"
+        },
+        {
+          "do": "finish",
+          "run": "r2",
+          "token": "last"
+        },
+        {
+          "do": "finish",
+          "run": "r1",
+          "token": "last"
+        },
+        {
+          "do": "request",
+          "run": "r2",
+          "token": "wrong",
+          "limit": 3
+        },
+        {
+          "do": "put",
+          "id": "E",
+          "price": "100000000000000000000.5"
+        },
+        {
+          "do": "cancel",
+          "run": "r1"
+        }
+      ]
+    },
+    {
+      "name": "generated-14",
+      "steps": [
+        {
+          "do": "put",
+          "id": "C",
+          "price": "10"
+        },
+        {
+          "do": "put",
+          "id": "E",
+          "price": "9.99"
+        },
+        {
+          "do": "open",
+          "run": "r2"
+        },
+        {
+          "do": "remove",
+          "id": "B"
+        },
+        {
+          "do": "collect"
+        },
+        {
+          "do": "open",
+          "run": "r1"
+        },
+        {
+          "do": "put",
+          "id": "A",
+          "price": "100000000000000000000.5"
+        },
+        {
+          "do": "open",
+          "run": "r3"
+        },
+        {
+          "do": "collect"
+        },
+        {
+          "do": "cancel",
+          "run": "r3"
+        },
+        {
+          "do": "remove",
+          "id": "D"
+        },
+        {
+          "do": "put",
+          "id": "A",
+          "price": "1.0"
+        },
+        {
+          "do": "finish",
+          "run": "r2",
+          "token": "last"
+        },
+        {
+          "do": "cancel",
+          "run": "r1"
+        },
+        {
+          "do": "put",
+          "id": "C",
+          "price": "1"
+        },
+        {
+          "do": "remove",
+          "id": "A"
+        },
+        {
+          "do": "finish",
+          "run": "r2",
+          "token": "last"
+        },
+        {
+          "do": "request",
+          "run": "r3",
+          "token": "next",
+          "limit": 1
+        },
+        {
+          "do": "request",
+          "run": "r2",
+          "token": "first",
+          "limit": 2
+        },
+        {
+          "do": "put",
+          "id": "C",
+          "price": "1.001"
+        },
+        {
+          "do": "request",
+          "run": "r2",
+          "token": "wrong",
+          "limit": 3
+        },
+        {
+          "do": "cancel",
+          "run": "r1"
+        },
+        {
+          "do": "cancel",
+          "run": "r1"
+        },
+        {
+          "do": "collect"
+        },
+        {
+          "do": "open",
+          "run": "r2"
+        },
+        {
+          "do": "request",
+          "run": "r2",
+          "token": "next",
+          "limit": 3
+        },
+        {
+          "do": "put",
+          "id": "B",
+          "price": "10"
+        },
+        {
+          "do": "put",
+          "id": "B",
+          "price": "1.001"
+        }
+      ]
+    },
+    {
+      "name": "generated-15",
+      "steps": [
+        {
+          "do": "put",
+          "id": "B",
+          "price": "10"
+        },
+        {
+          "do": "put",
+          "id": "C",
+          "price": "1.0"
+        },
+        {
+          "do": "open",
+          "run": "r1"
+        },
+        {
+          "do": "remove",
+          "id": "E"
+        },
+        {
+          "do": "collect"
+        },
+        {
+          "do": "remove",
+          "id": "A"
+        },
+        {
+          "do": "open",
+          "run": "r2"
+        },
+        {
+          "do": "open",
+          "run": "r1"
+        }
+      ]
+    },
+    {
+      "name": "generated-16",
+      "steps": [
+        {
+          "do": "open",
+          "run": "r2"
+        },
+        {
+          "do": "remove",
+          "id": "E"
+        },
+        {
+          "do": "open",
+          "run": "r3"
+        },
+        {
+          "do": "remove",
+          "id": "C"
+        },
+        {
+          "do": "request",
+          "run": "r3",
+          "token": "wrong",
+          "limit": 2
+        },
+        {
+          "do": "open",
+          "run": "r1"
+        },
+        {
+          "do": "request",
+          "run": "r1",
+          "token": "next",
+          "limit": 1
+        },
+        {
+          "do": "finish",
+          "run": "r2",
+          "token": "first"
+        },
+        {
+          "do": "request",
+          "run": "r1",
+          "token": "next",
+          "limit": 3
+        },
+        {
+          "do": "cancel",
+          "run": "r3"
+        },
+        {
+          "do": "put",
+          "id": "A",
+          "price": "0"
+        },
+        {
+          "do": "finish",
+          "run": "r2",
+          "token": "last"
+        },
+        {
+          "do": "request",
+          "run": "r3",
+          "token": "next",
+          "limit": 2
+        }
+      ]
+    },
+    {
+      "name": "generated-17",
+      "steps": [
+        {
+          "do": "put",
+          "id": "B",
+          "price": "-3"
+        },
+        {
+          "do": "open",
+          "run": "r2"
+        },
+        {
+          "do": "put",
+          "id": "A",
+          "price": "10"
+        },
+        {
+          "do": "open",
+          "run": "r3"
+        },
+        {
+          "do": "put",
+          "id": "E",
+          "price": "1.0"
+        },
+        {
+          "do": "request",
+          "run": "r3",
+          "token": "last",
+          "limit": 3
+        },
+        {
+          "do": "open",
+          "run": "r2"
+        },
+        {
+          "do": "open",
+          "run": "r3"
+        },
+        {
+          "do": "put",
+          "id": "C",
+          "price": "1.0"
+        },
+        {
+          "do": "put",
+          "id": "A",
+          "price": "2.502"
+        },
+        {
+          "do": "open",
+          "run": "r2"
+        },
+        {
+          "do": "request",
+          "run": "r2",
+          "token": "last",
+          "limit": 1
+        },
+        {
+          "do": "request",
+          "run": "r3",
+          "token": "wrong",
+          "limit": 1
+        },
+        {
+          "do": "open",
+          "run": "r1"
+        },
+        {
+          "do": "cancel",
+          "run": "r1"
+        },
+        {
+          "do": "open",
+          "run": "r2"
+        },
+        {
+          "do": "request",
+          "run": "r3",
+          "token": "wrong",
+          "limit": 3
+        },
+        {
+          "do": "finish",
+          "run": "r3",
+          "token": "next"
+        },
+        {
+          "do": "open",
+          "run": "r3"
+        },
+        {
+          "do": "request",
+          "run": "r2",
+          "token": "first",
+          "limit": 3
+        },
+        {
+          "do": "cancel",
+          "run": "r1"
+        },
+        {
+          "do": "cancel",
+          "run": "r1"
+        },
+        {
+          "do": "remove",
+          "id": "A"
+        },
+        {
+          "do": "cancel",
+          "run": "r3"
+        },
+        {
+          "do": "request",
+          "run": "r1",
+          "token": "next",
+          "limit": 1
+        }
+      ]
+    },
+    {
+      "name": "generated-18",
+      "steps": [
+        {
+          "do": "open",
+          "run": "r1"
+        },
+        {
+          "do": "open",
+          "run": "r3"
+        },
+        {
+          "do": "cancel",
+          "run": "r3"
+        },
+        {
+          "do": "open",
+          "run": "r2"
+        },
+        {
+          "do": "request",
+          "run": "r1",
+          "token": "next",
+          "limit": 3
+        },
+        {
+          "do": "cancel",
+          "run": "r1"
+        },
+        {
+          "do": "request",
+          "run": "r3",
+          "token": "first",
+          "limit": 1
+        },
+        {
+          "do": "remove",
+          "id": "D"
+        },
+        {
+          "do": "request",
+          "run": "r2",
+          "token": "last",
+          "limit": 1
+        },
+        {
+          "do": "cancel",
+          "run": "r2"
+        },
+        {
+          "do": "collect"
+        },
+        {
+          "do": "remove",
+          "id": "B"
+        },
+        {
+          "do": "finish",
+          "run": "r3",
+          "token": "next"
+        },
+        {
+          "do": "request",
+          "run": "r1",
+          "token": "next",
+          "limit": 1
+        }
+      ]
+    },
+    {
+      "name": "generated-19",
+      "steps": [
+        {
+          "do": "open",
+          "run": "r3"
+        },
+        {
+          "do": "open",
+          "run": "r2"
+        },
+        {
+          "do": "put",
+          "id": "A",
+          "price": "-3"
+        },
+        {
+          "do": "put",
+          "id": "C",
+          "price": "100000000000000000000.5"
+        },
+        {
+          "do": "open",
+          "run": "r1"
+        },
+        {
+          "do": "request",
+          "run": "r1",
+          "token": "next",
+          "limit": 3
+        }
+      ]
+    },
+    {
+      "name": "generated-20",
+      "steps": [
+        {
+          "do": "collect"
+        },
+        {
+          "do": "open",
+          "run": "r2"
+        },
+        {
+          "do": "open",
+          "run": "r1"
+        },
+        {
+          "do": "request",
+          "run": "r1",
+          "token": "first",
+          "limit": 1
+        },
+        {
+          "do": "remove",
+          "id": "E"
+        },
+        {
+          "do": "request",
+          "run": "r1",
+          "token": "wrong",
+          "limit": 2
+        },
+        {
+          "do": "open",
+          "run": "r2"
+        },
+        {
+          "do": "remove",
+          "id": "E"
+        },
+        {
+          "do": "remove",
+          "id": "E"
+        },
+        {
+          "do": "put",
+          "id": "E",
+          "price": "1"
+        },
+        {
+          "do": "put",
+          "id": "B",
+          "price": "9.99"
+        },
+        {
+          "do": "collect"
+        },
+        {
+          "do": "finish",
+          "run": "r2",
+          "token": "last"
+        },
+        {
+          "do": "put",
+          "id": "C",
+          "price": "-3"
+        },
+        {
+          "do": "put",
+          "id": "C",
+          "price": "1.0"
+        },
+        {
+          "do": "put",
+          "id": "B",
+          "price": "10"
+        },
+        {
+          "do": "remove",
+          "id": "B"
+        },
+        {
+          "do": "collect"
+        },
+        {
+          "do": "put",
+          "id": "C",
+          "price": "1.0"
+        },
+        {
+          "do": "request",
+          "run": "r2",
+          "token": "last",
+          "limit": 2
+        },
+        {
+          "do": "open",
+          "run": "r3"
+        }
+      ]
+    },
+    {
+      "name": "generated-21",
+      "steps": [
+        {
+          "do": "open",
+          "run": "r2"
+        },
+        {
+          "do": "open",
+          "run": "r1"
+        },
+        {
+          "do": "remove",
+          "id": "B"
+        },
+        {
+          "do": "open",
+          "run": "r1"
+        },
+        {
+          "do": "open",
+          "run": "r1"
+        },
+        {
+          "do": "collect"
+        },
+        {
+          "do": "finish",
+          "run": "r1",
+          "token": "last"
+        },
+        {
+          "do": "open",
+          "run": "r3"
+        }
+      ]
+    },
+    {
+      "name": "generated-22",
+      "steps": [
+        {
+          "do": "collect"
+        },
+        {
+          "do": "open",
+          "run": "r3"
+        },
+        {
+          "do": "remove",
+          "id": "A"
+        },
+        {
+          "do": "put",
+          "id": "A",
+          "price": "1"
+        },
+        {
+          "do": "open",
+          "run": "r1"
+        },
+        {
+          "do": "request",
+          "run": "r3",
+          "token": "last",
+          "limit": 3
+        },
+        {
+          "do": "open",
+          "run": "r2"
+        },
+        {
+          "do": "put",
+          "id": "A",
+          "price": "0"
+        },
+        {
+          "do": "finish",
+          "run": "r2",
+          "token": "first"
+        },
+        {
+          "do": "finish",
+          "run": "r2",
+          "token": "last"
+        },
+        {
+          "do": "request",
+          "run": "r3",
+          "token": "wrong",
+          "limit": 1
+        },
+        {
+          "do": "cancel",
+          "run": "r1"
+        },
+        {
+          "do": "cancel",
+          "run": "r3"
+        },
+        {
+          "do": "put",
+          "id": "D",
+          "price": "1.0"
+        },
+        {
+          "do": "remove",
+          "id": "D"
+        },
+        {
+          "do": "remove",
+          "id": "E"
+        },
+        {
+          "do": "request",
+          "run": "r3",
+          "token": "next",
+          "limit": 3
+        },
+        {
+          "do": "request",
+          "run": "r2",
+          "token": "next",
+          "limit": 3
+        },
+        {
+          "do": "request",
+          "run": "r1",
+          "token": "last",
+          "limit": 1
+        },
+        {
+          "do": "finish",
+          "run": "r3",
+          "token": "last"
+        },
+        {
+          "do": "put",
+          "id": "B",
+          "price": "9.99"
+        },
+        {
+          "do": "request",
+          "run": "r1",
+          "token": "last",
+          "limit": 2
+        },
+        {
+          "do": "open",
+          "run": "r1"
+        },
+        {
+          "do": "finish",
+          "run": "r2",
+          "token": "next"
+        },
+        {
+          "do": "cancel",
+          "run": "r3"
+        },
+        {
+          "do": "request",
+          "run": "r2",
+          "token": "next",
+          "limit": 3
+        },
+        {
+          "do": "put",
+          "id": "E",
+          "price": "-3"
+        },
+        {
+          "do": "request",
+          "run": "r1",
+          "token": "wrong",
+          "limit": 1
+        }
+      ]
+    },
+    {
+      "name": "generated-23",
+      "steps": [
+        {
+          "do": "remove",
+          "id": "C"
+        },
+        {
+          "do": "open",
+          "run": "r2"
+        },
+        {
+          "do": "open",
+          "run": "r1"
+        },
+        {
+          "do": "cancel",
+          "run": "r1"
+        },
+        {
+          "do": "open",
+          "run": "r3"
+        },
+        {
+          "do": "cancel",
+          "run": "r2"
+        },
+        {
+          "do": "put",
+          "id": "C",
+          "price": "9.99"
+        },
+        {
+          "do": "finish",
+          "run": "r2",
+          "token": "last"
+        },
+        {
+          "do": "request",
+          "run": "r2",
+          "token": "first",
+          "limit": 2
+        },
+        {
+          "do": "put",
+          "id": "E",
+          "price": "2.502"
+        }
+      ]
+    },
+    {
+      "name": "generated-24",
+      "steps": [
+        {
+          "do": "remove",
+          "id": "D"
+        },
+        {
+          "do": "open",
+          "run": "r1"
+        },
+        {
+          "do": "open",
+          "run": "r2"
+        },
+        {
+          "do": "request",
+          "run": "r1",
+          "token": "next",
+          "limit": 1
+        },
+        {
+          "do": "put",
+          "id": "C",
+          "price": "9.99"
+        },
+        {
+          "do": "put",
+          "id": "E",
+          "price": "0"
+        },
+        {
+          "do": "request",
+          "run": "r2",
+          "token": "wrong",
+          "limit": 1
+        },
+        {
+          "do": "remove",
+          "id": "E"
+        },
+        {
+          "do": "remove",
+          "id": "E"
+        },
+        {
+          "do": "remove",
+          "id": "E"
+        },
+        {
+          "do": "open",
+          "run": "r3"
+        },
+        {
+          "do": "cancel",
+          "run": "r2"
+        },
+        {
+          "do": "put",
+          "id": "D",
+          "price": "1.0"
+        },
+        {
+          "do": "open",
+          "run": "r2"
+        },
+        {
+          "do": "request",
+          "run": "r1",
+          "token": "first",
+          "limit": 3
+        },
+        {
+          "do": "open",
+          "run": "r2"
+        },
+        {
+          "do": "request",
+          "run": "r1",
+          "token": "wrong",
+          "limit": 1
+        },
+        {
+          "do": "request",
+          "run": "r2",
+          "token": "wrong",
+          "limit": 2
+        }
+      ]
+    },
+    {
+      "name": "generated-25",
+      "steps": [
+        {
+          "do": "put",
+          "id": "D",
+          "price": "10"
+        },
+        {
+          "do": "put",
+          "id": "A",
+          "price": "10"
+        },
+        {
+          "do": "open",
+          "run": "r2"
+        },
+        {
+          "do": "open",
+          "run": "r1"
+        },
+        {
+          "do": "cancel",
+          "run": "r1"
+        },
+        {
+          "do": "put",
+          "id": "C",
+          "price": "10"
+        },
+        {
+          "do": "open",
+          "run": "r3"
+        },
+        {
+          "do": "finish",
+          "run": "r3",
+          "token": "last"
+        },
+        {
+          "do": "request",
+          "run": "r3",
+          "token": "first",
+          "limit": 2
+        },
+        {
+          "do": "remove",
+          "id": "B"
+        },
+        {
+          "do": "finish",
+          "run": "r1",
+          "token": "first"
+        },
+        {
+          "do": "request",
+          "run": "r3",
+          "token": "first",
+          "limit": 3
+        },
+        {
+          "do": "request",
+          "run": "r2",
+          "token": "next",
+          "limit": 1
+        },
+        {
+          "do": "request",
+          "run": "r1",
+          "token": "next",
+          "limit": 2
+        }
+      ]
+    },
+    {
+      "name": "generated-26",
+      "steps": [
+        {
+          "do": "open",
+          "run": "r2"
+        },
+        {
+          "do": "open",
+          "run": "r3"
+        },
+        {
+          "do": "put",
+          "id": "E",
+          "price": "10"
+        },
+        {
+          "do": "open",
+          "run": "r1"
+        },
+        {
+          "do": "put",
+          "id": "A",
+          "price": "1.001"
+        },
+        {
+          "do": "request",
+          "run": "r2",
+          "token": "first",
+          "limit": 1
+        }
+      ]
+    },
+    {
+      "name": "generated-27",
+      "steps": [
+        {
+          "do": "remove",
+          "id": "C"
+        },
+        {
+          "do": "open",
+          "run": "r1"
+        },
+        {
+          "do": "remove",
+          "id": "A"
+        },
+        {
+          "do": "open",
+          "run": "r2"
+        },
+        {
+          "do": "collect"
+        },
+        {
+          "do": "request",
+          "run": "r1",
+          "token": "first",
+          "limit": 3
+        },
+        {
+          "do": "request",
+          "run": "r2",
+          "token": "last",
+          "limit": 3
+        },
+        {
+          "do": "open",
+          "run": "r3"
+        },
+        {
+          "do": "collect"
+        },
+        {
+          "do": "put",
+          "id": "B",
+          "price": "10"
+        },
+        {
+          "do": "put",
+          "id": "D",
+          "price": "-3"
+        },
+        {
+          "do": "request",
+          "run": "r3",
+          "token": "wrong",
+          "limit": 2
+        },
+        {
+          "do": "request",
+          "run": "r1",
+          "token": "next",
+          "limit": 1
+        },
+        {
+          "do": "request",
+          "run": "r1",
+          "token": "next",
+          "limit": 3
+        },
+        {
+          "do": "request",
+          "run": "r1",
+          "token": "first",
+          "limit": 1
+        },
+        {
+          "do": "request",
+          "run": "r1",
+          "token": "first",
+          "limit": 2
+        },
+        {
+          "do": "open",
+          "run": "r3"
+        },
+        {
+          "do": "request",
+          "run": "r1",
+          "token": "next",
+          "limit": 2
+        },
+        {
+          "do": "remove",
+          "id": "B"
+        },
+        {
+          "do": "collect"
+        },
+        {
+          "do": "finish",
+          "run": "r3",
+          "token": "last"
+        },
+        {
+          "do": "request",
+          "run": "r1",
+          "token": "wrong",
+          "limit": 3
+        },
+        {
+          "do": "collect"
+        },
+        {
+          "do": "collect"
+        },
+        {
+          "do": "remove",
+          "id": "C"
+        },
+        {
+          "do": "remove",
+          "id": "C"
+        }
+      ]
+    },
+    {
+      "name": "generated-28",
+      "steps": [
+        {
+          "do": "put",
+          "id": "D",
+          "price": "9.99"
+        },
+        {
+          "do": "open",
+          "run": "r2"
+        },
+        {
+          "do": "request",
+          "run": "r2",
+          "token": "next",
+          "limit": 3
+        },
+        {
+          "do": "put",
+          "id": "D",
+          "price": "9.99"
+        },
+        {
+          "do": "put",
+          "id": "C",
+          "price": "100000000000000000000.5"
+        },
+        {
+          "do": "collect"
+        },
+        {
+          "do": "open",
+          "run": "r2"
+        },
+        {
+          "do": "open",
+          "run": "r3"
+        },
+        {
+          "do": "request",
+          "run": "r2",
+          "token": "next",
+          "limit": 2
+        },
+        {
+          "do": "collect"
+        },
+        {
+          "do": "request",
+          "run": "r3",
+          "token": "next",
+          "limit": 3
+        },
+        {
+          "do": "put",
+          "id": "A",
+          "price": "1"
+        },
+        {
+          "do": "open",
+          "run": "r1"
+        },
+        {
+          "do": "remove",
+          "id": "C"
+        },
+        {
+          "do": "request",
+          "run": "r2",
+          "token": "last",
+          "limit": 3
+        },
+        {
+          "do": "collect"
+        },
+        {
+          "do": "request",
+          "run": "r3",
+          "token": "last",
+          "limit": 1
+        },
+        {
+          "do": "collect"
+        },
+        {
+          "do": "put",
+          "id": "E",
+          "price": "10"
+        },
+        {
+          "do": "open",
+          "run": "r2"
+        },
+        {
+          "do": "request",
+          "run": "r1",
+          "token": "next",
+          "limit": 2
+        },
+        {
+          "do": "put",
+          "id": "E",
+          "price": "1.001"
+        },
+        {
+          "do": "open",
+          "run": "r3"
+        },
+        {
+          "do": "request",
+          "run": "r3",
+          "token": "next",
+          "limit": 1
+        },
+        {
+          "do": "collect"
+        },
+        {
+          "do": "cancel",
+          "run": "r3"
+        }
+      ]
+    },
+    {
+      "name": "generated-29",
+      "steps": [
+        {
+          "do": "collect"
+        },
+        {
+          "do": "open",
+          "run": "r1"
+        },
+        {
+          "do": "open",
+          "run": "r2"
+        },
+        {
+          "do": "cancel",
+          "run": "r1"
+        },
+        {
+          "do": "open",
+          "run": "r2"
+        },
+        {
+          "do": "open",
+          "run": "r3"
+        },
+        {
+          "do": "request",
+          "run": "r1",
+          "token": "next",
+          "limit": 1
+        },
+        {
+          "do": "request",
+          "run": "r3",
+          "token": "next",
+          "limit": 3
+        },
+        {
+          "do": "put",
+          "id": "D",
+          "price": "9.99"
+        },
+        {
+          "do": "put",
+          "id": "B",
+          "price": "-3"
+        },
+        {
+          "do": "finish",
+          "run": "r2",
+          "token": "last"
+        },
+        {
+          "do": "request",
+          "run": "r2",
+          "token": "next",
+          "limit": 3
+        },
+        {
+          "do": "cancel",
+          "run": "r3"
+        },
+        {
+          "do": "open",
+          "run": "r3"
+        },
+        {
+          "do": "open",
+          "run": "r1"
+        },
+        {
+          "do": "finish",
+          "run": "r1",
+          "token": "last"
+        },
+        {
+          "do": "finish",
+          "run": "r1",
+          "token": "next"
+        },
+        {
+          "do": "put",
+          "id": "E",
+          "price": "1.001"
+        }
+      ]
+    },
+    {
+      "name": "generated-30",
+      "steps": [
+        {
+          "do": "open",
+          "run": "r3"
+        },
+        {
+          "do": "put",
+          "id": "A",
+          "price": "-3"
+        },
+        {
+          "do": "remove",
+          "id": "A"
+        },
+        {
+          "do": "open",
+          "run": "r1"
+        },
+        {
+          "do": "cancel",
+          "run": "r1"
+        },
+        {
+          "do": "remove",
+          "id": "B"
+        },
+        {
+          "do": "request",
+          "run": "r3",
+          "token": "next",
+          "limit": 1
+        },
+        {
+          "do": "request",
+          "run": "r1",
+          "token": "first",
+          "limit": 1
+        },
+        {
+          "do": "put",
+          "id": "A",
+          "price": "9.99"
+        },
+        {
+          "do": "remove",
+          "id": "B"
+        },
+        {
+          "do": "request",
+          "run": "r3",
+          "token": "next",
+          "limit": 3
+        }
+      ]
+    },
+    {
+      "name": "generated-31",
+      "steps": [
+        {
+          "do": "open",
+          "run": "r3"
+        },
+        {
+          "do": "finish",
+          "run": "r3",
+          "token": "first"
+        },
+        {
+          "do": "request",
+          "run": "r3",
+          "token": "next",
+          "limit": 3
+        },
+        {
+          "do": "put",
+          "id": "B",
+          "price": "1.001"
+        },
+        {
+          "do": "open",
+          "run": "r2"
+        },
+        {
+          "do": "request",
+          "run": "r2",
+          "token": "next",
+          "limit": 1
+        },
+        {
+          "do": "cancel",
+          "run": "r2"
+        },
+        {
+          "do": "collect"
+        }
+      ]
+    },
+    {
+      "name": "generated-32",
+      "steps": [
+        {
+          "do": "open",
+          "run": "r3"
+        },
+        {
+          "do": "open",
+          "run": "r2"
+        },
+        {
+          "do": "open",
+          "run": "r1"
+        },
+        {
+          "do": "put",
+          "id": "A",
+          "price": "1"
+        },
+        {
+          "do": "open",
+          "run": "r2"
+        },
+        {
+          "do": "put",
+          "id": "D",
+          "price": "2.502"
+        },
+        {
+          "do": "request",
+          "run": "r3",
+          "token": "last",
+          "limit": 3
+        },
+        {
+          "do": "collect"
+        },
+        {
+          "do": "finish",
+          "run": "r1",
+          "token": "last"
+        },
+        {
+          "do": "cancel",
+          "run": "r3"
+        },
+        {
+          "do": "cancel",
+          "run": "r2"
+        },
+        {
+          "do": "cancel",
+          "run": "r2"
+        },
+        {
+          "do": "put",
+          "id": "D",
+          "price": "100000000000000000000.5"
+        },
+        {
+          "do": "request",
+          "run": "r2",
+          "token": "wrong",
+          "limit": 1
+        },
+        {
+          "do": "put",
+          "id": "E",
+          "price": "1.0"
+        },
+        {
+          "do": "request",
+          "run": "r1",
+          "token": "wrong",
+          "limit": 2
+        },
+        {
+          "do": "put",
+          "id": "D",
+          "price": "10"
+        },
+        {
+          "do": "put",
+          "id": "C",
+          "price": "1"
+        }
+      ]
+    },
+    {
+      "name": "generated-33",
+      "steps": [
+        {
+          "do": "put",
+          "id": "A",
+          "price": "1"
+        },
+        {
+          "do": "collect"
+        },
+        {
+          "do": "collect"
+        },
+        {
+          "do": "remove",
+          "id": "E"
+        },
+        {
+          "do": "open",
+          "run": "r3"
+        },
+        {
+          "do": "cancel",
+          "run": "r3"
+        },
+        {
+          "do": "open",
+          "run": "r2"
+        },
+        {
+          "do": "put",
+          "id": "B",
+          "price": "10"
+        },
+        {
+          "do": "cancel",
+          "run": "r3"
+        },
+        {
+          "do": "open",
+          "run": "r3"
+        },
+        {
+          "do": "open",
+          "run": "r3"
+        }
+      ]
+    },
+    {
+      "name": "generated-34",
+      "steps": [
+        {
+          "do": "open",
+          "run": "r1"
+        },
+        {
+          "do": "put",
+          "id": "D",
+          "price": "9.99"
+        },
+        {
+          "do": "open",
+          "run": "r2"
+        },
+        {
+          "do": "open",
+          "run": "r3"
+        },
+        {
+          "do": "put",
+          "id": "D",
+          "price": "1"
+        },
+        {
+          "do": "request",
+          "run": "r3",
+          "token": "first",
+          "limit": 2
+        },
+        {
+          "do": "put",
+          "id": "A",
+          "price": "-3"
+        },
+        {
+          "do": "remove",
+          "id": "C"
+        },
+        {
+          "do": "cancel",
+          "run": "r2"
+        },
+        {
+          "do": "request",
+          "run": "r2",
+          "token": "first",
+          "limit": 1
+        },
+        {
+          "do": "put",
+          "id": "D",
+          "price": "2.502"
+        },
+        {
+          "do": "put",
+          "id": "D",
+          "price": "1"
+        },
+        {
+          "do": "put",
+          "id": "B",
+          "price": "1.0"
+        },
+        {
+          "do": "put",
+          "id": "D",
+          "price": "100000000000000000000.5"
+        },
+        {
+          "do": "finish",
+          "run": "r2",
+          "token": "last"
+        },
+        {
+          "do": "collect"
+        },
+        {
+          "do": "open",
+          "run": "r3"
+        },
+        {
+          "do": "finish",
+          "run": "r3",
+          "token": "last"
+        }
+      ]
+    },
+    {
+      "name": "generated-35",
+      "steps": [
+        {
+          "do": "open",
+          "run": "r1"
+        },
+        {
+          "do": "put",
+          "id": "D",
+          "price": "1.0"
+        },
+        {
+          "do": "open",
+          "run": "r3"
+        },
+        {
+          "do": "collect"
+        },
+        {
+          "do": "request",
+          "run": "r3",
+          "token": "wrong",
+          "limit": 3
+        },
+        {
+          "do": "put",
+          "id": "B",
+          "price": "1"
+        },
+        {
+          "do": "request",
+          "run": "r1",
+          "token": "next",
+          "limit": 3
+        }
+      ]
+    },
+    {
+      "name": "generated-36",
+      "steps": [
+        {
+          "do": "remove",
+          "id": "B"
+        },
+        {
+          "do": "open",
+          "run": "r2"
+        },
+        {
+          "do": "finish",
+          "run": "r2",
+          "token": "last"
+        },
+        {
+          "do": "request",
+          "run": "r2",
+          "token": "wrong",
+          "limit": 2
+        },
+        {
+          "do": "put",
+          "id": "A",
+          "price": "-3"
+        },
+        {
+          "do": "open",
+          "run": "r3"
+        },
+        {
+          "do": "request",
+          "run": "r2",
+          "token": "last",
+          "limit": 2
+        },
+        {
+          "do": "cancel",
+          "run": "r3"
+        },
+        {
+          "do": "request",
+          "run": "r2",
+          "token": "wrong",
+          "limit": 1
+        },
+        {
+          "do": "put",
+          "id": "B",
+          "price": "9.99"
+        },
+        {
+          "do": "put",
+          "id": "C",
+          "price": "10"
+        },
+        {
+          "do": "open",
+          "run": "r1"
+        },
+        {
+          "do": "open",
+          "run": "r1"
+        },
+        {
+          "do": "put",
+          "id": "C",
+          "price": "0"
+        },
+        {
+          "do": "request",
+          "run": "r2",
+          "token": "wrong",
+          "limit": 1
+        },
+        {
+          "do": "remove",
+          "id": "A"
+        }
+      ]
+    },
+    {
+      "name": "generated-37",
+      "steps": [
+        {
+          "do": "put",
+          "id": "A",
+          "price": "2.502"
+        },
+        {
+          "do": "open",
+          "run": "r3"
+        },
+        {
+          "do": "put",
+          "id": "D",
+          "price": "2.502"
+        },
+        {
+          "do": "open",
+          "run": "r2"
+        },
+        {
+          "do": "request",
+          "run": "r2",
+          "token": "last",
+          "limit": 3
+        },
+        {
+          "do": "finish",
+          "run": "r2",
+          "token": "next"
+        },
+        {
+          "do": "finish",
+          "run": "r3",
+          "token": "next"
+        },
+        {
+          "do": "request",
+          "run": "r3",
+          "token": "first",
+          "limit": 1
+        },
+        {
+          "do": "cancel",
+          "run": "r3"
+        },
+        {
+          "do": "put",
+          "id": "D",
+          "price": "0"
+        },
+        {
+          "do": "put",
+          "id": "D",
+          "price": "2.502"
+        },
+        {
+          "do": "open",
+          "run": "r1"
+        },
+        {
+          "do": "put",
+          "id": "A",
+          "price": "1"
+        },
+        {
+          "do": "cancel",
+          "run": "r1"
+        },
+        {
+          "do": "collect"
+        },
+        {
+          "do": "request",
+          "run": "r2",
+          "token": "wrong",
+          "limit": 2
+        },
+        {
+          "do": "collect"
+        },
+        {
+          "do": "remove",
+          "id": "B"
+        },
+        {
+          "do": "cancel",
+          "run": "r2"
+        },
+        {
+          "do": "collect"
+        },
+        {
+          "do": "request",
+          "run": "r1",
+          "token": "last",
+          "limit": 3
+        },
+        {
+          "do": "cancel",
+          "run": "r2"
+        },
+        {
+          "do": "put",
+          "id": "B",
+          "price": "-3"
+        },
+        {
+          "do": "collect"
+        }
+      ]
+    },
+    {
+      "name": "generated-38",
+      "steps": [
+        {
+          "do": "open",
+          "run": "r3"
+        },
+        {
+          "do": "put",
+          "id": "D",
+          "price": "1"
+        },
+        {
+          "do": "put",
+          "id": "A",
+          "price": "9.99"
+        },
+        {
+          "do": "open",
+          "run": "r2"
+        },
+        {
+          "do": "open",
+          "run": "r3"
+        },
+        {
+          "do": "request",
+          "run": "r2",
+          "token": "wrong",
+          "limit": 2
+        },
+        {
+          "do": "open",
+          "run": "r1"
+        },
+        {
+          "do": "request",
+          "run": "r1",
+          "token": "first",
+          "limit": 2
+        },
+        {
+          "do": "collect"
+        },
+        {
+          "do": "put",
+          "id": "C",
+          "price": "-3"
+        },
+        {
+          "do": "request",
+          "run": "r2",
+          "token": "first",
+          "limit": 1
+        },
+        {
+          "do": "put",
+          "id": "A",
+          "price": "1.001"
+        },
+        {
+          "do": "request",
+          "run": "r2",
+          "token": "first",
+          "limit": 2
+        },
+        {
+          "do": "request",
+          "run": "r3",
+          "token": "first",
+          "limit": 2
+        },
+        {
+          "do": "request",
+          "run": "r1",
+          "token": "next",
+          "limit": 2
+        },
+        {
+          "do": "cancel",
+          "run": "r1"
+        },
+        {
+          "do": "open",
+          "run": "r2"
+        },
+        {
+          "do": "request",
+          "run": "r2",
+          "token": "last",
+          "limit": 2
+        },
+        {
+          "do": "collect"
+        },
+        {
+          "do": "put",
+          "id": "B",
+          "price": "10"
+        },
+        {
+          "do": "put",
+          "id": "E",
+          "price": "1.0"
+        },
+        {
+          "do": "open",
+          "run": "r2"
+        },
+        {
+          "do": "cancel",
+          "run": "r1"
+        },
+        {
+          "do": "finish",
+          "run": "r1",
+          "token": "first"
+        },
+        {
+          "do": "collect"
+        }
+      ]
+    },
+    {
+      "name": "generated-39",
+      "steps": [
+        {
+          "do": "put",
+          "id": "C",
+          "price": "0"
+        },
+        {
+          "do": "put",
+          "id": "B",
+          "price": "1"
+        },
+        {
+          "do": "open",
+          "run": "r2"
+        },
+        {
+          "do": "put",
+          "id": "C",
+          "price": "-3"
+        },
+        {
+          "do": "open",
+          "run": "r1"
+        },
+        {
+          "do": "put",
+          "id": "E",
+          "price": "1"
+        },
+        {
+          "do": "remove",
+          "id": "A"
+        },
+        {
+          "do": "open",
+          "run": "r3"
+        },
+        {
+          "do": "remove",
+          "id": "B"
+        },
+        {
+          "do": "request",
+          "run": "r3",
+          "token": "next",
+          "limit": 2
+        },
+        {
+          "do": "remove",
+          "id": "C"
+        },
+        {
+          "do": "open",
+          "run": "r2"
+        },
+        {
+          "do": "request",
+          "run": "r1",
+          "token": "last",
+          "limit": 3
+        },
+        {
+          "do": "cancel",
+          "run": "r1"
+        },
+        {
+          "do": "request",
+          "run": "r1",
+          "token": "wrong",
+          "limit": 3
+        },
+        {
+          "do": "finish",
+          "run": "r1",
+          "token": "last"
+        },
+        {
+          "do": "remove",
+          "id": "D"
+        },
+        {
+          "do": "put",
+          "id": "E",
+          "price": "0"
+        },
+        {
+          "do": "request",
+          "run": "r1",
+          "token": "last",
+          "limit": 2
+        },
+        {
+          "do": "finish",
+          "run": "r2",
+          "token": "next"
+        },
+        {
+          "do": "request",
+          "run": "r3",
+          "token": "first",
+          "limit": 3
+        },
+        {
+          "do": "cancel",
+          "run": "r1"
+        },
+        {
+          "do": "finish",
+          "run": "r1",
+          "token": "first"
+        },
+        {
+          "do": "request",
+          "run": "r2",
+          "token": "next",
+          "limit": 1
+        },
+        {
+          "do": "put",
+          "id": "B",
+          "price": "10"
+        },
+        {
+          "do": "open",
+          "run": "r3"
+        },
+        {
+          "do": "finish",
+          "run": "r2",
+          "token": "last"
+        }
+      ]
+    },
+    {
+      "name": "generated-40",
+      "steps": [
+        {
+          "do": "open",
+          "run": "r2"
+        },
+        {
+          "do": "remove",
+          "id": "E"
+        },
+        {
+          "do": "request",
+          "run": "r2",
+          "token": "next",
+          "limit": 2
+        },
+        {
+          "do": "open",
+          "run": "r1"
+        },
+        {
+          "do": "remove",
+          "id": "B"
+        },
+        {
+          "do": "open",
+          "run": "r3"
+        },
+        {
+          "do": "request",
+          "run": "r3",
+          "token": "wrong",
+          "limit": 1
+        },
+        {
+          "do": "put",
+          "id": "C",
+          "price": "10"
+        },
+        {
+          "do": "remove",
+          "id": "B"
+        },
+        {
+          "do": "remove",
+          "id": "B"
+        },
+        {
+          "do": "request",
+          "run": "r1",
+          "token": "next",
+          "limit": 3
+        },
+        {
+          "do": "request",
+          "run": "r1",
+          "token": "next",
+          "limit": 2
+        },
+        {
+          "do": "request",
+          "run": "r3",
+          "token": "wrong",
+          "limit": 2
+        },
+        {
+          "do": "put",
+          "id": "D",
+          "price": "100000000000000000000.5"
+        },
+        {
+          "do": "request",
+          "run": "r2",
+          "token": "wrong",
+          "limit": 1
+        },
+        {
+          "do": "remove",
+          "id": "E"
+        },
+        {
+          "do": "collect"
+        },
+        {
+          "do": "collect"
+        },
+        {
+          "do": "cancel",
+          "run": "r2"
+        },
+        {
+          "do": "finish",
+          "run": "r2",
+          "token": "last"
+        },
+        {
+          "do": "request",
+          "run": "r3",
+          "token": "next",
+          "limit": 3
+        },
+        {
+          "do": "request",
+          "run": "r2",
+          "token": "wrong",
+          "limit": 3
+        },
+        {
+          "do": "request",
+          "run": "r1",
+          "token": "next",
+          "limit": 1
+        },
+        {
+          "do": "collect"
+        }
+      ]
+    },
+    {
+      "name": "generated-41",
+      "steps": [
+        {
+          "do": "put",
+          "id": "C",
+          "price": "1"
+        },
+        {
+          "do": "open",
+          "run": "r2"
+        },
+        {
+          "do": "collect"
+        },
+        {
+          "do": "open",
+          "run": "r3"
+        },
+        {
+          "do": "open",
+          "run": "r1"
+        },
+        {
+          "do": "remove",
+          "id": "C"
+        },
+        {
+          "do": "put",
+          "id": "E",
+          "price": "1.0"
+        },
+        {
+          "do": "cancel",
+          "run": "r1"
+        },
+        {
+          "do": "remove",
+          "id": "E"
+        },
+        {
+          "do": "finish",
+          "run": "r3",
+          "token": "next"
+        },
+        {
+          "do": "request",
+          "run": "r3",
+          "token": "first",
+          "limit": 2
+        },
+        {
+          "do": "put",
+          "id": "E",
+          "price": "2.502"
+        },
+        {
+          "do": "request",
+          "run": "r1",
+          "token": "wrong",
+          "limit": 3
+        },
+        {
+          "do": "finish",
+          "run": "r2",
+          "token": "last"
+        },
+        {
+          "do": "finish",
+          "run": "r2",
+          "token": "last"
+        },
+        {
+          "do": "request",
+          "run": "r2",
+          "token": "wrong",
+          "limit": 3
+        },
+        {
+          "do": "request",
+          "run": "r2",
+          "token": "wrong",
+          "limit": 2
+        }
+      ]
+    },
+    {
+      "name": "generated-42",
+      "steps": [
+        {
+          "do": "open",
+          "run": "r3"
+        },
+        {
+          "do": "request",
+          "run": "r3",
+          "token": "first",
+          "limit": 2
+        },
+        {
+          "do": "request",
+          "run": "r3",
+          "token": "wrong",
+          "limit": 2
+        },
+        {
+          "do": "open",
+          "run": "r2"
+        },
+        {
+          "do": "put",
+          "id": "D",
+          "price": "1"
+        },
+        {
+          "do": "open",
+          "run": "r2"
+        },
+        {
+          "do": "open",
+          "run": "r1"
+        },
+        {
+          "do": "open",
+          "run": "r1"
+        },
+        {
+          "do": "put",
+          "id": "A",
+          "price": "0"
+        },
+        {
+          "do": "remove",
+          "id": "E"
+        },
+        {
+          "do": "put",
+          "id": "E",
+          "price": "0"
+        },
+        {
+          "do": "finish",
+          "run": "r1",
+          "token": "first"
+        },
+        {
+          "do": "request",
+          "run": "r1",
+          "token": "first",
+          "limit": 1
+        },
+        {
+          "do": "finish",
+          "run": "r2",
+          "token": "last"
+        },
+        {
+          "do": "remove",
+          "id": "E"
+        },
+        {
+          "do": "finish",
+          "run": "r3",
+          "token": "next"
+        },
+        {
+          "do": "request",
+          "run": "r2",
+          "token": "wrong",
+          "limit": 1
+        },
+        {
+          "do": "open",
+          "run": "r1"
+        },
+        {
+          "do": "put",
+          "id": "B",
+          "price": "-3"
+        },
+        {
+          "do": "cancel",
+          "run": "r1"
+        },
+        {
+          "do": "cancel",
+          "run": "r2"
+        }
+      ]
+    },
+    {
+      "name": "generated-43",
+      "steps": [
+        {
+          "do": "open",
+          "run": "r2"
+        },
+        {
+          "do": "open",
+          "run": "r3"
+        },
+        {
+          "do": "put",
+          "id": "A",
+          "price": "-3"
+        },
+        {
+          "do": "open",
+          "run": "r1"
+        },
+        {
+          "do": "request",
+          "run": "r2",
+          "token": "last",
+          "limit": 1
+        },
+        {
+          "do": "open",
+          "run": "r2"
+        },
+        {
+          "do": "put",
+          "id": "A",
+          "price": "1.001"
+        },
+        {
+          "do": "cancel",
+          "run": "r3"
+        },
+        {
+          "do": "finish",
+          "run": "r2",
+          "token": "next"
+        },
+        {
+          "do": "open",
+          "run": "r2"
+        },
+        {
+          "do": "open",
+          "run": "r2"
+        },
+        {
+          "do": "put",
+          "id": "C",
+          "price": "10"
+        },
+        {
+          "do": "put",
+          "id": "A",
+          "price": "2.502"
+        },
+        {
+          "do": "request",
+          "run": "r2",
+          "token": "first",
+          "limit": 1
+        },
+        {
+          "do": "request",
+          "run": "r2",
+          "token": "last",
+          "limit": 3
+        },
+        {
+          "do": "put",
+          "id": "C",
+          "price": "-3"
+        },
+        {
+          "do": "collect"
+        },
+        {
+          "do": "put",
+          "id": "A",
+          "price": "-3"
+        }
+      ]
+    },
+    {
+      "name": "generated-44",
+      "steps": [
+        {
+          "do": "open",
+          "run": "r1"
+        },
+        {
+          "do": "open",
+          "run": "r2"
+        },
+        {
+          "do": "collect"
+        },
+        {
+          "do": "request",
+          "run": "r1",
+          "token": "first",
+          "limit": 2
+        },
+        {
+          "do": "open",
+          "run": "r3"
+        },
+        {
+          "do": "put",
+          "id": "E",
+          "price": "0"
+        },
+        {
+          "do": "request",
+          "run": "r2",
+          "token": "first",
+          "limit": 3
+        },
+        {
+          "do": "request",
+          "run": "r1",
+          "token": "next",
+          "limit": 3
+        },
+        {
+          "do": "put",
+          "id": "C",
+          "price": "2.502"
+        },
+        {
+          "do": "put",
+          "id": "A",
+          "price": "9.99"
+        },
+        {
+          "do": "put",
+          "id": "B",
+          "price": "-3"
+        },
+        {
+          "do": "put",
+          "id": "D",
+          "price": "9.99"
+        },
+        {
+          "do": "collect"
+        },
+        {
+          "do": "finish",
+          "run": "r2",
+          "token": "next"
+        }
+      ]
+    },
+    {
+      "name": "generated-45",
+      "steps": [
+        {
+          "do": "put",
+          "id": "A",
+          "price": "0"
+        },
+        {
+          "do": "put",
+          "id": "C",
+          "price": "9.99"
+        },
+        {
+          "do": "open",
+          "run": "r2"
+        },
+        {
+          "do": "collect"
+        },
+        {
+          "do": "collect"
+        },
+        {
+          "do": "collect"
+        },
+        {
+          "do": "open",
+          "run": "r1"
+        },
+        {
+          "do": "collect"
+        },
+        {
+          "do": "open",
+          "run": "r3"
+        },
+        {
+          "do": "request",
+          "run": "r1",
+          "token": "first",
+          "limit": 3
+        },
+        {
+          "do": "open",
+          "run": "r1"
+        },
+        {
+          "do": "cancel",
+          "run": "r1"
+        },
+        {
+          "do": "cancel",
+          "run": "r1"
+        },
+        {
+          "do": "request",
+          "run": "r2",
+          "token": "last",
+          "limit": 1
+        },
+        {
+          "do": "put",
+          "id": "A",
+          "price": "1"
+        },
+        {
+          "do": "request",
+          "run": "r2",
+          "token": "next",
+          "limit": 2
+        },
+        {
+          "do": "open",
+          "run": "r1"
+        },
+        {
+          "do": "put",
+          "id": "D",
+          "price": "2.502"
+        },
+        {
+          "do": "request",
+          "run": "r2",
+          "token": "last",
+          "limit": 2
+        },
+        {
+          "do": "collect"
+        },
+        {
+          "do": "cancel",
+          "run": "r3"
+        },
+        {
+          "do": "finish",
+          "run": "r2",
+          "token": "first"
+        },
+        {
+          "do": "remove",
+          "id": "B"
+        },
+        {
+          "do": "request",
+          "run": "r2",
+          "token": "next",
+          "limit": 1
+        },
+        {
+          "do": "remove",
+          "id": "B"
+        },
+        {
+          "do": "collect"
+        },
+        {
+          "do": "request",
+          "run": "r3",
+          "token": "next",
+          "limit": 3
+        }
+      ]
+    },
+    {
+      "name": "generated-46",
+      "steps": [
+        {
+          "do": "open",
+          "run": "r3"
+        },
+        {
+          "do": "put",
+          "id": "A",
+          "price": "-3"
+        },
+        {
+          "do": "open",
+          "run": "r2"
+        },
+        {
+          "do": "request",
+          "run": "r3",
+          "token": "next",
+          "limit": 3
+        },
+        {
+          "do": "remove",
+          "id": "A"
+        },
+        {
+          "do": "finish",
+          "run": "r3",
+          "token": "last"
+        },
+        {
+          "do": "collect"
+        },
+        {
+          "do": "collect"
+        },
+        {
+          "do": "open",
+          "run": "r2"
+        },
+        {
+          "do": "put",
+          "id": "A",
+          "price": "1.001"
+        },
+        {
+          "do": "request",
+          "run": "r3",
+          "token": "last",
+          "limit": 3
+        }
+      ]
+    },
+    {
+      "name": "generated-47",
+      "steps": [
+        {
+          "do": "open",
+          "run": "r3"
+        },
+        {
+          "do": "put",
+          "id": "B",
+          "price": "-3"
+        },
+        {
+          "do": "request",
+          "run": "r3",
+          "token": "wrong",
+          "limit": 3
+        },
+        {
+          "do": "open",
+          "run": "r1"
+        },
+        {
+          "do": "request",
+          "run": "r1",
+          "token": "next",
+          "limit": 3
+        },
+        {
+          "do": "open",
+          "run": "r2"
+        },
+        {
+          "do": "collect"
+        },
+        {
+          "do": "cancel",
+          "run": "r2"
+        },
+        {
+          "do": "put",
+          "id": "E",
+          "price": "10"
+        },
+        {
+          "do": "request",
+          "run": "r2",
+          "token": "next",
+          "limit": 3
+        },
+        {
+          "do": "request",
+          "run": "r3",
+          "token": "last",
+          "limit": 3
+        },
+        {
+          "do": "request",
+          "run": "r2",
+          "token": "next",
+          "limit": 3
+        },
+        {
+          "do": "put",
+          "id": "D",
+          "price": "2.502"
+        },
+        {
+          "do": "finish",
+          "run": "r3",
+          "token": "last"
+        },
+        {
+          "do": "request",
+          "run": "r2",
+          "token": "last",
+          "limit": 1
+        },
+        {
+          "do": "remove",
+          "id": "E"
+        },
+        {
+          "do": "request",
+          "run": "r2",
+          "token": "last",
+          "limit": 2
+        },
+        {
+          "do": "request",
+          "run": "r3",
+          "token": "next",
+          "limit": 3
+        },
+        {
+          "do": "put",
+          "id": "C",
+          "price": "-3"
+        },
+        {
+          "do": "cancel",
+          "run": "r2"
+        },
+        {
+          "do": "open",
+          "run": "r1"
+        },
+        {
+          "do": "collect"
+        },
+        {
+          "do": "put",
+          "id": "E",
+          "price": "10"
+        },
+        {
+          "do": "request",
+          "run": "r2",
+          "token": "next",
+          "limit": 1
+        },
+        {
+          "do": "remove",
+          "id": "A"
+        },
+        {
+          "do": "remove",
+          "id": "D"
+        },
+        {
+          "do": "finish",
+          "run": "r2",
+          "token": "last"
+        },
+        {
+          "do": "put",
+          "id": "A",
+          "price": "10"
+        }
+      ]
+    },
+    {
+      "name": "generated-48",
+      "steps": [
+        {
+          "do": "remove",
+          "id": "D"
+        },
+        {
+          "do": "put",
+          "id": "E",
+          "price": "2.502"
+        },
+        {
+          "do": "open",
+          "run": "r3"
+        },
+        {
+          "do": "open",
+          "run": "r2"
+        },
+        {
+          "do": "request",
+          "run": "r2",
+          "token": "next",
+          "limit": 3
+        },
+        {
+          "do": "remove",
+          "id": "C"
+        },
+        {
+          "do": "open",
+          "run": "r1"
+        },
+        {
+          "do": "collect"
+        },
+        {
+          "do": "request",
+          "run": "r3",
+          "token": "next",
+          "limit": 2
+        },
+        {
+          "do": "put",
+          "id": "E",
+          "price": "2.502"
+        },
+        {
+          "do": "open",
+          "run": "r2"
+        }
+      ]
+    },
+    {
+      "name": "generated-49",
+      "steps": [
+        {
+          "do": "put",
+          "id": "B",
+          "price": "1.001"
+        },
+        {
+          "do": "put",
+          "id": "E",
+          "price": "1.0"
+        },
+        {
+          "do": "open",
+          "run": "r3"
+        },
+        {
+          "do": "open",
+          "run": "r1"
+        },
+        {
+          "do": "open",
+          "run": "r3"
+        },
+        {
+          "do": "finish",
+          "run": "r1",
+          "token": "last"
+        },
+        {
+          "do": "open",
+          "run": "r1"
+        },
+        {
+          "do": "remove",
+          "id": "E"
+        },
+        {
+          "do": "put",
+          "id": "A",
+          "price": "9.99"
+        },
+        {
+          "do": "request",
+          "run": "r3",
+          "token": "next",
+          "limit": 3
+        },
+        {
+          "do": "open",
+          "run": "r2"
+        },
+        {
+          "do": "put",
+          "id": "C",
+          "price": "9.99"
+        },
+        {
+          "do": "remove",
+          "id": "B"
+        },
+        {
+          "do": "put",
+          "id": "E",
+          "price": "0"
+        },
+        {
+          "do": "cancel",
+          "run": "r1"
+        }
+      ]
+    },
+    {
+      "name": "generated-50",
+      "steps": [
+        {
+          "do": "open",
+          "run": "r1"
+        },
+        {
+          "do": "open",
+          "run": "r2"
+        },
+        {
+          "do": "open",
+          "run": "r3"
+        },
+        {
+          "do": "put",
+          "id": "B",
+          "price": "2.502"
+        },
+        {
+          "do": "request",
+          "run": "r1",
+          "token": "last",
+          "limit": 3
+        },
+        {
+          "do": "put",
+          "id": "B",
+          "price": "9.99"
+        },
+        {
+          "do": "put",
+          "id": "D",
+          "price": "1.0"
+        },
+        {
+          "do": "request",
+          "run": "r3",
+          "token": "next",
+          "limit": 2
+        },
+        {
+          "do": "request",
+          "run": "r1",
+          "token": "first",
+          "limit": 3
+        },
+        {
+          "do": "put",
+          "id": "E",
+          "price": "100000000000000000000.5"
+        },
+        {
+          "do": "open",
+          "run": "r1"
+        }
+      ]
+    },
+    {
+      "name": "generated-51",
+      "steps": [
+        {
+          "do": "open",
+          "run": "r2"
+        },
+        {
+          "do": "put",
+          "id": "C",
+          "price": "1.0"
+        },
+        {
+          "do": "finish",
+          "run": "r2",
+          "token": "last"
+        },
+        {
+          "do": "put",
+          "id": "D",
+          "price": "10"
+        },
+        {
+          "do": "open",
+          "run": "r3"
+        },
+        {
+          "do": "put",
+          "id": "E",
+          "price": "-3"
+        },
+        {
+          "do": "open",
+          "run": "r1"
+        },
+        {
+          "do": "request",
+          "run": "r3",
+          "token": "last",
+          "limit": 3
+        },
+        {
+          "do": "finish",
+          "run": "r2",
+          "token": "first"
+        },
+        {
+          "do": "cancel",
+          "run": "r3"
+        },
+        {
+          "do": "cancel",
+          "run": "r1"
+        }
+      ]
+    },
+    {
+      "name": "generated-52",
+      "steps": [
+        {
+          "do": "remove",
+          "id": "D"
+        },
+        {
+          "do": "collect"
+        },
+        {
+          "do": "put",
+          "id": "C",
+          "price": "10"
+        },
+        {
+          "do": "open",
+          "run": "r3"
+        },
+        {
+          "do": "request",
+          "run": "r3",
+          "token": "first",
+          "limit": 3
+        },
+        {
+          "do": "request",
+          "run": "r3",
+          "token": "wrong",
+          "limit": 2
+        },
+        {
+          "do": "open",
+          "run": "r2"
+        },
+        {
+          "do": "open",
+          "run": "r1"
+        },
+        {
+          "do": "remove",
+          "id": "C"
+        },
+        {
+          "do": "request",
+          "run": "r3",
+          "token": "first",
+          "limit": 2
+        },
+        {
+          "do": "remove",
+          "id": "D"
+        },
+        {
+          "do": "open",
+          "run": "r3"
+        },
+        {
+          "do": "put",
+          "id": "D",
+          "price": "1.001"
+        },
+        {
+          "do": "request",
+          "run": "r3",
+          "token": "first",
+          "limit": 2
+        },
+        {
+          "do": "collect"
+        },
+        {
+          "do": "put",
+          "id": "A",
+          "price": "10"
+        },
+        {
+          "do": "request",
+          "run": "r3",
+          "token": "next",
+          "limit": 1
+        },
+        {
+          "do": "request",
+          "run": "r3",
+          "token": "wrong",
+          "limit": 3
+        },
+        {
+          "do": "put",
+          "id": "E",
+          "price": "1.001"
+        },
+        {
+          "do": "open",
+          "run": "r3"
+        },
+        {
+          "do": "cancel",
+          "run": "r2"
+        },
+        {
+          "do": "open",
+          "run": "r2"
+        },
+        {
+          "do": "request",
+          "run": "r3",
+          "token": "first",
+          "limit": 3
+        },
+        {
+          "do": "remove",
+          "id": "B"
+        },
+        {
+          "do": "request",
+          "run": "r2",
+          "token": "next",
+          "limit": 1
+        },
+        {
+          "do": "remove",
+          "id": "A"
+        },
+        {
+          "do": "put",
+          "id": "A",
+          "price": "1.0"
+        },
+        {
+          "do": "open",
+          "run": "r1"
+        },
+        {
+          "do": "remove",
+          "id": "C"
+        }
+      ]
+    },
+    {
+      "name": "generated-53",
+      "steps": [
+        {
+          "do": "collect"
+        },
+        {
+          "do": "open",
+          "run": "r2"
+        },
+        {
+          "do": "open",
+          "run": "r2"
+        },
+        {
+          "do": "request",
+          "run": "r2",
+          "token": "next",
+          "limit": 3
+        },
+        {
+          "do": "open",
+          "run": "r1"
+        },
+        {
+          "do": "open",
+          "run": "r3"
+        },
+        {
+          "do": "put",
+          "id": "D",
+          "price": "1.0"
+        },
+        {
+          "do": "collect"
+        },
+        {
+          "do": "request",
+          "run": "r3",
+          "token": "wrong",
+          "limit": 2
+        },
+        {
+          "do": "put",
+          "id": "E",
+          "price": "2.502"
+        },
+        {
+          "do": "request",
+          "run": "r1",
+          "token": "first",
+          "limit": 1
+        },
+        {
+          "do": "open",
+          "run": "r3"
+        },
+        {
+          "do": "put",
+          "id": "E",
+          "price": "10"
+        },
+        {
+          "do": "request",
+          "run": "r3",
+          "token": "last",
+          "limit": 1
+        },
+        {
+          "do": "cancel",
+          "run": "r2"
+        }
+      ]
+    },
+    {
+      "name": "generated-54",
+      "steps": [
+        {
+          "do": "open",
+          "run": "r1"
+        },
+        {
+          "do": "collect"
+        },
+        {
+          "do": "remove",
+          "id": "D"
+        },
+        {
+          "do": "collect"
+        },
+        {
+          "do": "remove",
+          "id": "B"
+        },
+        {
+          "do": "finish",
+          "run": "r1",
+          "token": "first"
+        },
+        {
+          "do": "collect"
+        },
+        {
+          "do": "open",
+          "run": "r3"
+        },
+        {
+          "do": "remove",
+          "id": "E"
+        },
+        {
+          "do": "put",
+          "id": "C",
+          "price": "-3"
+        },
+        {
+          "do": "remove",
+          "id": "D"
+        },
+        {
+          "do": "request",
+          "run": "r3",
+          "token": "next",
+          "limit": 1
+        },
+        {
+          "do": "open",
+          "run": "r1"
+        },
+        {
+          "do": "open",
+          "run": "r2"
+        }
+      ]
+    },
+    {
+      "name": "generated-55",
+      "steps": [
+        {
+          "do": "put",
+          "id": "E",
+          "price": "1.0"
+        },
+        {
+          "do": "put",
+          "id": "A",
+          "price": "-3"
+        },
+        {
+          "do": "put",
+          "id": "C",
+          "price": "1.0"
+        },
+        {
+          "do": "open",
+          "run": "r3"
+        },
+        {
+          "do": "request",
+          "run": "r3",
+          "token": "last",
+          "limit": 1
+        },
+        {
+          "do": "open",
+          "run": "r3"
+        },
+        {
+          "do": "put",
+          "id": "C",
+          "price": "1"
+        },
+        {
+          "do": "open",
+          "run": "r1"
+        },
+        {
+          "do": "collect"
+        }
+      ]
+    },
+    {
+      "name": "generated-56",
+      "steps": [
+        {
+          "do": "open",
+          "run": "r1"
+        },
+        {
+          "do": "put",
+          "id": "C",
+          "price": "1.0"
+        },
+        {
+          "do": "open",
+          "run": "r2"
+        },
+        {
+          "do": "cancel",
+          "run": "r1"
+        },
+        {
+          "do": "cancel",
+          "run": "r1"
+        },
+        {
+          "do": "request",
+          "run": "r1",
+          "token": "first",
+          "limit": 3
+        },
+        {
+          "do": "collect"
+        },
+        {
+          "do": "finish",
+          "run": "r1",
+          "token": "first"
+        }
+      ]
+    },
+    {
+      "name": "generated-57",
+      "steps": [
+        {
+          "do": "open",
+          "run": "r2"
+        },
+        {
+          "do": "request",
+          "run": "r2",
+          "token": "last",
+          "limit": 1
+        },
+        {
+          "do": "finish",
+          "run": "r2",
+          "token": "last"
+        },
+        {
+          "do": "open",
+          "run": "r1"
+        },
+        {
+          "do": "request",
+          "run": "r2",
+          "token": "next",
+          "limit": 2
+        },
+        {
+          "do": "put",
+          "id": "D",
+          "price": "2.502"
+        },
+        {
+          "do": "request",
+          "run": "r1",
+          "token": "next",
+          "limit": 2
+        },
+        {
+          "do": "finish",
+          "run": "r2",
+          "token": "last"
+        },
+        {
+          "do": "request",
+          "run": "r2",
+          "token": "next",
+          "limit": 3
+        },
+        {
+          "do": "put",
+          "id": "A",
+          "price": "9.99"
+        },
+        {
+          "do": "request",
+          "run": "r1",
+          "token": "next",
+          "limit": 3
+        },
+        {
+          "do": "cancel",
+          "run": "r2"
+        },
+        {
+          "do": "cancel",
+          "run": "r1"
+        },
+        {
+          "do": "open",
+          "run": "r3"
+        },
+        {
+          "do": "put",
+          "id": "D",
+          "price": "-3"
+        }
+      ]
+    },
+    {
+      "name": "generated-58",
+      "steps": [
+        {
+          "do": "put",
+          "id": "A",
+          "price": "1.0"
+        },
+        {
+          "do": "open",
+          "run": "r2"
+        },
+        {
+          "do": "open",
+          "run": "r3"
+        },
+        {
+          "do": "open",
+          "run": "r2"
+        },
+        {
+          "do": "open",
+          "run": "r1"
+        },
+        {
+          "do": "remove",
+          "id": "B"
+        },
+        {
+          "do": "request",
+          "run": "r3",
+          "token": "first",
+          "limit": 3
+        },
+        {
+          "do": "put",
+          "id": "C",
+          "price": "100000000000000000000.5"
+        },
+        {
+          "do": "request",
+          "run": "r3",
+          "token": "first",
+          "limit": 1
+        },
+        {
+          "do": "put",
+          "id": "A",
+          "price": "1.001"
+        },
+        {
+          "do": "request",
+          "run": "r1",
+          "token": "wrong",
+          "limit": 1
+        },
+        {
+          "do": "finish",
+          "run": "r1",
+          "token": "last"
+        },
+        {
+          "do": "finish",
+          "run": "r2",
+          "token": "next"
+        },
+        {
+          "do": "remove",
+          "id": "D"
+        },
+        {
+          "do": "remove",
+          "id": "D"
+        },
+        {
+          "do": "request",
+          "run": "r3",
+          "token": "next",
+          "limit": 2
+        }
+      ]
+    },
+    {
+      "name": "generated-59",
+      "steps": [
+        {
+          "do": "put",
+          "id": "B",
+          "price": "1"
+        },
+        {
+          "do": "open",
+          "run": "r1"
+        },
+        {
+          "do": "put",
+          "id": "E",
+          "price": "0"
+        },
+        {
+          "do": "finish",
+          "run": "r1",
+          "token": "last"
+        },
+        {
+          "do": "put",
+          "id": "E",
+          "price": "100000000000000000000.5"
+        },
+        {
+          "do": "put",
+          "id": "A",
+          "price": "1"
+        },
+        {
+          "do": "open",
+          "run": "r2"
+        },
+        {
+          "do": "request",
+          "run": "r1",
+          "token": "next",
+          "limit": 1
+        },
+        {
+          "do": "open",
+          "run": "r3"
+        },
+        {
+          "do": "put",
+          "id": "A",
+          "price": "0"
+        },
+        {
+          "do": "cancel",
+          "run": "r1"
+        },
+        {
+          "do": "remove",
+          "id": "E"
+        },
+        {
+          "do": "finish",
+          "run": "r3",
+          "token": "first"
+        },
+        {
+          "do": "cancel",
+          "run": "r2"
+        },
+        {
+          "do": "put",
+          "id": "A",
+          "price": "0"
+        },
+        {
+          "do": "remove",
+          "id": "C"
+        },
+        {
+          "do": "cancel",
+          "run": "r1"
+        },
+        {
+          "do": "put",
+          "id": "C",
+          "price": "9.99"
+        },
+        {
+          "do": "collect"
+        },
+        {
+          "do": "finish",
+          "run": "r1",
+          "token": "last"
+        },
+        {
+          "do": "remove",
+          "id": "E"
+        },
+        {
+          "do": "request",
+          "run": "r2",
+          "token": "last",
+          "limit": 2
+        },
+        {
+          "do": "request",
+          "run": "r3",
+          "token": "last",
+          "limit": 3
+        },
+        {
+          "do": "open",
+          "run": "r3"
+        },
+        {
+          "do": "cancel",
+          "run": "r3"
+        },
+        {
+          "do": "cancel",
+          "run": "r3"
+        },
+        {
+          "do": "collect"
+        },
+        {
+          "do": "put",
+          "id": "D",
+          "price": "1"
+        },
+        {
+          "do": "open",
+          "run": "r3"
+        },
+        {
+          "do": "collect"
+        }
+      ]
+    },
+    {
+      "name": "generated-60",
+      "steps": [
+        {
+          "do": "collect"
+        },
+        {
+          "do": "put",
+          "id": "C",
+          "price": "-3"
+        },
+        {
+          "do": "open",
+          "run": "r2"
+        },
+        {
+          "do": "request",
+          "run": "r2",
+          "token": "next",
+          "limit": 3
+        },
+        {
+          "do": "open",
+          "run": "r3"
+        },
+        {
+          "do": "remove",
+          "id": "C"
+        },
+        {
+          "do": "put",
+          "id": "B",
+          "price": "100000000000000000000.5"
+        },
+        {
+          "do": "cancel",
+          "run": "r3"
+        }
+      ]
+    },
+    {
+      "name": "generated-61",
+      "steps": [
+        {
+          "do": "open",
+          "run": "r2"
+        },
+        {
+          "do": "open",
+          "run": "r3"
+        },
+        {
+          "do": "put",
+          "id": "A",
+          "price": "10"
+        },
+        {
+          "do": "request",
+          "run": "r3",
+          "token": "wrong",
+          "limit": 3
+        },
+        {
+          "do": "open",
+          "run": "r2"
+        },
+        {
+          "do": "put",
+          "id": "A",
+          "price": "1"
+        },
+        {
+          "do": "cancel",
+          "run": "r2"
+        },
+        {
+          "do": "put",
+          "id": "E",
+          "price": "-3"
+        },
+        {
+          "do": "cancel",
+          "run": "r3"
+        },
+        {
+          "do": "remove",
+          "id": "B"
+        },
+        {
+          "do": "open",
+          "run": "r1"
+        }
+      ]
+    },
+    {
+      "name": "generated-62",
+      "steps": [
+        {
+          "do": "put",
+          "id": "C",
+          "price": "10"
+        },
+        {
+          "do": "open",
+          "run": "r1"
+        },
+        {
+          "do": "collect"
+        },
+        {
+          "do": "collect"
+        },
+        {
+          "do": "put",
+          "id": "E",
+          "price": "1.001"
+        },
+        {
+          "do": "open",
+          "run": "r3"
+        },
+        {
+          "do": "put",
+          "id": "D",
+          "price": "1"
+        },
+        {
+          "do": "request",
+          "run": "r3",
+          "token": "wrong",
+          "limit": 2
+        },
+        {
+          "do": "open",
+          "run": "r2"
+        }
+      ]
+    },
+    {
+      "name": "generated-63",
+      "steps": [
+        {
+          "do": "open",
+          "run": "r3"
+        },
+        {
+          "do": "open",
+          "run": "r2"
+        },
+        {
+          "do": "remove",
+          "id": "C"
+        },
+        {
+          "do": "open",
+          "run": "r1"
+        },
+        {
+          "do": "put",
+          "id": "E",
+          "price": "100000000000000000000.5"
+        },
+        {
+          "do": "cancel",
+          "run": "r3"
+        },
+        {
+          "do": "collect"
+        },
+        {
+          "do": "remove",
+          "id": "D"
+        },
+        {
+          "do": "collect"
+        },
+        {
+          "do": "put",
+          "id": "C",
+          "price": "0"
+        },
+        {
+          "do": "open",
+          "run": "r1"
+        },
+        {
+          "do": "put",
+          "id": "A",
+          "price": "100000000000000000000.5"
+        }
+      ]
+    },
+    {
+      "name": "generated-64",
+      "steps": [
+        {
+          "do": "remove",
+          "id": "A"
+        },
+        {
+          "do": "collect"
+        },
+        {
+          "do": "collect"
+        },
+        {
+          "do": "open",
+          "run": "r2"
+        },
+        {
+          "do": "put",
+          "id": "D",
+          "price": "-3"
+        },
+        {
+          "do": "open",
+          "run": "r3"
+        },
+        {
+          "do": "cancel",
+          "run": "r2"
+        },
+        {
+          "do": "finish",
+          "run": "r3",
+          "token": "last"
+        },
+        {
+          "do": "open",
+          "run": "r1"
+        },
+        {
+          "do": "collect"
+        },
+        {
+          "do": "request",
+          "run": "r3",
+          "token": "next",
+          "limit": 2
+        },
+        {
+          "do": "open",
+          "run": "r3"
+        },
+        {
+          "do": "request",
+          "run": "r2",
+          "token": "wrong",
+          "limit": 2
+        },
+        {
+          "do": "request",
+          "run": "r3",
+          "token": "wrong",
+          "limit": 1
+        }
+      ]
+    },
+    {
+      "name": "generated-65",
+      "steps": [
+        {
+          "do": "open",
+          "run": "r3"
+        },
+        {
+          "do": "open",
+          "run": "r2"
+        },
+        {
+          "do": "open",
+          "run": "r1"
+        },
+        {
+          "do": "cancel",
+          "run": "r2"
+        }
+      ]
+    },
+    {
+      "name": "generated-66",
+      "steps": [
+        {
+          "do": "open",
+          "run": "r3"
+        },
+        {
+          "do": "open",
+          "run": "r2"
+        },
+        {
+          "do": "put",
+          "id": "C",
+          "price": "9.99"
+        },
+        {
+          "do": "open",
+          "run": "r1"
+        },
+        {
+          "do": "collect"
+        },
+        {
+          "do": "request",
+          "run": "r1",
+          "token": "wrong",
+          "limit": 2
+        },
+        {
+          "do": "open",
+          "run": "r1"
+        },
+        {
+          "do": "cancel",
+          "run": "r1"
+        },
+        {
+          "do": "put",
+          "id": "C",
+          "price": "1.0"
+        },
+        {
+          "do": "cancel",
+          "run": "r1"
+        }
+      ]
+    },
+    {
+      "name": "generated-67",
+      "steps": [
+        {
+          "do": "open",
+          "run": "r2"
+        },
+        {
+          "do": "cancel",
+          "run": "r2"
+        },
+        {
+          "do": "open",
+          "run": "r3"
+        },
+        {
+          "do": "open",
+          "run": "r1"
+        },
+        {
+          "do": "request",
+          "run": "r2",
+          "token": "first",
+          "limit": 2
+        },
+        {
+          "do": "open",
+          "run": "r1"
+        },
+        {
+          "do": "put",
+          "id": "A",
+          "price": "100000000000000000000.5"
+        },
+        {
+          "do": "request",
+          "run": "r1",
+          "token": "wrong",
+          "limit": 1
+        },
+        {
+          "do": "request",
+          "run": "r3",
+          "token": "last",
+          "limit": 1
+        },
+        {
+          "do": "request",
+          "run": "r1",
+          "token": "last",
+          "limit": 1
+        },
+        {
+          "do": "put",
+          "id": "B",
+          "price": "9.99"
+        },
+        {
+          "do": "request",
+          "run": "r2",
+          "token": "first",
+          "limit": 3
+        },
+        {
+          "do": "open",
+          "run": "r2"
+        },
+        {
+          "do": "request",
+          "run": "r2",
+          "token": "wrong",
+          "limit": 1
+        },
+        {
+          "do": "remove",
+          "id": "C"
+        },
+        {
+          "do": "request",
+          "run": "r3",
+          "token": "next",
+          "limit": 3
+        },
+        {
+          "do": "put",
+          "id": "C",
+          "price": "100000000000000000000.5"
+        },
+        {
+          "do": "finish",
+          "run": "r2",
+          "token": "next"
+        },
+        {
+          "do": "cancel",
+          "run": "r2"
+        },
+        {
+          "do": "finish",
+          "run": "r2",
+          "token": "next"
+        },
+        {
+          "do": "finish",
+          "run": "r2",
+          "token": "last"
+        },
+        {
+          "do": "put",
+          "id": "D",
+          "price": "1.0"
+        },
+        {
+          "do": "request",
+          "run": "r2",
+          "token": "first",
+          "limit": 2
+        },
+        {
+          "do": "put",
+          "id": "C",
+          "price": "1.0"
+        }
+      ]
+    },
+    {
+      "name": "generated-68",
+      "steps": [
+        {
+          "do": "open",
+          "run": "r2"
+        },
+        {
+          "do": "open",
+          "run": "r1"
+        },
+        {
+          "do": "request",
+          "run": "r1",
+          "token": "first",
+          "limit": 1
+        },
+        {
+          "do": "collect"
+        }
+      ]
+    },
+    {
+      "name": "generated-69",
+      "steps": [
+        {
+          "do": "open",
+          "run": "r2"
+        },
+        {
+          "do": "collect"
+        },
+        {
+          "do": "open",
+          "run": "r1"
+        },
+        {
+          "do": "cancel",
+          "run": "r2"
+        },
+        {
+          "do": "collect"
+        },
+        {
+          "do": "open",
+          "run": "r1"
+        },
+        {
+          "do": "remove",
+          "id": "A"
+        },
+        {
+          "do": "cancel",
+          "run": "r2"
+        },
+        {
+          "do": "open",
+          "run": "r3"
+        },
+        {
+          "do": "put",
+          "id": "C",
+          "price": "2.502"
+        }
+      ]
+    },
+    {
+      "name": "generated-70",
+      "steps": [
+        {
+          "do": "put",
+          "id": "B",
+          "price": "-3"
+        },
+        {
+          "do": "open",
+          "run": "r2"
+        },
+        {
+          "do": "open",
+          "run": "r2"
+        },
+        {
+          "do": "put",
+          "id": "D",
+          "price": "10"
+        },
+        {
+          "do": "remove",
+          "id": "A"
+        },
+        {
+          "do": "put",
+          "id": "C",
+          "price": "-3"
+        },
+        {
+          "do": "put",
+          "id": "C",
+          "price": "100000000000000000000.5"
+        },
+        {
+          "do": "open",
+          "run": "r3"
+        },
+        {
+          "do": "put",
+          "id": "E",
+          "price": "-3"
+        },
+        {
+          "do": "collect"
+        },
+        {
+          "do": "remove",
+          "id": "B"
+        },
+        {
+          "do": "request",
+          "run": "r3",
+          "token": "next",
+          "limit": 3
+        },
+        {
+          "do": "request",
+          "run": "r3",
+          "token": "last",
+          "limit": 3
+        },
+        {
+          "do": "open",
+          "run": "r1"
+        },
+        {
+          "do": "put",
+          "id": "A",
+          "price": "9.99"
+        },
+        {
+          "do": "request",
+          "run": "r1",
+          "token": "next",
+          "limit": 2
+        }
+      ]
+    },
+    {
+      "name": "generated-71",
+      "steps": [
+        {
+          "do": "put",
+          "id": "D",
+          "price": "-3"
+        },
+        {
+          "do": "remove",
+          "id": "D"
+        },
+        {
+          "do": "open",
+          "run": "r3"
+        },
+        {
+          "do": "remove",
+          "id": "D"
+        },
+        {
+          "do": "collect"
+        },
+        {
+          "do": "open",
+          "run": "r1"
+        },
+        {
+          "do": "remove",
+          "id": "B"
+        },
+        {
+          "do": "cancel",
+          "run": "r1"
+        },
+        {
+          "do": "remove",
+          "id": "D"
+        },
+        {
+          "do": "put",
+          "id": "B",
+          "price": "1"
+        },
+        {
+          "do": "cancel",
+          "run": "r1"
+        },
+        {
+          "do": "open",
+          "run": "r2"
+        },
+        {
+          "do": "collect"
+        }
+      ]
+    },
+    {
+      "name": "generated-72",
+      "steps": [
+        {
+          "do": "collect"
+        },
+        {
+          "do": "open",
+          "run": "r1"
+        },
+        {
+          "do": "put",
+          "id": "E",
+          "price": "0"
+        },
+        {
+          "do": "request",
+          "run": "r1",
+          "token": "last",
+          "limit": 1
+        },
+        {
+          "do": "cancel",
+          "run": "r1"
+        },
+        {
+          "do": "remove",
+          "id": "A"
+        },
+        {
+          "do": "collect"
+        },
+        {
+          "do": "open",
+          "run": "r2"
+        },
+        {
+          "do": "put",
+          "id": "C",
+          "price": "1"
+        },
+        {
+          "do": "open",
+          "run": "r3"
+        },
+        {
+          "do": "finish",
+          "run": "r2",
+          "token": "last"
+        },
+        {
+          "do": "put",
+          "id": "E",
+          "price": "10"
+        },
+        {
+          "do": "cancel",
+          "run": "r3"
+        },
+        {
+          "do": "remove",
+          "id": "A"
+        },
+        {
+          "do": "collect"
+        },
+        {
+          "do": "request",
+          "run": "r2",
+          "token": "next",
+          "limit": 1
+        },
+        {
+          "do": "remove",
+          "id": "D"
+        },
+        {
+          "do": "put",
+          "id": "A",
+          "price": "1.001"
+        },
+        {
+          "do": "put",
+          "id": "B",
+          "price": "100000000000000000000.5"
+        },
+        {
+          "do": "collect"
+        },
+        {
+          "do": "finish",
+          "run": "r3",
+          "token": "last"
+        },
+        {
+          "do": "remove",
+          "id": "D"
+        },
+        {
+          "do": "request",
+          "run": "r2",
+          "token": "next",
+          "limit": 3
+        },
+        {
+          "do": "request",
+          "run": "r3",
+          "token": "first",
+          "limit": 2
+        },
+        {
+          "do": "put",
+          "id": "D",
+          "price": "10"
+        },
+        {
+          "do": "put",
+          "id": "E",
+          "price": "1.0"
+        },
+        {
+          "do": "finish",
+          "run": "r3",
+          "token": "next"
+        },
+        {
+          "do": "cancel",
+          "run": "r1"
+        }
+      ]
+    },
+    {
+      "name": "generated-73",
+      "steps": [
+        {
+          "do": "put",
+          "id": "C",
+          "price": "1.001"
+        },
+        {
+          "do": "put",
+          "id": "C",
+          "price": "-3"
+        },
+        {
+          "do": "open",
+          "run": "r2"
+        },
+        {
+          "do": "put",
+          "id": "D",
+          "price": "1.001"
+        },
+        {
+          "do": "put",
+          "id": "C",
+          "price": "1.0"
+        },
+        {
+          "do": "cancel",
+          "run": "r2"
+        },
+        {
+          "do": "put",
+          "id": "D",
+          "price": "1"
+        },
+        {
+          "do": "open",
+          "run": "r2"
+        },
+        {
+          "do": "cancel",
+          "run": "r2"
+        },
+        {
+          "do": "open",
+          "run": "r3"
+        },
+        {
+          "do": "open",
+          "run": "r3"
+        },
+        {
+          "do": "collect"
+        },
+        {
+          "do": "request",
+          "run": "r2",
+          "token": "wrong",
+          "limit": 1
+        },
+        {
+          "do": "put",
+          "id": "B",
+          "price": "1.0"
+        }
+      ]
+    },
+    {
+      "name": "generated-74",
+      "steps": [
+        {
+          "do": "collect"
+        },
+        {
+          "do": "open",
+          "run": "r3"
+        },
+        {
+          "do": "open",
+          "run": "r1"
+        },
+        {
+          "do": "collect"
+        },
+        {
+          "do": "request",
+          "run": "r1",
+          "token": "first",
+          "limit": 1
+        },
+        {
+          "do": "cancel",
+          "run": "r1"
+        },
+        {
+          "do": "open",
+          "run": "r1"
+        },
+        {
+          "do": "open",
+          "run": "r2"
+        },
+        {
+          "do": "request",
+          "run": "r2",
+          "token": "last",
+          "limit": 1
+        },
+        {
+          "do": "finish",
+          "run": "r2",
+          "token": "next"
+        },
+        {
+          "do": "collect"
+        },
+        {
+          "do": "put",
+          "id": "B",
+          "price": "9.99"
+        },
+        {
+          "do": "open",
+          "run": "r3"
+        },
+        {
+          "do": "put",
+          "id": "A",
+          "price": "-3"
+        }
+      ]
+    },
+    {
+      "name": "generated-75",
+      "steps": [
+        {
+          "do": "open",
+          "run": "r1"
+        },
+        {
+          "do": "put",
+          "id": "C",
+          "price": "1.001"
+        },
+        {
+          "do": "put",
+          "id": "B",
+          "price": "1.0"
+        },
+        {
+          "do": "collect"
+        },
+        {
+          "do": "request",
+          "run": "r1",
+          "token": "last",
+          "limit": 3
+        },
+        {
+          "do": "open",
+          "run": "r2"
+        },
+        {
+          "do": "put",
+          "id": "E",
+          "price": "0"
+        },
+        {
+          "do": "put",
+          "id": "A",
+          "price": "0"
+        },
+        {
+          "do": "finish",
+          "run": "r2",
+          "token": "last"
+        },
+        {
+          "do": "collect"
+        },
+        {
+          "do": "cancel",
+          "run": "r2"
+        },
+        {
+          "do": "put",
+          "id": "C",
+          "price": "-3"
+        },
+        {
+          "do": "put",
+          "id": "A",
+          "price": "9.99"
+        },
+        {
+          "do": "finish",
+          "run": "r1",
+          "token": "next"
+        },
+        {
+          "do": "request",
+          "run": "r1",
+          "token": "next",
+          "limit": 2
+        },
+        {
+          "do": "collect"
+        },
+        {
+          "do": "open",
+          "run": "r3"
+        },
+        {
+          "do": "collect"
+        },
+        {
+          "do": "request",
+          "run": "r2",
+          "token": "last",
+          "limit": 3
+        },
+        {
+          "do": "request",
+          "run": "r3",
+          "token": "last",
+          "limit": 2
+        },
+        {
+          "do": "request",
+          "run": "r1",
+          "token": "last",
+          "limit": 2
+        },
+        {
+          "do": "put",
+          "id": "A",
+          "price": "-3"
+        }
+      ]
+    },
+    {
+      "name": "generated-76",
+      "steps": [
+        {
+          "do": "open",
+          "run": "r3"
+        },
+        {
+          "do": "put",
+          "id": "A",
+          "price": "0"
+        },
+        {
+          "do": "open",
+          "run": "r1"
+        },
+        {
+          "do": "request",
+          "run": "r3",
+          "token": "next",
+          "limit": 1
+        },
+        {
+          "do": "request",
+          "run": "r3",
+          "token": "first",
+          "limit": 3
+        }
+      ]
+    },
+    {
+      "name": "generated-77",
+      "steps": [
+        {
+          "do": "open",
+          "run": "r2"
+        },
+        {
+          "do": "request",
+          "run": "r2",
+          "token": "last",
+          "limit": 1
+        },
+        {
+          "do": "open",
+          "run": "r3"
+        },
+        {
+          "do": "request",
+          "run": "r3",
+          "token": "last",
+          "limit": 3
+        },
+        {
+          "do": "put",
+          "id": "A",
+          "price": "1"
+        },
+        {
+          "do": "put",
+          "id": "B",
+          "price": "9.99"
+        },
+        {
+          "do": "open",
+          "run": "r2"
+        },
+        {
+          "do": "remove",
+          "id": "C"
+        },
+        {
+          "do": "request",
+          "run": "r2",
+          "token": "next",
+          "limit": 2
+        },
+        {
+          "do": "request",
+          "run": "r3",
+          "token": "last",
+          "limit": 1
+        },
+        {
+          "do": "collect"
+        },
+        {
+          "do": "request",
+          "run": "r2",
+          "token": "last",
+          "limit": 1
+        },
+        {
+          "do": "collect"
+        },
+        {
+          "do": "request",
+          "run": "r2",
+          "token": "first",
+          "limit": 3
+        }
+      ]
+    },
+    {
+      "name": "generated-78",
+      "steps": [
+        {
+          "do": "put",
+          "id": "E",
+          "price": "10"
+        },
+        {
+          "do": "remove",
+          "id": "B"
+        },
+        {
+          "do": "open",
+          "run": "r2"
+        },
+        {
+          "do": "open",
+          "run": "r3"
+        },
+        {
+          "do": "finish",
+          "run": "r3",
+          "token": "next"
+        },
+        {
+          "do": "put",
+          "id": "D",
+          "price": "-3"
+        },
+        {
+          "do": "finish",
+          "run": "r2",
+          "token": "next"
+        },
+        {
+          "do": "request",
+          "run": "r3",
+          "token": "next",
+          "limit": 3
+        },
+        {
+          "do": "put",
+          "id": "C",
+          "price": "1"
+        },
+        {
+          "do": "collect"
+        },
+        {
+          "do": "put",
+          "id": "C",
+          "price": "-3"
+        },
+        {
+          "do": "cancel",
+          "run": "r2"
+        },
+        {
+          "do": "open",
+          "run": "r1"
+        }
+      ]
+    },
+    {
+      "name": "generated-79",
+      "steps": [
+        {
+          "do": "collect"
+        },
+        {
+          "do": "put",
+          "id": "E",
+          "price": "-3"
+        },
+        {
+          "do": "open",
+          "run": "r1"
+        },
+        {
+          "do": "remove",
+          "id": "C"
+        },
+        {
+          "do": "open",
+          "run": "r2"
+        },
+        {
+          "do": "cancel",
+          "run": "r2"
+        },
+        {
+          "do": "remove",
+          "id": "D"
+        },
+        {
+          "do": "finish",
+          "run": "r2",
+          "token": "next"
+        },
+        {
+          "do": "finish",
+          "run": "r2",
+          "token": "next"
+        },
+        {
+          "do": "collect"
+        },
+        {
+          "do": "cancel",
+          "run": "r2"
+        },
+        {
+          "do": "remove",
+          "id": "D"
+        },
+        {
+          "do": "remove",
+          "id": "C"
+        },
+        {
+          "do": "request",
+          "run": "r1",
+          "token": "wrong",
+          "limit": 2
+        },
+        {
+          "do": "request",
+          "run": "r2",
+          "token": "next",
+          "limit": 2
+        },
+        {
+          "do": "open",
+          "run": "r3"
+        }
+      ]
+    },
+    {
+      "name": "generated-80",
+      "steps": [
+        {
+          "do": "put",
+          "id": "B",
+          "price": "1.001"
+        },
+        {
+          "do": "put",
+          "id": "A",
+          "price": "1.001"
+        },
+        {
+          "do": "open",
+          "run": "r2"
+        },
+        {
+          "do": "request",
+          "run": "r2",
+          "token": "next",
+          "limit": 3
+        },
+        {
+          "do": "collect"
+        },
+        {
+          "do": "open",
+          "run": "r3"
+        },
+        {
+          "do": "collect"
+        },
+        {
+          "do": "collect"
+        },
+        {
+          "do": "open",
+          "run": "r1"
+        },
+        {
+          "do": "request",
+          "run": "r2",
+          "token": "last",
+          "limit": 1
+        },
+        {
+          "do": "open",
+          "run": "r2"
+        },
+        {
+          "do": "collect"
+        },
+        {
+          "do": "put",
+          "id": "C",
+          "price": "1.0"
+        },
+        {
+          "do": "finish",
+          "run": "r1",
+          "token": "last"
+        },
+        {
+          "do": "open",
+          "run": "r3"
+        },
+        {
+          "do": "request",
+          "run": "r1",
+          "token": "first",
+          "limit": 2
+        },
+        {
+          "do": "cancel",
+          "run": "r2"
+        },
+        {
+          "do": "cancel",
+          "run": "r3"
+        },
+        {
+          "do": "finish",
+          "run": "r2",
+          "token": "last"
+        },
+        {
+          "do": "request",
+          "run": "r1",
+          "token": "last",
+          "limit": 1
+        },
+        {
+          "do": "cancel",
+          "run": "r2"
+        },
+        {
+          "do": "cancel",
+          "run": "r1"
+        },
+        {
+          "do": "put",
+          "id": "A",
+          "price": "1"
+        },
+        {
+          "do": "cancel",
+          "run": "r1"
+        },
+        {
+          "do": "finish",
+          "run": "r2",
+          "token": "last"
+        },
+        {
+          "do": "request",
+          "run": "r3",
+          "token": "wrong",
+          "limit": 2
+        },
+        {
+          "do": "collect"
+        },
+        {
+          "do": "request",
+          "run": "r2",
+          "token": "next",
+          "limit": 1
+        },
+        {
+          "do": "request",
+          "run": "r1",
+          "token": "next",
+          "limit": 2
+        },
+        {
+          "do": "cancel",
+          "run": "r1"
+        }
+      ]
+    },
+    {
+      "name": "generated-81",
+      "steps": [
+        {
+          "do": "open",
+          "run": "r3"
+        },
+        {
+          "do": "finish",
+          "run": "r3",
+          "token": "first"
+        },
+        {
+          "do": "request",
+          "run": "r3",
+          "token": "next",
+          "limit": 3
+        },
+        {
+          "do": "put",
+          "id": "C",
+          "price": "100000000000000000000.5"
+        },
+        {
+          "do": "open",
+          "run": "r2"
+        },
+        {
+          "do": "open",
+          "run": "r1"
+        },
+        {
+          "do": "collect"
+        },
+        {
+          "do": "request",
+          "run": "r2",
+          "token": "first",
+          "limit": 2
+        },
+        {
+          "do": "request",
+          "run": "r2",
+          "token": "next",
+          "limit": 3
+        },
+        {
+          "do": "request",
+          "run": "r1",
+          "token": "next",
+          "limit": 2
+        },
+        {
+          "do": "request",
+          "run": "r1",
+          "token": "last",
+          "limit": 1
+        },
+        {
+          "do": "collect"
+        },
+        {
+          "do": "request",
+          "run": "r2",
+          "token": "next",
+          "limit": 3
+        },
+        {
+          "do": "put",
+          "id": "B",
+          "price": "2.502"
+        },
+        {
+          "do": "open",
+          "run": "r2"
+        },
+        {
+          "do": "request",
+          "run": "r1",
+          "token": "first",
+          "limit": 2
+        },
+        {
+          "do": "remove",
+          "id": "E"
+        },
+        {
+          "do": "request",
+          "run": "r2",
+          "token": "first",
+          "limit": 1
+        },
+        {
+          "do": "remove",
+          "id": "B"
+        },
+        {
+          "do": "cancel",
+          "run": "r2"
+        },
+        {
+          "do": "collect"
+        },
+        {
+          "do": "request",
+          "run": "r2",
+          "token": "wrong",
+          "limit": 3
+        },
+        {
+          "do": "remove",
+          "id": "D"
+        },
+        {
+          "do": "finish",
+          "run": "r2",
+          "token": "last"
+        }
+      ]
+    },
+    {
+      "name": "generated-82",
+      "steps": [
+        {
+          "do": "open",
+          "run": "r3"
+        },
+        {
+          "do": "open",
+          "run": "r1"
+        },
+        {
+          "do": "collect"
+        },
+        {
+          "do": "open",
+          "run": "r2"
+        },
+        {
+          "do": "request",
+          "run": "r3",
+          "token": "next",
+          "limit": 1
+        },
+        {
+          "do": "request",
+          "run": "r2",
+          "token": "first",
+          "limit": 1
+        },
+        {
+          "do": "put",
+          "id": "C",
+          "price": "-3"
+        },
+        {
+          "do": "put",
+          "id": "C",
+          "price": "100000000000000000000.5"
+        },
+        {
+          "do": "remove",
+          "id": "D"
+        },
+        {
+          "do": "put",
+          "id": "A",
+          "price": "10"
+        },
+        {
+          "do": "finish",
+          "run": "r2",
+          "token": "first"
+        },
+        {
+          "do": "put",
+          "id": "D",
+          "price": "1.001"
+        },
+        {
+          "do": "open",
+          "run": "r2"
+        },
+        {
+          "do": "request",
+          "run": "r2",
+          "token": "next",
+          "limit": 3
+        },
+        {
+          "do": "finish",
+          "run": "r1",
+          "token": "next"
+        },
+        {
+          "do": "finish",
+          "run": "r2",
+          "token": "next"
+        },
+        {
+          "do": "remove",
+          "id": "B"
+        },
+        {
+          "do": "request",
+          "run": "r1",
+          "token": "next",
+          "limit": 2
+        }
+      ]
+    },
+    {
+      "name": "generated-83",
+      "steps": [
+        {
+          "do": "open",
+          "run": "r3"
+        },
+        {
+          "do": "open",
+          "run": "r3"
+        },
+        {
+          "do": "collect"
+        },
+        {
+          "do": "open",
+          "run": "r1"
+        },
+        {
+          "do": "cancel",
+          "run": "r3"
+        },
+        {
+          "do": "open",
+          "run": "r2"
+        },
+        {
+          "do": "request",
+          "run": "r1",
+          "token": "next",
+          "limit": 2
+        },
+        {
+          "do": "request",
+          "run": "r2",
+          "token": "first",
+          "limit": 2
+        },
+        {
+          "do": "collect"
+        },
+        {
+          "do": "put",
+          "id": "C",
+          "price": "10"
+        },
+        {
+          "do": "request",
+          "run": "r1",
+          "token": "next",
+          "limit": 2
+        },
+        {
+          "do": "request",
+          "run": "r1",
+          "token": "next",
+          "limit": 3
+        },
+        {
+          "do": "request",
+          "run": "r3",
+          "token": "next",
+          "limit": 2
+        },
+        {
+          "do": "cancel",
+          "run": "r1"
+        }
+      ]
+    },
+    {
+      "name": "generated-84",
+      "steps": [
+        {
+          "do": "open",
+          "run": "r3"
+        },
+        {
+          "do": "open",
+          "run": "r1"
+        },
+        {
+          "do": "request",
+          "run": "r1",
+          "token": "wrong",
+          "limit": 2
+        },
+        {
+          "do": "cancel",
+          "run": "r1"
+        },
+        {
+          "do": "put",
+          "id": "C",
+          "price": "100000000000000000000.5"
+        },
+        {
+          "do": "put",
+          "id": "B",
+          "price": "9.99"
+        },
+        {
+          "do": "collect"
+        },
+        {
+          "do": "open",
+          "run": "r1"
+        },
+        {
+          "do": "put",
+          "id": "C",
+          "price": "1"
+        },
+        {
+          "do": "request",
+          "run": "r1",
+          "token": "next",
+          "limit": 3
+        },
+        {
+          "do": "cancel",
+          "run": "r1"
+        },
+        {
+          "do": "finish",
+          "run": "r3",
+          "token": "next"
+        },
+        {
+          "do": "request",
+          "run": "r1",
+          "token": "next",
+          "limit": 2
+        },
+        {
+          "do": "request",
+          "run": "r1",
+          "token": "first",
+          "limit": 1
+        }
+      ]
+    },
+    {
+      "name": "generated-85",
+      "steps": [
+        {
+          "do": "open",
+          "run": "r1"
+        },
+        {
+          "do": "open",
+          "run": "r3"
+        },
+        {
+          "do": "open",
+          "run": "r2"
+        },
+        {
+          "do": "request",
+          "run": "r1",
+          "token": "next",
+          "limit": 2
+        },
+        {
+          "do": "remove",
+          "id": "A"
+        },
+        {
+          "do": "request",
+          "run": "r3",
+          "token": "next",
+          "limit": 2
+        },
+        {
+          "do": "cancel",
+          "run": "r2"
+        },
+        {
+          "do": "request",
+          "run": "r3",
+          "token": "next",
+          "limit": 1
+        },
+        {
+          "do": "request",
+          "run": "r2",
+          "token": "wrong",
+          "limit": 1
+        },
+        {
+          "do": "request",
+          "run": "r2",
+          "token": "first",
+          "limit": 2
+        },
+        {
+          "do": "put",
+          "id": "B",
+          "price": "1"
+        },
+        {
+          "do": "finish",
+          "run": "r1",
+          "token": "last"
+        },
+        {
+          "do": "finish",
+          "run": "r3",
+          "token": "last"
+        },
+        {
+          "do": "collect"
+        },
+        {
+          "do": "request",
+          "run": "r3",
+          "token": "next",
+          "limit": 1
+        },
+        {
+          "do": "request",
+          "run": "r1",
+          "token": "last",
+          "limit": 1
+        },
+        {
+          "do": "put",
+          "id": "E",
+          "price": "0"
+        },
+        {
+          "do": "finish",
+          "run": "r1",
+          "token": "next"
+        },
+        {
+          "do": "put",
+          "id": "E",
+          "price": "9.99"
+        },
+        {
+          "do": "open",
+          "run": "r3"
+        },
+        {
+          "do": "remove",
+          "id": "B"
+        },
+        {
+          "do": "request",
+          "run": "r2",
+          "token": "wrong",
+          "limit": 1
+        },
+        {
+          "do": "put",
+          "id": "C",
+          "price": "-3"
+        },
+        {
+          "do": "finish",
+          "run": "r3",
+          "token": "next"
+        },
+        {
+          "do": "request",
+          "run": "r1",
+          "token": "wrong",
+          "limit": 1
+        },
+        {
+          "do": "put",
+          "id": "D",
+          "price": "0"
+        },
+        {
+          "do": "collect"
+        },
+        {
+          "do": "put",
+          "id": "E",
+          "price": "9.99"
+        }
+      ]
+    },
+    {
+      "name": "generated-86",
+      "steps": [
+        {
+          "do": "remove",
+          "id": "A"
+        },
+        {
+          "do": "open",
+          "run": "r1"
+        },
+        {
+          "do": "put",
+          "id": "D",
+          "price": "0"
+        },
+        {
+          "do": "open",
+          "run": "r2"
+        },
+        {
+          "do": "remove",
+          "id": "E"
+        },
+        {
+          "do": "finish",
+          "run": "r2",
+          "token": "last"
+        },
+        {
+          "do": "collect"
+        },
+        {
+          "do": "cancel",
+          "run": "r1"
+        },
+        {
+          "do": "open",
+          "run": "r3"
+        },
+        {
+          "do": "put",
+          "id": "B",
+          "price": "1.0"
+        },
+        {
+          "do": "cancel",
+          "run": "r2"
+        },
+        {
+          "do": "put",
+          "id": "A",
+          "price": "1.001"
+        },
+        {
+          "do": "put",
+          "id": "D",
+          "price": "1"
+        },
+        {
+          "do": "request",
+          "run": "r3",
+          "token": "next",
+          "limit": 2
+        },
+        {
+          "do": "open",
+          "run": "r2"
+        },
+        {
+          "do": "request",
+          "run": "r2",
+          "token": "next",
+          "limit": 3
+        },
+        {
+          "do": "open",
+          "run": "r1"
+        },
+        {
+          "do": "finish",
+          "run": "r1",
+          "token": "last"
+        },
+        {
+          "do": "request",
+          "run": "r3",
+          "token": "next",
+          "limit": 3
+        },
+        {
+          "do": "cancel",
+          "run": "r2"
+        },
+        {
+          "do": "collect"
+        },
+        {
+          "do": "request",
+          "run": "r3",
+          "token": "next",
+          "limit": 3
+        },
+        {
+          "do": "cancel",
+          "run": "r2"
+        },
+        {
+          "do": "collect"
+        },
+        {
+          "do": "open",
+          "run": "r2"
+        },
+        {
+          "do": "remove",
+          "id": "A"
+        }
+      ]
+    },
+    {
+      "name": "generated-87",
+      "steps": [
+        {
+          "do": "remove",
+          "id": "C"
+        },
+        {
+          "do": "put",
+          "id": "D",
+          "price": "1"
+        },
+        {
+          "do": "open",
+          "run": "r2"
+        },
+        {
+          "do": "request",
+          "run": "r2",
+          "token": "next",
+          "limit": 1
+        },
+        {
+          "do": "open",
+          "run": "r1"
+        },
+        {
+          "do": "open",
+          "run": "r3"
+        },
+        {
+          "do": "remove",
+          "id": "D"
+        },
+        {
+          "do": "put",
+          "id": "A",
+          "price": "1"
+        },
+        {
+          "do": "request",
+          "run": "r3",
+          "token": "first",
+          "limit": 2
+        },
+        {
+          "do": "finish",
+          "run": "r1",
+          "token": "last"
+        },
+        {
+          "do": "request",
+          "run": "r3",
+          "token": "next",
+          "limit": 2
+        },
+        {
+          "do": "put",
+          "id": "D",
+          "price": "100000000000000000000.5"
+        },
+        {
+          "do": "open",
+          "run": "r1"
+        },
+        {
+          "do": "collect"
+        },
+        {
+          "do": "finish",
+          "run": "r1",
+          "token": "last"
+        },
+        {
+          "do": "request",
+          "run": "r1",
+          "token": "next",
+          "limit": 2
+        },
+        {
+          "do": "finish",
+          "run": "r2",
+          "token": "last"
+        },
+        {
+          "do": "request",
+          "run": "r2",
+          "token": "last",
+          "limit": 2
+        }
+      ]
+    },
+    {
+      "name": "generated-88",
+      "steps": [
+        {
+          "do": "remove",
+          "id": "C"
+        },
+        {
+          "do": "open",
+          "run": "r1"
+        },
+        {
+          "do": "open",
+          "run": "r2"
+        },
+        {
+          "do": "remove",
+          "id": "C"
+        }
+      ]
+    },
+    {
+      "name": "generated-89",
+      "steps": [
+        {
+          "do": "put",
+          "id": "D",
+          "price": "1"
+        },
+        {
+          "do": "remove",
+          "id": "D"
+        },
+        {
+          "do": "collect"
+        },
+        {
+          "do": "open",
+          "run": "r1"
+        },
+        {
+          "do": "put",
+          "id": "E",
+          "price": "9.99"
+        },
+        {
+          "do": "open",
+          "run": "r3"
+        },
+        {
+          "do": "open",
+          "run": "r2"
+        },
+        {
+          "do": "request",
+          "run": "r3",
+          "token": "last",
+          "limit": 3
+        },
+        {
+          "do": "request",
+          "run": "r3",
+          "token": "next",
+          "limit": 2
+        },
+        {
+          "do": "remove",
+          "id": "C"
+        }
+      ]
+    },
+    {
+      "name": "generated-90",
+      "steps": [
+        {
+          "do": "put",
+          "id": "A",
+          "price": "0"
+        },
+        {
+          "do": "open",
+          "run": "r1"
+        },
+        {
+          "do": "remove",
+          "id": "B"
+        },
+        {
+          "do": "open",
+          "run": "r2"
+        },
+        {
+          "do": "open",
+          "run": "r3"
+        }
+      ]
+    },
+    {
+      "name": "generated-91",
+      "steps": [
+        {
+          "do": "open",
+          "run": "r1"
+        },
+        {
+          "do": "open",
+          "run": "r2"
+        },
+        {
+          "do": "request",
+          "run": "r1",
+          "token": "wrong",
+          "limit": 2
+        },
+        {
+          "do": "collect"
+        },
+        {
+          "do": "put",
+          "id": "E",
+          "price": "1.0"
+        },
+        {
+          "do": "finish",
+          "run": "r1",
+          "token": "next"
+        },
+        {
+          "do": "put",
+          "id": "B",
+          "price": "1"
+        },
+        {
+          "do": "put",
+          "id": "C",
+          "price": "100000000000000000000.5"
+        },
+        {
+          "do": "put",
+          "id": "A",
+          "price": "9.99"
+        },
+        {
+          "do": "finish",
+          "run": "r1",
+          "token": "next"
+        },
+        {
+          "do": "open",
+          "run": "r3"
+        },
+        {
+          "do": "request",
+          "run": "r3",
+          "token": "wrong",
+          "limit": 2
+        },
+        {
+          "do": "put",
+          "id": "C",
+          "price": "1.001"
+        },
+        {
+          "do": "open",
+          "run": "r2"
+        },
+        {
+          "do": "put",
+          "id": "B",
+          "price": "100000000000000000000.5"
+        },
+        {
+          "do": "collect"
+        },
+        {
+          "do": "cancel",
+          "run": "r3"
+        },
+        {
+          "do": "put",
+          "id": "E",
+          "price": "0"
+        },
+        {
+          "do": "put",
+          "id": "B",
+          "price": "9.99"
+        },
+        {
+          "do": "request",
+          "run": "r1",
+          "token": "last",
+          "limit": 2
+        },
+        {
+          "do": "open",
+          "run": "r3"
+        },
+        {
+          "do": "request",
+          "run": "r2",
+          "token": "first",
+          "limit": 3
+        },
+        {
+          "do": "request",
+          "run": "r1",
+          "token": "last",
+          "limit": 2
+        },
+        {
+          "do": "cancel",
+          "run": "r3"
+        },
+        {
+          "do": "remove",
+          "id": "C"
+        },
+        {
+          "do": "finish",
+          "run": "r3",
+          "token": "last"
+        },
+        {
+          "do": "put",
+          "id": "E",
+          "price": "1.001"
+        },
+        {
+          "do": "remove",
+          "id": "D"
+        },
+        {
+          "do": "put",
+          "id": "C",
+          "price": "1.001"
+        }
+      ]
+    },
+    {
+      "name": "generated-92",
+      "steps": [
+        {
+          "do": "open",
+          "run": "r3"
+        },
+        {
+          "do": "put",
+          "id": "E",
+          "price": "0"
+        },
+        {
+          "do": "request",
+          "run": "r3",
+          "token": "wrong",
+          "limit": 2
+        },
+        {
+          "do": "open",
+          "run": "r2"
+        },
+        {
+          "do": "put",
+          "id": "C",
+          "price": "-3"
+        },
+        {
+          "do": "open",
+          "run": "r1"
+        },
+        {
+          "do": "finish",
+          "run": "r1",
+          "token": "last"
+        },
+        {
+          "do": "request",
+          "run": "r2",
+          "token": "first",
+          "limit": 1
+        },
+        {
+          "do": "request",
+          "run": "r3",
+          "token": "last",
+          "limit": 1
+        },
+        {
+          "do": "request",
+          "run": "r1",
+          "token": "wrong",
+          "limit": 3
+        },
+        {
+          "do": "put",
+          "id": "B",
+          "price": "2.502"
+        },
+        {
+          "do": "put",
+          "id": "D",
+          "price": "100000000000000000000.5"
+        },
+        {
+          "do": "open",
+          "run": "r1"
+        },
+        {
+          "do": "put",
+          "id": "C",
+          "price": "2.502"
+        },
+        {
+          "do": "collect"
+        },
+        {
+          "do": "request",
+          "run": "r1",
+          "token": "last",
+          "limit": 2
+        },
+        {
+          "do": "open",
+          "run": "r2"
+        },
+        {
+          "do": "finish",
+          "run": "r3",
+          "token": "first"
+        },
+        {
+          "do": "cancel",
+          "run": "r2"
+        },
+        {
+          "do": "request",
+          "run": "r2",
+          "token": "first",
+          "limit": 1
+        },
+        {
+          "do": "finish",
+          "run": "r3",
+          "token": "next"
+        },
+        {
+          "do": "collect"
+        },
+        {
+          "do": "request",
+          "run": "r1",
+          "token": "first",
+          "limit": 3
+        },
+        {
+          "do": "collect"
+        }
+      ]
+    },
+    {
+      "name": "generated-93",
+      "steps": [
+        {
+          "do": "collect"
+        },
+        {
+          "do": "open",
+          "run": "r2"
+        },
+        {
+          "do": "open",
+          "run": "r3"
+        },
+        {
+          "do": "request",
+          "run": "r2",
+          "token": "first",
+          "limit": 2
+        },
+        {
+          "do": "put",
+          "id": "B",
+          "price": "10"
+        },
+        {
+          "do": "collect"
+        },
+        {
+          "do": "request",
+          "run": "r2",
+          "token": "last",
+          "limit": 2
+        },
+        {
+          "do": "open",
+          "run": "r1"
+        },
+        {
+          "do": "open",
+          "run": "r3"
+        },
+        {
+          "do": "remove",
+          "id": "C"
+        },
+        {
+          "do": "request",
+          "run": "r1",
+          "token": "next",
+          "limit": 3
+        },
+        {
+          "do": "put",
+          "id": "E",
+          "price": "10"
+        },
+        {
+          "do": "request",
+          "run": "r3",
+          "token": "next",
+          "limit": 2
+        },
+        {
+          "do": "request",
+          "run": "r1",
+          "token": "first",
+          "limit": 2
+        },
+        {
+          "do": "put",
+          "id": "D",
+          "price": "1.0"
+        },
+        {
+          "do": "open",
+          "run": "r3"
+        },
+        {
+          "do": "finish",
+          "run": "r2",
+          "token": "first"
+        },
+        {
+          "do": "put",
+          "id": "C",
+          "price": "10"
+        },
+        {
+          "do": "request",
+          "run": "r2",
+          "token": "last",
+          "limit": 1
+        },
+        {
+          "do": "request",
+          "run": "r1",
+          "token": "last",
+          "limit": 1
+        }
+      ]
+    },
+    {
+      "name": "generated-94",
+      "steps": [
+        {
+          "do": "open",
+          "run": "r2"
+        },
+        {
+          "do": "request",
+          "run": "r2",
+          "token": "next",
+          "limit": 3
+        },
+        {
+          "do": "finish",
+          "run": "r2",
+          "token": "last"
+        },
+        {
+          "do": "open",
+          "run": "r3"
+        },
+        {
+          "do": "collect"
+        },
+        {
+          "do": "request",
+          "run": "r2",
+          "token": "last",
+          "limit": 3
+        },
+        {
+          "do": "open",
+          "run": "r1"
+        },
+        {
+          "do": "request",
+          "run": "r1",
+          "token": "wrong",
+          "limit": 2
+        },
+        {
+          "do": "put",
+          "id": "B",
+          "price": "1.0"
+        },
+        {
+          "do": "finish",
+          "run": "r3",
+          "token": "next"
+        },
+        {
+          "do": "put",
+          "id": "A",
+          "price": "0"
+        }
+      ]
+    },
+    {
+      "name": "generated-95",
+      "steps": [
+        {
+          "do": "open",
+          "run": "r2"
+        },
+        {
+          "do": "open",
+          "run": "r1"
+        },
+        {
+          "do": "remove",
+          "id": "B"
+        },
+        {
+          "do": "put",
+          "id": "D",
+          "price": "1.0"
+        },
+        {
+          "do": "put",
+          "id": "D",
+          "price": "9.99"
+        },
+        {
+          "do": "request",
+          "run": "r1",
+          "token": "next",
+          "limit": 3
+        },
+        {
+          "do": "put",
+          "id": "A",
+          "price": "100000000000000000000.5"
+        },
+        {
+          "do": "remove",
+          "id": "C"
+        },
+        {
+          "do": "open",
+          "run": "r1"
+        },
+        {
+          "do": "put",
+          "id": "E",
+          "price": "0"
+        },
+        {
+          "do": "put",
+          "id": "C",
+          "price": "-3"
+        },
+        {
+          "do": "request",
+          "run": "r2",
+          "token": "next",
+          "limit": 1
+        },
+        {
+          "do": "put",
+          "id": "D",
+          "price": "100000000000000000000.5"
+        },
+        {
+          "do": "request",
+          "run": "r1",
+          "token": "next",
+          "limit": 1
+        },
+        {
+          "do": "open",
+          "run": "r3"
+        },
+        {
+          "do": "put",
+          "id": "C",
+          "price": "1.001"
+        },
+        {
+          "do": "open",
+          "run": "r1"
+        },
+        {
+          "do": "put",
+          "id": "D",
+          "price": "0"
+        },
+        {
+          "do": "remove",
+          "id": "D"
+        },
+        {
+          "do": "remove",
+          "id": "C"
+        },
+        {
+          "do": "cancel",
+          "run": "r3"
+        },
+        {
+          "do": "request",
+          "run": "r3",
+          "token": "last",
+          "limit": 3
+        },
+        {
+          "do": "put",
+          "id": "D",
+          "price": "10"
+        },
+        {
+          "do": "request",
+          "run": "r2",
+          "token": "last",
+          "limit": 3
+        },
+        {
+          "do": "request",
+          "run": "r2",
+          "token": "last",
+          "limit": 3
+        },
+        {
+          "do": "open",
+          "run": "r2"
+        },
+        {
+          "do": "put",
+          "id": "B",
+          "price": "0"
+        },
+        {
+          "do": "request",
+          "run": "r1",
+          "token": "last",
+          "limit": 1
+        },
+        {
+          "do": "request",
+          "run": "r2",
+          "token": "first",
+          "limit": 3
+        }
+      ]
+    },
+    {
+      "name": "generated-96",
+      "steps": [
+        {
+          "do": "open",
+          "run": "r1"
+        },
+        {
+          "do": "put",
+          "id": "D",
+          "price": "1.0"
+        },
+        {
+          "do": "open",
+          "run": "r3"
+        },
+        {
+          "do": "collect"
+        },
+        {
+          "do": "remove",
+          "id": "E"
+        },
+        {
+          "do": "open",
+          "run": "r2"
+        },
+        {
+          "do": "put",
+          "id": "D",
+          "price": "1.0"
+        },
+        {
+          "do": "request",
+          "run": "r3",
+          "token": "first",
+          "limit": 1
+        },
+        {
+          "do": "cancel",
+          "run": "r1"
+        }
+      ]
+    },
+    {
+      "name": "generated-97",
+      "steps": [
+        {
+          "do": "open",
+          "run": "r2"
+        },
+        {
+          "do": "put",
+          "id": "B",
+          "price": "1.001"
+        },
+        {
+          "do": "open",
+          "run": "r1"
+        },
+        {
+          "do": "collect"
+        },
+        {
+          "do": "request",
+          "run": "r2",
+          "token": "wrong",
+          "limit": 1
+        },
+        {
+          "do": "put",
+          "id": "D",
+          "price": "100000000000000000000.5"
+        },
+        {
+          "do": "put",
+          "id": "E",
+          "price": "1"
+        }
+      ]
+    },
+    {
+      "name": "generated-98",
+      "steps": [
+        {
+          "do": "open",
+          "run": "r1"
+        },
+        {
+          "do": "remove",
+          "id": "D"
+        },
+        {
+          "do": "open",
+          "run": "r3"
+        },
+        {
+          "do": "open",
+          "run": "r2"
+        },
+        {
+          "do": "put",
+          "id": "B",
+          "price": "0"
+        },
+        {
+          "do": "collect"
+        },
+        {
+          "do": "put",
+          "id": "D",
+          "price": "0"
+        },
+        {
+          "do": "open",
+          "run": "r3"
+        },
+        {
+          "do": "request",
+          "run": "r2",
+          "token": "last",
+          "limit": 3
+        },
+        {
+          "do": "finish",
+          "run": "r2",
+          "token": "last"
+        },
+        {
+          "do": "cancel",
+          "run": "r1"
+        },
+        {
+          "do": "finish",
+          "run": "r2",
+          "token": "last"
+        },
+        {
+          "do": "request",
+          "run": "r1",
+          "token": "last",
+          "limit": 3
+        },
+        {
+          "do": "collect"
+        },
+        {
+          "do": "finish",
+          "run": "r2",
+          "token": "next"
+        },
+        {
+          "do": "request",
+          "run": "r2",
+          "token": "last",
+          "limit": 2
+        },
+        {
+          "do": "request",
+          "run": "r1",
+          "token": "first",
+          "limit": 1
+        },
+        {
+          "do": "open",
+          "run": "r1"
+        },
+        {
+          "do": "collect"
+        },
+        {
+          "do": "put",
+          "id": "A",
+          "price": "-3"
+        },
+        {
+          "do": "request",
+          "run": "r3",
+          "token": "last",
+          "limit": 2
+        },
+        {
+          "do": "remove",
+          "id": "B"
+        },
+        {
+          "do": "finish",
+          "run": "r1",
+          "token": "next"
+        },
+        {
+          "do": "remove",
+          "id": "C"
+        },
+        {
+          "do": "request",
+          "run": "r3",
+          "token": "first",
+          "limit": 1
+        }
+      ]
+    },
+    {
+      "name": "generated-99",
+      "steps": [
+        {
+          "do": "open",
+          "run": "r2"
+        },
+        {
+          "do": "remove",
+          "id": "E"
+        },
+        {
+          "do": "put",
+          "id": "D",
+          "price": "1"
+        },
+        {
+          "do": "collect"
+        },
+        {
+          "do": "open",
+          "run": "r3"
+        },
+        {
+          "do": "put",
+          "id": "E",
+          "price": "2.502"
+        },
+        {
+          "do": "open",
+          "run": "r1"
+        }
+      ]
+    },
+    {
+      "name": "generated-100",
+      "steps": [
+        {
+          "do": "open",
+          "run": "r2"
+        },
+        {
+          "do": "remove",
+          "id": "E"
+        },
+        {
+          "do": "put",
+          "id": "E",
+          "price": "10"
+        },
+        {
+          "do": "open",
+          "run": "r3"
+        },
+        {
+          "do": "collect"
+        },
+        {
+          "do": "put",
+          "id": "E",
+          "price": "1.0"
+        },
+        {
+          "do": "put",
+          "id": "C",
+          "price": "0"
+        },
+        {
+          "do": "open",
+          "run": "r1"
+        },
+        {
+          "do": "request",
+          "run": "r1",
+          "token": "next",
+          "limit": 1
+        },
+        {
+          "do": "collect"
+        },
+        {
+          "do": "put",
+          "id": "E",
+          "price": "9.99"
+        },
+        {
+          "do": "finish",
+          "run": "r3",
+          "token": "first"
+        },
+        {
+          "do": "request",
+          "run": "r1",
+          "token": "next",
+          "limit": 2
+        },
+        {
+          "do": "request",
+          "run": "r2",
+          "token": "next",
+          "limit": 1
+        },
+        {
+          "do": "request",
+          "run": "r1",
+          "token": "last",
+          "limit": 1
+        },
+        {
+          "do": "request",
+          "run": "r2",
+          "token": "next",
+          "limit": 3
+        },
+        {
+          "do": "collect"
+        },
+        {
+          "do": "open",
+          "run": "r2"
+        },
+        {
+          "do": "request",
+          "run": "r3",
+          "token": "wrong",
+          "limit": 2
+        }
+      ]
+    },
+    {
+      "name": "generated-101",
+      "steps": [
+        {
+          "do": "put",
+          "id": "D",
+          "price": "9.99"
+        },
+        {
+          "do": "collect"
+        },
+        {
+          "do": "open",
+          "run": "r2"
+        },
+        {
+          "do": "open",
+          "run": "r1"
+        },
+        {
+          "do": "put",
+          "id": "A",
+          "price": "2.502"
+        },
+        {
+          "do": "open",
+          "run": "r3"
+        },
+        {
+          "do": "cancel",
+          "run": "r2"
+        },
+        {
+          "do": "request",
+          "run": "r2",
+          "token": "next",
+          "limit": 3
+        }
+      ]
+    },
+    {
+      "name": "generated-102",
+      "steps": [
+        {
+          "do": "open",
+          "run": "r1"
+        },
+        {
+          "do": "request",
+          "run": "r1",
+          "token": "next",
+          "limit": 1
+        },
+        {
+          "do": "put",
+          "id": "C",
+          "price": "1.0"
+        },
+        {
+          "do": "collect"
+        },
+        {
+          "do": "request",
+          "run": "r1",
+          "token": "next",
+          "limit": 3
+        },
+        {
+          "do": "open",
+          "run": "r2"
+        },
+        {
+          "do": "request",
+          "run": "r2",
+          "token": "next",
+          "limit": 1
+        },
+        {
+          "do": "put",
+          "id": "C",
+          "price": "1"
+        },
+        {
+          "do": "put",
+          "id": "E",
+          "price": "1.0"
+        },
+        {
+          "do": "finish",
+          "run": "r2",
+          "token": "next"
+        }
+      ]
+    },
+    {
+      "name": "generated-103",
+      "steps": [
+        {
+          "do": "open",
+          "run": "r3"
+        },
+        {
+          "do": "open",
+          "run": "r1"
+        },
+        {
+          "do": "open",
+          "run": "r2"
+        },
+        {
+          "do": "request",
+          "run": "r3",
+          "token": "next",
+          "limit": 3
+        },
+        {
+          "do": "finish",
+          "run": "r3",
+          "token": "first"
+        },
+        {
+          "do": "open",
+          "run": "r2"
+        },
+        {
+          "do": "request",
+          "run": "r2",
+          "token": "last",
+          "limit": 1
+        },
+        {
+          "do": "put",
+          "id": "C",
+          "price": "9.99"
+        },
+        {
+          "do": "finish",
+          "run": "r1",
+          "token": "next"
+        },
+        {
+          "do": "request",
+          "run": "r3",
+          "token": "wrong",
+          "limit": 3
+        },
+        {
+          "do": "request",
+          "run": "r2",
+          "token": "next",
+          "limit": 2
+        },
+        {
+          "do": "request",
+          "run": "r3",
+          "token": "first",
+          "limit": 1
+        },
+        {
+          "do": "request",
+          "run": "r1",
+          "token": "next",
+          "limit": 1
+        },
+        {
+          "do": "finish",
+          "run": "r2",
+          "token": "last"
+        },
+        {
+          "do": "remove",
+          "id": "E"
+        },
+        {
+          "do": "collect"
+        },
+        {
+          "do": "finish",
+          "run": "r2",
+          "token": "next"
+        },
+        {
+          "do": "request",
+          "run": "r2",
+          "token": "last",
+          "limit": 3
+        },
+        {
+          "do": "put",
+          "id": "B",
+          "price": "100000000000000000000.5"
+        },
+        {
+          "do": "open",
+          "run": "r1"
+        },
+        {
+          "do": "finish",
+          "run": "r1",
+          "token": "last"
+        },
+        {
+          "do": "request",
+          "run": "r2",
+          "token": "wrong",
+          "limit": 3
+        },
+        {
+          "do": "open",
+          "run": "r1"
+        },
+        {
+          "do": "put",
+          "id": "C",
+          "price": "2.502"
+        },
+        {
+          "do": "finish",
+          "run": "r1",
+          "token": "next"
+        },
+        {
+          "do": "open",
+          "run": "r2"
+        },
+        {
+          "do": "put",
+          "id": "B",
+          "price": "1.001"
+        },
+        {
+          "do": "request",
+          "run": "r2",
+          "token": "next",
+          "limit": 1
+        },
+        {
+          "do": "request",
+          "run": "r2",
+          "token": "last",
+          "limit": 3
+        },
+        {
+          "do": "request",
+          "run": "r3",
+          "token": "wrong",
+          "limit": 1
+        }
+      ]
+    },
+    {
+      "name": "generated-104",
+      "steps": [
+        {
+          "do": "open",
+          "run": "r2"
+        },
+        {
+          "do": "open",
+          "run": "r1"
+        },
+        {
+          "do": "put",
+          "id": "A",
+          "price": "1.0"
+        },
+        {
+          "do": "put",
+          "id": "B",
+          "price": "100000000000000000000.5"
+        },
+        {
+          "do": "put",
+          "id": "B",
+          "price": "10"
+        },
+        {
+          "do": "cancel",
+          "run": "r2"
+        },
+        {
+          "do": "request",
+          "run": "r1",
+          "token": "next",
+          "limit": 1
+        },
+        {
+          "do": "open",
+          "run": "r3"
+        },
+        {
+          "do": "open",
+          "run": "r2"
+        },
+        {
+          "do": "request",
+          "run": "r1",
+          "token": "next",
+          "limit": 3
+        },
+        {
+          "do": "remove",
+          "id": "E"
+        }
+      ]
+    },
+    {
+      "name": "generated-105",
+      "steps": [
+        {
+          "do": "open",
+          "run": "r3"
+        },
+        {
+          "do": "open",
+          "run": "r2"
+        },
+        {
+          "do": "remove",
+          "id": "B"
+        },
+        {
+          "do": "request",
+          "run": "r2",
+          "token": "first",
+          "limit": 3
+        },
+        {
+          "do": "put",
+          "id": "C",
+          "price": "-3"
+        },
+        {
+          "do": "request",
+          "run": "r3",
+          "token": "next",
+          "limit": 2
+        },
+        {
+          "do": "request",
+          "run": "r2",
+          "token": "next",
+          "limit": 2
+        },
+        {
+          "do": "request",
+          "run": "r2",
+          "token": "next",
+          "limit": 1
+        },
+        {
+          "do": "collect"
+        },
+        {
+          "do": "request",
+          "run": "r3",
+          "token": "next",
+          "limit": 2
+        },
+        {
+          "do": "put",
+          "id": "E",
+          "price": "0"
+        },
+        {
+          "do": "open",
+          "run": "r2"
+        },
+        {
+          "do": "open",
+          "run": "r1"
+        },
+        {
+          "do": "finish",
+          "run": "r2",
+          "token": "first"
+        },
+        {
+          "do": "cancel",
+          "run": "r3"
+        },
+        {
+          "do": "put",
+          "id": "A",
+          "price": "10"
+        },
+        {
+          "do": "finish",
+          "run": "r2",
+          "token": "first"
+        },
+        {
+          "do": "request",
+          "run": "r3",
+          "token": "first",
+          "limit": 1
+        },
+        {
+          "do": "open",
+          "run": "r1"
+        },
+        {
+          "do": "open",
+          "run": "r3"
+        },
+        {
+          "do": "cancel",
+          "run": "r1"
+        },
+        {
+          "do": "put",
+          "id": "E",
+          "price": "0"
+        },
+        {
+          "do": "request",
+          "run": "r1",
+          "token": "next",
+          "limit": 3
+        },
+        {
+          "do": "collect"
+        },
+        {
+          "do": "request",
+          "run": "r2",
+          "token": "last",
+          "limit": 3
+        },
+        {
+          "do": "put",
+          "id": "B",
+          "price": "1.0"
+        }
+      ]
+    },
+    {
+      "name": "generated-106",
+      "steps": [
+        {
+          "do": "open",
+          "run": "r3"
+        },
+        {
+          "do": "open",
+          "run": "r2"
+        },
+        {
+          "do": "open",
+          "run": "r3"
+        },
+        {
+          "do": "put",
+          "id": "B",
+          "price": "1.001"
+        },
+        {
+          "do": "put",
+          "id": "A",
+          "price": "9.99"
+        },
+        {
+          "do": "finish",
+          "run": "r3",
+          "token": "last"
+        },
+        {
+          "do": "remove",
+          "id": "C"
+        },
+        {
+          "do": "remove",
+          "id": "E"
+        },
+        {
+          "do": "remove",
+          "id": "C"
+        },
+        {
+          "do": "remove",
+          "id": "A"
+        },
+        {
+          "do": "put",
+          "id": "E",
+          "price": "1.001"
+        }
+      ]
+    },
+    {
+      "name": "generated-107",
+      "steps": [
+        {
+          "do": "open",
+          "run": "r2"
+        },
+        {
+          "do": "put",
+          "id": "B",
+          "price": "1"
+        },
+        {
+          "do": "collect"
+        },
+        {
+          "do": "collect"
+        },
+        {
+          "do": "open",
+          "run": "r1"
+        }
+      ]
+    },
+    {
+      "name": "generated-108",
+      "steps": [
+        {
+          "do": "collect"
+        },
+        {
+          "do": "open",
+          "run": "r3"
+        },
+        {
+          "do": "open",
+          "run": "r2"
+        },
+        {
+          "do": "open",
+          "run": "r1"
+        },
+        {
+          "do": "request",
+          "run": "r1",
+          "token": "next",
+          "limit": 2
+        },
+        {
+          "do": "put",
+          "id": "A",
+          "price": "9.99"
+        },
+        {
+          "do": "request",
+          "run": "r1",
+          "token": "last",
+          "limit": 3
+        },
+        {
+          "do": "put",
+          "id": "D",
+          "price": "1.001"
+        },
+        {
+          "do": "request",
+          "run": "r1",
+          "token": "next",
+          "limit": 2
+        },
+        {
+          "do": "finish",
+          "run": "r1",
+          "token": "last"
+        },
+        {
+          "do": "request",
+          "run": "r1",
+          "token": "last",
+          "limit": 1
+        },
+        {
+          "do": "put",
+          "id": "B",
+          "price": "10"
+        },
+        {
+          "do": "finish",
+          "run": "r2",
+          "token": "next"
+        },
+        {
+          "do": "open",
+          "run": "r1"
+        },
+        {
+          "do": "finish",
+          "run": "r1",
+          "token": "first"
+        },
+        {
+          "do": "request",
+          "run": "r3",
+          "token": "next",
+          "limit": 3
+        },
+        {
+          "do": "open",
+          "run": "r2"
+        },
+        {
+          "do": "finish",
+          "run": "r2",
+          "token": "first"
+        },
+        {
+          "do": "remove",
+          "id": "B"
+        },
+        {
+          "do": "open",
+          "run": "r3"
+        },
+        {
+          "do": "finish",
+          "run": "r2",
+          "token": "last"
+        },
+        {
+          "do": "open",
+          "run": "r1"
+        },
+        {
+          "do": "collect"
+        },
+        {
+          "do": "remove",
+          "id": "C"
+        },
+        {
+          "do": "put",
+          "id": "D",
+          "price": "1"
+        },
+        {
+          "do": "request",
+          "run": "r2",
+          "token": "first",
+          "limit": 1
+        },
+        {
+          "do": "request",
+          "run": "r1",
+          "token": "next",
+          "limit": 1
+        },
+        {
+          "do": "collect"
+        }
+      ]
+    },
+    {
+      "name": "generated-109",
+      "steps": [
+        {
+          "do": "open",
+          "run": "r1"
+        },
+        {
+          "do": "remove",
+          "id": "D"
+        },
+        {
+          "do": "put",
+          "id": "B",
+          "price": "9.99"
+        },
+        {
+          "do": "collect"
+        },
+        {
+          "do": "open",
+          "run": "r3"
+        },
+        {
+          "do": "put",
+          "id": "E",
+          "price": "0"
+        },
+        {
+          "do": "put",
+          "id": "C",
+          "price": "9.99"
+        },
+        {
+          "do": "put",
+          "id": "D",
+          "price": "1.0"
+        },
+        {
+          "do": "collect"
+        },
+        {
+          "do": "collect"
+        },
+        {
+          "do": "request",
+          "run": "r1",
+          "token": "next",
+          "limit": 3
+        }
+      ]
+    },
+    {
+      "name": "generated-110",
+      "steps": [
+        {
+          "do": "open",
+          "run": "r3"
+        },
+        {
+          "do": "remove",
+          "id": "C"
+        },
+        {
+          "do": "put",
+          "id": "A",
+          "price": "10"
+        },
+        {
+          "do": "open",
+          "run": "r1"
+        },
+        {
+          "do": "remove",
+          "id": "C"
+        },
+        {
+          "do": "open",
+          "run": "r3"
+        },
+        {
+          "do": "collect"
+        },
+        {
+          "do": "cancel",
+          "run": "r1"
+        },
+        {
+          "do": "put",
+          "id": "C",
+          "price": "9.99"
+        },
+        {
+          "do": "put",
+          "id": "B",
+          "price": "9.99"
+        },
+        {
+          "do": "open",
+          "run": "r2"
+        },
+        {
+          "do": "put",
+          "id": "B",
+          "price": "0"
+        },
+        {
+          "do": "finish",
+          "run": "r2",
+          "token": "next"
+        },
+        {
+          "do": "put",
+          "id": "A",
+          "price": "10"
+        },
+        {
+          "do": "collect"
+        },
+        {
+          "do": "open",
+          "run": "r1"
+        },
+        {
+          "do": "finish",
+          "run": "r1",
+          "token": "first"
+        },
+        {
+          "do": "collect"
+        },
+        {
+          "do": "request",
+          "run": "r2",
+          "token": "last",
+          "limit": 3
+        },
+        {
+          "do": "request",
+          "run": "r2",
+          "token": "next",
+          "limit": 1
+        },
+        {
+          "do": "remove",
+          "id": "A"
+        }
+      ]
+    },
+    {
+      "name": "generated-111",
+      "steps": [
+        {
+          "do": "collect"
+        },
+        {
+          "do": "open",
+          "run": "r3"
+        },
+        {
+          "do": "open",
+          "run": "r1"
+        },
+        {
+          "do": "remove",
+          "id": "D"
+        },
+        {
+          "do": "collect"
+        },
+        {
+          "do": "collect"
+        },
+        {
+          "do": "open",
+          "run": "r2"
+        },
+        {
+          "do": "request",
+          "run": "r1",
+          "token": "next",
+          "limit": 1
+        },
+        {
+          "do": "finish",
+          "run": "r1",
+          "token": "next"
+        },
+        {
+          "do": "put",
+          "id": "E",
+          "price": "9.99"
+        },
+        {
+          "do": "collect"
+        },
+        {
+          "do": "request",
+          "run": "r1",
+          "token": "wrong",
+          "limit": 3
+        },
+        {
+          "do": "cancel",
+          "run": "r1"
+        },
+        {
+          "do": "remove",
+          "id": "E"
+        },
+        {
+          "do": "request",
+          "run": "r1",
+          "token": "next",
+          "limit": 3
+        },
+        {
+          "do": "open",
+          "run": "r3"
+        },
+        {
+          "do": "put",
+          "id": "C",
+          "price": "-3"
+        },
+        {
+          "do": "put",
+          "id": "B",
+          "price": "10"
+        },
+        {
+          "do": "open",
+          "run": "r1"
+        },
+        {
+          "do": "finish",
+          "run": "r2",
+          "token": "next"
+        }
+      ]
+    },
+    {
+      "name": "generated-112",
+      "steps": [
+        {
+          "do": "put",
+          "id": "C",
+          "price": "10"
+        },
+        {
+          "do": "put",
+          "id": "A",
+          "price": "10"
+        },
+        {
+          "do": "open",
+          "run": "r2"
+        },
+        {
+          "do": "finish",
+          "run": "r2",
+          "token": "next"
+        },
+        {
+          "do": "put",
+          "id": "B",
+          "price": "1"
+        },
+        {
+          "do": "open",
+          "run": "r3"
+        },
+        {
+          "do": "remove",
+          "id": "B"
+        },
+        {
+          "do": "open",
+          "run": "r1"
+        },
+        {
+          "do": "request",
+          "run": "r2",
+          "token": "first",
+          "limit": 2
+        }
+      ]
+    },
+    {
+      "name": "generated-113",
+      "steps": [
+        {
+          "do": "open",
+          "run": "r3"
+        },
+        {
+          "do": "open",
+          "run": "r3"
+        },
+        {
+          "do": "request",
+          "run": "r3",
+          "token": "next",
+          "limit": 1
+        },
+        {
+          "do": "open",
+          "run": "r3"
+        },
+        {
+          "do": "remove",
+          "id": "B"
+        },
+        {
+          "do": "put",
+          "id": "C",
+          "price": "10"
+        },
+        {
+          "do": "put",
+          "id": "A",
+          "price": "1.001"
+        },
+        {
+          "do": "open",
+          "run": "r1"
+        },
+        {
+          "do": "open",
+          "run": "r2"
+        },
+        {
+          "do": "request",
+          "run": "r3",
+          "token": "first",
+          "limit": 3
+        }
+      ]
+    },
+    {
+      "name": "generated-114",
+      "steps": [
+        {
+          "do": "put",
+          "id": "D",
+          "price": "10"
+        },
+        {
+          "do": "collect"
+        },
+        {
+          "do": "open",
+          "run": "r1"
+        },
+        {
+          "do": "put",
+          "id": "B",
+          "price": "2.502"
+        },
+        {
+          "do": "open",
+          "run": "r3"
+        },
+        {
+          "do": "finish",
+          "run": "r3",
+          "token": "first"
+        },
+        {
+          "do": "collect"
+        },
+        {
+          "do": "remove",
+          "id": "B"
+        },
+        {
+          "do": "put",
+          "id": "E",
+          "price": "1"
+        },
+        {
+          "do": "put",
+          "id": "B",
+          "price": "-3"
+        }
+      ]
+    },
+    {
+      "name": "generated-115",
+      "steps": [
+        {
+          "do": "open",
+          "run": "r2"
+        },
+        {
+          "do": "remove",
+          "id": "B"
+        },
+        {
+          "do": "open",
+          "run": "r1"
+        },
+        {
+          "do": "request",
+          "run": "r2",
+          "token": "next",
+          "limit": 3
+        },
+        {
+          "do": "collect"
+        },
+        {
+          "do": "put",
+          "id": "B",
+          "price": "2.502"
+        },
+        {
+          "do": "remove",
+          "id": "A"
+        },
+        {
+          "do": "request",
+          "run": "r2",
+          "token": "last",
+          "limit": 1
+        }
+      ]
+    },
+    {
+      "name": "generated-116",
+      "steps": [
+        {
+          "do": "remove",
+          "id": "B"
+        },
+        {
+          "do": "remove",
+          "id": "D"
+        },
+        {
+          "do": "open",
+          "run": "r1"
+        },
+        {
+          "do": "open",
+          "run": "r3"
+        }
+      ]
+    },
+    {
+      "name": "generated-117",
+      "steps": [
+        {
+          "do": "collect"
+        },
+        {
+          "do": "put",
+          "id": "D",
+          "price": "1"
+        },
+        {
+          "do": "remove",
+          "id": "E"
+        },
+        {
+          "do": "open",
+          "run": "r3"
+        },
+        {
+          "do": "open",
+          "run": "r1"
+        },
+        {
+          "do": "put",
+          "id": "D",
+          "price": "1.0"
+        },
+        {
+          "do": "request",
+          "run": "r3",
+          "token": "next",
+          "limit": 1
+        },
+        {
+          "do": "open",
+          "run": "r2"
+        }
+      ]
+    },
+    {
+      "name": "generated-118",
+      "steps": [
+        {
+          "do": "put",
+          "id": "D",
+          "price": "1.0"
+        },
+        {
+          "do": "open",
+          "run": "r3"
+        },
+        {
+          "do": "put",
+          "id": "B",
+          "price": "1.001"
+        },
+        {
+          "do": "open",
+          "run": "r1"
+        },
+        {
+          "do": "put",
+          "id": "B",
+          "price": "-3"
+        },
+        {
+          "do": "put",
+          "id": "E",
+          "price": "0"
+        },
+        {
+          "do": "put",
+          "id": "D",
+          "price": "0"
+        },
+        {
+          "do": "put",
+          "id": "E",
+          "price": "1.0"
+        },
+        {
+          "do": "finish",
+          "run": "r3",
+          "token": "last"
+        },
+        {
+          "do": "finish",
+          "run": "r3",
+          "token": "first"
+        },
+        {
+          "do": "collect"
+        },
+        {
+          "do": "put",
+          "id": "C",
+          "price": "0"
+        },
+        {
+          "do": "remove",
+          "id": "D"
+        },
+        {
+          "do": "collect"
+        },
+        {
+          "do": "collect"
+        },
+        {
+          "do": "request",
+          "run": "r3",
+          "token": "next",
+          "limit": 2
+        },
+        {
+          "do": "finish",
+          "run": "r1",
+          "token": "next"
+        },
+        {
+          "do": "remove",
+          "id": "D"
+        },
+        {
+          "do": "put",
+          "id": "C",
+          "price": "-3"
+        },
+        {
+          "do": "remove",
+          "id": "B"
+        },
+        {
+          "do": "request",
+          "run": "r3",
+          "token": "next",
+          "limit": 1
+        },
+        {
+          "do": "collect"
+        },
+        {
+          "do": "put",
+          "id": "B",
+          "price": "1.0"
+        },
+        {
+          "do": "open",
+          "run": "r2"
+        },
+        {
+          "do": "finish",
+          "run": "r3",
+          "token": "next"
+        },
+        {
+          "do": "request",
+          "run": "r1",
+          "token": "next",
+          "limit": 2
+        },
+        {
+          "do": "request",
+          "run": "r2",
+          "token": "first",
+          "limit": 2
+        }
+      ]
+    },
+    {
+      "name": "generated-119",
+      "steps": [
+        {
+          "do": "put",
+          "id": "E",
+          "price": "1.001"
+        },
+        {
+          "do": "open",
+          "run": "r2"
+        },
+        {
+          "do": "put",
+          "id": "C",
+          "price": "9.99"
+        },
+        {
+          "do": "open",
+          "run": "r1"
+        },
+        {
+          "do": "collect"
+        },
+        {
+          "do": "put",
+          "id": "B",
+          "price": "0"
+        },
+        {
+          "do": "request",
+          "run": "r2",
+          "token": "next",
+          "limit": 1
+        },
+        {
+          "do": "request",
+          "run": "r2",
+          "token": "next",
+          "limit": 2
+        },
+        {
+          "do": "remove",
+          "id": "A"
+        },
+        {
+          "do": "remove",
+          "id": "A"
+        },
+        {
+          "do": "finish",
+          "run": "r2",
+          "token": "last"
+        },
+        {
+          "do": "put",
+          "id": "D",
+          "price": "1"
+        },
+        {
+          "do": "collect"
+        },
+        {
+          "do": "open",
+          "run": "r3"
+        }
+      ]
+    }
+  ]
+}

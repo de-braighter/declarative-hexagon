@@ -7,23 +7,24 @@ import javax.sql.DataSource;
 import java.sql.SQLException;
 import java.util.Objects;
 
-/** H2-backed durable worker state. Each commit is independent of the delivery source. */
+/** Durable worker state in H2 or PostgreSQL. Each commit is independent of the delivery source. */
 public final class SqlChunkCheckpoint implements ChunkWorker.Checkpoints {
   private final DataSource database;
   private final String run;
 
   public SqlChunkCheckpoint(DataSource database, String run, String first) throws SQLException {
     this.database = Objects.requireNonNull(database);
-    this.run = Objects.requireNonNull(run);
-    Objects.requireNonNull(first);
+    this.run = ChunkTransactions.plain(Objects.requireNonNull(run));
+    ChunkTransactions.plain(Objects.requireNonNull(first));
     ChunkTransactions.commit(database, connection -> {
+      var types = ChunkTransactions.typesOf(connection);
       try (var sql = connection.createStatement()) {
         sql.execute("""
             create table if not exists hexagon_chunk_checkpoint (
               run_id varchar primary key, first_token varchar not null,
               revision bigint not null, phase varchar not null, next_token varchar not null,
-              checkpoint clob, result clob)
-            """);
+              checkpoint %1$s, result %1$s)
+            """.formatted(types.text()));
       }
       try (var sql = connection.prepareStatement("""
           insert into hexagon_chunk_checkpoint (run_id,first_token,revision,phase,next_token)
@@ -68,6 +69,9 @@ public final class SqlChunkCheckpoint implements ChunkWorker.Checkpoints {
   @Override
   public boolean commit(State expected, State next) throws SQLException {
     if (next.revision() != expected.revision() + 1) throw new IllegalArgumentException("invalid checkpoint advance");
+    ChunkTransactions.plain(next.token());
+    if (next.checkpoint() != null) ChunkTransactions.plain(next.checkpoint());
+    if (next.result() != null) ChunkTransactions.plain(next.result());
     return ChunkTransactions.commit(database, connection -> {
       try (var sql = connection.prepareStatement("""
           update hexagon_chunk_checkpoint
