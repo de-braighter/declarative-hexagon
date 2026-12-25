@@ -19,7 +19,7 @@ import { channelAt } from "./receive.ts";
  */
 export const sendingOf = (resource: Resource, useCases: Part, messaging: Messaging): Part => {
   const messageAt = messageByOperationOf(resource, messaging);
-  const sending =
+  const withMessage =
     <Input>(handle: (call: Call<Input, JsonObject>) => Promise<void>) =>
     async (call: Call<Input, JsonObject>): Promise<void> => {
       const message = messageAt(call.operation);
@@ -28,16 +28,16 @@ export const sendingOf = (resource: Resource, useCases: Part, messaging: Messagi
       }
       addCheckBeforeWrite(call, (item) => message.check(message.payloadOf(item)));
       await handle(call);
-      await sendOutputOf(message, messaging, call);
+      await sendOutput(message, messaging, call);
     };
   const act = useCases.act;
   return {
     list: (call: ListCall) => useCases.list(call),
-    create: sending((call: ItemCall) => useCases.create(call)),
+    create: withMessage((call: ItemCall) => useCases.create(call)),
     read: (call: IdCall) => useCases.read(call),
-    update: sending((call: ItemCall) => useCases.update(call)),
-    delete: sending((call: IdCall) => useCases.delete(call)),
-    ...(act === undefined ? {} : { act: sending((call: IdCall) => act(call)) }),
+    update: withMessage((call: ItemCall) => useCases.update(call)),
+    delete: withMessage((call: IdCall) => useCases.delete(call)),
+    ...(act === undefined ? {} : { act: withMessage((call: IdCall) => act(call)) }),
   };
 };
 
@@ -55,9 +55,10 @@ const messageByOperationOf = (
 ): ((operation: Operation) => Message | undefined) => {
   const messagesByOperation = new Map<string, Message>();
   for (const [operation, address] of resource.send) {
-    messagesByOperation.set(operation.toLowerCase(), messageOf(address, messaging));
+    messagesByOperation.set(operation, messageOf(address, messaging));
   }
-  return (operation) => messagesByOperation.get(operation.name.toLowerCase());
+  // The declarations key each channel by the operation's name, as Java keys it by the operation: markDone is not markdone.
+  return (operation) => messagesByOperation.get(operation.name);
 };
 
 const messageOf = (address: string, messaging: Messaging): Message => {
@@ -74,7 +75,7 @@ const messageOf = (address: string, messaging: Messaging): Message => {
   };
 };
 
-const sendOutputOf = async (
+const sendOutput = async (
   message: Message,
   messaging: Messaging,
   call: Call<unknown, JsonObject>,

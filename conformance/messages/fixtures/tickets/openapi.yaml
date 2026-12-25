@@ -17,6 +17,12 @@ paths:
     post:
       requestBody: { content: { application/json: { schema: { $ref: "#/components/schemas/Approval" } } } }
       responses: { "200": { $ref: "#/components/responses/Ticket" } }
+  /tickets/{id}/markDone:
+    parameters: [ { name: id, in: path, required: true, schema: { type: string } } ]
+    post: { responses: { "200": { $ref: "#/components/responses/Ticket" } } }
+  /tickets/{id}/markdone:
+    parameters: [ { name: id, in: path, required: true, schema: { type: string } } ]
+    post: { responses: { "200": { $ref: "#/components/responses/Ticket" } } }
   /tickets/{id}/close:
     parameters: [ { name: id, in: path, required: true, schema: { type: string } } ]
     post: { responses: { "200": { $ref: "#/components/responses/Ticket" } } }
@@ -35,7 +41,7 @@ components:
         title: { type: string, minLength: 1 }
         note: { type: string }
         reviewer: { type: string, readOnly: true }
-        status: { type: string, readOnly: true, enum: [open, approved, closed], default: open }
+        status: { type: string, readOnly: true, enum: [open, approved, done, closed], default: open }
     Approval:
       type: object
       properties:

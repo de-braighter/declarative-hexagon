@@ -18,7 +18,7 @@ const Received = { create: "create", update: "update", delete: "delete" } as con
 /**
  * The driving adapter of messages: every message on a channel that the resource receives becomes a call of its use
  * cases, once its payload keeps to the channel's schema. For create and update the payload is the item, as far as
- * the resource knows its properties; for delete the payload names the item by its id.
+ * the resource knows its properties; for delete and for an action the payload names the item by its id.
  */
 export const receiveMessages = (resource: Resource, useCases: Part, messaging: Messaging): void => {
   for (const [address, operation] of resource.receive) {

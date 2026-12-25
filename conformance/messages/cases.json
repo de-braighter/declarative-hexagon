@@ -580,6 +580,128 @@
           }
         }
       ]
+    },
+    {
+      "name": "a message that calls an action whose message would break its channel fails for its receiver and keeps the state",
+      "weave": "conformance/messages/fixtures/tickets/weave.yaml",
+      "steps": [
+        {
+          "request": {
+            "method": "POST",
+            "path": "/tickets",
+            "body": "{\"title\":\"Lamp\"}"
+          }
+        },
+        {
+          "publish": "ticket.approve-asked",
+          "payload": {
+            "id": "{0}"
+          }
+        },
+        {
+          "request": {
+            "method": "GET",
+            "path": "/tickets/{0}"
+          }
+        }
+      ],
+      "words": false
+    },
+    {
+      "name": "a message that calls an action which sends sends what the channel names",
+      "weave": "conformance/messages/fixtures/tickets/weave.yaml",
+      "steps": [
+        {
+          "request": {
+            "method": "POST",
+            "path": "/tickets",
+            "body": "{\"title\":\"Lamp\"}"
+          }
+        },
+        {
+          "request": {
+            "method": "POST",
+            "path": "/tickets/{0}/approve",
+            "body": "{\"reviewer\":\"Ada\"}"
+          }
+        },
+        {
+          "publish": "ticket.done-asked",
+          "payload": {
+            "id": "{0}"
+          }
+        },
+        {
+          "request": {
+            "method": "GET",
+            "path": "/tickets/{0}"
+          }
+        }
+      ]
+    },
+    {
+      "name": "an action in the wrong state answers 409 before its message is checked",
+      "weave": "conformance/messages/fixtures/tickets/weave.yaml",
+      "steps": [
+        {
+          "request": {
+            "method": "POST",
+            "path": "/tickets",
+            "body": "{\"title\":\"Lamp\"}"
+          }
+        },
+        {
+          "request": {
+            "method": "POST",
+            "path": "/tickets/{0}/close"
+          }
+        },
+        {
+          "request": {
+            "method": "POST",
+            "path": "/tickets/{0}/approve",
+            "body": "{}"
+          }
+        }
+      ]
+    },
+    {
+      "name": "an action on an unknown item answers 404 before its message is checked",
+      "weave": "conformance/messages/fixtures/tickets/weave.yaml",
+      "steps": [
+        {
+          "request": {
+            "method": "POST",
+            "path": "/tickets/nobody/approve",
+            "body": "{}"
+          }
+        }
+      ]
+    },
+    {
+      "name": "an action sends on the channel of its own name only, in its case",
+      "weave": "conformance/messages/fixtures/tickets/weave.yaml",
+      "steps": [
+        {
+          "request": {
+            "method": "POST",
+            "path": "/tickets",
+            "body": "{\"title\":\"Lamp\"}"
+          }
+        },
+        {
+          "request": {
+            "method": "POST",
+            "path": "/tickets/{0}/markdone"
+          }
+        },
+        {
+          "request": {
+            "method": "GET",
+            "path": "/tickets/{0}"
+          }
+        }
+      ]
     }
   ]
 }
