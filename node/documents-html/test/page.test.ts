@@ -4,6 +4,7 @@ import { describe, it } from "node:test";
 import { build, type DocumentModel } from "@de-braighter/hexagon-documents";
 import { renderHtml } from "../src/index.ts";
 import { type HtmlCase, htmlCasesText, modelOfCase, stored } from "./cases.ts";
+import { modelCasesText, storedModelCases } from "./model-cases.ts";
 import { assertOwnMarkup } from "./own-markup.ts";
 
 const noImage = (path: string): never => {
@@ -25,6 +26,21 @@ describe("the shared cases of the page", () => {
       cases.filter((one) => "error" in one).map((one) => one.name),
       ["html-colour-is-a-name"],
     );
+  });
+});
+
+describe("the shared cases of a model made by hand", () => {
+  const cases = (): HtmlCase[] => JSON.parse(storedModelCases()) as HtmlCase[];
+
+  it("are those that this implementation answers", () => {
+    assert.equal(storedModelCases(), modelCasesText(), "run `npm run cases -w documents-html`");
+  });
+
+  it("hold pages and refusals, and every page holds only its own markup", () => {
+    const pages = cases().flatMap((one) => ("html" in one ? [one.html] : []));
+    assert.equal(cases().length, 45);
+    assert.equal(pages.length, 15);
+    pages.forEach(assertOwnMarkup);
   });
 });
 

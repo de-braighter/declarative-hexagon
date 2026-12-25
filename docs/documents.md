@@ -112,7 +112,9 @@ The builder for Node.js also knows the definitions that compute, which portloom'
 
 [`node/documents-office`](../node/documents-office) turns the model into a file of Word or of Excel, with `renderDocx` and `renderXlsx`. No route answers such a file yet.
 [`node/documents-html`](../node/documents-html) turns it into a static page of HTML, with `renderHtml`: one text without a script, a dependency or an address outside itself.
-The page of each shared case lies in `conformance/documents/html-cases.json`. The build in Java writes no page yet.
+The build in Java writes the same page, sign for sign, with `HtmlPage.of(model)`, and has no dependency for it either.
+The page of each shared case lies in `conformance/documents/html-cases.json`, and `html-model-cases.json` holds the page or the refusal of models made by hand; both builds read both files.
+No route of HTTP serves the page yet.
 
 ## A document computes nothing
 

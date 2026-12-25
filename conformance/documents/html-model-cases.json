@@ -1,0 +1,182 @@
+[
+ {
+  "name": "base",
+  "html": "<!doctype html>\n<html lang=\"en\">\n<head>\n<meta charset=\"utf-8\">\n<meta name=\"viewport\" content=\"width=device-width, initial-scale=1\">\n<meta http-equiv=\"Content-Security-Policy\" content=\"default-src 'none'; style-src 'unsafe-inline'; img-src data:\">\n<title>T</title>\n<style>\n@page{size:A4 portrait;margin:calc(2000mm/100) calc(2000mm/100) calc(2000mm/100) calc(2000mm/100)}\nbody{box-sizing:border-box;max-width:calc(21000mm/100);margin:0 auto;padding:calc(2000mm/100) calc(2000mm/100) calc(2000mm/100) calc(2000mm/100)}\n@media print{body{max-width:none;padding:0}}\nbody{font:calc(1000pt/100)/1.3 \"Arial\",sans-serif;color:black;background:white;print-color-adjust:exact}\nh1,h2,h3,h4,h5,h6{color:#1F3A5F;margin:10pt 0 6pt;break-after:avoid;overflow-wrap:anywhere}\nh1{font-size:180%}h2{font-size:135%}h3{font-size:110%}h4{font-size:110%}h5{font-size:110%}h6{font-size:110%}\nh1,h2,h3,h4,h5,h6,p,li,th,td{white-space:pre-line}\np{margin:0 0 8pt;overflow-wrap:anywhere}li{overflow-wrap:anywhere}img{height:auto;max-width:100%}\n.is-left{text-align:left}.is-center{text-align:center}.is-right{text-align:right}\n.row{display:flex;gap:5mm}.row>div{min-width:0}.page-break{break-after:page}\n.band{font-size:8pt;color:#666666}\nheader.band{margin-bottom:12pt}footer.band{margin-top:12pt}\ntable{border-collapse:collapse;margin:2pt 0 12pt}th,td{padding:4pt;text-align:left;vertical-align:top}\n.fields th{font-weight:normal;color:#666666}\n.fields th,.fields td,.data th,.data td{overflow-wrap:anywhere}\n.data{width:100%}.data tr{border-bottom:.5pt solid #CCCCCC;break-inside:avoid}\n.data thead th{background:#1F3A5F;color:#FFFFFF;font-weight:bold}\n.data .is-numeric{text-align:right;white-space:nowrap;overflow-wrap:normal}\n.data tfoot td{font-weight:bold;border-top:1pt solid #1F3A5F}\n</style>\n</head>\n<body>\n<main>\n<p>x</p>\n</main>\n</body>\n</html>\n"
+ },
+ {
+  "name": "align-breaks-out",
+  "error": "the alignment of a block must be one of left, center, right"
+ },
+ {
+  "name": "align-justify",
+  "error": "the alignment of a block must be one of left, center, right"
+ },
+ {
+  "name": "align-constructor",
+  "error": "the alignment of a block must be one of left, center, right"
+ },
+ {
+  "name": "align-a-number",
+  "error": "the alignment of a block must be one of left, center, right"
+ },
+ {
+  "name": "align-empty",
+  "error": "the alignment of a block must be one of left, center, right"
+ },
+ {
+  "name": "align-of-a-heading-breaks-out",
+  "error": "the alignment of a block must be one of left, center, right"
+ },
+ {
+  "name": "align-left",
+  "html": "<!doctype html>\n<html lang=\"en\">\n<head>\n<meta charset=\"utf-8\">\n<meta name=\"viewport\" content=\"width=device-width, initial-scale=1\">\n<meta http-equiv=\"Content-Security-Policy\" content=\"default-src 'none'; style-src 'unsafe-inline'; img-src data:\">\n<title>T</title>\n<style>\n@page{size:A4 portrait;margin:calc(2000mm/100) calc(2000mm/100) calc(2000mm/100) calc(2000mm/100)}\nbody{box-sizing:border-box;max-width:calc(21000mm/100);margin:0 auto;padding:calc(2000mm/100) calc(2000mm/100) calc(2000mm/100) calc(2000mm/100)}\n@media print{body{max-width:none;padding:0}}\nbody{font:calc(1000pt/100)/1.3 \"Arial\",sans-serif;color:black;background:white;print-color-adjust:exact}\nh1,h2,h3,h4,h5,h6{color:#1F3A5F;margin:10pt 0 6pt;break-after:avoid;overflow-wrap:anywhere}\nh1{font-size:180%}h2{font-size:135%}h3{font-size:110%}h4{font-size:110%}h5{font-size:110%}h6{font-size:110%}\nh1,h2,h3,h4,h5,h6,p,li,th,td{white-space:pre-line}\np{margin:0 0 8pt;overflow-wrap:anywhere}li{overflow-wrap:anywhere}img{height:auto;max-width:100%}\n.is-left{text-align:left}.is-center{text-align:center}.is-right{text-align:right}\n.row{display:flex;gap:5mm}.row>div{min-width:0}.page-break{break-after:page}\n.band{font-size:8pt;color:#666666}\nheader.band{margin-bottom:12pt}footer.band{margin-top:12pt}\ntable{border-collapse:collapse;margin:2pt 0 12pt}th,td{padding:4pt;text-align:left;vertical-align:top}\n.fields th{font-weight:normal;color:#666666}\n.fields th,.fields td,.data th,.data td{overflow-wrap:anywhere}\n.data{width:100%}.data tr{border-bottom:.5pt solid #CCCCCC;break-inside:avoid}\n.data thead th{background:#1F3A5F;color:#FFFFFF;font-weight:bold}\n.data .is-numeric{text-align:right;white-space:nowrap;overflow-wrap:normal}\n.data tfoot td{font-weight:bold;border-top:1pt solid #1F3A5F}\n</style>\n</head>\n<body>\n<main>\n<p class=\"is-left\">x</p>\n<h2 class=\"is-left\">x</h2>\n</main>\n</body>\n</html>\n"
+ },
+ {
+  "name": "align-center",
+  "html": "<!doctype html>\n<html lang=\"en\">\n<head>\n<meta charset=\"utf-8\">\n<meta name=\"viewport\" content=\"width=device-width, initial-scale=1\">\n<meta http-equiv=\"Content-Security-Policy\" content=\"default-src 'none'; style-src 'unsafe-inline'; img-src data:\">\n<title>T</title>\n<style>\n@page{size:A4 portrait;margin:calc(2000mm/100) calc(2000mm/100) calc(2000mm/100) calc(2000mm/100)}\nbody{box-sizing:border-box;max-width:calc(21000mm/100);margin:0 auto;padding:calc(2000mm/100) calc(2000mm/100) calc(2000mm/100) calc(2000mm/100)}\n@media print{body{max-width:none;padding:0}}\nbody{font:calc(1000pt/100)/1.3 \"Arial\",sans-serif;color:black;background:white;print-color-adjust:exact}\nh1,h2,h3,h4,h5,h6{color:#1F3A5F;margin:10pt 0 6pt;break-after:avoid;overflow-wrap:anywhere}\nh1{font-size:180%}h2{font-size:135%}h3{font-size:110%}h4{font-size:110%}h5{font-size:110%}h6{font-size:110%}\nh1,h2,h3,h4,h5,h6,p,li,th,td{white-space:pre-line}\np{margin:0 0 8pt;overflow-wrap:anywhere}li{overflow-wrap:anywhere}img{height:auto;max-width:100%}\n.is-left{text-align:left}.is-center{text-align:center}.is-right{text-align:right}\n.row{display:flex;gap:5mm}.row>div{min-width:0}.page-break{break-after:page}\n.band{font-size:8pt;color:#666666}\nheader.band{margin-bottom:12pt}footer.band{margin-top:12pt}\ntable{border-collapse:collapse;margin:2pt 0 12pt}th,td{padding:4pt;text-align:left;vertical-align:top}\n.fields th{font-weight:normal;color:#666666}\n.fields th,.fields td,.data th,.data td{overflow-wrap:anywhere}\n.data{width:100%}.data tr{border-bottom:.5pt solid #CCCCCC;break-inside:avoid}\n.data thead th{background:#1F3A5F;color:#FFFFFF;font-weight:bold}\n.data .is-numeric{text-align:right;white-space:nowrap;overflow-wrap:normal}\n.data tfoot td{font-weight:bold;border-top:1pt solid #1F3A5F}\n</style>\n</head>\n<body>\n<main>\n<p class=\"is-center\">x</p>\n<h2 class=\"is-center\">x</h2>\n</main>\n</body>\n</html>\n"
+ },
+ {
+  "name": "align-right",
+  "html": "<!doctype html>\n<html lang=\"en\">\n<head>\n<meta charset=\"utf-8\">\n<meta name=\"viewport\" content=\"width=device-width, initial-scale=1\">\n<meta http-equiv=\"Content-Security-Policy\" content=\"default-src 'none'; style-src 'unsafe-inline'; img-src data:\">\n<title>T</title>\n<style>\n@page{size:A4 portrait;margin:calc(2000mm/100) calc(2000mm/100) calc(2000mm/100) calc(2000mm/100)}\nbody{box-sizing:border-box;max-width:calc(21000mm/100);margin:0 auto;padding:calc(2000mm/100) calc(2000mm/100) calc(2000mm/100) calc(2000mm/100)}\n@media print{body{max-width:none;padding:0}}\nbody{font:calc(1000pt/100)/1.3 \"Arial\",sans-serif;color:black;background:white;print-color-adjust:exact}\nh1,h2,h3,h4,h5,h6{color:#1F3A5F;margin:10pt 0 6pt;break-after:avoid;overflow-wrap:anywhere}\nh1{font-size:180%}h2{font-size:135%}h3{font-size:110%}h4{font-size:110%}h5{font-size:110%}h6{font-size:110%}\nh1,h2,h3,h4,h5,h6,p,li,th,td{white-space:pre-line}\np{margin:0 0 8pt;overflow-wrap:anywhere}li{overflow-wrap:anywhere}img{height:auto;max-width:100%}\n.is-left{text-align:left}.is-center{text-align:center}.is-right{text-align:right}\n.row{display:flex;gap:5mm}.row>div{min-width:0}.page-break{break-after:page}\n.band{font-size:8pt;color:#666666}\nheader.band{margin-bottom:12pt}footer.band{margin-top:12pt}\ntable{border-collapse:collapse;margin:2pt 0 12pt}th,td{padding:4pt;text-align:left;vertical-align:top}\n.fields th{font-weight:normal;color:#666666}\n.fields th,.fields td,.data th,.data td{overflow-wrap:anywhere}\n.data{width:100%}.data tr{border-bottom:.5pt solid #CCCCCC;break-inside:avoid}\n.data thead th{background:#1F3A5F;color:#FFFFFF;font-weight:bold}\n.data .is-numeric{text-align:right;white-space:nowrap;overflow-wrap:normal}\n.data tfoot td{font-weight:bold;border-top:1pt solid #1F3A5F}\n</style>\n</head>\n<body>\n<main>\n<p class=\"is-right\">x</p>\n<h2 class=\"is-right\">x</h2>\n</main>\n</body>\n</html>\n"
+ },
+ {
+  "name": "level-zero",
+  "error": "the level of a heading must be a whole number from 1"
+ },
+ {
+  "name": "level-a-fraction",
+  "error": "the level of a heading must be a whole number from 1"
+ },
+ {
+  "name": "level-a-text",
+  "error": "the level of a heading must be a whole number from 1"
+ },
+ {
+  "name": "level-below-zero",
+  "error": "the level of a heading must be a whole number from 1"
+ },
+ {
+  "name": "level-missing",
+  "error": "the level of a heading must be a whole number from 1"
+ },
+ {
+  "name": "level-deeper-than-six",
+  "html": "<!doctype html>\n<html lang=\"en\">\n<head>\n<meta charset=\"utf-8\">\n<meta name=\"viewport\" content=\"width=device-width, initial-scale=1\">\n<meta http-equiv=\"Content-Security-Policy\" content=\"default-src 'none'; style-src 'unsafe-inline'; img-src data:\">\n<title>T</title>\n<style>\n@page{size:A4 portrait;margin:calc(2000mm/100) calc(2000mm/100) calc(2000mm/100) calc(2000mm/100)}\nbody{box-sizing:border-box;max-width:calc(21000mm/100);margin:0 auto;padding:calc(2000mm/100) calc(2000mm/100) calc(2000mm/100) calc(2000mm/100)}\n@media print{body{max-width:none;padding:0}}\nbody{font:calc(1000pt/100)/1.3 \"Arial\",sans-serif;color:black;background:white;print-color-adjust:exact}\nh1,h2,h3,h4,h5,h6{color:#1F3A5F;margin:10pt 0 6pt;break-after:avoid;overflow-wrap:anywhere}\nh1{font-size:180%}h2{font-size:135%}h3{font-size:110%}h4{font-size:110%}h5{font-size:110%}h6{font-size:110%}\nh1,h2,h3,h4,h5,h6,p,li,th,td{white-space:pre-line}\np{margin:0 0 8pt;overflow-wrap:anywhere}li{overflow-wrap:anywhere}img{height:auto;max-width:100%}\n.is-left{text-align:left}.is-center{text-align:center}.is-right{text-align:right}\n.row{display:flex;gap:5mm}.row>div{min-width:0}.page-break{break-after:page}\n.band{font-size:8pt;color:#666666}\nheader.band{margin-bottom:12pt}footer.band{margin-top:12pt}\ntable{border-collapse:collapse;margin:2pt 0 12pt}th,td{padding:4pt;text-align:left;vertical-align:top}\n.fields th{font-weight:normal;color:#666666}\n.fields th,.fields td,.data th,.data td{overflow-wrap:anywhere}\n.data{width:100%}.data tr{border-bottom:.5pt solid #CCCCCC;break-inside:avoid}\n.data thead th{background:#1F3A5F;color:#FFFFFF;font-weight:bold}\n.data .is-numeric{text-align:right;white-space:nowrap;overflow-wrap:normal}\n.data tfoot td{font-weight:bold;border-top:1pt solid #1F3A5F}\n</style>\n</head>\n<body>\n<main>\n<h4>x</h4>\n<h6>x</h6>\n<h6>x</h6>\n<h6>x</h6>\n</main>\n</body>\n</html>\n"
+ },
+ {
+  "name": "share-below-zero",
+  "error": "the share of a cell of a row must be a number from 0 to 1"
+ },
+ {
+  "name": "share-above-one",
+  "error": "the share of a cell of a row must be a number from 0 to 1"
+ },
+ {
+  "name": "share-huge",
+  "error": "the share of a cell of a row must be a number from 0 to 1"
+ },
+ {
+  "name": "share-a-text",
+  "error": "the share of a cell of a row must be a number from 0 to 1"
+ },
+ {
+  "name": "share-at-its-bounds",
+  "html": "<!doctype html>\n<html lang=\"en\">\n<head>\n<meta charset=\"utf-8\">\n<meta name=\"viewport\" content=\"width=device-width, initial-scale=1\">\n<meta http-equiv=\"Content-Security-Policy\" content=\"default-src 'none'; style-src 'unsafe-inline'; img-src data:\">\n<title>T</title>\n<style>\n@page{size:A4 portrait;margin:calc(2000mm/100) calc(2000mm/100) calc(2000mm/100) calc(2000mm/100)}\nbody{box-sizing:border-box;max-width:calc(21000mm/100);margin:0 auto;padding:calc(2000mm/100) calc(2000mm/100) calc(2000mm/100) calc(2000mm/100)}\n@media print{body{max-width:none;padding:0}}\nbody{font:calc(1000pt/100)/1.3 \"Arial\",sans-serif;color:black;background:white;print-color-adjust:exact}\nh1,h2,h3,h4,h5,h6{color:#1F3A5F;margin:10pt 0 6pt;break-after:avoid;overflow-wrap:anywhere}\nh1{font-size:180%}h2{font-size:135%}h3{font-size:110%}h4{font-size:110%}h5{font-size:110%}h6{font-size:110%}\nh1,h2,h3,h4,h5,h6,p,li,th,td{white-space:pre-line}\np{margin:0 0 8pt;overflow-wrap:anywhere}li{overflow-wrap:anywhere}img{height:auto;max-width:100%}\n.is-left{text-align:left}.is-center{text-align:center}.is-right{text-align:right}\n.row{display:flex;gap:5mm}.row>div{min-width:0}.page-break{break-after:page}\n.band{font-size:8pt;color:#666666}\nheader.band{margin-bottom:12pt}footer.band{margin-top:12pt}\ntable{border-collapse:collapse;margin:2pt 0 12pt}th,td{padding:4pt;text-align:left;vertical-align:top}\n.fields th{font-weight:normal;color:#666666}\n.fields th,.fields td,.data th,.data td{overflow-wrap:anywhere}\n.data{width:100%}.data tr{border-bottom:.5pt solid #CCCCCC;break-inside:avoid}\n.data thead th{background:#1F3A5F;color:#FFFFFF;font-weight:bold}\n.data .is-numeric{text-align:right;white-space:nowrap;overflow-wrap:normal}\n.data tfoot td{font-weight:bold;border-top:1pt solid #1F3A5F}\n</style>\n</head>\n<body>\n<main>\n<div class=\"row\">\n<div style=\"flex:0 1 0%\">\n\n</div>\n<div style=\"flex:10000 1 0%\">\n<p>x</p>\n</div>\n<div style=\"flex:3334 1 0%\">\n\n</div>\n<div style=\"flex:1250 1 0%\">\n\n</div>\n</div>\n</main>\n</body>\n</html>\n"
+ },
+ {
+  "name": "size-below-zero",
+  "error": "the size of the theme must be a number from 0 to 100000"
+ },
+ {
+  "name": "size-huge",
+  "error": "the size of the theme must be a number from 0 to 100000"
+ },
+ {
+  "name": "size-a-text",
+  "error": "the size of the theme must be a number from 0 to 100000"
+ },
+ {
+  "name": "size-above-the-longest",
+  "error": "the size of the theme must be a number from 0 to 100000"
+ },
+ {
+  "name": "size-at-its-bounds-and-fractions",
+  "html": "<!doctype html>\n<html lang=\"en\">\n<head>\n<meta charset=\"utf-8\">\n<meta name=\"viewport\" content=\"width=device-width, initial-scale=1\">\n<meta http-equiv=\"Content-Security-Policy\" content=\"default-src 'none'; style-src 'unsafe-inline'; img-src data:\">\n<title>T</title>\n<style>\n@page{size:A4 portrait;margin:calc(0mm/100) calc(10000000mm/100) calc(1mm/100) calc(1235mm/100)}\nbody{box-sizing:border-box;max-width:calc(21000mm/100);margin:0 auto;padding:calc(0mm/100) calc(10000000mm/100) calc(1mm/100) calc(1235mm/100)}\n@media print{body{max-width:none;padding:0}}\nbody{font:calc(1056pt/100)/1.3 \"Arial\",sans-serif;color:black;background:white;print-color-adjust:exact}\nh1,h2,h3,h4,h5,h6{color:#1F3A5F;margin:10pt 0 6pt;break-after:avoid;overflow-wrap:anywhere}\nh1{font-size:180%}h2{font-size:135%}h3{font-size:110%}h4{font-size:110%}h5{font-size:110%}h6{font-size:110%}\nh1,h2,h3,h4,h5,h6,p,li,th,td{white-space:pre-line}\np{margin:0 0 8pt;overflow-wrap:anywhere}li{overflow-wrap:anywhere}img{height:auto;max-width:100%}\n.is-left{text-align:left}.is-center{text-align:center}.is-right{text-align:right}\n.row{display:flex;gap:5mm}.row>div{min-width:0}.page-break{break-after:page}\n.band{font-size:8pt;color:#666666}\nheader.band{margin-bottom:12pt}footer.band{margin-top:12pt}\ntable{border-collapse:collapse;margin:2pt 0 12pt}th,td{padding:4pt;text-align:left;vertical-align:top}\n.fields th{font-weight:normal;color:#666666}\n.fields th,.fields td,.data th,.data td{overflow-wrap:anywhere}\n.data{width:100%}.data tr{border-bottom:.5pt solid #CCCCCC;break-inside:avoid}\n.data thead th{background:#1F3A5F;color:#FFFFFF;font-weight:bold}\n.data .is-numeric{text-align:right;white-space:nowrap;overflow-wrap:normal}\n.data tfoot td{font-weight:bold;border-top:1pt solid #1F3A5F}\n</style>\n</head>\n<body>\n<main>\n<p>x</p>\n</main>\n</body>\n</html>\n"
+ },
+ {
+  "name": "margin-left-below-zero",
+  "error": "the left margin of the page must be a number from 0 to 100000"
+ },
+ {
+  "name": "margin-top-a-text",
+  "error": "the top margin of the page must be a number from 0 to 100000"
+ },
+ {
+  "name": "colour-a-name",
+  "error": "the colour \"red\" of the theme is not six hexadecimal digits, such as 1F3A5F"
+ },
+ {
+  "name": "colour-with-a-hash-and-small-letters",
+  "html": "<!doctype html>\n<html lang=\"en\">\n<head>\n<meta charset=\"utf-8\">\n<meta name=\"viewport\" content=\"width=device-width, initial-scale=1\">\n<meta http-equiv=\"Content-Security-Policy\" content=\"default-src 'none'; style-src 'unsafe-inline'; img-src data:\">\n<title>T</title>\n<style>\n@page{size:A4 portrait;margin:calc(2000mm/100) calc(2000mm/100) calc(2000mm/100) calc(2000mm/100)}\nbody{box-sizing:border-box;max-width:calc(21000mm/100);margin:0 auto;padding:calc(2000mm/100) calc(2000mm/100) calc(2000mm/100) calc(2000mm/100)}\n@media print{body{max-width:none;padding:0}}\nbody{font:calc(1000pt/100)/1.3 \"Arial\",sans-serif;color:black;background:white;print-color-adjust:exact}\nh1,h2,h3,h4,h5,h6{color:#0b5c5c;margin:10pt 0 6pt;break-after:avoid;overflow-wrap:anywhere}\nh1{font-size:180%}h2{font-size:135%}h3{font-size:110%}h4{font-size:110%}h5{font-size:110%}h6{font-size:110%}\nh1,h2,h3,h4,h5,h6,p,li,th,td{white-space:pre-line}\np{margin:0 0 8pt;overflow-wrap:anywhere}li{overflow-wrap:anywhere}img{height:auto;max-width:100%}\n.is-left{text-align:left}.is-center{text-align:center}.is-right{text-align:right}\n.row{display:flex;gap:5mm}.row>div{min-width:0}.page-break{break-after:page}\n.band{font-size:8pt;color:#666666}\nheader.band{margin-bottom:12pt}footer.band{margin-top:12pt}\ntable{border-collapse:collapse;margin:2pt 0 12pt}th,td{padding:4pt;text-align:left;vertical-align:top}\n.fields th{font-weight:normal;color:#666666}\n.fields th,.fields td,.data th,.data td{overflow-wrap:anywhere}\n.data{width:100%}.data tr{border-bottom:.5pt solid #CCCCCC;break-inside:avoid}\n.data thead th{background:#0b5c5c;color:#FFFFFF;font-weight:bold}\n.data .is-numeric{text-align:right;white-space:nowrap;overflow-wrap:normal}\n.data tfoot td{font-weight:bold;border-top:1pt solid #0b5c5c}\n</style>\n</head>\n<body>\n<main>\n<p>x</p>\n</main>\n</body>\n</html>\n"
+ },
+ {
+  "name": "colour-eight-digits",
+  "error": "the colour \"0B5C5CFF\" of the theme is not six hexadecimal digits, such as 1F3A5F"
+ },
+ {
+  "name": "page-size-A3",
+  "error": "the size of the page must be one of A4, LETTER"
+ },
+ {
+  "name": "page-size-constructor",
+  "error": "the size of the page must be one of A4, LETTER"
+ },
+ {
+  "name": "page-size-a4",
+  "error": "the size of the page must be one of A4, LETTER"
+ },
+ {
+  "name": "page-letter-landscape",
+  "html": "<!doctype html>\n<html lang=\"en\">\n<head>\n<meta charset=\"utf-8\">\n<meta name=\"viewport\" content=\"width=device-width, initial-scale=1\">\n<meta http-equiv=\"Content-Security-Policy\" content=\"default-src 'none'; style-src 'unsafe-inline'; img-src data:\">\n<title>T</title>\n<style>\n@page{size:letter landscape;margin:calc(2000mm/100) calc(2000mm/100) calc(2000mm/100) calc(2000mm/100)}\nbody{box-sizing:border-box;max-width:calc(27940mm/100);margin:0 auto;padding:calc(2000mm/100) calc(2000mm/100) calc(2000mm/100) calc(2000mm/100)}\n@media print{body{max-width:none;padding:0}}\nbody{font:calc(1000pt/100)/1.3 \"Arial\",sans-serif;color:black;background:white;print-color-adjust:exact}\nh1,h2,h3,h4,h5,h6{color:#1F3A5F;margin:10pt 0 6pt;break-after:avoid;overflow-wrap:anywhere}\nh1{font-size:180%}h2{font-size:135%}h3{font-size:110%}h4{font-size:110%}h5{font-size:110%}h6{font-size:110%}\nh1,h2,h3,h4,h5,h6,p,li,th,td{white-space:pre-line}\np{margin:0 0 8pt;overflow-wrap:anywhere}li{overflow-wrap:anywhere}img{height:auto;max-width:100%}\n.is-left{text-align:left}.is-center{text-align:center}.is-right{text-align:right}\n.row{display:flex;gap:5mm}.row>div{min-width:0}.page-break{break-after:page}\n.band{font-size:8pt;color:#666666}\nheader.band{margin-bottom:12pt}footer.band{margin-top:12pt}\ntable{border-collapse:collapse;margin:2pt 0 12pt}th,td{padding:4pt;text-align:left;vertical-align:top}\n.fields th{font-weight:normal;color:#666666}\n.fields th,.fields td,.data th,.data td{overflow-wrap:anywhere}\n.data{width:100%}.data tr{border-bottom:.5pt solid #CCCCCC;break-inside:avoid}\n.data thead th{background:#1F3A5F;color:#FFFFFF;font-weight:bold}\n.data .is-numeric{text-align:right;white-space:nowrap;overflow-wrap:normal}\n.data tfoot td{font-weight:bold;border-top:1pt solid #1F3A5F}\n</style>\n</head>\n<body>\n<main>\n<p>x</p>\n</main>\n</body>\n</html>\n"
+ },
+ {
+  "name": "page-letter-upright",
+  "html": "<!doctype html>\n<html lang=\"en\">\n<head>\n<meta charset=\"utf-8\">\n<meta name=\"viewport\" content=\"width=device-width, initial-scale=1\">\n<meta http-equiv=\"Content-Security-Policy\" content=\"default-src 'none'; style-src 'unsafe-inline'; img-src data:\">\n<title>T</title>\n<style>\n@page{size:letter portrait;margin:calc(2000mm/100) calc(2000mm/100) calc(2000mm/100) calc(2000mm/100)}\nbody{box-sizing:border-box;max-width:calc(21590mm/100);margin:0 auto;padding:calc(2000mm/100) calc(2000mm/100) calc(2000mm/100) calc(2000mm/100)}\n@media print{body{max-width:none;padding:0}}\nbody{font:calc(1000pt/100)/1.3 \"Arial\",sans-serif;color:black;background:white;print-color-adjust:exact}\nh1,h2,h3,h4,h5,h6{color:#1F3A5F;margin:10pt 0 6pt;break-after:avoid;overflow-wrap:anywhere}\nh1{font-size:180%}h2{font-size:135%}h3{font-size:110%}h4{font-size:110%}h5{font-size:110%}h6{font-size:110%}\nh1,h2,h3,h4,h5,h6,p,li,th,td{white-space:pre-line}\np{margin:0 0 8pt;overflow-wrap:anywhere}li{overflow-wrap:anywhere}img{height:auto;max-width:100%}\n.is-left{text-align:left}.is-center{text-align:center}.is-right{text-align:right}\n.row{display:flex;gap:5mm}.row>div{min-width:0}.page-break{break-after:page}\n.band{font-size:8pt;color:#666666}\nheader.band{margin-bottom:12pt}footer.band{margin-top:12pt}\ntable{border-collapse:collapse;margin:2pt 0 12pt}th,td{padding:4pt;text-align:left;vertical-align:top}\n.fields th{font-weight:normal;color:#666666}\n.fields th,.fields td,.data th,.data td{overflow-wrap:anywhere}\n.data{width:100%}.data tr{border-bottom:.5pt solid #CCCCCC;break-inside:avoid}\n.data thead th{background:#1F3A5F;color:#FFFFFF;font-weight:bold}\n.data .is-numeric{text-align:right;white-space:nowrap;overflow-wrap:normal}\n.data tfoot td{font-weight:bold;border-top:1pt solid #1F3A5F}\n</style>\n</head>\n<body>\n<main>\n<p>x</p>\n</main>\n</body>\n</html>\n"
+ },
+ {
+  "name": "kind-unknown",
+  "error": "a page knows no block of the kind \"frame\""
+ },
+ {
+  "name": "kind-inherited-name",
+  "error": "a page knows no block of the kind \"constructor\""
+ },
+ {
+  "name": "texts-hostile",
+  "html": "<!doctype html>\n<html lang=\"en\">\n<head>\n<meta charset=\"utf-8\">\n<meta name=\"viewport\" content=\"width=device-width, initial-scale=1\">\n<meta http-equiv=\"Content-Security-Policy\" content=\"default-src 'none'; style-src 'unsafe-inline'; img-src data:\">\n<title>&lt;/title&gt;&lt;script&gt;alert(1)&lt;/script&gt;</title>\n<style>\n@page{size:A4 portrait;margin:calc(2000mm/100) calc(2000mm/100) calc(2000mm/100) calc(2000mm/100)}\nbody{box-sizing:border-box;max-width:calc(21000mm/100);margin:0 auto;padding:calc(2000mm/100) calc(2000mm/100) calc(2000mm/100) calc(2000mm/100)}\n@media print{body{max-width:none;padding:0}}\nbody{font:calc(1000pt/100)/1.3 \"\\22 \\3e \\3c img src\\3d \\22 http\\3a \\2f \\2f example\\2e invalid\\2f x\\22  onerror\\3d \\22 window\\2e x\\3d 1\\5c  \\7d \\3c \\2f style\\3e \\e9 \\1f600 \",sans-serif;color:black;background:white;print-color-adjust:exact}\nh1,h2,h3,h4,h5,h6{color:#1F3A5F;margin:10pt 0 6pt;break-after:avoid;overflow-wrap:anywhere}\nh1{font-size:180%}h2{font-size:135%}h3{font-size:110%}h4{font-size:110%}h5{font-size:110%}h6{font-size:110%}\nh1,h2,h3,h4,h5,h6,p,li,th,td{white-space:pre-line}\np{margin:0 0 8pt;overflow-wrap:anywhere}li{overflow-wrap:anywhere}img{height:auto;max-width:100%}\n.is-left{text-align:left}.is-center{text-align:center}.is-right{text-align:right}\n.row{display:flex;gap:5mm}.row>div{min-width:0}.page-break{break-after:page}\n.band{font-size:8pt;color:#666666}\nheader.band{margin-bottom:12pt}footer.band{margin-top:12pt}\ntable{border-collapse:collapse;margin:2pt 0 12pt}th,td{padding:4pt;text-align:left;vertical-align:top}\n.fields th{font-weight:normal;color:#666666}\n.fields th,.fields td,.data th,.data td{overflow-wrap:anywhere}\n.data{width:100%}.data tr{border-bottom:.5pt solid #CCCCCC;break-inside:avoid}\n.data thead th{background:#1F3A5F;color:#FFFFFF;font-weight:bold}\n.data .is-numeric{text-align:right;white-space:nowrap;overflow-wrap:normal}\n.data tfoot td{font-weight:bold;border-top:1pt solid #1F3A5F}\n</style>\n</head>\n<body>\n<main>\n<table class=\"data\">\n<thead><tr><th scope=\"col\">&quot;&gt;&lt;img src=&quot;http://example.invalid/x&quot; onerror=&quot;window.x=1</th><th scope=\"col\" class=\"is-numeric\">n</th></tr></thead>\n<tbody>\n<tr><td>&quot;&gt;&lt;img src=&quot;http://example.invalid/x&quot; onerror=&quot;window.x=1</td><td class=\"is-numeric\">&quot;&gt;&lt;img src=&quot;http://example.invalid/x&quot; onerror=&quot;window.x=1 1,234.50</td></tr>\n</tbody>\n<tfoot><tr><td>&amp;&#39;</td><td class=\"is-numeric\">&quot;&gt;&lt;img src=&quot;http://example.invalid/x&quot; onerror=&quot;window.x=1 1,234.50</td></tr></tfoot>\n</table>\n<table class=\"data\">\n<thead><tr><th scope=\"col\">a</th></tr></thead>\n<tbody>\n\n</tbody>\n</table>\n<ul>\n<li>&lt;/li&gt;&lt;/ul&gt;&lt;script&gt;</li>\n<li><b><i>b</i></b><i>i</i></li>\n</ul>\n<ol>\n\n</ol>\n<table class=\"fields\">\n<tr><th scope=\"row\">&quot;&gt;&lt;img src=&quot;http://example.invalid/x&quot; onerror=&quot;window.x=1</th><td>&quot;&gt;&lt;img src=&quot;http://example.invalid/x&quot; onerror=&quot;window.x=1 1.50</td></tr>\n<tr><th scope=\"row\">yes</th><td>✓</td></tr>\n<tr><th scope=\"row\">share</th><td>12.5%</td></tr>\n</table>\n<div class=\"page-break\"></div>\n</main>\n</body>\n</html>\n"
+ },
+ {
+  "name": "locale-is-markup",
+  "html": "<!doctype html>\n<html lang=\"&quot;&gt;&lt;img src=&quot;http://example.invalid/x&quot; onerror=&quot;window.x=1\">\n<head>\n<meta charset=\"utf-8\">\n<meta name=\"viewport\" content=\"width=device-width, initial-scale=1\">\n<meta http-equiv=\"Content-Security-Policy\" content=\"default-src 'none'; style-src 'unsafe-inline'; img-src data:\">\n<title>T</title>\n<style>\n@page{size:A4 portrait;margin:calc(2000mm/100) calc(2000mm/100) calc(2000mm/100) calc(2000mm/100)}\nbody{box-sizing:border-box;max-width:calc(21000mm/100);margin:0 auto;padding:calc(2000mm/100) calc(2000mm/100) calc(2000mm/100) calc(2000mm/100)}\n@media print{body{max-width:none;padding:0}}\nbody{font:calc(1000pt/100)/1.3 \"Arial\",sans-serif;color:black;background:white;print-color-adjust:exact}\nh1,h2,h3,h4,h5,h6{color:#1F3A5F;margin:10pt 0 6pt;break-after:avoid;overflow-wrap:anywhere}\nh1{font-size:180%}h2{font-size:135%}h3{font-size:110%}h4{font-size:110%}h5{font-size:110%}h6{font-size:110%}\nh1,h2,h3,h4,h5,h6,p,li,th,td{white-space:pre-line}\np{margin:0 0 8pt;overflow-wrap:anywhere}li{overflow-wrap:anywhere}img{height:auto;max-width:100%}\n.is-left{text-align:left}.is-center{text-align:center}.is-right{text-align:right}\n.row{display:flex;gap:5mm}.row>div{min-width:0}.page-break{break-after:page}\n.band{font-size:8pt;color:#666666}\nheader.band{margin-bottom:12pt}footer.band{margin-top:12pt}\ntable{border-collapse:collapse;margin:2pt 0 12pt}th,td{padding:4pt;text-align:left;vertical-align:top}\n.fields th{font-weight:normal;color:#666666}\n.fields th,.fields td,.data th,.data td{overflow-wrap:anywhere}\n.data{width:100%}.data tr{border-bottom:.5pt solid #CCCCCC;break-inside:avoid}\n.data thead th{background:#1F3A5F;color:#FFFFFF;font-weight:bold}\n.data .is-numeric{text-align:right;white-space:nowrap;overflow-wrap:normal}\n.data tfoot td{font-weight:bold;border-top:1pt solid #1F3A5F}\n</style>\n</head>\n<body>\n<main>\n<p>x</p>\n</main>\n</body>\n</html>\n"
+ },
+ {
+  "name": "locale-unknown-with-a-number",
+  "error": "theme: locale \"xx-Nowhere\" is not among the locales that a document can be written in"
+ },
+ {
+  "name": "locale-no-tag-with-a-text",
+  "html": "<!doctype html>\n<html lang=\"&quot;&gt;&lt;img src=&quot;http://example.invalid/x&quot; onerror=&quot;window.x=1\">\n<head>\n<meta charset=\"utf-8\">\n<meta name=\"viewport\" content=\"width=device-width, initial-scale=1\">\n<meta http-equiv=\"Content-Security-Policy\" content=\"default-src 'none'; style-src 'unsafe-inline'; img-src data:\">\n<title>T</title>\n<style>\n@page{size:A4 portrait;margin:calc(2000mm/100) calc(2000mm/100) calc(2000mm/100) calc(2000mm/100)}\nbody{box-sizing:border-box;max-width:calc(21000mm/100);margin:0 auto;padding:calc(2000mm/100) calc(2000mm/100) calc(2000mm/100) calc(2000mm/100)}\n@media print{body{max-width:none;padding:0}}\nbody{font:calc(1000pt/100)/1.3 \"Arial\",sans-serif;color:black;background:white;print-color-adjust:exact}\nh1,h2,h3,h4,h5,h6{color:#1F3A5F;margin:10pt 0 6pt;break-after:avoid;overflow-wrap:anywhere}\nh1{font-size:180%}h2{font-size:135%}h3{font-size:110%}h4{font-size:110%}h5{font-size:110%}h6{font-size:110%}\nh1,h2,h3,h4,h5,h6,p,li,th,td{white-space:pre-line}\np{margin:0 0 8pt;overflow-wrap:anywhere}li{overflow-wrap:anywhere}img{height:auto;max-width:100%}\n.is-left{text-align:left}.is-center{text-align:center}.is-right{text-align:right}\n.row{display:flex;gap:5mm}.row>div{min-width:0}.page-break{break-after:page}\n.band{font-size:8pt;color:#666666}\nheader.band{margin-bottom:12pt}footer.band{margin-top:12pt}\ntable{border-collapse:collapse;margin:2pt 0 12pt}th,td{padding:4pt;text-align:left;vertical-align:top}\n.fields th{font-weight:normal;color:#666666}\n.fields th,.fields td,.data th,.data td{overflow-wrap:anywhere}\n.data{width:100%}.data tr{border-bottom:.5pt solid #CCCCCC;break-inside:avoid}\n.data thead th{background:#1F3A5F;color:#FFFFFF;font-weight:bold}\n.data .is-numeric{text-align:right;white-space:nowrap;overflow-wrap:normal}\n.data tfoot td{font-weight:bold;border-top:1pt solid #1F3A5F}\n</style>\n</head>\n<body>\n<main>\n<table class=\"fields\">\n<tr><th scope=\"row\">k</th><td>words</td></tr>\n</table>\n<table class=\"fields\">\n<tr><th scope=\"row\">k</th><td>✓</td></tr>\n</table>\n<table class=\"fields\">\n<tr><th scope=\"row\">k</th><td>12.5</td></tr>\n</table>\n</main>\n</body>\n</html>\n"
+ },
+ {
+  "name": "locale-no-tag-with-a-number",
+  "error": "theme: locale \"\"><img src=\"http://example.invalid/x\" onerror=\"window.x=1\" is not a language tag"
+ },
+ {
+  "name": "band-with-page-fields",
+  "html": "<!doctype html>\n<html lang=\"en\">\n<head>\n<meta charset=\"utf-8\">\n<meta name=\"viewport\" content=\"width=device-width, initial-scale=1\">\n<meta http-equiv=\"Content-Security-Policy\" content=\"default-src 'none'; style-src 'unsafe-inline'; img-src data:\">\n<title>T</title>\n<style>\n@page{size:A4 portrait;margin:calc(2000mm/100) calc(2000mm/100) calc(2000mm/100) calc(2000mm/100)}\nbody{box-sizing:border-box;max-width:calc(21000mm/100);margin:0 auto;padding:calc(2000mm/100) calc(2000mm/100) calc(2000mm/100) calc(2000mm/100)}\n@media print{body{max-width:none;padding:0}}\nbody{font:calc(1000pt/100)/1.3 \"Arial\",sans-serif;color:black;background:white;print-color-adjust:exact}\nh1,h2,h3,h4,h5,h6{color:#1F3A5F;margin:10pt 0 6pt;break-after:avoid;overflow-wrap:anywhere}\nh1{font-size:180%}h2{font-size:135%}h3{font-size:110%}h4{font-size:110%}h5{font-size:110%}h6{font-size:110%}\nh1,h2,h3,h4,h5,h6,p,li,th,td{white-space:pre-line}\np{margin:0 0 8pt;overflow-wrap:anywhere}li{overflow-wrap:anywhere}img{height:auto;max-width:100%}\n.is-left{text-align:left}.is-center{text-align:center}.is-right{text-align:right}\n.row{display:flex;gap:5mm}.row>div{min-width:0}.page-break{break-after:page}\n.band{font-size:8pt;color:#666666}\nheader.band{margin-bottom:12pt}footer.band{margin-top:12pt}\ntable{border-collapse:collapse;margin:2pt 0 12pt}th,td{padding:4pt;text-align:left;vertical-align:top}\n.fields th{font-weight:normal;color:#666666}\n.fields th,.fields td,.data th,.data td{overflow-wrap:anywhere}\n.data{width:100%}.data tr{border-bottom:.5pt solid #CCCCCC;break-inside:avoid}\n.data thead th{background:#1F3A5F;color:#FFFFFF;font-weight:bold}\n.data .is-numeric{text-align:right;white-space:nowrap;overflow-wrap:normal}\n.data tfoot td{font-weight:bold;border-top:1pt solid #1F3A5F}\n</style>\n</head>\n<body>\n<header class=\"band\">\n<p class=\"is-right\">x</p>\n</header>\n<main>\n<p>x</p>\n</main>\n<footer class=\"band\">\n<p>1 / 1</p>\n</footer>\n</body>\n</html>\n"
+ },
+ {
+  "name": "row-in-a-row",
+  "html": "<!doctype html>\n<html lang=\"en\">\n<head>\n<meta charset=\"utf-8\">\n<meta name=\"viewport\" content=\"width=device-width, initial-scale=1\">\n<meta http-equiv=\"Content-Security-Policy\" content=\"default-src 'none'; style-src 'unsafe-inline'; img-src data:\">\n<title>T</title>\n<style>\n@page{size:A4 portrait;margin:calc(2000mm/100) calc(2000mm/100) calc(2000mm/100) calc(2000mm/100)}\nbody{box-sizing:border-box;max-width:calc(21000mm/100);margin:0 auto;padding:calc(2000mm/100) calc(2000mm/100) calc(2000mm/100) calc(2000mm/100)}\n@media print{body{max-width:none;padding:0}}\nbody{font:calc(1000pt/100)/1.3 \"Arial\",sans-serif;color:black;background:white;print-color-adjust:exact}\nh1,h2,h3,h4,h5,h6{color:#1F3A5F;margin:10pt 0 6pt;break-after:avoid;overflow-wrap:anywhere}\nh1{font-size:180%}h2{font-size:135%}h3{font-size:110%}h4{font-size:110%}h5{font-size:110%}h6{font-size:110%}\nh1,h2,h3,h4,h5,h6,p,li,th,td{white-space:pre-line}\np{margin:0 0 8pt;overflow-wrap:anywhere}li{overflow-wrap:anywhere}img{height:auto;max-width:100%}\n.is-left{text-align:left}.is-center{text-align:center}.is-right{text-align:right}\n.row{display:flex;gap:5mm}.row>div{min-width:0}.page-break{break-after:page}\n.band{font-size:8pt;color:#666666}\nheader.band{margin-bottom:12pt}footer.band{margin-top:12pt}\ntable{border-collapse:collapse;margin:2pt 0 12pt}th,td{padding:4pt;text-align:left;vertical-align:top}\n.fields th{font-weight:normal;color:#666666}\n.fields th,.fields td,.data th,.data td{overflow-wrap:anywhere}\n.data{width:100%}.data tr{border-bottom:.5pt solid #CCCCCC;break-inside:avoid}\n.data thead th{background:#1F3A5F;color:#FFFFFF;font-weight:bold}\n.data .is-numeric{text-align:right;white-space:nowrap;overflow-wrap:normal}\n.data tfoot td{font-weight:bold;border-top:1pt solid #1F3A5F}\n</style>\n</head>\n<body>\n<main>\n<div class=\"row\">\n<div style=\"flex:5000 1 0%\">\n<div class=\"row\">\n<div style=\"flex:10000 1 0%\">\n<p>x</p>\n</div>\n</div>\n</div>\n<div style=\"flex:5000 1 0%\">\n\n</div>\n</div>\n</main>\n</body>\n</html>\n"
+ }
+]

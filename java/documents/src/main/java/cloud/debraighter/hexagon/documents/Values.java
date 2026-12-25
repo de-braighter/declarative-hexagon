@@ -107,9 +107,10 @@ final class Values {
     Object value = cell.value();
     if (value == null) return "";
     if (value instanceof Boolean yes) return yes ? "✓" : "–";
-    LocaleForms.Form form = LocaleForms.of(theme.get("locale"));
-    if (value instanceof LocalDate day) return Written.day(day, form);
+    if (value instanceof LocalDate day) return Written.day(day, LocaleForms.of(theme.get("locale")));
     if (!(value instanceof Double number) || cell.format().equals("text")) return text(value);
+    // Only a number and a day are written in the form of the locale, so a text asks for none.
+    LocaleForms.Form form = LocaleForms.of(theme.get("locale"));
     return switch (cell.format()) {
       case "money" -> theme.get("currency") + " " + Written.number(number, MONEY_DIGITS, form, theme);
       case "percent" -> Written.percent(number, PERCENT_DIGITS, form, theme);

@@ -9,7 +9,7 @@
     ".": "./src/index.ts"
   },
   "scripts": {
-    "cases": "node test/cases.ts --write"
+    "cases": "node test/cases.ts --write && node test/model-cases.ts --write"
   },
   "dependencies": {
     "@de-braighter/hexagon-documents": "0.1.0"
