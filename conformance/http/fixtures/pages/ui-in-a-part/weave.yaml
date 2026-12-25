@@ -1,4 +1,4 @@
-# The whole application with a part whose file names a ui.yaml.
+# The whole application with a part whose ui.yaml names what the contract of the part lacks.
 openapi: ../../notes/openapi.yaml
 resources:
   /notes: {}

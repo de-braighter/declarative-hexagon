@@ -483,7 +483,7 @@ final class PageVisit implements Scenarios.Way {
     private int answer(Step step, Tab tab) {
       Operation<?, ?> operation = step.operation();
       String path = step.at() + (step.item() == null ? "" : "/" + ids.get(step.item())) + (operation.action ? "/" + operation.segment() : "");
-      Resource resource = application.resources().get(step.at()).resource();
+      Resource resource = application.at(step.at()).resource();
       ObjectNode input = JSON.createObjectNode();
       ArrayNode without = JSON.createArrayNode();
       step.with().properties().forEach(one -> {

@@ -33,8 +33,13 @@ class ExpensesNodeTest extends InventedPersonsSuite {
     witness.start();
     String address = "http://127.0.0.1:" + witness.getAddress().getPort() + "/seen";
     node = NodeProcess.start(weave, null, Map.of("HEXAGON_WITNESS", address),
-        List.of("--code", CODE.toString(), "--persons", PERSONS.toString()));
+        List.of("--code", code(CODE), "--persons", PERSONS.toString()));
     return node.uri();
+  }
+
+  /** The module of handwritten code as the command line names it, for the outermost weave file. */
+  String code(Path module) {
+    return module.toString();
   }
 
   @Override

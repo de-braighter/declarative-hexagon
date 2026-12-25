@@ -1,0 +1,4 @@
+openapi: ../../../closed/openapi.yaml
+ui: ui.yaml
+resources:
+  /policies: {}

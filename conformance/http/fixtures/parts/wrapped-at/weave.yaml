@@ -1,0 +1,3 @@
+# The same at a place of its own.
+parts:
+  policies: { use: ../named/weave.yaml, at: /office }

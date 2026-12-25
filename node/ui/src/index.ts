@@ -12,4 +12,5 @@ export {
   VIEW,
 } from "./page-files.ts";
 export { type FolderPage, pageOfFolder } from "./page-folder.ts";
+export type { PlacedFile } from "./whole-view.ts";
 export { wordsOf } from "./words.ts";

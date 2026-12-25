@@ -1,0 +1,4 @@
+# Two parts whose elements have one name and are not the same.
+parts:
+  office: { use: ../named/weave.yaml, at: /office }
+  home: { use: part/weave.yaml, at: /home }

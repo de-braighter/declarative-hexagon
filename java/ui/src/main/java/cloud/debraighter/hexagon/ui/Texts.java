@@ -24,10 +24,13 @@ final class Texts {
   private static final Pattern PATH = Pattern.compile("/[a-z0-9][a-z0-9-]*");
 
   private final Declarations declarations;
+  private final String place;
   private final List<String> problems;
 
-  Texts(Declarations declarations, List<String> problems) {
+  /** @param place what stands before the paths of the texts, as before those of the resources */
+  Texts(Declarations declarations, String place, List<String> problems) {
     this.declarations = declarations;
+    this.place = place;
     this.problems = problems;
   }
 
@@ -53,7 +56,7 @@ final class Texts {
     if (!NAME.matcher(name).matches()) return null;
     String content = content(where, name);
     if (content == null) return null;
-    ObjectNode one = JsonNodeFactory.instance.objectNode().put("path", path);
+    ObjectNode one = JsonNodeFactory.instance.objectNode().put("path", place + path);
     return one.put("title", own.path("title").asText()).put("text", content);
   }
 

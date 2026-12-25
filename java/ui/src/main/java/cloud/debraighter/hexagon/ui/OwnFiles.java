@@ -13,12 +13,10 @@ import java.util.regex.Pattern;
 
 /**
  * The look and the parts of an application's own: a style, a logo, and custom elements that a page shows on an item.
- * Each is a file beside ui.yaml, which the page serves below own/. A member of the wrong form is left out, since the
+ * Each is a file beside ui.yaml, which the page serves in a folder of its own. A member of the wrong form is left out, since the
  * schema of ui.yaml names it already.
  */
 final class OwnFiles {
-  /** Where the page serves the files of its own, below its start. */
-  static final String FOLDER = "own/";
   /** The largest file of one's own, in bytes. */
   static final int MAX_BYTES = 1_048_576;
   private static final Map<String, String> TYPES = Map.of("css", "text/css; charset=utf-8",
@@ -29,21 +27,24 @@ final class OwnFiles {
       "font-face-uri", "font-face-format", "font-face-name", "missing-glyph");
 
   private final Declarations declarations;
+  private final String folder;
   private final List<String> problems;
   private final Map<String, Pages.File> files = new LinkedHashMap<>();
 
-  OwnFiles(Declarations declarations, List<String> problems) {
+  /** @param folder where the page serves the files, below its start */
+  OwnFiles(Declarations declarations, String folder, List<String> problems) {
     this.declarations = declarations;
+    this.folder = folder;
     this.problems = problems;
   }
 
-  /** The files that the page serves, by their path below own/. */
+  /** The files that the page serves, by their path below its start. */
   Map<String, Pages.File> files() {
     return files;
   }
 
-  /** Puts the look and the parts into the view, each only if ui.yaml names it. */
-  void put(ObjectNode view, JsonNode differences) {
+  /** Puts the look into the view, if ui.yaml names one. */
+  void putLook(ObjectNode view, JsonNode differences) {
     JsonNode look = differences.path("look");
     if (look.isObject()) {
       ObjectNode shown = view.putObject("look");
@@ -53,6 +54,10 @@ final class OwnFiles {
         if (address != null) shown.put(member, address);
       }
     }
+  }
+
+  /** Puts the parts into the view, if ui.yaml names any. */
+  void putParts(ObjectNode view, JsonNode differences) {
     JsonNode parts = differences.path("parts");
     if (!parts.isObject()) return;
     ArrayNode shown = view.putArray("parts");
@@ -75,7 +80,7 @@ final class OwnFiles {
     if (!endings.contains(ending)) return null;
     byte[] content = BesideFile.read(declarations.ui(), where, name.asText(), MAX_BYTES, problems);
     if (content == null) return null;
-    files.put(FOLDER + name.asText(), new Pages.File(TYPES.get(ending), content));
-    return FOLDER + name.asText();
+    files.put(folder + name.asText(), new Pages.File(TYPES.get(ending), content));
+    return folder + name.asText();
   }
 }

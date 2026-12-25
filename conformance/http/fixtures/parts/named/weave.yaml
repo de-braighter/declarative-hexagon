@@ -1,0 +1,5 @@
+# The closed policies with a ui.yaml that names everything a page can have.
+openapi: ../../closed/openapi.yaml
+ui: ui.yaml
+resources:
+  /policies: {}
