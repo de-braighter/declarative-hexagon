@@ -16,7 +16,8 @@ jobs:
   # The protection of main refers to this name.
   test:
     runs-on: ubuntu-latest
-    timeout-minutes: 20
+    # The suites of both builds over HTTP and in a browser take about 20 minutes on this machine.
+    timeout-minutes: 30
     # The tests that need PostgreSQL run only where they find one.
     services:
       postgres:
