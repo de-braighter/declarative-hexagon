@@ -14,6 +14,39 @@
       "type": "object",
       "additionalProperties": { "type": "string" }
     },
+    "start": {
+      "description": "The page that the page opens on, if the application names one.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["title", "show"],
+      "properties": {
+        "title": { "type": "string" },
+        "show": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["where"],
+            "properties": {
+              "count": { "type": "string" },
+              "list": { "type": "string" },
+              "label": { "type": "string" },
+              "where": { "type": "object", "additionalProperties": { "type": "string" } }
+            }
+          }
+        }
+      }
+    },
+    "texts": {
+      "description": "Pages of text, if the application names any: each its path, title and Markdown.",
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["path", "title", "text"],
+        "properties": { "path": { "type": "string" }, "title": { "type": "string" }, "text": { "type": "string" } }
+      }
+    },
     "pages": {
       "description": "One for each resource, in the order of the menu.",
       "type": "array",

@@ -1,4 +1,4 @@
 {
-  "files" : [ "/ui/", "/ui/app.json", "/ui/fields.js", "/ui/layout.js", "/ui/person.json", "/ui/ui.css", "/ui/ui.js", "/ui/words.js" ],
+  "files" : [ "/ui/", "/ui/app.json", "/ui/fields.js", "/ui/layout.js", "/ui/lists.js", "/ui/person.json", "/ui/start.js", "/ui/ui.css", "/ui/ui.js", "/ui/words.js" ],
   "problems" : [ "ui: /articles: fields: the contract has no property 'colour'" ]
 }

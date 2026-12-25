@@ -1,4 +1,4 @@
 {
-  "files" : [ "/ui/", "/ui/app.json", "/ui/fields.js", "/ui/layout.js", "/ui/person.json", "/ui/ui.css", "/ui/ui.js", "/ui/words.js" ],
+  "files" : [ "/ui/", "/ui/app.json", "/ui/fields.js", "/ui/layout.js", "/ui/lists.js", "/ui/person.json", "/ui/start.js", "/ui/ui.css", "/ui/ui.js", "/ui/words.js" ],
   "problems" : [ "ui: $.pages./articles.list: string found, array expected", "ui: $.pages./claims.fields.colour: has a missing property 'from' which is dependent required because 'show' is present", "ui: $.pages./claims.fields.~: property 'colour' is not defined in the schema and the schema does not allow additional properties", "ui: $.pages./claims: property 'colour' is not defined in the schema and the schema does not allow additional properties", "ui: $.pages./contracts.list: must have at least 1 items but found 0", "ui: $.pages./customers: number found, object expected", "ui: /contracts: fields: the contract has no property '𐐨word'", "ui: /contracts: fields: title: from: the contract has no resource /nothing", "ui: /claims: fields: the contract has no property 'colour'", "ui: /claims: fields: the contract has no property '~'" ]
 }

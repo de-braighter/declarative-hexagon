@@ -43,6 +43,15 @@ words:
   Load the latest state: Neuesten Stand laden
   The application cannot be reached: Die Anwendung ist nicht erreichbar
   "The application answered {status}": "Die Anwendung antwortete {status}"
+  Show all: Alle zeigen
+start:
+  title: Übersicht
+  show:
+    - { count: /orders, where: { status: SUBMITTED }, label: Eingereichte Bestellungen }
+    - { count: /orders, where: { status: REJECTED }, label: Abgelehnte Bestellungen }
+    - { list: /orders, where: { status: SUBMITTED, sort: -total }, label: "Eingereicht, die grössten zuerst" }
+texts:
+  /help: { title: Hilfe, text: help.md }
 pages:
   /orders:
     title: Bestellungen

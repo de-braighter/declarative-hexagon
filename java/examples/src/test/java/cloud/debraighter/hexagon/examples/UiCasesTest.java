@@ -82,7 +82,22 @@ class UiCasesTest {
     byte[] ui = input.has("uiHex") ? HexFormat.of().parseHex(input.path("uiHex").asText())
         : input.path("ui").asText().getBytes(StandardCharsets.UTF_8);
     Files.write(folder.resolve("ui.yaml"), ui);
+    besides(folder, input);
     Path copy = folder.resolve(weave.getFileName());
     return Files.writeString(copy, "ui: ui.yaml\n" + Files.readString(weave));
+  }
+
+  /** The files beside ui.yaml that a case names: texts, bytes in hex, and links to a target. */
+  private static void besides(Path folder, JsonNode input) throws IOException {
+    for (Map.Entry<String, JsonNode> file : input.path("files").properties()) {
+      Files.createDirectories(folder.resolve(file.getKey()).getParent());
+      Files.writeString(folder.resolve(file.getKey()), file.getValue().asText());
+    }
+    for (Map.Entry<String, JsonNode> file : input.path("filesHex").properties()) {
+      Files.write(folder.resolve(file.getKey()), HexFormat.of().parseHex(file.getValue().asText()));
+    }
+    for (Map.Entry<String, JsonNode> link : input.path("links").properties()) {
+      Files.createSymbolicLink(folder.resolve(link.getKey()), Path.of(link.getValue().asText()));
+    }
   }
 }

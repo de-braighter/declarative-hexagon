@@ -45,11 +45,13 @@
         "Saved": { "$ref": "#/$defs/text" },
         "Search": { "$ref": "#/$defs/text" },
         "Search {field}": { "$ref": "#/$defs/text" },
+        "Show all": { "$ref": "#/$defs/text" },
         "Show more": { "$ref": "#/$defs/text" },
         "Sign in": { "$ref": "#/$defs/text" },
         "Sign in first": { "$ref": "#/$defs/text" },
         "Sign out": { "$ref": "#/$defs/text" },
         "Sort by": { "$ref": "#/$defs/text" },
+        "Start": { "$ref": "#/$defs/text" },
         "The application answered {status}": { "$ref": "#/$defs/text" },
         "The application cannot be reached": { "$ref": "#/$defs/text" },
         "There is nothing here for {name}": { "$ref": "#/$defs/text" },
@@ -65,6 +67,30 @@
         "{from} to {to} of {total}": { "$ref": "#/$defs/text" }
       }
     },
+    "start": {
+      "description": "The page that the application opens on, before the menu's pages: counts and lists of resources, each narrowed by values of its search.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["show"],
+      "properties": {
+        "title": { "description": "Default: the word Start.", "$ref": "#/$defs/text" },
+        "show": { "type": "array", "minItems": 1, "items": { "$ref": "#/$defs/shown" } }
+      }
+    },
+    "texts": {
+      "description": "Pages of text by their path, after the pages in the menu. Each reads a Markdown file beside ui.yaml, of at most 64 KiB: headings with #, points with -, and paragraphs.",
+      "type": "object",
+      "propertyNames": { "pattern": "^/[a-z0-9][a-z0-9-]*$" },
+      "additionalProperties": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["title", "text"],
+        "properties": {
+          "title": { "$ref": "#/$defs/text" },
+          "text": { "type": "string", "pattern": "^[A-Za-z0-9_-]+(/[A-Za-z0-9_-]+)*\\.md$" }
+        }
+      }
+    },
     "pages": {
       "description": "The resources by path, in the order of the menu. What is not named follows after them. An empty entry means: everything is default.",
       "type": "object",
@@ -74,6 +100,21 @@
   },
   "$defs": {
     "text": { "type": "string", "minLength": 1 },
+    "shown": {
+      "description": "One count or one list of a resource that the start page shows. Only a list that the contract offers; a count only where it counts the total.",
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "count": { "type": "string", "pattern": "^/" },
+        "list": { "type": "string", "pattern": "^/" },
+        "where": {
+          "description": "Values of the list's search, such as status: SUBMITTED. A choice takes only a value that the contract names.",
+          "type": "object",
+          "additionalProperties": { "$ref": "#/$defs/text" }
+        },
+        "label": { "description": "Default: the title of the page.", "$ref": "#/$defs/text" }
+      }
+    },
     "page": {
       "type": "object",
       "additionalProperties": false,

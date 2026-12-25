@@ -55,6 +55,9 @@ Each of these was decided once; both builds now answer it alike, and a case hold
 - A word names only the `{name}` that its English words put in, as `[a-z]+` writes a name; any other is a problem, and the word goes into the view all the same. A word whose form the schema refuses is left out.
 - The labels of a search, `Search` and `Sort by`, are words of the page, which the application puts into the view in the words of `ui.yaml`.
 
+- An entry of the start page names `count` or `list`, and one of them only. A search of `where` is one that the list knows, never `limit` or `offset`; only a value of a text counts, and a choice takes only a value that the contract names. A wrong entry or value is left out of the view.
+- A text is read from beside `ui.yaml`: never through a link, at most 65,536 bytes, strictly UTF-8, kept as it is, line ends too. Its path is none of the contract's. A case may name files beside `ui.yaml` under `files`, `filesHex` and `links`, which both harnesses write.
+
 ## What the cases do not claim
 
 - How the browser files behave: `UiTest` and `PageScenariosTest` judge them against Java, and `PageScenariosNodeTest` runs the same scenarios on the page that the Node.js build serves.

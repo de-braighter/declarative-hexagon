@@ -56,6 +56,8 @@ final class View {
     declarations.resources().values().stream().filter(Resource::http).map(Resource::path).forEach(paths::add);
     ArrayNode pages = view.putArray("pages");
     paths.forEach(path -> pages.add(page(resource(path), differences.path("pages").path(path))));
+    new StartPage(declarations, problems).put(view, differences, words);
+    new Texts(declarations, problems).put(view, differences);
     return view;
   }
 
