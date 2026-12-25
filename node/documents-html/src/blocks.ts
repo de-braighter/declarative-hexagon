@@ -58,7 +58,7 @@ function headingOf({ level, align, runs }: Heading): string {
 }
 
 function listOf(list: List): string {
-  const tag = list.ordered ? "ol" : "ul";
+  const tag = list.ordered === true ? "ol" : "ul";
   const items = list.items.map((item) => `<li>${runsOf(item)}</li>`).join("\n");
   return `<${tag}>\n${items}\n</${tag}>`;
 }
@@ -74,6 +74,9 @@ function sideBySideOf(row: Row, theme: Theme): string {
 }
 
 function blockOf(block: Block, theme: Theme): string {
+  if (typeof block.kind !== "string") {
+    throw new Error("a block of a page must name its kind");
+  }
   switch (block.kind) {
     case BlockKind.heading:
       return headingOf(block);

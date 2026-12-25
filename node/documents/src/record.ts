@@ -35,7 +35,7 @@ const membersOf = (container: Entries | unknown[]): (Entries | unknown[])[] =>
  * An object or a list is walked once, where it is first met: a value that holds one twice, or
  * itself, costs no more and is not refused for that.
  */
-export function refuseTooDeep(value: unknown, what: string): void {
+export function refuseTooDeep(value: unknown, what: string, mostNested = MOST_NESTED): void {
   const met = new Set<unknown>();
   const isMetFirst = (container: unknown): boolean => {
     const isNew = !met.has(container);
@@ -44,7 +44,7 @@ export function refuseTooDeep(value: unknown, what: string): void {
   };
   let level = [value].filter(isContainer).filter(isMetFirst);
   for (let depth = 1; level.length > 0; depth += 1) {
-    if (depth > MOST_NESTED) {
+    if (depth > mostNested) {
       throw new Error(`${what}: nested too deep`);
     }
     level = level.flatMap(membersOf).filter(isMetFirst);

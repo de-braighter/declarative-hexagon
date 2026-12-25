@@ -123,6 +123,16 @@ describe("the texts of a model made by hand", () => {
     assertOwnMarkup(page);
   });
 
+  it("is refused where its rows lie deeper in one another than a reader may follow", () => {
+    const nested = (rows: number): unknown =>
+      rows === 0 ? paragraph : { kind: BlockKind.row, cells: [{ share: 1, blocks: [nested(rows - 1)] }] };
+    assert.match(renderHtml(withBlock(nested(100))), /<p>x<\/p>/);
+    assert.throws(
+      () => renderHtml(withBlock(nested(130))),
+      /^Error: the model of a document: nested too deep$/,
+    );
+  });
+
   it("writes a language that is none as a text of its attribute", () => {
     assertOwnMarkup(renderHtml(withTheme({ locale: BREAK_OUT })));
   });
