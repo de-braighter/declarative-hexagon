@@ -1,6 +1,7 @@
 import type { Declarations, Json } from "@de-braighter/hexagon-core";
 import { type Drawing, resourceAt, type ViewObject } from "./drawing.ts";
 import { memberAt, namesOf, textOrNull } from "./node-text.ts";
+import { putOwn } from "./own-files.ts";
 import { ownWordOf, putWords } from "./own-words.ts";
 import { pageOf } from "./page.ts";
 import { putStart } from "./start-page.ts";
@@ -15,7 +16,12 @@ export const viewOf = (given: Drawing, differences: Json): ViewObject => {
   const view: ViewObject = { title: textOrNull(differences, "title", declarations.title ?? null) };
   putWords(view, differences, given.problems);
   const words = memberAt(differences, "words");
-  const drawing: Drawing = words === undefined ? given : { ...given, words };
+  const parts = memberAt(differences, "parts");
+  const drawing: Drawing = {
+    ...given,
+    ...(words === undefined ? {} : { words }),
+    ...(parts === undefined ? {} : { parts }),
+  };
   const ownPages = memberAt(differences, "pages");
   const paths = new Set<string>();
   for (const path of namesOf(ownPages)) {
@@ -40,6 +46,11 @@ export const viewOf = (given: Drawing, differences: Json): ViewObject => {
     startWord: ownWordOf(drawing, "Start"),
   });
   putTexts(view, differences, declarations, drawing.problems);
+  putOwn(view, differences, {
+    declarations,
+    problems: drawing.problems,
+    files: drawing.ownFiles ?? new Map(),
+  });
   return view;
 };
 

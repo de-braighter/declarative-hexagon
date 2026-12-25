@@ -67,6 +67,29 @@
         "{from} to {to} of {total}": { "$ref": "#/$defs/text" }
       }
     },
+    "look": {
+      "description": "The look of the application's own, from files beside ui.yaml of at most 1 MiB each.",
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "style": {
+          "description": "A style sheet that the page reads after its own, such as look.css.",
+          "type": "string",
+          "pattern": "^[A-Za-z0-9_-]+(/[A-Za-z0-9_-]+)*\\.css$"
+        },
+        "logo": {
+          "description": "A picture beside the name of the application: SVG, PNG or WebP.",
+          "type": "string",
+          "pattern": "^[A-Za-z0-9_-]+(/[A-Za-z0-9_-]+)*\\.(svg|png|webp)$"
+        }
+      }
+    },
+    "parts": {
+      "description": "Parts of the application's own by the name of their custom element, such as order-way. Each is a JavaScript module beside ui.yaml, of at most 1 MiB, that defines the element; a page that names it shows it on an item.",
+      "type": "object",
+      "propertyNames": { "pattern": "^[a-z][a-z0-9]*(-[a-z0-9]+)+$" },
+      "additionalProperties": { "type": "string", "pattern": "^[A-Za-z0-9_-]+(/[A-Za-z0-9_-]+)*\\.js$" }
+    },
     "start": {
       "description": "The page that the application opens on, before the menu's pages: counts and lists of resources, each narrowed by values of its search.",
       "type": "object",
@@ -138,6 +161,12 @@
           "description": "The differences of single properties by name.",
           "type": "object",
           "additionalProperties": { "$ref": "#/$defs/field" }
+        },
+        "parts": {
+          "description": "The parts of the application's own that an item shows, after its values, by their names under parts.",
+          "type": "array",
+          "uniqueItems": true,
+          "items": { "$ref": "#/$defs/text" }
         },
         "sections": {
           "description": "Groups of the fields of an item, each with a title, in this order. A field that no section names follows after them.",

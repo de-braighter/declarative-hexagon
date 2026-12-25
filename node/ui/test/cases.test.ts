@@ -4,7 +4,7 @@ import { join } from "node:path";
 import { describe, it } from "node:test";
 import { declarationsOf } from "@de-braighter/hexagon-core";
 import { compileRules } from "@de-braighter/hexagon-rules";
-import { ownPage, pageFilesOf, START, VIEW } from "../src/index.ts";
+import { ownPage, type PageFile, pageFilesOf, START, VIEW } from "../src/index.ts";
 import { ROOT, type UiCase, weaveOf } from "./case-weave.ts";
 
 const CASES = join(ROOT, "conformance/ui");
@@ -26,7 +26,12 @@ describe("every build draws the view alike", () => {
       const declarations = declarationsOf(weaveOf(testCase.input), compileRules);
       deepStrictEqual(declarations.problems, [], "a case is about the page, so its files must read");
       const { files, problems } = pageFilesOf(declarations, DRAWN);
-      const answer = { files: [...files.keys()].sort(), problems };
+      const own = ownOf(files);
+      const answer = {
+        files: [...files.keys()].sort(),
+        problems,
+        ...(Object.keys(own).length > 0 ? { own } : {}),
+      };
       deepStrictEqual(answer, jsonOf(join(CASES, `answers/${testCase.name}.json`)));
       const view = files.get(START + VIEW);
       if (problems.length === 0 && view !== undefined && "content" in view) {
@@ -36,3 +41,14 @@ describe("every build draws the view alike", () => {
     });
   }
 });
+
+/** The files of the application's own, by their type and size; their bytes are those of the case. */
+const ownOf = (files: ReadonlyMap<string, PageFile>): Record<string, { type: string; bytes: number }> => {
+  const own: Record<string, { type: string; bytes: number }> = {};
+  for (const [path, file] of files) {
+    if (path.startsWith(`${START}own/`) && "content" in file) {
+      own[path] = { type: file.contentType, bytes: file.content.length };
+    }
+  }
+  return own;
+};

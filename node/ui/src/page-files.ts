@@ -40,6 +40,7 @@ const OWN_FILES: readonly (readonly [string, string, string])[] = [
   ["words.js", "words.js", "text/javascript; charset=utf-8"],
   ["lists.js", "lists.js", "text/javascript; charset=utf-8"],
   ["start.js", "start.js", "text/javascript; charset=utf-8"],
+  ["own.js", "own.js", "text/javascript; charset=utf-8"],
 ];
 
 /** The page that this project draws. */
@@ -66,9 +67,12 @@ export const pageFilesOf = (declarations: Declarations, drawn: Drawn): PageFiles
     return { files: new Map(), problems: [] };
   }
   const { differences, problems } = differencesOf(declarations.ui);
-  const drawing = { declarations, problems: [...problems] };
+  const drawing = { declarations, problems: [...problems], ownFiles: new Map<string, DrawnFile>() };
   const view = viewOf(drawing, differences);
   const files = new Map<string, PageFile>([...drawn].map(([path, file]) => [START + path, file]));
+  for (const [path, file] of drawing.ownFiles) {
+    files.set(START + path, file);
+  }
   files.set(START + PERSON, PERSON_FILE);
   const json = textOfJsonIn(view, NumberForm.scientific);
   files.set(START + VIEW, { contentType: "application/json", content: new TextEncoder().encode(json) });

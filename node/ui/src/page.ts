@@ -14,6 +14,7 @@ import { fieldsOf } from "./fields.ts";
 import { javaIntAt } from "./java-int.ts";
 import { addSections } from "./layout.ts";
 import { memberAt, textOr, valueInPlace, visitedValuesOf } from "./node-text.ts";
+import { addParts } from "./own-parts.ts";
 import { ownWordOf } from "./own-words.ts";
 import { wordsOf } from "./words.ts";
 
@@ -52,6 +53,7 @@ export const pageOf = (drawing: Drawing, resource: Resource, own: Json | undefin
     page.limit = Math.min(ITEMS_PER_PAGE, javaIntAt(memberAt(limit, "schema"), "maximum", ITEMS_PER_PAGE));
   }
   page.actions = actionsOf(drawing, where, resource, memberAt(own, "actions"));
+  addParts(drawing, where, memberAt(own, "parts"), page);
   return page;
 };
 

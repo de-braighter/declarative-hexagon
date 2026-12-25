@@ -1,0 +1,21 @@
+/* The look of the orders application: its own accent and the way of an order. */
+:root {
+  --accent: light-dark(#7a2e8e, #d7a6e6);
+}
+.order-way {
+  display: flex;
+  gap: 8px;
+  padding: 0;
+  list-style: none;
+}
+.order-way li {
+  padding: 4px 12px;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  color: var(--quiet);
+}
+.order-way li.reached {
+  border-color: var(--accent);
+  color: var(--accent);
+  font-weight: bold;
+}

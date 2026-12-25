@@ -44,6 +44,9 @@ words:
   The application cannot be reached: Die Anwendung ist nicht erreichbar
   "The application answered {status}": "Die Anwendung antwortete {status}"
   Show all: Alle zeigen
+look: { style: look.css, logo: logo.svg }
+parts:
+  order-way: parts/order-way.js
 start:
   title: Übersicht
   show:
@@ -57,6 +60,7 @@ pages:
     title: Bestellungen
     item: Bestellung
     list: [customer, total, currency, status]
+    parts: [order-way]
     sections:
       - { title: Angaben, fields: [customer, deliveryType, feeConfirmed, currency, total, status, rejectionReason] }
     fields:

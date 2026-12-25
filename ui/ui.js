@@ -16,6 +16,7 @@ import {
 } from "./fields.js";
 import { groupsOf, isShown } from "./layout.js";
 import { listTableOf } from "./lists.js";
+import { partsOf, takeOwn } from "./own.js";
 import { drawStart, drawText } from "./start.js";
 import { inSentenceOf, takeWords, wordOf } from "./words.js";
 
@@ -235,6 +236,7 @@ const drawItem = async (page, id) => {
       ),
     ),
     ...facts,
+    ...partsOf(app, page, item),
     editable.length > 0 &&
       (await formOf({
         app,
@@ -332,6 +334,7 @@ async function draw() {
 }
 
 title.textContent = app.title;
+await takeOwn(app, title);
 addEventListener("hashchange", draw);
 // The notice belongs to what was done before.
 addEventListener(

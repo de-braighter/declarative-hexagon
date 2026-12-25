@@ -1,0 +1,4 @@
+{
+  "files" : [ "/ui/", "/ui/app.json", "/ui/fields.js", "/ui/layout.js", "/ui/lists.js", "/ui/own.js", "/ui/person.json", "/ui/start.js", "/ui/ui.css", "/ui/ui.js", "/ui/words.js" ],
+  "problems" : [ "ui: $.look.logo: does not match the regex pattern ^[A-Za-z0-9_-]+(/[A-Za-z0-9_-]+)*\\.(svg|png|webp)$", "ui: $.look.style: does not match the regex pattern ^[A-Za-z0-9_-]+(/[A-Za-z0-9_-]+)*\\.css$", "ui: $.look: property 'font' is not defined in the schema and the schema does not allow additional properties", "ui: $.pages./orders.parts: string found, array expected", "ui: $.parts: array found, object expected" ]
+}

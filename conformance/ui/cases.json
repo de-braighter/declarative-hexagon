@@ -669,6 +669,60 @@
           "away": "real"
         }
       }
+    },
+    {
+      "name": "orders-own",
+      "input": {
+        "weave": "conformance/ui/fixtures/orders/weave.yaml",
+        "ui": "look: { style: look.css, logo: art/logo.svg }\nparts:\n  order-way: parts/order-way.js\n  x-1: x.js\npages:\n  /orders: { parts: [order-way, x-1] }\n",
+        "files": {
+          "look.css": ":root { --accent: purple; }\n",
+          "art/logo.svg": "<svg xmlns=\"http://www.w3.org/2000/svg\"/>",
+          "parts/order-way.js": "customElements.define('order-way', class extends HTMLElement {});\n",
+          "x.js": ""
+        }
+      }
+    },
+    {
+      "name": "orders-own-png",
+      "input": {
+        "weave": "conformance/ui/fixtures/orders/weave.yaml",
+        "ui": "look: { logo: logo.png }\n",
+        "filesHex": {
+          "logo.png": "89504e470d0a1a0a"
+        }
+      }
+    },
+    {
+      "name": "orders-own-wrong",
+      "input": {
+        "weave": "conformance/ui/fixtures/orders/weave.yaml",
+        "ui": "look: { style: missing.css, logo: linked.svg }\nparts:\n  font-face: font.js\n  order-way: way/order-way.js\n  Order: order.js\n  my-part: part.ts\n  ok-part: folder.js\npages:\n  /orders: { parts: [order-way, nowhere-part, Order, 3] }\n",
+        "files": {
+          "real.svg": "<svg/>",
+          "real/order-way.js": "",
+          "font.js": "",
+          "folder.js/inside.js": ""
+        },
+        "links": {
+          "linked.svg": "real.svg",
+          "way": "real"
+        }
+      }
+    },
+    {
+      "name": "orders-own-wrong-forms",
+      "input": {
+        "weave": "conformance/ui/fixtures/orders/weave.yaml",
+        "ui": "look: { style: look.scss, logo: logo.gif, font: x.woff }\nparts: [order-way]\npages:\n  /orders: { parts: order-way }\n"
+      }
+    },
+    {
+      "name": "orders-own-parts-without-names",
+      "input": {
+        "weave": "conformance/ui/fixtures/orders/weave.yaml",
+        "ui": "pages:\n  /orders: { parts: [order-way] }\n"
+      }
     }
   ]
 }

@@ -1,4 +1,4 @@
 {
-  "files" : [ "/ui/", "/ui/app.json", "/ui/fields.js", "/ui/layout.js", "/ui/lists.js", "/ui/person.json", "/ui/start.js", "/ui/ui.css", "/ui/ui.js", "/ui/words.js" ],
+  "files" : [ "/ui/", "/ui/app.json", "/ui/fields.js", "/ui/layout.js", "/ui/lists.js", "/ui/own.js", "/ui/person.json", "/ui/start.js", "/ui/ui.css", "/ui/ui.js", "/ui/words.js" ],
   "problems" : [ "ui: $.pages./baskets.fields.lines.fields.urgent.when.title[0]: number found, string expected", "ui: $.pages./baskets.fields.lines.fields.urgent.when.title[1]: null found, string expected", "ui: $.pages./baskets.fields.lines.fields.urgent.when.title[2]: object found, string expected", "ui: /baskets: fields: lines: fields: urgent: when: only a field of an item shows when" ]
 }

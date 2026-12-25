@@ -1,4 +1,4 @@
 {
-  "files" : [ "/ui/", "/ui/app.json", "/ui/fields.js", "/ui/layout.js", "/ui/lists.js", "/ui/person.json", "/ui/start.js", "/ui/ui.css", "/ui/ui.js", "/ui/words.js" ],
+  "files" : [ "/ui/", "/ui/app.json", "/ui/fields.js", "/ui/layout.js", "/ui/lists.js", "/ui/own.js", "/ui/person.json", "/ui/start.js", "/ui/ui.css", "/ui/ui.js", "/ui/words.js" ],
   "problems" : [ "ui: $.start.show[4].where.status: integer found, string expected", "ui: $.start.show[5]: integer found, object expected", "ui: $.start.show[6].count: integer found, string expected", "ui: $.start.show[7].count: does not match the regex pattern ^/", "ui: start: show[0]: names either count or list", "ui: start: show[1]: names either count or list", "ui: start: show[2]: the contract has no list at /customers", "ui: start: show[3]: /orders has no search by colour", "ui: start: show[3]: /orders has no search by limit", "ui: start: show[3]: /orders has no search by offset", "ui: start: show[3]: status has no value 'OPEN'", "ui: start: show[3]: sort has no value '-price'", "ui: start: show[3]: /orders has no search by q", "ui: start: show[7]: the contract has no list at orders" ]
 }
