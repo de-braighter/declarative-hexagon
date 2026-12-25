@@ -130,9 +130,15 @@ const hostsOf = (incoming: IncomingMessage): readonly string[] =>
 /** Each header as its name in small letters and its value, in the order sent. */
 const headersOf = function* (incoming: IncomingMessage): Generator<readonly [string, string]> {
   for (let position = 0; position + 1 < incoming.rawHeaders.length; position += NAME_AND_VALUE) {
-    yield [(incoming.rawHeaders[position] ?? "").toLowerCase(), incoming.rawHeaders[position + 1] ?? ""];
+    yield headerAt(incoming.rawHeaders, position);
   }
 };
+
+/** The JDK's server, which the Java build answers on, reads a tab in a value as a space: "Bearer<tab>key" too. */
+const headerAt = (raw: readonly string[], position: number): readonly [string, string] => [
+  (raw[position] ?? "").toLowerCase(),
+  (raw[position + 1] ?? "").replaceAll("\t", " "),
+];
 
 /** The first value of each header, by its name in small letters, as the endpoint reads them. */
 const firstHeadersOf = (incoming: IncomingMessage): ReadonlyMap<string, string> => {
@@ -177,10 +183,7 @@ export const addressOf = (server: Server): string => {
 
 const HEAD = "HEAD";
 
-/**
- * Answers a refused target or host with its page. The JDK writes the page also to a HEAD, which
- * Node.js would leave out, so a HEAD gets the answer written on the connection itself.
- */
+/** Answers a refused target or host with its page, also to a HEAD, written on the connection as the JDK writes it. */
 const answerRefusal = (incoming: IncomingMessage, response: ServerResponse, refusal: Refusal): void => {
   if (incoming.method === HEAD && response.socket !== null) {
     response.socket.end(closingAnswerOf(refusal));

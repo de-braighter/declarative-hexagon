@@ -42,6 +42,11 @@ public final class Operation<I, O> {
     return name.isEmpty() ? name : Character.toUpperCase(name.charAt(0)) + name.substring(1);
   }
 
+  /** Whether the name, such as Create, is the name of an operation of CRUD. */
+  static boolean isCrud(String name) {
+    return ALL.stream().anyMatch(operation -> operation.name.equals(name));
+  }
+
   /** The operation with this name as it appears in a hook point, for example Create or Approve. */
   static Operation<?, ?> named(String name) {
     for (Operation<?, ?> operation : ALL) {

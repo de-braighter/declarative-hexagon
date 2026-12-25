@@ -17,6 +17,7 @@ describe("the page of the start", () => {
       port: 0,
       broker: "memory",
       code: [],
+      mcp: false,
       page: "missing",
     });
   });

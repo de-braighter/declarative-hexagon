@@ -59,6 +59,7 @@ export const resourceOf = (reading: ResourceReading, rules: Rules): Resource => 
     countsTotal: entry.countsTotal,
     versioning: entry.versioning,
     accesses: entry.accesses,
+    words: entry.words,
     parts,
     table,
     columns,

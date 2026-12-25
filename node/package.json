@@ -14,11 +14,12 @@
     "documents-html",
     "documents-office",
     "flow",
+    "mcp",
     "messages",
     "rest",
     "rules",
-    "sql",
     "security",
+    "sql",
     "start",
     "ui"
   ],

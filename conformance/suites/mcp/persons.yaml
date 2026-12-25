@@ -1,0 +1,6 @@
+# The invented persons of the suite of agents, as McpSuite.PERSONS names them for the Java build.
+None: []
+Sam: [STAFF]
+Lea: [LEAD]
+Fay: [FINANCE]
+Kim: [FINANCE, LEAD]

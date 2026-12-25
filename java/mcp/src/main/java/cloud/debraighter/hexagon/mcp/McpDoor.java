@@ -14,6 +14,8 @@ import com.fasterxml.jackson.databind.json.JsonMapper;
 import com.fasterxml.jackson.databind.node.ArrayNode;
 import com.fasterxml.jackson.databind.node.ObjectNode;
 import java.io.IOException;
+import java.nio.ByteBuffer;
+import java.nio.charset.CharacterCodingException;
 import java.nio.charset.StandardCharsets;
 import java.util.Base64;
 import java.util.HashMap;
@@ -138,11 +140,16 @@ public final class McpDoor implements Door {
 
   // What a request says about itself.
 
+  /**
+   * The request of a body. As for REST, bytes that are no UTF-8 are no JSON, also those that Jackson would take as
+   * UTF-16 or UTF-32, and so is a number whose exponent no int holds.
+   */
   private static ObjectNode message(byte[] body) throws Refused, IOException {
     JsonNode read;
     try {
+      StandardCharsets.UTF_8.newDecoder().decode(ByteBuffer.wrap(body));
       read = JSON.readTree(body);
-    } catch (JsonProcessingException e) {
+    } catch (CharacterCodingException | JsonProcessingException | NumberFormatException e) {
       throw new Refused(400, NO_JSON, "The body is not valid JSON");
     }
     if (!(read instanceof ObjectNode message) || !message.path("jsonrpc").asText().equals("2.0") || !message.path("method").isTextual()

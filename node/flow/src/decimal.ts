@@ -33,6 +33,12 @@ export const plainTextOf = (text: string): string => {
   return `${sign}${padded.slice(0, padded.length + exponent)}.${padded.slice(padded.length + exponent)}`;
 };
 
+/** The whole part of a number, cut toward zero as BigDecimal's longValue cuts it: -1.5 is -1. */
+export const truncatedTextOf = (text: string): string => {
+  const [whole = "0"] = plainTextOf(text).split(".");
+  return whole === "-0" ? "0" : whole;
+};
+
 /** The count of digits before and after the point, as BigDecimal's precision less its scale and its scale. */
 export const placesOf = (text: string): { readonly whole: number; readonly fraction: number } => {
   const { digits, exponent } = exactOf(text);

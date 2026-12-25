@@ -1,6 +1,5 @@
 package cloud.debraighter.hexagon.examples;
 
-import cloud.debraighter.hexagon.rest.RestEndpoint;
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.fasterxml.jackson.databind.node.ObjectNode;
@@ -15,13 +14,19 @@ import java.util.Map;
  *
  * @param authorization in whose name it acts, or null
  */
-record Mcp(RestEndpoint endpoint, String authorization) {
+record Mcp(McpWire wire, String authorization) {
   static final ObjectMapper JSON = new ObjectMapper();
   static final String MODERN = "2026-07-28";
   static final String META = "io.modelcontextprotocol/";
+  static final String PATH = "/mcp";
 
   /** @param body null if there is none */
   record Answer(int status, Map<String, String> headers, JsonNode body) {}
+
+  /** The same application for another person. */
+  Mcp as(String person) {
+    return new Mcp(wire, wire.bearer(person));
+  }
 
   /** A right request, which a test may spoil. */
   static ObjectNode message(String method, ObjectNode parameters) {
@@ -41,7 +46,7 @@ record Mcp(RestEndpoint endpoint, String authorization) {
   }
 
   Answer send(String method, Map<String, String> headers, String body) throws IOException {
-    RestEndpoint.Answer answer = endpoint.handle(new RestEndpoint.Request(method, "/mcp", null, headers, body.getBytes(StandardCharsets.UTF_8)));
+    McpWire.Answer answer = wire.send(method, PATH, headers, body.getBytes(StandardCharsets.UTF_8));
     return new Answer(answer.status(), answer.headers(), answer.body() == null ? null : JSON.readTree(answer.body()));
   }
 
@@ -65,7 +70,7 @@ record Mcp(RestEndpoint endpoint, String authorization) {
   /** The result of a tool that is there. */
   JsonNode call(String tool, ObjectNode arguments) throws IOException {
     Answer answer = ask(tool, arguments);
-    if (!answer.body().has("result")) throw new AssertionError(tool + ": " + answer);
+    if (answer.body() == null || !answer.body().has("result")) throw new AssertionError(tool + ": " + answer);
     return answer.body().get("result");
   }
 

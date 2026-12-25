@@ -1,0 +1,190 @@
+[ {
+  "status" : 200,
+  "headers" : {
+    "Content-Type" : "application/json",
+    "Cache-Control" : "no-store"
+  },
+  "body" : "{\"jsonrpc\":\"2.0\",\"id\":1,\"error\":{\"code\":-32602,\"message\":\"The arguments must be an object\"}}"
+}, {
+  "status" : 200,
+  "headers" : {
+    "Content-Type" : "application/json",
+    "Cache-Control" : "no-store"
+  },
+  "body" : "{\"jsonrpc\":\"2.0\",\"id\":1,\"error\":{\"code\":-32602,\"message\":\"The arguments must be an object\"}}"
+}, {
+  "status" : 200,
+  "headers" : {
+    "Content-Type" : "application/json",
+    "Cache-Control" : "no-store"
+  },
+  "body" : "{\"jsonrpc\":\"2.0\",\"id\":1,\"error\":{\"code\":-32602,\"message\":\"The arguments must be an object\"}}"
+}, {
+  "status" : 200,
+  "headers" : {
+    "Content-Type" : "application/json",
+    "Cache-Control" : "no-store"
+  },
+  "body" : "{\"jsonrpc\":\"2.0\",\"id\":1,\"result\":{\"content\":[{\"type\":\"text\",\"text\":\"{\\\"status\\\":400,\\\"detail\\\":\\\"The contract has no query parameter 'other'\\\"}\"}],\"structuredContent\":{\"status\":400,\"detail\":\"The contract has no query parameter 'other'\"},\"isError\":true,\"resultType\":\"complete\",\"_meta\":{\"io.modelcontextprotocol/serverInfo\":{\"name\":\"declarative-hexagon\",\"version\":\"0.1.0\"}}}}"
+}, {
+  "status" : 200,
+  "headers" : {
+    "Content-Type" : "application/json",
+    "Cache-Control" : "no-store"
+  },
+  "body" : "{\"jsonrpc\":\"2.0\",\"id\":1,\"result\":{\"content\":[{\"type\":\"text\",\"text\":\"{\\\"status\\\":400,\\\"detail\\\":\\\": property '1' is not defined in the schema and the schema does not allow additional properties; : property '2' is not defined in the schema and the schema does not allow additional properties; : property 'a' is not defined in the schema and the schema does not allow additional properties; : property 'b' is not defined in the schema and the schema does not allow additional properties; : required property 'title' not found\\\",\\\"errors\\\":[{\\\"property\\\":\\\"1\\\",\\\"message\\\":\\\"property '1' is not defined in the schema and the schema does not allow additional properties\\\",\\\"at\\\":\\\"/1\\\"},{\\\"property\\\":\\\"2\\\",\\\"message\\\":\\\"property '2' is not defined in the schema and the schema does not allow additional properties\\\",\\\"at\\\":\\\"/2\\\"},{\\\"property\\\":\\\"a\\\",\\\"message\\\":\\\"property 'a' is not defined in the schema and the schema does not allow additional properties\\\",\\\"at\\\":\\\"/a\\\"},{\\\"property\\\":\\\"b\\\",\\\"message\\\":\\\"property 'b' is not defined in the schema and the schema does not allow additional properties\\\",\\\"at\\\":\\\"/b\\\"},{\\\"property\\\":\\\"title\\\",\\\"message\\\":\\\"required property 'title' not found\\\",\\\"at\\\":\\\"/title\\\"}]}\"}],\"structuredContent\":{\"status\":400,\"detail\":\": property '1' is not defined in the schema and the schema does not allow additional properties; : property '2' is not defined in the schema and the schema does not allow additional properties; : property 'a' is not defined in the schema and the schema does not allow additional properties; : property 'b' is not defined in the schema and the schema does not allow additional properties; : required property 'title' not found\",\"errors\":[{\"property\":\"1\",\"message\":\"property '1' is not defined in the schema and the schema does not allow additional properties\",\"at\":\"/1\"},{\"property\":\"2\",\"message\":\"property '2' is not defined in the schema and the schema does not allow additional properties\",\"at\":\"/2\"},{\"property\":\"a\",\"message\":\"property 'a' is not defined in the schema and the schema does not allow additional properties\",\"at\":\"/a\"},{\"property\":\"b\",\"message\":\"property 'b' is not defined in the schema and the schema does not allow additional properties\",\"at\":\"/b\"},{\"property\":\"title\",\"message\":\"required property 'title' not found\",\"at\":\"/title\"}]},\"isError\":true,\"resultType\":\"complete\",\"_meta\":{\"io.modelcontextprotocol/serverInfo\":{\"name\":\"declarative-hexagon\",\"version\":\"0.1.0\"}}}}"
+}, {
+  "status" : 200,
+  "headers" : {
+    "Content-Type" : "application/json",
+    "Cache-Control" : "no-store"
+  },
+  "body" : "{\"jsonrpc\":\"2.0\",\"id\":1,\"result\":{\"content\":[{\"type\":\"text\",\"text\":\"{\\\"status\\\":400,\\\"detail\\\":\\\"/title: must be at least 1 characters long\\\",\\\"errors\\\":[{\\\"property\\\":\\\"title\\\",\\\"message\\\":\\\"must be at least 1 characters long\\\",\\\"at\\\":\\\"/title\\\"}]}\"}],\"structuredContent\":{\"status\":400,\"detail\":\"/title: must be at least 1 characters long\",\"errors\":[{\"property\":\"title\",\"message\":\"must be at least 1 characters long\",\"at\":\"/title\"}]},\"isError\":true,\"resultType\":\"complete\",\"_meta\":{\"io.modelcontextprotocol/serverInfo\":{\"name\":\"declarative-hexagon\",\"version\":\"0.1.0\"}}}}"
+}, {
+  "status" : 200,
+  "headers" : {
+    "Content-Type" : "application/json",
+    "Cache-Control" : "no-store"
+  },
+  "body" : "{\"jsonrpc\":\"2.0\",\"id\":1,\"result\":{\"content\":[{\"type\":\"text\",\"text\":\"{\\\"status\\\":400,\\\"detail\\\":\\\"'id' is no argument of this tool\\\",\\\"errors\\\":[{\\\"property\\\":\\\"id\\\",\\\"message\\\":\\\"is no argument of this tool\\\"}]}\"}],\"structuredContent\":{\"status\":400,\"detail\":\"'id' is no argument of this tool\",\"errors\":[{\"property\":\"id\",\"message\":\"is no argument of this tool\"}]},\"isError\":true,\"resultType\":\"complete\",\"_meta\":{\"io.modelcontextprotocol/serverInfo\":{\"name\":\"declarative-hexagon\",\"version\":\"0.1.0\"}}}}"
+}, {
+  "status" : 200,
+  "headers" : {
+    "Content-Type" : "application/json",
+    "Cache-Control" : "no-store"
+  },
+  "body" : "{\"jsonrpc\":\"2.0\",\"id\":1,\"result\":{\"content\":[{\"type\":\"text\",\"text\":\"{\\\"status\\\":400,\\\"detail\\\":\\\"'version' is no argument of this tool\\\",\\\"errors\\\":[{\\\"property\\\":\\\"version\\\",\\\"message\\\":\\\"is no argument of this tool\\\"}]}\"}],\"structuredContent\":{\"status\":400,\"detail\":\"'version' is no argument of this tool\",\"errors\":[{\"property\":\"version\",\"message\":\"is no argument of this tool\"}]},\"isError\":true,\"resultType\":\"complete\",\"_meta\":{\"io.modelcontextprotocol/serverInfo\":{\"name\":\"declarative-hexagon\",\"version\":\"0.1.0\"}}}}"
+}, {
+  "status" : 200,
+  "headers" : {
+    "Content-Type" : "application/json",
+    "Cache-Control" : "no-store"
+  },
+  "body" : "{\"jsonrpc\":\"2.0\",\"id\":1,\"result\":{\"content\":[{\"type\":\"text\",\"text\":\"{\\\"status\\\":400,\\\"detail\\\":\\\"'title' belongs into 'values'; 'values' must be an object with the properties of the contract\\\",\\\"errors\\\":[{\\\"property\\\":\\\"title\\\",\\\"message\\\":\\\"belongs into 'values'\\\"},{\\\"property\\\":\\\"values\\\",\\\"message\\\":\\\"must be an object with the properties of the contract\\\"}]}\"}],\"structuredContent\":{\"status\":400,\"detail\":\"'title' belongs into 'values'; 'values' must be an object with the properties of the contract\",\"errors\":[{\"property\":\"title\",\"message\":\"belongs into 'values'\"},{\"property\":\"values\",\"message\":\"must be an object with the properties of the contract\"}]},\"isError\":true,\"resultType\":\"complete\",\"_meta\":{\"io.modelcontextprotocol/serverInfo\":{\"name\":\"declarative-hexagon\",\"version\":\"0.1.0\"}}}}"
+}, {
+  "status" : 200,
+  "headers" : {
+    "Content-Type" : "application/json",
+    "Cache-Control" : "no-store"
+  },
+  "body" : "{\"jsonrpc\":\"2.0\",\"id\":1,\"result\":{\"content\":[{\"type\":\"text\",\"text\":\"{\\\"status\\\":400,\\\"detail\\\":\\\"'values' must be an object with the properties of the contract\\\",\\\"errors\\\":[{\\\"property\\\":\\\"values\\\",\\\"message\\\":\\\"must be an object with the properties of the contract\\\"}]}\"}],\"structuredContent\":{\"status\":400,\"detail\":\"'values' must be an object with the properties of the contract\",\"errors\":[{\"property\":\"values\",\"message\":\"must be an object with the properties of the contract\"}]},\"isError\":true,\"resultType\":\"complete\",\"_meta\":{\"io.modelcontextprotocol/serverInfo\":{\"name\":\"declarative-hexagon\",\"version\":\"0.1.0\"}}}}"
+}, {
+  "status" : 200,
+  "headers" : {
+    "Content-Type" : "application/json",
+    "Cache-Control" : "no-store"
+  },
+  "body" : "{\"jsonrpc\":\"2.0\",\"id\":1,\"result\":{\"content\":[{\"type\":\"text\",\"text\":\"{\\\"status\\\":400,\\\"detail\\\":\\\"'values' must be an object with the properties of the contract\\\",\\\"errors\\\":[{\\\"property\\\":\\\"values\\\",\\\"message\\\":\\\"must be an object with the properties of the contract\\\"}]}\"}],\"structuredContent\":{\"status\":400,\"detail\":\"'values' must be an object with the properties of the contract\",\"errors\":[{\"property\":\"values\",\"message\":\"must be an object with the properties of the contract\"}]},\"isError\":true,\"resultType\":\"complete\",\"_meta\":{\"io.modelcontextprotocol/serverInfo\":{\"name\":\"declarative-hexagon\",\"version\":\"0.1.0\"}}}}"
+}, {
+  "status" : 200,
+  "headers" : {
+    "Content-Type" : "application/json",
+    "Cache-Control" : "no-store"
+  },
+  "body" : "{\"jsonrpc\":\"2.0\",\"id\":1,\"result\":{\"content\":[{\"type\":\"text\",\"text\":\"{\\\"status\\\":400,\\\"detail\\\":\\\"'values' must be an object with the properties of the contract\\\",\\\"errors\\\":[{\\\"property\\\":\\\"values\\\",\\\"message\\\":\\\"must be an object with the properties of the contract\\\"}]}\"}],\"structuredContent\":{\"status\":400,\"detail\":\"'values' must be an object with the properties of the contract\",\"errors\":[{\"property\":\"values\",\"message\":\"must be an object with the properties of the contract\"}]},\"isError\":true,\"resultType\":\"complete\",\"_meta\":{\"io.modelcontextprotocol/serverInfo\":{\"name\":\"declarative-hexagon\",\"version\":\"0.1.0\"}}}}"
+}, {
+  "status" : 200,
+  "headers" : {
+    "Content-Type" : "application/json",
+    "Cache-Control" : "no-store"
+  },
+  "body" : "{\"jsonrpc\":\"2.0\",\"id\":1,\"result\":{\"content\":[{\"type\":\"text\",\"text\":\"{\\\"status\\\":400,\\\"detail\\\":\\\"'id' must be a text that is not empty\\\",\\\"errors\\\":[{\\\"property\\\":\\\"id\\\",\\\"message\\\":\\\"must be a text that is not empty\\\"}]}\"}],\"structuredContent\":{\"status\":400,\"detail\":\"'id' must be a text that is not empty\",\"errors\":[{\"property\":\"id\",\"message\":\"must be a text that is not empty\"}]},\"isError\":true,\"resultType\":\"complete\",\"_meta\":{\"io.modelcontextprotocol/serverInfo\":{\"name\":\"declarative-hexagon\",\"version\":\"0.1.0\"}}}}"
+}, {
+  "status" : 200,
+  "headers" : {
+    "Content-Type" : "application/json",
+    "Cache-Control" : "no-store"
+  },
+  "body" : "{\"jsonrpc\":\"2.0\",\"id\":1,\"result\":{\"content\":[{\"type\":\"text\",\"text\":\"{\\\"status\\\":400,\\\"detail\\\":\\\"'\\uD83D\\uDE00' is no argument of this tool\\\",\\\"errors\\\":[{\\\"property\\\":\\\"\\uD83D\\uDE00\\\",\\\"message\\\":\\\"is no argument of this tool\\\"}]}\"}],\"structuredContent\":{\"status\":400,\"detail\":\"'\\uD83D\\uDE00' is no argument of this tool\",\"errors\":[{\"property\":\"\\uD83D\\uDE00\",\"message\":\"is no argument of this tool\"}]},\"isError\":true,\"resultType\":\"complete\",\"_meta\":{\"io.modelcontextprotocol/serverInfo\":{\"name\":\"declarative-hexagon\",\"version\":\"0.1.0\"}}}}"
+}, {
+  "status" : 400,
+  "headers" : {
+    "Content-Type" : "application/json",
+    "Cache-Control" : "no-store"
+  },
+  "body" : "{\"jsonrpc\":\"2.0\",\"error\":{\"code\":-32700,\"message\":\"The body is not valid JSON\"}}"
+}, {
+  "status" : 200,
+  "headers" : {
+    "Content-Type" : "application/json",
+    "Cache-Control" : "no-store"
+  },
+  "body" : "{\"jsonrpc\":\"2.0\",\"id\":1,\"result\":{\"content\":[{\"type\":\"text\",\"text\":\"{\\\"status\\\":404,\\\"detail\\\":\\\"No item with id \\uD83D\\uDE00\\\"}\"}],\"structuredContent\":{\"status\":404,\"detail\":\"No item with id \\uD83D\\uDE00\"},\"isError\":true,\"resultType\":\"complete\",\"_meta\":{\"io.modelcontextprotocol/serverInfo\":{\"name\":\"declarative-hexagon\",\"version\":\"0.1.0\"}}}}"
+}, {
+  "status" : 200,
+  "headers" : {
+    "Content-Type" : "application/json",
+    "Cache-Control" : "no-store"
+  },
+  "body" : "{\"jsonrpc\":\"2.0\",\"id\":1,\"result\":{\"content\":[{\"type\":\"text\",\"text\":\"{\\\"status\\\":400,\\\"detail\\\":\\\"'id' must be a text that is not empty\\\",\\\"errors\\\":[{\\\"property\\\":\\\"id\\\",\\\"message\\\":\\\"must be a text that is not empty\\\"}]}\"}],\"structuredContent\":{\"status\":400,\"detail\":\"'id' must be a text that is not empty\",\"errors\":[{\"property\":\"id\",\"message\":\"must be a text that is not empty\"}]},\"isError\":true,\"resultType\":\"complete\",\"_meta\":{\"io.modelcontextprotocol/serverInfo\":{\"name\":\"declarative-hexagon\",\"version\":\"0.1.0\"}}}}"
+}, {
+  "status" : 200,
+  "headers" : {
+    "Content-Type" : "application/json",
+    "Cache-Control" : "no-store"
+  },
+  "body" : "{\"jsonrpc\":\"2.0\",\"id\":1,\"result\":{\"content\":[{\"type\":\"text\",\"text\":\"{\\\"status\\\":400,\\\"detail\\\":\\\"'id' must be a text that is not empty\\\",\\\"errors\\\":[{\\\"property\\\":\\\"id\\\",\\\"message\\\":\\\"must be a text that is not empty\\\"}]}\"}],\"structuredContent\":{\"status\":400,\"detail\":\"'id' must be a text that is not empty\",\"errors\":[{\"property\":\"id\",\"message\":\"must be a text that is not empty\"}]},\"isError\":true,\"resultType\":\"complete\",\"_meta\":{\"io.modelcontextprotocol/serverInfo\":{\"name\":\"declarative-hexagon\",\"version\":\"0.1.0\"}}}}"
+}, {
+  "status" : 200,
+  "headers" : {
+    "Content-Type" : "application/json",
+    "Cache-Control" : "no-store"
+  },
+  "body" : "{\"jsonrpc\":\"2.0\",\"id\":1,\"result\":{\"content\":[{\"type\":\"text\",\"text\":\"{\\\"status\\\":404,\\\"detail\\\":\\\"No item with id nobody\\\"}\"}],\"structuredContent\":{\"status\":404,\"detail\":\"No item with id nobody\"},\"isError\":true,\"resultType\":\"complete\",\"_meta\":{\"io.modelcontextprotocol/serverInfo\":{\"name\":\"declarative-hexagon\",\"version\":\"0.1.0\"}}}}"
+}, {
+  "status" : 200,
+  "headers" : {
+    "Content-Type" : "application/json",
+    "Cache-Control" : "no-store"
+  },
+  "body" : "{\"jsonrpc\":\"2.0\",\"id\":1,\"result\":{\"content\":[{\"type\":\"text\",\"text\":\"{\\\"status\\\":400,\\\"detail\\\":\\\"'id' must be a text that is not empty\\\",\\\"errors\\\":[{\\\"property\\\":\\\"id\\\",\\\"message\\\":\\\"must be a text that is not empty\\\"}]}\"}],\"structuredContent\":{\"status\":400,\"detail\":\"'id' must be a text that is not empty\",\"errors\":[{\"property\":\"id\",\"message\":\"must be a text that is not empty\"}]},\"isError\":true,\"resultType\":\"complete\",\"_meta\":{\"io.modelcontextprotocol/serverInfo\":{\"name\":\"declarative-hexagon\",\"version\":\"0.1.0\"}}}}"
+}, {
+  "status" : 200,
+  "headers" : {
+    "Content-Type" : "application/json",
+    "Cache-Control" : "no-store"
+  },
+  "body" : "{\"jsonrpc\":\"2.0\",\"id\":1,\"result\":{\"content\":[{\"type\":\"text\",\"text\":\"{\\\"status\\\":400,\\\"detail\\\":\\\"'version' is missing: read the item first, and give the version that it answers\\\",\\\"errors\\\":[{\\\"property\\\":\\\"version\\\",\\\"message\\\":\\\"is missing: read the item first, and give the version that it answers\\\"}]}\"}],\"structuredContent\":{\"status\":400,\"detail\":\"'version' is missing: read the item first, and give the version that it answers\",\"errors\":[{\"property\":\"version\",\"message\":\"is missing: read the item first, and give the version that it answers\"}]},\"isError\":true,\"resultType\":\"complete\",\"_meta\":{\"io.modelcontextprotocol/serverInfo\":{\"name\":\"declarative-hexagon\",\"version\":\"0.1.0\"}}}}"
+}, {
+  "status" : 200,
+  "headers" : {
+    "Content-Type" : "application/json",
+    "Cache-Control" : "no-store"
+  },
+  "body" : "{\"jsonrpc\":\"2.0\",\"id\":1,\"result\":{\"content\":[{\"type\":\"text\",\"text\":\"{\\\"status\\\":404,\\\"detail\\\":\\\"No item with id nobody\\\"}\"}],\"structuredContent\":{\"status\":404,\"detail\":\"No item with id nobody\"},\"isError\":true,\"resultType\":\"complete\",\"_meta\":{\"io.modelcontextprotocol/serverInfo\":{\"name\":\"declarative-hexagon\",\"version\":\"0.1.0\"}}}}"
+}, {
+  "status" : 200,
+  "headers" : {
+    "Content-Type" : "application/json",
+    "Cache-Control" : "no-store"
+  },
+  "body" : "{\"jsonrpc\":\"2.0\",\"id\":1,\"result\":{\"content\":[{\"type\":\"text\",\"text\":\"{\\\"status\\\":404,\\\"detail\\\":\\\"No item with id nobody\\\"}\"}],\"structuredContent\":{\"status\":404,\"detail\":\"No item with id nobody\"},\"isError\":true,\"resultType\":\"complete\",\"_meta\":{\"io.modelcontextprotocol/serverInfo\":{\"name\":\"declarative-hexagon\",\"version\":\"0.1.0\"}}}}"
+}, {
+  "status" : 200,
+  "headers" : {
+    "Content-Type" : "application/json",
+    "Cache-Control" : "no-store"
+  },
+  "body" : "{\"jsonrpc\":\"2.0\",\"id\":1,\"result\":{\"content\":[{\"type\":\"text\",\"text\":\"{\\\"status\\\":400,\\\"detail\\\":\\\"'version' is missing: read the item first, and give the version that it answers\\\",\\\"errors\\\":[{\\\"property\\\":\\\"version\\\",\\\"message\\\":\\\"is missing: read the item first, and give the version that it answers\\\"}]}\"}],\"structuredContent\":{\"status\":400,\"detail\":\"'version' is missing: read the item first, and give the version that it answers\",\"errors\":[{\"property\":\"version\",\"message\":\"is missing: read the item first, and give the version that it answers\"}]},\"isError\":true,\"resultType\":\"complete\",\"_meta\":{\"io.modelcontextprotocol/serverInfo\":{\"name\":\"declarative-hexagon\",\"version\":\"0.1.0\"}}}}"
+}, {
+  "status" : 200,
+  "headers" : {
+    "Content-Type" : "application/json",
+    "Cache-Control" : "no-store"
+  },
+  "body" : "{\"jsonrpc\":\"2.0\",\"id\":1,\"error\":{\"code\":-32602,\"message\":\"Unknown tool: tasks_burn\"}}"
+}, {
+  "status" : 400,
+  "headers" : {
+    "Content-Type" : "application/json",
+    "Cache-Control" : "no-store"
+  },
+  "body" : "{\"jsonrpc\":\"2.0\",\"id\":1,\"error\":{\"code\":-32020,\"message\":\"The header Mcp-Name must name the tool of the request\"}}"
+}, {
+  "status" : 200,
+  "headers" : {
+    "Content-Type" : "application/json",
+    "Cache-Control" : "no-store"
+  },
+  "body" : "{\"jsonrpc\":\"2.0\",\"id\":1,\"error\":{\"code\":-32602,\"message\":\"Unknown tool: 1\"}}"
+} ]

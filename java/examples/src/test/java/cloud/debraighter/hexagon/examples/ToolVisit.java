@@ -22,7 +22,25 @@ import java.util.Map;
 final class ToolVisit implements Scenarios.Way {
   private static final ObjectMapper JSON = new ObjectMapper();
 
+  /** Where the application of a scenario runs, and how its door is reached. */
+  interface Host {
+    Hosted open(Weaver.Application application, InventedPersons persons) throws IOException;
+  }
+
+  /** @param server what ends the application, or null where nothing has to */
+  record Hosted(McpWire wire, AutoCloseable server) {}
+
+  private final Host host;
   private InventedPersons persons;
+
+  /** The application in this process. */
+  ToolVisit() {
+    this((application, persons) -> new Hosted(McpWire.of(new RestEndpoint(application), persons), null));
+  }
+
+  ToolVisit(Host host) {
+    this.host = host;
+  }
 
   @Override
   public SignIn signIn(InventedPersons persons) {
@@ -32,29 +50,34 @@ final class ToolVisit implements Scenarios.Way {
 
   @Override
   public String run(Weaver.Application application, List<Step> steps) throws IOException {
-    Visit visit = new Visit(application);
-    for (Step step : steps) {
-      String failure = visit.play(step);
-      if (failure != null) return step + ": " + failure;
+    Hosted hosted = host.open(application, persons);
+    try {
+      Visit visit = new Visit(application, hosted.wire());
+      for (Step step : steps) {
+        String failure = visit.play(step);
+        if (failure != null) return step + ": " + failure;
+      }
+      return null;
+    } finally {
+      if (hosted.server() != null) close(hosted.server());
     }
-    return null;
   }
 
   private final class Visit {
     private final Weaver.Application application;
-    private final RestEndpoint endpoint;
+    private final McpWire wire;
     private final Map<String, String> ids = new HashMap<>();
     private final Map<String, String> names = new HashMap<>();
     /** The last answer about an item, by person and item. */
     private final Map<List<String>, JsonNode> seen = new HashMap<>();
 
-    Visit(Weaver.Application application) {
+    Visit(Weaver.Application application, McpWire wire) {
       this.application = application;
-      this.endpoint = new RestEndpoint(application);
+      this.wire = wire;
     }
 
     private Mcp agent(String person) {
-      return new Mcp(endpoint, person == null ? null : persons.bearer(person));
+      return new Mcp(wire, person == null ? null : wire.bearer(person));
     }
 
     private static String tool(String path, Operation<?, ?> operation) {
@@ -157,6 +180,16 @@ final class ToolVisit implements Scenarios.Way {
         found.sort(null);
       }
       return expected.equals(found) ? null : "must list " + expected + ", and lists " + found;
+    }
+  }
+
+  private static void close(AutoCloseable server) throws IOException {
+    try {
+      server.close();
+    } catch (IOException failure) {
+      throw failure;
+    } catch (Exception failure) {
+      throw new IOException(failure);
     }
   }
 }
