@@ -1,6 +1,7 @@
 export { type Differences, differencesOf } from "./differences.ts";
 export {
   type Drawn,
+  type DrawnFile,
   ownPage,
   type PageFile,
   type PageFiles,
@@ -10,4 +11,5 @@ export {
   START,
   VIEW,
 } from "./page-files.ts";
+export { type FolderPage, pageOfFolder } from "./page-folder.ts";
 export { wordsOf } from "./words.ts";

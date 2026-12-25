@@ -1,0 +1,486 @@
+{
+  "cases": [
+    {
+      "name": "a-whole-page",
+      "files": [
+        {
+          "name": "index.html",
+          "text": "<!doctype html><title>Mine</title>"
+        },
+        {
+          "name": "ui.css",
+          "text": "p {}"
+        },
+        {
+          "name": "parts/draw.js",
+          "text": "export {};"
+        },
+        {
+          "name": "letters.woff2",
+          "hex": "010203"
+        },
+        {
+          "name": "logo.PNG",
+          "hex": "89504e470d0a1a0a"
+        },
+        {
+          "name": "words.txt",
+          "text": "x"
+        },
+        {
+          "name": "data.json",
+          "text": "{}"
+        },
+        {
+          "name": "icon.svg",
+          "text": "<svg/>"
+        },
+        {
+          "name": "m.mjs",
+          "text": "x"
+        },
+        {
+          "name": "p.jpg",
+          "text": "x"
+        },
+        {
+          "name": "w.webp",
+          "text": "x"
+        },
+        {
+          "name": "f.ico",
+          "text": "x"
+        },
+        {
+          "name": "t.ttf",
+          "text": "x"
+        }
+      ]
+    },
+    {
+      "name": "an-empty-index",
+      "files": [
+        {
+          "name": "index.html",
+          "text": ""
+        }
+      ]
+    },
+    {
+      "name": "no-index",
+      "files": []
+    },
+    {
+      "name": "an-index-only-below",
+      "files": [
+        {
+          "name": "parts/index.html",
+          "text": "x"
+        }
+      ]
+    },
+    {
+      "name": "an-empty-folder-beside",
+      "files": [
+        {
+          "name": "index.html",
+          "text": "<!doctype html><title>Mine</title>"
+        },
+        {
+          "name": "empty",
+          "folder": true
+        }
+      ]
+    },
+    {
+      "name": "an-empty-hidden-folder",
+      "files": [
+        {
+          "name": "index.html",
+          "text": "<!doctype html><title>Mine</title>"
+        },
+        {
+          "name": ".cache",
+          "folder": true
+        }
+      ]
+    },
+    {
+      "name": "a-hidden-file",
+      "files": [
+        {
+          "name": "index.html",
+          "text": "<!doctype html><title>Mine</title>"
+        },
+        {
+          "name": ".env",
+          "text": "secret"
+        }
+      ]
+    },
+    {
+      "name": "a-file-in-a-hidden-folder",
+      "files": [
+        {
+          "name": "index.html",
+          "text": "<!doctype html><title>Mine</title>"
+        },
+        {
+          "name": ".git/config.txt",
+          "text": "secret"
+        }
+      ]
+    },
+    {
+      "name": "a-hidden-file-below",
+      "files": [
+        {
+          "name": "index.html",
+          "text": "<!doctype html><title>Mine</title>"
+        },
+        {
+          "name": "parts/.hidden.js",
+          "text": "x"
+        }
+      ]
+    },
+    {
+      "name": "a-file-of-no-page",
+      "files": [
+        {
+          "name": "index.html",
+          "text": "<!doctype html><title>Mine</title>"
+        },
+        {
+          "name": "notes.docx",
+          "text": "x"
+        }
+      ]
+    },
+    {
+      "name": "a-name-without-a-dot",
+      "files": [
+        {
+          "name": "index.html",
+          "text": "<!doctype html><title>Mine</title>"
+        },
+        {
+          "name": "Makefile",
+          "text": "x"
+        }
+      ]
+    },
+    {
+      "name": "a-name-that-is-an-ending",
+      "files": [
+        {
+          "name": "index.html",
+          "text": "<!doctype html><title>Mine</title>"
+        },
+        {
+          "name": "html",
+          "text": "x"
+        }
+      ]
+    },
+    {
+      "name": "a-name-that-ends-in-a-dot",
+      "files": [
+        {
+          "name": "index.html",
+          "text": "<!doctype html><title>Mine</title>"
+        },
+        {
+          "name": "a.",
+          "text": "x"
+        }
+      ]
+    },
+    {
+      "name": "an-ending-in-capitals",
+      "files": [
+        {
+          "name": "index.html",
+          "text": "<!doctype html><title>Mine</title>"
+        },
+        {
+          "name": "Page.HTML",
+          "text": "x"
+        }
+      ]
+    },
+    {
+      "name": "the-view-of-the-application",
+      "files": [
+        {
+          "name": "index.html",
+          "text": "<!doctype html><title>Mine</title>"
+        },
+        {
+          "name": "app.json",
+          "text": "{}"
+        }
+      ]
+    },
+    {
+      "name": "the-person",
+      "files": [
+        {
+          "name": "index.html",
+          "text": "<!doctype html><title>Mine</title>"
+        },
+        {
+          "name": "person.json",
+          "text": "{}"
+        }
+      ]
+    },
+    {
+      "name": "a-view-below",
+      "files": [
+        {
+          "name": "index.html",
+          "text": "<!doctype html><title>Mine</title>"
+        },
+        {
+          "name": "parts/app.json",
+          "text": "{}"
+        }
+      ]
+    },
+    {
+      "name": "a-view-in-other-letters",
+      "files": [
+        {
+          "name": "index.html",
+          "text": "<!doctype html><title>Mine</title>"
+        },
+        {
+          "name": "App.json",
+          "text": "{}"
+        }
+      ]
+    },
+    {
+      "name": "a-link-out",
+      "files": [
+        {
+          "name": "index.html",
+          "text": "<!doctype html><title>Mine</title>"
+        },
+        {
+          "name": "words.txt",
+          "link": "../outside.txt"
+        }
+      ]
+    },
+    {
+      "name": "a-link-inside",
+      "files": [
+        {
+          "name": "index.html",
+          "text": "<!doctype html><title>Mine</title>"
+        },
+        {
+          "name": "copy.html",
+          "link": "index.html"
+        }
+      ]
+    },
+    {
+      "name": "a-link-to-a-folder",
+      "files": [
+        {
+          "name": "index.html",
+          "text": "<!doctype html><title>Mine</title>"
+        },
+        {
+          "name": "parts",
+          "link": "../elsewhere"
+        }
+      ]
+    },
+    {
+      "name": "a-broken-link",
+      "files": [
+        {
+          "name": "index.html",
+          "text": "<!doctype html><title>Mine</title>"
+        },
+        {
+          "name": "gone.js",
+          "link": "nothing.js"
+        }
+      ]
+    },
+    {
+      "name": "a-link-without-an-ending",
+      "files": [
+        {
+          "name": "index.html",
+          "text": "<!doctype html><title>Mine</title>"
+        },
+        {
+          "name": "README",
+          "link": "index.html"
+        }
+      ]
+    },
+    {
+      "name": "the-first-refused-by-name",
+      "files": [
+        {
+          "name": "index.html",
+          "text": "<!doctype html><title>Mine</title>"
+        },
+        {
+          "name": "b.docx",
+          "text": "x"
+        },
+        {
+          "name": "a.docx",
+          "text": "x"
+        }
+      ]
+    },
+    {
+      "name": "a-dot-before-a-slash",
+      "files": [
+        {
+          "name": "index.html",
+          "text": "<!doctype html><title>Mine</title>"
+        },
+        {
+          "name": "parts/a.docx",
+          "text": "x"
+        },
+        {
+          "name": "parts.docx",
+          "text": "x"
+        }
+      ]
+    },
+    {
+      "name": "a-hidden-name-before-a-letter",
+      "files": [
+        {
+          "name": "index.html",
+          "text": "<!doctype html><title>Mine</title>"
+        },
+        {
+          "name": "Makefile",
+          "text": "x"
+        },
+        {
+          "name": ".env",
+          "text": "x"
+        }
+      ]
+    },
+    {
+      "name": "a-link-before-a-file-of-no-page",
+      "files": [
+        {
+          "name": "index.html",
+          "text": "<!doctype html><title>Mine</title>"
+        },
+        {
+          "name": "z.docx",
+          "text": "x"
+        },
+        {
+          "name": "a.js",
+          "link": "../outside.txt"
+        }
+      ]
+    },
+    {
+      "name": "no-index-and-a-file-of-no-page",
+      "files": [
+        {
+          "name": "x.docx",
+          "text": "x"
+        }
+      ]
+    },
+    {
+      "name": "a-capital-before-a-small-letter",
+      "files": [
+        {
+          "name": "index.html",
+          "text": "<!doctype html><title>Mine</title>"
+        },
+        {
+          "name": "b.docx",
+          "text": "x"
+        },
+        {
+          "name": "B.docx",
+          "text": "x"
+        }
+      ]
+    },
+    {
+      "name": "a-folder-given-with-a-slash",
+      "given": "page/",
+      "files": [
+        {
+          "name": "index.html",
+          "text": "<!doctype html><title>Mine</title>"
+        },
+        {
+          "name": "b.docx",
+          "text": "x"
+        }
+      ]
+    },
+    {
+      "name": "a-folder-given-with-two-slashes",
+      "given": "page//",
+      "files": [
+        {
+          "name": "index.html",
+          "text": "<!doctype html><title>Mine</title>"
+        },
+        {
+          "name": "b.docx",
+          "text": "x"
+        }
+      ]
+    },
+    {
+      "name": "a-folder-given-through-slashes",
+      "given": "/page",
+      "files": [
+        {
+          "name": "index.html",
+          "text": "<!doctype html><title>Mine</title>"
+        },
+        {
+          "name": "b.docx",
+          "text": "x"
+        }
+      ]
+    },
+    {
+      "name": "a-file-for-a-folder",
+      "given": "page/index.html",
+      "files": [
+        {
+          "name": "index.html",
+          "text": "<!doctype html><title>Mine</title>"
+        }
+      ]
+    },
+    {
+      "name": "a-folder-that-is-not-there",
+      "given": "missing",
+      "files": [
+        {
+          "name": "index.html",
+          "text": "<!doctype html><title>Mine</title>"
+        }
+      ]
+    }
+  ]
+}

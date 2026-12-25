@@ -1,0 +1,56 @@
+{
+  "files" : {
+    "/ui/" : {
+      "sha256" : "b33b5a2df34ec74d06a98473a98e9abc0ef492ad40df452ab014249d36d6e3ad",
+      "type" : "text/html; charset=utf-8"
+    },
+    "/ui/data.json" : {
+      "sha256" : "44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a",
+      "type" : "application/json"
+    },
+    "/ui/f.ico" : {
+      "sha256" : "2d711642b726b04401627ca9fbac32f5c8530fb1903cc4db02258717921a4881",
+      "type" : "image/x-icon"
+    },
+    "/ui/icon.svg" : {
+      "sha256" : "d4dc56669143034f31aa309635d4113d9ad76a02b1739da22c965ed2049be9e6",
+      "type" : "image/svg+xml"
+    },
+    "/ui/letters.woff2" : {
+      "sha256" : "039058c6f2c0cb492c533b0a4d14ef77cc0f78abccced5287d84a1a2011cfb81",
+      "type" : "font/woff2"
+    },
+    "/ui/logo.PNG" : {
+      "sha256" : "4c4b6a3be1314ab86138bef4314dde022e600960d8689a2c8f8631802d20dab6",
+      "type" : "image/png"
+    },
+    "/ui/m.mjs" : {
+      "sha256" : "2d711642b726b04401627ca9fbac32f5c8530fb1903cc4db02258717921a4881",
+      "type" : "text/javascript; charset=utf-8"
+    },
+    "/ui/p.jpg" : {
+      "sha256" : "2d711642b726b04401627ca9fbac32f5c8530fb1903cc4db02258717921a4881",
+      "type" : "image/jpeg"
+    },
+    "/ui/parts/draw.js" : {
+      "sha256" : "2e29cd9a98755c46896f7a2d56524db2d6d96b248e36db46de14c30bf47c8d05",
+      "type" : "text/javascript; charset=utf-8"
+    },
+    "/ui/t.ttf" : {
+      "sha256" : "2d711642b726b04401627ca9fbac32f5c8530fb1903cc4db02258717921a4881",
+      "type" : "font/ttf"
+    },
+    "/ui/ui.css" : {
+      "sha256" : "48d24394dd48cb69a7b7b0ce8d02320dbd8b404e8ee4f422499a2671dcdac10e",
+      "type" : "text/css; charset=utf-8"
+    },
+    "/ui/w.webp" : {
+      "sha256" : "2d711642b726b04401627ca9fbac32f5c8530fb1903cc4db02258717921a4881",
+      "type" : "image/webp"
+    },
+    "/ui/words.txt" : {
+      "sha256" : "2d711642b726b04401627ca9fbac32f5c8530fb1903cc4db02258717921a4881",
+      "type" : "text/plain; charset=utf-8"
+    }
+  }
+}
