@@ -22,20 +22,26 @@ const cookieOfAnswer = (headers: Readonly<Record<string, string>>): string =>
 
 /** As ExpensesTest.aNameIsShownAsText of the Java build. */
 describe("inventedPersonsOf", () => {
-  it("shows a name as text and finds the person by it", () => {
+  it("shows a name as text and finds the person by it", async () => {
     const { signIn, start } = inventedPersonsOf(new Map([[NAME, new Set<string>()]]));
-    const withKey = cookieOfAnswer(signIn.answerOf(requestOf("GET", "/sign-in", keyOf(start))).headers);
+    const withKey = cookieOfAnswer(
+      (await signIn.answerOf(requestOf("GET", "/sign-in", keyOf(start)))).headers,
+    );
     const asked = requestOf("GET", "/sign-in", undefined, withKey);
-    assert.ok(signIn.answerOf(asked).html?.includes("<button>&lt;b>&quot;Zoë&quot; &amp; Co</button>"));
+    assert.ok(
+      (await signIn.answerOf(asked)).html?.includes("<button>&lt;b>&quot;Zoë&quot; &amp; Co</button>"),
+    );
     assert.equal(signIn.personOf(asked), undefined);
     const query = `${keyOf(start)}&person=${encodeURIComponent(NAME)}`;
-    const chosen = cookieOfAnswer(signIn.answerOf(requestOf("POST", "/sign-in", query)).headers);
+    const chosen = cookieOfAnswer((await signIn.answerOf(requestOf("POST", "/sign-in", query))).headers);
     assert.equal(signIn.personOf(requestOf("GET", "/", undefined, chosen))?.name, NAME);
   });
 
-  it("refuses a cookie that is not encoded as a URL", () => {
+  it("refuses a cookie that is not encoded as a URL", async () => {
     const { signIn, start } = inventedPersonsOf(new Map([["Lea", new Set(["LEAD"])]]));
-    const withKey = cookieOfAnswer(signIn.answerOf(requestOf("GET", "/sign-in", keyOf(start))).headers);
+    const withKey = cookieOfAnswer(
+      (await signIn.answerOf(requestOf("GET", "/sign-in", keyOf(start)))).headers,
+    );
     const broken = `${withKey.split("=")[0]}=%zz`;
     assert.throws(
       () => signIn.personOf(requestOf("GET", "/", undefined, broken)),

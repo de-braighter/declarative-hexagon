@@ -27,7 +27,11 @@ const isBlank = (text: string): boolean =>
  * The database that the environment names, or the one in memory, with the Java build's words for an address it
  * refuses. A file of H2 is refused too, since H2 has no driver for Node.js. No message repeats the address.
  */
-export const databaseOf = (environment: Readonly<Record<string, string | undefined>>): Database => {
+/** @param signsIn whether real persons use the application. Nobody should lose their data by an oversight */
+export const databaseOf = (
+  environment: Readonly<Record<string, string | undefined>>,
+  signsIn = false,
+): Database => {
   const address = environment[DatabaseVariable.address] ?? "";
   if (isBlank(address)) {
     if (
@@ -35,6 +39,11 @@ export const databaseOf = (environment: Readonly<Record<string, string | undefin
       environment[DatabaseVariable.password] !== undefined
     ) {
       throw new Error(`There are settings for a database, but ${DatabaseVariable.address} is missing`);
+    }
+    if (signsIn) {
+      throw new Error(
+        `Persons sign in, but nothing says where their data goes. Name a database in ${DatabaseVariable.address}, or write ${DatabaseVariable.address}=${MEMORY_WORD} if it may be lost`,
+      );
     }
     return { kind: DatabaseKind.memory };
   }

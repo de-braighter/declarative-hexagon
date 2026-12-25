@@ -5,7 +5,7 @@ A database that one build made must start the other build, and a build must refu
 
 `cases.json` names each case, the weave file it starts, from the root of the repository, the statements of SQL that run before the start, and its steps in order. `javaCommit` names the commit of the Java build the answers were taken from.
 `answers/<name>.json` holds the answer of the start first, then one answer for each step.
-`addresses.json` holds what each build makes of the environment's `DATABASE_URL`, `DATABASE_USER` and `DATABASE_PASSWORD`, without a database: the kind of the database and, for PostgreSQL, the host, port, database, schema, sslmode and user that the driver connects with, or the words of the refusal.
+`addresses.json` holds what each build makes of the environment's `DATABASE_URL`, `DATABASE_USER` and `DATABASE_PASSWORD`, without a database: the kind of the database and, for PostgreSQL, the host, port, database, schema, sslmode and user that the driver connects with, or the words of the refusal. A case with `"signsIn": true` asks it for an application whose persons sign in at a provider, which must name where their data goes.
 
 ## The form of a case
 

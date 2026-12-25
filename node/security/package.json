@@ -1,0 +1,15 @@
+{
+  "name": "@de-braighter/hexagon-security",
+  "private": true,
+  "description": "Signs persons in at a provider of OpenID Connect, as Java's module security does.",
+  "license": "Apache-2.0",
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "dependencies": {
+    "@de-braighter/hexagon-flow": "*",
+    "@de-braighter/hexagon-rest": "*",
+    "jose": "6.3.1"
+  }
+}

@@ -52,7 +52,7 @@ const answerOf = async (
   try {
     checkOrigin(request, signIn);
     if (signIn?.paths.has(request.path)) {
-      return signInAnswerOf(signIn, request);
+      return await signInAnswerOf(signIn, request);
     }
     return await answerAt(served, "", outside, request, signIn);
   } catch (error) {
@@ -65,8 +65,8 @@ const answerOf = async (
   }
 };
 
-const signInAnswerOf = (signIn: SignIn, request: Request): Answer => {
-  const answer = signIn.answerOf(request);
+const signInAnswerOf = async (signIn: SignIn, request: Request): Promise<Answer> => {
+  const answer = await signIn.answerOf(request);
   const page = answer.html === undefined ? {} : { body: answer.html };
   return { status: answer.status, contentType: SIGN_IN_PAGE, headers: answer.headers, ...page };
 };

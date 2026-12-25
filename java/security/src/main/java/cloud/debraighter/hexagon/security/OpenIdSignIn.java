@@ -2,19 +2,20 @@ package cloud.debraighter.hexagon.security;
 
 import cloud.debraighter.hexagon.Person;
 import cloud.debraighter.hexagon.SignIn;
+import com.nimbusds.common.contenttype.ContentType;
 import com.nimbusds.jose.JOSEException;
 import com.nimbusds.jose.JWSAlgorithm;
 import com.nimbusds.jose.jwk.source.JWKSourceBuilder;
 import com.nimbusds.jose.proc.BadJOSEException;
-import com.nimbusds.jose.proc.JWSVerificationKeySelector;
 import com.nimbusds.jose.proc.SecurityContext;
 import com.nimbusds.jose.util.DefaultResourceRetriever;
 import com.nimbusds.jose.util.Resource;
+import com.nimbusds.jwt.JWT;
+import com.nimbusds.jwt.SignedJWT;
 import com.nimbusds.oauth2.sdk.AuthorizationCode;
 import com.nimbusds.oauth2.sdk.AuthorizationCodeGrant;
 import com.nimbusds.oauth2.sdk.GeneralException;
-import com.nimbusds.oauth2.sdk.ResponseType;
-import com.nimbusds.oauth2.sdk.Scope;
+import com.nimbusds.oauth2.sdk.ParseException;
 import com.nimbusds.oauth2.sdk.TokenRequest;
 import com.nimbusds.oauth2.sdk.auth.ClientAuthentication;
 import com.nimbusds.oauth2.sdk.auth.ClientAuthenticationMethod;
@@ -22,20 +23,19 @@ import com.nimbusds.oauth2.sdk.auth.ClientSecretBasic;
 import com.nimbusds.oauth2.sdk.auth.ClientSecretPost;
 import com.nimbusds.oauth2.sdk.auth.Secret;
 import com.nimbusds.oauth2.sdk.http.HTTPRequest;
+import com.nimbusds.oauth2.sdk.http.HTTPResponse;
 import com.nimbusds.oauth2.sdk.id.ClientID;
 import com.nimbusds.oauth2.sdk.id.Issuer;
 import com.nimbusds.oauth2.sdk.id.State;
+import com.nimbusds.oauth2.sdk.pkce.CodeChallenge;
 import com.nimbusds.oauth2.sdk.pkce.CodeChallengeMethod;
 import com.nimbusds.oauth2.sdk.pkce.CodeVerifier;
 import com.nimbusds.openid.connect.sdk.AuthenticationErrorResponse;
-import com.nimbusds.openid.connect.sdk.AuthenticationRequest;
 import com.nimbusds.openid.connect.sdk.AuthenticationResponse;
 import com.nimbusds.openid.connect.sdk.AuthenticationResponseParser;
-import com.nimbusds.openid.connect.sdk.LogoutRequest;
 import com.nimbusds.openid.connect.sdk.Nonce;
 import com.nimbusds.openid.connect.sdk.OIDCTokenResponse;
 import com.nimbusds.openid.connect.sdk.claims.IDTokenClaimsSet;
-import com.nimbusds.openid.connect.sdk.op.OIDCProviderMetadata;
 import com.nimbusds.openid.connect.sdk.validators.IDTokenValidator;
 import java.io.IOException;
 import java.net.URI;
@@ -45,6 +45,7 @@ import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
+import net.minidev.json.JSONObject;
 
 /**
  * Signs persons in at a provider of OpenID Connect, by the authorization code flow with PKCE. The browser
@@ -86,7 +87,7 @@ public final class OpenIdSignIn implements SignIn {
   }
 
   private final Provider provider;
-  private final OIDCProviderMetadata metadata;
+  private final ProviderDocument metadata;
   private final ClientAuthentication authentication;
   private final IDTokenValidator validator;
   private final AccessTokens tokens;
@@ -107,36 +108,36 @@ public final class OpenIdSignIn implements SignIn {
   OpenIdSignIn(Provider provider, Clock clock) throws IOException {
     this.provider = provider;
     try {
-      metadata = OIDCProviderMetadata.resolve(new Issuer(provider.issuer()), TIMEOUT, TIMEOUT);
+      metadata = ProviderDocument.read(provider.issuer().toString(), TIMEOUT);
     } catch (GeneralException | IOException e) {
       throw new IOException("The provider " + provider.issuer() + " does not answer as one of OpenID Connect: " + e.getMessage(), e);
     }
     try {
-      Provider.encrypted("its authorization_endpoint", metadata.getAuthorizationEndpointURI());
-      Provider.encrypted("its token_endpoint", metadata.getTokenEndpointURI());
-      Provider.encrypted("its jwks_uri", metadata.getJWKSetURI());
-      if (metadata.getEndSessionEndpointURI() != null) {
-        Provider.encrypted("its end_session_endpoint", metadata.getEndSessionEndpointURI());
+      Provider.encrypted("its authorization_endpoint", metadata.authorization());
+      Provider.encrypted("its token_endpoint", metadata.token());
+      Provider.encrypted("its jwks_uri", metadata.keys());
+      if (metadata.endSession() != null) {
+        Provider.encrypted("its end_session_endpoint", metadata.endSession());
       }
     } catch (IllegalArgumentException e) {
       throw new IOException("The provider " + provider.issuer() + " cannot be used: " + e.getMessage(), e);
     }
     Set<JWSAlgorithm> offered = new HashSet<>(SIGNATURES);
-    if (metadata.getIDTokenJWSAlgs() != null) offered.retainAll(metadata.getIDTokenJWSAlgs());
+    if (metadata.signatures() != null) offered.removeIf(signature -> !metadata.signatures().contains(signature.getName()));
     if (offered.isEmpty()) throw new IOException("The provider " + provider.issuer() + " offers no signature with a key of its own");
     var reader = new DefaultResourceRetriever(TIMEOUT, TIMEOUT, MAX_KEYS);
-    var keys = JWKSourceBuilder.<SecurityContext>create(metadata.getJWKSetURI().toURL(), address -> {
+    var keys = JWKSourceBuilder.<SecurityContext>create(metadata.keys().toURL(), address -> {
       keysAreKnown = false;
       Resource read = reader.retrieveResource(address);
       keysAreKnown = true;
       return read;
     }).build();
-    tokens = new AccessTokens(metadata.getIssuer().getValue(), SIGNATURES, keys, () -> keysAreKnown, clock);
+    tokens = new AccessTokens(metadata.issuer(), SIGNATURES, keys, () -> keysAreKnown, clock);
     ClientID client = new ClientID(provider.client());
-    validator = new IDTokenValidator(metadata.getIssuer(), client, new JWSVerificationKeySelector<>(offered, keys), null);
-    List<ClientAuthenticationMethod> methods = metadata.getTokenEndpointAuthMethods();
+    validator = new IDTokenValidator(new Issuer(metadata.issuer()), client, new StrongKeys(offered, keys), null);
+    List<String> methods = metadata.methods();
     Secret secret = new Secret(provider.secret());
-    authentication = methods == null || methods.contains(ClientAuthenticationMethod.CLIENT_SECRET_BASIC)
+    authentication = methods == null || methods.contains(ClientAuthenticationMethod.CLIENT_SECRET_BASIC.getValue())
         ? new ClientSecretBasic(client, secret) : new ClientSecretPost(client, secret);
     started = new Sealed(clock, TO_SIGN_IN);
     used = new Store<>(clock, TO_SIGN_IN, TO_SIGN_IN, MAX_USED);
@@ -171,7 +172,7 @@ public final class OpenIdSignIn implements SignIn {
 
   @Override
   public String issuer() {
-    return metadata.getIssuer().getValue();
+    return metadata.issuer();
   }
 
   @Override
@@ -187,10 +188,8 @@ public final class OpenIdSignIn implements SignIn {
 
   private Answer start(Request request) {
     Started mine = new Started(new State(), new Nonce(), new CodeVerifier(), request.back());
-    URI there = new AuthenticationRequest.Builder(
-        ResponseType.CODE, new Scope("openid", "profile"), new ClientID(provider.client()), callback)
-        .endpointURI(metadata.getAuthorizationEndpointURI()).state(mine.state()).nonce(mine.nonce())
-        .codeChallenge(mine.verifier(), CodeChallengeMethod.S256).build().toURI();
+    URI there = ProviderAddress.of(metadata.authorization(), ProviderAddress.signIn(provider.client(), callback,
+        mine.state().getValue(), mine.nonce().getValue(), CodeChallenge.compute(CodeChallengeMethod.S256, mine.verifier()).getValue()));
     return new Answer(303, Map.of("Location", there.toString(), "Cache-Control", "no-store",
         "Set-Cookie", cookie(startCookie, started.seal(mine.text()), "; Max-Age=" + TO_SIGN_IN.toSeconds())), null);
   }
@@ -205,8 +204,8 @@ public final class OpenIdSignIn implements SignIn {
       if (!mine.state().equals(response.getState())) {
         return failed(400, "This sign-in was started elsewhere.", "wrong state");
       }
-      if (response.getIssuer() != null ? !response.getIssuer().equals(metadata.getIssuer())
-          : metadata.supportsAuthorizationResponseIssuerParam()) {
+      if (response.getIssuer() != null ? !response.getIssuer().getValue().equals(metadata.issuer())
+          : metadata.namesItself()) {
         return failed(400, "This answer comes from another provider.", "wrong issuer");
       }
       if (response instanceof AuthenticationErrorResponse error) {
@@ -234,19 +233,55 @@ public final class OpenIdSignIn implements SignIn {
   /** Changes the code for an ID token and checks it. Null if the provider refuses. */
   private Known known(AuthorizationCode code, Started mine)
       throws IOException, GeneralException, BadJOSEException, JOSEException {
-    HTTPRequest request = new TokenRequest.Builder(metadata.getTokenEndpointURI(), authentication,
+    HTTPRequest request = new TokenRequest.Builder(metadata.token(), authentication,
         new AuthorizationCodeGrant(code, callback, mine.verifier())).build().toHTTPRequest();
     request.setConnectTimeout(TIMEOUT);
     request.setReadTimeout(TIMEOUT);
     var response = request.send();
     if (!response.indicatesSuccess()) return null;
-    var token = OIDCTokenResponse.parse(response).getOIDCTokens().getIDToken();
+    var token = OIDCTokenResponse.parse(strictlyRead(response)).getOIDCTokens().getIDToken();
     if (token == null) return null;
+    refuseSpecialHeader(token);
     IDTokenClaimsSet claims = validator.validate(token, mine.nonce());
     if (claims.getAuthorizedParty() != null && !claims.getAuthorizedParty().getValue().equals(provider.client())) {
       throw new BadJOSEException("The token was made for another application");
     }
     return known(claims.toJSONObject());
+  }
+
+  /**
+   * Refuses a signed token whose header names critical members or an unencoded payload. No provider of OpenID
+   * Connect needs them, and Nimbus and the Node.js build's jose would each judge them by rules of their own.
+   */
+  private static void refuseSpecialHeader(JWT token) throws ParseException {
+    if (!(token instanceof SignedJWT signed)) return;
+    Map<String, Object> header;
+    try {
+      header = com.nimbusds.jose.util.JSONObjectUtils.parse(signed.getHeader().getParsedBase64URL().decodeToString());
+    } catch (java.text.ParseException e) {
+      throw new ParseException(e.getMessage(), e);
+    }
+    if (header.containsKey("crit") || header.containsKey("b64")) {
+      throw new ParseException("The header of the ID token names crit or b64, which a sign-in does not take");
+    }
+  }
+
+  /**
+   * The answer of the token endpoint, read as strict JSON, as Nimbus reads a token: a member twice or a sign after
+   * the object refuses it. Nimbus's own reading of an answer would take a number with a sign of control after it.
+   */
+  private static JSONObject strictlyRead(HTTPResponse response) throws ParseException {
+    response.ensureStatusCode(HTTPResponse.SC_OK);
+    response.ensureEntityContentType(ContentType.APPLICATION_JSON, "json");
+    Map<String, Object> members;
+    try {
+      members = com.nimbusds.jose.util.JSONObjectUtils.parse(response.getBody());
+    } catch (java.text.ParseException e) {
+      throw new ParseException(e.getMessage(), e);
+    }
+    // Gson answers the text null with no object at all.
+    if (members == null) throw new ParseException("Invalid JSON object");
+    return new JSONObject(members);
   }
 
   private Known known(Map<String, Object> claims) {
@@ -276,9 +311,9 @@ public final class OpenIdSignIn implements SignIn {
   /** Ends the session here and at the provider. Otherwise the next one at this browser would be the same person again. */
   private Answer leave(Request request) {
     sessions.take(request.cookie(sessionCookie));
-    URI end = metadata.getEndSessionEndpointURI();
-    String to = end == null ? "/ui/" : new LogoutRequest(
-        end, null, null, new ClientID(provider.client()), provider.address().resolve("/ui/"), null, null).toURI().toString();
+    URI end = metadata.endSession();
+    String to = end == null ? "/ui/"
+        : ProviderAddress.of(end, ProviderAddress.leave(provider.client(), provider.address().resolve("/ui/"))).toString();
     return new Answer(204, Map.of("Location", to, "Cache-Control", "no-store",
         "Set-Cookie", cookie(sessionCookie, "", "; Max-Age=0")), null);
   }
