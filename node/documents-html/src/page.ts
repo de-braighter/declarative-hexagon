@@ -1,6 +1,6 @@
 // The page of a document: one text that holds its sheet and its pictures, with no script and no
 // address outside itself, so it can be opened, served, mailed and printed as it is.
-import type { Block, DocumentModel, Theme } from "@de-braighter/hexagon-documents";
+import { type Block, type DocumentModel, refuseTooDeep, type Theme } from "@de-braighter/hexagon-documents";
 import { blocksOf } from "./blocks.ts";
 import { markupTextOf } from "./escape.ts";
 import { sheetOf } from "./sheet.ts";
@@ -10,6 +10,12 @@ import { sheetOf } from "./sheet.ts";
  * It is a second wall behind the escaping, so that a fault there runs no script and calls no address.
  */
 const POLICY = "default-src 'none'; style-src 'unsafe-inline'; img-src data:";
+
+/**
+ * How deep the objects and lists of a model may lie in one another. A definition of the deepest
+ * rows that a build takes stays below it, and no runtime reaches the end of its stack before it.
+ */
+const MOST_NESTED = 500;
 
 /** A header or a footer; a band without a block leaves no element. */
 function bandOf(tag: "header" | "footer", blocks: readonly Block[], theme: Theme): string[] {
@@ -22,6 +28,7 @@ function bandOf(tag: "header" | "footer", blocks: readonly Block[], theme: Theme
  * digits, is refused.
  */
 export function renderHtml(document: DocumentModel): string {
+  refuseTooDeep(document, "the model of a document", MOST_NESTED);
   const lines = [
     "<!doctype html>",
     `<html lang="${markupTextOf(document.theme.locale)}">`,

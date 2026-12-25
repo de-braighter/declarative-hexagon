@@ -72,7 +72,7 @@ final class Values {
   }
 
   /** The day as the text writes it. A day that no calendar holds is refused. */
-  private static LocalDate day(String text) {
+  static LocalDate day(String text) {
     java.util.regex.Matcher day = DAY.matcher(text);
     try {
       if (day.matches() && Integer.parseInt(day.group(1)) >= FIRST_YEAR) {
@@ -216,10 +216,15 @@ final class Values {
    * where it is first met: a value that holds one twice, or itself, costs no more and is not refused for that.
    */
   static void refuseTooDeep(Object value, String what) {
+    refuseTooDeep(value, what, MOST_NESTED);
+  }
+
+  /** The same with a depth of its own, for a value such as a model, which lies deeper than its definition. */
+  static void refuseTooDeep(Object value, String what, int mostNested) {
     Set<Object> met = Collections.newSetFromMap(new IdentityHashMap<>());
     List<Object> level = newContainers(List.of(value == null ? "" : value), met);
     for (int depth = 1; !level.isEmpty(); depth++) {
-      if (depth > MOST_NESTED) throw new IllegalArgumentException(what + ": nested too deep");
+      if (depth > mostNested) throw new IllegalArgumentException(what + ": nested too deep");
       List<Object> members = new ArrayList<>();
       for (Object container : level) members.addAll(container instanceof Map<?, ?> map ? map.values() : (List<?>) container);
       level = newContainers(members, met);

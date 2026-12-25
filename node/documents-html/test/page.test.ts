@@ -38,8 +38,8 @@ describe("the shared cases of a model made by hand", () => {
 
   it("hold pages and refusals, and every page holds only its own markup", () => {
     const pages = cases().flatMap((one) => ("html" in one ? [one.html] : []));
-    assert.equal(cases().length, 45);
-    assert.equal(pages.length, 15);
+    assert.equal(cases().length, 59);
+    assert.equal(pages.length, 24);
     pages.forEach(assertOwnMarkup);
   });
 });

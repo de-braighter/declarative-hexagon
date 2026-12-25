@@ -27,7 +27,7 @@ const HEADING_LEVELS = [1, 2, 3, 4, 5, 6] as const;
 
 function paperOf(page: Page): { name: string; width: number } {
   const paper = chosenOf(PAPER_MILLIMETRES, page.size, "the size of the page");
-  return { name: PAPER_NAMES[page.size], width: page.landscape ? paper.height : paper.width };
+  return { name: PAPER_NAMES[page.size], width: page.landscape === true ? paper.height : paper.width };
 }
 
 const marginOf = (page: Page, side: keyof Page["margin"]): string =>
@@ -38,7 +38,7 @@ function pageRulesOf(page: Page): string {
   const paper = paperOf(page);
   const margins = `${marginOf(page, "top")} ${marginOf(page, "right")} ${marginOf(page, "bottom")} ${marginOf(page, "left")}`;
   return [
-    `@page{size:${paper.name} ${page.landscape ? "landscape" : "portrait"};margin:${margins}}`,
+    `@page{size:${paper.name} ${page.landscape === true ? "landscape" : "portrait"};margin:${margins}}`,
     `body{box-sizing:border-box;max-width:${lengthOf(paper.width, "mm", "the width of the paper")};margin:0 auto;padding:${margins}}`,
     "@media print{body{max-width:none;padding:0}}",
   ].join("\n");
@@ -48,6 +48,9 @@ const headingRuleOf = (level: number): string =>
   `h${level}{font-size:${Math.round(headingScaleOf(level) * PERCENT)}%}`;
 
 function blockRulesOf(theme: Theme): string {
+  if (typeof theme.color !== "string") {
+    throw new Error("the colour of the theme must be a text");
+  }
   const color = hexColorOf(theme.color);
   const font = `${lengthOf(theme.size, "pt", "the size of the theme")}/1.3 ${sheetTextOf(theme.font)},sans-serif`;
   return [

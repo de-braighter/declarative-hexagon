@@ -9,10 +9,18 @@ import java.util.stream.Collectors;
 final class HtmlTables {
   private HtmlTables() {}
 
-  /** What a cell of the model shows, in the words and signs of the theme. */
+  /**
+   * What a cell of the model shows, in the words and signs of the theme. The cell is written as the model holds it and
+   * not built anew, so a value that no build answers, such as an amount that is not rounded, shows as it is. A day
+   * is the one value that JSON holds in another form: the text of a cell of the format date.
+   */
   private static String shown(Object cell, Map<String, Object> theme) {
     Map<String, Object> held = HtmlText.object(cell);
-    return HtmlText.markup(Values.shown(Values.cell(held.get("value"), (String) held.get("format")), theme));
+    String format = String.valueOf(held.get("format"));
+    Object value = held.get("value");
+    if (value instanceof String day && format.equals("date")) value = Values.day(day);
+    if (value instanceof Number number) value = number.doubleValue();
+    return HtmlText.markup(Values.shown(new Values.Cell(value, format), theme));
   }
 
   static String fields(Map<String, Object> fields, Map<String, Object> theme) {
@@ -63,7 +71,7 @@ final class HtmlTables {
   static String table(Map<String, Object> table, Map<String, Object> theme) {
     List<Object> columns = HtmlText.list(table.get("columns"));
     List<String> parts = new ArrayList<>(List.of(head(columns), body(columns, HtmlText.list(table.get("rows")), theme)));
-    if (table.get("totals") != null) parts.add(foot(table, columns, HtmlText.list(table.get("totals")), theme));
+    if (table.containsKey("totals")) parts.add(foot(table, columns, HtmlText.list(table.get("totals")), theme));
     return "<table class=\"data\">\n" + String.join("\n", parts) + "\n</table>";
   }
 }

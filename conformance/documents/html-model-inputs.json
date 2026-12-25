@@ -827,6 +827,345 @@
      ]
     }
    ]
+  },
+  {
+   "name": "cell-money-not-rounded",
+   "blocks": [
+    {
+     "kind": "fields",
+     "rows": [
+      {
+       "label": "k",
+       "cell": {
+        "value": -0.004,
+        "format": "money"
+       }
+      }
+     ]
+    },
+    {
+     "kind": "fields",
+     "rows": [
+      {
+       "label": "k",
+       "cell": {
+        "value": 1.005,
+        "format": "money"
+       }
+      }
+     ]
+    },
+    {
+     "kind": "table",
+     "columns": [
+      {
+       "label": "a",
+       "numeric": true,
+       "weight": 1
+      }
+     ],
+     "rows": [
+      [
+       {
+        "value": 2.675,
+        "format": "money"
+       }
+      ]
+     ],
+     "totals": [
+      {
+       "value": -0.004,
+       "format": "money"
+      }
+     ],
+     "totalLabel": "Total"
+    }
+   ]
+  },
+  {
+   "name": "cell-text-in-a-numeric-format",
+   "blocks": [
+    {
+     "kind": "fields",
+     "rows": [
+      {
+       "label": "k",
+       "cell": {
+        "value": "x",
+        "format": "number"
+       }
+      }
+     ]
+    },
+    {
+     "kind": "fields",
+     "rows": [
+      {
+       "label": "k",
+       "cell": {
+        "value": "x",
+        "format": "money"
+       }
+      }
+     ]
+    },
+    {
+     "kind": "fields",
+     "rows": [
+      {
+       "label": "k",
+       "cell": {
+        "value": "x",
+        "format": "percent"
+       }
+      }
+     ]
+    },
+    {
+     "kind": "fields",
+     "rows": [
+      {
+       "label": "k",
+       "cell": {
+        "value": "x",
+        "format": "int"
+       }
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "name": "cell-yes-in-a-numeric-format",
+   "blocks": [
+    {
+     "kind": "fields",
+     "rows": [
+      {
+       "label": "k",
+       "cell": {
+        "value": true,
+        "format": "money"
+       }
+      }
+     ]
+    },
+    {
+     "kind": "fields",
+     "rows": [
+      {
+       "label": "k",
+       "cell": {
+        "value": false,
+        "format": "date"
+       }
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "name": "cell-number-in-the-format-date",
+   "blocks": [
+    {
+     "kind": "fields",
+     "rows": [
+      {
+       "label": "k",
+       "cell": {
+        "value": 1234.565,
+        "format": "date"
+       }
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "name": "cell-format-is-no-text",
+   "blocks": [
+    {
+     "kind": "fields",
+     "rows": [
+      {
+       "label": "k",
+       "cell": {
+        "value": 1,
+        "format": 5
+       }
+      }
+     ]
+    },
+    {
+     "kind": "fields",
+     "rows": [
+      {
+       "label": "k",
+       "cell": {
+        "value": "t",
+        "format": true
+       }
+      }
+     ]
+    },
+    {
+     "kind": "fields",
+     "rows": [
+      {
+       "label": "k",
+       "cell": {
+        "value": 2.5,
+        "format": "unknown"
+       }
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "name": "align-null",
+   "blocks": [
+    {
+     "kind": "paragraph",
+     "runs": [
+      {
+       "text": "x"
+      }
+     ],
+     "align": null
+    }
+   ]
+  },
+  {
+   "name": "run-page-null",
+   "blocks": [
+    {
+     "kind": "paragraph",
+     "runs": [
+      {
+       "text": "T",
+       "page": null
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "name": "list-ordered-is-a-number",
+   "blocks": [
+    {
+     "kind": "list",
+     "ordered": 1,
+     "items": [
+      [
+       {
+        "text": "a"
+       }
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "name": "page-landscape-is-a-text",
+   "page": {
+    "landscape": "yes"
+   }
+  },
+  {
+   "name": "kind-a-number",
+   "blocks": [
+    {
+     "kind": 1
+    }
+   ]
+  },
+  {
+   "name": "kind-missing",
+   "blocks": [
+    {
+     "runs": []
+    }
+   ]
+  },
+  {
+   "name": "colour-a-number",
+   "theme": {
+    "color": 123456
+   }
+  },
+  {
+   "name": "colour-null",
+   "theme": {
+    "color": null
+   }
+  },
+  {
+   "name": "totals-shorter-and-longer-than-the-columns",
+   "blocks": [
+    {
+     "kind": "table",
+     "columns": [
+      {
+       "label": "a",
+       "numeric": false,
+       "weight": 1
+      },
+      {
+       "label": "b",
+       "numeric": true,
+       "weight": 1
+      }
+     ],
+     "rows": [
+      [
+       {
+        "value": "r",
+        "format": "text"
+       },
+       {
+        "value": 1,
+        "format": "int"
+       },
+       {
+        "value": "more",
+        "format": "text"
+       }
+      ]
+     ],
+     "totals": [
+      {
+       "value": "t",
+       "format": "text"
+      }
+     ],
+     "totalLabel": "Sum"
+    },
+    {
+     "kind": "table",
+     "columns": [
+      {
+       "label": "a",
+       "numeric": false,
+       "weight": 1
+      }
+     ],
+     "rows": [
+      []
+     ],
+     "totals": [
+      {
+       "value": "t",
+       "format": "text"
+      },
+      {
+       "value": 2,
+       "format": "int"
+      }
+     ],
+     "totalLabel": "Sum"
+    }
+   ]
   }
  ]
 }

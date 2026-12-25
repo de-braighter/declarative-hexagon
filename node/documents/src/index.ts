@@ -21,4 +21,5 @@ export {
 } from "./measures.ts";
 export type * from "./model.ts";
 export { Align, BlockKind, Format, ImageType, PageMark, PageSize } from "./model.ts";
+export { refuseTooDeep } from "./record.ts";
 export { Kind, readShape, type Shape } from "./shape.ts";

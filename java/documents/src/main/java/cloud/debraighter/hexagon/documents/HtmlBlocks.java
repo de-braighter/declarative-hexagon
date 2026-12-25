@@ -22,13 +22,13 @@ final class HtmlBlocks {
   /** A closed table in the order it is written in, which a refusal names its keys in. */
   private static Map<String, String> table(String... pairs) {
     Map<String, String> table = new LinkedHashMap<>();
-    for (int at = 0; at < pairs.length; at += 2) table.put(pairs[at], pairs[at + 1]);
+    for (int index = 0; index < pairs.length; index += 2) table.put(pairs[index], pairs[index + 1]);
     return table;
   }
 
   private static String run(Object given) {
     Map<String, Object> run = HtmlText.object(given);
-    String text = HtmlText.markup(run.get("page") == null ? run.get("text") : ONLY_PAGE);
+    String text = HtmlText.markup(run.containsKey("page") ? ONLY_PAGE : run.get("text"));
     String emphasised = Boolean.TRUE.equals(run.get("italic")) ? "<i>" + text + "</i>" : text;
     return Boolean.TRUE.equals(run.get("bold")) ? "<b>" + emphasised + "</b>" : emphasised;
   }
@@ -39,7 +39,7 @@ final class HtmlBlocks {
 
   /** The class of an alignment. It comes from a closed table, so no value of a model reaches the page. */
   private static String alignClass(Map<String, Object> block) {
-    return block.get("align") == null ? "" : HtmlText.chosen(ALIGN_CLASSES, block.get("align"), "the alignment of a block");
+    return !block.containsKey("align") ? "" : HtmlText.chosen(ALIGN_CLASSES, block.get("align"), "the alignment of a block");
   }
 
   /** The bytes of a picture as the text of base64 that the model holds them in, read and written anew, so no other text passes. */
@@ -87,7 +87,8 @@ final class HtmlBlocks {
 
   private static String block(Object given, Map<String, Object> theme) {
     Map<String, Object> block = HtmlText.object(given);
-    return switch (String.valueOf(block.get("kind"))) {
+    if (!(block.get("kind") instanceof String kind)) throw new IllegalArgumentException("a block of a page must name its kind");
+    return switch (kind) {
       case "heading" -> heading(block);
       case "paragraph" -> "<p" + alignClass(block) + ">" + runs(block.get("runs")) + "</p>";
       case "image" -> picture(block);
@@ -96,7 +97,7 @@ final class HtmlBlocks {
       case "fields" -> HtmlTables.fields(block, theme);
       case "table" -> HtmlTables.table(block, theme);
       case "pagebreak" -> "<div class=\"page-break\"></div>";
-      default -> throw new IllegalArgumentException("a page knows no block of the kind \"" + block.get("kind") + "\"");
+      default -> throw new IllegalArgumentException("a page knows no block of the kind \"" + kind + "\"");
     };
   }
 

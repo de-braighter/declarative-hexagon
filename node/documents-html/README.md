@@ -29,6 +29,9 @@ The package has no dependency but the model. Its sources name no global of Node.
 - Several spaces in a row show as one, and spaces at the start of a line are dropped, as a browser does.
 - The bytes of a picture must be a `Uint8Array`. A model read from JSON holds them as text and is refused until they are read back.
 - No test opens a page in more than one browser. The look was checked by eye in Chromium, for the two examples.
+- A cell is written as the model holds it and not built anew: an amount that is not rounded shows rounded, and a text under a numeric format shows as the text.
+- A model whose objects and lists lie more than 500 deep in one another is refused.
+- A model that has not the form of `schema/document-model.schema.json`, such as one without a title, is refused by the words of the runtime, not by words of this package. Java refuses it by words of its own.
 - The build in Java writes the same page with `HtmlPage.of(model)`. It reads a model as JSON holds it, with the bytes of a picture in base64 and a day as its text, where this package reads the model in memory; so the shared cases of a model made by hand hold neither.
 
 ```bash

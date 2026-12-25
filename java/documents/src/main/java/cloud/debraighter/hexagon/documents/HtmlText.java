@@ -23,7 +23,7 @@ final class HtmlText {
   static String markup(Object value) {
     if (!(value instanceof String text)) throw new IllegalArgumentException(NO_MODEL);
     StringBuilder markup = new StringBuilder(text.length());
-    for (int at = 0; at < text.length(); at++) markup.append(markupSign(text.charAt(at)));
+    for (int index = 0; index < text.length(); index++) markup.append(markupSign(text.charAt(index)));
     return markup.toString();
   }
 
@@ -71,8 +71,9 @@ final class HtmlText {
 
   /** The colour as six hexadecimal digits; a sheet takes no other form from a theme. */
   static String hexColor(Object color) {
-    Matcher digits = HEX_COLOR.matcher(String.valueOf(color));
-    if (!(color instanceof String) || !digits.matches()) {
+    if (!(color instanceof String text)) throw new IllegalArgumentException("the colour of the theme must be a text");
+    Matcher digits = HEX_COLOR.matcher(text);
+    if (!digits.matches()) {
       throw new IllegalArgumentException("the colour \"" + color + "\" of the theme is not six hexadecimal digits, such as 1F3A5F");
     }
     return digits.group(1);

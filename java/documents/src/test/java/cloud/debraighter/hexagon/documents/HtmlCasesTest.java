@@ -2,6 +2,7 @@ package cloud.debraighter.hexagon.documents;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import com.fasterxml.jackson.core.type.TypeReference;
 import com.fasterxml.jackson.databind.ObjectMapper;
@@ -28,7 +29,7 @@ class HtmlCasesTest {
   private static final Path HOME = Path.of("../../conformance/documents");
   private static final int PAGES = 57;
   private static final int CORE_PAGES = 43;
-  private static final int MODEL_CASES = 45;
+  private static final int MODEL_CASES = 59;
 
   private static <T> T read(String file, TypeReference<T> as) throws IOException {
     return JSON.readValue(HOME.resolve(file).toFile(), as);
@@ -100,6 +101,22 @@ class HtmlCasesTest {
     List<Object> listed = HtmlText.list(inputs.get("cases"));
     return listed.stream().map(HtmlCasesTest::object).map(change -> DynamicTest.dynamicTest((String) change.get("name"),
         () -> answers(expected.get(change.get("name")), changed(object(inputs.get("base")), change))));
+  }
+
+  /** A paragraph inside rows that lie in one another. */
+  private static Map<String, Object> nested(int rows) {
+    if (rows == 0) return Map.of("kind", "paragraph", "runs", List.of(Map.of("text", "x")));
+    return Map.of("kind", "row", "cells", List.of(Map.of("share", 1, "blocks", List.of(nested(rows - 1)))));
+  }
+
+  /** The same bound as in Node.js, so a model is refused by words and not by the end of the stack. */
+  @Test
+  void refusesRowsThatLieTooDeepInOneAnother() throws IOException {
+    Map<String, Object> inputs = read("html-model-inputs.json", new TypeReference<>() {});
+    Map<String, Object> base = object(inputs.get("base"));
+    assertTrue(HtmlPage.of(changed(base, Map.of("blocks", List.of(nested(100))))).contains("<p>x</p>"));
+    Map<String, Object> tooDeep = changed(base, Map.of("blocks", List.of(nested(130))));
+    assertEquals("the model of a document: nested too deep", assertThrows(IllegalArgumentException.class, () -> HtmlPage.of(tooDeep)).getMessage());
   }
 
   @Test
