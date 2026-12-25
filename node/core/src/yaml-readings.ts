@@ -36,3 +36,5 @@ export const MESSAGES: Reading = {
   holdsDecimalsExactly: false,
   refusesWhatVersionsReadApart: true,
 };
+/** A file of migrations: strict, and an alias is the name of its anchor, as the Java build's own YAMLMapper reads it. */
+export const MIGRATIONS: Reading = { isStrict: true, expandsAliases: false, holdsDecimalsExactly: true };

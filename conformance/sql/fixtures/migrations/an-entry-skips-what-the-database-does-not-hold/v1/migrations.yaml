@@ -1,0 +1,2 @@
+x: { drop: [requests.place, leaves] }
+y: { values: { requests.place: { a: b } } }

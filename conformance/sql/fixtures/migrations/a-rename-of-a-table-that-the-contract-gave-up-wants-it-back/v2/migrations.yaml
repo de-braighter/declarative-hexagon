@@ -1,0 +1,1 @@
+x: { rename: { people: persons }, fill: { persons.title: Ada } }

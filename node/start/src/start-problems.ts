@@ -1,12 +1,4 @@
-import {
-  elementTextsOf,
-  type Json,
-  memberOf,
-  type Resource,
-  SchemaType,
-  textAt,
-  typeOf,
-} from "@de-braighter/hexagon-core";
+import { type Json, type Resource, SchemaType, textAt, typeOf } from "@de-braighter/hexagon-core";
 import type { Hook } from "@de-braighter/hexagon-flow";
 import { UNCHECKED_FORMATS } from "@de-braighter/hexagon-rest";
 import { hookProblemsOf } from "./hook-problems.ts";
@@ -38,23 +30,6 @@ const kindProblemsOf = (resource: Resource): readonly string[] =>
       ([name]) =>
         `${resource.path}: property '${name}' is not a string, integer, number, boolean, list or object`,
     );
-
-/**
- * The lists and objects of the contract. The Java build keeps them and checks what lies inside; this build
- * refuses to start with one until it does the same.
- */
-export const nestedRefusalsOf = (resource: Resource): readonly string[] =>
-  [...resource.properties]
-    .filter(([, schema]) => typesOf(schema).some((type) => NESTED_TYPES.has(type)))
-    .map(([name]) => `${resource.path}: the list or object '${name}'`);
-
-/** Every type that a schema names, since a value may be of any of them. */
-const typesOf = (schema: Json): readonly string[] => [
-  typeOf(schema),
-  ...elementTextsOf(memberOf(schema, "type")),
-];
-
-const NESTED_TYPES: ReadonlySet<string> = new Set([SchemaType.array, SchemaType.object]);
 
 /**
  * The formats of the contract that this build does not check yet. Java's validator asserts each of them, so an

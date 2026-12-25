@@ -58,7 +58,7 @@ const mapTextOf = (map: ReadonlyMap<string, string>): string =>
   `{${[...map].map(([key, value]) => `${key}=${value}`).join(", ")}}`;
 
 /** As Jackson's JsonNode.toString: compact, a decimal as BigDecimal.toString writes it, a text escaped as Jackson's writer does. */
-const nodeTextOf = (value: Json, holder: object | undefined, key: string): string => {
+export const nodeTextOf = (value: Json, holder: object | undefined, key: string): string => {
   if (typeof value === "number") {
     return holder === undefined ? String(value) : numberTextAt(holder, key, value);
   }

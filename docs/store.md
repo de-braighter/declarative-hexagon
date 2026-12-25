@@ -80,6 +80,8 @@ What the application cannot know, it asks. It does not start, names every open q
 | `drop` | Deletes a table or a column with its data | A name comes back, and what it held before is of no use |
 | `keep` | Says that a name that is gone is no rename, or that data from before may come back | As for `rename` and `drop` |
 
+Data that comes back keeps its type: a kept column that the contract asks for with another type stops the start, as any other change of a type does, and loses nothing. A property with a new name can have the new type.
+
 An entry names tables and columns as they are called at its place in the file, and its verbs run in the order of this table. A table takes its new name before its columns do. The [schema](../schema/migrations.schema.json) describes the form.
 
 Entries stay in the file, and new ones stand at the end. Each database remembers what has run in it, so one that comes from an older version catches up with every entry it lacks. A new database starts with the tables of today and runs none. An entry that has run must not change. When the newer version has only added something and needed no entry, the older one does start, and what it does not know stays in the database.
@@ -99,7 +101,7 @@ The first start of the older version marks the entries it lacks. A second instan
 
 A version between the two, whose file has some of the marked entries, completes those before it starts, and marks nothing new of them.
 
-The completion fills every empty value of a filled column, also one that the newer version left empty on purpose. A column that may stay empty for good does not take a fill.
+The completion fills every empty value of a filled column, also one that the newer version left empty on purpose, and also one whose contract allows no value. Of two fills of one column, the first one counts.
 
 A second instance of the older version trusts the marks and reads no item again. A rebuild of the older version with the same migrations and a stricter contract must therefore not start beside one that marked.
 

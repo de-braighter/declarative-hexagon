@@ -14,7 +14,6 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 CASES = os.path.join(HERE, "..", "..", "cases.json")
 ROOT = "conformance/sql/fixtures/migrations"
 PREFIX = "migrations: "
-UNTIL = "#107 step 2"
 
 LINES = ("{ type: array, items: { type: object, required: [sku], additionalProperties: false,"
          " properties: { sku: { type: string }, colour: { type: string } } } }")
@@ -68,6 +67,10 @@ class Version:
 
     def id_in(self, column):
         self.id_column = column
+        return self
+
+    def with_person(self, name, schema):
+        self.people[name] = schema
         return self
 
     def with_sign_in(self):
@@ -183,7 +186,16 @@ class Case:
         return self.start(version_).request("GET", f"{version_.path}?sort=title")
 
     def case(self):
-        return {"name": PREFIX + self.name, "javaOnlyUntil": UNTIL, "weave": self.first, "steps": self.steps}
+        return {"name": PREFIX + self.name, "weave": self.first, "steps": self.steps}
+
+    def sql(self, statement):
+        self.steps.append({"sql": statement})
+        return self
+
+    def beside(self):
+        """The last start runs beside the instance before it, which still runs."""
+        self.steps[-1]["beside"] = True
+        return self
 
 
 def slug_of(name):
@@ -391,6 +403,135 @@ made.request("GET", "/requests/{0}") \
                                                          "swap: { rename: { requests: people, people: requests } }",
                                                          "name: { rename: { people: leaves, requests: people } }")) \
     .request("PUT", "/leaves/{0}", {"title": "New", "status": "open"}, {"If-Match": "{etag}"})
+
+
+# The cases that the blind review of the cases found missing (#107 step 2).
+
+case("mistakes of the file show at every start").start(
+    version().with_("status", "{ type: string, enum: [open, done] }").requires("days").migrations(
+        "1: { delete: [requests.note] }", "2: { rename: { requests.length: duration } }",
+        "3: { fill: { requests.days: long } }", "4: { values: { requests.days: { a: b } } }", "5: { fill: { days: 1 } }",
+        "6: { values: { requests.status: { waiting: opened } } }", "7: { drop: [requests.days] }",
+        "8: { rename: { requests.a: note, requests.b: note } }", "9: { drop: [requests.note], keep: [requests.note] }",
+        "10: { fill: { leaves.days: 1 } }", "11: { rename: { __hexagon_columns: mine } }",
+        "12: { rename: { requests: leaves2 } }", "13: { keep: [people2.home] }",
+        "14: { fill: { requests.status: later } }", "15: 5"))
+
+case("a fill of a column of another type stops the start").given() \
+    .start(version().without("note").migrations("a: { fill: { requests.note: 5 } }", "b: { drop: [requests.note] }"))
+
+case("a column that somebody removed stops the start").given() \
+    .sql("alter table requests drop column note").start(version().with_("place", "{ type: string }"))
+
+case("a table that somebody removed stops the start").given() \
+    .sql("drop table people").start(version().with_("place", "{ type: string }"))
+
+case("a rename onto a table that holds data stops the start").given() \
+    .start(version().without_people().at("/people").migrations("x: { rename: { requests: people } }"))
+
+case("a rename onto a column that holds data stops the start").given() \
+    .start(version().without("days").migrations("x: { rename: { requests.days: note } }"))
+
+case("a number does not become a whole number").given() \
+    .start(version().with_("days", "{ type: number }")).start(version())
+
+case("a kept column that comes back with another type keeps its data").given() \
+    .start(version().without("note")) \
+    .run(version().with_("note", "{ type: integer }").migrations("x: { keep: [requests.note] }")).tables()
+
+case("ids in another column ask for a rename").given(version().id_in("request_id")) \
+    .start(version().migrations("x: { keep: [requests.request_id] }"))
+
+case("a rename of the ids moves the key").given(version().id_in("request_id")) \
+    .run(version().migrations("x: { rename: { requests.request_id: id } }")).tables()
+
+case("several columns that go and come ask once").given() \
+    .start(version().without("days").without("note").with_("a", "{ type: string }").with_("b", "{ type: integer }"))
+
+case("an entry skips what the database does not hold").given() \
+    .run(version().migrations("x: { drop: [requests.place, leaves] }", "y: { values: { requests.place: { a: b } } }")) \
+    .tables()
+
+case("a fill of a table that is not there is skipped").start(version().without_people()) \
+    .start(version().with_person("home", "{ type: string }").migrations("home: { fill: { people.home: Bern } }")) \
+    .request("POST", "/people", {"name": "Ada"}).request("GET", "/people?sort=name").tables()
+
+case("a later fill makes a drop of a required column right").given() \
+    .run(version().with_("priority", "{ type: integer }").requires("priority")
+         .migrations("a: { drop: [requests.priority] }", "b: { fill: { requests.priority: 1 } }"))
+
+case("a drop of a required column with a default is right").given() \
+    .run(version().requires("status").migrations("a: { drop: [requests.status] }")).tables()
+
+case("a fill of a boolean and an object").given() \
+    .run(version().with_("urgent", "{ type: boolean }")
+         .with_("where", "{ type: object, properties: { city: { type: string } } }")
+         .migrations("a: { fill: { requests.urgent: true, requests.where: { city: Bern } } }")).tables()
+
+case("a rename of a table that the contract gave up wants it back").given() \
+    .start(version().without_people()) \
+    .run(version().without_people().at("/persons").migrations("x: { rename: { people: persons }, fill: { persons.title: Ada } }"))
+
+case("a rename of a column that the contract gave up asks nothing").given() \
+    .start(version().without("note")) \
+    .run(version().without("note").with_("remark", "{ type: string }").migrations("x: { rename: { requests.note: remark } }"))
+
+tagged = version().tagged_()
+case("a drop of a column renews the tags").given(tagged).request("GET", "/requests/{0}") \
+    .start(version().tagged_().without("note").migrations("x: { drop: [requests.note] }")) \
+    .request("PUT", "/requests/{0}", {"title": "New", "status": "open"}, {"If-Match": "{etag}"})
+
+case("tags that begin are filled").given().start(version().tagged_()).request("GET", "/requests/{0}") \
+    .request("PUT", "/requests/{0}", {"title": "New", "status": "open"}, {"If-Match": "{etag}"})
+
+case("tags that come back are renewed").given(tagged).request("GET", "/requests/{0}") \
+    .start(version()).start(version().tagged_()) \
+    .request("PUT", "/requests/{0}", {"title": "New", "status": "open"}, {"If-Match": "{etag}"})
+
+case("a fill that changes no row renews no tag").given(tagged).request("GET", "/requests/{0}") \
+    .start(version().tagged_().migrations("x: { fill: { requests.title: none } }")) \
+    .request("PUT", "/requests/{0}", {"title": "New", "status": "open"}, {"If-Match": "{etag}"})
+
+later = version().with_("place", "{ type: string }").migrations("r: { keep: [] }")
+case("the way back: a first visit beside a running instance waits").given().start(later).start(version()).beside()
+
+case("the way back: a number closes it for a whole number").given() \
+    .start(version().with_("days", "{ type: number }").migrations("r: { keep: [] }")).start(version())
+
+low = version().with_("priority", "{ type: string, default: low }").requires("priority").migrations("r: { keep: [] }")
+case("the way back: completion gives the default").given().start(low).start(version()) \
+    .request("POST", "/requests", {"title": "Late"}).run(low)
+
+two = version().with_("place", "{ type: string }").migrations("a: { fill: { requests.place: here } }",
+                                                             "b: { fill: { requests.place: there } }")
+case("the way back: the first fill wins").given().start(two).start(version()) \
+    .request("POST", "/requests", {"title": "Late"}).run(two)
+
+case("the way back: words that are not those of the fingerprint close it").given().start(later) \
+    .sql("update __hexagon_words set words = '{\"keep\":[\"requests\"]}'").start(version())
+
+case("the way back: a verb this version does not know closes it").given().start(later) \
+    .sql("update __hexagon_words set words = '{\"move\":[]}',"
+         " fingerprint = encode(sha256(convert_to('{\"move\":[]}', 'UTF8')), 'hex')") \
+    .sql("update __hexagon_migrations set fingerprint = encode(sha256(convert_to('{\"move\":[]}', 'UTF8')), 'hex')") \
+    .start(version())
+
+case("the way back: every reason of an entry is named").given() \
+    .start(version().without("days").with_("duration", "{ type: integer }").without("note")
+           .migrations("x: { rename: { requests.days: duration }, drop: [requests.note] }")).start(version())
+
+case("the way back: a drop of a table closes it").given() \
+    .start(version().without_people().migrations("x: { drop: [people] }")).start(version())
+
+case("the way back: ids in another column close it").given() \
+    .run(version().id_in("request_id").migrations(
+        "x: { rename: { requests.id: request_id }, fill: { requests.id: none }, keep: [requests.id] }")).tables() \
+    .start(version())
+
+case("limits that rows break are only said").given() \
+    .start(version().with_("title", '{ type: string, minLength: 4, pattern: "^[A-H]" }')
+           .with_("days", "{ type: integer, minimum: 5, multipleOf: 3 }")
+           .with_("note", "{ type: string, format: email, maxLength: 5 }"))
 
 
 def written():

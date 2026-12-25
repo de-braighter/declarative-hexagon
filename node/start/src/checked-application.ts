@@ -1,11 +1,11 @@
 import { DefaultPart, OpenPlace, type ReadApplication, type Resource } from "@de-braighter/hexagon-core";
-import { columnTypeProblemsOf } from "@de-braighter/hexagon-sql";
+import { migrationStoreProblemsOf, storageProblemsOf } from "@de-braighter/hexagon-sql";
 import type { Drawn, PageFiles } from "@de-braighter/hexagon-ui";
 import { type Code, hooksOfPart } from "./code.ts";
 import { hookRefusalsOf } from "./hook-problems.ts";
 import { pagesOf, partPageProblemsOf } from "./page-problems.ts";
 import { fitProblemsOf } from "./sign-in-problems.ts";
-import { formatRefusalsOf, nestedRefusalsOf, startProblemsOf } from "./start-problems.ts";
+import { formatRefusalsOf, startProblemsOf } from "./start-problems.ts";
 
 /**
  * Raises the problems of every file of the application, each with its own file, and refuses what this build cannot
@@ -105,7 +105,12 @@ const checkFile = (application: ReadApplication, code: Code, drawn: Drawn): Page
     ...application.declarations.problems,
     ...startProblemsOf(resources, hooksOfPart(code, application.name)),
   ];
-  const problems = checkProblems.length > 0 ? checkProblems : columnTypeProblemsOf(resources);
+  const { migrations } = application.declarations;
+  const noStore = migrationStoreProblemsOf(resources, migrations);
+  const problems =
+    checkProblems.length > 0 || noStore.length > 0
+      ? [...checkProblems, ...noStore]
+      : storageProblemsOf(resources, migrations);
   raise(application.file, [...problems, ...partPageProblemsOf(application)]);
   const pages = application.name === "" ? pagesOf(application, drawn) : { files: new Map(), problems: [] };
   raise(application.file, pages.problems);
@@ -134,16 +139,14 @@ const refusalsOfTree = (application: ReadApplication): readonly string[] => [
 
 const refusalsOf = (application: ReadApplication): readonly string[] => {
   const where = application.name === "" ? "" : `in part ${application.name}: `;
-  return [
-    ...(application.declarations.migrations === undefined ? [] : ["migrations of the tables"]),
-    ...[...application.declarations.resources.values()].flatMap(resourceRefusalsOf),
-  ].map((refusal) => where + refusal);
+  return [...[...application.declarations.resources.values()].flatMap(resourceRefusalsOf)].map(
+    (refusal) => where + refusal,
+  );
 };
 
 const resourceRefusalsOf = (resource: Resource): readonly string[] => [
   ...(isDefault(resource) ? [] : [`${resource.path}: parts other than rest, crud and sql`]),
   ...hookRefusalsOf(resource),
-  ...nestedRefusalsOf(resource),
   ...formatRefusalsOf(resource),
 ];
 

@@ -1,0 +1,27 @@
+[ {
+  "started" : true
+}, {
+  "status" : 201,
+  "body" : "{\"title\":\"Alps\",\"days\":3,\"status\":\"waiting\",\"note\":\"by train\",\"id\":\"{0}\"}"
+}, {
+  "status" : 201,
+  "body" : "{\"title\":\"Sea\",\"days\":10,\"status\":\"open\",\"id\":\"{1}\"}"
+}, {
+  "status" : 201,
+  "body" : "{\"title\":\"Home\",\"status\":\"done\",\"note\":\"quiet\",\"id\":\"{2}\"}"
+}, {
+  "status" : 201,
+  "body" : "{\"name\":\"Ada\",\"id\":\"{3}\"}"
+}, {
+  "started" : true,
+  "said" : [ "Migration 'x' has run", "The contract no longer knows the column requests.id. Its data stays in the database" ]
+}, {
+  "status" : 200,
+  "body" : "[{\"id\":\"{0}\",\"title\":\"Alps\",\"days\":3,\"status\":\"waiting\",\"note\":\"by train\"},{\"id\":\"{2}\",\"title\":\"Home\",\"status\":\"done\",\"note\":\"quiet\"},{\"id\":\"{1}\",\"title\":\"Sea\",\"days\":10,\"status\":\"open\"}]"
+}, {
+  "columns" : [ "__hexagon_columns table_name character varying null", "__hexagon_columns column_name character varying null", "__hexagon_columns type character varying null", "__hexagon_columns served boolean null", "__hexagon_migrations position integer null", "__hexagon_migrations name character varying null", "__hexagon_migrations fingerprint character varying null", "__hexagon_shapes place character varying null", "__hexagon_shapes shape character varying null", "__hexagon_tables table_name character varying null", "__hexagon_tables checked character varying null", "__hexagon_words position integer null", "__hexagon_words fingerprint character varying null", "__hexagon_words words character varying null", "__hexagon_words visited boolean null", "people id character varying C", "people name character varying C", "requests days bigint null", "requests request_id character varying C", "requests note character varying C", "requests status character varying C", "requests title character varying C", "requests id character varying C" ],
+  "keys" : [ "__hexagon_columns table_name", "__hexagon_columns column_name", "__hexagon_migrations position", "__hexagon_shapes place", "__hexagon_tables table_name", "__hexagon_words position", "people id", "requests request_id" ],
+  "record" : [ [ "people id string t", "people name string t", "requests days integer t", "requests id string f", "requests note string t", "requests request_id string t", "requests status string t", "requests title string t" ], [ "people 3b148de85556c2acd20a14d88f72b42f51298348dc824cad4c94c74f1256d41b", "requests 24c81413770f7e7ca93b00ecb126fedde91315fe88b57ce8df4a928ad211f214" ], [ "0 x 3fd73fb2988c89d34c7c88626d634a6522200d948379adec662e5905acd3a453" ], [ "0 3fd73fb2988c89d34c7c88626d634a6522200d948379adec662e5905acd3a453 {\"rename\":{\"requests.id\":\"request_id\"},\"fill\":{\"requests.id\":\"none\"},\"keep\":[\"requests.id\"]} f" ], [ ] ]
+}, {
+  "refused" : [ "The ids of the table requests stand in the column request_id, and this version looks for them in id", "The newer version no longer serves requests.id, so its data may be old", "migrations: 'x' has run in this database, and this version does not have it. It renames requests.id. Start a version that has it" ]
+} ]

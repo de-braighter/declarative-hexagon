@@ -31,7 +31,7 @@ export const sqlValueAt = (holder: JsonObject, key: string): SqlValue => {
 };
 
 /** The one text of a list or an object. What was read once is written the same way ever after: 3500.0 and 3500 are one number. */
-const nestedTextOf = (value: Json): string => textOfJson(jsonOfText(textOfJson(value)));
+export const nestedTextOf = (value: Json): string => textOfJson(jsonOfText(textOfJson(value)));
 
 /** The item of a row: its properties in the order of the columns, and none for an empty column. */
 export const itemOfRow = (resource: Resource, row: Row): JsonObject => {

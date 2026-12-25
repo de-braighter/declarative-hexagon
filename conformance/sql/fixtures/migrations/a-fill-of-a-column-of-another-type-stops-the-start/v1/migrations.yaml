@@ -1,0 +1,2 @@
+a: { fill: { requests.note: 5 } }
+b: { drop: [requests.note] }
