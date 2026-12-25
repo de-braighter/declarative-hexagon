@@ -2,6 +2,8 @@ package cloud.debraighter.hexagon.examples;
 
 import java.io.IOException;
 import java.net.URI;
+import java.util.List;
+import java.util.Map;
 import java.util.stream.Stream;
 import org.junit.jupiter.api.DynamicTest;
 import org.junit.jupiter.api.TestFactory;
@@ -10,8 +12,9 @@ import org.junit.jupiter.api.TestFactory;
 class HttpCasesNodeTest {
   @TestFactory
   Stream<DynamicTest> theNodeBuildAnswersTheCasesAsJavaDoes() throws IOException {
-    return HttpCases.tests(weave -> {
-      NodeProcess node = NodeProcess.start(weave);
+    return HttpCases.tests((weave, persons) -> {
+      NodeProcess node = NodeProcess.start(weave, null, Map.of(),
+          persons == null ? List.of() : List.of("--persons", persons.toString()));
       return new HttpCases.Started() {
         @Override
         public URI uri() {

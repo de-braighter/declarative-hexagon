@@ -1,0 +1,4 @@
+# Parts at the places of the sign-in, one of them inside a part without a place of its own.
+parts:
+  in: { use: ../../places/weave.yaml, at: /sign-in }
+  inner: { use: inner/weave.yaml }

@@ -55,7 +55,7 @@ const readItem = async (driven: Store, call: IdCall): Promise<void> => {
 
 const updateItem = async (resource: Resource, driven: Store, call: ItemCall): Promise<void> => {
   const id = textAt(call.input, "id");
-  const stored = await storedOf(driven, id);
+  const stored = await storedOf(driven, id, call);
   keepReadOnly(resource, call, stored);
   checkBeforeWrite(call, call.input);
   await driven.update(call);
@@ -65,7 +65,7 @@ const updateItem = async (resource: Resource, driven: Store, call: ItemCall): Pr
 };
 
 const deleteItem = async (driven: Store, call: IdCall): Promise<void> => {
-  const stored = await storedOf(driven, call.input);
+  const stored = await storedOf(driven, call.input, call);
   checkBeforeWrite(call, stored);
   await driven.delete(call);
   call.output = stored;

@@ -1,11 +1,12 @@
 import { type Access, callOf, EVERYBODY, type Operation } from "@de-braighter/hexagon-core";
-import { HttpStatus, Problem, tagTextOf, textOfJson } from "@de-braighter/hexagon-flow";
+import { HttpStatus, type Person, Problem, tagTextOf, textOfJson } from "@de-braighter/hexagon-flow";
 import { checkBody } from "./body.ts";
 import { invoke } from "./invoke.ts";
 import { checkOrigin } from "./origin.ts";
 import { answerOfProblem, problemAnswerOf } from "./problem-answer.ts";
 import { type Answer, ContentType, Header, type Request } from "./request.ts";
 import { operationsOfRoute, type Route, routeOf, type Served, type ServedPlace } from "./route.ts";
+import type { SignIn } from "./sign-in.ts";
 
 /** Speaks HTTP for the woven resources, whatever server receives the requests. */
 export type Endpoint = (request: Request) => Promise<Answer>;
@@ -15,12 +16,17 @@ interface Outside {
   readonly hiddenCalls: ReadonlySet<string>;
 }
 
+/** The type of a page that a sign-in answers, as Java's endpoint names it. */
+const SIGN_IN_PAGE = "text/html; charset=utf-8";
+
 /** What an application is made of beside its own resources. */
 export interface Inside {
   /** The applications it is made of, by the place they stand at. */
   readonly partsByPlace?: ReadonlyMap<string, ServedPlace>;
   /** The calls, such as GET /library/members, that answer as a path nobody has. */
   readonly hiddenCalls?: ReadonlySet<string>;
+  /** Who knows the person behind a request; absent where the application knows nobody. Only the whole has one. */
+  readonly signIn?: SignIn;
 }
 
 /** The endpoint of an application whose resources are these, by path. Every answer says that its type is meant. */
@@ -28,14 +34,27 @@ export const endpointOf =
   (servedByPath: ReadonlyMap<string, Served>, inside: Inside = {}): Endpoint =>
   async (request) => {
     const served = { servedByPath, partsByPlace: inside.partsByPlace ?? new Map() };
-    const answer = await answerOf(served, { hiddenCalls: inside.hiddenCalls ?? new Set() }, request);
+    const answer = await answerOf(
+      served,
+      { hiddenCalls: inside.hiddenCalls ?? new Set() },
+      request,
+      inside.signIn,
+    );
     return { ...answer, headers: { ...answer.headers, [Header.noSniff]: "nosniff" } };
   };
 
-const answerOf = async (served: ServedPlace, outside: Outside, request: Request): Promise<Answer> => {
+const answerOf = async (
+  served: ServedPlace,
+  outside: Outside,
+  request: Request,
+  signIn: SignIn | undefined,
+): Promise<Answer> => {
   try {
-    checkOrigin(request, false);
-    return await answerAt(served, "", outside, request);
+    checkOrigin(request, signIn);
+    if (signIn?.paths.has(request.path)) {
+      return signInAnswerOf(signIn, request);
+    }
+    return await answerAt(served, "", outside, request, signIn);
   } catch (error) {
     if (error instanceof Problem) {
       return answerOfProblem(error);
@@ -46,20 +65,30 @@ const answerOf = async (served: ServedPlace, outside: Outside, request: Request)
   }
 };
 
-/** The answer of the part whose place the path lies in, or else of the resources of this place. */
+const signInAnswerOf = (signIn: SignIn, request: Request): Answer => {
+  const answer = signIn.answerOf(request);
+  const page = answer.html === undefined ? {} : { body: answer.html };
+  return { status: answer.status, contentType: SIGN_IN_PAGE, headers: answer.headers, ...page };
+};
+
+/**
+ * The answer of the part whose place the path lies in, or else of the resources of this place. A part has no
+ * sign-in of its own, as in Java, so nobody is signed in there.
+ */
 const answerAt = (
   served: ServedPlace,
   place: string,
   outside: Outside,
   request: Request,
+  signIn: SignIn | undefined,
 ): Promise<Answer> => {
   for (const [at, part] of served.partsByPlace) {
     if (request.path === at || request.path.startsWith(`${at}/`)) {
       const inside = request.path.length === at.length ? "/" : request.path.slice(at.length);
-      return answerAt(part, place + at, outside, { ...request, path: inside });
+      return answerAt(part, place + at, outside, { ...request, path: inside }, undefined);
     }
   }
-  return dispatch(served.servedByPath, place, outside, request);
+  return dispatch(served.servedByPath, place, outside, request, signIn);
 };
 
 /** Turns the request into a call, sends it through the hexagon and answers with the result. */
@@ -68,6 +97,7 @@ const dispatch = async (
   place: string,
   outside: Outside,
   request: Request,
+  signIn: SignIn | undefined,
 ): Promise<Answer> => {
   const route = routeOf(servedByPath, request.path, place);
   const available = operationsOfRoute(route);
@@ -89,9 +119,10 @@ const dispatch = async (
     );
   }
   // First who, then what: nobody hears anything about an item or a body that is not theirs to change.
-  allow(accessOf(route, operation));
+  const person = signIn?.personOf(request);
+  allow(accessOf(route, operation), person);
   checkBody(request.body, request.headers.get(Header.contentType));
-  const outcome = await invoke(route, operation, request);
+  const outcome = await invoke(route, operation, request, person);
   const headers: Record<string, string> = {};
   if (!accessOf(route, operation).isOpen) {
     // The next person at this browser may be another one.
@@ -122,9 +153,17 @@ const offeredOf = (
 const accessOf = (route: Route, operation: Operation): Access =>
   route.served.resource.accesses.get(operation.name) ?? EVERYBODY;
 
-/** Nobody is signed in, since this build has no sign-in yet, so only what everybody may do is allowed. */
-const allow = (access: Access): void => {
-  if (!access.isOpen) {
+/** Whether the person may call: everybody may an open operation, a person with all roles of one alternative the rest. */
+const isAllowed = (access: Access, person: Person | undefined): boolean =>
+  access.isOpen ||
+  (person !== undefined && access.alternatives.some((roles) => roles.every((role) => person.has(role))));
+
+const allow = (access: Access, person: Person | undefined): void => {
+  if (isAllowed(access, person)) {
+    return;
+  }
+  if (person === undefined) {
     throw new Problem(HttpStatus.unauthorized, "Sign in first");
   }
+  throw new Problem(HttpStatus.forbidden, `This needs a role that ${person.name} does not have`);
 };

@@ -9,7 +9,8 @@ Every build must answer the same requests to a woven resource with the same stat
 
 - `method`, `path`, and optionally `headers` and `body`, a text sent as UTF-8, so a case can send what is no JSON. With `"hex": true` the body is bytes in hex, which need not be UTF-8.
 - `raw` instead holds the whole request as text, written to a socket byte by byte, for what Java's HTTP client refuses to send, such as two Host headers or a target in absolute form. `{host}` stands for the host and port of the application.
-- A case with `"refused": true` sends nothing: the application must not start. Its answer names the problems of the start, sorted, without the path of the weave file.
+- `persons` names a file of invented persons, as `--persons` gives it to the start, so the application has a sign-in.
+- A case with `"refused": true` sends nothing: the application must not start. Its answer names the problems of the start, sorted, without the path of the weave file. A file that the start cannot take, such as a file of persons, is named by its path in the repository.
 - `{n}` in a path stands for the id of the answer of the n-th request that answered 201, counted from 1. Ids are chosen by the server, so in a recorded body each id is written as `{n}` too.
 - `"words": false` leaves out the words of a problem, `detail` and each `errors[].message`, and compares only the status, the property, its place `at` and the form. Two validators of JSON Schema word a mistake differently. Without it, every word must agree.
 - Where two rows tie in the order of a list, their order depends on their ids, which differ per run; a case must then sort, page or limit so that no tie shows.
@@ -36,11 +37,19 @@ The fixture `fixtures/formats/` names one property per format of a string; `form
 - A domain of an email beyond ASCII is converted by IDNA 2003 with the tables of Unicode 3.2 in both builds. The Node.js build reads the tables that `idn/WriteIdnTables.java` learns from Java's `IDN`, kept in `node/rest/src/formats/idn-tables.txt`: the signs refused in any label, such as `ẞ`, and the bidi classes, so a Hebrew label that ends in a vowel mark is no domain in either. It folds a sign as the lower case of its upper case, but for the dotless `ı` and five ideographs whose decomposition Unicode corrected after 3.2. Every code point alone, and 700,000 random domains, convert alike. A label of more than 1,000 signs, which `IDN` throws for, is no domain in Java now too.
 - No check of a format takes time that grows faster than its text, and none recurses per sign. networknt's patterns for `style`, `utc-millisec` and the split of an email at its `@` took time that grows with the square of a text, about 10 seconds for 50,000 signs in Java. Those for `hostname`, `json-pointer`, `relative-json-pointer`, `uri-template` and `color` overflowed Java's stack from about 1,600 signs, so the request got no answer. Both builds judge these by scans instead. `LinearFormatsTest` and the tests of `node/rest` compare each scan with its pattern on every short text, and the probes of 5,000 signs here judge in both.
 
+- The invented persons of `--persons` are read alike: each line names a person and a list of texts. A text alone, a boolean such as `yes`, a number, an alias, a list in a list or an empty file stops the start with one message in both builds, and a file that is no YAML, or names a person twice, with another. Before, Java took `Lea: [1]` as the role 1 and `Lea:` as a person without a list.
+- A YAML file is read up to the end of its first document, as Jackson reads one tree and stops, so what follows a `---` is never read, even where it is broken. A key that is a list or a mapping makes the file unreadable in both builds.
+- With a sign-in, the problems of the sign-in, such as a resource on its path, are named only once the weave file and its contract read without a problem of their own, as in Java.
+- An Origin that `java.net.URI` refuses, such as `http://host/a b`, names no site, so a change with a cookie is refused, in Node.js too.
+- A sign that stands alone of a pair of UTF-16 is written as `?` in the page where somebody chooses who to be, as Java's encoder of UTF-8 writes it.
+- The roles of a person keep the order of the file in the page where somebody chooses who to be. Before, Java ordered them by their hashes.
+
 ## What the cases leave out
 
 - Actions, states, rules and hooks: S3's later steps add them, judged by the suites of the shop and of the tasks.
 - Lists and objects inside an item: the Java build keeps them, and the Node.js build refuses to start a contract that declares one, until it does so too.
-- Parts under `at`, a store in SQL, messages and the sign-in.
+- Parts under `at`, a store in SQL and messages, which their own cases and suites judge.
+- A sign-in once a person is chosen: the key and the name of the cookie differ per start, so `ExpensesSuite` judges it over HTTP in both builds.
 - The formats `regex`, `idn-email`, `idn-hostname`, `iri` and `iri-reference`: their checks rest on Java's engine of regular expressions and its tables of Unicode, so the Node.js build refuses to start a contract that names one (stibe's decision of 2026-12-24).
 - A method that Node.js cannot parse, such as `FOO` or a lowercase `get`, which the JDK's server takes, and bytes beyond ASCII in a target, which it reads as Latin-1: the HTTP parser of Node.js refuses these with a bare 400.
 - A request that Java's HTTP client cannot send, such as a path with `%2` or `%zz`.

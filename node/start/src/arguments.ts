@@ -13,6 +13,8 @@ export interface StartArguments {
   readonly broker: BrokerChoice;
   /** The modules of the application's handwritten code: a file for the outermost weave file, or part=file. */
   readonly code: readonly string[];
+  /** The file of the invented persons, who may sign in by the key that the start prints. */
+  readonly persons?: string;
 }
 
 const BROKERS: readonly BrokerChoice[] = Object.values(BrokerChoice);
@@ -22,7 +24,7 @@ const HIGHEST_PORT = 65_535;
 const DIGITS = /^\d+$/;
 
 const USAGE =
-  "Usage: hexagon-start --weave <weave.yaml> [--port <number>] [--broker memory|stdio] [--code [<part>=]<module>]...";
+  "Usage: hexagon-start --weave <weave.yaml> [--port <number>] [--broker memory|stdio] [--code [<part>=]<module>]... [--persons <persons.yaml>]";
 
 /**
  * The arguments of the command line, or the text that tells the person what is wrong with them.
@@ -37,11 +39,14 @@ export const startArgumentsOf = (commandLine: readonly string[]): StartArguments
         port: { type: "string", default: "0" },
         broker: { type: "string", default: BrokerChoice.memory },
         code: { type: "string", multiple: true, default: [] },
+        persons: { type: "string" },
       },
       strict: true,
     });
     const startArguments = argumentsOfValues(values.weave, values.port, values.broker);
-    return typeof startArguments === "string" ? startArguments : withCode(startArguments, values.code);
+    const withModules =
+      typeof startArguments === "string" ? startArguments : withCode(startArguments, values.code);
+    return typeof withModules === "string" ? withModules : withPersons(withModules, values.persons);
   } catch (error) {
     return `${String(error instanceof Error ? error.message : error)}\n${USAGE}`;
   }
@@ -85,4 +90,17 @@ const withCode = (startArguments: StartArguments, code: readonly string[]): Star
     return `The code of ${whose} is given twice.\n${USAGE}`;
   }
   return { ...startArguments, code };
+};
+
+const withPersons = (
+  startArguments: StartArguments,
+  persons: string | undefined,
+): StartArguments | string => {
+  if (persons === undefined) {
+    return startArguments;
+  }
+  if (!existsSync(persons) || !statSync(persons).isFile()) {
+    return `The persons ${persons} are no file.\n${USAGE}`;
+  }
+  return { ...startArguments, persons };
 };

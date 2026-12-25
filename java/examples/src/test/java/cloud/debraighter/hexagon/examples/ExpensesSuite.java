@@ -27,16 +27,18 @@ abstract class ExpensesSuite {
   private static final String EXPENSE = "{\"title\":\"Train\",\"amount\":12.5}";
 
   /** Who acted, as the hooks have seen it. */
-  private static final List<String> SEEN = new CopyOnWriteArrayList<>();
+  static final List<String> SEEN = new CopyOnWriteArrayList<>();
 
-  private Http http;
+  Http http;
+  URI address;
 
+  /** Starts the build with persons who have the roles of example/expenses/persons.yaml, and the hook witness. */
   abstract URI start(Path weave) throws Exception;
-
-  abstract void stop();
 
   /** The headers of a request by this person. */
   abstract String[] as(String person);
+
+  abstract void stop();
 
   static Aspect witness() {
     return registry -> registry.hook("witness", Object.class, Object.class,
@@ -47,8 +49,9 @@ abstract class ExpensesSuite {
   void startApplication(@TempDir Path directory) throws Exception {
     Files.copy(EXPENSES.resolve("openapi.yaml"), directory.resolve("openapi.yaml"));
     String hooks = "    hooks: { usecase.beforeApprove: witness, driven.beforeRead: witness, driven.beforeUpdate: witness }\n";
-    http = new Http(start(Files.writeString(directory.resolve("weave.yaml"),
-        Files.readString(EXPENSES.resolve("weave.yaml")).replace("  /policies", hooks + "  /policies"))));
+    address = start(Files.writeString(directory.resolve("weave.yaml"),
+        Files.readString(EXPENSES.resolve("weave.yaml")).replace("  /policies", hooks + "  /policies")));
+    http = new Http(address);
   }
 
   @AfterAll
@@ -56,11 +59,11 @@ abstract class ExpensesSuite {
     stop();
   }
 
-  private Http.Answer send(String person, String method, String path, String body) throws Exception {
+  Http.Answer send(String person, String method, String path, String body) throws Exception {
     return http.send(method, path, body, person.equals("nobody") ? new String[0] : as(person));
   }
 
-  private String expense(boolean approved) throws Exception {
+  String expense(boolean approved) throws Exception {
     String path = "/expenses/" + send("Sam", "POST", "/expenses", EXPENSE).body().path("id").asText();
     if (approved) assertEquals(200, send("Lea", "POST", path + "/approve", "").status());
     return path;
@@ -136,23 +139,5 @@ abstract class ExpensesSuite {
     String large = "{\"title\":\"" + "x".repeat(1 << 20) + "\",\"amount\":1}";
     assertEquals(413, send("Sam", "POST", "/expenses", large).status());
     assertEquals(403, send("Lea", "POST", "/expenses", large).status());
-  }
-
-  /** The page offers only this. No role is named, neither the own ones nor those of others. */
-  @Test
-  void thePageHearsWhoAsksAndWhatThisPersonMayDo() throws Exception {
-    var lea = send("Lea", "GET", "/ui/person.json", "");
-    assertEquals("no-store", lea.headers().firstValue("Cache-Control").orElseThrow());
-    assertEquals("Lea", lea.body().path("name").asText());
-    assertEquals("{\"operations\":[\"list\",\"read\",\"delete\"],\"actions\":[\"approve\"]}",
-        lea.body().path("may").path("/expenses").toString());
-    var nobody = send("nobody", "GET", "/ui/person.json", "").body();
-    assertTrue(nobody.path("name").isNull());
-    assertEquals("{\"operations\":[],\"actions\":[]}", nobody.path("may").path("/expenses").toString());
-    assertEquals("[\"list\",\"read\"]", nobody.path("may").path("/policies").path("operations").toString());
-    for (String file : List.of("person.json", "app.json", "ui.js")) {
-      String text = http.text("/ui/" + file, as("Lea"));
-      assertTrue(List.of("STAFF", "LEAD", "FINANCE").stream().noneMatch(text::contains), file);
-    }
   }
 }

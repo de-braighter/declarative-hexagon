@@ -5,9 +5,11 @@ import { addressOf, endpointOf, startHttpServer } from "@de-braighter/hexagon-re
 import { DatabaseKind, databaseOf } from "@de-braighter/hexagon-sql";
 import { BrokerChoice, startArgumentsOf } from "./arguments.ts";
 import { codeOf } from "./code.ts";
+import { type InventedPersons, inventedPersonsOf } from "./invented-persons.ts";
+import { rolesByNameOf } from "./persons-file.ts";
 import { servedApplicationOf } from "./weave.ts";
 
-/** The line a launcher waits for: it reads the address after the word. */
+/** The line a launcher waits for: it reads the address after the word, and where invented persons begin. */
 const LISTENING = "listening";
 
 const EXIT_ON_WRONG_ARGUMENTS = 2;
@@ -24,8 +26,13 @@ const stdioBroker =
 const says = (line: string): void => {
   process.stderr.write(`${line}\n`);
 };
+let persons: InventedPersons | undefined;
 const application = await (async () => {
   try {
+    if (argumentsOrProblem.persons !== undefined) {
+      persons = inventedPersonsOf(rolesByNameOf(argumentsOrProblem.persons));
+      says("The persons are invented: whoever knows the key can be any of them");
+    }
     const database = databaseOf(process.env);
     says(
       database.kind === DatabaseKind.memory
@@ -38,6 +45,7 @@ const application = await (async () => {
       database,
       says,
       await codeOf(argumentsOrProblem.code),
+      persons?.signIn,
     );
   } catch (error) {
     says(error instanceof Error ? error.message : String(error));
@@ -48,7 +56,10 @@ const server = await startHttpServer(
   endpointOf(application.servedByPath, application),
   argumentsOrProblem.port,
 );
-process.stdout.write(`${LISTENING} ${addressOf(server)}\n`);
+// The address where invented persons begin follows the address, as in the Java build's line.
+process.stdout.write(
+  `${LISTENING} ${addressOf(server)}${persons === undefined ? "" : ` ${persons.start}`}\n`,
+);
 // The test hears every subscription before the address, so it may publish as soon as it knows where to call.
 stdioBroker?.open();
 process.once("SIGTERM", () => {

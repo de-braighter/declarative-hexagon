@@ -3,6 +3,7 @@ export const HttpStatus = {
   ok: 200,
   created: 201,
   noContent: 204,
+  seeOther: 303,
   permanentRedirect: 308,
   badRequest: 400,
   unauthorized: 401,

@@ -1,4 +1,5 @@
 import type { JsonObject, Operation } from "@de-braighter/hexagon-core";
+import type { Person } from "./person.ts";
 import type { Tags } from "./tags.ts";
 
 /** The input of a list: the search parameters of the contract by name, typed as the contract declares them. */
@@ -29,6 +30,8 @@ export interface Call<Input, Output> {
   arguments?: JsonObject;
   /** What a use case has read and builds on, by property; null where it had no value. A store writes only if all of it is still stored. */
   unchanged?: JsonObject;
+  /** Who acts; absent if nobody is signed in. A call that a call makes inside carries the same person. */
+  person?: Person;
   /** The checks of the item that this call is about to write, or for a delete of the item it removes, as Java's Call holds them. */
   checksBeforeWrite?: ((item: JsonObject) => void)[];
 }
@@ -55,6 +58,21 @@ export const callOf = <Input, Output>(operation: Operation, input: Input): Call<
   operation,
   input,
 });
+
+/** A call that another call makes inside, for the same person, as Java hands the person on. */
+export const innerCallOf = <Input, Output>(
+  operation: Operation,
+  input: Input,
+  outer: Call<unknown, unknown>,
+): Call<Input, Output> => callForPersonOf(operation, input, outer.person);
+
+/** A new call for the person who acts, or for nobody. */
+export const callForPersonOf = <Input, Output>(
+  operation: Operation,
+  input: Input,
+  person: Person | undefined,
+): Call<Input, Output> =>
+  person === undefined ? callOf(operation, input) : { ...callOf<Input, Output>(operation, input), person };
 
 /** A call of a list. */
 export type ListCall = Call<Query, Page>;

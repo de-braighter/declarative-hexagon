@@ -1,0 +1,6 @@
+openapi: openapi.yaml
+resources:
+  /policies: {}
+---
+resources:
+  /other: {}

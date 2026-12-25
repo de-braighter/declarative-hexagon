@@ -1,0 +1,3 @@
+{
+  "refused" : [ "conformance/http/fixtures/sign-in/persons/empty.yaml: every line must name a person and a list of roles, such as Lea: [LEAD]" ]
+}
