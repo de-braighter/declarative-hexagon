@@ -1,0 +1,1171 @@
+{
+ "base": {
+  "title": "T",
+  "theme": {
+   "font": "Arial",
+   "size": 10,
+   "color": "1F3A5F",
+   "locale": "en",
+   "currency": "EUR",
+   "total": "Total"
+  },
+  "page": {
+   "size": "A4",
+   "landscape": false,
+   "margin": {
+    "top": 20,
+    "right": 20,
+    "bottom": 20,
+    "left": 20
+   }
+  },
+  "header": {
+   "first": [],
+   "rest": []
+  },
+  "footer": {
+   "first": [],
+   "rest": []
+  },
+  "blocks": [
+   {
+    "kind": "paragraph",
+    "runs": [
+     {
+      "text": "x"
+     }
+    ]
+   }
+  ]
+ },
+ "cases": [
+  {
+   "name": "base"
+  },
+  {
+   "name": "align-breaks-out",
+   "blocks": [
+    {
+     "kind": "paragraph",
+     "runs": [
+      {
+       "text": "x"
+      }
+     ],
+     "align": "\"><img src=\"http://example.invalid/x\" onerror=\"window.x=1"
+    }
+   ]
+  },
+  {
+   "name": "align-justify",
+   "blocks": [
+    {
+     "kind": "paragraph",
+     "runs": [
+      {
+       "text": "x"
+      }
+     ],
+     "align": "justify"
+    }
+   ]
+  },
+  {
+   "name": "align-constructor",
+   "blocks": [
+    {
+     "kind": "paragraph",
+     "runs": [
+      {
+       "text": "x"
+      }
+     ],
+     "align": "constructor"
+    }
+   ]
+  },
+  {
+   "name": "align-a-number",
+   "blocks": [
+    {
+     "kind": "paragraph",
+     "runs": [
+      {
+       "text": "x"
+      }
+     ],
+     "align": 1
+    }
+   ]
+  },
+  {
+   "name": "align-empty",
+   "blocks": [
+    {
+     "kind": "paragraph",
+     "runs": [
+      {
+       "text": "x"
+      }
+     ],
+     "align": ""
+    }
+   ]
+  },
+  {
+   "name": "align-of-a-heading-breaks-out",
+   "blocks": [
+    {
+     "kind": "heading",
+     "level": 1,
+     "runs": [
+      {
+       "text": "x"
+      }
+     ],
+     "align": "\"><img src=\"http://example.invalid/x\" onerror=\"window.x=1"
+    }
+   ]
+  },
+  {
+   "name": "align-left",
+   "blocks": [
+    {
+     "kind": "paragraph",
+     "runs": [
+      {
+       "text": "x"
+      }
+     ],
+     "align": "left"
+    },
+    {
+     "kind": "heading",
+     "level": 2,
+     "runs": [
+      {
+       "text": "x"
+      }
+     ],
+     "align": "left"
+    }
+   ]
+  },
+  {
+   "name": "align-center",
+   "blocks": [
+    {
+     "kind": "paragraph",
+     "runs": [
+      {
+       "text": "x"
+      }
+     ],
+     "align": "center"
+    },
+    {
+     "kind": "heading",
+     "level": 2,
+     "runs": [
+      {
+       "text": "x"
+      }
+     ],
+     "align": "center"
+    }
+   ]
+  },
+  {
+   "name": "align-right",
+   "blocks": [
+    {
+     "kind": "paragraph",
+     "runs": [
+      {
+       "text": "x"
+      }
+     ],
+     "align": "right"
+    },
+    {
+     "kind": "heading",
+     "level": 2,
+     "runs": [
+      {
+       "text": "x"
+      }
+     ],
+     "align": "right"
+    }
+   ]
+  },
+  {
+   "name": "level-zero",
+   "blocks": [
+    {
+     "kind": "heading",
+     "level": 0,
+     "runs": [
+      {
+       "text": "x"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "name": "level-a-fraction",
+   "blocks": [
+    {
+     "kind": "heading",
+     "level": 1.5,
+     "runs": [
+      {
+       "text": "x"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "name": "level-a-text",
+   "blocks": [
+    {
+     "kind": "heading",
+     "level": "2",
+     "runs": [
+      {
+       "text": "x"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "name": "level-below-zero",
+   "blocks": [
+    {
+     "kind": "heading",
+     "level": -1,
+     "runs": [
+      {
+       "text": "x"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "name": "level-missing",
+   "blocks": [
+    {
+     "kind": "heading",
+     "runs": []
+    }
+   ]
+  },
+  {
+   "name": "level-deeper-than-six",
+   "blocks": [
+    {
+     "kind": "heading",
+     "level": 4,
+     "runs": [
+      {
+       "text": "x"
+      }
+     ]
+    },
+    {
+     "kind": "heading",
+     "level": 6,
+     "runs": [
+      {
+       "text": "x"
+      }
+     ]
+    },
+    {
+     "kind": "heading",
+     "level": 9,
+     "runs": [
+      {
+       "text": "x"
+      }
+     ]
+    },
+    {
+     "kind": "heading",
+     "level": 1000000,
+     "runs": [
+      {
+       "text": "x"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "name": "share-below-zero",
+   "blocks": [
+    {
+     "kind": "row",
+     "cells": [
+      {
+       "share": -0.1,
+       "blocks": [
+        {
+         "kind": "paragraph",
+         "runs": [
+          {
+           "text": "x"
+          }
+         ]
+        }
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "name": "share-above-one",
+   "blocks": [
+    {
+     "kind": "row",
+     "cells": [
+      {
+       "share": 1.5,
+       "blocks": [
+        {
+         "kind": "paragraph",
+         "runs": [
+          {
+           "text": "x"
+          }
+         ]
+        }
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "name": "share-huge",
+   "blocks": [
+    {
+     "kind": "row",
+     "cells": [
+      {
+       "share": 1e+21,
+       "blocks": [
+        {
+         "kind": "paragraph",
+         "runs": [
+          {
+           "text": "x"
+          }
+         ]
+        }
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "name": "share-a-text",
+   "blocks": [
+    {
+     "kind": "row",
+     "cells": [
+      {
+       "share": "0.5",
+       "blocks": [
+        {
+         "kind": "paragraph",
+         "runs": [
+          {
+           "text": "x"
+          }
+         ]
+        }
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "name": "share-at-its-bounds",
+   "blocks": [
+    {
+     "kind": "row",
+     "cells": [
+      {
+       "share": 0,
+       "blocks": []
+      },
+      {
+       "share": 1,
+       "blocks": [
+        {
+         "kind": "paragraph",
+         "runs": [
+          {
+           "text": "x"
+          }
+         ]
+        }
+       ]
+      },
+      {
+       "share": 0.33335,
+       "blocks": []
+      },
+      {
+       "share": 0.125,
+       "blocks": []
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "name": "size-below-zero",
+   "theme": {
+    "size": -1
+   }
+  },
+  {
+   "name": "size-huge",
+   "theme": {
+    "size": 1e+21
+   }
+  },
+  {
+   "name": "size-a-text",
+   "theme": {
+    "size": "10"
+   }
+  },
+  {
+   "name": "size-above-the-longest",
+   "theme": {
+    "size": 100000.5
+   }
+  },
+  {
+   "name": "size-at-its-bounds-and-fractions",
+   "theme": {
+    "size": 10.555
+   },
+   "margin": {
+    "top": 0,
+    "right": 100000,
+    "bottom": 0.005,
+    "left": 12.345
+   }
+  },
+  {
+   "name": "margin-left-below-zero",
+   "margin": {
+    "left": -1
+   }
+  },
+  {
+   "name": "margin-top-a-text",
+   "margin": {
+    "top": "20"
+   }
+  },
+  {
+   "name": "colour-a-name",
+   "theme": {
+    "color": "red"
+   }
+  },
+  {
+   "name": "colour-with-a-hash-and-small-letters",
+   "theme": {
+    "color": "#0b5c5c"
+   }
+  },
+  {
+   "name": "colour-eight-digits",
+   "theme": {
+    "color": "0B5C5CFF"
+   }
+  },
+  {
+   "name": "page-size-A3",
+   "page": {
+    "size": "A3"
+   }
+  },
+  {
+   "name": "page-size-constructor",
+   "page": {
+    "size": "constructor"
+   }
+  },
+  {
+   "name": "page-size-a4",
+   "page": {
+    "size": "a4"
+   }
+  },
+  {
+   "name": "page-letter-landscape",
+   "page": {
+    "size": "LETTER",
+    "landscape": true
+   }
+  },
+  {
+   "name": "page-letter-upright",
+   "page": {
+    "size": "LETTER"
+   }
+  },
+  {
+   "name": "kind-unknown",
+   "blocks": [
+    {
+     "kind": "frame"
+    }
+   ]
+  },
+  {
+   "name": "kind-inherited-name",
+   "blocks": [
+    {
+     "kind": "constructor"
+    }
+   ]
+  },
+  {
+   "name": "texts-hostile",
+   "title": "</title><script>alert(1)</script>",
+   "theme": {
+    "font": "\"><img src=\"http://example.invalid/x\" onerror=\"window.x=1\\ }</style>é😀",
+    "total": "\"><img src=\"http://example.invalid/x\" onerror=\"window.x=1",
+    "currency": "\"><img src=\"http://example.invalid/x\" onerror=\"window.x=1"
+   },
+   "blocks": [
+    {
+     "kind": "table",
+     "columns": [
+      {
+       "label": "\"><img src=\"http://example.invalid/x\" onerror=\"window.x=1",
+       "numeric": false,
+       "weight": 1
+      },
+      {
+       "label": "n",
+       "numeric": true,
+       "weight": 1
+      }
+     ],
+     "rows": [
+      [
+       {
+        "value": "\"><img src=\"http://example.invalid/x\" onerror=\"window.x=1",
+        "format": "text"
+       },
+       {
+        "value": 1234.5,
+        "format": "money"
+       }
+      ]
+     ],
+     "totals": [
+      {
+       "value": "&'",
+       "format": "text"
+      },
+      {
+       "value": 1234.5,
+       "format": "money",
+       "sum": true
+      }
+     ],
+     "totalLabel": "\"><img src=\"http://example.invalid/x\" onerror=\"window.x=1"
+    },
+    {
+     "kind": "table",
+     "columns": [
+      {
+       "label": "a",
+       "numeric": false,
+       "weight": 1
+      }
+     ],
+     "rows": [],
+     "totalLabel": "\"><img src=\"http://example.invalid/x\" onerror=\"window.x=1"
+    },
+    {
+     "kind": "list",
+     "ordered": false,
+     "items": [
+      [
+       {
+        "text": "</li></ul><script>"
+       }
+      ],
+      [
+       {
+        "text": "b",
+        "bold": true,
+        "italic": true
+       },
+       {
+        "text": "i",
+        "italic": true
+       }
+      ]
+     ]
+    },
+    {
+     "kind": "list",
+     "ordered": true,
+     "items": []
+    },
+    {
+     "kind": "fields",
+     "rows": [
+      {
+       "label": "\"><img src=\"http://example.invalid/x\" onerror=\"window.x=1",
+       "cell": {
+        "value": 1.5,
+        "format": "money"
+       }
+      },
+      {
+       "label": "yes",
+       "cell": {
+        "value": true,
+        "format": "text"
+       }
+      },
+      {
+       "label": "share",
+       "cell": {
+        "value": 0.125,
+        "format": "percent"
+       }
+      }
+     ]
+    },
+    {
+     "kind": "pagebreak"
+    }
+   ]
+  },
+  {
+   "name": "locale-is-markup",
+   "theme": {
+    "locale": "\"><img src=\"http://example.invalid/x\" onerror=\"window.x=1"
+   }
+  },
+  {
+   "name": "locale-unknown-with-a-number",
+   "theme": {
+    "locale": "xx-Nowhere"
+   },
+   "blocks": [
+    {
+     "kind": "fields",
+     "rows": [
+      {
+       "label": "n",
+       "cell": {
+        "value": 1.5,
+        "format": "number"
+       }
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "name": "locale-no-tag-with-a-text",
+   "theme": {
+    "locale": "\"><img src=\"http://example.invalid/x\" onerror=\"window.x=1"
+   },
+   "blocks": [
+    {
+     "kind": "fields",
+     "rows": [
+      {
+       "label": "k",
+       "cell": {
+        "value": "words",
+        "format": "text"
+       }
+      }
+     ]
+    },
+    {
+     "kind": "fields",
+     "rows": [
+      {
+       "label": "k",
+       "cell": {
+        "value": true,
+        "format": "text"
+       }
+      }
+     ]
+    },
+    {
+     "kind": "fields",
+     "rows": [
+      {
+       "label": "k",
+       "cell": {
+        "value": 12.5,
+        "format": "text"
+       }
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "name": "locale-no-tag-with-a-number",
+   "theme": {
+    "locale": "\"><img src=\"http://example.invalid/x\" onerror=\"window.x=1"
+   },
+   "blocks": [
+    {
+     "kind": "fields",
+     "rows": [
+      {
+       "label": "k",
+       "cell": {
+        "value": 12.5,
+        "format": "number"
+       }
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "name": "band-with-page-fields",
+   "header": {
+    "first": [
+     {
+      "kind": "paragraph",
+      "runs": [
+       {
+        "text": "x"
+       }
+      ],
+      "align": "right"
+     }
+    ],
+    "rest": []
+   },
+   "footer": {
+    "first": [
+     {
+      "kind": "paragraph",
+      "runs": [
+       {
+        "text": "",
+        "page": "current"
+       },
+       {
+        "text": " / "
+       },
+       {
+        "text": "",
+        "page": "total"
+       }
+      ]
+     }
+    ],
+    "rest": []
+   }
+  },
+  {
+   "name": "row-in-a-row",
+   "blocks": [
+    {
+     "kind": "row",
+     "cells": [
+      {
+       "share": 0.5,
+       "blocks": [
+        {
+         "kind": "row",
+         "cells": [
+          {
+           "share": 1,
+           "blocks": [
+            {
+             "kind": "paragraph",
+             "runs": [
+              {
+               "text": "x"
+              }
+             ]
+            }
+           ]
+          }
+         ]
+        }
+       ]
+      },
+      {
+       "share": 0.5,
+       "blocks": []
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "name": "cell-money-not-rounded",
+   "blocks": [
+    {
+     "kind": "fields",
+     "rows": [
+      {
+       "label": "k",
+       "cell": {
+        "value": -0.004,
+        "format": "money"
+       }
+      }
+     ]
+    },
+    {
+     "kind": "fields",
+     "rows": [
+      {
+       "label": "k",
+       "cell": {
+        "value": 1.005,
+        "format": "money"
+       }
+      }
+     ]
+    },
+    {
+     "kind": "table",
+     "columns": [
+      {
+       "label": "a",
+       "numeric": true,
+       "weight": 1
+      }
+     ],
+     "rows": [
+      [
+       {
+        "value": 2.675,
+        "format": "money"
+       }
+      ]
+     ],
+     "totals": [
+      {
+       "value": -0.004,
+       "format": "money"
+      }
+     ],
+     "totalLabel": "Total"
+    }
+   ]
+  },
+  {
+   "name": "cell-text-in-a-numeric-format",
+   "blocks": [
+    {
+     "kind": "fields",
+     "rows": [
+      {
+       "label": "k",
+       "cell": {
+        "value": "x",
+        "format": "number"
+       }
+      }
+     ]
+    },
+    {
+     "kind": "fields",
+     "rows": [
+      {
+       "label": "k",
+       "cell": {
+        "value": "x",
+        "format": "money"
+       }
+      }
+     ]
+    },
+    {
+     "kind": "fields",
+     "rows": [
+      {
+       "label": "k",
+       "cell": {
+        "value": "x",
+        "format": "percent"
+       }
+      }
+     ]
+    },
+    {
+     "kind": "fields",
+     "rows": [
+      {
+       "label": "k",
+       "cell": {
+        "value": "x",
+        "format": "int"
+       }
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "name": "cell-yes-in-a-numeric-format",
+   "blocks": [
+    {
+     "kind": "fields",
+     "rows": [
+      {
+       "label": "k",
+       "cell": {
+        "value": true,
+        "format": "money"
+       }
+      }
+     ]
+    },
+    {
+     "kind": "fields",
+     "rows": [
+      {
+       "label": "k",
+       "cell": {
+        "value": false,
+        "format": "date"
+       }
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "name": "cell-number-in-the-format-date",
+   "blocks": [
+    {
+     "kind": "fields",
+     "rows": [
+      {
+       "label": "k",
+       "cell": {
+        "value": 1234.565,
+        "format": "date"
+       }
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "name": "cell-format-is-no-text",
+   "blocks": [
+    {
+     "kind": "fields",
+     "rows": [
+      {
+       "label": "k",
+       "cell": {
+        "value": 1,
+        "format": 5
+       }
+      }
+     ]
+    },
+    {
+     "kind": "fields",
+     "rows": [
+      {
+       "label": "k",
+       "cell": {
+        "value": "t",
+        "format": true
+       }
+      }
+     ]
+    },
+    {
+     "kind": "fields",
+     "rows": [
+      {
+       "label": "k",
+       "cell": {
+        "value": 2.5,
+        "format": "unknown"
+       }
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "name": "align-null",
+   "blocks": [
+    {
+     "kind": "paragraph",
+     "runs": [
+      {
+       "text": "x"
+      }
+     ],
+     "align": null
+    }
+   ]
+  },
+  {
+   "name": "run-page-null",
+   "blocks": [
+    {
+     "kind": "paragraph",
+     "runs": [
+      {
+       "text": "T",
+       "page": null
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "name": "list-ordered-is-a-number",
+   "blocks": [
+    {
+     "kind": "list",
+     "ordered": 1,
+     "items": [
+      [
+       {
+        "text": "a"
+       }
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "name": "page-landscape-is-a-text",
+   "page": {
+    "landscape": "yes"
+   }
+  },
+  {
+   "name": "kind-a-number",
+   "blocks": [
+    {
+     "kind": 1
+    }
+   ]
+  },
+  {
+   "name": "kind-missing",
+   "blocks": [
+    {
+     "runs": []
+    }
+   ]
+  },
+  {
+   "name": "colour-a-number",
+   "theme": {
+    "color": 123456
+   }
+  },
+  {
+   "name": "colour-null",
+   "theme": {
+    "color": null
+   }
+  },
+  {
+   "name": "totals-shorter-and-longer-than-the-columns",
+   "blocks": [
+    {
+     "kind": "table",
+     "columns": [
+      {
+       "label": "a",
+       "numeric": false,
+       "weight": 1
+      },
+      {
+       "label": "b",
+       "numeric": true,
+       "weight": 1
+      }
+     ],
+     "rows": [
+      [
+       {
+        "value": "r",
+        "format": "text"
+       },
+       {
+        "value": 1,
+        "format": "int"
+       },
+       {
+        "value": "more",
+        "format": "text"
+       }
+      ]
+     ],
+     "totals": [
+      {
+       "value": "t",
+       "format": "text"
+      }
+     ],
+     "totalLabel": "Sum"
+    },
+    {
+     "kind": "table",
+     "columns": [
+      {
+       "label": "a",
+       "numeric": false,
+       "weight": 1
+      }
+     ],
+     "rows": [
+      []
+     ],
+     "totals": [
+      {
+       "value": "t",
+       "format": "text"
+      },
+      {
+       "value": 2,
+       "format": "int"
+      }
+     ],
+     "totalLabel": "Sum"
+    }
+   ]
+  }
+ ]
+}
