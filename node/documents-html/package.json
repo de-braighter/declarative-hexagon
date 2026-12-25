@@ -1,0 +1,17 @@
+{
+  "name": "@de-braighter/hexagon-documents-html",
+  "version": "0.1.0",
+  "private": true,
+  "description": "A static page of HTML from the model of a document. No dependency at run time but the model.",
+  "license": "Apache-2.0",
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "scripts": {
+    "cases": "node test/cases.ts --write"
+  },
+  "dependencies": {
+    "@de-braighter/hexagon-documents": "0.1.0"
+  }
+}
