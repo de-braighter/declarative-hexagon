@@ -23,5 +23,6 @@ export interface SignIn {
   readonly paths: ReadonlySet<string>;
   /** The person who sends the request, or undefined if nobody is signed in. */
   readonly personOf: (request: Request) => Person | undefined;
-  readonly answerOf: (request: Request) => SignInAnswer;
+  /** A sign-in at a provider asks it on the way, so its answer may come later. */
+  readonly answerOf: (request: Request) => SignInAnswer | Promise<SignInAnswer>;
 }

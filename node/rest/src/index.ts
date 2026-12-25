@@ -1,5 +1,6 @@
 export { type Endpoint, endpointOf, type Inside } from "./endpoint.ts";
 export { formEncodedOf } from "./form-encoding.ts";
+export { parsedUriOf } from "./formats/uri-parser.ts";
 export { UNCHECKED_FORMATS } from "./formats.ts";
 export { addressOf, LOOPBACK, startHttpServer } from "./http-server.ts";
 export { Judged } from "./mistake.ts";
@@ -9,3 +10,4 @@ export type { Served, ServedPlace } from "./route.ts";
 export { type Check, checkOf } from "./schema-check.ts";
 export { type SignIn, type SignInAnswer, SignInPath } from "./sign-in.ts";
 export { backOf, cookieOf, decodedOf, parameterOf, START_PAGE } from "./sign-in-request.ts";
+export { textOfEscapes } from "./url-decoding.ts";

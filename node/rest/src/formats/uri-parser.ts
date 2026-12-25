@@ -2,10 +2,11 @@ import { UriClass } from "./uri-classes.ts";
 import { parseServer } from "./uri-server.ts";
 import { UriSyntaxError, UriText } from "./uri-text.ts";
 
-/** What a format asks of a URI that `java.net.URI` reads: whether it names a scheme, and its raw query. */
+/** What a format asks of a URI that `java.net.URI` reads: whether it names a scheme, its raw query and fragment. */
 export interface ParsedUri {
   readonly isAbsolute: boolean;
   readonly query: string | undefined;
+  readonly fragment: string | undefined;
 }
 
 /**
@@ -86,11 +87,13 @@ export const parsedUriOf = (input: string): ParsedUri | undefined => {
     let place = isAbsolute
       ? parseAfterScheme(text, schemeEnd + 1, end, query)
       : parseHierarchical(text, 0, end, query);
+    let fragment: string | undefined;
     if (text.isAt(place, end, "#")) {
       text.checkSigns(place + 1, end, UriClass.uric);
+      fragment = input.slice(place + 1);
       place = end;
     }
-    return place < end ? text.fail() : { isAbsolute, query: query.text };
+    return place < end ? text.fail() : { isAbsolute, query: query.text, fragment };
   } catch (refusal) {
     if (refusal instanceof UriSyntaxError) {
       return undefined;

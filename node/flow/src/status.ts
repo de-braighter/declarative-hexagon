@@ -19,5 +19,6 @@ export const HttpStatus = {
   preconditionRequired: 428,
   internalServerError: 500,
   notImplemented: 501,
+  badGateway: 502,
 } as const;
 export type HttpStatus = (typeof HttpStatus)[keyof typeof HttpStatus];

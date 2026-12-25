@@ -29,9 +29,11 @@ final class NodeProcess implements AutoCloseable {
   private final Process process;
   private final URI uri;
   private final String start;
+  private final StringBuffer errors;
 
-  private NodeProcess(Process process, String line) {
+  private NodeProcess(Process process, String line, StringBuffer errors) {
     this.process = process;
+    this.errors = errors;
     String[] parts = line.split(" ", 2);
     this.uri = URI.create(parts[0]);
     this.start = parts.length == 2 ? parts[1] : null;
@@ -67,7 +69,7 @@ final class NodeProcess implements AutoCloseable {
     Thread.ofVirtual().start(() -> copyErrors(process, errors));
     NodeBroker joined = broker == null ? null : new NodeBroker(broker, process.getOutputStream());
     try {
-      return new NodeProcess(process, addressOf(process, joined));
+      return new NodeProcess(process, addressOf(process, joined), errors);
     } catch (IOException failure) {
       awaitEnd(process);
       throw new IOException(failure.getMessage() + "\n" + errors, failure);
@@ -144,6 +146,11 @@ final class NodeProcess implements AutoCloseable {
   /** Where invented persons begin, with the key, or null where the process has none. */
   String start() {
     return start;
+  }
+
+  /** What the process has written to its errors so far. */
+  String errors() {
+    return errors.toString();
   }
 
   boolean isAlive() {

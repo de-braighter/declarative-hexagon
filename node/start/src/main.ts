@@ -1,7 +1,8 @@
 #!/usr/bin/env node
 import process from "node:process";
 import { memoryBrokerOf, stdioBrokerOf } from "@de-braighter/hexagon-messages";
-import { addressOf, endpointOf, startHttpServer } from "@de-braighter/hexagon-rest";
+import { addressOf, endpointOf, type SignIn, startHttpServer } from "@de-braighter/hexagon-rest";
+import { openIdSignInOf, providerOf } from "@de-braighter/hexagon-security";
 import { DatabaseKind, databaseOf } from "@de-braighter/hexagon-sql";
 import { BrokerChoice, startArgumentsOf } from "./arguments.ts";
 import { codeOf } from "./code.ts";
@@ -27,13 +28,20 @@ const says = (line: string): void => {
   process.stderr.write(`${line}\n`);
 };
 let persons: InventedPersons | undefined;
+let signIn: SignIn | undefined;
 const application = await (async () => {
   try {
+    const provider = providerOf(process.env);
+    signIn = provider === undefined ? undefined : await openIdSignInOf(provider);
     if (argumentsOrProblem.persons !== undefined) {
+      if (signIn !== undefined) {
+        throw new Error("Either persons sign in at a provider, or they are invented");
+      }
       persons = inventedPersonsOf(rolesByNameOf(argumentsOrProblem.persons));
+      signIn = persons.signIn;
       says("The persons are invented: whoever knows the key can be any of them");
     }
-    const database = databaseOf(process.env);
+    const database = databaseOf(process.env, provider !== undefined);
     says(
       database.kind === DatabaseKind.memory
         ? "The data lives in memory and is gone when the application ends"
@@ -45,7 +53,7 @@ const application = await (async () => {
       database,
       says,
       await codeOf(argumentsOrProblem.code),
-      persons?.signIn,
+      signIn,
     );
   } catch (error) {
     says(error instanceof Error ? error.message : String(error));
@@ -55,6 +63,7 @@ const application = await (async () => {
 const server = await startHttpServer(
   endpointOf(application.servedByPath, application),
   argumentsOrProblem.port,
+  signIn?.address === undefined ? undefined : new URL(signIn.address).host,
 );
 // The address where invented persons begin follows the address, as in the Java build's line.
 process.stdout.write(

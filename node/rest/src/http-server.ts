@@ -12,9 +12,15 @@ export const LOOPBACK = "127.0.0.1";
 
 /**
  * This server is for this machine. A web site can give its own name the address of this machine and would then
- * count as the same origin, so only the names of this machine are accepted.
+ * count as the same origin, so only the names of this machine are accepted, or the one public address.
  */
 const KNOWN_HOST = /^(localhost|127\.0\.0\.1|\[::1\])(:\d+)?$/i;
+
+const isKnownHost = (host: string, publicHost: string | undefined): boolean =>
+  publicHost === undefined ? KNOWN_HOST.test(host) : host.toLowerCase() === publicHost.toLowerCase();
+
+/** How long the request line and the headers may be together, as the JDK's HttpServer takes them by default. */
+const MAX_HEADER_BYTES = 380 * 1024;
 
 /** The version of HTTP from which on a request must name its host. */
 const VERSION_THAT_NAMES_ITS_HOST = "1.1";
@@ -23,12 +29,18 @@ const VERSION_THAT_NAMES_ITS_HOST = "1.1";
 const NAME_AND_VALUE = 2;
 
 /** Starts a server on this machine that hands every request to the endpoint. Port 0 picks a free port. */
-export const startHttpServer = (endpoint: Endpoint, port: number): Promise<Server> =>
+/** @param publicHost the host and port of the public address, such as expenses.example, where a sign-in knows it */
+export const startHttpServer = (endpoint: Endpoint, port: number, publicHost?: string): Promise<Server> =>
   new Promise((resolve, reject) => {
     // The Host header is judged below, as the JDK's server judges it, not by Node.js.
-    const server = createServer({ requireHostHeader: false }, (incoming, response) => {
-      exchange(endpoint, incoming, response).catch((error: unknown) => failExchange(response, error));
-    });
+    const server = createServer(
+      { requireHostHeader: false, maxHeaderSize: MAX_HEADER_BYTES },
+      (incoming, response) => {
+        exchange(endpoint, incoming, response, publicHost).catch((error: unknown) =>
+          failExchange(response, error),
+        );
+      },
+    );
     server.on("clientError", answerUnparsed);
     server.once("error", reject);
     server.listen(port, LOOPBACK, () => resolve(server));
@@ -38,6 +50,7 @@ const exchange = async (
   endpoint: Endpoint,
   incoming: IncomingMessage,
   response: ServerResponse,
+  publicHost: string | undefined,
 ): Promise<void> => {
   const target = targetOf(incoming.url ?? "/");
   const hosts = hostsOf(incoming);
@@ -46,7 +59,7 @@ const exchange = async (
     response.writeHead(refusal.status, { "Content-Type": ContentType.html }).end(pageOf(refusal));
     return;
   }
-  if (!KNOWN_HOST.test(hosts[0] ?? "")) {
+  if (!isKnownHost(hosts[0] ?? "", publicHost)) {
     response.writeHead(HttpStatus.misdirectedRequest).end();
     return;
   }
