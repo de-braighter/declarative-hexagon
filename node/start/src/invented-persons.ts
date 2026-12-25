@@ -43,6 +43,7 @@ export const inventedPersonsOf = (rolesByName: RolesByName): InventedPersons => 
     signIn: {
       paths: new Set(Object.values(SignInPath)),
       personOf: (request) => personOf(persons, request),
+      agentOf: (request) => agentOf(persons, request),
       answerOf: (request) => answerOf(persons, request),
     },
     start: `${SignInPath.in}?key=${key}`,
@@ -72,6 +73,36 @@ const personOf = (persons: Persons, request: Request): Person | undefined => {
   refuseProxies(request);
   return personOfName(persons, chosenOf(persons, request));
 };
+
+/** Java's replaceFirst of (?i)^bearer +: the word and the spaces after it, in any case. */
+const BEARER = /^bearer +/i;
+
+/** The key and the name take the place of what a provider would give to an agent, as in Java. */
+const agentOf = (persons: Persons, request: Request): Person | undefined => {
+  refuseProxies(request);
+  const sent = request.headers.get("authorization");
+  if (sent === undefined) {
+    return undefined;
+  }
+  const given = sent.replace(BEARER, "");
+  const dot = given.indexOf(".");
+  // Java decodes the name only once the key fits, so a wrong name of a wrong key is never read.
+  const person =
+    dot >= 0 && given.slice(0, dot) === persons.key
+      ? personOfName(persons, decodedOf(given.slice(dot + 1)))
+      : undefined;
+  if (person === undefined) {
+    throw new Problem(
+      HttpStatus.unauthorized,
+      "The header Authorization must be Bearer, the key that the application has printed, a dot and the name of a person",
+    );
+  }
+  return person;
+};
+
+/** What an agent sends to act for a person with this name. */
+export const bearerOf = (persons: InventedPersons, name: string): string =>
+  `Bearer ${persons.start.slice(persons.start.indexOf("=") + 1)}.${formEncodedOf(name)}`;
 
 const personOfName = (persons: Persons, name: string | undefined): Person | undefined => {
   const roles = name === undefined ? undefined : persons.rolesByName.get(name);

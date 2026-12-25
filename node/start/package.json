@@ -10,6 +10,7 @@
   "dependencies": {
     "@de-braighter/hexagon-core": "*",
     "@de-braighter/hexagon-flow": "*",
+    "@de-braighter/hexagon-mcp": "*",
     "@de-braighter/hexagon-messages": "*",
     "@de-braighter/hexagon-rest": "*",
     "@de-braighter/hexagon-rules": "*",

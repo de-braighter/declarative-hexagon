@@ -12,17 +12,19 @@ import { formatRefusalsOf, nestedRefusalsOf, startProblemsOf } from "./start-pro
  * serve yet, so nobody takes it for the whole. Every file is checked before the first one is built, so a mistake in
  * one leaves no other half started, as in the Java build.
  * @param signInPaths the paths of the application's sign-in, or undefined where it has none
+ * @param doorPaths the paths of the other doors of the application, such as the one for agents
  */
 export const checkApplication = (
   application: ReadApplication,
   code: Code,
   signInPaths: ReadonlySet<string> | undefined,
   drawn: Drawn,
+  doorPaths: readonly string[] = [],
 ): PageFiles["files"] => {
   raise(application.file, choiceProblemsOf(application));
   checkRunnable(application);
   const files = checkFile(application, code, drawn);
-  checkFits(application, signInPaths, [...files.keys()]);
+  checkFits(application, signInPaths, [...files.keys()], doorPaths);
   const refusals = refusalsOfTree(application);
   if (refusals.length > 0) {
     throw new Error(
@@ -120,10 +122,11 @@ const checkFits = (
   application: ReadApplication,
   signInPaths: ReadonlySet<string> | undefined,
   pagePaths: readonly string[],
+  doorPaths: readonly string[],
 ): void => {
-  raise(application.file, fitProblemsOf(application, signInPaths, pagePaths));
+  raise(application.file, fitProblemsOf(application, signInPaths, pagePaths, doorPaths));
   for (const part of application.parts.values()) {
-    checkFits(part, undefined, []);
+    checkFits(part, undefined, [], []);
   }
 };
 

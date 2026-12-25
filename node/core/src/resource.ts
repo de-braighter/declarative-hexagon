@@ -83,6 +83,8 @@ export interface Resource {
   readonly versioning: Versioning;
   /** Who may call which operation, by the operation's name. */
   readonly accesses: ReadonlyMap<string, Access>;
+  /** What the contract says of an operation in words, by its name, where it says anything. */
+  readonly words: ReadonlyMap<string, string>;
   readonly parts: Parts;
   readonly table: string;
   readonly columns: ReadonlyMap<string, string>;

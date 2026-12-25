@@ -6,6 +6,7 @@ import {
 } from "@de-braighter/hexagon-core";
 import type { Broker } from "@de-braighter/hexagon-messages";
 import {
+  type Door,
   type Served,
   type ServedFile,
   type ServedPlace,
@@ -29,6 +30,8 @@ export interface ServedApplication extends ServedPlace {
   readonly signIn?: SignIn;
   /** The files of the pages by their path, none where the application has no resource over HTTP. */
   readonly filesByPath: ReadonlyMap<string, ServedFile>;
+  /** The other ways in, such as the one of agents. */
+  readonly doors: readonly Door[];
   close(): Promise<void>;
 }
 
@@ -44,6 +47,7 @@ export const servedApplicationOf = async (
   code: Code = NO_CODE,
   signIn?: SignIn,
   drawn: Drawn = ownPage(),
+  doors: readonly Door[] = [],
 ): Promise<ServedApplication> => {
   const application = applicationOf(weaveFile, "", [], compileRules);
   raiseClaims(application, weaveFile);
@@ -51,7 +55,8 @@ export const servedApplicationOf = async (
   const description = isSound(application)
     ? describeApplication(application, weaveFile, compileRules)
     : undefined;
-  const pageFiles = checkApplication(application, code, signIn?.paths, drawn);
+  const doorPaths = doors.flatMap((door) => [...door.paths]);
+  const pageFiles = checkApplication(application, code, signIn?.paths, drawn, doorPaths);
   const stores = await storesOf(weaveFile, application, database, says);
   const served = servedOf(application, { broker, storeOf: stores.storeOf, code }, stores);
   const hiddenCalls = description?.hidden ?? new Set<string>();
@@ -60,6 +65,7 @@ export const servedApplicationOf = async (
     ...served,
     hiddenCalls,
     filesByPath,
+    doors,
     ...(signIn === undefined ? {} : { signIn }),
     close: stores.close,
   };

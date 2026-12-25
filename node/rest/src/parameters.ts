@@ -15,7 +15,7 @@ import {
 import { invalidProblemOf, invalidPropertyProblemOf } from "@de-braighter/hexagon-flow";
 import { Judged } from "./mistake.ts";
 import { checkNumbers } from "./numbers.ts";
-import { parameterValueOf } from "./parameter-value.ts";
+import { type ParameterValue, parameterValueOf } from "./parameter-value.ts";
 import type { Check } from "./schema-check.ts";
 
 /**
@@ -39,12 +39,7 @@ export const parametersOf = (
   for (const [name, parameter] of resource.parameters) {
     const schema = memberOf(parameter, "schema");
     if (Object.hasOwn(query, name)) {
-      // What arrives over HTTP is text, of the type the contract declares.
-      const { value, decimalText, integerText } = parameterValueOf(
-        name,
-        textAt(schema, "type"),
-        textAt(query, name),
-      );
+      const { value, decimalText, integerText } = givenValueOf(query, name, textAt(schema, "type"));
       members.push([name, value]);
       noteDecimal(decimalTexts, name, decimalText);
       noteDecimal(integerTexts, name, integerText);
@@ -64,6 +59,24 @@ export const parametersOf = (
   checkNumbers(parameters, declared, Judged.parameters);
   check(parameters);
   return parameters;
+};
+
+/**
+ * What arrives over HTTP is text, of the type the contract declares; a door, such as the one of agents, may give a
+ * value of JSON, which stays as it is, its digits included, as Java takes it.
+ */
+const givenValueOf = (query: JsonObject, name: string, type: string): ParameterValue => {
+  const given = query[name] ?? null;
+  if (typeof given === "string") {
+    return parameterValueOf(name, type, given);
+  }
+  const decimalText = writtenOf(query).decimalTexts.get(name);
+  const integerText = integerTextAt(query, name);
+  return {
+    value: given,
+    ...(decimalText === undefined ? {} : { decimalText }),
+    ...(integerText === undefined ? {} : { integerText }),
+  };
 };
 
 const noteDecimal = (decimalTexts: Map<string, string>, name: string, text: string | undefined): void => {

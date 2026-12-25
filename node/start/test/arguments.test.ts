@@ -7,12 +7,23 @@ import { startArgumentsOf } from "../src/arguments.ts";
 const WEAVE = fileURLToPath(import.meta.url);
 
 describe("startArgumentsOf", () => {
+  it("lets agents in at /mcp when --mcp is given", () => {
+    assert.deepEqual(startArgumentsOf(["--weave", WEAVE, "--mcp"]), {
+      weave: WEAVE,
+      port: 0,
+      broker: "memory",
+      code: [],
+      mcp: true,
+    });
+  });
+
   it("reads the weave file and the port", () => {
     assert.deepEqual(startArgumentsOf(["--weave", WEAVE, "--port", "8080"]), {
       weave: WEAVE,
       port: 8080,
       broker: "memory",
       code: [],
+      mcp: false,
     });
   });
 
@@ -22,6 +33,7 @@ describe("startArgumentsOf", () => {
       port: 0,
       broker: "stdio",
       code: [],
+      mcp: false,
     });
   });
 
@@ -38,6 +50,7 @@ describe("startArgumentsOf", () => {
       port: 0,
       broker: "memory",
       code: [],
+      mcp: false,
     });
   });
 });
@@ -71,6 +84,7 @@ describe("startArgumentsOf with code", () => {
       port: 0,
       broker: "memory",
       code: [WEAVE],
+      mcp: false,
     });
   });
 
@@ -81,6 +95,7 @@ describe("startArgumentsOf with code", () => {
       port: 0,
       broker: "memory",
       code: [WEAVE, `lending.library=${WEAVE}`],
+      mcp: false,
     });
   });
 
@@ -105,6 +120,7 @@ describe("startArgumentsOf with code", () => {
       port: 0,
       broker: "memory",
       code: [],
+      mcp: false,
       persons: WEAVE,
     });
     const problem = startArgumentsOf(["--weave", WEAVE, "--persons", `${WEAVE}.missing`]);

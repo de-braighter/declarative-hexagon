@@ -30,11 +30,13 @@ import { checkOf } from "./schema-check.ts";
 export const restDelegateOf = (resource: Resource, useCase: Part): Part => {
   const itemOf = itemReaderOf(resource);
   const checkCondition = conditionCheckOf(resource);
+  const declaredParameters = declaredParametersOf(resource);
+  const parameterBounds = boundsByPropertyOf(declaredParameters);
   const checkParameters = checkOf(
     parameterSchemaOf(resource.parameters, memberOf(resource.schema, "components")),
     Judged.parameters,
+    (parameters) => (isObject(parameters) ? boundMistakesOf(parameters, parameterBounds) : []),
   );
-  const declaredParameters = declaredParametersOf(resource);
   const checkInput = inputCheckOf(resource);
   return {
     list: (call: ListCall) => {

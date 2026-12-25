@@ -28,6 +28,19 @@ export const checkOrigin = (request: Request, signIn: SignIn | undefined): void 
   }
 };
 
+/**
+ * Keeps other web sites out of a door, whatever the method: a door changes what a request asks it to, so only a
+ * program, which says nothing of its site, or a page of this application may come in, as Java's Origin.checkProgram.
+ */
+export const checkProgram = (request: Request, signIn: SignIn | undefined): void => {
+  const site = request.headers.get(Header.fetchSite);
+  const origin = request.headers.get(Header.origin);
+  const isOwnSite = site === undefined || OWN_SITES.has(site);
+  if (!isOwnSite || (origin !== undefined && !isSameOrigin(request, origin, signIn))) {
+    throw new Problem(HttpStatus.forbidden, "Only a program or a page of this application may come in here");
+  }
+};
+
 const isOwn = (
   request: Request,
   site: string | undefined,
@@ -40,11 +53,14 @@ const isOwn = (
   if (origin === undefined) {
     return signIn === undefined || !request.headers.has(Header.cookie);
   }
-  // The public address, where the sign-in knows it, also says whether the page came over https.
-  return signIn?.address === undefined
+  return isSameOrigin(request, origin, signIn);
+};
+
+/** The public address, where the sign-in knows it, also says whether the page came over https. */
+const isSameOrigin = (request: Request, origin: string, signIn: SignIn | undefined): boolean =>
+  signIn?.address === undefined
     ? isSameAuthority(origin, request.headers.get(Header.host))
     : origin.toLowerCase() === signIn.address.toLowerCase();
-};
 
 /** An origin that java.net.URI refuses names no authority, as Java's URI.create throws for it. */
 const isSameAuthority = (origin: string, host: string | undefined): boolean => {

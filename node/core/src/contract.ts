@@ -15,11 +15,13 @@ import {
   actionNamed,
   crudOperationOf,
   HttpMethod,
+  isCrud,
   type Operation,
   OperationSet,
   Operations,
   segmentOf,
 } from "./operation.ts";
+import { wordsOf } from "./operation-words.ts";
 
 /** An action on an item, such as /things/{id}/approve. */
 const ACTION = /^(.+)\/\{[^/{}]+\}\/([a-z][A-Za-z0-9]*)$/;
@@ -65,6 +67,7 @@ const emptyFindings = (): CollectionFindings => ({
   parameters: new Map(),
   inputs: new Map(),
   accesses: new Map<string, Access>(),
+  words: new Map<string, string>(),
   conditional: new OperationSet(),
 });
 
@@ -96,6 +99,9 @@ const readPath = (
     const operation = operationOf(method, action, isOnItem);
     if (operation === undefined) {
       reading.problems.push(`${where}: neither a CRUD operation nor an action`);
+    } else if (operation.isAction && isCrud(operation.name)) {
+      // A hook point such as usecase.beforeCreate, and a tool of an agent, would not know which of the two it is.
+      reading.problems.push(`${where}: an action must not have the name of a CRUD operation`);
     } else {
       readOperation(reading, found, where, operation, node);
     }
@@ -125,6 +131,10 @@ const readOperation = (
     reading.problems.push(`${where}: another path of the contract is the same operation`);
   }
   found.accesses.set(operation.name, accessOf(reading, where, node));
+  const said = wordsOf(node);
+  if (said !== "") {
+    found.words.set(operation.name, said);
+  }
   if (operation.name === Operations.list.name) {
     found.parameters = listParametersOf(reading, where, node);
   } else if (needsIfMatch(reading, where, operation, node)) {

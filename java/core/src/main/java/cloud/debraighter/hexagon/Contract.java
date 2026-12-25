@@ -78,6 +78,11 @@ final class Contract {
               problems.add(where + ": neither a CRUD operation nor an action");
               return;
             }
+            // A hook point such as usecase.beforeCreate, and a tool of an agent, would not know which of the two it is.
+            if (operation.action && Operation.isCrud(operation.name)) {
+              problems.add(where + ": an action must not have the name of a CRUD operation");
+              return;
+            }
             operations.get(collection).add(operation);
             Access access = access(where, member.getValue());
             if (accesses.computeIfAbsent(collection, key -> new HashMap<>()).put(operation, access) != null) {

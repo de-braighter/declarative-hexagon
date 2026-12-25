@@ -43,6 +43,7 @@ export const messagesEntryOf = (
     countsTotal: false,
     versioning: NO_VERSIONING,
     accesses: new Map(),
+    words: new Map(),
     inputs: new Map(),
   };
 };

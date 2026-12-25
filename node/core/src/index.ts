@@ -20,6 +20,7 @@ export { type HookPoint, hookPointOf, Layer, QUERY_HOOK } from "./hook-point.ts"
 export { channelsInsideOf, insideAddressesOf, resourceInsideOf } from "./inside.ts";
 export { carryIntegerTexts, integerTextAt, noteIntegerText } from "./integer-texts.ts";
 export {
+  elementsOf,
   elementTextsOf,
   isDecimalAt,
   isList,
@@ -55,6 +56,13 @@ export { type Bound, type CompileRules, compileNoRules, type RuleFiles, type Rul
 export { SchemaType, typeOf } from "./schema-type.ts";
 export { SearchParameter, searchableOf, sortPropertyOf } from "./search-parameters.ts";
 export { Refused, type Special, type Transition, type WeaveFile } from "./weave-file.ts";
-export { noteWritten, objectOfMembers, type Written, withMember, writtenOf } from "./written.ts";
+export {
+  listOfElements,
+  noteWritten,
+  objectOfMembers,
+  type Written,
+  withMember,
+  writtenOf,
+} from "./written.ts";
 export { MESSAGES, PERSONS, Unreadable, WEAVE, yamlOf, yamlOfText } from "./yaml-file.ts";
 export { isDecimal } from "./yaml-scalar.ts";

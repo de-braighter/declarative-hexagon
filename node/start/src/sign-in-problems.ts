@@ -8,11 +8,13 @@ import { isAtOrBelow } from "@de-braighter/hexagon-rest";
  * as in Java.
  * @param signInPaths the paths of the sign-in of the whole application, or undefined for a part or without one
  * @param pagePaths the paths of the files of the pages of the whole application
+ * @param doorPaths the paths of the other doors of the whole application, judged before the sign-in's, as in Java
  */
 export const fitProblemsOf = (
   application: ReadApplication,
   signInPaths: ReadonlySet<string> | undefined,
   pagePaths: readonly string[],
+  doorPaths: readonly string[] = [],
 ): readonly string[] => {
   const resources = [...application.declarations.resources.values()];
   const nobody = signInPaths === undefined ? resources.flatMap(nobodyProblemsOf) : [];
@@ -21,13 +23,17 @@ export const fitProblemsOf = (
   const isTaken = (path: string): boolean =>
     pagePaths.includes(path) ||
     resources.some((resource) => resource.http && isAtOrBelow(path, resource.path));
+  const doors = [...doorPaths].sort();
+  const takenByDoors = doors
+    .filter(isTaken)
+    .map((path) => `${path}: the path belongs to another door of the application`);
   const taken = paths.filter(isTaken).map((path) => `${path}: the path belongs to the sign-in`);
-  const beside = [...new Set([...pagePaths, ...paths])].sort();
+  const beside = [...new Set([...pagePaths, ...doors, ...paths])].sort();
   const placedAt = (place: string): readonly string[] =>
     beside
       .filter((path) => isAtOrBelow(path, place))
       .map((path) => `${place}: the application serves ${path} itself, so no part can have this place`);
-  return [...nobody, ...taken, ...placesOf(application).flatMap(placedAt)];
+  return [...nobody, ...takenByDoors, ...taken, ...placesOf(application).flatMap(placedAt)];
 };
 
 const nobodyProblemsOf = (resource: Resource): readonly string[] => {

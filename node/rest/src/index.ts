@@ -1,11 +1,14 @@
+export { isAllowed } from "./access.ts";
+export type { Calls, Door, DoorCall, DoorOutcome, Offer } from "./door.ts";
 export { type Endpoint, endpointOf, type Inside } from "./endpoint.ts";
 export { formEncodedOf } from "./form-encoding.ts";
 export { type ParsedUri, parsedUriOf } from "./formats/uri-parser.ts";
 export { UNCHECKED_FORMATS } from "./formats.ts";
 export { addressOf, LOOPBACK, startHttpServer } from "./http-server.ts";
+export { javaTextOfUtf8 } from "./java-utf8.ts";
 export { Judged } from "./mistake.ts";
 export { fileAnswerOf, type PageFile, type ServedFile, WHO_ASKS } from "./pages.ts";
-export { type Answer, bodyTextOf, type Request } from "./request.ts";
+export { type Answer, bodyTextOf, ContentType, Header, type Request } from "./request.ts";
 export { restDelegateOf } from "./rest-delegate.ts";
 export type { Served, ServedPlace } from "./route.ts";
 export { isAtOrBelow } from "./route.ts";

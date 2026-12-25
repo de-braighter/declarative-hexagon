@@ -1,4 +1,10 @@
-import { type Json, type Operation, Operations, segmentOf } from "@de-braighter/hexagon-core";
+import {
+  type Json,
+  type JsonObject,
+  type Operation,
+  Operations,
+  segmentOf,
+} from "@de-braighter/hexagon-core";
 import {
   type Call,
   callForPersonOf,
@@ -23,11 +29,28 @@ export interface Outcome {
   readonly revision?: string;
 }
 
-/** Sends a call through the parts of the resource and gives back what it answers. */
+/**
+ * What a caller sends with a call, read only once it is clear that this person may do it: the parameters of a list,
+ * the item to create or store, or the input of an action, and the versions of the item the caller has seen.
+ */
+export interface CallInput {
+  readonly isGiven: boolean;
+  readonly read: () => JsonObject;
+  readonly expectedTags: () => Tags | undefined;
+}
+
+/** What a request over HTTP sends: its query for a list, else its body, and the header If-Match. */
+export const inputOfRequest = (operation: Operation, request: Request): CallInput => ({
+  isGiven: request.body.length > 0,
+  read: () => (operation.name === Operations.list.name ? queryOf(request.query) : objectOfBody(request.body)),
+  expectedTags: () => tagsOf(request.headers.get(Header.ifMatch)),
+});
+
+/** Sends a call through the parts of the resource and gives back what it answers, whoever comes in, by HTTP or a door. */
 export const invoke = async (
   route: Route,
   operation: Operation,
-  request: Request,
+  input: CallInput,
   person: Person | undefined,
 ): Promise<Outcome> => {
   const { resource, adapter } = route.served;
@@ -35,12 +58,12 @@ export const invoke = async (
   const callFor = <Input, Output>(called: Operation, input: Input): Call<Input, Output> =>
     callForPersonOf(called, input, person);
   const id = route.id ?? "";
-  // The header is read only where the contract protects the item, as only there it means anything.
+  // The versions are read only where the contract protects the item, as only there they mean anything.
   const expectedTagsOf = (): Tags | undefined =>
-    resource.versioning.expected ? tagsOf(request.headers.get(Header.ifMatch)) : undefined;
+    resource.versioning.expected ? input.expectedTags() : undefined;
   switch (operation.name) {
     case Operations.list.name: {
-      const call: ListCall = callFor(operation, { parameters: queryOf(request.query) });
+      const call: ListCall = callFor(operation, { parameters: input.read() });
       await adapter.list(call);
       const page = call.output ?? { items: [], total: 0 };
       return { answer: page.items, ...(resource.countsTotal ? { total: page.total } : {}) };
@@ -52,14 +75,14 @@ export const invoke = async (
       return { ...answerOf(call.output), ...(revision === undefined ? {} : { revision }) };
     }
     case Operations.create.name: {
-      const call: ItemCall = callFor(operation, objectOfBody(request.body));
+      const call: ItemCall = callFor(operation, input.read());
       await adapter.create(call);
       return answerOf(call.output);
     }
     case Operations.update.name: {
       // The answer has no ETag: RFC 9110 does not allow one here, as the application may have changed the item.
       const call: ItemCall = withExpected(
-        callFor(operation, withExactMember(objectOfBody(request.body), "id", id)),
+        callFor(operation, withExactMember(input.read(), "id", id)),
         expectedTagsOf(),
       );
       await adapter.update(call);
@@ -71,16 +94,16 @@ export const invoke = async (
       return {};
     }
     default:
-      return act(route, withExpected(callFor(operation, id), expectedTagsOf()), request);
+      return act(route, withExpected(callFor(operation, id), expectedTagsOf()), input);
   }
 };
 
 /** Carries out an action, with what the caller gives where the contract lets it give anything. */
-const act = async (route: Route, call: IdCall, request: Request): Promise<Outcome> => {
+const act = async (route: Route, call: IdCall, input: CallInput): Promise<Outcome> => {
   const { resource, adapter } = route.served;
   const asked = resource.actions.get(segmentOf(call.operation))?.input;
-  if (asked !== undefined && (asked.isRequired || request.body.length > 0)) {
-    call.arguments = objectOfBody(request.body);
+  if (asked !== undefined && (asked.isRequired || input.isGiven)) {
+    call.arguments = input.read();
   }
   await actOn(adapter, call);
   return answerOf(call.output);

@@ -1,0 +1,162 @@
+[ {
+  "status" : 200,
+  "headers" : {
+    "Content-Type" : "application/json",
+    "Cache-Control" : "no-store"
+  },
+  "body" : "{\"jsonrpc\":\"2.0\",\"id\":1,\"result\":{\"content\":[{\"type\":\"text\",\"text\":\"{\\\"items\\\":[],\\\"total\\\":0}\"}],\"structuredContent\":{\"items\":[],\"total\":0},\"isError\":false,\"resultType\":\"complete\",\"_meta\":{\"io.modelcontextprotocol/serverInfo\":{\"name\":\"declarative-hexagon\",\"version\":\"0.1.0\"}}}}"
+}, {
+  "status" : 200,
+  "headers" : {
+    "Content-Type" : "application/json",
+    "Cache-Control" : "no-store"
+  },
+  "body" : "{\"jsonrpc\":\"2.0\",\"id\":1,\"result\":{\"content\":[{\"type\":\"text\",\"text\":\"{\\\"items\\\":[],\\\"total\\\":0}\"}],\"structuredContent\":{\"items\":[],\"total\":0},\"isError\":false,\"resultType\":\"complete\",\"_meta\":{\"io.modelcontextprotocol/serverInfo\":{\"name\":\"declarative-hexagon\",\"version\":\"0.1.0\"}}}}"
+}, {
+  "status" : 200,
+  "headers" : {
+    "Content-Type" : "application/json",
+    "Cache-Control" : "no-store"
+  },
+  "body" : "{\"jsonrpc\":\"2.0\",\"id\":1,\"result\":{\"content\":[{\"type\":\"text\",\"text\":\"{\\\"items\\\":[],\\\"total\\\":0}\"}],\"structuredContent\":{\"items\":[],\"total\":0},\"isError\":false,\"resultType\":\"complete\",\"_meta\":{\"io.modelcontextprotocol/serverInfo\":{\"name\":\"declarative-hexagon\",\"version\":\"0.1.0\"}}}}"
+}, {
+  "status" : 200,
+  "headers" : {
+    "Content-Type" : "application/json",
+    "Cache-Control" : "no-store"
+  },
+  "body" : "{\"jsonrpc\":\"2.0\",\"id\":1,\"result\":{\"content\":[{\"type\":\"text\",\"text\":\"{\\\"items\\\":[],\\\"total\\\":0}\"}],\"structuredContent\":{\"items\":[],\"total\":0},\"isError\":false,\"resultType\":\"complete\",\"_meta\":{\"io.modelcontextprotocol/serverInfo\":{\"name\":\"declarative-hexagon\",\"version\":\"0.1.0\"}}}}"
+}, {
+  "status" : 200,
+  "headers" : {
+    "Content-Type" : "application/json",
+    "Cache-Control" : "no-store"
+  },
+  "body" : "{\"jsonrpc\":\"2.0\",\"id\":1,\"result\":{\"content\":[{\"type\":\"text\",\"text\":\"{\\\"items\\\":[],\\\"total\\\":0}\"}],\"structuredContent\":{\"items\":[],\"total\":0},\"isError\":false,\"resultType\":\"complete\",\"_meta\":{\"io.modelcontextprotocol/serverInfo\":{\"name\":\"declarative-hexagon\",\"version\":\"0.1.0\"}}}}"
+}, {
+  "status" : 200,
+  "headers" : {
+    "Content-Type" : "application/json",
+    "Cache-Control" : "no-store"
+  },
+  "body" : "{\"jsonrpc\":\"2.0\",\"id\":1,\"result\":{\"content\":[{\"type\":\"text\",\"text\":\"{\\\"items\\\":[],\\\"total\\\":0}\"}],\"structuredContent\":{\"items\":[],\"total\":0},\"isError\":false,\"resultType\":\"complete\",\"_meta\":{\"io.modelcontextprotocol/serverInfo\":{\"name\":\"declarative-hexagon\",\"version\":\"0.1.0\"}}}}"
+}, {
+  "status" : 200,
+  "headers" : {
+    "Content-Type" : "application/json",
+    "Cache-Control" : "no-store"
+  },
+  "body" : "{\"jsonrpc\":\"2.0\",\"id\":1,\"result\":{\"content\":[{\"type\":\"text\",\"text\":\"{\\\"status\\\":400,\\\"detail\\\":\\\"/limit: must have a minimum value of 0\\\",\\\"errors\\\":[{\\\"property\\\":\\\"limit\\\",\\\"message\\\":\\\"must have a minimum value of 0\\\"}]}\"}],\"structuredContent\":{\"status\":400,\"detail\":\"/limit: must have a minimum value of 0\",\"errors\":[{\"property\":\"limit\",\"message\":\"must have a minimum value of 0\"}]},\"isError\":true,\"resultType\":\"complete\",\"_meta\":{\"io.modelcontextprotocol/serverInfo\":{\"name\":\"declarative-hexagon\",\"version\":\"0.1.0\"}}}}"
+}, {
+  "status" : 200,
+  "headers" : {
+    "Content-Type" : "application/json",
+    "Cache-Control" : "no-store"
+  },
+  "body" : "{\"jsonrpc\":\"2.0\",\"id\":1,\"result\":{\"content\":[{\"type\":\"text\",\"text\":\"{\\\"items\\\":[],\\\"total\\\":0}\"}],\"structuredContent\":{\"items\":[],\"total\":0},\"isError\":false,\"resultType\":\"complete\",\"_meta\":{\"io.modelcontextprotocol/serverInfo\":{\"name\":\"declarative-hexagon\",\"version\":\"0.1.0\"}}}}"
+}, {
+  "status" : 200,
+  "headers" : {
+    "Content-Type" : "application/json",
+    "Cache-Control" : "no-store"
+  },
+  "body" : "{\"jsonrpc\":\"2.0\",\"id\":1,\"result\":{\"content\":[{\"type\":\"text\",\"text\":\"{\\\"status\\\":400,\\\"detail\\\":\\\"/limit: must have a maximum value of 50\\\",\\\"errors\\\":[{\\\"property\\\":\\\"limit\\\",\\\"message\\\":\\\"must have a maximum value of 50\\\"}]}\"}],\"structuredContent\":{\"status\":400,\"detail\":\"/limit: must have a maximum value of 50\",\"errors\":[{\"property\":\"limit\",\"message\":\"must have a maximum value of 50\"}]},\"isError\":true,\"resultType\":\"complete\",\"_meta\":{\"io.modelcontextprotocol/serverInfo\":{\"name\":\"declarative-hexagon\",\"version\":\"0.1.0\"}}}}"
+}, {
+  "status" : 200,
+  "headers" : {
+    "Content-Type" : "application/json",
+    "Cache-Control" : "no-store"
+  },
+  "body" : "{\"jsonrpc\":\"2.0\",\"id\":1,\"result\":{\"content\":[{\"type\":\"text\",\"text\":\"{\\\"status\\\":400,\\\"detail\\\":\\\"/limit: number found, integer expected\\\",\\\"errors\\\":[{\\\"property\\\":\\\"limit\\\",\\\"message\\\":\\\"number found, integer expected\\\"}]}\"}],\"structuredContent\":{\"status\":400,\"detail\":\"/limit: number found, integer expected\",\"errors\":[{\"property\":\"limit\",\"message\":\"number found, integer expected\"}]},\"isError\":true,\"resultType\":\"complete\",\"_meta\":{\"io.modelcontextprotocol/serverInfo\":{\"name\":\"declarative-hexagon\",\"version\":\"0.1.0\"}}}}"
+}, {
+  "status" : 200,
+  "headers" : {
+    "Content-Type" : "application/json",
+    "Cache-Control" : "no-store"
+  },
+  "body" : "{\"jsonrpc\":\"2.0\",\"id\":1,\"result\":{\"content\":[{\"type\":\"text\",\"text\":\"{\\\"status\\\":400,\\\"detail\\\":\\\"/limit: must have a maximum value of 50\\\",\\\"errors\\\":[{\\\"property\\\":\\\"limit\\\",\\\"message\\\":\\\"must have a maximum value of 50\\\"}]}\"}],\"structuredContent\":{\"status\":400,\"detail\":\"/limit: must have a maximum value of 50\",\"errors\":[{\"property\":\"limit\",\"message\":\"must have a maximum value of 50\"}]},\"isError\":true,\"resultType\":\"complete\",\"_meta\":{\"io.modelcontextprotocol/serverInfo\":{\"name\":\"declarative-hexagon\",\"version\":\"0.1.0\"}}}}"
+}, {
+  "status" : 200,
+  "headers" : {
+    "Content-Type" : "application/json",
+    "Cache-Control" : "no-store"
+  },
+  "body" : "{\"jsonrpc\":\"2.0\",\"id\":1,\"result\":{\"content\":[{\"type\":\"text\",\"text\":\"{\\\"status\\\":400,\\\"detail\\\":\\\"/limit: must have a maximum value of 50\\\",\\\"errors\\\":[{\\\"property\\\":\\\"limit\\\",\\\"message\\\":\\\"must have a maximum value of 50\\\"}]}\"}],\"structuredContent\":{\"status\":400,\"detail\":\"/limit: must have a maximum value of 50\",\"errors\":[{\"property\":\"limit\",\"message\":\"must have a maximum value of 50\"}]},\"isError\":true,\"resultType\":\"complete\",\"_meta\":{\"io.modelcontextprotocol/serverInfo\":{\"name\":\"declarative-hexagon\",\"version\":\"0.1.0\"}}}}"
+}, {
+  "status" : 200,
+  "headers" : {
+    "Content-Type" : "application/json",
+    "Cache-Control" : "no-store"
+  },
+  "body" : "{\"jsonrpc\":\"2.0\",\"id\":1,\"result\":{\"content\":[{\"type\":\"text\",\"text\":\"{\\\"status\\\":400,\\\"detail\\\":\\\"/limit: must have a maximum value of 50\\\",\\\"errors\\\":[{\\\"property\\\":\\\"limit\\\",\\\"message\\\":\\\"must have a maximum value of 50\\\"}]}\"}],\"structuredContent\":{\"status\":400,\"detail\":\"/limit: must have a maximum value of 50\",\"errors\":[{\"property\":\"limit\",\"message\":\"must have a maximum value of 50\"}]},\"isError\":true,\"resultType\":\"complete\",\"_meta\":{\"io.modelcontextprotocol/serverInfo\":{\"name\":\"declarative-hexagon\",\"version\":\"0.1.0\"}}}}"
+}, {
+  "status" : 200,
+  "headers" : {
+    "Content-Type" : "application/json",
+    "Cache-Control" : "no-store"
+  },
+  "body" : "{\"jsonrpc\":\"2.0\",\"id\":1,\"result\":{\"content\":[{\"type\":\"text\",\"text\":\"{\\\"status\\\":400,\\\"detail\\\":\\\"'limit' is out of range\\\",\\\"errors\\\":[{\\\"property\\\":\\\"limit\\\",\\\"message\\\":\\\"is out of range\\\"}]}\"}],\"structuredContent\":{\"status\":400,\"detail\":\"'limit' is out of range\",\"errors\":[{\"property\":\"limit\",\"message\":\"is out of range\"}]},\"isError\":true,\"resultType\":\"complete\",\"_meta\":{\"io.modelcontextprotocol/serverInfo\":{\"name\":\"declarative-hexagon\",\"version\":\"0.1.0\"}}}}"
+}, {
+  "status" : 200,
+  "headers" : {
+    "Content-Type" : "application/json",
+    "Cache-Control" : "no-store"
+  },
+  "body" : "{\"jsonrpc\":\"2.0\",\"id\":1,\"result\":{\"content\":[{\"type\":\"text\",\"text\":\"{\\\"status\\\":400,\\\"detail\\\":\\\"'limit' is out of range\\\",\\\"errors\\\":[{\\\"property\\\":\\\"limit\\\",\\\"message\\\":\\\"is out of range\\\"}]}\"}],\"structuredContent\":{\"status\":400,\"detail\":\"'limit' is out of range\",\"errors\":[{\"property\":\"limit\",\"message\":\"is out of range\"}]},\"isError\":true,\"resultType\":\"complete\",\"_meta\":{\"io.modelcontextprotocol/serverInfo\":{\"name\":\"declarative-hexagon\",\"version\":\"0.1.0\"}}}}"
+}, {
+  "status" : 400,
+  "headers" : {
+    "Content-Type" : "application/json",
+    "Cache-Control" : "no-store"
+  },
+  "body" : "{\"jsonrpc\":\"2.0\",\"error\":{\"code\":-32700,\"message\":\"The body is not valid JSON\"}}"
+}, {
+  "status" : 200,
+  "headers" : {
+    "Content-Type" : "application/json",
+    "Cache-Control" : "no-store"
+  },
+  "body" : "{\"jsonrpc\":\"2.0\",\"id\":1,\"result\":{\"content\":[{\"type\":\"text\",\"text\":\"{\\\"status\\\":400,\\\"detail\\\":\\\"/limit: number found, integer expected\\\",\\\"errors\\\":[{\\\"property\\\":\\\"limit\\\",\\\"message\\\":\\\"number found, integer expected\\\"}]}\"}],\"structuredContent\":{\"status\":400,\"detail\":\"/limit: number found, integer expected\",\"errors\":[{\"property\":\"limit\",\"message\":\"number found, integer expected\"}]},\"isError\":true,\"resultType\":\"complete\",\"_meta\":{\"io.modelcontextprotocol/serverInfo\":{\"name\":\"declarative-hexagon\",\"version\":\"0.1.0\"}}}}"
+}, {
+  "status" : 200,
+  "headers" : {
+    "Content-Type" : "application/json",
+    "Cache-Control" : "no-store"
+  },
+  "body" : "{\"jsonrpc\":\"2.0\",\"id\":1,\"result\":{\"content\":[{\"type\":\"text\",\"text\":\"{\\\"status\\\":400,\\\"detail\\\":\\\"/limit: boolean found, integer expected\\\",\\\"errors\\\":[{\\\"property\\\":\\\"limit\\\",\\\"message\\\":\\\"boolean found, integer expected\\\"}]}\"}],\"structuredContent\":{\"status\":400,\"detail\":\"/limit: boolean found, integer expected\",\"errors\":[{\"property\":\"limit\",\"message\":\"boolean found, integer expected\"}]},\"isError\":true,\"resultType\":\"complete\",\"_meta\":{\"io.modelcontextprotocol/serverInfo\":{\"name\":\"declarative-hexagon\",\"version\":\"0.1.0\"}}}}"
+}, {
+  "status" : 200,
+  "headers" : {
+    "Content-Type" : "application/json",
+    "Cache-Control" : "no-store"
+  },
+  "body" : "{\"jsonrpc\":\"2.0\",\"id\":1,\"result\":{\"content\":[{\"type\":\"text\",\"text\":\"{\\\"status\\\":400,\\\"detail\\\":\\\"/limit: null found, integer expected\\\",\\\"errors\\\":[{\\\"property\\\":\\\"limit\\\",\\\"message\\\":\\\"null found, integer expected\\\"}]}\"}],\"structuredContent\":{\"status\":400,\"detail\":\"/limit: null found, integer expected\",\"errors\":[{\"property\":\"limit\",\"message\":\"null found, integer expected\"}]},\"isError\":true,\"resultType\":\"complete\",\"_meta\":{\"io.modelcontextprotocol/serverInfo\":{\"name\":\"declarative-hexagon\",\"version\":\"0.1.0\"}}}}"
+}, {
+  "status" : 200,
+  "headers" : {
+    "Content-Type" : "application/json",
+    "Cache-Control" : "no-store"
+  },
+  "body" : "{\"jsonrpc\":\"2.0\",\"id\":1,\"result\":{\"content\":[{\"type\":\"text\",\"text\":\"{\\\"status\\\":400,\\\"detail\\\":\\\"/limit: array found, integer expected\\\",\\\"errors\\\":[{\\\"property\\\":\\\"limit\\\",\\\"message\\\":\\\"array found, integer expected\\\"}]}\"}],\"structuredContent\":{\"status\":400,\"detail\":\"/limit: array found, integer expected\",\"errors\":[{\"property\":\"limit\",\"message\":\"array found, integer expected\"}]},\"isError\":true,\"resultType\":\"complete\",\"_meta\":{\"io.modelcontextprotocol/serverInfo\":{\"name\":\"declarative-hexagon\",\"version\":\"0.1.0\"}}}}"
+}, {
+  "status" : 200,
+  "headers" : {
+    "Content-Type" : "application/json",
+    "Cache-Control" : "no-store"
+  },
+  "body" : "{\"jsonrpc\":\"2.0\",\"id\":1,\"result\":{\"content\":[{\"type\":\"text\",\"text\":\"{\\\"items\\\":[],\\\"total\\\":0}\"}],\"structuredContent\":{\"items\":[],\"total\":0},\"isError\":false,\"resultType\":\"complete\",\"_meta\":{\"io.modelcontextprotocol/serverInfo\":{\"name\":\"declarative-hexagon\",\"version\":\"0.1.0\"}}}}"
+}, {
+  "status" : 200,
+  "headers" : {
+    "Content-Type" : "application/json",
+    "Cache-Control" : "no-store"
+  },
+  "body" : "{\"jsonrpc\":\"2.0\",\"id\":1,\"result\":{\"content\":[{\"type\":\"text\",\"text\":\"{\\\"status\\\":400,\\\"detail\\\":\\\"/offset: must have a maximum value of 9223372036854775807\\\",\\\"errors\\\":[{\\\"property\\\":\\\"offset\\\",\\\"message\\\":\\\"must have a maximum value of 9223372036854775807\\\"}]}\"}],\"structuredContent\":{\"status\":400,\"detail\":\"/offset: must have a maximum value of 9223372036854775807\",\"errors\":[{\"property\":\"offset\",\"message\":\"must have a maximum value of 9223372036854775807\"}]},\"isError\":true,\"resultType\":\"complete\",\"_meta\":{\"io.modelcontextprotocol/serverInfo\":{\"name\":\"declarative-hexagon\",\"version\":\"0.1.0\"}}}}"
+}, {
+  "status" : 200,
+  "headers" : {
+    "Content-Type" : "application/json",
+    "Cache-Control" : "no-store"
+  },
+  "body" : "{\"jsonrpc\":\"2.0\",\"id\":1,\"result\":{\"content\":[{\"type\":\"text\",\"text\":\"{\\\"items\\\":[],\\\"total\\\":0}\"}],\"structuredContent\":{\"items\":[],\"total\":0},\"isError\":false,\"resultType\":\"complete\",\"_meta\":{\"io.modelcontextprotocol/serverInfo\":{\"name\":\"declarative-hexagon\",\"version\":\"0.1.0\"}}}}"
+} ]

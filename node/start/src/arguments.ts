@@ -17,6 +17,8 @@ export interface StartArguments {
   readonly persons?: string;
   /** The folder of another page, which the start serves at /ui/ in place of the own one. */
   readonly page?: string;
+  /** Whether agents may use the application, by the Model Context Protocol at /mcp. */
+  readonly mcp: boolean;
 }
 
 const BROKERS: readonly BrokerChoice[] = Object.values(BrokerChoice);
@@ -26,7 +28,7 @@ const HIGHEST_PORT = 65_535;
 const DIGITS = /^\d+$/;
 
 const USAGE =
-  "Usage: hexagon-start --weave <weave.yaml> [--port <number>] [--broker memory|stdio] [--code [<part>=]<module>]... [--persons <persons.yaml>] [--page <folder>]";
+  "Usage: hexagon-start --weave <weave.yaml> [--port <number>] [--broker memory|stdio] [--code [<part>=]<module>]... [--persons <persons.yaml>] [--mcp] [--page <folder>]";
 
 /**
  * The arguments of the command line, or the text that tells the person what is wrong with them.
@@ -43,6 +45,7 @@ export const startArgumentsOf = (commandLine: readonly string[]): StartArguments
         code: { type: "string", multiple: true, default: [] },
         persons: { type: "string" },
         page: { type: "string", multiple: true },
+        mcp: { type: "boolean", default: false },
       },
       strict: true,
     });
@@ -54,7 +57,11 @@ export const startArgumentsOf = (commandLine: readonly string[]): StartArguments
     // The folder is judged at the start, as Java judges it, so a missing one is named in the words of the page.
     // Java takes the first folder that is named, so a second one is never read.
     const page = values.page?.[0];
-    return typeof withPeople === "string" || page === undefined ? withPeople : { ...withPeople, page };
+    if (typeof withPeople === "string") {
+      return withPeople;
+    }
+    const withAgents = { ...withPeople, mcp: values.mcp };
+    return page === undefined ? withAgents : { ...withAgents, page };
   } catch (error) {
     return `${String(error instanceof Error ? error.message : error)}\n${USAGE}`;
   }
@@ -80,7 +87,7 @@ const argumentsOfValues = (
   if (broker === undefined) {
     return `The broker must be ${BROKERS.join(" or ")}, not ${brokerText}.\n${USAGE}`;
   }
-  return { weave, port, broker, code: [] };
+  return { weave, port, broker, code: [], mcp: false };
 };
 
 const repeatsAnEarlierPart = (module: Module, position: number, modules: readonly Module[]): boolean =>
