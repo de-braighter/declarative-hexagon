@@ -1,6 +1,7 @@
 package cloud.debraighter.hexagon.security;
 
 import java.net.URI;
+import java.net.URISyntaxException;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
@@ -35,8 +36,17 @@ public record Provider(URI issuer, String client, String secret, String roles, U
       if (environment.getOrDefault(name, "").isBlank()) missing.add(name);
     }
     if (!missing.isEmpty()) throw new IllegalArgumentException("The sign-in needs " + String.join(", ", missing));
-    return new Provider(URI.create(environment.get(ISSUER)), environment.get("SIGN_IN_CLIENT"),
-        environment.get("SIGN_IN_SECRET"), environment.get("SIGN_IN_ROLES"), URI.create(environment.get(ADDRESS)));
+    return new Provider(uri(ISSUER, environment.get(ISSUER)), environment.get("SIGN_IN_CLIENT"),
+        environment.get("SIGN_IN_SECRET"), environment.get("SIGN_IN_ROLES"), uri(ADDRESS, environment.get(ADDRESS)));
+  }
+
+  /** The words of java.net.URI's refusal name an index that the Node.js build would have to count alike. */
+  private static URI uri(String name, String text) {
+    try {
+      return new URI(text);
+    } catch (URISyntaxException e) {
+      throw new IllegalArgumentException(name + " is no address: " + text, e);
+    }
   }
 
   boolean encrypted() {

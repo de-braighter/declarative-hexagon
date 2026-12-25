@@ -1,4 +1,5 @@
 import { randomBytes } from "node:crypto";
+import { Charset } from "./charset.ts";
 
 const SECRET_BYTES = 32;
 
@@ -65,7 +66,7 @@ export const keptOf = <Value>(keeping: Keeping, now: () => number = Date.now): K
   };
   return {
     keep: (value) => {
-      const secret = randomBytes(SECRET_BYTES).toString("base64url");
+      const secret = randomBytes(SECRET_BYTES).toString(Charset.base64url);
       keepAs(secret, value);
       return secret;
     },

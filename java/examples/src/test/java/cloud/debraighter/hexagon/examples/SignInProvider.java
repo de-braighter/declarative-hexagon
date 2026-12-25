@@ -1,0 +1,254 @@
+package cloud.debraighter.hexagon.examples;
+
+import com.fasterxml.jackson.databind.JsonNode;
+import com.fasterxml.jackson.databind.ObjectMapper;
+import com.fasterxml.jackson.databind.node.ArrayNode;
+import com.fasterxml.jackson.databind.node.JsonNodeFactory;
+import com.fasterxml.jackson.databind.node.ObjectNode;
+import com.fasterxml.jackson.databind.node.TextNode;
+import com.nimbusds.jose.JOSEException;
+import com.nimbusds.jose.jwk.Curve;
+import com.nimbusds.jose.jwk.ECKey;
+import com.nimbusds.jose.jwk.JWK;
+import com.nimbusds.jose.jwk.RSAKey;
+import com.nimbusds.jose.jwk.gen.ECKeyGenerator;
+import com.nimbusds.jose.jwk.gen.RSAKeyGenerator;
+import com.sun.net.httpserver.HttpExchange;
+import com.sun.net.httpserver.HttpServer;
+import java.io.IOException;
+import java.net.InetAddress;
+import java.net.InetSocketAddress;
+import java.net.URLDecoder;
+import java.nio.charset.StandardCharsets;
+import java.security.GeneralSecurityException;
+import java.security.MessageDigest;
+import java.security.Signature;
+import java.time.Instant;
+import java.util.Base64;
+import java.util.Iterator;
+import java.util.Map;
+import java.util.TreeMap;
+import java.util.regex.Matcher;
+import java.util.regex.Pattern;
+
+/**
+ * A provider of OpenID Connect that answers as one shared case of the sign-in says: its document, its keys, its
+ * answer of tokens and the ID token in it. What a case leaves out it answers as a provider that works. A token is
+ * signed by hand, so a case may give it any header and any claims.
+ */
+final class SignInProvider implements AutoCloseable {
+  static final String CLIENT = "expenses";
+  static final String SECRET = "planted-client-secret";
+  private static final ObjectMapper JSON = new ObjectMapper();
+  private static final JsonNodeFactory NODES = JsonNodeFactory.instance;
+  private static final Pattern PLACEHOLDER = Pattern.compile("\\{(issuer|nonce|state|application|now)([+-]\\d+)?}");
+  private static final Base64.Encoder BASE64URL = Base64.getUrlEncoder().withoutPadding();
+
+  private static final RSAKey PUBLISHED = rsa("published");
+  private static final RSAKey UNKNOWN = rsa("unknown");
+  private static final ECKey PUBLISHED_EC = ec("published-ec");
+
+  private final HttpServer server;
+  private final JsonNode testCase;
+  final String issuer;
+  String application;
+  String nonce;
+  String challenge;
+  String state;
+
+  SignInProvider(JsonNode testCase) throws IOException {
+    this.testCase = testCase;
+    server = HttpServer.create(new InetSocketAddress(InetAddress.getLoopbackAddress(), 0), 0);
+    issuer = "http://localhost:" + server.getAddress().getPort();
+    server.createContext("/.well-known/openid-configuration", exchange -> answer(exchange, testCase.path("document"), this::document));
+    server.createContext("/keys", exchange -> answer(exchange, testCase.path("keys"), this::keys));
+    server.createContext("/token", this::token);
+    server.start();
+  }
+
+  @Override
+  public void close() {
+    server.stop(0);
+  }
+
+  private interface Body {
+    String of(JsonNode part) throws Exception;
+  }
+
+  /** Answers the part of the case: its status, its type and its text, or a body made of its changes. */
+  private void answer(HttpExchange exchange, JsonNode part, Body made) throws IOException {
+    try (exchange) {
+      exchange.getRequestBody().readAllBytes();
+      String body = part.has("text") ? resolved(part.path("text").asText()) : made.of(part);
+      send(exchange, part.path("status").asInt(200), part.path("type").asText("application/json"), body);
+    } catch (Exception failure) {
+      throw new IOException(failure);
+    }
+  }
+
+  private static void send(HttpExchange exchange, int status, String type, String body) throws IOException {
+    byte[] bytes = body.getBytes(StandardCharsets.UTF_8);
+    if (!type.isEmpty()) exchange.getResponseHeaders().set("Content-Type", type);
+    exchange.sendResponseHeaders(status, bytes.length == 0 ? -1 : bytes.length);
+    if (bytes.length > 0) exchange.getResponseBody().write(bytes);
+  }
+
+  private String document(JsonNode part) throws IOException {
+    ObjectNode members = NODES.objectNode();
+    members.put("issuer", "{issuer}");
+    for (String endpoint : new String[] {"authorization_endpoint:authorize", "token_endpoint:token", "jwks_uri:keys",
+        "end_session_endpoint:logout"}) {
+      String[] named = endpoint.split(":");
+      members.put(named[0], "{issuer}/" + named[1]);
+    }
+    members.set("response_types_supported", NODES.arrayNode().add("code"));
+    members.set("subject_types_supported", NODES.arrayNode().add("public"));
+    members.set("id_token_signing_alg_values_supported", NODES.arrayNode().add("RS256").add("ES256"));
+    return JSON.writeValueAsString(resolved(changed(members, part.path("changes"))));
+  }
+
+  private String keys(JsonNode part) throws IOException {
+    ArrayNode keys = NODES.arrayNode();
+    if (part.has("list")) {
+      for (JsonNode listed : part.path("list")) keys.add(keyOf(listed));
+    } else {
+      keys.add(publicKeyOf(PUBLISHED)).add(publicKeyOf(PUBLISHED_EC));
+    }
+    return JSON.writeValueAsString(NODES.objectNode().set("keys", keys));
+  }
+
+  /** A key of the list: one of the provider's own with changes, or the JSON that the case writes. */
+  private JsonNode keyOf(JsonNode listed) throws IOException {
+    if (!listed.has("key")) return listed.path("jwk");
+    JWK key = switch (listed.path("key").asText()) {
+      case "unknown" -> UNKNOWN;
+      case "published-ec" -> PUBLISHED_EC;
+      default -> PUBLISHED;
+    };
+    return changed((ObjectNode) publicKeyOf(key), listed.path("changes"));
+  }
+
+  private static JsonNode publicKeyOf(JWK key) throws IOException {
+    return JSON.readTree(key.toPublicJWK().toJSONString());
+  }
+
+  /** The answer of tokens, once the client proved itself and its verifier; anything else is refused. */
+  private void token(HttpExchange exchange) throws IOException {
+    try (exchange) {
+      Map<String, String> asked = parameters(new String(exchange.getRequestBody().readAllBytes(), StandardCharsets.UTF_8));
+      String secret = exchange.getRequestHeaders().getFirst("Authorization");
+      String own = "Basic " + Base64.getEncoder().encodeToString((CLIENT + ":" + SECRET).getBytes(StandardCharsets.UTF_8));
+      if (!own.equals(secret) || challenge == null || !challenge.equals(sha256(asked.getOrDefault("code_verifier", "")))) {
+        send(exchange, 401, "", "");
+        return;
+      }
+      JsonNode part = testCase.path("tokenAnswer");
+      String body = part.has("text") ? part.path("text").asText()
+          : "{\"access_token\":\"planted-access-token\",\"token_type\":\"Bearer\",\"id_token\":\"{id_token}\"}";
+      body = resolved(body).replace("{id_token}", idToken());
+      send(exchange, part.path("status").asInt(200), part.path("type").asText("application/json"), body);
+    } catch (GeneralSecurityException failure) {
+      throw new IOException(failure);
+    }
+  }
+
+  /** The ID token of the case: its header and claims changed as it says, signed by the key it names. */
+  String idToken() throws IOException, GeneralSecurityException {
+    JsonNode part = testCase.path("idToken");
+    if (part.has("text")) return resolved(part.path("text").asText());
+    ObjectNode header = NODES.objectNode().put("alg", "RS256").put("kid", "published");
+    ObjectNode claims = NODES.objectNode().put("sub", "4711").put("name", "Sam Staff");
+    claims.set("realm_access", NODES.objectNode().set("roles", NODES.arrayNode().add("STAFF")));
+    claims.put("iss", "{issuer}").put("aud", CLIENT).put("iat", "{now}").put("exp", "{now+300}").put("nonce", "{nonce}");
+    String signed = BASE64URL.encodeToString(JSON.writeValueAsBytes(resolved(changed(header, part.path("header")))))
+        + "." + BASE64URL.encodeToString(JSON.writeValueAsBytes(resolved(changed(claims, part.path("claims")))));
+    String key = part.path("key").asText("published");
+    return signed + "." + (key.equals("none") ? "" : BASE64URL.encodeToString(signatureOf(signed, key)));
+  }
+
+  private static byte[] signatureOf(String signed, String key) throws GeneralSecurityException {
+    try {
+      Signature signature = key.equals("published-ec") ? Signature.getInstance("SHA256withECDSAinP1363Format")
+          : Signature.getInstance("SHA256withRSA");
+      signature.initSign(key.equals("published-ec") ? PUBLISHED_EC.toPrivateKey()
+          : (key.equals("unknown") ? UNKNOWN : PUBLISHED).toPrivateKey());
+      signature.update(signed.getBytes(StandardCharsets.US_ASCII));
+      return signature.sign();
+    } catch (JOSEException failure) {
+      throw new GeneralSecurityException(failure);
+    }
+  }
+
+  /** The members with the changes of a case: a null takes a member away, any other value sets it. */
+  private static ObjectNode changed(ObjectNode members, JsonNode changes) {
+    for (Iterator<Map.Entry<String, JsonNode>> named = changes.fields(); named.hasNext(); ) {
+      Map.Entry<String, JsonNode> change = named.next();
+      if (change.getValue().isNull()) members.remove(change.getKey());
+      else members.set(change.getKey(), change.getValue().deepCopy());
+    }
+    return members;
+  }
+
+  /** Every text with its placeholders filled in; a text that is only a time becomes its number of seconds. */
+  private JsonNode resolved(JsonNode value) {
+    if (value.isTextual()) {
+      Matcher time = PLACEHOLDER.matcher(value.asText());
+      if (time.matches() && time.group(1).equals("now")) return NODES.numberNode(secondsOf(time.group(2)));
+      return TextNode.valueOf(resolved(value.asText()));
+    }
+    if (value.isObject()) {
+      ObjectNode resolved = NODES.objectNode();
+      value.fields().forEachRemaining(member -> resolved.set(member.getKey(), resolved(member.getValue())));
+      return resolved;
+    }
+    if (value.isArray()) {
+      ArrayNode resolved = NODES.arrayNode();
+      value.forEach(item -> resolved.add(resolved(item)));
+      return resolved;
+    }
+    return value;
+  }
+
+  String resolved(String text) {
+    return PLACEHOLDER.matcher(text).replaceAll(found -> Matcher.quoteReplacement(switch (found.group(1)) {
+      case "issuer" -> issuer;
+      case "nonce" -> String.valueOf(nonce);
+      case "state" -> String.valueOf(state);
+      case "application" -> String.valueOf(application);
+      default -> String.valueOf(secondsOf(found.group(2)));
+    }));
+  }
+
+  private static long secondsOf(String offset) {
+    return Instant.now().getEpochSecond() + (offset == null ? 0 : Long.parseLong(offset));
+  }
+
+  static Map<String, String> parameters(String query) {
+    Map<String, String> found = new TreeMap<>();
+    for (String pair : query.split("&")) {
+      String[] parts = pair.split("=", 2);
+      if (parts.length == 2) found.put(parts[0], URLDecoder.decode(parts[1], StandardCharsets.UTF_8));
+    }
+    return found;
+  }
+
+  private static String sha256(String text) throws GeneralSecurityException {
+    return BASE64URL.encodeToString(MessageDigest.getInstance("SHA-256").digest(text.getBytes(StandardCharsets.US_ASCII)));
+  }
+
+  private static RSAKey rsa(String name) {
+    try {
+      return new RSAKeyGenerator(2048).keyID(name).generate();
+    } catch (JOSEException failure) {
+      throw new IllegalStateException(failure);
+    }
+  }
+
+  private static ECKey ec(String name) {
+    try {
+      return new ECKeyGenerator(Curve.P_256).keyID(name).generate();
+    } catch (JOSEException failure) {
+      throw new IllegalStateException(failure);
+    }
+  }
+}

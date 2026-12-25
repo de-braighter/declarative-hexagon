@@ -9,16 +9,18 @@ import {
   SignInPath,
   START_PAGE,
 } from "@de-braighter/hexagon-rest";
+import { Charset, Digest } from "./charset.ts";
 import { cookieTextOf } from "./cookie-text.ts";
 import { finishOf, type Started } from "./finish.ts";
 import { SIGNATURES } from "./id-token.ts";
 import { keptOf } from "./kept.ts";
-import { keysOf } from "./keys.ts";
+import { keySetOf } from "./key-set.ts";
 import { type Metadata, metadataOf } from "./metadata.ts";
 import { isEncrypted, type Provider } from "./provider.ts";
+import { providerAddressOf } from "./provider-address.ts";
 import { sealedOf } from "./sealed.ts";
 import type { SignInState } from "./sign-in-state.ts";
-import { Authentication, formOf } from "./token-exchange.ts";
+import { Authentication } from "./token-exchange.ts";
 
 const CALLBACK = `${SignInPath.in}/callback`;
 const MINUTE = 60_000;
@@ -60,7 +62,7 @@ const signInStateOf = (provider: Provider, metadata: Metadata, now: () => number
     provider,
     metadata,
     signatures: offered,
-    keys: keysOf(metadata.keysAddress),
+    keys: keySetOf(metadata.keysAddress, now),
     authentication:
       methods === undefined || methods.includes(Authentication.basic)
         ? Authentication.basic
@@ -77,6 +79,7 @@ const signInStateOf = (provider: Provider, metadata: Metadata, now: () => number
     callback: `${provider.address}${CALLBACK}`,
     startCookie: `${prefix}sign-in`,
     sessionCookie: `${prefix}session`,
+    now,
   };
 };
 
@@ -91,12 +94,12 @@ const answerOf = (state: SignInState, request: Request): SignInAnswer | Promise<
   return request.path === CALLBACK ? finishOf(state, request) : leaveOf(state, request);
 };
 
-const randomOf = (): string => randomBytes(RANDOM_BYTES).toString("base64url");
+const randomOf = (): string => randomBytes(RANDOM_BYTES).toString(Charset.base64url);
 
 const startOf = (state: SignInState, request: Request): SignInAnswer => {
   const mine: Started = { state: randomOf(), nonce: randomOf(), verifier: randomOf(), back: backOf(request) };
-  const challenge = createHash("sha256").update(mine.verifier).digest("base64url");
-  const query = formOf({
+  const challenge = createHash(Digest.sha256).update(mine.verifier).digest(Charset.base64url);
+  const fields = {
     response_type: "code",
     client_id: state.provider.client,
     redirect_uri: state.callback,
@@ -105,13 +108,12 @@ const startOf = (state: SignInState, request: Request): SignInAnswer => {
     nonce: mine.nonce,
     code_challenge: challenge,
     code_challenge_method: "S256",
-  });
-  const endpoint = state.metadata.authorizationEndpoint;
+  };
   const sealed = state.started.seal([mine.state, mine.nonce, mine.verifier, mine.back].join("\n"));
   return {
     status: HttpStatus.seeOther,
     headers: {
-      Location: `${endpoint}${endpoint.includes("?") ? "&" : "?"}${query}`,
+      Location: providerAddressOf(state.metadata.authorizationEndpoint, fields),
       "Cache-Control": "no-store",
       "Set-Cookie": cookieTextOf(
         state,
@@ -127,14 +129,14 @@ const startOf = (state: SignInState, request: Request): SignInAnswer => {
 const leaveOf = (state: SignInState, request: Request): SignInAnswer => {
   state.sessions.take(cookieOf(request, state.sessionCookie));
   const end = state.metadata.endSessionEndpoint;
-  const back = formOf({
+  const back = {
     client_id: state.provider.client,
     post_logout_redirect_uri: `${state.provider.address}${START_PAGE}`,
-  });
+  };
   return {
     status: HttpStatus.noContent,
     headers: {
-      Location: end === undefined ? START_PAGE : `${end}${end.includes("?") ? "&" : "?"}${back}`,
+      Location: end === undefined ? START_PAGE : providerAddressOf(end, back),
       "Cache-Control": "no-store",
       "Set-Cookie": cookieTextOf(state, state.sessionCookie, "", "; Max-Age=0"),
     },

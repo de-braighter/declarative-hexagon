@@ -1,4 +1,10 @@
-import { type JWTPayload, type JWTVerifyGetKey, jwtVerify } from "jose";
+import { compactVerify, importJWK } from "jose";
+import { Charset } from "./charset.ts";
+import { checkClaims, claimTypesOf, type Expected } from "./claims.ts";
+import { fail, JavaException } from "./java-exception.ts";
+import { headerOf, JwtKind, jwtOf } from "./jwt-syntax.ts";
+import type { Key } from "./key-set.ts";
+import { type NimbusObject, nimbusObjectOf } from "./nimbus-json.ts";
 
 /** Only signatures that the provider alone can make. With HS256 this application could make them too. */
 export const SIGNATURES: readonly string[] = [
@@ -13,51 +19,99 @@ export const SIGNATURES: readonly string[] = [
   "ES512",
 ];
 
-/** How far the clocks of the provider and of this application may differ, as Nimbus allows. */
-const CLOCK_SKEW_SECONDS = 60;
-const MILLISECONDS_PER_SECOND = 1_000;
 const JWT_TYPE = "jwt";
-
-/** What an ID token is checked against: who made it, for whom, with which keys, and the nonce of the sign-in. */
-export interface Expected {
-  readonly issuer: string;
-  readonly client: string;
-  readonly signatures: readonly string[];
-  readonly keys: JWTVerifyGetKey;
-  readonly nonce: string;
-}
-
-/**
- * The claims of an ID token that the provider made for this sign-in, checked as Nimbus's IDTokenValidator checks
- * them. Throws whatever is wrong with it.
- */
-export const claimsOfIdToken = async (token: string, expected: Expected): Promise<JWTPayload> => {
-  const { payload, protectedHeader } = await jwtVerify(token, expected.keys, {
-    issuer: expected.issuer,
-    audience: expected.client,
-    algorithms: [...expected.signatures],
-    clockTolerance: CLOCK_SKEW_SECONDS,
-    requiredClaims: ["sub", "exp", "iat"],
-  });
-  const type = protectedHeader.typ;
-  if (type !== undefined && type.toLowerCase() !== JWT_TYPE) {
-    throw new Error("The token is of another type");
-  }
-  checkClaims(payload, expected);
-  return payload;
+const CURVE_OF_SIGNATURE: Readonly<Record<string, string>> = {
+  ES256: "P-256",
+  ES384: "P-384",
+  ES512: "P-521",
 };
 
-const checkClaims = (payload: JWTPayload, expected: Expected): void => {
-  const issued = payload.iat ?? 0;
-  if (issued * MILLISECONDS_PER_SECOND > Date.now() + CLOCK_SKEW_SECONDS * MILLISECONDS_PER_SECOND) {
-    throw new Error("The token was issued in the future");
+/**
+ * The claims of an ID token that the provider made for this sign-in, checked in the order of Nimbus's
+ * IDTokenValidator and DefaultJWTProcessor: its kind, its type, its claims as JSON, a key of the provider that
+ * verifies its signature, then what the claims say. Throws what is wrong, named as Java names it.
+ */
+export const claimsOfIdToken = async (token: string, expected: Expected): Promise<NimbusObject> => {
+  const jwt = jwtOf(token);
+  if (jwt.kind === JwtKind.plain) {
+    fail(JavaException.badJwt, "Signed ID token expected");
   }
-  if (payload.nonce !== expected.nonce) {
-    throw new Error("The token was made for another sign-in");
+  if (jwt.kind === JwtKind.encrypted) {
+    fail(JavaException.badJwt, "Decryption of JWTs not configured");
   }
-  const audiences = Array.isArray(payload.aud) ? payload.aud : [payload.aud];
-  const party = payload.azp;
-  if ((audiences.length > 1 && party === undefined) || (party !== undefined && party !== expected.client)) {
-    throw new Error("The token was made for another application");
+  const header = headerOf(jwt.parts[0] ?? "");
+  const type = header.get("typ");
+  if (typeof type === "string" && type.toLowerCase() !== JWT_TYPE) {
+    fail(JavaException.badJose, `JOSE header typ (type) ${type} not allowed`);
   }
+  const claims = claimTypesOf(payloadOf(jwt.parts[1] ?? ""));
+  await verifySignature(token, header, expected);
+  checkClaims(claims, expected);
+  return claims;
+};
+
+const payloadOf = (part: string): NimbusObject => {
+  try {
+    return nimbusObjectOf(Buffer.from(part, Charset.base64url).toString(Charset.utf8));
+  } catch {
+    return fail(JavaException.badJwt, "Payload of JWS object is not a valid JSON object");
+  }
+};
+
+/**
+ * Tries every key that fits, as Nimbus's JWSVerificationKeySelector offers them; one must verify the signature.
+ * A signature that this application does not accept finds no key, and the keys are not read for it.
+ */
+const verifySignature = async (token: string, header: NimbusObject, expected: Expected): Promise<void> => {
+  const signature = String(header.get("alg"));
+  if (!expected.signatures.includes(signature)) {
+    fail(JavaException.badJose, NO_KEY);
+  }
+  const isFit = (key: Key): boolean => isKeyFor(key, signature, header);
+  let candidates = (await expected.keys.keys()).filter(isFit);
+  if (candidates.length === 0) {
+    candidates = (await expected.keys.keysAgain()).filter(isFit);
+  }
+  if (candidates.length === 0) {
+    fail(JavaException.badJose, NO_KEY);
+  }
+  for (const key of candidates) {
+    if (await isVerifiedBy(token, signature, key)) {
+      return;
+    }
+  }
+  fail(JavaException.badJws, "Signed JWT rejected: Invalid signature");
+};
+
+const NO_KEY = "Signed JWT rejected: Another algorithm expected, or no matching key(s) found";
+
+const isVerifiedBy = async (token: string, signature: string, key: Key): Promise<boolean> => {
+  try {
+    await compactVerify(token, await importJWK({ ...key }, signature), { algorithms: [signature] });
+    return true;
+  } catch {
+    return false;
+  }
+};
+
+/** Nimbus's JWKMatcher for a header: the type of key, its use, its signature, its curve, its name and thumbprint. */
+const isKeyFor = (key: Key, signature: string, header: NimbusObject): boolean => {
+  const type = signature.startsWith("ES") ? "EC" : "RSA";
+  const curve = CURVE_OF_SIGNATURE[signature];
+  return (
+    key.kty === type &&
+    (key.use === undefined || key.use === "sig") &&
+    (key.alg === undefined || key.alg === signature) &&
+    (curve === undefined || key.crv === curve) &&
+    isNamedAlike(key, header, "kid") &&
+    isNamedAlike(key, header, THUMBPRINT)
+  );
+};
+
+const THUMBPRINT = "x5t#S256";
+
+/** Where the header names a key by the member, the key must hold the same text there. */
+const isNamedAlike = (key: Key, header: NimbusObject, member: string): boolean => {
+  const named = header.get(member);
+  return typeof named !== "string" || key[member] === named;
 };

@@ -1,5 +1,12 @@
 import { formEncodedOf } from "@de-braighter/hexagon-rest";
+import { checkAccessToken, checkOptionalText, isBlank, javaTrimmedOf } from "./access-token.ts";
+import { Charset } from "./charset.ts";
+import { fetchAddressOf } from "./fetch-address.ts";
+import { fail, JavaException } from "./java-exception.ts";
+import { isJsonType } from "./json-type.ts";
+import { jwtOf } from "./jwt-syntax.ts";
 import { TIMEOUT_MILLISECONDS } from "./metadata.ts";
+import { type NimbusObject, nimbusObjectOf, UnreadableJson } from "./nimbus-json.ts";
 
 /** How this application proves itself at the token endpoint, as the provider says it lets it. */
 export const Authentication = { basic: "client_secret_basic", post: "client_secret_post" } as const;
@@ -16,49 +23,65 @@ export interface Exchange {
   readonly verifier: string;
 }
 
-const JSON_TYPE = "application/json";
-const TOKEN_TYPES: readonly string[] = ["bearer", "dpop", "n_a"];
+const HTTP_OK = 200;
+const LOWEST_SUCCESS = 200;
+const HIGHEST_SUCCESS = 299;
+const POST = "POST";
+/** Members that Nimbus's Tokens.parse reads as identifiers, which must not be blank where they are given. */
+const IDENTIFIERS: readonly string[] = ["refresh_token", "device_secret"];
 
 /**
  * The ID token for the code, or undefined where the provider refuses or answers none, as Nimbus's TokenRequest and
  * OIDCTokenResponse read it. Throws where the answer cannot be read.
  */
 export const idTokenOf = async (exchange: Exchange): Promise<string | undefined> => {
-  const answer = await fetch(exchange.endpoint, {
-    method: "POST",
+  const answer = await fetch(fetchAddressOf(exchange.endpoint), {
+    method: POST,
     headers: headersOf(exchange),
     body: formOf(fieldsOf(exchange)),
     signal: AbortSignal.timeout(TIMEOUT_MILLISECONDS),
   });
   const text = await answer.text();
-  if (!answer.ok) {
+  if (answer.status < LOWEST_SUCCESS || answer.status > HIGHEST_SUCCESS) {
     return undefined;
   }
-  const type = (answer.headers.get("content-type") ?? "").split(";")[0]?.trim().toLowerCase();
-  if (type !== JSON_TYPE) {
-    throw new Error("The token endpoint answers no JSON");
+  if (answer.status !== HTTP_OK) {
+    fail(JavaException.parse, `The token endpoint answered ${answer.status}`);
   }
-  return idTokenOfAnswer(JSON.parse(text));
+  if (!isJsonType(answer.headers.get("content-type"))) {
+    fail(JavaException.parse, "The token endpoint answers no JSON");
+  }
+  return idTokenOfAnswer(answerObjectOf(text));
 };
 
-const idTokenOfAnswer = (answer: unknown): string | undefined => {
-  const memberOf = (name: string): unknown =>
-    typeof answer === "object" && answer !== null && !Array.isArray(answer)
-      ? Reflect.get(answer, name)
-      : undefined;
-  const access = memberOf("access_token");
-  const type = memberOf("token_type");
-  if (typeof access !== "string" || access.trim() === "" || typeof type !== "string" || !isKnownType(type)) {
-    throw new Error("The token endpoint answers no access token");
+const answerObjectOf = (text: string): NimbusObject => {
+  try {
+    return nimbusObjectOf(text);
+  } catch (error) {
+    if (!(error instanceof UnreadableJson)) {
+      throw error;
+    }
+    return fail(JavaException.parse, error.message);
   }
-  const idToken = memberOf("id_token");
-  if (idToken !== undefined && idToken !== null && typeof idToken !== "string") {
-    throw new Error("The token endpoint answers an ID token that is no text");
-  }
-  return idToken ?? undefined;
 };
 
-const isKnownType = (type: string): boolean => TOKEN_TYPES.includes(type.toLowerCase());
+const idTokenOfAnswer = (answer: NimbusObject): string | undefined => {
+  checkAccessToken(answer);
+  for (const name of IDENTIFIERS) {
+    checkOptionalText(answer, name);
+    if (answer.get(name) !== undefined && answer.get(name) !== null && isBlank(answer.get(name))) {
+      fail(JavaException.parse, name);
+    }
+  }
+  checkOptionalText(answer, "id_token");
+  const idToken = answer.get("id_token");
+  if (typeof idToken !== "string") {
+    return undefined;
+  }
+  // OIDCTokens.parse reads the token as a JWT before anyone checks it.
+  jwtOf(javaTrimmedOf(idToken));
+  return javaTrimmedOf(idToken);
+};
 
 /** Java's URLEncoder writes the parts of Basic, as Nimbus's ClientSecretBasic does. */
 const headersOf = (exchange: Exchange): Record<string, string> => {
@@ -67,7 +90,7 @@ const headersOf = (exchange: Exchange): Record<string, string> => {
     return form;
   }
   const pair = `${formEncodedOf(exchange.client)}:${formEncodedOf(exchange.secret)}`;
-  return { ...form, Authorization: `Basic ${Buffer.from(pair, "utf8").toString("base64")}` };
+  return { ...form, Authorization: `Basic ${Buffer.from(pair, Charset.utf8).toString(Charset.base64)}` };
 };
 
 /** A form, as Nimbus's URLUtils.serializeParameters writes it. */

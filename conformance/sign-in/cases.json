@@ -1,0 +1,1044 @@
+{
+  "about": "The shared cases of the sign-in at a provider of OpenID Connect. Each names what its provider answers otherwise than one that works; the Java build writes the answers to answers.json.",
+  "javaCommit": "18e4bf6",
+  "cases": [
+    {
+      "name": "works"
+    },
+    {
+      "name": "document-other-issuer",
+      "document": {
+        "changes": {
+          "issuer": "http://localhost:1"
+        }
+      }
+    },
+    {
+      "name": "document-issuer-with-slash",
+      "document": {
+        "changes": {
+          "issuer": "{issuer}/"
+        }
+      }
+    },
+    {
+      "name": "document-no-issuer",
+      "document": {
+        "changes": {
+          "issuer": null
+        }
+      }
+    },
+    {
+      "name": "document-issuer-number",
+      "document": {
+        "changes": {
+          "issuer": 1
+        }
+      }
+    },
+    {
+      "name": "document-token-endpoint-elsewhere",
+      "document": {
+        "changes": {
+          "token_endpoint": "http://id.example/token"
+        }
+      }
+    },
+    {
+      "name": "document-no-token-endpoint",
+      "document": {
+        "changes": {
+          "token_endpoint": null
+        }
+      }
+    },
+    {
+      "name": "document-no-keys-address",
+      "document": {
+        "changes": {
+          "jwks_uri": null
+        }
+      }
+    },
+    {
+      "name": "document-endpoint-no-address",
+      "document": {
+        "changes": {
+          "authorization_endpoint": "http://local host/authorize"
+        }
+      }
+    },
+    {
+      "name": "document-endpoint-number",
+      "document": {
+        "changes": {
+          "authorization_endpoint": 1
+        }
+      }
+    },
+    {
+      "name": "document-only-hs256",
+      "document": {
+        "changes": {
+          "id_token_signing_alg_values_supported": [
+            "HS256"
+          ]
+        }
+      }
+    },
+    {
+      "name": "document-signatures-text",
+      "document": {
+        "changes": {
+          "id_token_signing_alg_values_supported": "RS256"
+        }
+      }
+    },
+    {
+      "name": "document-signatures-with-number",
+      "document": {
+        "changes": {
+          "id_token_signing_alg_values_supported": [
+            1,
+            "RS256"
+          ]
+        }
+      }
+    },
+    {
+      "name": "document-signatures-with-null",
+      "document": {
+        "changes": {
+          "id_token_signing_alg_values_supported": [
+            null,
+            "RS256"
+          ]
+        }
+      }
+    },
+    {
+      "name": "document-no-signatures",
+      "document": {
+        "changes": {
+          "id_token_signing_alg_values_supported": null
+        }
+      }
+    },
+    {
+      "name": "document-secret-in-body-only",
+      "document": {
+        "changes": {
+          "token_endpoint_auth_methods_supported": [
+            "client_secret_post"
+          ]
+        }
+      }
+    },
+    {
+      "name": "document-secret-methods-text",
+      "document": {
+        "changes": {
+          "token_endpoint_auth_methods_supported": "client_secret_basic"
+        }
+      }
+    },
+    {
+      "name": "document-iss-flag-text",
+      "document": {
+        "changes": {
+          "authorization_response_iss_parameter_supported": "true"
+        }
+      }
+    },
+    {
+      "name": "document-other-members-of-any-type",
+      "document": {
+        "changes": {
+          "subject_types_supported": 1,
+          "scopes_supported": null,
+          "claims_supported": {
+            "a": [
+              1
+            ]
+          }
+        }
+      }
+    },
+    {
+      "name": "document-status-404",
+      "document": {
+        "status": 404,
+        "text": "{\"issuer\":\"{issuer}\",\"authorization_endpoint\":\"{issuer}/authorize\",\"token_endpoint\":\"{issuer}/token\",\"jwks_uri\":\"{issuer}/keys\",\"end_session_endpoint\":\"{issuer}/logout\",\"id_token_signing_alg_values_supported\":[\"RS256\",\"ES256\"]}"
+      }
+    },
+    {
+      "name": "document-status-201",
+      "document": {
+        "status": 201,
+        "text": "{\"issuer\":\"{issuer}\",\"authorization_endpoint\":\"{issuer}/authorize\",\"token_endpoint\":\"{issuer}/token\",\"jwks_uri\":\"{issuer}/keys\",\"end_session_endpoint\":\"{issuer}/logout\",\"id_token_signing_alg_values_supported\":[\"RS256\",\"ES256\"]}"
+      }
+    },
+    {
+      "name": "document-type-text",
+      "document": {
+        "type": "text/plain",
+        "text": "{\"issuer\":\"{issuer}\",\"authorization_endpoint\":\"{issuer}/authorize\",\"token_endpoint\":\"{issuer}/token\",\"jwks_uri\":\"{issuer}/keys\",\"end_session_endpoint\":\"{issuer}/logout\",\"id_token_signing_alg_values_supported\":[\"RS256\",\"ES256\"]}"
+      }
+    },
+    {
+      "name": "document-no-type",
+      "document": {
+        "type": "",
+        "text": "{\"issuer\":\"{issuer}\",\"authorization_endpoint\":\"{issuer}/authorize\",\"token_endpoint\":\"{issuer}/token\",\"jwks_uri\":\"{issuer}/keys\",\"end_session_endpoint\":\"{issuer}/logout\",\"id_token_signing_alg_values_supported\":[\"RS256\",\"ES256\"]}"
+      }
+    },
+    {
+      "name": "document-type-json-suffix",
+      "document": {
+        "type": "application/ld+json",
+        "text": "{\"issuer\":\"{issuer}\",\"authorization_endpoint\":\"{issuer}/authorize\",\"token_endpoint\":\"{issuer}/token\",\"jwks_uri\":\"{issuer}/keys\",\"end_session_endpoint\":\"{issuer}/logout\",\"id_token_signing_alg_values_supported\":[\"RS256\",\"ES256\"]}"
+      }
+    },
+    {
+      "name": "document-type-json-with-charset",
+      "document": {
+        "type": "application/json; charset=utf-8",
+        "text": "{\"issuer\":\"{issuer}\",\"authorization_endpoint\":\"{issuer}/authorize\",\"token_endpoint\":\"{issuer}/token\",\"jwks_uri\":\"{issuer}/keys\",\"end_session_endpoint\":\"{issuer}/logout\",\"id_token_signing_alg_values_supported\":[\"RS256\",\"ES256\"]}"
+      }
+    },
+    {
+      "name": "document-no-json",
+      "document": {
+        "text": "garbage"
+      }
+    },
+    {
+      "name": "document-null",
+      "document": {
+        "text": "null"
+      }
+    },
+    {
+      "name": "document-list",
+      "document": {
+        "text": "[]"
+      }
+    },
+    {
+      "name": "document-twice-a-member",
+      "document": {
+        "text": "{\"issuer\":\"{issuer}\",\"authorization_endpoint\":\"{issuer}/authorize\",\"token_endpoint\":\"{issuer}/token\",\"jwks_uri\":\"{issuer}/keys\",\"end_session_endpoint\":\"{issuer}/logout\",\"id_token_signing_alg_values_supported\":[\"RS256\",\"ES256\"],\"issuer\":\"{issuer}\"}"
+      }
+    },
+    {
+      "name": "document-pairs",
+      "document": {
+        "text": "[[\"issuer\",\"{issuer}\"],[\"authorization_endpoint\",\"{issuer}/authorize\"],[\"token_endpoint\",\"{issuer}/token\"],[\"jwks_uri\",\"{issuer}/keys\"],[\"end_session_endpoint\",\"{issuer}/logout\"],[\"id_token_signing_alg_values_supported\",[\"RS256\",\"ES256\"]]]"
+      }
+    },
+    {
+      "name": "document-byte-order-mark",
+      "document": {
+        "text": "\ufeff{\"issuer\":\"{issuer}\",\"authorization_endpoint\":\"{issuer}/authorize\",\"token_endpoint\":\"{issuer}/token\",\"jwks_uri\":\"{issuer}/keys\",\"end_session_endpoint\":\"{issuer}/logout\",\"id_token_signing_alg_values_supported\":[\"RS256\",\"ES256\"]}"
+      }
+    },
+    {
+      "name": "document-authorize-with-query",
+      "document": {
+        "changes": {
+          "authorization_endpoint": "{issuer}/authorize?prompt=login&state=theirs#part"
+        }
+      }
+    },
+    {
+      "name": "document-logout-with-query",
+      "document": {
+        "changes": {
+          "end_session_endpoint": "{issuer}/logout?ui_locales=de"
+        }
+      }
+    },
+    {
+      "name": "document-no-logout",
+      "document": {
+        "changes": {
+          "end_session_endpoint": null
+        }
+      }
+    },
+    {
+      "name": "keys-status-500",
+      "keys": {
+        "status": 500,
+        "text": "{}"
+      }
+    },
+    {
+      "name": "keys-no-json",
+      "keys": {
+        "text": "garbage"
+      }
+    },
+    {
+      "name": "keys-no-list",
+      "keys": {
+        "text": "{\"keys\":\"x\"}"
+      }
+    },
+    {
+      "name": "keys-empty",
+      "keys": {
+        "list": []
+      }
+    },
+    {
+      "name": "keys-unknown-type-beside",
+      "keys": {
+        "list": [
+          {
+            "jwk": {
+              "kty": "XYZ"
+            }
+          },
+          {
+            "key": "published"
+          }
+        ]
+      }
+    },
+    {
+      "name": "keys-no-type-beside",
+      "keys": {
+        "list": [
+          {
+            "jwk": {}
+          },
+          {
+            "key": "published"
+          }
+        ]
+      }
+    },
+    {
+      "name": "keys-type-number-beside",
+      "keys": {
+        "list": [
+          {
+            "jwk": {
+              "kty": 1
+            }
+          },
+          {
+            "key": "published"
+          }
+        ]
+      }
+    },
+    {
+      "name": "keys-text-beside",
+      "keys": {
+        "text": "{\"keys\":[\"x\"]}"
+      }
+    },
+    {
+      "name": "keys-operations-against-use",
+      "keys": {
+        "list": [
+          {
+            "key": "published",
+            "changes": {
+              "use": "sig",
+              "key_ops": [
+                "encrypt"
+              ]
+            }
+          }
+        ]
+      }
+    },
+    {
+      "name": "keys-operations-without-use",
+      "keys": {
+        "list": [
+          {
+            "key": "published",
+            "changes": {
+              "key_ops": [
+                "encrypt"
+              ]
+            }
+          }
+        ]
+      }
+    },
+    {
+      "name": "keys-unknown-operation",
+      "keys": {
+        "list": [
+          {
+            "key": "published",
+            "changes": {
+              "key_ops": [
+                "Verify"
+              ]
+            }
+          }
+        ]
+      }
+    },
+    {
+      "name": "keys-operations-with-null",
+      "keys": {
+        "list": [
+          {
+            "key": "published",
+            "changes": {
+              "key_ops": [
+                null,
+                "verify"
+              ]
+            }
+          }
+        ]
+      }
+    },
+    {
+      "name": "keys-use-encryption",
+      "keys": {
+        "list": [
+          {
+            "key": "published",
+            "changes": {
+              "use": "enc"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "name": "keys-use-blank",
+      "keys": {
+        "list": [
+          {
+            "key": "published",
+            "changes": {
+              "use": " "
+            }
+          }
+        ]
+      }
+    },
+    {
+      "name": "keys-use-other",
+      "keys": {
+        "list": [
+          {
+            "key": "published",
+            "changes": {
+              "use": "other"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "name": "keys-certificates-empty",
+      "keys": {
+        "list": [
+          {
+            "key": "published",
+            "changes": {
+              "x5c": []
+            }
+          }
+        ]
+      }
+    },
+    {
+      "name": "keys-certificate-broken",
+      "keys": {
+        "list": [
+          {
+            "key": "published",
+            "changes": {
+              "x5c": [
+                "!!"
+              ]
+            }
+          }
+        ]
+      }
+    },
+    {
+      "name": "keys-ec-off-its-curve-beside",
+      "keys": {
+        "list": [
+          {
+            "key": "published-ec",
+            "changes": {
+              "y": "AAAA"
+            }
+          },
+          {
+            "key": "published"
+          }
+        ]
+      }
+    },
+    {
+      "name": "keys-ec-of-unknown-curve-beside",
+      "keys": {
+        "list": [
+          {
+            "jwk": {
+              "kty": "EC",
+              "crv": "P-999",
+              "x": "AA",
+              "y": "AA"
+            }
+          },
+          {
+            "key": "published"
+          }
+        ]
+      }
+    },
+    {
+      "name": "keys-only-another",
+      "keys": {
+        "list": [
+          {
+            "key": "unknown"
+          }
+        ]
+      }
+    },
+    {
+      "name": "keys-other-signature",
+      "keys": {
+        "list": [
+          {
+            "key": "published",
+            "changes": {
+              "alg": "RS512"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "name": "keys-name-number",
+      "keys": {
+        "list": [
+          {
+            "key": "published",
+            "changes": {
+              "kid": 1
+            }
+          }
+        ]
+      }
+    },
+    {
+      "name": "keys-expiry-text",
+      "keys": {
+        "list": [
+          {
+            "key": "published",
+            "changes": {
+              "exp": "x"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "name": "keys-expired",
+      "keys": {
+        "list": [
+          {
+            "key": "published",
+            "changes": {
+              "exp": 1
+            }
+          }
+        ]
+      }
+    },
+    {
+      "name": "keys-other-member-number",
+      "keys": {
+        "list": [
+          {
+            "key": "published",
+            "changes": {
+              "other": 1
+            }
+          }
+        ]
+      }
+    },
+    {
+      "name": "keys-two-of-one-name",
+      "keys": {
+        "list": [
+          {
+            "key": "unknown",
+            "changes": {
+              "kid": "published"
+            }
+          },
+          {
+            "key": "published"
+          }
+        ]
+      }
+    },
+    {
+      "name": "token-status-400",
+      "tokenAnswer": {
+        "status": 400,
+        "text": "{\"error\":\"invalid_grant\"}"
+      }
+    },
+    {
+      "name": "token-status-201",
+      "tokenAnswer": {
+        "status": 201
+      }
+    },
+    {
+      "name": "token-type-text",
+      "tokenAnswer": {
+        "type": "text/plain"
+      }
+    },
+    {
+      "name": "token-no-id-token",
+      "tokenAnswer": {
+        "text": "{\"access_token\":\"a\",\"token_type\":\"Bearer\"}"
+      }
+    },
+    {
+      "name": "token-id-token-number",
+      "tokenAnswer": {
+        "text": "{\"access_token\":\"a\",\"token_type\":\"Bearer\",\"id_token\":1}"
+      }
+    },
+    {
+      "name": "token-id-token-blank",
+      "tokenAnswer": {
+        "text": "{\"access_token\":\"a\",\"token_type\":\"Bearer\",\"id_token\":\"\"}"
+      }
+    },
+    {
+      "name": "token-id-token-in-spaces",
+      "tokenAnswer": {
+        "text": "{\"access_token\":\"a\",\"token_type\":\"Bearer\",\"id_token\":\" {id_token} \"}"
+      }
+    },
+    {
+      "name": "token-no-access-token",
+      "tokenAnswer": {
+        "text": "{\"token_type\":\"Bearer\",\"id_token\":\"{id_token}\"}"
+      }
+    },
+    {
+      "name": "token-other-type",
+      "tokenAnswer": {
+        "text": "{\"access_token\":\"a\",\"token_type\":\"MAC\",\"id_token\":\"{id_token}\"}"
+      }
+    },
+    {
+      "name": "token-twice-a-member",
+      "tokenAnswer": {
+        "text": "{\"access_token\":\"a\",\"access_token\":\"b\",\"token_type\":\"Bearer\",\"id_token\":\"{id_token}\"}"
+      }
+    },
+    {
+      "name": "token-null",
+      "tokenAnswer": {
+        "text": "null"
+      }
+    },
+    {
+      "name": "token-pairs",
+      "tokenAnswer": {
+        "text": "[[\"access_token\",\"a\"],[\"token_type\",\"Bearer\"],[\"id_token\",\"{id_token}\"]]"
+      }
+    },
+    {
+      "name": "token-byte-order-mark",
+      "tokenAnswer": {
+        "text": "\ufeff{\"access_token\":\"a\",\"token_type\":\"Bearer\",\"id_token\":\"{id_token}\"}"
+      }
+    },
+    {
+      "name": "id-token-plain",
+      "idToken": {
+        "header": {
+          "alg": "none",
+          "kid": null
+        },
+        "key": "none"
+      }
+    },
+    {
+      "name": "id-token-encrypted",
+      "idToken": {
+        "header": {
+          "alg": "RSA-OAEP",
+          "enc": "A128GCM"
+        }
+      }
+    },
+    {
+      "name": "id-token-hs256",
+      "idToken": {
+        "header": {
+          "alg": "HS256"
+        }
+      }
+    },
+    {
+      "name": "id-token-ps256-not-offered",
+      "idToken": {
+        "header": {
+          "alg": "PS256"
+        }
+      }
+    },
+    {
+      "name": "id-token-es256",
+      "idToken": {
+        "header": {
+          "alg": "ES256",
+          "kid": "published-ec"
+        },
+        "key": "published-ec"
+      }
+    },
+    {
+      "name": "id-token-es256-signed-by-rsa",
+      "idToken": {
+        "header": {
+          "alg": "ES256",
+          "kid": "published-ec"
+        }
+      }
+    },
+    {
+      "name": "id-token-unknown-name",
+      "idToken": {
+        "header": {
+          "kid": "other"
+        }
+      }
+    },
+    {
+      "name": "id-token-no-name",
+      "idToken": {
+        "header": {
+          "kid": null
+        }
+      }
+    },
+    {
+      "name": "id-token-signed-by-another",
+      "idToken": {
+        "key": "unknown"
+      }
+    },
+    {
+      "name": "id-token-type-upper",
+      "idToken": {
+        "header": {
+          "typ": "JWT"
+        }
+      }
+    },
+    {
+      "name": "id-token-type-other",
+      "idToken": {
+        "header": {
+          "typ": "at+jwt"
+        }
+      }
+    },
+    {
+      "name": "id-token-type-number",
+      "idToken": {
+        "header": {
+          "typ": 1
+        }
+      }
+    },
+    {
+      "name": "id-token-other-thumbprint",
+      "idToken": {
+        "header": {
+          "x5t#S256": "abc"
+        }
+      }
+    },
+    {
+      "name": "id-token-critical-member",
+      "idToken": {
+        "header": {
+          "crit": [
+            "exp"
+          ],
+          "exp": 1
+        }
+      }
+    },
+    {
+      "name": "id-token-critical-text",
+      "idToken": {
+        "header": {
+          "crit": "exp"
+        }
+      }
+    },
+    {
+      "name": "id-token-unencoded-text",
+      "idToken": {
+        "header": {
+          "b64": "false"
+        }
+      }
+    },
+    {
+      "name": "id-token-expired",
+      "idToken": {
+        "claims": {
+          "exp": "{now-3600}",
+          "iat": "{now-7200}"
+        }
+      }
+    },
+    {
+      "name": "id-token-other-issuer",
+      "idToken": {
+        "claims": {
+          "iss": "http://localhost:1"
+        }
+      }
+    },
+    {
+      "name": "id-token-other-audience",
+      "idToken": {
+        "claims": {
+          "aud": "another"
+        }
+      }
+    },
+    {
+      "name": "id-token-two-audiences",
+      "idToken": {
+        "claims": {
+          "aud": [
+            "expenses",
+            "another"
+          ]
+        }
+      }
+    },
+    {
+      "name": "id-token-two-audiences-with-party",
+      "idToken": {
+        "claims": {
+          "aud": [
+            "expenses",
+            "another"
+          ],
+          "azp": "expenses"
+        }
+      }
+    },
+    {
+      "name": "id-token-other-party",
+      "idToken": {
+        "claims": {
+          "azp": "another"
+        }
+      }
+    },
+    {
+      "name": "id-token-no-nonce",
+      "idToken": {
+        "claims": {
+          "nonce": null
+        }
+      }
+    },
+    {
+      "name": "id-token-other-nonce",
+      "idToken": {
+        "claims": {
+          "nonce": "another"
+        }
+      }
+    },
+    {
+      "name": "id-token-subject-number",
+      "idToken": {
+        "claims": {
+          "sub": 4711
+        }
+      }
+    },
+    {
+      "name": "id-token-no-subject",
+      "idToken": {
+        "claims": {
+          "sub": null
+        }
+      }
+    },
+    {
+      "name": "id-token-expiry-text",
+      "idToken": {
+        "claims": {
+          "exp": "soon"
+        }
+      }
+    },
+    {
+      "name": "id-token-no-expiry",
+      "idToken": {
+        "claims": {
+          "exp": null
+        }
+      }
+    },
+    {
+      "name": "id-token-issued-later",
+      "idToken": {
+        "claims": {
+          "iat": "{now+3600}"
+        }
+      }
+    },
+    {
+      "name": "id-token-roles-text",
+      "idToken": {
+        "claims": {
+          "realm_access": {
+            "roles": "STAFF"
+          }
+        }
+      }
+    },
+    {
+      "name": "id-token-no-roles",
+      "idToken": {
+        "claims": {
+          "realm_access": null
+        }
+      }
+    },
+    {
+      "name": "id-token-no-name-claim",
+      "idToken": {
+        "claims": {
+          "name": null
+        }
+      }
+    },
+    {
+      "name": "id-token-payload-no-json",
+      "idToken": {
+        "text": "eyJhbGciOiJSUzI1NiIsImtpZCI6InB1Ymxpc2hlZCJ9.bm90IGpzb24.c2ln"
+      }
+    },
+    {
+      "name": "id-token-no-jwt",
+      "idToken": {
+        "text": "garbage"
+      }
+    },
+    {
+      "name": "back-refused",
+      "back": "error=access_denied&error_description=%3Cb%3E&state={state}"
+    },
+    {
+      "name": "back-error-of-nul",
+      "back": "error=%00&state={state}"
+    },
+    {
+      "name": "back-no-code",
+      "back": "state={state}"
+    },
+    {
+      "name": "back-blank-code",
+      "back": "code=&state={state}"
+    },
+    {
+      "name": "back-other-state",
+      "back": "code=planted-code&state=other"
+    },
+    {
+      "name": "back-no-state",
+      "back": "code=planted-code"
+    },
+    {
+      "name": "back-other-issuer",
+      "back": "code=planted-code&state={state}&iss=http%3A%2F%2Flocalhost%3A1"
+    },
+    {
+      "name": "back-own-issuer",
+      "back": "code=planted-code&state={state}&iss={issuer}"
+    },
+    {
+      "name": "back-issuer-asked-but-missing",
+      "document": {
+        "changes": {
+          "authorization_response_iss_parameter_supported": true
+        }
+      }
+    },
+    {
+      "name": "back-issuer-asked-and-given",
+      "document": {
+        "changes": {
+          "authorization_response_iss_parameter_supported": true
+        }
+      },
+      "back": "code=planted-code&state={state}&iss={issuer}"
+    },
+    {
+      "name": "back-code-twice",
+      "back": "code=planted-code&code=other&state={state}"
+    },
+    {
+      "name": "back-code-of-nul",
+      "back": "code=%00&state={state}"
+    },
+    {
+      "name": "back-code-of-no-break-space",
+      "back": "code=%C2%A0&state={state}"
+    },
+    {
+      "name": "back-error-of-em-space",
+      "back": "error=%E2%80%83&state={state}"
+    },
+    {
+      "name": "back-state-in-spaces",
+      "back": "code=planted-code&state=%20{state}%20"
+    },
+    {
+      "name": "token-access-token-of-nul",
+      "tokenAnswer": {
+        "text": "{\"access_token\":\"\\u0000\",\"token_type\":\"Bearer\",\"id_token\":\"{id_token}\"}"
+      }
+    },
+    {
+      "name": "token-access-token-of-em-space",
+      "tokenAnswer": {
+        "text": "{\"access_token\":\"\\u2003\",\"token_type\":\"Bearer\",\"id_token\":\"{id_token}\"}"
+      }
+    }
+  ]
+}

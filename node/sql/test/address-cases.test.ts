@@ -35,7 +35,10 @@ const wordsOf = (database: Database): string => {
 describe("the shared cases of the database's address", () => {
   for (const addressCase of cases) {
     it(addressCase.name, () => {
-      assert.equal(answerOf(addressCase.environment, addressCase.signsIn ?? false), addressCase.node ?? addressCase.answer);
+      assert.equal(
+        answerOf(addressCase.environment, addressCase.signsIn ?? false),
+        addressCase.node ?? addressCase.answer,
+      );
     });
   }
 });

@@ -4,6 +4,7 @@ import { cookieOf, type Request, type SignInAnswer } from "@de-braighter/hexagon
 import { cookieTextOf } from "./cookie-text.ts";
 import { Failure, failedAnswerOf } from "./failed-page.ts";
 import { claimsOfIdToken } from "./id-token.ts";
+import { javaNameOf } from "./java-exception.ts";
 import { knownPersonOf } from "./known-person.ts";
 import type { SignInState } from "./sign-in-state.ts";
 import { idTokenOf } from "./token-exchange.ts";
@@ -64,7 +65,7 @@ const codeOf = (state: SignInState, mine: Started, request: Request): string | S
     wayBack = wayBackOf(state.callback, request.query);
   } catch (error) {
     if (error instanceof UnreadableWayBack) {
-      return failedAnswerOf(Failure.unreadable, error.message);
+      return failedAnswerOf(Failure.unreadable, error.javaName);
     }
     throw error;
   }
@@ -105,9 +106,10 @@ const personOf = async (state: SignInState, code: string, mine: Started): Promis
       signatures: state.signatures,
       keys: state.keys,
       nonce: mine.nonce,
+      now: state.now,
     });
     return knownPersonOf(claims, state.provider.roles);
   } catch (error) {
-    return error instanceof Error ? error.name : "Error";
+    return javaNameOf(error);
   }
 };

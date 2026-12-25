@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
 import { knownPersonOf } from "../src/known-person.ts";
+import { type NimbusObject, nimbusObjectOf } from "../src/nimbus-json.ts";
 import { providerOf } from "../src/provider.ts";
 import { UnreadableWayBack, wayBackOf } from "../src/way-back.ts";
 
@@ -59,16 +60,18 @@ describe("wayBackOf", () => {
   });
 });
 
+const claimsOf = (text: string): NimbusObject => nimbusObjectOf(text);
+
 describe("knownPersonOf", () => {
   it("names a person and finds the roles down a path", () => {
     const person = knownPersonOf(
-      { sub: "4711", preferred_username: "sam", realm_access: { roles: ["STAFF"] } },
+      claimsOf('{"sub":"4711","preferred_username":"sam","realm_access":{"roles":["STAFF"]}}'),
       "realm_access.roles",
     );
     assert.equal(person.name, "sam");
     assert.equal(person.id, "4711");
     assert.equal(person.has("STAFF"), true);
-    assert.equal(knownPersonOf({ sub: "1", name: " ", roles: "ONE" }, "roles").has("ONE"), true);
-    assert.equal(knownPersonOf({ sub: "1", name: " " }, "roles").name, "1");
+    assert.equal(knownPersonOf(claimsOf('{"sub":"1","name":" ","roles":"ONE"}'), "roles").has("ONE"), true);
+    assert.equal(knownPersonOf(claimsOf('{"sub":"1","name":" "}'), "roles").name, "1");
   });
 });

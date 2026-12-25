@@ -56,7 +56,7 @@ const exchange = async (
   const hosts = hostsOf(incoming);
   const refusal = isRefusal(target) ? target : hostRefusalOf(incoming, hosts);
   if (refusal !== undefined) {
-    response.writeHead(refusal.status, { "Content-Type": ContentType.html }).end(pageOf(refusal));
+    answerRefusal(incoming, response, refusal);
     return;
   }
   if (!isKnownHost(hosts[0] ?? "", publicHost)) {
@@ -92,15 +92,23 @@ const hostRefusalOf = (incoming: IncomingMessage, hosts: readonly string[]): Ref
  * Node.js refuses a request whose line it cannot parse, such as one with the target "notes". The JDK's server
  * reads such a line and refuses its target in its own words, so the line is read here as it would read it.
  */
-const answerUnparsed = (error: Error & { readonly rawPacket?: Buffer }, socket: Duplex): void => {
+/** The code of Node.js's parser for a head larger than it reads. */
+const HEAD_TOO_LARGE = "HPE_HEADER_OVERFLOW";
+
+const answerUnparsed = (
+  error: Error & { readonly rawPacket?: Buffer; readonly code?: string },
+  socket: Duplex,
+): void => {
+  if (error.code === HEAD_TOO_LARGE) {
+    // The JDK's HttpServer closes the connection without an answer to a head past its limit.
+    socket.destroy();
+    return;
+  }
   const line = error.rawPacket?.toString("latin1").split("\r\n")[0] ?? "";
   const target = REQUEST_LINE.exec(line)?.[1];
   const refusal = target === undefined ? undefined : targetOf(target);
   if (socket.writable && refusal !== undefined && isRefusal(refusal)) {
-    const page = pageOf(refusal);
-    socket.end(
-      `HTTP/1.1 ${refusal.status} ${refusal.words}\r\nContent-Type: ${ContentType.html}\r\nContent-Length: ${Buffer.byteLength(page)}\r\nConnection: close\r\n\r\n${page}`,
-    );
+    socket.end(closingAnswerOf(refusal));
     return;
   }
   if (socket.writable) {
@@ -168,4 +176,23 @@ export const addressOf = (server: Server): string => {
   const address = server.address();
   const port = typeof address === "object" && address !== null ? address.port : 0;
   return `http://${LOOPBACK}:${port}/`;
+};
+
+const HEAD = "HEAD";
+
+/**
+ * Answers a refused target or host with its page. The JDK writes the page also to a HEAD, which
+ * Node.js would leave out, so a HEAD gets the answer written on the connection itself.
+ */
+const answerRefusal = (incoming: IncomingMessage, response: ServerResponse, refusal: Refusal): void => {
+  if (incoming.method === HEAD && response.socket !== null) {
+    response.socket.end(closingAnswerOf(refusal));
+    return;
+  }
+  response.writeHead(refusal.status, { "Content-Type": ContentType.html }).end(pageOf(refusal));
+};
+
+const closingAnswerOf = (refusal: Refusal): string => {
+  const page = pageOf(refusal);
+  return `HTTP/1.1 ${refusal.status} ${refusal.words}\r\nContent-Type: ${ContentType.html}\r\nContent-Length: ${Buffer.byteLength(page)}\r\nConnection: close\r\n\r\n${page}`;
 };

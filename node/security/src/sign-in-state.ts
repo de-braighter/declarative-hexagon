@@ -1,6 +1,6 @@
 import type { Person } from "@de-braighter/hexagon-flow";
-import type { JWTVerifyGetKey } from "jose";
 import type { Kept } from "./kept.ts";
+import type { KeySet } from "./key-set.ts";
 import type { Metadata } from "./metadata.ts";
 import type { Provider } from "./provider.ts";
 import type { Sealed } from "./sealed.ts";
@@ -12,7 +12,7 @@ export interface SignInState {
   readonly metadata: Metadata;
   /** The signatures of ID tokens that both this application and the provider accept. */
   readonly signatures: readonly string[];
-  readonly keys: JWTVerifyGetKey;
+  readonly keys: KeySet;
   readonly authentication: Authentication;
   /** What a browser keeps, sealed, between the start and the way back. */
   readonly started: Sealed;
@@ -22,4 +22,6 @@ export interface SignInState {
   readonly callback: string;
   readonly startCookie: string;
   readonly sessionCookie: string;
+  /** The clock of this sign-in, in milliseconds since 1970. */
+  readonly now: () => number;
 }

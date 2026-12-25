@@ -1,4 +1,5 @@
 import { createCipheriv, createDecipheriv, randomBytes } from "node:crypto";
+import { Charset } from "./charset.ts";
 
 const CIPHER = "aes-256-gcm";
 const KEY_BYTES = 32;
@@ -26,10 +27,10 @@ export const sealedOf = (lifeMilliseconds: number, now: () => number = Date.now)
       end.writeBigInt64BE(BigInt(now() + lifeMilliseconds));
       const cipher = createCipheriv(CIPHER, key, vector);
       const closed = Buffer.concat([
-        cipher.update(Buffer.concat([end, Buffer.from(text, "utf8")])),
+        cipher.update(Buffer.concat([end, Buffer.from(text, Charset.utf8)])),
         cipher.final(),
       ]);
-      return Buffer.concat([vector, closed, cipher.getAuthTag()]).toString("base64url");
+      return Buffer.concat([vector, closed, cipher.getAuthTag()]).toString(Charset.base64url);
     },
     open: (sealed) => (sealed === undefined ? undefined : openedOf(key, sealed, now())),
   };
@@ -42,7 +43,7 @@ const openedOf = (key: Buffer, sealed: string, now: number): string | undefined 
   if (!BASE64_URL.test(sealed)) {
     return undefined;
   }
-  const all = Buffer.from(sealed, "base64url");
+  const all = Buffer.from(sealed, Charset.base64url);
   if (all.length < VECTOR_BYTES + TAG_BYTES + END_BYTES) {
     return undefined;
   }
@@ -53,7 +54,9 @@ const openedOf = (key: Buffer, sealed: string, now: number): string | undefined 
       decipher.update(all.subarray(VECTOR_BYTES, all.length - TAG_BYTES)),
       decipher.final(),
     ]);
-    return plain.readBigInt64BE() <= BigInt(now) ? undefined : plain.subarray(END_BYTES).toString("utf8");
+    return plain.readBigInt64BE() <= BigInt(now)
+      ? undefined
+      : plain.subarray(END_BYTES).toString(Charset.utf8);
   } catch {
     // A text that was changed, or sealed by another start, fails its tag.
     return undefined;

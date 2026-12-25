@@ -2,7 +2,7 @@
 import process from "node:process";
 import { memoryBrokerOf, stdioBrokerOf } from "@de-braighter/hexagon-messages";
 import { addressOf, endpointOf, type SignIn, startHttpServer } from "@de-braighter/hexagon-rest";
-import { openIdSignInOf, providerOf } from "@de-braighter/hexagon-security";
+import { authorityOf, openIdSignInOf, providerOf } from "@de-braighter/hexagon-security";
 import { DatabaseKind, databaseOf } from "@de-braighter/hexagon-sql";
 import { BrokerChoice, startArgumentsOf } from "./arguments.ts";
 import { codeOf } from "./code.ts";
@@ -63,7 +63,7 @@ const application = await (async () => {
 const server = await startHttpServer(
   endpointOf(application.servedByPath, application),
   argumentsOrProblem.port,
-  signIn?.address === undefined ? undefined : new URL(signIn.address).host,
+  signIn?.address === undefined ? undefined : authorityOf(signIn.address),
 );
 // The address where invented persons begin follows the address, as in the Java build's line.
 process.stdout.write(
