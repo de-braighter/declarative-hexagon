@@ -16,7 +16,7 @@ export {
   optionalOf,
   requiredOf,
 } from "./description.ts";
-export { hookPointOf, Layer } from "./hook-point.ts";
+export { type HookPoint, hookPointOf, Layer, QUERY_HOOK } from "./hook-point.ts";
 export { carryIntegerTexts, integerTextAt, noteIntegerText } from "./integer-texts.ts";
 export {
   elementTextsOf,

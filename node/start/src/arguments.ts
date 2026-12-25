@@ -10,6 +10,8 @@ export interface StartArguments {
   readonly weave: string;
   readonly port: number;
   readonly broker: BrokerChoice;
+  /** The module of the application's handwritten code, if it has any. */
+  readonly code?: string;
 }
 
 const BROKERS: readonly BrokerChoice[] = Object.values(BrokerChoice);
@@ -18,7 +20,8 @@ const HIGHEST_PORT = 65_535;
 
 const DIGITS = /^\d+$/;
 
-const USAGE = "Usage: hexagon-start --weave <weave.yaml> [--port <number>] [--broker memory|stdio]";
+const USAGE =
+  "Usage: hexagon-start --weave <weave.yaml> [--port <number>] [--broker memory|stdio] [--code <module>]";
 
 /**
  * The arguments of the command line, or the text that tells the person what is wrong with them.
@@ -32,10 +35,12 @@ export const startArgumentsOf = (commandLine: readonly string[]): StartArguments
         weave: { type: "string" },
         port: { type: "string", default: "0" },
         broker: { type: "string", default: BrokerChoice.memory },
+        code: { type: "string" },
       },
       strict: true,
     });
-    return argumentsOfValues(values.weave, values.port, values.broker);
+    const startArguments = argumentsOfValues(values.weave, values.port, values.broker);
+    return typeof startArguments === "string" ? startArguments : withCode(startArguments, values.code);
   } catch (error) {
     return `${String(error instanceof Error ? error.message : error)}\n${USAGE}`;
   }
@@ -62,4 +67,11 @@ const argumentsOfValues = (
     return `The broker must be ${BROKERS.join(" or ")}, not ${brokerText}.\n${USAGE}`;
   }
   return { weave, port, broker };
+};
+
+const withCode = (startArguments: StartArguments, code: string | undefined): StartArguments | string => {
+  if (code === undefined) {
+    return startArguments;
+  }
+  return existsSync(code) ? { ...startArguments, code } : `The code ${code} does not exist.\n${USAGE}`;
 };

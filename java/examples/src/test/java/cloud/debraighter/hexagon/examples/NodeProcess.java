@@ -8,6 +8,8 @@ import java.io.Writer;
 import java.net.URI;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Path;
+import java.util.ArrayList;
+import java.util.List;
 import java.util.Map;
 import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.ExecutionException;
@@ -45,9 +47,17 @@ final class NodeProcess implements AutoCloseable {
 
   /** @param environment variables that the process gets beside the test's own, such as DATABASE_URL */
   static NodeProcess start(Path weave, InMemoryBroker broker, Map<String, String> environment) throws IOException {
+    return start(weave, broker, environment, List.of());
+  }
+
+  /** @param more arguments of the command line beside the weave file, the port and the broker, such as --code */
+  static NodeProcess start(Path weave, InMemoryBroker broker, Map<String, String> environment, List<String> more)
+      throws IOException {
     String node = System.getenv().getOrDefault("HEXAGON_NODE", "node");
-    ProcessBuilder builder = new ProcessBuilder(node, START.toString(), "--weave", weave.toString(), "--port", "0",
-        "--broker", broker == null ? "memory" : "stdio");
+    List<String> command = new ArrayList<>(List.of(node, START.toString(), "--weave", weave.toString(), "--port", "0",
+        "--broker", broker == null ? "memory" : "stdio"));
+    command.addAll(more);
+    ProcessBuilder builder = new ProcessBuilder(command);
     builder.environment().putAll(environment);
     Process process = builder.start();
     StringBuffer errors = new StringBuffer();

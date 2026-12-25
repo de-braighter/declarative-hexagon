@@ -8,10 +8,12 @@ export {
   type Page,
   type Query,
 } from "./call.ts";
-export { crudOf, type WriteChecks } from "./crud.ts";
+export { crudOf } from "./crud.ts";
 export { decimalOrderOf, isMultipleText, isWholeText, placesOf, plainTextOf } from "./decimal.ts";
 export { jsonOfText, numberTextAt, textOfJson } from "./exact-json.ts";
 export { type Origin, withExactMember, withoutMember } from "./exact-member.ts";
+export { hookedStoreOf } from "./hooked-store.ts";
+export { type Hook, type Hooks, hooksOf, NO_HOOKS } from "./hooks.ts";
 export { jsonStringOf } from "./json-string.ts";
 export { memoryStoreOf } from "./memory-store.ts";
 export type { Part, Snapshot, SnapshotReader, Store } from "./part.ts";
@@ -25,7 +27,7 @@ export {
   Problem,
   type PropertyError,
 } from "./problem.ts";
-export { isRuleCheck, ruleChecksOf } from "./rule-checks.ts";
+export { isRuleCheck, ruleCheckOf } from "./rule-checks.ts";
 export { HttpStatus } from "./status.ts";
 export { isAccepted, onlyTagsOf, type Tags, tagsOf, tagTextOf } from "./tags.ts";
 export { useCasesOf } from "./use-cases.ts";

@@ -1,0 +1,31 @@
+# The tasks with a hook before and after every operation of the use case and of the store. HookOrderTest
+# compares the order in which Java and Node.js run them, also where a call ends early.
+openapi: openapi.yaml
+
+resources:
+  /tasks:
+    state: status
+    actions: { finish: { from: open, to: done } }
+    hooks:
+      usecase.beforeList: useBefore
+      usecase.afterList: useAfter
+      usecase.beforeCreate: useBefore
+      usecase.afterCreate: useAfter
+      usecase.beforeRead: useBefore
+      usecase.afterRead: useAfter
+      usecase.beforeUpdate: useBefore
+      usecase.afterUpdate: useAfter
+      usecase.beforeDelete: useBefore
+      usecase.afterDelete: useAfter
+      usecase.beforeFinish: useBefore
+      usecase.afterFinish: useAfter
+      driven.beforeList: storeBefore
+      driven.afterList: storeAfter
+      driven.beforeCreate: storeBefore
+      driven.afterCreate: storeAfter
+      driven.beforeRead: storeBefore
+      driven.afterRead: storeAfter
+      driven.beforeUpdate: storeBefore
+      driven.afterUpdate: storeAfter
+      driven.beforeDelete: storeBefore
+      driven.afterDelete: storeAfter

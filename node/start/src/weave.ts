@@ -5,7 +5,7 @@ import {
   type ReadApplication,
   type Resource,
 } from "@de-braighter/hexagon-core";
-import { isRuleCheck, memoryStoreOf, type Part, type Store, useCasesOf } from "@de-braighter/hexagon-flow";
+import { memoryStoreOf, type Part, type Store, useCasesOf } from "@de-braighter/hexagon-flow";
 import {
   type Broker,
   checkingStoreOf,
@@ -22,6 +22,8 @@ import {
   prepareOwnTables,
   sqlStoreOf,
 } from "@de-braighter/hexagon-sql";
+import { type Code, NO_CODE } from "./code.ts";
+import { hookProblemsOf, hookRefusalsOf } from "./hook-problems.ts";
 import { formatRefusalsOf, nestedRefusalsOf, startProblemsOf } from "./start-problems.ts";
 
 /** The resources of the weave file that this build serves over HTTP, by path, and what ends it. */
@@ -34,7 +36,7 @@ export interface ServedApplication {
 type StoreOf = (resource: Resource) => Store;
 
 /**
- * The resources of a weave file, each with its parts: REST, messages, the use cases of CRUD and a store in memory.
+ * The resources of a weave file, each with its parts: REST, messages, the use cases with their hooks, and a store.
  * Raises the problems of the files, and refuses what this build cannot serve yet, so nobody takes it for the whole.
  */
 export const servedApplicationOf = async (
@@ -42,11 +44,15 @@ export const servedApplicationOf = async (
   broker: Broker,
   database: Database,
   says: (line: string) => void,
+  code: Code = NO_CODE,
 ): Promise<ServedApplication> => {
   describe(weaveFile, compileRules);
   const application = applicationOf(weaveFile, "", [], compileRules);
   const resources = [...application.declarations.resources.values()];
-  const problems = startProblemsOf(resources);
+  const problems = [
+    ...startProblemsOf(resources),
+    ...resources.flatMap((resource) => hookProblemsOf(resource, code.hooksByName)),
+  ];
   raise(weaveFile, problems.length > 0 ? problems : columnTypeProblemsOf(resources));
   const refusals = refusalsOf(application);
   if (refusals.length > 0) {
@@ -63,7 +69,7 @@ export const servedApplicationOf = async (
     schemaCheckOf: (schema) => checkOf(schema, Judged.body),
   };
   for (const resource of application.declarations.resources.values()) {
-    const useCases = servedUseCasesOf(resource, stores.storeOf(resource), messaging);
+    const useCases = servedUseCasesOf(resource, stores.storeOf(resource), messaging, code);
     receiveMessages(resource, useCases, messaging);
     if (resource.http) {
       servedByPath.set(resource.path, { resource, adapter: restDelegateOf(resource, useCases) });
@@ -100,12 +106,12 @@ const storesOf = async (
 };
 
 /** The use cases of CRUD and of the actions over the store, and after them the messages that the resource sends. */
-const servedUseCasesOf = (resource: Resource, kept: Store, messaging: Messaging): Part => {
+const servedUseCasesOf = (resource: Resource, kept: Store, messaging: Messaging, code: Code): Part => {
   if (resource.send.size === 0) {
-    return useCasesOf(resource, kept);
+    return useCasesOf(resource, kept, code.hooksByName);
   }
   const store = checkingStoreOf(resource, kept, messaging);
-  return sendingOf(resource, useCasesOf(resource, store), messaging);
+  return sendingOf(resource, useCasesOf(resource, store, code.hooksByName), messaging);
 };
 
 const refusalsOf = (application: ReadApplication): readonly string[] => [
@@ -122,18 +128,6 @@ const resourceRefusalsOf = (resource: Resource): readonly string[] => [
   ...nestedRefusalsOf(resource),
   ...formatRefusalsOf(resource),
 ];
-
-/**
- * The hooks that this build does not run yet: handwritten code, and a rule anywhere but before a create or an
- * update in the use case, or one that reads the stored item, gives outputs or records its decisions.
- */
-const hookRefusalsOf = (resource: Resource): readonly string[] =>
-  [...resource.hookNames]
-    .filter(
-      ([key, name]) =>
-        !isRuleCheck(resource, key, name) || resource.ruleBindings.get(name)?.isArchived === true,
-    )
-    .map(([key, name]) => `${resource.path}: the hook '${name}' at ${key}`);
 
 /**
  * The actions that a message would start or that would send one, which the messages do not carry out yet: a
