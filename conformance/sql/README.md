@@ -27,7 +27,7 @@ The fixtures are `tagged`, a store that keeps revisions with a table and a colum
 
 ## Answers that the cases settled
 
-- A connection that the server ended while it waited is replaced before the next statement. The Java build answered the first request after it with 500, since its pool asks a connection only after half a second of rest. It now asks each connection before it hands it out.
+- A connection that the server ended while it waited is replaced before the next statement. The Java build answered the first request after it with 500, since its pool asks a connection only after half a second of rest. It now asks each connection before it hands it out, and so does the Node.js build, whose driver may hear of the end only after the next statement went out.
 - A number of a column is read back with all its digits, also past the 1,000 digits that a request may hold.
 - A migration that has run, met by a version whose file does not have it, stops the start in the words of Java's Change, in both builds.
 

@@ -70,7 +70,7 @@ export const connectionsOf = (
   refuse: () => void,
   report: Report,
 ): Connections => {
-  const pool = new pg.Pool(config);
+  const pool = new pg.Pool({ ...config, max: MOST_CONNECTIONS });
   pool.on("error", reportEndOf(report));
   const joined = new WeakSet<pg.PoolClient>();
   const prepare = async (client: pg.PoolClient): Promise<void> => {
@@ -79,7 +79,7 @@ export const connectionsOf = (
   };
   const query: Query = async (sql, values) => {
     refuse();
-    const client = await pool.connect();
+    const client = await livingClientOf(pool);
     let isReusable = true;
     try {
       if (!joined.has(client)) {
@@ -95,6 +95,34 @@ export const connectionsOf = (
     }
   };
   return { query, close: () => pool.end() };
+};
+
+/** How many connections the driver's pool holds at most, as it does unless told otherwise. */
+const MOST_CONNECTIONS = 10;
+
+/**
+ * A connection of the pool that still reaches the server, as the Java build asks each one before it hands it out. The
+ * server may have ended a connection before the driver heard of it, and each of the pool may have ended.
+ */
+const livingClientOf = async (pool: pg.Pool): Promise<pg.PoolClient> => {
+  for (let attempt = 0; attempt < MOST_CONNECTIONS; attempt += 1) {
+    const client = await pool.connect();
+    if (await isLiving(client)) {
+      return client;
+    }
+  }
+  return pool.connect();
+};
+
+/** An empty statement, which pgjdbc's isValid sends too; a connection that cannot answer it is given to nobody. */
+const isLiving = async (client: pg.PoolClient): Promise<boolean> => {
+  try {
+    await client.query("");
+    return true;
+  } catch {
+    client.release(true);
+    return false;
+  }
 };
 
 /** An error that PostgreSQL answered names its SQL state; the connection still serves after it. */
