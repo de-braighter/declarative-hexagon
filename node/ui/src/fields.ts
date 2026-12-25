@@ -1,6 +1,7 @@
 import { isObject, isTrueAt, type Json, SchemaType, sizeOf, typeOf } from "@de-braighter/hexagon-core";
 import type { Drawing, ViewObject } from "./drawing.ts";
 import { fieldOf } from "./field.ts";
+import { addTones, addWhen } from "./layout.ts";
 import { reportUnknown } from "./named.ts";
 import { hasMember, memberAt, namesOf, placeAt, textOfPlace, textOr, visitedTextsOf } from "./node-text.ts";
 import { resolvedOf } from "./resolved.ts";
@@ -17,6 +18,8 @@ export interface FieldSource {
   readonly own: Json | undefined;
   /** A property that gets no field, such as the id. */
   readonly without?: string;
+  /** The properties of the item whose fields these are; none for an entry or an input. */
+  readonly item?: ReadonlyMap<string, Json>;
 }
 
 /** The fields of the properties, each with whether it is required and read-only, and its entries if it has any. */
@@ -49,11 +52,10 @@ const propertyFieldOf = (
   const field = fieldOf(drawing, source.where, name, property, { value: own, mayDiffer: true });
   field.required = required.has(name);
   field.readOnly = isTrueAt(property, "readOnly");
-  addEntries(
-    drawing,
-    { where: `${source.where}: fields: ${name}`, property, root: source.schema, own },
-    field,
-  );
+  const where = `${source.where}: fields: ${name}`;
+  addEntries(drawing, { where, property, root: source.schema, own }, field);
+  addTones(drawing, where, property, own, field);
+  addWhen(drawing, { where, name, own, item: source.item }, field);
   return field;
 };
 

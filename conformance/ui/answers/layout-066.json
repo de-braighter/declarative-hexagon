@@ -1,0 +1,4 @@
+{
+  "files" : [ "/ui/", "/ui/app.json", "/ui/fields.js", "/ui/layout.js", "/ui/person.json", "/ui/ui.css", "/ui/ui.js" ],
+  "problems" : [ "ui: $.pages./baskets.sections[2].fields: must have only unique items in the array", "ui: /baskets: sections: 'address' stands in more than one section" ]
+}

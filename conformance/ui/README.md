@@ -6,14 +6,14 @@ The browser files of the page lie once, in [`ui/`](../../ui/), and both builds s
 
 ## What a case holds
 
-`cases.json` holds the cases written by hand; `generated.json` holds 300 cases that `ui_cases.py` writes from the seed `20261225`.
+`cases.json` holds the cases written by hand; `generated.json` holds 300 cases that `ui_cases.py` writes from the seed `20261225`, and `layout.json` 200 cases of sections, tones and conditions of display that `layout_cases.py` writes from the same seed.
 A case names in `input`:
 
 - `weave`, a weave file of the repository, whose folder the case copies;
 - `ui`, the text of a `ui.yaml`, or `uiHex`, its bytes in hexadecimal where they are no UTF-8 text. With either, the copied weave file names it by `ui: ui.yaml`.
 
 The cases by hand cover each example of [`example/`](../../example/) and two fixtures:
-[`fixtures/baskets/`](fixtures/baskets/) holds lists of objects and entries, and [`fixtures/names/`](fixtures/names/) holds names beyond ASCII, decimals, a limit beyond `int` and columns of a table.
+[`fixtures/baskets/`](fixtures/baskets/) holds lists of objects and entries, [`fixtures/names/`](fixtures/names/) holds names beyond ASCII, decimals, a limit beyond `int` and columns of a table, and [`fixtures/orders/`](fixtures/orders/) is the example of orders without its `ui.yaml`, so a case can give its own.
 The generator varies titles, lists, labels, entries, references and pages of six weave files with names that exist and names that do not, values of every type, and odd texts.
 
 ## The answers
@@ -48,6 +48,10 @@ Each of these was decided once; both builds now answer it alike, and a case hold
 - A name without a dot has no ending, so a file named `html` is no file of a page. Before, Java took the whole name as its ending.
 - A folder is named in a problem as Java's `Path` writes it, without a repeated slash or one at the end. A path that is no folder, or that is not there, is `<folder> is no folder` in both builds; before, Java threw.
 - A link is refused before anything else is asked of it, also one that leads nowhere, and so is what is neither a folder nor a regular file. Before, Java threw on a broken link and would have read a pipe.
+
+- A section, a tone or a condition of display whose form the schema refuses is left out of the view and judged no further; the schema's words name it.
+- A field stands in one section only. The id has no field, so a section that names it is refused like an unknown name.
+- Only a property whose schema holds `enum` has tones or is the other field of `when`, and only a text among its values counts. A `when` stands only at a field of an item, not in an entry of a list or an input of an action.
 
 ## What the cases do not claim
 

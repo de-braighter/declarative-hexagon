@@ -1,0 +1,4 @@
+{
+  "files" : [ "/ui/", "/ui/app.json", "/ui/fields.js", "/ui/layout.js", "/ui/person.json", "/ui/ui.css", "/ui/ui.js" ],
+  "problems" : [ "ui: $.pages./baskets.fields.lines.fields.quantity.when.address[1]: number found, string expected", "ui: $.pages./baskets.fields.lines.fields.quantity.when.address[2]: null found, string expected", "ui: $.pages./baskets.fields.lines.fields.unit.when.address[1]: array found, string expected", "ui: $.pages./baskets.sections[2].fields: must have at least 1 items but found 0", "ui: /baskets: fields: lines: fields: quantity: when: only a field of an item shows when", "ui: /baskets: fields: lines: fields: unit: when: only a field of an item shows when" ]
+}

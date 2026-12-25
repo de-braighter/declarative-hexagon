@@ -497,6 +497,75 @@
         "weave": "example/shop/weave.yaml",
         "ui": "[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]\n"
       }
+    },
+    {
+      "name": "orders-default",
+      "input": {
+        "weave": "conformance/ui/fixtures/orders/weave.yaml"
+      }
+    },
+    {
+      "name": "orders-layout",
+      "input": {
+        "weave": "conformance/ui/fixtures/orders/weave.yaml",
+        "ui": "pages:\n  /orders:\n    sections:\n      - { title: Head, fields: [customer, deliveryType, feeConfirmed, status, total] }\n      - { title: Lines, fields: [lines] }\n    fields:\n      status: { tones: { SUBMITTED: info, REJECTED: danger } }\n      feeConfirmed: { when: { deliveryType: [EXPRESS] } }\n"
+      }
+    },
+    {
+      "name": "orders-sections-wrong",
+      "input": {
+        "weave": "conformance/ui/fixtures/orders/weave.yaml",
+        "ui": "pages:\n  /orders:\n    sections:\n      - { title: One, fields: [customer, id, colour] }\n      - { title: Two, fields: [customer, total] }\n      - { title: Three, fields: [colour] }\n"
+      }
+    },
+    {
+      "name": "orders-tones-wrong",
+      "input": {
+        "weave": "conformance/ui/fixtures/orders/weave.yaml",
+        "ui": "pages:\n  /orders:\n    fields:\n      customer: { tones: { A: info } }\n      status: { tones: { SUBMITTED: info, OPEN: success, \"1\": neutral } }\n      lines: { fields: { sku: { tones: { X: info } } } }\n"
+      }
+    },
+    {
+      "name": "orders-when-wrong",
+      "input": {
+        "weave": "conformance/ui/fixtures/orders/weave.yaml",
+        "ui": "pages:\n  /orders:\n    fields:\n      feeConfirmed: { when: { feeConfirmed: [EXPRESS] } }\n      customer: { when: { colour: [RED] } }\n      currency: { when: { total: [ONE] } }\n      total: { when: { deliveryType: [EXPRESS, SLOW, STANDARD] } }\n      rejectionReason: { when: { id: [x] } }\n"
+      }
+    },
+    {
+      "name": "orders-when-in-entries-and-inputs",
+      "input": {
+        "weave": "conformance/ui/fixtures/orders/weave.yaml",
+        "ui": "pages:\n  /orders:\n    fields:\n      lines: { fields: { sku: { when: { quantity: [\"1\"] } } } }\n    actions:\n      reject: { fields: { reason: { when: { status: [SUBMITTED] } } } }\n"
+      }
+    },
+    {
+      "name": "orders-layout-forms",
+      "input": {
+        "weave": "conformance/ui/fixtures/orders/weave.yaml",
+        "ui": "pages:\n  /orders:\n    sections: []\n    fields:\n      status: { tones: { SUBMITTED: loud } }\n      feeConfirmed: { when: { deliveryType: [EXPRESS], currency: [CHF] } }\n      customer: { when: { deliveryType: EXPRESS } }\n      total: { tones: {} , when: {} }\n"
+      }
+    },
+    {
+      "name": "orders-sections-forms",
+      "input": {
+        "weave": "conformance/ui/fixtures/orders/weave.yaml",
+        "ui": "pages:\n  /orders:\n    sections:\n      - { title: Head }\n      - { fields: [customer] }\n      - { title: Head, fields: [] }\n      - { title: Head, fields: [customer, customer] }\n      - 7\n      - { title: 5, fields: [total] }\n      - { title: Tail, fields: [total, 3], colour: red }\n"
+      }
+    },
+    {
+      "name": "shop-tones-and-when",
+      "input": {
+        "weave": "example/shop/weave.yaml",
+        "ui": "pages:\n  /claims:\n    fields:\n      status: { tones: { open: neutral, accepted: success, declined: danger } }\n"
+      }
+    },
+    {
+      "name": "tasks-sections",
+      "input": {
+        "weave": "example/tasks/weave.yaml",
+        "ui": "pages:\n  /tasks:\n    sections:\n      - { title: What, fields: [title] }\n"
+      }
     }
   ]
 }

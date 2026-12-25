@@ -1,4 +1,4 @@
 {
-  "files" : [ "/ui/", "/ui/app.json", "/ui/fields.js", "/ui/person.json", "/ui/ui.css", "/ui/ui.js" ],
+  "files" : [ "/ui/", "/ui/app.json", "/ui/fields.js", "/ui/layout.js", "/ui/person.json", "/ui/ui.css", "/ui/ui.js" ],
   "problems" : [ "ui: $.pages.x: property 'colour' is not defined in the schema and the schema does not allow additional properties", "ui: $.pages: property 'x' name is not valid: does not match the regex pattern ^/", "ui: pages: the contract has no resource /nothing", "ui: pages: the contract has no resource x" ]
 }

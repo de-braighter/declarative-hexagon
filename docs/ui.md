@@ -31,9 +31,13 @@ title: Purchasing
 pages:
   /orders:
     list: [title, customerId, amount, status]
+    sections:
+      - { title: Order, fields: [title, customerId, amount, status] }
     fields:
       customerId: { from: /customers, show: name }
       amount: { label: Amount in CHF }
+      status: { tones: { OPEN: info, REJECTED: danger } }
+      express: { when: { delivery: [FAST] } }
     actions:
       reject: { label: Turn down }
   /customers: {}
@@ -48,6 +52,9 @@ pages:
 | `entry` | The words for one entry of a list of objects. Default: the name of its schema |
 | `fields` below a field | The differences of the values in an entry, by name |
 | `from`, `show` | The property holds the id of an item of another resource. A person chooses it by the property `show` |
+| `sections` | Groups of the fields of an item, each with a title. A field that no section names follows after them |
+| `tones` | A badge for each value of a choice: `neutral`, `info`, `success`, `warning` or `danger`. Only a value that the contract names may have one |
+| `when` | The field of an item shows only while another choice of the item holds one of these values. It changes what the page shows, not what the application accepts; a hidden field goes back as it is |
 
 The [schema](../schema/ui.schema.json) describes the format. The file must be UTF-8; a file that is not is reported as `ui: the file cannot be read as YAML`, and so is a tag such as `!!str`, which YAML 1.1 and 1.2 read apart. A name that the contract does not know is reported at the start, or without a start by `Start --check weave.yaml`. The format belongs to this project and to no drawing.
 
@@ -85,5 +92,5 @@ The browser gets a view that is made for it, not the files. Tables, columns, hoo
 - The page speaks English. The words of fields, actions and titles can be in any language.
 - It has fields for text, numbers, yes or no, dates and choices, and for lists of objects that hold only these. Any other list or object inside an item is shown, but cannot be entered. The page sends it back as it was when somebody saves the item, and a page of your own has to do the same. That holds for a field too that nobody has changed. Only what the contract no longer knows inside a closed entry (`additionalProperties: false`) is left out, because the application would refuse it.
 - Long numbers stay exact, whether they were there or somebody types them. A browser from before 2025 would round them, so the page saves no item there that holds one.
-- `ui.yaml` knows no layouts and no conditions. An application that needs them has outgrown this page and brings its own.
+- `ui.yaml` knows sections, tones and conditions of display, but no free layout and no condition that decides anything. An application that needs more has outgrown this page and brings its own.
 - The slim Spring application serves the page if the module is on its classpath. The readable code has none; the generator reports `ui` in the weave file.

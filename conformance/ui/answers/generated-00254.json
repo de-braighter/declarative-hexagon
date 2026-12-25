@@ -1,4 +1,4 @@
 {
-  "files" : [ "/ui/", "/ui/app.json", "/ui/fields.js", "/ui/person.json", "/ui/ui.css", "/ui/ui.js" ],
+  "files" : [ "/ui/", "/ui/app.json", "/ui/fields.js", "/ui/layout.js", "/ui/person.json", "/ui/ui.css", "/ui/ui.js" ],
   "problems" : [ "ui: $.pages./currencies.actions.null.fields. .fields. .from: does not match the regex pattern ^/", "ui: $.pages./currencies.actions.null.fields. .fields.true.show: null found, string expected", "ui: $.pages./currencies.actions.null.fields. .fields.true: has a missing property 'from' which is dependent required because 'show' is present", "ui: /currencies: actions: the contract has no action 'null'" ]
 }

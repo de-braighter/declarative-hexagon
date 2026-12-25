@@ -38,7 +38,7 @@ class UiCasesTest {
   @TestFactory
   Stream<DynamicTest> everyBuildDrawsTheViewAlike() throws IOException {
     List<JsonNode> cases = new ArrayList<>();
-    for (String file : List.of("cases.json", "generated.json")) {
+    for (String file : List.of("cases.json", "generated.json", "layout.json")) {
       if (Files.exists(CASES.resolve(file))) JSON.readTree(CASES.resolve(file).toFile()).path("cases").forEach(cases::add);
     }
     return cases.stream().map(testCase -> dynamicTest(testCase.path("name").asText(), () -> judge(testCase)));

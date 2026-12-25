@@ -56,7 +56,8 @@ public final class UiPages implements Pages {
   public static Pages pages() {
     try {
       Map<String, File> own = Map.of("", file(INDEX, "text/html"), "ui.css", file("ui.css", "text/css"),
-          "ui.js", file("ui.js", "text/javascript"), "fields.js", file("fields.js", "text/javascript"));
+          "ui.js", file("ui.js", "text/javascript"), "fields.js", file("fields.js", "text/javascript"),
+          "layout.js", file("layout.js", "text/javascript"));
       return new UiPages(own);
     } catch (IOException e) {
       throw new UncheckedIOException(e);

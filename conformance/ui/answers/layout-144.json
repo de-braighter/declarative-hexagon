@@ -1,0 +1,4 @@
+{
+  "files" : [ "/ui/", "/ui/app.json", "/ui/fields.js", "/ui/layout.js", "/ui/person.json", "/ui/ui.css", "/ui/ui.js" ],
+  "problems" : [ "ui: /tasks: fields: title: tones: only a choice has tones", "ui: /tasks: fields: status: tones: the contract has no value '[]'", "ui: /tasks: fields: status: when: a field cannot hang on itself" ]
+}

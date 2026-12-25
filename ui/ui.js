@@ -15,6 +15,7 @@ import {
   textsOf,
   who,
 } from "./fields.js";
+import { groupsOf, isShown } from "./layout.js";
 
 const app = await (await fetch("app.json")).json();
 // What this person may not do is not offered.
@@ -132,6 +133,7 @@ const drawNew = async (page) => [
   await formOf({
     app,
     fields: page.fields.filter((field) => !field.readOnly),
+    sections: page.sections,
     verb: "Save",
     tools: [element("a", { href: addressOf(page) }, "Cancel")],
     submit: async (values) => {
@@ -206,27 +208,43 @@ const drawItem = async (page, id) => {
   const kept = Object.fromEntries(
     fixed.filter((field) => !field.readOnly && field.name in item).map((field) => [field.name, item[field.name]]),
   );
+  const factOf = async (field) => {
+    const value = item[field.name];
+    const isTable = field.fields && value?.length > 0;
+    return [field.label, isTable ? await tableOf(field, value, text) : await text(field, value)];
+  };
+  const listOfFacts = (facts) =>
+    element("dl", {}, facts.map(([label, value]) => [element("dt", {}, label), element("dd", {}, value)]).flat());
+  const shownFixed = fixed.filter((field) => isShown(field, (name) => item[name]));
+  // With a form, what cannot be changed stands in the form's sections, beside what can.
+  const inForm = editable.length > 0 && page.sections !== undefined;
+  const beside = inForm
+    ? await Promise.all(shownFixed.map(async (field) => ({ field, shown: listOfFacts([await factOf(field)]) })))
+    : [];
+  const groups = await Promise.all(
+    groupsOf(page.sections, inForm ? [] : shownFixed).map(async ({ title, fields }) => [
+      title,
+      await Promise.all(fields.map(factOf)),
+    ]),
+  );
   const facts = [
-    ...(has(page, "list") ? [] : [["Id", id]]),
-    ...(await Promise.all(
-      fixed.map(async (field) => {
-        const value = item[field.name];
-        const isTable = field.fields && value?.length > 0;
-        return [field.label, isTable ? await tableOf(field, value, text) : await text(field, value)];
-      }),
-    )),
+    ...(has(page, "list") ? [] : [listOfFacts([["Id", id]])]),
+    ...groups.map(([title, shown]) =>
+      title === undefined ? listOfFacts(shown) : element("section", {}, element("h2", {}, title), listOfFacts(shown)),
+    ),
   ];
   return [
     top(
       page.item,
       element("a", { href: addressOf(page) }, has(page, "list") ? "Back to the list" : "Open another one"),
     ),
-    facts.length > 0 &&
-      element("dl", {}, facts.map(([label, value]) => [element("dt", {}, label), element("dd", {}, value)]).flat()),
+    ...facts,
     editable.length > 0 &&
       (await formOf({
         app,
         fields: editable,
+        sections: page.sections,
+        beside,
         values: item,
         verb: "Save",
         renew: draw,

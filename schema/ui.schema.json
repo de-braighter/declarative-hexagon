@@ -39,10 +39,31 @@
           "type": "object",
           "additionalProperties": { "$ref": "#/$defs/field" }
         },
+        "sections": {
+          "description": "Groups of the fields of an item, each with a title, in this order. A field that no section names follows after them.",
+          "type": "array",
+          "minItems": 1,
+          "items": { "$ref": "#/$defs/section" }
+        },
         "actions": {
           "description": "The differences of single actions by name.",
           "type": "object",
           "additionalProperties": { "$ref": "#/$defs/action" }
+        }
+      }
+    },
+    "section": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["title", "fields"],
+      "properties": {
+        "title": { "$ref": "#/$defs/text" },
+        "fields": {
+          "description": "The properties of the item, in this order.",
+          "type": "array",
+          "items": { "$ref": "#/$defs/text" },
+          "minItems": 1,
+          "uniqueItems": true
         }
       }
     },
@@ -67,6 +88,24 @@
         "entry": {
           "description": "The words for one entry of a list of objects. Default: the name of its schema in words.",
           "$ref": "#/$defs/text"
+        },
+        "tones": {
+          "description": "A badge for the values of a choice: a tone for each value, by the value.",
+          "type": "object",
+          "minProperties": 1,
+          "additionalProperties": { "enum": ["neutral", "info", "success", "warning", "danger"] }
+        },
+        "when": {
+          "description": "The field of an item shows only while another choice of the item holds one of these values. It changes only what the page shows; the application decides all the same.",
+          "type": "object",
+          "minProperties": 1,
+          "maxProperties": 1,
+          "additionalProperties": {
+            "type": "array",
+            "items": { "$ref": "#/$defs/text" },
+            "minItems": 1,
+            "uniqueItems": true
+          }
         },
         "fields": {
           "description": "The differences of single values in the entries of a list, by name.",
