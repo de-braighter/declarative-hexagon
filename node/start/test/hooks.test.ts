@@ -21,7 +21,10 @@ const nothing: Hook = () => undefined;
 const TRACING = ["useBefore", "useAfter", "storeBefore", "storeAfter"];
 
 const servedOf = (weave: string, hooksByName: ReadonlyMap<string, Hook>) =>
-  servedApplicationOf(weave, memoryBrokerOf(), MEMORY, () => undefined, { hooksByName });
+  servedApplicationOf(weave, memoryBrokerOf(), MEMORY, () => undefined, {
+    hooksByName,
+    hooksByPart: new Map(),
+  });
 
 const requestOf = (method: string, path: string, body = ""): Request => ({
   method,
@@ -82,17 +85,22 @@ describe("the hooks of handwritten code", () => {
 
 describe("codeOf", () => {
   it("reads the hooks that a module exports by name", async () => {
-    assert.deepEqual([...(await codeOf(join(CODE, "hooks.ts"))).hooksByName.keys()], ["told"]);
+    assert.deepEqual([...(await codeOf([join(CODE, "hooks.ts")])).hooksByName.keys()], ["told"]);
   });
   it("refuses a module whose hooks are no object, or name something that is no function", async () => {
     await assert.rejects(
-      codeOf(join(CODE, "not-object.ts")),
+      codeOf([join(CODE, "not-object.ts")]),
       /the export hooks must be an object of functions/,
     );
-    await assert.rejects(codeOf(join(CODE, "none.ts")), /the export hooks must be an object of functions/);
-    await assert.rejects(codeOf(join(CODE, "not-function.ts")), /the hook told must be a function/);
+    await assert.rejects(codeOf([join(CODE, "none.ts")]), /the export hooks must be an object of functions/);
+    await assert.rejects(codeOf([join(CODE, "not-function.ts")]), /the hook told must be a function/);
   });
   it("gives no hooks when no module is named", async () => {
-    assert.equal((await codeOf(undefined)).hooksByName.size, 0);
+    assert.equal((await codeOf([])).hooksByName.size, 0);
+  });
+  it("keeps the hooks of a part apart from those of the outermost file", async () => {
+    const code = await codeOf([`lending.library=${join(CODE, "hooks.ts")}`]);
+    assert.equal(code.hooksByName.size, 0);
+    assert.deepEqual([...(code.hooksByPart.get("lending.library")?.keys() ?? [])], ["told"]);
   });
 });

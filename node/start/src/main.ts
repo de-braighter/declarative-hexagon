@@ -44,7 +44,10 @@ const application = await (async () => {
     return process.exit(EXIT_ON_WRONG_FILES);
   }
 })();
-const server = await startHttpServer(endpointOf(application.servedByPath), argumentsOrProblem.port);
+const server = await startHttpServer(
+  endpointOf(application.servedByPath, application.partsByPlace, application.hiddenCalls),
+  argumentsOrProblem.port,
+);
 process.stdout.write(`${LISTENING} ${addressOf(server)}\n`);
 // The test hears every subscription before the address, so it may publish as soon as it knows where to call.
 stdioBroker?.open();

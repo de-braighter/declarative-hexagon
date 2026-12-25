@@ -17,6 +17,7 @@ export {
   requiredOf,
 } from "./description.ts";
 export { type HookPoint, hookPointOf, Layer, QUERY_HOOK } from "./hook-point.ts";
+export { channelsOn, insideOf, resourceOn } from "./inside.ts";
 export { carryIntegerTexts, integerTextAt, noteIntegerText } from "./integer-texts.ts";
 export {
   elementTextsOf,

@@ -1,5 +1,6 @@
 import { existsSync, statSync } from "node:fs";
 import { parseArgs } from "node:util";
+import { moduleFileOf } from "./code.ts";
 
 /** Where the messages go: a broker inside the process, or the broker of a test that started the process. */
 export const BrokerChoice = { memory: "memory", stdio: "stdio" } as const;
@@ -10,8 +11,8 @@ export interface StartArguments {
   readonly weave: string;
   readonly port: number;
   readonly broker: BrokerChoice;
-  /** The module of the application's handwritten code, if it has any. */
-  readonly code?: string;
+  /** The modules of the application's handwritten code: a file for the outermost weave file, or part=file. */
+  readonly code: readonly string[];
 }
 
 const BROKERS: readonly BrokerChoice[] = Object.values(BrokerChoice);
@@ -21,7 +22,7 @@ const HIGHEST_PORT = 65_535;
 const DIGITS = /^\d+$/;
 
 const USAGE =
-  "Usage: hexagon-start --weave <weave.yaml> [--port <number>] [--broker memory|stdio] [--code <module>]";
+  "Usage: hexagon-start --weave <weave.yaml> [--port <number>] [--broker memory|stdio] [--code [<part>=]<module>]...";
 
 /**
  * The arguments of the command line, or the text that tells the person what is wrong with them.
@@ -35,7 +36,7 @@ export const startArgumentsOf = (commandLine: readonly string[]): StartArguments
         weave: { type: "string" },
         port: { type: "string", default: "0" },
         broker: { type: "string", default: BrokerChoice.memory },
-        code: { type: "string" },
+        code: { type: "string", multiple: true, default: [] },
       },
       strict: true,
     });
@@ -66,14 +67,10 @@ const argumentsOfValues = (
   if (broker === undefined) {
     return `The broker must be ${BROKERS.join(" or ")}, not ${brokerText}.\n${USAGE}`;
   }
-  return { weave, port, broker };
+  return { weave, port, broker, code: [] };
 };
 
-const withCode = (startArguments: StartArguments, code: string | undefined): StartArguments | string => {
-  if (code === undefined) {
-    return startArguments;
-  }
-  return existsSync(code) && statSync(code).isFile()
-    ? { ...startArguments, code }
-    : `The code ${code} is no file.\n${USAGE}`;
+const withCode = (startArguments: StartArguments, code: readonly string[]): StartArguments | string => {
+  const missing = code.map(moduleFileOf).find((file) => !existsSync(file) || !statSync(file).isFile());
+  return missing === undefined ? { ...startArguments, code } : `The code ${missing} is no file.\n${USAGE}`;
 };
