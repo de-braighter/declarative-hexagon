@@ -14,7 +14,7 @@ export class Unreadable extends Error {
   override readonly name = "Unreadable";
 }
 
-export { CONTRACT, MESSAGES, PERSONS, type Reading, WEAVE } from "./yaml-readings.ts";
+export { CONTRACT, MESSAGES, MIGRATIONS, PERSONS, type Reading, WEAVE } from "./yaml-readings.ts";
 
 /** Reads a YAML or JSON file, or throws Unreadable. */
 export const yamlOf = (file: string, reading: Reading = CONTRACT): Json => {
@@ -70,6 +70,10 @@ interface Walk {
 const jsonOf = (walk: Walk, node: unknown): Json => {
   if (isAlias(node)) {
     return walk.reading.expandsAliases ? jsonOf(walk, node.resolve(walk.document)) : node.source;
+  }
+  // A scalar without text, such as the empty document of a file without one, holds no value, as Jackson reads it.
+  if (isScalar(node) && node.value === null) {
+    return null;
   }
   if (isScalar(node)) {
     const text = String(node.value);

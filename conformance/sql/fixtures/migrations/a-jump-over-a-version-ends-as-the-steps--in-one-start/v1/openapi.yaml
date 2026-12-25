@@ -1,0 +1,47 @@
+openapi: 3.1.0
+info: { title: Requests, version: 1.0.0 }
+paths:
+  /requests:
+    get:
+      parameters: [ { name: sort, in: query, schema: { type: string, enum: [title] } } ]
+      responses: { "200": { description: OK, content: { application/json: { schema: { type: array, items: { $ref: "#/components/schemas/Request" } } } } } }
+    post:
+      requestBody: { required: true, content: { application/json: { schema: { $ref: "#/components/schemas/Request" } } } }
+      responses: { "201": { description: OK, content: { application/json: { schema: { $ref: "#/components/schemas/Request" } } } } }
+  /requests/{id}:
+    parameters: [ { name: id, in: path, required: true, schema: { type: string } } ]
+    get: { responses: { "200": { description: OK, content: { application/json: { schema: { $ref: "#/components/schemas/Request" } } } } } }
+    put:
+      requestBody: { required: true, content: { application/json: { schema: { $ref: "#/components/schemas/Request" } } } }
+      responses: { "200": { description: OK, content: { application/json: { schema: { $ref: "#/components/schemas/Request" } } } } }
+  /people:
+    get:
+      parameters: [ { name: sort, in: query, schema: { type: string, enum: [name] } } ]
+      responses: { "200": { description: OK, content: { application/json: { schema: { type: array, items: { $ref: "#/components/schemas/Person" } } } } } }
+    post:
+      requestBody: { required: true, content: { application/json: { schema: { $ref: "#/components/schemas/Person" } } } }
+      responses: { "201": { description: OK, content: { application/json: { schema: { $ref: "#/components/schemas/Person" } } } } }
+  /people/{id}:
+    parameters: [ { name: id, in: path, required: true, schema: { type: string } } ]
+    get: { responses: { "200": { description: OK, content: { application/json: { schema: { $ref: "#/components/schemas/Person" } } } } } }
+    put:
+      requestBody: { required: true, content: { application/json: { schema: { $ref: "#/components/schemas/Person" } } } }
+      responses: { "200": { description: OK, content: { application/json: { schema: { $ref: "#/components/schemas/Person" } } } } }
+components:
+  schemas:
+    Request:
+      type: object
+      required: [id, title, urgency]
+      properties:
+        id: { type: string, readOnly: true }
+        title: { type: string }
+        days: { type: integer }
+        status: { type: string, enum: [open, waiting, done], default: open }
+        note: { type: string }
+        urgency: { type: string, enum: [now, later] }
+    Person:
+      type: object
+      required: [id, name]
+      properties:
+        id: { type: string, readOnly: true }
+        name: { type: string }

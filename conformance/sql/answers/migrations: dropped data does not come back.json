@@ -1,0 +1,28 @@
+[ {
+  "started" : true
+}, {
+  "status" : 201,
+  "body" : "{\"title\":\"Alps\",\"days\":3,\"status\":\"waiting\",\"note\":\"by train\",\"id\":\"{0}\"}"
+}, {
+  "status" : 201,
+  "body" : "{\"title\":\"Sea\",\"days\":10,\"status\":\"open\",\"id\":\"{1}\"}"
+}, {
+  "status" : 201,
+  "body" : "{\"title\":\"Home\",\"status\":\"done\",\"note\":\"quiet\",\"id\":\"{2}\"}"
+}, {
+  "status" : 201,
+  "body" : "{\"name\":\"Ada\",\"id\":\"{3}\"}"
+}, {
+  "started" : true,
+  "said" : [ "The contract no longer knows the column requests.note. Its data stays in the database" ]
+}, {
+  "started" : true,
+  "said" : [ "Migration 'again' has run" ]
+}, {
+  "status" : 200,
+  "body" : "[{\"id\":\"{0}\",\"title\":\"Alps\",\"days\":3,\"status\":\"waiting\"},{\"id\":\"{2}\",\"title\":\"Home\",\"status\":\"done\"},{\"id\":\"{1}\",\"title\":\"Sea\",\"days\":10,\"status\":\"open\"}]"
+}, {
+  "columns" : [ "__hexagon_columns table_name character varying null", "__hexagon_columns column_name character varying null", "__hexagon_columns type character varying null", "__hexagon_columns served boolean null", "__hexagon_migrations position integer null", "__hexagon_migrations name character varying null", "__hexagon_migrations fingerprint character varying null", "__hexagon_shapes place character varying null", "__hexagon_shapes shape character varying null", "__hexagon_tables table_name character varying null", "__hexagon_tables checked character varying null", "__hexagon_words position integer null", "__hexagon_words fingerprint character varying null", "__hexagon_words words character varying null", "__hexagon_words visited boolean null", "people id character varying C", "people name character varying C", "requests days bigint null", "requests id character varying C", "requests status character varying C", "requests title character varying C", "requests note character varying C" ],
+  "keys" : [ "__hexagon_columns table_name", "__hexagon_columns column_name", "__hexagon_migrations position", "__hexagon_shapes place", "__hexagon_tables table_name", "__hexagon_words position", "people id", "requests id" ],
+  "record" : [ [ "people id string t", "people name string t", "requests days integer t", "requests id string t", "requests note string t", "requests status string t", "requests title string t" ], [ "people 3b148de85556c2acd20a14d88f72b42f51298348dc824cad4c94c74f1256d41b", "requests 9a802c05f7765d171e94ae7f34d97eb1785edb995a5dcc90a373655c4534406a" ], [ "0 again 73b55675305d6d7d59376feae99d100d59a68caa16aaa376230ae8f8d41efec8" ], [ "0 73b55675305d6d7d59376feae99d100d59a68caa16aaa376230ae8f8d41efec8 {\"drop\":[\"requests.note\"]} f" ], [ ] ]
+} ]

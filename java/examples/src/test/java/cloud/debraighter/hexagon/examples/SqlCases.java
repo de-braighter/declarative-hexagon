@@ -39,6 +39,11 @@ final class SqlCases {
     HttpCases.Started start(Path weave, String address) throws Exception;
   }
 
+  /** A started application that tells what its start said of the data, such as a column that the contract gave up. */
+  interface Saying {
+    List<String> said();
+  }
+
   private static final Path CASES = HttpCases.ROOT.resolve("conformance/sql");
   private static final ObjectMapper JSON = new ObjectMapper();
   private static final ObjectMapper PRETTY = new ObjectMapper().enable(SerializationFeature.INDENT_OUTPUT);
@@ -157,7 +162,11 @@ final class SqlCases {
       throws Exception {
     try {
       HttpCases.Started started = starter.start(weave, address);
-      answers.add(JSON.createObjectNode().put("started", true));
+      ObjectNode answer = answers.addObject().put("started", true);
+      if (started instanceof Saying saying && !saying.said().isEmpty()) {
+        ArrayNode said = answer.putArray("said");
+        saying.said().forEach(line -> said.add(line.replace(schema, SCHEMA)));
+      }
       return started;
     } catch (IOException | RuntimeException refusal) {
       ArrayNode problems = answers.addObject().putArray("refused");

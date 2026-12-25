@@ -1,0 +1,20 @@
+[ {
+  "started" : true
+}, {
+  "status" : 201,
+  "body" : "{\"title\":\"Alps\",\"days\":3,\"status\":\"waiting\",\"note\":\"by train\",\"id\":\"{0}\"}"
+}, {
+  "status" : 201,
+  "body" : "{\"title\":\"Sea\",\"days\":10,\"status\":\"open\",\"id\":\"{1}\"}"
+}, {
+  "status" : 201,
+  "body" : "{\"title\":\"Home\",\"status\":\"done\",\"note\":\"quiet\",\"id\":\"{2}\"}"
+}, {
+  "status" : 201,
+  "body" : "{\"name\":\"Ada\",\"id\":\"{3}\"}"
+}, {
+  "started" : true,
+  "said" : [ "The contract no longer knows the table 'people'. Its data stays in the database" ]
+}, {
+  "refused" : [ "The contract knows people again, and the database still holds 1 row from before. Write into the migrations whether to drop or to keep them: { drop: [people] } or { keep: [people] }", "The contract knows people.home again, and the database still holds 1 row from before. Write into the migrations whether to drop or to keep them: { drop: [people.home] } or { keep: [people.home] }", "The contract knows people.id again, and the database still holds 1 row from before. Write into the migrations whether to drop or to keep them: { drop: [people.id] } or { keep: [people.id] }", "The contract knows people.name again, and the database still holds 1 row from before. Write into the migrations whether to drop or to keep them: { drop: [people.name] } or { keep: [people.name] }" ]
+} ]

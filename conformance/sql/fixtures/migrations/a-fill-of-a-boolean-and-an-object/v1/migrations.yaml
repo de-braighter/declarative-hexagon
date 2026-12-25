@@ -1,0 +1,1 @@
+a: { fill: { requests.urgent: true, requests.where: { city: Bern } } }

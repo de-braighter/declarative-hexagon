@@ -1,0 +1,21 @@
+[ {
+  "started" : true
+}, {
+  "status" : 201,
+  "body" : "{\"title\":\"Alps\",\"days\":3,\"status\":\"waiting\",\"note\":\"by train\",\"id\":\"{0}\"}"
+}, {
+  "status" : 201,
+  "body" : "{\"title\":\"Sea\",\"days\":10,\"status\":\"open\",\"id\":\"{1}\"}"
+}, {
+  "status" : 201,
+  "body" : "{\"title\":\"Home\",\"status\":\"done\",\"note\":\"quiet\",\"id\":\"{2}\"}"
+}, {
+  "status" : 201,
+  "body" : "{\"name\":\"Ada\",\"id\":\"{3}\"}"
+}, {
+  "started" : true,
+  "said" : [ "Migration 'say it' has run" ]
+}, {
+  "status" : 200,
+  "body" : "[{\"id\":\"{0}\",\"title\":\"Alps\",\"days\":3,\"status\":\"waiting\",\"note\":\"by train\",\"lines\":[{\"sku\":\"A\"}]},{\"id\":\"{2}\",\"title\":\"Home\",\"status\":\"done\",\"note\":\"quiet\",\"lines\":[{\"sku\":\"A\"}]},{\"id\":\"{1}\",\"title\":\"Sea\",\"days\":10,\"status\":\"open\",\"lines\":[{\"sku\":\"A\"}]}]"
+} ]

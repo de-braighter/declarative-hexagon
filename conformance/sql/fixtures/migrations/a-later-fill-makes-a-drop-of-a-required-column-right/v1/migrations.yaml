@@ -1,0 +1,2 @@
+a: { drop: [requests.priority] }
+b: { fill: { requests.priority: 1 } }

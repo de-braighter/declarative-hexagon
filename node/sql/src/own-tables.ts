@@ -11,6 +11,7 @@ import {
 import { preparationFailureOf } from "./database-words.ts";
 import { isFittingName } from "./dialect.ts";
 import { wantedOf } from "./fingerprint.ts";
+import { type Entry, migrationsOf } from "./migrations-file.ts";
 import { isSameMade, type Made, madeOf } from "./record.ts";
 import { followContract } from "./tables.ts";
 
@@ -49,6 +50,7 @@ export interface PreparedTables {
 export const prepareTables = async (
   address: PostgresAddress,
   resources: readonly Resource[],
+  migrations: string | undefined,
   says: (line: string) => void,
 ): Promise<readonly string[] | PreparedTables> => {
   const problems = longNameProblemsOf(resources);
@@ -57,26 +59,37 @@ export const prepareTables = async (
   }
   const running = await oneConnectionOf(address, says).catch(failed);
   try {
-    const made = await preparedOf(running.query, resources, problems);
+    const work: Work = { resources, entries: migrationsOf(migrations).entries, problems, said: [] };
+    const made = await preparedOf(running.query, work);
     if (made === undefined) {
       await running.end();
       return problems;
     }
-    return preparedTablesOf(running, made, says);
+    return preparedTablesOf(running, made, work.said, says);
   } catch (error) {
     await running.end().catch(() => undefined);
     throw failed(error);
   }
 };
 
+/** What one start prepares: the contract, the entries of its migrations, its problems, and what it will say once it keeps the tables. */
+interface Work {
+  readonly resources: readonly Resource[];
+  readonly entries: readonly Entry[];
+  readonly problems: string[];
+  readonly said: string[];
+}
+
 const preparedTablesOf = (
   running: OneConnection,
   made: Made,
+  said: readonly string[],
   says: (line: string) => void,
 ): PreparedTables => ({
   commit: async () => {
     try {
       await running.query("commit");
+      said.forEach(says);
       await running.query(`select pg_advisory_lock_shared(${RUNNING})`);
       await running.query(`select pg_advisory_unlock(${START})`);
     } catch (error) {
@@ -90,18 +103,15 @@ const preparedTablesOf = (
 });
 
 /** The record after the start has followed the contract, in a transaction left open, or undefined with its problems. */
-const preparedOf = async (
-  query: Query,
-  resources: readonly Resource[],
-  problems: string[],
-): Promise<Made | undefined> => {
+const preparedOf = async (query: Query, work: Work): Promise<Made | undefined> => {
+  const { problems } = work;
   if (!(await isStartLocked(query, problems))) {
     return undefined;
   }
   await query("begin");
   try {
     await query(`set local lock_timeout = ${PATIENCE}`);
-    const made = await followInTime(query, resources, problems);
+    const made = await followInTime(query, work);
     if (problems.length > 0) {
       await query("rollback");
     }
@@ -130,13 +140,13 @@ const isStartLocked = async (query: Query, problems: string[]): Promise<boolean>
   return true;
 };
 
-const followInTime = async (
-  query: Query,
-  resources: readonly Resource[],
-  problems: string[],
-): Promise<Made | undefined> => {
+const followInTime = async (query: Query, work: Work): Promise<Made | undefined> => {
+  const { problems } = work;
   try {
-    return await followContract(query, resources, problems, RUNNING);
+    const say = (line: string): void => {
+      work.said.push(line);
+    };
+    return await followContract(query, work.resources, work.entries, problems, say, RUNNING);
   } catch (error) {
     if (!isAnswerOfDatabase(error) || error.code !== NOT_AVAILABLE) {
       throw error;
@@ -159,7 +169,9 @@ const ownTablesOf = (running: OneConnection, made: Made, says: (line: string) =>
   const join = async (query: Query): Promise<void> => {
     await query(`select pg_advisory_lock_shared(${RUNNING})`);
     if (!isSameMade(await madeOf(query), made)) {
-      says(OUTDATED);
+      if (!isOutdated) {
+        says(OUTDATED); // two connections may find it at once
+      }
       isOutdated = true;
       throw new Error(OUTDATED);
     }

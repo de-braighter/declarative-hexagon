@@ -64,5 +64,5 @@ export {
   withMember,
   writtenOf,
 } from "./written.ts";
-export { MESSAGES, PERSONS, Unreadable, WEAVE, yamlOf, yamlOfText } from "./yaml-file.ts";
+export { MESSAGES, MIGRATIONS, PERSONS, Unreadable, WEAVE, yamlOf, yamlOfText } from "./yaml-file.ts";
 export { isDecimal } from "./yaml-scalar.ts";

@@ -55,11 +55,14 @@ describe("servedApplicationOf", () => {
   it("refuses a format it does not check as Java does, rather than let it pass unchecked", async () => {
     await assert.rejects(servedOf(FORMATS), /the format idn-email of 'mail'/);
   });
-  it("refuses a list and an object, which the Java build keeps", async () => {
-    await assert.rejects(
-      servedOf(NESTED),
-      /cannot serve this yet:\n- \/boxes: the list or object 'tags'\n- \/boxes: the list or object 'note'\n- \/boxes: the list or object 'address'$/,
-    );
+  it("keeps a list and an object, as the Java build does", async () => {
+    const endpoint = endpointOf((await servedOf(NESTED)).servedByPath);
+    const box = { tags: ["red", "big"], note: { text: "fragile" }, address: { city: "Bern" } };
+    const created = await endpoint(requestOf("POST", "/boxes", JSON.stringify(box)));
+    assert.equal(created.status, 201);
+    const listed = await endpoint(requestOf("GET", "/boxes"));
+    const [stored] = JSON.parse(bodyTextOf(listed) || "[]");
+    assert.deepEqual({ ...stored, id: undefined }, { ...box, id: undefined });
   });
 });
 

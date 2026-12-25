@@ -1,0 +1,24 @@
+[ {
+  "started" : true
+}, {
+  "status" : 201,
+  "body" : "{\"title\":\"Alps\",\"days\":3,\"status\":\"waiting\",\"note\":\"by train\",\"id\":\"{0}\"}"
+}, {
+  "status" : 201,
+  "body" : "{\"title\":\"Sea\",\"days\":10,\"status\":\"open\",\"id\":\"{1}\"}"
+}, {
+  "status" : 201,
+  "body" : "{\"title\":\"Home\",\"status\":\"done\",\"note\":\"quiet\",\"id\":\"{2}\"}"
+}, {
+  "status" : 201,
+  "body" : "{\"name\":\"Ada\",\"id\":\"{3}\"}"
+}, {
+  "started" : true,
+  "said" : [ "The contract no longer knows the table 'people'. Its data stays in the database" ]
+}, {
+  "started" : true,
+  "said" : [ "Migration 'x' has run", "The contract no longer knows the table 'requests'. Its data stays in the database" ]
+}, {
+  "status" : 200,
+  "body" : "[{\"id\":\"{3}\",\"title\":\"Ada\"}]"
+} ]

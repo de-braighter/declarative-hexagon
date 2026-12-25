@@ -11,6 +11,7 @@
     "@de-braighter/hexagon-chunks": "*",
     "@de-braighter/hexagon-core": "*",
     "@de-braighter/hexagon-flow": "*",
+    "@de-braighter/hexagon-rest": "*",
     "@de-braighter/hexagon-rules": "*",
     "pg": "8.23.1"
   },

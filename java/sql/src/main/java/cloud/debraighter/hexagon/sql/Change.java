@@ -440,7 +440,8 @@ final class Change {
       long rows = sql.rows(place.table(), place.column());
       if (returns(place, rows)) return;
       if (rows > 0) changed.add(place.table()); // nobody has seen it in the item meanwhile
-      if (!before.type().equals(type)) { // it is empty, so its type is free
+      // An empty column's type is free. One that holds what a keep kept keeps its type, see the refusal below.
+      if (rows == 0 && !before.type().equals(type)) {
         sql.drop(place.table(), place.column());
         columns.remove(place.column());
         before = null;

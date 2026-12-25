@@ -1,0 +1,31 @@
+[ {
+  "started" : true
+}, {
+  "status" : 201,
+  "body" : "{\"title\":\"Alps\",\"days\":3,\"status\":\"waiting\",\"note\":\"by train\",\"id\":\"{0}\"}"
+}, {
+  "status" : 201,
+  "body" : "{\"title\":\"Sea\",\"days\":10,\"status\":\"open\",\"id\":\"{1}\"}"
+}, {
+  "status" : 201,
+  "body" : "{\"title\":\"Home\",\"status\":\"done\",\"note\":\"quiet\",\"id\":\"{2}\"}"
+}, {
+  "status" : 201,
+  "body" : "{\"name\":\"Ada\",\"id\":\"{3}\"}"
+}, {
+  "started" : true,
+  "said" : [ "Migration 'first' has run" ]
+}, {
+  "refused" : [ "migrations: 'first' has run in this database, and the file now has 'first' or other words in its place. What has run must stay, and a new entry stands at the end" ]
+}, {
+  "refused" : [ "migrations: 'first' has run in this database, and the file now has 'before' or other words in its place. What has run must stay, and a new entry stands at the end" ]
+}, {
+  "started" : true,
+  "said" : [ "This version does not have the migrations 'first'. What it writes, the next start of a version with them completes" ]
+}, {
+  "started" : true,
+  "said" : [ "Migration 'next' has run" ]
+}, {
+  "status" : 200,
+  "body" : "[{\"id\":\"{0}\",\"title\":\"Alps\",\"days\":3,\"status\":\"waiting\",\"note\":\"by train\"},{\"id\":\"{2}\",\"title\":\"Home\",\"days\":1,\"status\":\"done\",\"note\":\"quiet\"},{\"id\":\"{1}\",\"title\":\"Sea\",\"days\":10,\"status\":\"open\",\"note\":\"none\"}]"
+} ]

@@ -1,0 +1,23 @@
+[ {
+  "started" : true
+}, {
+  "status" : 201,
+  "body" : "{\"title\":\"Alps\",\"days\":3,\"status\":\"waiting\",\"note\":\"by train\",\"id\":\"{0}\"}"
+}, {
+  "status" : 201,
+  "body" : "{\"title\":\"Sea\",\"days\":10,\"status\":\"open\",\"id\":\"{1}\"}"
+}, {
+  "status" : 201,
+  "body" : "{\"title\":\"Home\",\"status\":\"done\",\"note\":\"quiet\",\"id\":\"{2}\"}"
+}, {
+  "status" : 201,
+  "body" : "{\"name\":\"Ada\",\"id\":\"{3}\"}"
+}, {
+  "refused" : [ "/requests: 1 row in the database: /status: does not have a value in the enumeration [\"open\", \"done\"]. An entry of the migrations can fill what is missing and replace values" ]
+}, {
+  "started" : true,
+  "said" : [ "Migration 'nobody waits' has run" ]
+}, {
+  "status" : 200,
+  "body" : "[{\"id\":\"{0}\",\"title\":\"Alps\",\"days\":3,\"status\":\"open\",\"note\":\"by train\"},{\"id\":\"{2}\",\"title\":\"Home\",\"status\":\"done\",\"note\":\"quiet\"},{\"id\":\"{1}\",\"title\":\"Sea\",\"days\":10,\"status\":\"open\"}]"
+} ]

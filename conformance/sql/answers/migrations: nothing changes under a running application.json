@@ -1,0 +1,7 @@
+[ {
+  "started" : true
+}, {
+  "refused" : [ "The contract asks something else of the data, and another instance of the application still runs. Stop it first" ]
+}, {
+  "started" : true
+} ]

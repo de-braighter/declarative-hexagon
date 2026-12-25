@@ -4,12 +4,14 @@
   "status" : 201,
   "body" : "{\"name\":\"Ada\",\"id\":\"{0}\"}"
 }, {
-  "started" : true
+  "started" : true,
+  "said" : [ "Migration 'add the country' has run" ]
 }, {
   "status" : 201,
   "body" : "{\"name\":\"Bea\",\"country\":\"DE\",\"id\":\"{1}\"}"
 }, {
-  "started" : true
+  "started" : true,
+  "said" : [ "This version does not have the migrations 'add the country'. What it writes, the next start of a version with them completes" ]
 }, {
   "status" : 200,
   "total" : "2",

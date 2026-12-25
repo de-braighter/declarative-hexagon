@@ -1,0 +1,34 @@
+[ {
+  "started" : true
+}, {
+  "status" : 201,
+  "body" : "{\"title\":\"Alps\",\"days\":3,\"status\":\"waiting\",\"note\":\"by train\",\"id\":\"{0}\"}"
+}, {
+  "status" : 201,
+  "body" : "{\"title\":\"Sea\",\"days\":10,\"status\":\"open\",\"id\":\"{1}\"}"
+}, {
+  "status" : 201,
+  "body" : "{\"title\":\"Home\",\"status\":\"done\",\"note\":\"quiet\",\"id\":\"{2}\"}"
+}, {
+  "status" : 201,
+  "body" : "{\"name\":\"Ada\",\"id\":\"{3}\"}"
+}, {
+  "refused" : [ "The column requests.days has the type integer, and the contract asks for string. A property with a new name can have the new type" ]
+}, {
+  "started" : true
+}, {
+  "status" : 200,
+  "body" : "[{\"id\":\"{0}\",\"title\":\"Alps\",\"days\":3,\"status\":\"waiting\",\"note\":\"by train\"},{\"id\":\"{2}\",\"title\":\"Home\",\"status\":\"done\",\"note\":\"quiet\"},{\"id\":\"{1}\",\"title\":\"Sea\",\"days\":10,\"status\":\"open\"}]"
+}, {
+  "status" : 201,
+  "body" : "{\"title\":\"Zoo\",\"days\":2.5,\"id\":\"{4}\"}"
+}, {
+  "started" : true
+}, {
+  "status" : 200,
+  "body" : "[{\"id\":\"{0}\",\"title\":\"Alps\",\"days\":3,\"status\":\"waiting\",\"note\":\"by train\"},{\"id\":\"{2}\",\"title\":\"Home\",\"status\":\"done\",\"note\":\"quiet\"},{\"id\":\"{1}\",\"title\":\"Sea\",\"days\":10,\"status\":\"open\"},{\"id\":\"{4}\",\"title\":\"Zoo\",\"days\":2.5}]"
+}, {
+  "columns" : [ "__hexagon_columns table_name character varying null", "__hexagon_columns column_name character varying null", "__hexagon_columns type character varying null", "__hexagon_columns served boolean null", "__hexagon_migrations position integer null", "__hexagon_migrations name character varying null", "__hexagon_migrations fingerprint character varying null", "__hexagon_shapes place character varying null", "__hexagon_shapes shape character varying null", "__hexagon_tables table_name character varying null", "__hexagon_tables checked character varying null", "__hexagon_words position integer null", "__hexagon_words fingerprint character varying null", "__hexagon_words words character varying null", "__hexagon_words visited boolean null", "people id character varying C", "people name character varying C", "requests days numeric null", "requests id character varying C", "requests note character varying C", "requests status character varying C", "requests title character varying C" ],
+  "keys" : [ "__hexagon_columns table_name", "__hexagon_columns column_name", "__hexagon_migrations position", "__hexagon_shapes place", "__hexagon_tables table_name", "__hexagon_words position", "people id", "requests id" ],
+  "record" : [ [ "people id string t", "people name string t", "requests days number t", "requests id string t", "requests note string t", "requests status string t", "requests title string t" ], [ "people 27d4bdf61c1c44174a5d39f45d78b3841665be346408bfdd39fad8f642b63a18", "requests c2a94d784694b2ad591407bb5a490f49f3097500d422c0a58a99ebf463c32b6f" ], [ ], [ ], [ ] ]
+} ]

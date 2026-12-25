@@ -1,0 +1,15 @@
+1: { delete: [requests.note] }
+2: { rename: { requests.length: duration } }
+3: { fill: { requests.days: long } }
+4: { values: { requests.days: { a: b } } }
+5: { fill: { days: 1 } }
+6: { values: { requests.status: { waiting: opened } } }
+7: { drop: [requests.days] }
+8: { rename: { requests.a: note, requests.b: note } }
+9: { drop: [requests.note], keep: [requests.note] }
+10: { fill: { leaves.days: 1 } }
+11: { rename: { __hexagon_columns: mine } }
+12: { rename: { requests: leaves2 } }
+13: { keep: [people2.home] }
+14: { fill: { requests.status: later } }
+15: 5
