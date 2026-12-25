@@ -45,7 +45,7 @@ const application = await (async () => {
   }
 })();
 const server = await startHttpServer(
-  endpointOf(application.servedByPath, application.partsByPlace, application.hiddenCalls),
+  endpointOf(application.servedByPath, application),
   argumentsOrProblem.port,
 );
 process.stdout.write(`${LISTENING} ${addressOf(server)}\n`);

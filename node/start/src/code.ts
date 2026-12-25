@@ -1,3 +1,4 @@
+import { existsSync } from "node:fs";
 import { resolve } from "node:path";
 import { pathToFileURL } from "node:url";
 import { type Hook, NO_HOOKS_BY_NAME } from "@de-braighter/hexagon-flow";
@@ -15,8 +16,25 @@ export interface Code {
 /** The code of an application without handwritten code. */
 export const NO_CODE: Code = { hooksByName: NO_HOOKS_BY_NAME, hooksByPart: new Map() };
 
-/** A module named for a part, as part=module, such as lending.library=library.ts. */
-const FOR_A_PART = /^([A-Za-z0-9_-]+(?:\.[A-Za-z0-9_-]+)*)=(.+)$/;
+/** How a command line names the module of a part: part=module, such as lending.library=library.ts. */
+const PART_AND_MODULE = /^([A-Za-z0-9_-]+(?:\.[A-Za-z0-9_-]+)*)=(.+)$/;
+
+/** One module of code as the command line names it: the part it belongs to, empty for the outermost file. */
+export interface Module {
+  readonly part: string;
+  readonly file: string;
+}
+
+/**
+ * The module that an entry of the command line names. An entry that is a file is the outermost file's module,
+ * also where its name holds a =, so that no file is taken for a part.
+ */
+export const moduleOf = (entry: string): Module => {
+  const partAndModule = existsSync(entry) ? null : PART_AND_MODULE.exec(entry);
+  return partAndModule?.[1] === undefined || partAndModule[2] === undefined
+    ? { part: "", file: entry }
+    : { part: partAndModule[1], file: partAndModule[2] };
+};
 
 /** The hooks of the part of this name, or of the outermost file for the empty name. */
 export const hooksOfPart = (code: Code, part: string): ReadonlyMap<string, Hook> =>
@@ -30,21 +48,16 @@ export const hooksOfPart = (code: Code, part: string): ReadonlyMap<string, Hook>
 export const codeOf = async (modules: readonly string[]): Promise<Code> => {
   let hooksByName = NO_HOOKS_BY_NAME;
   const hooksByPart = new Map<string, ReadonlyMap<string, Hook>>();
-  for (const entry of modules) {
-    const forAPart = FOR_A_PART.exec(entry);
-    const file = forAPart?.[2] ?? entry;
+  for (const { part, file } of modules.map(moduleOf)) {
     const hooks = await hooksOfModule(file);
-    if (forAPart?.[1] === undefined) {
+    if (part === "") {
       hooksByName = hooks;
     } else {
-      hooksByPart.set(forAPart[1], hooks);
+      hooksByPart.set(part, hooks);
     }
   }
   return { hooksByName, hooksByPart };
 };
-
-/** The file of a module, as a command line names it for the outermost file or for a part. */
-export const moduleFileOf = (entry: string): string => FOR_A_PART.exec(entry)?.[2] ?? entry;
 
 const hooksOfModule = async (file: string): Promise<ReadonlyMap<string, Hook>> => {
   const module: unknown = await import(pathToFileURL(resolve(file)).href);

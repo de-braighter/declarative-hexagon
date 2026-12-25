@@ -52,6 +52,11 @@ class PartsTest extends PartsSuite {
         () -> Weaver.application(weave, registries(List.of("library")))).getMessage();
   }
 
+  @Override
+  String problemWithoutCode(Path weave) {
+    return assertThrows(IllegalArgumentException.class, () -> Weaver.application(weave, registries(List.of()))).getMessage();
+  }
+
   @Test
   void everyPartNeedsARegistryOfItsOwn() {
     Path weave = EXAMPLES.resolve("lending/weave.yaml");

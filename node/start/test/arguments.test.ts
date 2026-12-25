@@ -84,6 +84,15 @@ describe("startArgumentsOf with code", () => {
     });
   });
 
+  it("answers the code of one part given twice with a text", () => {
+    const commandLine = ["--weave", WEAVE, "--code", `desk=${WEAVE}`, "--code", `desk=${WEAVE}`];
+    assert.match(String(startArgumentsOf(commandLine)), /The code of the part desk is given twice/);
+    assert.match(
+      String(startArgumentsOf(["--weave", WEAVE, "--code", WEAVE, "--code", WEAVE])),
+      /The code of the weave file is given twice/,
+    );
+  });
+
   it("answers a module of code that does not exist with a text", () => {
     assert.match(
       String(startArgumentsOf(["--weave", WEAVE, "--code", "missing.ts"])),

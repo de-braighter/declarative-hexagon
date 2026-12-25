@@ -36,6 +36,9 @@ abstract class PartsSuite {
   /** The text of the problems for which the build does not start the application of the weave file. */
   abstract String problem(Path weave) throws Exception;
 
+  /** The same where no part brings code of its own. */
+  abstract String problemWithoutCode(Path weave) throws Exception;
+
   private static String use(String example) {
     return "{ use: " + EXAMPLES.resolve(example + "/weave.yaml");
   }
@@ -168,6 +171,47 @@ abstract class PartsSuite {
         sales: %s, at: /shop/sales }
         """.formatted(use("masterdata/catalog"), use("masterdata/sales"))));
     assertTrue(problem.contains("/shop/sales of part sales and /shop of part catalog would answer the same requests"), problem);
+  }
+
+  @Test
+  void aContractCannotRunAsAPart() throws Exception {
+    String contract = problem(weave("""
+        library: %s, at: /library }
+        desk: %s, at: /desk }
+        """.formatted(use("library"), use("pickup-point"))));
+    assertTrue(contract.contains("pickup-point/weave.yaml:\n- part 'desk' is a contract: it says what holds and has no inside,"
+        + " so it cannot run. Run an application that implements it"), contract);
+    String open = problem(weave("""
+        library: %s, at: /library }
+        desk: { contract: %s, at: /desk }
+        """.formatted(use("library"), EXAMPLES.resolve("pickup-point/weave.yaml"))));
+    assertTrue(open.contains("- part 'desk' is still open: it asks for an application that keeps this contract."
+        + " Choose one with set"), open);
+    String noContract = problem(weave("desk: { contract: %s }".formatted(EXAMPLES.resolve("desk/weave.yaml"))));
+    assertTrue(noContract.contains("- parts.desk: contract names " + EXAMPLES.resolve("desk/weave.yaml")
+        + ", which is no contract. Take it with use"), noContract);
+  }
+
+  @Test
+  void aChoiceWithSetNeedsACatalogue() throws Exception {
+    String problem = problem(weave("local: %s }".formatted(use("lending-local"))));
+    assertTrue(problem.contains("- in part local: set needs a catalogue to choose from,"
+        + " so start with application(weaveFile, catalogue, registries)"), problem);
+  }
+
+  @Test
+  void theFirstFileWithAProblemIsNamed() throws Exception {
+    Path desk = Files.createDirectories(directory.resolve("desk"));
+    Files.writeString(desk.resolve("weave.yaml"), Files.readString(EXAMPLES.resolve("desk/weave.yaml"))
+        .replace("openapi.yaml", EXAMPLES.resolve("desk/openapi.yaml").toString())
+        .replace("asyncapi.yaml", EXAMPLES.resolve("desk/asyncapi.yaml").toString())
+        .replace("../pickup-point/weave.yaml", EXAMPLES.resolve("pickup-point/weave.yaml").toString())
+        + "\n  /nothing: {}\n");
+    String problem = problemWithoutCode(weave("""
+        library: %s, at: /library }
+        desk: { use: desk/weave.yaml, at: /desk }
+        """.formatted(use("library"))));
+    assertTrue(problem.contains("library/weave.yaml:\n- /loans: hook 'atMostFourWeeks' is not registered, known are []"), problem);
   }
 
   @Test

@@ -34,6 +34,11 @@ class PartsNodeTest extends PartsSuite {
     return assertThrows(Exception.class, () -> start(weave, List.of("library")).close()).getMessage();
   }
 
+  @Override
+  String problemWithoutCode(Path weave) {
+    return assertThrows(Exception.class, () -> start(weave, List.of()).close()).getMessage();
+  }
+
   private static List<String> codeOf(List<String> libraryParts) {
     List<String> arguments = new ArrayList<>();
     for (String part : libraryParts) {

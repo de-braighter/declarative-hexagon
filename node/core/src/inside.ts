@@ -11,27 +11,30 @@ const NO_FOLDER = "application";
  * ones that the files around it hide. A hidden message travels under a name of the application's own, so nobody
  * outside hears it and nobody outside can send it.
  */
-export const insideOf = (
+export const insideAddressesOf = (
   application: ReadApplication,
-  around: ReadonlyMap<string, string>,
+  aroundAddressesByAddress: ReadonlyMap<string, string>,
 ): ReadonlyMap<string, string> => {
   const folder = basename(dirname(application.file));
   const scope = folder === "" ? NO_FOLDER : folder;
-  const inside = new Map(around);
+  const insideAddressesByAddress = new Map(aroundAddressesByAddress);
   for (const entry of application.declarations.hide) {
     if (!entry.startsWith("/") && !entry.includes(" ")) {
-      inside.set(entry, `${scope}.inside.${entry}`);
+      insideAddressesByAddress.set(entry, `${scope}.inside.${entry}`);
     }
   }
-  return inside;
+  return insideAddressesByAddress;
 };
 
 /** The resource with the addresses it receives on and sends to as they travel inside. */
-export const resourceOn = (resource: Resource, inside: ReadonlyMap<string, string>): Resource => {
-  if (inside.size === 0) {
+export const resourceInsideOf = (
+  resource: Resource,
+  insideAddressesByAddress: ReadonlyMap<string, string>,
+): Resource => {
+  if (insideAddressesByAddress.size === 0) {
     return resource;
   }
-  const addressOf = (address: string): string => inside.get(address) ?? address;
+  const addressOf = (address: string): string => insideAddressesByAddress.get(address) ?? address;
   return {
     ...resource,
     receive: new Map([...resource.receive].map(([address, does]) => [addressOf(address), does])),
@@ -40,8 +43,10 @@ export const resourceOn = (resource: Resource, inside: ReadonlyMap<string, strin
 };
 
 /** The channels of a contract by the addresses under which their messages travel. */
-export const channelsOn = (
+export const channelsInsideOf = (
   channels: ReadonlyMap<string, Channel>,
-  inside: ReadonlyMap<string, string>,
+  insideAddressesByAddress: ReadonlyMap<string, string>,
 ): ReadonlyMap<string, Channel> =>
-  new Map([...channels].map(([address, channel]) => [inside.get(address) ?? address, channel]));
+  new Map(
+    [...channels].map(([address, channel]) => [insideAddressesByAddress.get(address) ?? address, channel]),
+  );

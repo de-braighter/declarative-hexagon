@@ -1,6 +1,6 @@
 import { existsSync, statSync } from "node:fs";
 import { parseArgs } from "node:util";
-import { moduleFileOf } from "./code.ts";
+import { type Module, moduleOf } from "./code.ts";
 
 /** Where the messages go: a broker inside the process, or the broker of a test that started the process. */
 export const BrokerChoice = { memory: "memory", stdio: "stdio" } as const;
@@ -70,7 +70,19 @@ const argumentsOfValues = (
   return { weave, port, broker, code: [] };
 };
 
+const repeatsAnEarlierPart = (module: Module, position: number, modules: readonly Module[]): boolean =>
+  modules.slice(0, position).some((earlier) => earlier.part === module.part);
+
 const withCode = (startArguments: StartArguments, code: readonly string[]): StartArguments | string => {
-  const missing = code.map(moduleFileOf).find((file) => !existsSync(file) || !statSync(file).isFile());
-  return missing === undefined ? { ...startArguments, code } : `The code ${missing} is no file.\n${USAGE}`;
+  const modules = code.map(moduleOf);
+  const missing = modules.find((module) => !existsSync(module.file) || !statSync(module.file).isFile());
+  if (missing !== undefined) {
+    return `The code ${missing.file} is no file.\n${USAGE}`;
+  }
+  const twice = modules.find(repeatsAnEarlierPart);
+  if (twice !== undefined) {
+    const whose = twice.part === "" ? "the weave file" : `the part ${twice.part}`;
+    return `The code of ${whose} is given twice.\n${USAGE}`;
+  }
+  return { ...startArguments, code };
 };

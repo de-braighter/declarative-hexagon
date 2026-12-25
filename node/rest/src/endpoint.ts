@@ -15,21 +15,20 @@ interface Outside {
   readonly hiddenCalls: ReadonlySet<string>;
 }
 
-const NO_PARTS: ReadonlyMap<string, ServedPlace> = new Map();
+/** What an application is made of beside its own resources. */
+export interface Inside {
+  /** The applications it is made of, by the place they stand at. */
+  readonly partsByPlace?: ReadonlyMap<string, ServedPlace>;
+  /** The calls, such as GET /library/members, that answer as a path nobody has. */
+  readonly hiddenCalls?: ReadonlySet<string>;
+}
 
-/**
- * The endpoint of an application whose resources are these, by path, with the parts it is made of by their place.
- * Every answer says that its type is meant.
- * @param hiddenCalls the calls, such as GET /library/members, that answer as a path nobody has
- */
+/** The endpoint of an application whose resources are these, by path. Every answer says that its type is meant. */
 export const endpointOf =
-  (
-    servedByPath: ReadonlyMap<string, Served>,
-    partsByPlace = NO_PARTS,
-    hiddenCalls: ReadonlySet<string> = new Set(),
-  ): Endpoint =>
+  (servedByPath: ReadonlyMap<string, Served>, inside: Inside = {}): Endpoint =>
   async (request) => {
-    const answer = await answerOf({ servedByPath, partsByPlace }, { hiddenCalls }, request);
+    const served = { servedByPath, partsByPlace: inside.partsByPlace ?? new Map() };
+    const answer = await answerOf(served, { hiddenCalls: inside.hiddenCalls ?? new Set() }, request);
     return { ...answer, headers: { ...answer.headers, [Header.noSniff]: "nosniff" } };
   };
 

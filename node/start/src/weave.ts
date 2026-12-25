@@ -1,4 +1,10 @@
-import { applicationOf, describe, type Resource } from "@de-braighter/hexagon-core";
+import {
+  applicationOf,
+  describeApplication,
+  type ReadApplication,
+  type Resource,
+  raiseClaims,
+} from "@de-braighter/hexagon-core";
 import { memoryStoreOf, type Store } from "@de-braighter/hexagon-flow";
 import type { Broker } from "@de-braighter/hexagon-messages";
 import type { Served, ServedPlace } from "@de-braighter/hexagon-rest";
@@ -30,14 +36,21 @@ export const servedApplicationOf = async (
   says: (line: string) => void,
   code: Code = NO_CODE,
 ): Promise<ServedApplication> => {
-  const description = describe(weaveFile, compileRules);
   const application = applicationOf(weaveFile, "", [], compileRules);
+  raiseClaims(application, weaveFile);
+  // As in Java, the description judges the files only once each of them reads without a problem of its own.
+  const description = isSound(application)
+    ? describeApplication(application, weaveFile, compileRules)
+    : undefined;
   checkApplication(application, code, database);
   const resources = [...application.declarations.resources.values()];
   const stores = await storesOf(weaveFile, resources, database, says);
   const served = servedPlaceOf(application, new Map(), { broker, storeOf: stores.storeOf, code });
-  return { ...served, hiddenCalls: description.hidden, close: stores.close };
+  return { ...served, hiddenCalls: description?.hidden ?? new Set(), close: stores.close };
 };
+
+const isSound = (application: ReadApplication): boolean =>
+  application.declarations.problems.length === 0 && [...application.parts.values()].every(isSound);
 
 /** The stores of the resources: in memory, or in their tables, which the start prepares first. */
 const storesOf = async (
