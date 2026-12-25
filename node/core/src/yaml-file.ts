@@ -35,7 +35,7 @@ export const yamlOfText = (text: string, file: string, reading: Reading = CONTRA
   if (document.errors.length > 0) {
     throw new Unreadable(`${file}: ${document.errors.map((error) => error.message).join("; ")}`);
   }
-  if (reading.refusesWhatVersionsReadApart === true && (holdsTags(document) || holdsAliasKeys(document))) {
+  if (reading.refusesWhatVersionsReadApart === true && (holdsTags(text) || holdsAliasKeys(document))) {
     throw new Unreadable(`${file}: a tag or an alias as a key, which the readers of YAML read apart`);
   }
   try {

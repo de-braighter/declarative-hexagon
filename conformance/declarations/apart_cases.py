@@ -1,8 +1,8 @@
 """Writes fixtures/apart/: files that the readers of YAML 1.1 and 1.2 read apart, which every build refuses.
 
-A tag such as !!str, an alias as a key, and a line broken by U+0085, U+2028 or U+2029 refuse a weave file or a
-contract, as they refuse a ui.yaml. The plain tag ! and such a sign in a later document of the file stay as they are
-read where the first document is all a build reads, except a line break, which refuses the whole text.
+A tag such as !!str or the plain !, an alias as a key, and a line broken by U+0085, U+2028 or U+2029 refuse a weave
+file or a contract, as they refuse a ui.yaml. A tag in a later document changes nothing, since a build reads only the
+first; such a line break refuses the whole text.
 """
 import json
 import pathlib
@@ -17,7 +17,10 @@ ASYNC_WEAVE = (HERE / "fixtures" / "alias-asyncapi" / "weave.yaml").read_text()
 CASES = {
     "weave-tag": ("a weave file that names a type by a tag", {"weave.yaml": WEAVE.replace("openapi: openapi.yaml", "openapi: !!str openapi.yaml")}),
     "weave-own-tag": ("a weave file with a tag of its own", {"weave.yaml": WEAVE.replace("openapi: openapi.yaml", "openapi: !file openapi.yaml")}),
-    "weave-plain-tag": ("a weave file with the plain tag !, which it reads", {"weave.yaml": WEAVE.replace("openapi: openapi.yaml", "openapi: ! openapi.yaml")}),
+    "weave-plain-tag": ("a weave file with the plain tag ! on a text", {"weave.yaml": WEAVE.replace("openapi: openapi.yaml", "openapi: ! openapi.yaml")}),
+    "weave-plain-tag-of-map": ("a weave file with the plain tag ! on a mapping", {"weave.yaml": WEAVE.replace("/notes: {}", "/notes: ! {}")}),
+    "weave-verbatim-plain-tag": ("a weave file with the plain tag written verbatim", {"weave.yaml": WEAVE.replace("openapi: openapi.yaml", "openapi: !<!> openapi.yaml")}),
+    "weave-escaped-plain-tag": ("a weave file with the plain tag written in escapes", {"weave.yaml": WEAVE.replace("openapi: openapi.yaml", "openapi: !<%21> openapi.yaml")}),
     "weave-tag-of-map": ("a weave file that names a mapping by a tag", {"weave.yaml": WEAVE.replace("/notes: {}", "/notes: !!map {}")}),
     "weave-alias-key": ("a weave file with an alias as a key", {"weave.yaml": WEAVE.replace("/notes: {}", "/notes: { table: &name notes }\n  *name : {}")}),
     "weave-next-line": ("a weave file broken by U+0085", {"weave.yaml": "# a\u0085b\n" + WEAVE}),

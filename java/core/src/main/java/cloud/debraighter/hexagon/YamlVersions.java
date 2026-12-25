@@ -15,8 +15,8 @@ import org.yaml.snakeyaml.events.Event;
 import org.yaml.snakeyaml.events.ScalarEvent;
 
 /**
- * What the readers of YAML 1.1 and 1.2 read apart, so every build refuses it in a weave file and a contract: a tag
- * other than the plain {@code !}, such as {@code !!str}, an alias as a key, and a line broken by U+0085, U+2028 or
+ * What the readers of YAML 1.1 and 1.2 read apart, so every build refuses it in a weave file and a contract: a tag,
+ * such as {@code !!str} or the plain {@code !}, an alias as a key, and a line broken by U+0085, U+2028 or
  * U+2029. Jackson reads YAML 1.1 and the Node.js build YAML 1.2, so such a file would mean two things.
  */
 final class YamlVersions {
@@ -62,7 +62,8 @@ final class YamlVersions {
   private static boolean isTagged(Event event) {
     String tag = event instanceof ScalarEvent scalar ? scalar.getTag()
         : event instanceof CollectionStartEvent collection ? collection.getTag() : null;
-    return tag != null && !tag.equals("!");
+    // SnakeYAML reads !<!> and !<%21> as the plain !, which the reader of YAML 1.2 reads apart, so every tag counts.
+    return tag != null;
   }
 
   private static void follow(Event event, Deque<Awaits> open) {
