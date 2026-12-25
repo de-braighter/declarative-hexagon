@@ -30,6 +30,8 @@ Each of these was decided once; both builds now answer it alike, and a case hold
 
 - A `ui.yaml` must be UTF-8. A file that is not, also one of UTF-16, is `ui: the file cannot be read as YAML`; a file that cannot be read at all is `ui: the file cannot be read`. Both words replace the messages of Jackson.
 - A tag, such as `!!str`, and a line broken by U+0085, U+2028 or U+2029 refuse the file as unreadable. YAML 1.1, which Java reads, and YAML 1.2, which Node.js reads, read them apart.
+- The signs of the whole text are judged first, also in comments and in later documents: a sign outside YAML's printable set, a tab, a CR without LF, a directive line (`%`) and a line `...` refuse the file. The readers of YAML read these apart, and SnakeYAML judges a sign only where it has buffered it. Java's `UiSigns` and Node's `ui-signs.ts` hold the rule.
+- An alias as a key refuses the file, as Jackson refuses it. Lists and objects nested deeper than 1,000, the root counted, refuse it too, as Jackson's limits of a stream do.
 - Only the first document of the file counts, as Jackson reads one tree and stops.
 - A file without content, or of comments alone, holds no differences.
 - A member whose name starts with `#` is not judged by `additionalProperties`, as networknt 1.5.9 skips it.
@@ -41,4 +43,4 @@ Each of these was decided once; both builds now answer it alike, and a case hold
 
 - How the browser files behave: `UiTest` and `PageScenariosTest` judge them, against Java only until the Node.js build serves the page.
 - `/ui/person.json`, the answers over HTTP and another page by `--page`: they come with the next step of the slice.
-- Case mapping beyond the Unicode version that both platforms share: the JDK and the ICU of Node.js may know different versions.
+- Case mapping beyond the Unicode version that both platforms share: Java 21 knows Unicode 15, Node.js 24 Unicode 17, so a name with a letter cased only since then, such as U+A7DB, gets other words. No case holds such a name.

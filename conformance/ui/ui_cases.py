@@ -100,7 +100,7 @@ def yaml_form(rng, written):
     if choice < 0.8:
         return written
     if choice < 0.85:
-        return "# a comment\n---\n" + written + "\n...\n"
+        return "# a comment\n---\n" + written + "\n# the end\n"
     if choice < 0.9:
         return "title: &name Shop\npages: { /claims: { title: *name } }\n"
     if choice < 0.95:

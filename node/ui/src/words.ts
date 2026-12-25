@@ -1,10 +1,10 @@
 /** A small letter or a digit before a capital, where a name such as bookId becomes two words. */
-const CAMEL = /([a-z0-9])([A-Z])/g;
+const LOWER_BEFORE_CAPITAL = /([a-z0-9])([A-Z])/g;
 const DASHES = /[-_]/g;
 
 /** The name as a person reads it: bookId becomes Book id, leave-requests becomes Leave requests. */
 export const wordsOf = (name: string): string => {
-  const text = name.replace(CAMEL, "$1 $2").replace(DASHES, " ").toLowerCase();
+  const text = name.replace(LOWER_BEFORE_CAPITAL, "$1 $2").replace(DASHES, " ").toLowerCase();
   const first = text.codePointAt(0);
   if (first === undefined) {
     return text;

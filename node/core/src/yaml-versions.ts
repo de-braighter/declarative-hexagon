@@ -1,4 +1,4 @@
-import { type Document, visit } from "yaml";
+import { type Document, isAlias, visit } from "yaml";
 
 /** The line breaks of YAML 1.1 beyond ASCII, which YAML 1.2 reads as signs of a text. */
 const LINE_BREAKS_BEYOND_ASCII = /[\u0085\u2028\u2029]/;
@@ -17,5 +17,17 @@ export const holdsTags = (document: Document): boolean => {
     return undefined;
   };
   visit(document, { Scalar: look, Map: look, Seq: look });
+  return isFound;
+};
+
+/** Whether a key of the document is an alias, which Jackson cannot read as a name. */
+export const holdsAliasKeys = (document: Document): boolean => {
+  let isFound = false;
+  visit(document, {
+    Pair: (_key, pair) => {
+      isFound = isAlias(pair.key);
+      return isFound ? visit.BREAK : undefined;
+    },
+  });
   return isFound;
 };

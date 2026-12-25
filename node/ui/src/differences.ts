@@ -1,14 +1,16 @@
 import { readFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import { isDecimal, type Json, type JsonObject, Unreadable, yamlOfText } from "@de-braighter/hexagon-core";
+import { depthOf, MAX_DEPTH } from "./depth.ts";
 import { mistakesOf } from "./schema-check.ts";
+import { holdsSignsApart } from "./ui-signs.ts";
 
 /** The schema of ui.yaml, which every build shares. */
 const SCHEMA_FILE = fileURLToPath(new URL("../../../schema/ui.schema.json", import.meta.url));
 
 /**
- * As Java reads ui.yaml: a key twice refuses it, an alias is its anchor's name, a decimal is a double, and a tag
- * or a line break beyond ASCII refuses it.
+ * As Java reads ui.yaml: a key twice refuses it, an alias is its anchor's name, a decimal is a double, and a tag,
+ * an alias as a key or a line break beyond ASCII refuses it.
  */
 const UI_READING = {
   isStrict: true,
@@ -50,6 +52,9 @@ export const differencesOf = (file: string | undefined): Differences => {
   } catch {
     return { differences: NONE, problems: [NO_YAML] };
   }
+  if (holdsSignsApart(text)) {
+    return { differences: NONE, problems: [NO_YAML] };
+  }
   if (isWithoutContent(text)) {
     return { differences: NONE, problems: [] };
   }
@@ -64,6 +69,9 @@ export const differencesOf = (file: string | undefined): Differences => {
   }
   if (differences === null) {
     return { differences: NONE, problems: [] };
+  }
+  if (depthOf(differences) > MAX_DEPTH) {
+    return { differences: NONE, problems: [NO_YAML] };
   }
   const isDecimalRoot = typeof differences === "number" && isDecimal(rootScalarOf(text));
   const problems = mistakesOf(schemaOf(), differences, isDecimalRoot).map((mistake) => `ui: ${mistake}`);
@@ -82,7 +90,10 @@ const isWithoutContent = (text: string): boolean =>
  * was written as a decimal, and the whole file has none.
  */
 const rootScalarOf = (text: string): string =>
-  (text.split(/\r\n|\r|\n/).find((line) => !EMPTY_LINE.test(line)) ?? "").replace(/\s#.*$/, "").trim();
+  (text.split(/\r\n|\r|\n/).find((line) => !EMPTY_LINE.test(line)) ?? "")
+    .replace(/^---\s*/, "")
+    .replace(/\s#.*$/, "")
+    .trim();
 
 let schema: JsonObject | undefined;
 

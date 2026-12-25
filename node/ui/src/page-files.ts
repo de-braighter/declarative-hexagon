@@ -33,13 +33,13 @@ const OWN_FILES: readonly (readonly [string, string, string])[] = [
 ];
 
 /** The page that this project draws. */
-export const ownDrawn = (): Drawn =>
-  new Map(
-    OWN_FILES.map(([path, file, contentType]) => [
-      path,
-      { contentType, content: readFileSync(fileURLToPath(new URL(file, OWN_FOLDER))) },
-    ]),
-  );
+export const ownPage = (): Drawn => new Map(OWN_FILES.map(servedFileOf));
+
+/** One file of the page that this project draws, by its path. */
+const servedFileOf = ([path, file, contentType]: readonly [string, string, string]): [
+  string,
+  Exclude<PageFile, typeof PERSON_FILE>,
+] => [path, { contentType, content: readFileSync(fileURLToPath(new URL(file, OWN_FOLDER))) }];
 
 /** The files of the pages, by their path, and the mistakes of ui.yaml with their places. */
 export interface PageFiles {

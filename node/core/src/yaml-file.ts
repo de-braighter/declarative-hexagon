@@ -6,7 +6,7 @@ import type { Json, JsonObject } from "./json.ts";
 import { noteWritten, objectOfMembers } from "./written.ts";
 import { hasAliases } from "./yaml-aliases.ts";
 import { integerOf, isDecimal, plainValueOf, UnreadableScalar } from "./yaml-scalar.ts";
-import { breaksBeyondAscii, holdsTags } from "./yaml-versions.ts";
+import { breaksBeyondAscii, holdsAliasKeys, holdsTags } from "./yaml-versions.ts";
 
 /** A file that cannot be read as YAML, or that holds a key twice at one place. Only its text is known. */
 export class Unreadable extends Error {
@@ -22,8 +22,8 @@ export interface Reading {
   /** Whether a decimal is a BigDecimal, as Jackson holds it with USE_BIG_DECIMAL_FOR_FLOATS; otherwise a double. */
   readonly holdsDecimalsExactly: boolean;
   /**
-   * Whether a tag, such as !!str, or a line broken by U+0085, U+2028 or U+2029 refuses the file, where YAML 1.1 and
-   * 1.2 read it apart and the Java build refuses it for that reason.
+   * Whether a tag, such as !!str, an alias as a key, or a line broken by U+0085, U+2028 or U+2029 refuses the file,
+   * which the readers of YAML 1.1 and 1.2 read apart and the Java build refuses for that reason.
    */
   readonly refusesWhatVersionsReadApart?: boolean;
 }
@@ -54,8 +54,8 @@ export const yamlOfText = (text: string, file: string, reading: Reading = CONTRA
   if (document.errors.length > 0) {
     throw new Unreadable(`${file}: ${document.errors.map((error) => error.message).join("; ")}`);
   }
-  if (reading.refusesWhatVersionsReadApart === true && holdsTags(document)) {
-    throw new Unreadable(`${file}: a tag names a type, which YAML 1.1 and 1.2 read apart`);
+  if (reading.refusesWhatVersionsReadApart === true && (holdsTags(document) || holdsAliasKeys(document))) {
+    throw new Unreadable(`${file}: a tag or an alias as a key, which the readers of YAML read apart`);
   }
   try {
     return jsonOf({ document, reading, file, around: new Set() }, document.contents);

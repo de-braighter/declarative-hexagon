@@ -1,4 +1,4 @@
-import { isDecimalAt, type Json } from "@de-braighter/hexagon-core";
+import { isDecimalAt, type Json, SchemaType } from "@de-braighter/hexagon-core";
 
 /** The controls that networknt's legacy paths write as escapes, in its order. */
 const PATH_ESCAPES: readonly (readonly [string, string])[] = [
@@ -18,15 +18,15 @@ export const pathOfItem = (path: string, position: number): string => `${path}[$
 /** The type of a value as networknt names it: a value written as a decimal is a number even where it is whole. */
 export const typeNameOf = (value: Json, isDecimal: boolean): string => {
   if (Array.isArray(value)) {
-    return "array";
+    return SchemaType.array;
   }
   if (value === null) {
-    return "null";
+    return SchemaType.null;
   }
   if (typeof value === "number") {
-    return isDecimal || !Number.isInteger(value) ? "number" : "integer";
+    return isDecimal || !Number.isInteger(value) ? SchemaType.number : SchemaType.integer;
   }
-  return typeof value === "object" ? "object" : typeof value;
+  return typeof value === "object" ? SchemaType.object : typeof value;
 };
 
 /** Whether the member of a holder is written as a decimal, so that 1.0 is a number and not an integer. */

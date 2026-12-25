@@ -1,4 +1,4 @@
-import { isObject, isTrueAt, type Json, sizeOf, typeOf } from "@de-braighter/hexagon-core";
+import { isObject, isTrueAt, type Json, SchemaType, sizeOf, typeOf } from "@de-braighter/hexagon-core";
 import type { Drawing, ViewObject } from "./drawing.ts";
 import { fieldOf } from "./field.ts";
 import { reportUnknown } from "./named.ts";
@@ -7,9 +7,7 @@ import { resolvedOf } from "./resolved.ts";
 import { wordsOf } from "./words.ts";
 
 /** The types of a value that a page has a single field for. */
-const PLAIN = new Set(["string", "integer", "number", "boolean"]);
-
-const ARRAY = "array";
+const PLAIN = new Set<string>([SchemaType.string, SchemaType.integer, SchemaType.number, SchemaType.boolean]);
 
 /** Where fields come from: the properties of a schema, the schema that says which are required, and the differences. */
 export interface FieldSource {
@@ -71,7 +69,7 @@ const addEntries = (drawing: Drawing, source: EntrySource, field: ViewObject): v
   const entry = resolvedOf(memberAt(source.property, "items"), source.root);
   const inside = insideOf(entry, source.root);
   const isEntered =
-    typeOf(source.property) === ARRAY && inside.size > 0 && [...inside.values()].every(isPlain);
+    typeOf(source.property) === SchemaType.array && inside.size > 0 && [...inside.values()].every(isPlain);
   if (!isEntered) {
     if (hasMember(source.own, "fields") || hasMember(source.own, "entry")) {
       drawing.problems.push(

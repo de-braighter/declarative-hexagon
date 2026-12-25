@@ -26,7 +26,7 @@
    "name": "generated-00003",
    "input": {
     "weave": "example/expenses/weave.yaml",
-    "ui": "# a comment\n---\n{\"pages\": {\"/policies\": {\"fields\": {\"title\": {\"colour\": \"---\"}}, \"colour\": \"ΣΑΣ\"}, \"/expenses\": {}}}\n...\n"
+    "ui": "# a comment\n---\n{\"pages\": {\"/policies\": {\"fields\": {\"title\": {\"colour\": \"---\"}}, \"colour\": \"ΣΑΣ\"}, \"/expenses\": {}}}\n# the end\n"
    }
   },
   {
@@ -250,7 +250,7 @@
    "name": "generated-00035",
    "input": {
     "weave": "example/renewal/weave.yaml",
-    "ui": "# a comment\n---\n{\"pages\": {}}\n...\n"
+    "ui": "# a comment\n---\n{\"pages\": {}}\n# the end\n"
    }
   },
   {
@@ -271,7 +271,7 @@
    "name": "generated-00038",
    "input": {
     "weave": "example/expenses/weave.yaml",
-    "ui": "# a comment\n---\n{\"title\": \" \", \"pages\": {\"/policies\": {\"colour\": 1, \"list\": []}}}\n...\n"
+    "ui": "# a comment\n---\n{\"title\": \" \", \"pages\": {\"/policies\": {\"colour\": 1, \"list\": []}}}\n# the end\n"
    }
   },
   {
@@ -299,7 +299,7 @@
    "name": "generated-00042",
    "input": {
     "weave": "example/renewal/weave.yaml",
-    "ui": "# a comment\n---\n{\"title\": \"x\\u0000y\", \"pages\": {\"/contracts\": {\"fields\": {\"title\": {\"fields\": {\"\\u00dcn\\u00efcode \\u00df\": {\"label\": \"{x}\", \"show\": \"name\", \"from\": \"/contracts\"}, \"#\": {\"show\": \"id\", \"fields\": {}}}}, \"agreedNetCents\": {\"fields\": {}, \"colour\": \"/\", \"entry\": \"Other words\"}, \"listCents\": {}, \"activated\": {\"show\": null, \"label\": \" \"}}, \"title\": \"\\u01c5\", \"list\": \"\\u03a3\\u0391\\u03a3\"}}}\n...\n"
+    "ui": "# a comment\n---\n{\"title\": \"x\\u0000y\", \"pages\": {\"/contracts\": {\"fields\": {\"title\": {\"fields\": {\"\\u00dcn\\u00efcode \\u00df\": {\"label\": \"{x}\", \"show\": \"name\", \"from\": \"/contracts\"}, \"#\": {\"show\": \"id\", \"fields\": {}}}}, \"agreedNetCents\": {\"fields\": {}, \"colour\": \"/\", \"entry\": \"Other words\"}, \"listCents\": {}, \"activated\": {\"show\": null, \"label\": \" \"}}, \"title\": \"\\u01c5\", \"list\": \"\\u03a3\\u0391\\u03a3\"}}}\n# the end\n"
    }
   },
   {
@@ -411,7 +411,7 @@
    "name": "generated-00058",
    "input": {
     "weave": "conformance/ui/fixtures/baskets/weave.yaml",
-    "ui": "# a comment\n---\n{\"pages\": {}}\n...\n"
+    "ui": "# a comment\n---\n{\"pages\": {}}\n# the end\n"
    }
   },
   {
@@ -446,7 +446,7 @@
    "name": "generated-00063",
    "input": {
     "weave": "example/renewal/weave.yaml",
-    "ui": "# a comment\n---\n{\"pages\": {\"/contracts\": {\"list\": \" \", \"fields\": {\"listCents\": {}, \"title\": {}, \"priceCapCents\": {\"label\": \"null\"}, \"decision\": {\"label\": \"/x/\", \"colour\": \"{x}\"}}}, \"/nothing\": {\"title\": \"Words\"}, \"x\": {\"list\": [\"discountPct\", \"\\u00dcn\\u00efcode \\u00df\", \"title\", \"listCents\"], \"title\": 12345678901234567890, \"actions\": {\"\\u03a3\\u0391\\u03a3\": {\"fields\": {\"/\": {\"from\": null}}}}}}}\n...\n"
+    "ui": "# a comment\n---\n{\"pages\": {\"/contracts\": {\"list\": \" \", \"fields\": {\"listCents\": {}, \"title\": {}, \"priceCapCents\": {\"label\": \"null\"}, \"decision\": {\"label\": \"/x/\", \"colour\": \"{x}\"}}}, \"/nothing\": {\"title\": \"Words\"}, \"x\": {\"list\": [\"discountPct\", \"\\u00dcn\\u00efcode \\u00df\", \"title\", \"listCents\"], \"title\": 12345678901234567890, \"actions\": {\"\\u03a3\\u0391\\u03a3\": {\"fields\": {\"/\": {\"from\": null}}}}}}}\n# the end\n"
    }
   },
   {
@@ -523,7 +523,7 @@
    "name": "generated-00074",
    "input": {
     "weave": "conformance/ui/fixtures/baskets/weave.yaml",
-    "ui": "# a comment\n---\n{\"title\": \"{x}\", \"pages\": {}}\n...\n"
+    "ui": "# a comment\n---\n{\"title\": \"{x}\", \"pages\": {}}\n# the end\n"
    }
   },
   {
@@ -579,7 +579,7 @@
    "name": "generated-00082",
    "input": {
     "weave": "example/expenses/weave.yaml",
-    "ui": "# a comment\n---\n{\"title\": \"1.0\", \"pages\": {\"/policies\": -7}}\n...\n"
+    "ui": "# a comment\n---\n{\"title\": \"1.0\", \"pages\": {\"/policies\": -7}}\n# the end\n"
    }
   },
   {
@@ -663,7 +663,7 @@
    "name": "generated-00094",
    "input": {
     "weave": "conformance/ui/fixtures/names/weave.yaml",
-    "ui": "# a comment\n---\n{\"pages\": {\"/owners\": {\"colour\": \"Ä\", \"fields\": {\"nr\": {\"label\": \"#\"}}}, \"/straße-items\": -7}}\n...\n"
+    "ui": "# a comment\n---\n{\"pages\": {\"/owners\": {\"colour\": \"Ä\", \"fields\": {\"nr\": {\"label\": \"#\"}}}, \"/straße-items\": -7}}\n# the end\n"
    }
   },
   {
@@ -817,14 +817,14 @@
    "name": "generated-00116",
    "input": {
     "weave": "example/expenses/weave.yaml",
-    "ui": "# a comment\n---\n{\"pages\": {}}\n...\n"
+    "ui": "# a comment\n---\n{\"pages\": {}}\n# the end\n"
    }
   },
   {
    "name": "generated-00117",
    "input": {
     "weave": "conformance/ui/fixtures/names/weave.yaml",
-    "ui": "# a comment\n---\n{\"pages\": {\"/stra\\u00dfe-items\": {\"fields\": {\"\\u0149umber\": {\"label\": \"/x/\", \"show\": \"id\"}}, \"actions\": {}}, \"/nothing\": {\"fields\": {\"nr\": {}, \"true\": {\"entry\": \"Words\"}}}, \"x\": {}}}\n...\n"
+    "ui": "# a comment\n---\n{\"pages\": {\"/stra\\u00dfe-items\": {\"fields\": {\"\\u0149umber\": {\"label\": \"/x/\", \"show\": \"id\"}}, \"actions\": {}}, \"/nothing\": {\"fields\": {\"nr\": {}, \"true\": {\"entry\": \"Words\"}}}, \"x\": {}}}\n# the end\n"
    }
   },
   {
@@ -845,7 +845,7 @@
    "name": "generated-00120",
    "input": {
     "weave": "example/shop/weave.yaml",
-    "ui": "# a comment\n---\n{\"pages\": {\"/nothing\": {}, \"x\": {\"title\": \"日本\", \"colour\": 1e+300, \"fields\": {\"available\": {}, \"~\": {}}}}}\n...\n"
+    "ui": "# a comment\n---\n{\"pages\": {\"/nothing\": {}, \"x\": {\"title\": \"日本\", \"colour\": 1e+300, \"fields\": {\"available\": {}, \"~\": {}}}}}\n# the end\n"
    }
   },
   {
@@ -999,7 +999,7 @@
    "name": "generated-00142",
    "input": {
     "weave": "conformance/ui/fixtures/names/weave.yaml",
-    "ui": "# a comment\n---\n{\"pages\": {}}\n...\n"
+    "ui": "# a comment\n---\n{\"pages\": {}}\n# the end\n"
    }
   },
   {
@@ -1265,7 +1265,7 @@
    "name": "generated-00180",
    "input": {
     "weave": "example/expenses/weave.yaml",
-    "ui": "# a comment\n---\n{\"pages\": {\"/policies\": {\"fields\": {\"title\": {\"colour\": \"-\", \"entry\": \"true\"}}, \"actions\": {}, \"colour\": \"\", \"title\": \"\\\"\"}}}\n...\n"
+    "ui": "# a comment\n---\n{\"pages\": {\"/policies\": {\"fields\": {\"title\": {\"colour\": \"-\", \"entry\": \"true\"}}, \"actions\": {}, \"colour\": \"\", \"title\": \"\\\"\"}}}\n# the end\n"
    }
   },
   {
@@ -1370,7 +1370,7 @@
    "name": "generated-00195",
    "input": {
     "weave": "example/shop/weave.yaml",
-    "ui": "# a comment\n---\n{\"pages\": {\"/claims\": {\"title\": \"line\\nbreak\", \"colour\": 1.0}, \"/contracts\": [], \"/articles\": {\"list\": [], \"title\": {\"a\": \"b\"}}}}\n...\n"
+    "ui": "# a comment\n---\n{\"pages\": {\"/claims\": {\"title\": \"line\\nbreak\", \"colour\": 1.0}, \"/contracts\": [], \"/articles\": {\"list\": [], \"title\": {\"a\": \"b\"}}}}\n# the end\n"
    }
   },
   {
@@ -1475,7 +1475,7 @@
    "name": "generated-00210",
    "input": {
     "weave": "conformance/ui/fixtures/baskets/weave.yaml",
-    "ui": "# a comment\n---\n{\"title\": \"x\\u0000y\", \"pages\": {\"/baskets\": {}}}\n...\n"
+    "ui": "# a comment\n---\n{\"title\": \"x\\u0000y\", \"pages\": {\"/baskets\": {}}}\n# the end\n"
    }
   },
   {
@@ -1510,7 +1510,7 @@
    "name": "generated-00215",
    "input": {
     "weave": "example/renewal/weave.yaml",
-    "ui": "# a comment\n---\n{\"pages\": {\"/contracts\": {\"fields\": {\"agreedNetCents\": {}}, \"colour\": true}}}\n...\n"
+    "ui": "# a comment\n---\n{\"pages\": {\"/contracts\": {\"fields\": {\"agreedNetCents\": {}}, \"colour\": true}}}\n# the end\n"
    }
   },
   {
@@ -1538,7 +1538,7 @@
    "name": "generated-00219",
    "input": {
     "weave": "conformance/ui/fixtures/names/weave.yaml",
-    "ui": "# a comment\n---\n{\"title\": \"~\", \"pages\": {\"/owners\": {\"actions\": {\"null\": {\"label\": \"Words\"}}}, \"/straße-items\": {\"title\": \"Other words\", \"list\": [\"/x/\"], \"fields\": {\"x_y-zId\": {\"colour\": \"//\", \"fields\": {\"unknown\": {\"from\": \"/straße-items\", \"show\": \"id\", \"colour\": \"'\"}}}, \"Id\": {}, \"istanbulId\": {}, \"ΣΑΣ\": {\"fields\": {\"ΣΑΣ\": {\"fields\": {\"-\": {\"show\": \"fullName\", \"from\": \"/owners\"}, \"日本\": {\"fields\": \"\", \"label\": \"İ\", \"entry\": \"/\"}}, \"colour\": \"Ünïcode ß\"}}, \"entry\": 12345678901234567890, \"label\": \"null\"}}}}}\n...\n"
+    "ui": "# a comment\n---\n{\"title\": \"~\", \"pages\": {\"/owners\": {\"actions\": {\"null\": {\"label\": \"Words\"}}}, \"/straße-items\": {\"title\": \"Other words\", \"list\": [\"/x/\"], \"fields\": {\"x_y-zId\": {\"colour\": \"//\", \"fields\": {\"unknown\": {\"from\": \"/straße-items\", \"show\": \"id\", \"colour\": \"'\"}}}, \"Id\": {}, \"istanbulId\": {}, \"ΣΑΣ\": {\"fields\": {\"ΣΑΣ\": {\"fields\": {\"-\": {\"show\": \"fullName\", \"from\": \"/owners\"}, \"日本\": {\"fields\": \"\", \"label\": \"İ\", \"entry\": \"/\"}}, \"colour\": \"Ünïcode ß\"}}, \"entry\": 12345678901234567890, \"label\": \"null\"}}}}}\n# the end\n"
    }
   },
   {
@@ -1657,7 +1657,7 @@
    "name": "generated-00236",
    "input": {
     "weave": "example/renewal/weave.yaml",
-    "ui": "# a comment\n---\n{\"title\": \"'\", \"pages\": {\"/contracts\": {}}}\n...\n"
+    "ui": "# a comment\n---\n{\"title\": \"'\", \"pages\": {\"/contracts\": {}}}\n# the end\n"
    }
   },
   {

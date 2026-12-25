@@ -21,7 +21,8 @@ import org.yaml.snakeyaml.events.ScalarEvent;
 /**
  * Reads ui.yaml as every build reads it: as UTF-8, up to the end of its first document. YAML 1.1 and 1.2 differ
  * where the file names a type by a tag, such as !!str, or breaks a line by U+0085, U+2028 or U+2029, so such a file
- * cannot be read, nor can one whose words a reader of YAML would have to explain in words of its own.
+ * cannot be read, nor can one whose words a reader of YAML would have to explain in words of its own. The signs of the
+ * whole text are judged first, also after the first document, since SnakeYAML judges only what it has buffered.
  */
 final class UiFile {
   private static final ObjectMapper YAML =
@@ -42,7 +43,7 @@ final class UiFile {
       return refused(UNREADABLE, problems);
     }
     try {
-      if (holdsLineBreaksBeyondAscii(text) || holdsTags(text)) return refused(NO_YAML, problems);
+      if (UiSigns.holdsSignsApart(text) || holdsTags(text)) return refused(NO_YAML, problems);
       return YAML.readTree(text);
     } catch (JsonProcessingException | RuntimeException e) {
       // SnakeYAML throws its own unchecked exceptions where the events break; the words are its own.
@@ -53,10 +54,6 @@ final class UiFile {
   private static JsonNode refused(String problem, List<String> problems) {
     problems.add(problem);
     return YAML.missingNode();
-  }
-
-  private static boolean holdsLineBreaksBeyondAscii(String text) {
-    return text.indexOf('\u0085') >= 0 || text.indexOf('\u2028') >= 0 || text.indexOf('\u2029') >= 0;
   }
 
   /** Whether a node of the first document names its type by a tag. */

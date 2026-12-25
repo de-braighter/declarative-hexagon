@@ -1,4 +1,11 @@
-import { isObject, type Json, Operations, objectOfMembers, typeOf } from "@de-braighter/hexagon-core";
+import {
+  isObject,
+  type Json,
+  Operations,
+  objectOfMembers,
+  SchemaType,
+  typeOf,
+} from "@de-braighter/hexagon-core";
 import { type Drawing, resourceAt, type ViewObject } from "./drawing.ts";
 import { hasMember, memberAt, placeAt, textOfPlace, textOr } from "./node-text.ts";
 import { withoutIdOf, wordsOf } from "./words.ts";
@@ -79,7 +86,7 @@ const referTo = (
   if (!other.operations.has(Operations.list)) {
     drawing.problems.push(`${where}: from: ${path} has no list to choose from`);
   }
-  if (typeOf(property) !== "string") {
+  if (typeOf(property) !== SchemaType.string) {
     drawing.problems.push(`${where}: from: an id is a text, this property is not`);
   }
   const show = textOr(own, "show", firstTextOf(other.properties));
@@ -92,4 +99,5 @@ const referTo = (
 
 /** The first property other than the id that holds a text, or else the id. */
 const firstTextOf = (properties: ReadonlyMap<string, Json>): string =>
-  [...properties].find(([name, property]) => name !== ID && typeOf(property) === "string")?.[0] ?? ID;
+  [...properties].find(([name, property]) => name !== ID && typeOf(property) === SchemaType.string)?.[0] ??
+  ID;

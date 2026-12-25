@@ -62,8 +62,9 @@ export interface Visited {
 /** The values that Jackson's forEach visits, each with its text. */
 export const visitedValuesOf = (value: Json | undefined): readonly Visited[] => {
   const keys = isList(value) ? [...value.keys()].map(String) : namesOf(value);
-  return keys.map((key) => ({
+  const visitedOf = (key: string): Visited => ({
     text: textOfPlace(placeAt(value, key)),
     value: valueInPlace(placeAt(value, key)) ?? null,
-  }));
+  });
+  return keys.map(visitedOf);
 };

@@ -4,7 +4,7 @@ import { join } from "node:path";
 import { describe, it } from "node:test";
 import { declarationsOf } from "@de-braighter/hexagon-core";
 import { compileRules } from "@de-braighter/hexagon-rules";
-import { ownDrawn, pageFilesOf, START, VIEW } from "../src/index.ts";
+import { ownPage, pageFilesOf, START, VIEW } from "../src/index.ts";
 import { ROOT, type UiCase, weaveOf } from "./case-weave.ts";
 
 const CASES = join(ROOT, "conformance/ui");
@@ -18,7 +18,7 @@ const casesOf = (): readonly UiCase[] =>
     // The cases are files of this repository, which the Java build reads the same way.
     .flatMap((file) => (jsonOf(file) as { cases: UiCase[] }).cases);
 
-const DRAWN = ownDrawn();
+const DRAWN = ownPage();
 
 describe("every build draws the view alike", () => {
   for (const testCase of casesOf()) {
