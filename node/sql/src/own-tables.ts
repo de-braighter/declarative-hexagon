@@ -8,6 +8,7 @@ import {
   oneConnectionOf,
   type Query,
 } from "./connections.ts";
+import { databaseWordsOf } from "./database-words.ts";
 import { isFittingName } from "./dialect.ts";
 import { wantedOf } from "./fingerprint.ts";
 import { isSameMade, type Made, madeOf } from "./record.ts";
@@ -42,7 +43,7 @@ export const prepareOwnTables = async (
   if (problems.length > 0) {
     return problems;
   }
-  const running = await oneConnectionOf(address).catch(failed);
+  const running = await oneConnectionOf(address, says).catch(failed);
   try {
     const made = await preparedOf(running.query, resources, problems);
     if (made === undefined) {
@@ -51,7 +52,7 @@ export const prepareOwnTables = async (
     }
     await running.query(`select pg_advisory_lock_shared(${RUNNING})`);
     await running.query(`select pg_advisory_unlock(${START})`);
-    return ownTablesOf(address, running, made, says);
+    return ownTablesOf(running, made, says);
   } catch (error) {
     await running.end().catch(() => undefined);
     throw failed(error);
@@ -116,12 +117,7 @@ const followInTime = async (
 };
 
 /** While a connection is open, nobody changes the tables; while there was none, somebody may have. */
-const ownTablesOf = (
-  address: PostgresAddress,
-  running: OneConnection,
-  made: Made,
-  says: (line: string) => void,
-): OwnTables => {
+const ownTablesOf = (running: OneConnection, made: Made, says: (line: string) => void): OwnTables => {
   let isOutdated = false;
   const refuse = (): void => {
     if (isOutdated) {
@@ -136,7 +132,7 @@ const ownTablesOf = (
       throw new Error(OUTDATED);
     }
   };
-  const connections = connectionsOf(address, join, refuse);
+  const connections = connectionsOf(running.config, join, refuse, says);
   return {
     connections,
     close: async () => {
@@ -147,14 +143,13 @@ const ownTablesOf = (
 };
 
 const longNameProblemsOf = (resources: readonly Resource[]): string[] =>
-  [...wantedOf(resources)].flatMap(([table, columns]) =>
-    [...columns.keys(), table]
-      .filter((name) => !isFittingName(name))
-      .map((name) => `The name '${name}' is too long for the database`),
-  );
+  [...wantedOf(resources)]
+    .flatMap(longNamesOfTable)
+    .map((name) => `The name '${name}' is too long for the database`);
+
+const longNamesOfTable = ([table, columns]: readonly [string, ReadonlyMap<string, string>]): string[] =>
+  [...columns.keys(), table].filter((name) => !isFittingName(name));
 
 const failed = (error: unknown): never => {
-  throw new Error(
-    `The tables could not be prepared: ${error instanceof Error ? error.message : String(error)}`,
-  );
+  throw new Error(`The tables could not be prepared: ${databaseWordsOf(error)}`);
 };

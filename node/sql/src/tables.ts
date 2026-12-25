@@ -28,6 +28,14 @@ export const followContract = async (
     );
     return undefined;
   }
+  const [ran] = made.entries;
+  if (ran !== undefined) {
+    // The Node.js build reads no file of migrations yet, so it lacks every entry that has run (Change.open).
+    problems.push(
+      `migrations: '${ran[0]}' has run in this database, and the file does not have it. Is this an older version of the application?`,
+    );
+    return undefined;
+  }
   if (made.columnsByTable.size > 0) {
     problems.push(
       "The contract asks something else of the tables than they hold, and the Node.js build cannot change tables yet. Start the Java build on this database once",
@@ -41,12 +49,18 @@ export const followContract = async (
 const isSettled = (made: Made, resources: readonly Resource[]): boolean =>
   made.columnsByTable.size > 0 &&
   made.entries.length === 0 &&
-  [...made.columnsByTable].every(([table, columns]) =>
-    isSameColumns(servedOf(columns), tableColumnsOf(resources, table)),
-  ) &&
-  [...wantedOf(resources).keys()].every(
-    (table) => checkOf(resources, table) === made.checkedByTable.get(table),
-  );
+  [...made.columnsByTable].every(isServingColumnsOf(resources)) &&
+  [...wantedOf(resources).keys()].every(isCheckedOf(made, resources));
+
+const isServingColumnsOf =
+  (resources: readonly Resource[]) =>
+  ([table, columns]: readonly [string, ReadonlyMap<string, MadeColumn>]): boolean =>
+    isSameColumns(servedOf(columns), tableColumnsOf(resources, table));
+
+const isCheckedOf =
+  (made: Made, resources: readonly Resource[]) =>
+  (table: string): boolean =>
+    checkOf(resources, table) === made.checkedByTable.get(table);
 
 const servedOf = (columns: ReadonlyMap<string, MadeColumn>): ReadonlyMap<string, string> =>
   new Map([...columns].filter(([, column]) => column.isServed).map(([name, column]) => [name, column.type]));

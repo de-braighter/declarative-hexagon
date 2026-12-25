@@ -476,6 +476,144 @@
           "tables": true
         }
       ]
+    },
+    {
+      "name": "a decimal of more digits than a request may hold comes back from its column",
+      "weave": "conformance/http/fixtures/notes/weave.yaml",
+      "steps": [
+        {
+          "request": {
+            "method": "POST",
+            "path": "/notes",
+            "body": "{\"title\":\"tiny\",\"price\":1e-1000}"
+          }
+        },
+        {
+          "request": {
+            "method": "GET",
+            "path": "/notes/{0}"
+          }
+        },
+        {
+          "request": {
+            "method": "GET",
+            "path": "/notes"
+          }
+        }
+      ]
+    },
+    {
+      "name": "limit and offset are read as Java reads a long",
+      "weave": "conformance/http/fixtures/notes/weave.yaml",
+      "steps": [
+        {
+          "request": {
+            "method": "POST",
+            "path": "/notes",
+            "body": "{\"title\":\"one\"}"
+          }
+        },
+        {
+          "request": {
+            "method": "POST",
+            "path": "/notes",
+            "body": "{\"title\":\"two\"}"
+          }
+        },
+        {
+          "request": {
+            "method": "GET",
+            "path": "/notes?sort=title&offset=9223372036854775807"
+          }
+        },
+        {
+          "request": {
+            "method": "GET",
+            "path": "/notes?sort=title&offset=18446744073709551617"
+          }
+        },
+        {
+          "request": {
+            "method": "GET",
+            "path": "/notes?sort=title&offset=1.0"
+          }
+        },
+        {
+          "request": {
+            "method": "GET",
+            "path": "/notes?sort=title&limit=1&offset=-0"
+          }
+        }
+      ]
+    },
+    {
+      "name": "a schema named in capitals is the schema that PostgreSQL folds it to",
+      "weave": "conformance/http/fixtures/notes/weave.yaml",
+      "schemaInCapitals": true,
+      "steps": [
+        {
+          "request": {
+            "method": "POST",
+            "path": "/notes",
+            "body": "{\"title\":\"one\"}"
+          }
+        },
+        {
+          "request": {
+            "method": "GET",
+            "path": "/notes"
+          }
+        },
+        {
+          "tables": true
+        }
+      ]
+    },
+    {
+      "name": "a connection that the server ended between two requests is replaced",
+      "weave": "conformance/http/fixtures/notes/weave.yaml",
+      "steps": [
+        {
+          "request": {
+            "method": "POST",
+            "path": "/notes",
+            "body": "{\"title\":\"one\"}"
+          }
+        },
+        {
+          "endIdleConnections": true
+        },
+        {
+          "request": {
+            "method": "GET",
+            "path": "/notes"
+          }
+        },
+        {
+          "request": {
+            "method": "GET",
+            "path": "/notes"
+          }
+        }
+      ]
+    },
+    {
+      "name": "a migration that has run stops a start of a version without it",
+      "weave": "example/masterdata/catalog/weave.yaml",
+      "setup": [
+        "create table __hexagon_columns (table_name varchar, column_name varchar, type varchar, served boolean, primary key (table_name, column_name))",
+        "create table __hexagon_tables (table_name varchar primary key, checked varchar)",
+        "create table __hexagon_migrations (position integer primary key, name varchar, fingerprint varchar)",
+        "create table products (id varchar collate \"C\", name varchar collate \"C\", sku varchar collate \"C\", primary key (id))",
+        "insert into __hexagon_columns values ('products', 'id', 'string', true), ('products', 'name', 'string', true), ('products', 'sku', 'string', true)",
+        "insert into __hexagon_tables values ('products', '1f3aad56ab8280a2fd42b403e8a8b6fc51f3b0a9b43aff3d58b3b03b142c3daf')",
+        "insert into __hexagon_migrations values (0, 'name the skus', 'b5bea41b6c623f7c09f1bf24de51e64bb3b5d01d2a7b0b0b2d8a0e0f3b4f6b8a')"
+      ],
+      "steps": [
+        {
+          "tables": true
+        }
+      ]
     }
   ]
 }

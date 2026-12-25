@@ -42,7 +42,8 @@ export const itemOfRow = (resource: Resource, row: Row): JsonObject => {
       members.push(`${jsonStringOf(property)}:${text}`);
     }
   }
-  const item = jsonOfText(`{${members.join(",")}}`);
+  // A number of a column is read without Jackson's bounds, as the driver of Java gives a BigDecimal of any length.
+  const item = jsonOfText(`{${members.join(",")}}`, false);
   if (!isObject(item)) {
     throw new Error("An item is an object");
   }

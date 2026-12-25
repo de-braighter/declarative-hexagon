@@ -27,6 +27,17 @@ final class SqlTables {
 
   private SqlTables() {}
 
+  /** Every connection that waits for its next statement, as a restart of the server or an administrator ends them. */
+  private static final String END_IDLE = """
+      select pg_terminate_backend(pid) from pg_stat_activity
+      where pid <> pg_backend_pid() and datname = current_database() and state = 'idle' and backend_type = 'client backend'""";
+
+  static void endIdleConnections(String address) throws SQLException {
+    try (Connection connection = DriverManager.getConnection(address); var statement = connection.createStatement()) {
+      statement.execute(END_IDLE);
+    }
+  }
+
   static ObjectNode of(String address) throws SQLException {
     ObjectNode tables = JSON.createObjectNode();
     try (Connection connection = DriverManager.getConnection(address)) {

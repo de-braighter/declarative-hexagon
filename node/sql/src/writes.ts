@@ -11,9 +11,8 @@ const REVISION = quotedOf(REVISION_COLUMN);
 export const create = async (table: Table, call: ItemCall): Promise<void> => {
   const bound = boundOf();
   const names = [...table.columnsByProperty.values()].map((column) => column.name);
-  const marks = [...table.columnsByProperty.keys()].map((property) =>
-    bound.mark(sqlValueAt(call.input, property)),
-  );
+  const markOf = (property: string): string => bound.mark(sqlValueAt(call.input, property));
+  const marks = [...table.columnsByProperty.keys()].map(markOf);
   if (table.keepsRevision) {
     names.push(REVISION);
     marks.push(bound.mark(crypto.randomUUID()));

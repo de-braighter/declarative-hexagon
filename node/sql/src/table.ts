@@ -1,4 +1,10 @@
-import { type JsonObject, type Resource, tracksRevision, typeOf } from "@de-braighter/hexagon-core";
+import {
+  type Json,
+  type JsonObject,
+  type Resource,
+  tracksRevision,
+  typeOf,
+} from "@de-braighter/hexagon-core";
 import type { Query } from "./connections.ts";
 import { quotedOf } from "./dialect.ts";
 import { failureOf } from "./failure.ts";
@@ -24,12 +30,11 @@ export interface Table {
 }
 
 export const tableOf = (resource: Resource, connected: Query): Table => {
-  const columnsByProperty = new Map<string, Column>(
-    [...resource.properties].map(([property, schema]) => [
-      property,
-      { name: quotedOf(resource.columns.get(property) ?? property), type: typeOf(schema) },
-    ]),
-  );
+  const columnOfProperty = ([property, schema]: readonly [string, Json]): [string, Column] => [
+    property,
+    { name: quotedOf(resource.columns.get(property) ?? property), type: typeOf(schema) },
+  ];
+  const columnsByProperty = new Map<string, Column>([...resource.properties].map(columnOfProperty));
   const query: Query = async (sql, values) => {
     try {
       return await connected(sql, values);

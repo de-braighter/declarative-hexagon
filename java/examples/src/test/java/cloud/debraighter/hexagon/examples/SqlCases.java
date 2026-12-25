@@ -77,9 +77,13 @@ final class SqlCases {
     assertEquals(expected.size(), answers.size());
   }
 
+  private static final String SCHEMA_SETTING = "currentSchema=";
+
   private static ArrayNode answersOf(Starter first, Starter then, JsonNode testCase) throws Exception {
     Path weave = HttpCases.ROOT.resolve(testCase.path("weave").asText());
-    String address = Postgres.schema();
+    String made = Postgres.schema();
+    // PostgreSQL folds a name of currentSchema without quotes to lower case, so the application works in the same schema.
+    String address = testCase.path("schemaInCapitals").asBoolean() ? inCapitals(made) : made;
     for (JsonNode statement : testCase.path("setup")) execute(address, statement.asText());
     ArrayNode answers = JSON.createArrayNode();
     Seen seen = new Seen(new ArrayList<>(), new ArrayList<>());
@@ -90,7 +94,9 @@ final class SqlCases {
           if (started != null) started.close();
           started = startedOrRefusal(then, weave, address, answers);
         } else if (step.has("tables")) {
-          answers.add(SqlTables.of(address));
+          answers.add(SqlTables.of(made));
+        } else if (step.has("endIdleConnections")) {
+          SqlTables.endIdleConnections(made);
         } else if (started != null) {
           answers.add(requested(started.uri(), step.path("request"), seen));
         }
@@ -99,6 +105,11 @@ final class SqlCases {
       if (started != null) started.close();
     }
     return answers;
+  }
+
+  private static String inCapitals(String address) {
+    int schema = address.lastIndexOf(SCHEMA_SETTING) + SCHEMA_SETTING.length();
+    return address.substring(0, schema) + address.substring(schema).toUpperCase(java.util.Locale.ROOT);
   }
 
   /** The application, or null after the answer that names the problems for which it does not start. */

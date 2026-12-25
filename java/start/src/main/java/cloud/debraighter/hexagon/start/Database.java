@@ -41,6 +41,8 @@ public record Database(String address, String user, String password, String part
   private static final String KEEP_OPEN = ";DB_CLOSE_DELAY=-1";
   /** PostgreSQL cuts a longer name without a word, in bytes. */
   private static final int LONGEST_NAME = 63;
+  /** How long a connection of the pool may take to show that it still reaches the server. */
+  private static final int SECONDS_TO_ANSWER = 5;
   /** Has to be said, because H2 remembers the other word in the file. */
   private static final String CLOSE_WITH_CONNECTION = ";DB_CLOSE_DELAY=0";
 
@@ -170,6 +172,13 @@ public record Database(String address, String user, String password, String part
         @Override
         public Connection getConnection() throws SQLException {
           known.get().stillKnown(); // the pool would try again and again
+          // Hikari asks a connection only when it has rested for half a second, so after a restart of the server, or
+          // once somebody ended the connections, the first statement would fail. Each of the pool may have ended.
+          for (int attempt = 0; attempt < getMaximumPoolSize(); attempt++) {
+            Connection connection = super.getConnection();
+            if (connection.isValid(SECONDS_TO_ANSWER)) return connection;
+            evictConnection(connection);
+          }
           return super.getConnection();
         }
       };

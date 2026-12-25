@@ -1,4 +1,5 @@
 import type { Query } from "./connections.ts";
+import type { Row } from "./values.ts";
 
 /** One column that the application has made: its type of the contract, and whether the contract knew it last. */
 export interface MadeColumn {
@@ -34,19 +35,29 @@ export const makeRecord = async (query: Query): Promise<void> => {
 export const madeOf = async (query: Query): Promise<Made> => {
   const columnsByTable = new Map<string, Map<string, MadeColumn>>();
   for (const row of await query(`select table_name, column_name, type, served from ${COLUMNS}`)) {
-    const table = String(row.table_name);
+    const table = textAt(row, "table_name");
     const columns = columnsByTable.get(table) ?? new Map<string, MadeColumn>();
-    columns.set(String(row.column_name), { type: String(row.type), isServed: row.served === true });
+    columns.set(textAt(row, "column_name"), { type: textAt(row, "type"), isServed: row.served === true });
     columnsByTable.set(table, columns);
   }
   const checkedByTable = new Map<string, string | null>();
   for (const row of await query(`select table_name, checked from ${TABLES}`)) {
-    checkedByTable.set(String(row.table_name), row.checked === null ? null : String(row.checked));
+    checkedByTable.set(textAt(row, "table_name"), row.checked === null ? null : textAt(row, "checked"));
   }
-  const entries = (await query(`select name, fingerprint from ${ENTRIES} order by position`)).map(
-    (row) => [String(row.name), String(row.fingerprint)] as const,
-  );
+  const entryOf = (row: Row): readonly [string, string] => [textAt(row, "name"), textAt(row, "fingerprint")];
+  const entries = (await query(`select name, fingerprint from ${ENTRIES} order by position`)).map(entryOf);
   return { columnsByTable, checkedByTable, entries };
+};
+
+/** A text of the record. Only this application writes it, so anything else means that somebody changed it by hand. */
+const textAt = (row: Row, column: string): string => {
+  const value = row[column];
+  if (typeof value !== "string") {
+    throw new Error(
+      `The record of the tables holds no text in ${column}, so somebody has changed it by hand`,
+    );
+  }
+  return value;
 };
 
 export const writeMade = async (query: Query, made: Made): Promise<void> => {

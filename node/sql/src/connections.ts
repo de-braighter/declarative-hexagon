@@ -1,5 +1,5 @@
-import pg from "pg";
-import type { PostgresAddress } from "./address.ts";
+import pg, { type ClientConfig } from "pg";
+import { isTlsPreferred, type PostgresAddress } from "./address.ts";
 import type { Row, SqlValue } from "./values.ts";
 
 /** A statement and its values, answered by its rows. */
@@ -14,46 +14,67 @@ export interface Connections {
 /** What a new connection must do before it serves, such as take a lock; it may refuse to serve. */
 export type Join = (query: Query) => Promise<void>;
 
-/** One connection that nobody else gets, since the locks of a start belong to it. */
+/** What is told of a connection that the server ended while nobody used it. */
+export type Report = (line: string) => void;
+
+/**
+ * One connection that nobody else gets, since the locks of a start belong to it, and the settings that reached the
+ * server, which every later connection takes.
+ */
 export interface OneConnection {
   readonly query: Query;
+  readonly config: ClientConfig;
   end(): Promise<void>;
 }
 
-/** The schema that the address names, in which every statement works. */
-const schemaStatementOf = (address: PostgresAddress): string | undefined =>
-  address.schema === undefined ? undefined : `set search_path to "${address.schema.replaceAll('"', '""')}"`;
-
-export const oneConnectionOf = async (address: PostgresAddress): Promise<OneConnection> => {
-  const client = new pg.Client(address.config);
-  await client.connect();
-  const query: Query = async (sql, values) => (await client.query(sql, [...(values ?? [])])).rows;
-  const schema = schemaStatementOf(address);
-  try {
-    if (schema !== undefined) {
-      await query(schema);
-    }
-  } catch (error) {
-    await client.end();
-    throw error;
-  }
-  return { query, end: () => client.end() };
-};
+/** The words of the driver of Node.js when a server without TLS is asked for it. */
+const NO_TLS = "The server does not support SSL connections";
 
 /**
- * A pool whose every new connection works in the schema of the address and has joined before it serves.
+ * The connection of a start. Where the address prefers TLS, as pgjdbc does unless told otherwise, a server that
+ * offers none is reached without it.
+ */
+export const oneConnectionOf = async (address: PostgresAddress, report: Report): Promise<OneConnection> => {
+  try {
+    return await connectedOf(address.config, report);
+  } catch (error) {
+    if (!isTlsPreferred(address) || !(error instanceof Error) || error.message !== NO_TLS) {
+      throw error;
+    }
+    return connectedOf({ ...address.config, ssl: false }, report);
+  }
+};
+
+const connectedOf = async (config: ClientConfig, report: Report): Promise<OneConnection> => {
+  const client = new pg.Client(config);
+  // The connection holds the lock of a running instance, as in Java, which does not notice its end either.
+  client.on("error", reportEndOf(report));
+  await client.connect();
+  const query: Query = async (sql, values) => (await client.query(sql, [...(values ?? [])])).rows;
+  return { query, config, end: () => client.end() };
+};
+
+/** An idle connection that the server ended must not end the process: the pool opens another, as Hikari does. */
+const reportEndOf =
+  (report: Report) =>
+  (error: Error): void =>
+    report(`A connection to the database ended: ${error.message}`);
+
+/**
+ * A pool whose every new connection has joined before it serves.
  * @param refuse throws before any statement once no connection may serve any more
  */
-export const connectionsOf = (address: PostgresAddress, join: Join, refuse: () => void): Connections => {
-  const pool = new pg.Pool(address.config);
+export const connectionsOf = (
+  config: ClientConfig,
+  join: Join,
+  refuse: () => void,
+  report: Report,
+): Connections => {
+  const pool = new pg.Pool(config);
+  pool.on("error", reportEndOf(report));
   const joined = new WeakSet<pg.PoolClient>();
-  const schema = schemaStatementOf(address);
   const prepare = async (client: pg.PoolClient): Promise<void> => {
-    const query: Query = async (sql, values) => (await client.query(sql, [...(values ?? [])])).rows;
-    if (schema !== undefined) {
-      await query(schema);
-    }
-    await join(query);
+    await join(async (sql, values) => (await client.query(sql, [...(values ?? [])])).rows);
     joined.add(client);
   };
   const query: Query = async (sql, values) => {

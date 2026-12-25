@@ -9,6 +9,7 @@ import {
 } from "@de-braighter/hexagon-core";
 import { invalidProblemOf, type ListCall } from "@de-braighter/hexagon-flow";
 import { lowerOf, sortedOf } from "./dialect.ts";
+import { longAt } from "./long-value.ts";
 import { type Bound, boundOf } from "./statement.ts";
 import { columnOf, type Table } from "./table.ts";
 import { sqlValueAt } from "./values.ts";
@@ -26,8 +27,8 @@ const PAGING: ReadonlySet<string> = new Set([
  */
 export const list = async (table: Table, call: ListCall): Promise<void> => {
   const { parameters } = call.input;
-  const limit = numberAt(parameters, SearchParameter.limit);
-  const offset = numberAt(parameters, SearchParameter.offset);
+  const limit = longAt(parameters, SearchParameter.limit);
+  const offset = longAt(parameters, SearchParameter.offset);
   if ((limit !== undefined && limit < 0) || (offset !== undefined && offset < 0)) {
     throw invalidProblemOf("limit and offset must not be negative");
   }
@@ -42,11 +43,6 @@ export const list = async (table: Table, call: ListCall): Promise<void> => {
   const items = table.itemsOf(await table.query(sql, bound.values));
   const [count] = await table.query(`select count(*) as total${from}`, counted);
   call.output = { items, total: Number(count?.total) };
-};
-
-const numberAt = (parameters: JsonObject, name: string): number | undefined => {
-  const value = parameters[name];
-  return typeof value === "number" ? value : undefined;
 };
 
 const conditionOf = (table: Table, parameters: JsonObject, name: string, bound: Bound): string => {
@@ -76,5 +72,5 @@ const orderOf = (table: Table, parameters: JsonObject): string => {
   return ` order by ${sortedOf(column.name, column.type, sort.startsWith("-"))}, ${byId}`;
 };
 
-const pageOf = (limit: number | undefined, offset: number | undefined, bound: Bound): string =>
-  `${offset === undefined ? "" : ` offset ${bound.mark(offset)} rows`}${limit === undefined ? "" : ` fetch next ${bound.mark(limit)} rows only`}`;
+const pageOf = (limit: bigint | undefined, offset: bigint | undefined, bound: Bound): string =>
+  `${offset === undefined ? "" : ` offset ${bound.mark(String(offset))} rows`}${limit === undefined ? "" : ` fetch next ${bound.mark(String(limit))} rows only`}`;

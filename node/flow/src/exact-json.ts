@@ -27,15 +27,20 @@ interface Source {
 /**
  * The value of a JSON text, with each decimal's text noted beside its holder, as the Java build reads it: 2.50 is the
  * decimal 2.5, and 2.0 is the decimal 2, not the integer 2. Throws a SyntaxError for a text that is not JSON.
+ * @param isBounded whether a number is held to the bounds of Jackson's reader, as for a text from outside. Java takes
+ *   a number of a column from the driver as a BigDecimal, which knows no such bound.
  */
-export const jsonOfText = (text: string): Json => {
+export const jsonOfText = (text: string, isBounded = true): Json => {
   const decimalsByHolder = new Map<object, Map<string, string>>();
   function noteDecimal(this: unknown, key: string, value: unknown, context?: Source): unknown {
     const source = context?.source;
     if (typeof value !== "number" || source === undefined || !isHolder(this)) {
       return value;
     }
-    if (source.replace(/[^0-9]/g, "").length > MOST_NUMBER_DIGITS || isScaleBeyondInt(source)) {
+    if (
+      isBounded &&
+      (source.replace(/[^0-9]/g, "").length > MOST_NUMBER_DIGITS || isScaleBeyondInt(source))
+    ) {
       throw new SyntaxError("A number that Jackson cannot read");
     }
     if (DECIMAL_LITERAL.test(source)) {
