@@ -8,7 +8,7 @@ import {
   segmentOf,
   textAt,
 } from "@de-braighter/hexagon-core";
-import { callOf, type IdCall, type ItemCall } from "./call.ts";
+import { callOf, checkBeforeWrite, type IdCall, type ItemCall } from "./call.ts";
 import { withExactMember, withoutMember } from "./exact-member.ts";
 import type { Store } from "./part.ts";
 import { conflictProblemOf, notFoundProblemOf } from "./problem.ts";
@@ -41,6 +41,7 @@ export const actionUseCaseOf =
     if (call.expected !== undefined) {
       update.expected = call.expected;
     }
+    checkBeforeWrite(call, update.input);
     await driven.update(update);
     if (update.output === undefined) {
       throw notFoundProblemOf(call.input);

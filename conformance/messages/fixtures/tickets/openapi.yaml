@@ -1,0 +1,42 @@
+openapi: 3.1.0
+info: { title: Tickets, version: 1.0.0 }
+
+paths:
+  /tickets:
+    post:
+      requestBody: { required: true, content: { application/json: { schema: { $ref: "#/components/schemas/Ticket" } } } }
+      responses: { "201": { $ref: "#/components/responses/Ticket" } }
+  /tickets/{id}:
+    parameters: [ { name: id, in: path, required: true, schema: { type: string } } ]
+    get: { responses: { "200": { $ref: "#/components/responses/Ticket" } } }
+    put:
+      requestBody: { required: true, content: { application/json: { schema: { $ref: "#/components/schemas/Ticket" } } } }
+      responses: { "200": { $ref: "#/components/responses/Ticket" } }
+  /tickets/{id}/approve:
+    parameters: [ { name: id, in: path, required: true, schema: { type: string } } ]
+    post:
+      requestBody: { content: { application/json: { schema: { $ref: "#/components/schemas/Approval" } } } }
+      responses: { "200": { $ref: "#/components/responses/Ticket" } }
+  /tickets/{id}/close:
+    parameters: [ { name: id, in: path, required: true, schema: { type: string } } ]
+    post: { responses: { "200": { $ref: "#/components/responses/Ticket" } } }
+
+components:
+  responses:
+    Ticket:
+      description: OK
+      content: { application/json: { schema: { $ref: "#/components/schemas/Ticket" } } }
+  schemas:
+    Ticket:
+      type: object
+      required: [id, title, status]
+      properties:
+        id: { type: string, readOnly: true }
+        title: { type: string, minLength: 1 }
+        note: { type: string }
+        reviewer: { type: string, readOnly: true }
+        status: { type: string, readOnly: true, enum: [open, approved, closed], default: open }
+    Approval:
+      type: object
+      properties:
+        reviewer: { type: string }

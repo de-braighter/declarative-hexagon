@@ -29,7 +29,27 @@ export interface Call<Input, Output> {
   arguments?: JsonObject;
   /** What a use case has read and builds on, by property; null where it had no value. A store writes only if all of it is still stored. */
   unchanged?: JsonObject;
+  /** The checks of the item that this call is about to write, or for a delete of the item it removes, as Java's Call holds them. */
+  checksBeforeWrite?: ((item: JsonObject) => void)[];
 }
+
+/**
+ * Adds a check of the item that the call is about to write. A step after the write, such as sending a message,
+ * checks there what it would refuse later, so that a refusal stores nothing.
+ */
+export const addCheckBeforeWrite = <Input, Output>(
+  call: Call<Input, Output>,
+  check: (item: JsonObject) => void,
+): void => {
+  call.checksBeforeWrite = [...(call.checksBeforeWrite ?? []), check];
+};
+
+/** Runs the checks that addCheckBeforeWrite added; a use case calls it with the item right before the store writes it. */
+export const checkBeforeWrite = <Input, Output>(call: Call<Input, Output>, item: JsonObject): void => {
+  for (const check of call.checksBeforeWrite ?? []) {
+    check(item);
+  }
+};
 
 export const callOf = <Input, Output>(operation: Operation, input: Input): Call<Input, Output> => ({
   operation,

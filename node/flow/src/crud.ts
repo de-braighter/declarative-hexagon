@@ -6,7 +6,7 @@ import {
   type Resource,
   textAt,
 } from "@de-braighter/hexagon-core";
-import type { IdCall, ItemCall, ListCall } from "./call.ts";
+import { checkBeforeWrite, type IdCall, type ItemCall, type ListCall } from "./call.ts";
 import { withExactMember } from "./exact-member.ts";
 import type { Part, Store } from "./part.ts";
 import { notFoundProblemOf } from "./problem.ts";
@@ -31,6 +31,7 @@ export const crudOf = (resource: Resource, driven: Store, checks: WriteChecks = 
     create: async (call: ItemCall) => {
       checks.create(call);
       call.input = withFirstState(resource, withId(call.input));
+      checkBeforeWrite(call, call.input);
       await driven.create(call);
     },
     read: async (call: IdCall) => {
@@ -45,6 +46,7 @@ export const crudOf = (resource: Resource, driven: Store, checks: WriteChecks = 
       checks.update(call);
       const stored = await storedOf(driven, id);
       keepReadOnly(resource, call, stored);
+      checkBeforeWrite(call, call.input);
       await driven.update(call);
       if (call.output === undefined) {
         throw notFoundProblemOf(id);
@@ -53,6 +55,7 @@ export const crudOf = (resource: Resource, driven: Store, checks: WriteChecks = 
     delete: async (call: IdCall) => {
       await pinRevision(driven, call, call.input);
       const stored = await storedOf(driven, call.input);
+      checkBeforeWrite(call, stored);
       await driven.delete(call);
       call.output = stored;
     },

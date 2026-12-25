@@ -1,0 +1,23 @@
+asyncapi: 3.0.0
+info: { title: Tickets, version: 1.0.0 }
+
+channels:
+  approved:
+    address: ticket.approved
+    # The message asks for a reviewer that an approval need not give.
+    messages:
+      approved: { payload: { type: object, required: [id, reviewer], properties: { id: { type: string }, reviewer: { type: string }, status: { type: string } } } }
+  changed:
+    address: ticket.changed
+    # The message asks for a note, which an action never writes; an action's write is no update of the contract.
+    messages:
+      changed: { payload: { type: object, required: [id, note], properties: { id: { type: string }, note: { type: string } } } }
+  closeAsked:
+    address: ticket.close-asked
+    messages:
+      closeAsked: { payload: { type: object, required: [id], properties: { id: { type: string } } } }
+
+operations:
+  sendApproved: { action: send, channel: { $ref: "#/channels/approved" } }
+  sendChanged: { action: send, channel: { $ref: "#/channels/changed" } }
+  receiveCloseAsked: { action: receive, channel: { $ref: "#/channels/closeAsked" } }

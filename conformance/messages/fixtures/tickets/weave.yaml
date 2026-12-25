@@ -1,0 +1,17 @@
+# yaml-language-server: $schema=../../../../schema/weave.schema.json
+# A resource with actions: one sends on a channel that an approval can break, one is started by a message, and an
+# update sends on a channel that an action's write would break if it counted as an update.
+openapi: openapi.yaml
+asyncapi: asyncapi.yaml
+
+resources:
+  /tickets:
+    state: status
+    actions:
+      approve: { from: open, to: approved, set: { reviewer: reviewer } }
+      close: { from: [open, approved], to: closed }
+    receive:
+      ticket.close-asked: close
+    send:
+      approve: ticket.approved
+      update: ticket.changed

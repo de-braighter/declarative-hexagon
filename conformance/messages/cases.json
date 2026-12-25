@@ -1,5 +1,5 @@
 {
-  "javaCommit": "8349b0a",
+  "javaCommit": "3172141",
   "cases": [
     {
       "name": "a received create keeps the id of the message and drops unknown and read-only members",
@@ -434,6 +434,152 @@
         }
       ],
       "words": false
+    },
+    {
+      "name": "an action whose message would break its channel answers 400, keeps the state and sends nothing",
+      "weave": "conformance/messages/fixtures/tickets/weave.yaml",
+      "steps": [
+        {
+          "request": {
+            "method": "POST",
+            "path": "/tickets",
+            "body": "{\"title\":\"Lamp\"}"
+          }
+        },
+        {
+          "request": {
+            "method": "POST",
+            "path": "/tickets/{0}/approve",
+            "body": "{}"
+          }
+        },
+        {
+          "request": {
+            "method": "GET",
+            "path": "/tickets/{0}"
+          }
+        }
+      ],
+      "words": false
+    },
+    {
+      "name": "an action whose message keeps to its channel moves the state and sends what the channel names",
+      "weave": "conformance/messages/fixtures/tickets/weave.yaml",
+      "steps": [
+        {
+          "request": {
+            "method": "POST",
+            "path": "/tickets",
+            "body": "{\"title\":\"Lamp\",\"note\":\"by the door\"}"
+          }
+        },
+        {
+          "request": {
+            "method": "POST",
+            "path": "/tickets/{0}/approve",
+            "body": "{\"reviewer\":\"Ada\"}"
+          }
+        },
+        {
+          "request": {
+            "method": "GET",
+            "path": "/tickets/{0}"
+          }
+        }
+      ]
+    },
+    {
+      "name": "an action writes no update, so the channel of the update is neither checked nor sent on",
+      "weave": "conformance/messages/fixtures/tickets/weave.yaml",
+      "steps": [
+        {
+          "request": {
+            "method": "POST",
+            "path": "/tickets",
+            "body": "{\"title\":\"Lamp\"}"
+          }
+        },
+        {
+          "request": {
+            "method": "POST",
+            "path": "/tickets/{0}/close"
+          }
+        },
+        {
+          "request": {
+            "method": "GET",
+            "path": "/tickets/{0}"
+          }
+        }
+      ]
+    },
+    {
+      "name": "a message calls an action on the item that it names",
+      "weave": "conformance/messages/fixtures/tickets/weave.yaml",
+      "steps": [
+        {
+          "request": {
+            "method": "POST",
+            "path": "/tickets",
+            "body": "{\"title\":\"Lamp\"}"
+          }
+        },
+        {
+          "publish": "ticket.close-asked",
+          "payload": {
+            "id": "{0}"
+          }
+        },
+        {
+          "request": {
+            "method": "GET",
+            "path": "/tickets/{0}"
+          }
+        }
+      ]
+    },
+    {
+      "name": "a message that calls an action in the wrong state fails for its receiver and changes nothing",
+      "weave": "conformance/messages/fixtures/tickets/weave.yaml",
+      "steps": [
+        {
+          "request": {
+            "method": "POST",
+            "path": "/tickets",
+            "body": "{\"title\":\"Lamp\"}"
+          }
+        },
+        {
+          "publish": "ticket.close-asked",
+          "payload": {
+            "id": "{0}"
+          }
+        },
+        {
+          "publish": "ticket.close-asked",
+          "payload": {
+            "id": "{0}"
+          }
+        },
+        {
+          "request": {
+            "method": "GET",
+            "path": "/tickets/{0}"
+          }
+        }
+      ]
+    },
+    {
+      "name": "a message that calls an action on an unknown item fails for its receiver",
+      "weave": "conformance/messages/fixtures/tickets/weave.yaml",
+      "steps": [
+        {
+          "publish": "ticket.close-asked",
+          "payload": {
+            "id": "nobody"
+          }
+        }
+      ]
     }
   ]
 }

@@ -16,7 +16,6 @@ const NESTED = fileURLToPath(new URL("fixtures/nested/weave.yaml", import.meta.u
 const SHOP = fileURLToPath(new URL("../../../example/shop/weave.yaml", import.meta.url));
 const SHOP_FLOW = fileURLToPath(new URL("../../../conformance/suites/shop-flow/weave.yaml", import.meta.url));
 const DESK = fileURLToPath(new URL("../../../example/desk/weave.yaml", import.meta.url));
-const RECEIVE_ACTION = fileURLToPath(new URL("fixtures/receive-action/weave.yaml", import.meta.url));
 const RENEWAL = fileURLToPath(new URL("../../../example/renewal/weave.yaml", import.meta.url));
 
 const requestOf = (method: string, path: string, body = ""): Request => ({
@@ -65,15 +64,9 @@ describe("servedApplicationOf", () => {
 });
 
 describe("servedApplicationOf with actions and rules", () => {
-  it("refuses actions that a message would start or that would send one, which the messages do not carry out", async () => {
-    await assert.rejects(
-      servedOf(DESK),
-      /cannot serve this yet:\n- \/pickups: actions of a resource that sends messages$/,
-    );
-    await assert.rejects(
-      servedOf(RECEIVE_ACTION),
-      /cannot serve this yet:\n- \/boxes: the action 'seal' on a message of box.seal-asked$/,
-    );
+  it("serves actions that a message starts or that send one, as the desk has them", async () => {
+    const served = await servedOf(DESK);
+    await served.close();
   });
   it("refuses a rule that gives outputs or reads the stored item, such as those of the renewal", async () => {
     await assert.rejects(
