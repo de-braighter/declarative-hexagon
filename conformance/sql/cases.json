@@ -761,6 +761,38 @@
           "tables": "a"
         }
       ]
+    },
+    {
+      "name": "the problems of every part come at once, and the parts after one with a problem are prepared too",
+      "weave": "conformance/sql/fixtures/parts/weave.yaml",
+      "setup": [
+        "create schema \"{schema}-a\"",
+        "create table \"{schema}-a\".notes (id varchar)",
+        "create schema \"{schema}-b.c\"",
+        "create table \"{schema}-b.c\".notes (id varchar)"
+      ],
+      "steps": [
+        {
+          "tables": "b"
+        }
+      ]
+    },
+    {
+      "name": "the schema of a part is named after the schema that PostgreSQL folds the address to",
+      "weave": "conformance/sql/fixtures/parts/weave.yaml",
+      "schemaInCapitals": true,
+      "steps": [
+        {
+          "request": {
+            "method": "POST",
+            "path": "/a/notes",
+            "body": "{\"title\":\"in a\"}"
+          }
+        },
+        {
+          "tables": "a"
+        }
+      ]
     }
   ]
 }

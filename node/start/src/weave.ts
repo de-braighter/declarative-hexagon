@@ -10,8 +10,8 @@ import { compileRules } from "@de-braighter/hexagon-rules";
 import type { Database } from "@de-braighter/hexagon-sql";
 import { checkApplication } from "./checked-application.ts";
 import { type Code, NO_CODE } from "./code.ts";
-import { servedPlaceOf } from "./served-place.ts";
-import { storesOf } from "./stores.ts";
+import { type BuildInputs, servedPlaceOf } from "./served-place.ts";
+import { type Stores, storesOf } from "./stores.ts";
 
 /** What this build serves over HTTP of a weave file: its resources by path, its parts by place, and what ends it. */
 export interface ServedApplication extends ServedPlace {
@@ -40,8 +40,18 @@ export const servedApplicationOf = async (
     : undefined;
   checkApplication(application, code);
   const stores = await storesOf(weaveFile, application, database, says);
-  const served = servedPlaceOf(application, new Map(), { broker, storeOf: stores.storeOf, code });
+  const served = servedOf(application, { broker, storeOf: stores.storeOf, code }, stores);
   return { ...served, hiddenCalls: description?.hidden ?? new Set(), close: stores.close };
+};
+
+/** Whatever stops the build after the stores are open closes them, as the Java build closes every storage. */
+const servedOf = (application: ReadApplication, inputs: BuildInputs, stores: Stores): ServedPlace => {
+  try {
+    return servedPlaceOf(application, new Map(), inputs);
+  } catch (error) {
+    void stores.close();
+    throw error;
+  }
 };
 
 const isSound = (application: ReadApplication): boolean =>

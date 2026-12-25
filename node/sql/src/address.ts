@@ -58,6 +58,7 @@ const SSL_BY_MODE: ReadonlyMap<string, ClientConfig["ssl"]> = new Map<string, Cl
 export interface PostgresAddress {
   readonly config: ClientConfig;
   readonly sslMode: string;
+  /** currentSchema as the address writes it, which PostgreSQL reads as a list; the exact name for a part. */
   readonly schema?: string;
 }
 
@@ -114,12 +115,13 @@ const portOf = (text: string | undefined): number => {
 /**
  * pgjdbc hands currentSchema to the server unchanged as the setting search_path of the start of a connection, so
  * PostgreSQL folds a name without quotes to lower case and reads a list. The option of the start does the same;
- * it only needs a space and a backslash escaped.
+ * it only needs white space and a backslash escaped.
  */
 const searchPathOptionOf = (schema: string | undefined): string | undefined =>
   schema === undefined ? undefined : searchPathOf(schema);
 
-const searchPathOf = (schemas: string): string => `-c search_path=${schemas.replace(/[\\ ]/g, "\\$&")}`;
+/** PostgreSQL splits the options of a start at any white space, so each one and a backslash are escaped. */
+const searchPathOf = (schemas: string): string => `-c search_path=${schemas.replace(/[\\\s]/g, "\\$&")}`;
 
 const unreadable = (): Error =>
   new Error(
