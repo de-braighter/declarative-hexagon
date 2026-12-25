@@ -1,4 +1,4 @@
 {
-  "files" : [ "/ui/", "/ui/app.json", "/ui/fields.js", "/ui/layout.js", "/ui/person.json", "/ui/ui.css", "/ui/ui.js" ],
+  "files" : [ "/ui/", "/ui/app.json", "/ui/fields.js", "/ui/layout.js", "/ui/person.json", "/ui/ui.css", "/ui/ui.js", "/ui/words.js" ],
   "problems" : [ "ui: $.pages./policies.actions.x\u0000y.fields.//: has a missing property 'from' which is dependent required because 'show' is present", "ui: $.pages./policies: property 'colour' is not defined in the schema and the schema does not allow additional properties", "ui: /policies: fields: the contract has no property '-'", "ui: /policies: actions: the contract has no action 'x\u0000y'", "ui: /policies: actions: the contract has no action 'null'" ]
 }

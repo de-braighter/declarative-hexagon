@@ -1,4 +1,4 @@
 {
-  "files" : [ "/ui/", "/ui/app.json", "/ui/fields.js", "/ui/layout.js", "/ui/person.json", "/ui/ui.css", "/ui/ui.js" ],
+  "files" : [ "/ui/", "/ui/app.json", "/ui/fields.js", "/ui/layout.js", "/ui/person.json", "/ui/ui.css", "/ui/ui.js", "/ui/words.js" ],
   "problems" : [ "ui: $.pages./contracts.actions.null.fields.: property 'colour' is not defined in the schema and the schema does not allow additional properties", "ui: $.pages./contracts.fields. : property 'colour' is not defined in the schema and the schema does not allow additional properties", "ui: $.pages./customers.fields.email: property 'colour' is not defined in the schema and the schema does not allow additional properties", "ui: /contracts: fields: the contract has no property ' '", "ui: /contracts: actions: the contract has no action '---'", "ui: /contracts: actions: the contract has no action 'null'", "ui: /customers: fields: the contract has no property 'q'" ]
 }

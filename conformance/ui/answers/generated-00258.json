@@ -1,4 +1,4 @@
 {
-  "files" : [ "/ui/", "/ui/app.json", "/ui/fields.js", "/ui/layout.js", "/ui/person.json", "/ui/ui.css", "/ui/ui.js" ],
+  "files" : [ "/ui/", "/ui/app.json", "/ui/fields.js", "/ui/layout.js", "/ui/person.json", "/ui/ui.css", "/ui/ui.js", "/ui/words.js" ],
   "problems" : [ "ui: $.pages./contracts.actions.𐐨word.fields.true: has a missing property 'from' which is dependent required because 'show' is present", "ui: $.pages./contracts: property 'colour' is not defined in the schema and the schema does not allow additional properties", "ui: /contracts: actions: the contract has no action ' '", "ui: /contracts: actions: the contract has no action '𐐨word'" ]
 }

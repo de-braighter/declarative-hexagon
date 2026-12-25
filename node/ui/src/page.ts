@@ -14,6 +14,7 @@ import { fieldsOf } from "./fields.ts";
 import { javaIntAt } from "./java-int.ts";
 import { addSections } from "./layout.ts";
 import { memberAt, textOr, valueInPlace, visitedValuesOf } from "./node-text.ts";
+import { ownWordOf } from "./own-words.ts";
 import { wordsOf } from "./words.ts";
 
 /** The items on one page, if the contract allows as many. */
@@ -27,7 +28,7 @@ export const pageOf = (drawing: Drawing, resource: Resource, own: Json | undefin
   const page: ViewObject = {
     path: resource.path,
     title: textOr(own, "title", wordsOf(lastSegmentOf(resource.path))),
-    item: wordsOf(resource.name),
+    item: textOr(own, "item", wordsOf(resource.name)),
     state: resource.state ?? null,
     operations: resource.operations
       .values()
@@ -84,10 +85,10 @@ const searchFieldOf = (
   const schema = valueInPlace({ holder: parameter, key: "schema" }) ?? null;
   const shown = fieldOf(drawing, where, name, schema, { value, mayDiffer });
   if (name === SearchParameter.text) {
-    shown.label = "Search";
+    shown.label = ownWordOf(drawing, "Search");
   }
   if (name === SearchParameter.sort) {
-    shown.label = "Sort by";
+    shown.label = ownWordOf(drawing, "Sort by");
   }
   shown.required = isTrueAt(parameter, "required");
   return shown;

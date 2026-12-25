@@ -1,4 +1,4 @@
 {
-  "files" : [ "/ui/", "/ui/app.json", "/ui/fields.js", "/ui/layout.js", "/ui/person.json", "/ui/ui.css", "/ui/ui.js" ],
+  "files" : [ "/ui/", "/ui/app.json", "/ui/fields.js", "/ui/layout.js", "/ui/person.json", "/ui/ui.css", "/ui/ui.js", "/ui/words.js" ],
   "problems" : [ "ui: $.pages./straße-items.actions.~.label: must be at least 1 characters long", "ui: /straße-items: actions: the contract has no action 'İ'", "ui: /straße-items: actions: the contract has no action '~'", "ui: /owners: fields: the contract has no property 'İ'" ]
 }

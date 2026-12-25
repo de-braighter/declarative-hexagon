@@ -566,6 +566,41 @@
         "weave": "example/tasks/weave.yaml",
         "ui": "pages:\n  /tasks:\n    sections:\n      - { title: What, fields: [title] }\n"
       }
+    },
+    {
+      "name": "orders-words",
+      "input": {
+        "weave": "conformance/ui/fixtures/orders/weave.yaml",
+        "ui": "language: de-CH\nwords:\n  Save: Speichern\n  New: Neu\n  \"New: {item}\": \"Neu: {item}\"\n  \"{from} to {to} of {total}\": \"{from} bis {to} von {total}\"\n  \"{entry} {number}\": \"{entry} Nr. {number}\"\n  \"Delete this {item}?\": Wirklich löschen?\n  Search: Suchen\n  Sort by: Sortieren nach\npages:\n  /orders: { title: Bestellungen, item: Bestellung }\n"
+      }
+    },
+    {
+      "name": "orders-words-unknown",
+      "input": {
+        "weave": "conformance/ui/fixtures/orders/weave.yaml",
+        "ui": "words:\n  Hello: Hallo\n  Save: Speichern\n"
+      }
+    },
+    {
+      "name": "orders-words-strange-names",
+      "input": {
+        "weave": "conformance/ui/fixtures/orders/weave.yaml",
+        "ui": "words:\n  \"New: {item}\": \"Neu: {thing}\"\n  Save: \"{what} speichern {what}\"\n  \"{action}: done\": \"{action}: erledigt {Item} {item}\"\n"
+      }
+    },
+    {
+      "name": "orders-words-wrong-form",
+      "input": {
+        "weave": "conformance/ui/fixtures/orders/weave.yaml",
+        "ui": "language: Deutsch\nwords:\n  Save: 1\n  New: \"\"\npages:\n  /orders: { item: \"\" }\n"
+      }
+    },
+    {
+      "name": "orders-words-not-a-map",
+      "input": {
+        "weave": "conformance/ui/fixtures/orders/weave.yaml",
+        "ui": "language: [de]\nwords: [Save]\npages:\n  /orders: { item: [Bestellung] }\n"
+      }
     }
   ]
 }

@@ -1,0 +1,705 @@
+{
+  "seed": 20261225,
+  "cases": [
+    {
+      "name": "words-000",
+      "input": {
+        "weave": "conformance/ui/fixtures/orders/weave.yaml",
+        "ui": "{\"words\": {\"Load the latest state\": \"Wort\", \"is too long for this browser\": \"Wort\"}}"
+      }
+    },
+    {
+      "name": "words-001",
+      "input": {
+        "weave": "conformance/ui/fixtures/orders/weave.yaml",
+        "ui": "{\"language\": 1, \"words\": {\"New: {item}\": \"Wort {item}\", \"Sort by\": \"Wort\"}}"
+      }
+    },
+    {
+      "name": "words-002",
+      "input": {
+        "weave": "conformance/ui/fixtures/orders/weave.yaml",
+        "ui": "{\"words\": {\"Open another one\": \"Wort {ITEM}\", \"Add {entry}\": \"Wort\", \"is required\": \"Wort\", \"Delete this {item}?\": \"Wort {item} {item}\"}}"
+      }
+    },
+    {
+      "name": "words-003",
+      "input": {
+        "weave": "conformance/ui/fixtures/orders/weave.yaml",
+        "ui": "{\"language\": 1, \"words\": {\"Cancel\": \"Wort\", \"There is nothing here for {name}\": \"Wort\", \"is not complete\": \"Wort\"}}"
+      }
+    },
+    {
+      "name": "words-004",
+      "input": {
+        "weave": "conformance/ui/fixtures/orders/weave.yaml",
+        "ui": "{\"words\": {\"Sign in\": \"Wort\", \"This browser would round the long numbers here. Please update it to save.\": \"{name} Wort\", \"{entry} {number}\": \"Wort {entry}   {number}\", \"Show more\": \"{thing} Wort\", \"There is nothing here for {name}\": \"{total} Wort\", \"Back to the list\": \"Wort\"}}"
+      }
+    },
+    {
+      "name": "words-005",
+      "input": {
+        "weave": "conformance/ui/fixtures/orders/weave.yaml",
+        "ui": "{\"language\": \"en-GB\", \"words\": {\"is required\": \"Wort\", \"Search {field}\": \"{field} Wort\", \"Sign in\": \"Wort\", \"Sort by\": \"Wort\"}}"
+      }
+    },
+    {
+      "name": "words-006",
+      "input": {
+        "weave": "conformance/ui/fixtures/orders/weave.yaml",
+        "ui": "{\"words\": {\"New: {item}\": \"{item} {item} Wort {item}\", \"Deleted\": \"Wort\", \"Delete this {item}?\": \"Wort 🙂 {item} {item}\"}}"
+      }
+    },
+    {
+      "name": "words-007",
+      "input": {
+        "weave": "conformance/ui/fixtures/orders/weave.yaml",
+        "ui": "{\"language\": \"\", \"words\": {\"Sign out\": \"Wort\", \"All\": \"Wort\"}}"
+      }
+    },
+    {
+      "name": "words-008",
+      "input": {
+        "weave": "conformance/ui/fixtures/orders/weave.yaml",
+        "ui": "{\"words\": {\"Save\": \"Wort\", \"Delete\": \"Wort\"}}"
+      }
+    },
+    {
+      "name": "words-009",
+      "input": {
+        "weave": "conformance/ui/fixtures/orders/weave.yaml",
+        "ui": "{\"words\": {\"{from} to {to} of {total}\": \"{to} Wort {to}\", \"Next\": \"Wort\", \"No\": \"Wort\", \"optional\": \"Wort\", \"Sign in\": \"Wort\", \"Id\": \"Wort\"}}"
+      }
+    },
+    {
+      "name": "words-010",
+      "input": {
+        "weave": "conformance/ui/fixtures/orders/weave.yaml",
+        "ui": "{\"words\": {\"is not complete\": \"Wort\", \"Sign in first\": \"Wort\"}}"
+      }
+    },
+    {
+      "name": "words-011",
+      "input": {
+        "weave": "conformance/ui/fixtures/orders/weave.yaml",
+        "ui": "{\"language\": \"\", \"words\": {\"Search\": \"Wort\", \"Save\": \"} Wort\", \"{entry} {number}\": \"Wort {entry}\", \"Previous\": \"Wort\"}}"
+      }
+    },
+    {
+      "name": "words-012",
+      "input": {
+        "weave": "conformance/ui/fixtures/orders/weave.yaml",
+        "ui": "{\"language\": \"de-CH\", \"words\": {\"All\": \"Wort\", \"There is nothing here for {name}\": \"{name} {name} Wort é\", \"Save \": \"Wort {total}\", \"Id\": \"Wort\", \"Choose\": \"Wort\"}}"
+      }
+    },
+    {
+      "name": "words-013",
+      "input": {
+        "weave": "conformance/ui/fixtures/orders/weave.yaml",
+        "ui": "{\"words\": {\"{entry} {number}\": \"{entry} Wort\", \"Yes\": \"Wort\", \"Back to the list\": \"Wort\", \"Cancel\": \"Wort\"}}"
+      }
+    },
+    {
+      "name": "words-014",
+      "input": {
+        "weave": "conformance/ui/fixtures/orders/weave.yaml",
+        "ui": "{\"language\": \"deutsch\", \"words\": {\"Yes\": \"Wort\", \"No\": \"Wort\"}}"
+      }
+    },
+    {
+      "name": "words-015",
+      "input": {
+        "weave": "conformance/ui/fixtures/orders/weave.yaml",
+        "ui": "{\"language\": \"DE\", \"words\": {\"{item}\": \"{item} Wort\"}}"
+      }
+    },
+    {
+      "name": "words-016",
+      "input": {
+        "weave": "conformance/ui/fixtures/orders/weave.yaml",
+        "ui": "{\"language\": \"x\", \"words\": {\"is too long for this browser\": \"{1} Wort\", \"Sign in\": \"Wort\", \"Cancel\": \"Wort\", \"Save \": true, \"Delete this {item}?\": \"{total} Wort\", \"All\": \"{x Wort\", \"Id\": \"Wort\"}}"
+      }
+    },
+    {
+      "name": "words-017",
+      "input": {
+        "weave": "conformance/ui/fixtures/orders/weave.yaml",
+        "ui": "{\"words\": {\"The application cannot be reached\": \"Wort\", \"Sign out\": \"Wort\", \"All\": \"Wort\"}}"
+      }
+    },
+    {
+      "name": "words-018",
+      "input": {
+        "weave": "conformance/ui/fixtures/orders/weave.yaml",
+        "ui": "{\"words\": {\"Sign in first\": \"Wort\", \"Add {entry}\": true, \"Load the latest state\": \"Wort\"}}"
+      }
+    },
+    {
+      "name": "words-019",
+      "input": {
+        "weave": "conformance/ui/fixtures/orders/weave.yaml",
+        "ui": "{\"language\": \"fr\", \"words\": {\"{from} to {to}\": \"{to} Wort\", \"Open\": \"Wort {number}\", \"is not complete\": \"Wort\", \"Show more\": \"Wort\", \"Next\": \"Wort {name}\", \"There is nothing here for {name}\": {\"de\": \"Speichern\"}, \"Save\": \"  Wort\"}}"
+      }
+    },
+    {
+      "name": "words-020",
+      "input": {
+        "weave": "conformance/ui/fixtures/orders/weave.yaml",
+        "ui": "{\"language\": \"rm\", \"words\": {\"No\": \"Wort\"}}"
+      }
+    },
+    {
+      "name": "words-021",
+      "input": {
+        "weave": "conformance/ui/fixtures/orders/weave.yaml",
+        "ui": "{\"words\": {\"Deleted\": \"Wort\", \"{from} to {to} of {total}\": \"Wort {from} {to}\", \"New\": \"Wort\", \"Sign out\": \"Wort\", \"is not complete\": \"Wort\"}}"
+      }
+    },
+    {
+      "name": "words-022",
+      "input": {
+        "weave": "conformance/ui/fixtures/orders/weave.yaml",
+        "ui": "{\"language\": \"de_CH\", \"words\": {\"optional\": \"Wort\", \"Back to the list\": \"Wort {item}\"}}"
+      }
+    },
+    {
+      "name": "words-023",
+      "input": {
+        "weave": "conformance/ui/fixtures/orders/weave.yaml",
+        "ui": "{\"words\": {\"Sign out\": \"Wort\", \"optional\": \"Wort\", \"Remove {entry} {number}\": \"{number} {ITEM} {entry} Wort\", \"Show more\": \"Wort\", \"All\": \"Wort\"}}"
+      }
+    },
+    {
+      "name": "words-024",
+      "input": {
+        "weave": "conformance/ui/fixtures/orders/weave.yaml",
+        "ui": "{\"words\": {\"Sign in\": \"Wort\", \"Previous\": \"Wort\", \"All\": [], \"{from} to {to} of {total}\": \"{ Wort\", \"is required\": \"Wort\", \"Sign out\": \"Wort\"}}"
+      }
+    },
+    {
+      "name": "words-025",
+      "input": {
+        "weave": "conformance/ui/fixtures/orders/weave.yaml",
+        "ui": "{\"words\": {\"Save \": \"Wort\", \"This browser would round the long numbers here. Please update it to save.\": \"Wort\", \"Add {entry}\": \"{entry} Wort\", \"{item}\": \"{item} é Wort\", \"Back to the list\": [], \"is too long for this browser\": \"Wort\", \"The application cannot be reached\": \"Wort\", \"The application answered {status}\": \"Wort {name}\"}}"
+      }
+    },
+    {
+      "name": "words-026",
+      "input": {
+        "weave": "conformance/ui/fixtures/orders/weave.yaml",
+        "ui": "{\"words\": {\"Id\": \"Wort\", \"The application cannot be reached\": \"Wort\"}}"
+      }
+    },
+    {
+      "name": "words-027",
+      "input": {
+        "weave": "conformance/ui/fixtures/orders/weave.yaml",
+        "ui": "{\"words\": {\"Add {entry}\": \"Wort\", \"is required\": \"Wort\", \"New\": \"Wort\"}}"
+      }
+    },
+    {
+      "name": "words-028",
+      "input": {
+        "weave": "conformance/ui/fixtures/orders/weave.yaml",
+        "ui": "{\"words\": {\"Open another one\": \"Wort\", \"Show more\": \"Wort\", \"No\": \"Wort 🙂\", \"Choose\": \"Wort\"}}"
+      }
+    },
+    {
+      "name": "words-029",
+      "input": {
+        "weave": "conformance/ui/fixtures/orders/weave.yaml",
+        "ui": "{\"language\": \"fr\", \"words\": {\"is not complete\": \"Wort\", \"Sign in first\": \"Wort\", \"Nothing found.\": \"Wort\"}}"
+      }
+    },
+    {
+      "name": "words-030",
+      "input": {
+        "weave": "conformance/ui/fixtures/orders/weave.yaml",
+        "ui": "{\"words\": {\"Nothing found.\": \"Wort\", \"Previous\": \"Wort\", \"Search {field}\": \"Wort {field}\", \"{entry} {number}\": true, \"The application answered {status}\": \"{status} Wort {status}\", \"New\": \"{ITEM} Wort\"}}"
+      }
+    },
+    {
+      "name": "words-031",
+      "input": {
+        "weave": "conformance/ui/fixtures/orders/weave.yaml",
+        "ui": "{\"language\": null, \"words\": {\"Sign in\": \"Wort\", \"Save\": \"Wort\", \"{from} to {to}\": \"{from} é Wort {to}\", \"The application cannot be reached\": \"Wort\", \"Sign in first\": \"Wort\", \"optional\": \"{total} Wort\", \"Yes\": \"Wort\"}}"
+      }
+    },
+    {
+      "name": "words-032",
+      "input": {
+        "weave": "conformance/ui/fixtures/orders/weave.yaml",
+        "ui": "{\"words\": {\"No\": \"Wort\", \"Id\": [], \"Deleted\": \"Wort {total}\", \"Show more\": \"Wort\", \"There is nothing here for {name}\": \"Wort\", \"All\": \"Wort {total}\", \"Search {field}\": []}}"
+      }
+    },
+    {
+      "name": "words-033",
+      "input": {
+        "weave": "conformance/ui/fixtures/orders/weave.yaml",
+        "ui": "{\"language\": \"fr\", \"words\": {\"Sort by\": \"Wort\", \"Save\": \"🙂 Wort\"}}"
+      }
+    },
+    {
+      "name": "words-034",
+      "input": {
+        "weave": "conformance/ui/fixtures/orders/weave.yaml",
+        "ui": "{\"words\": {\"Saved\": \"{name} Wort\", \"Search {field}\": \"{field} Wort {field}\"}}"
+      }
+    },
+    {
+      "name": "words-035",
+      "input": {
+        "weave": "conformance/ui/fixtures/orders/weave.yaml",
+        "ui": "{\"words\": {\"{item}\": \"Wort {item}\", \"{from} to {to} of {total}\": \"{from} {total} {name} Wort\", \"Back\": \"Wort {name}\", \"Add {entry}\": \"Wort\", \"Open another one\": \"Wort\"}}"
+      }
+    },
+    {
+      "name": "words-036",
+      "input": {
+        "weave": "conformance/ui/fixtures/orders/weave.yaml",
+        "ui": "{\"language\": [\"de\"], \"words\": {\"This browser would round the long numbers here. Please update it to save.\": \"{name} Wort\", \"Deleted\": \"Wort\", \"Show more\": \"{total} Wort\"}}"
+      }
+    },
+    {
+      "name": "words-037",
+      "input": {
+        "weave": "conformance/ui/fixtures/orders/weave.yaml",
+        "ui": "{\"language\": \"fr\", \"words\": {\"is required\": \"Wort\", \"New: {item}\": \"Wort\", \"Open another one\": \"Wort\", \"Add {entry}\": \"\"}}"
+      }
+    },
+    {
+      "name": "words-038",
+      "input": {
+        "weave": "conformance/ui/fixtures/orders/weave.yaml",
+        "ui": "{\"language\": \"\", \"words\": {\"Choose\": \"Wort {item}\", \"Search\": \"Wort\", \"is too long for this browser\": [], \"Yes\": \"Wort\", \"Sort by\": \"Wort\", \"Deleted\": \"Wort\"}}"
+      }
+    },
+    {
+      "name": "words-039",
+      "input": {
+        "weave": "conformance/ui/fixtures/orders/weave.yaml",
+        "ui": "{\"language\": \"en-GB\", \"words\": {\"All\": \"Wort\", \"The application answered {status}\": \"Wort {status} {number} {status}\"}}"
+      }
+    },
+    {
+      "name": "words-040",
+      "input": {
+        "weave": "conformance/ui/fixtures/orders/weave.yaml",
+        "ui": "{\"words\": {\"There is nothing here for {name}\": \"{name} Wort {name}\", \"Load the latest state\": \"Wort\", \"Next\": \"Wort\", \"Show more\": \"Wort\", \"Delete this {item}?\": \"{item} Wort {item}\", \"Sign in first\": true}}"
+      }
+    },
+    {
+      "name": "words-041",
+      "input": {
+        "weave": "conformance/ui/fixtures/orders/weave.yaml",
+        "ui": "{\"words\": []}"
+      }
+    },
+    {
+      "name": "words-042",
+      "input": {
+        "weave": "conformance/ui/fixtures/orders/weave.yaml",
+        "ui": "{\"words\": {\"No\": \"Wort\", \"Delete this {item}?\": \"Wort\", \"is required\": null}}"
+      }
+    },
+    {
+      "name": "words-043",
+      "input": {
+        "weave": "conformance/ui/fixtures/orders/weave.yaml",
+        "ui": "{\"language\": \"de_CH\", \"words\": null}"
+      }
+    },
+    {
+      "name": "words-044",
+      "input": {
+        "weave": "conformance/ui/fixtures/orders/weave.yaml",
+        "ui": "{\"language\": null, \"words\": {\"Id\": \"Wort\", \"Yes\": \"Wort\", \"is not complete\": \"Wort ß\"}}"
+      }
+    },
+    {
+      "name": "words-045",
+      "input": {
+        "weave": "conformance/ui/fixtures/orders/weave.yaml",
+        "ui": "{\"language\": \"rm\", \"words\": {\"{item}\": \"Wort {item} {item}\", \"Back\": \"Wort\", \"{action}: done\": \"Wort {action}\", \"Remove {entry} {number}\": \"Wort {total}\", \"Nothing here yet.\": \"{name} Wort\"}}"
+      }
+    },
+    {
+      "name": "words-046",
+      "input": {
+        "weave": "conformance/ui/fixtures/orders/weave.yaml",
+        "ui": "{\"words\": {\"Sign in first\": \"Wort\", \"is too long for this browser\": \"Wort\", \"Back to the list\": \"Wort\", \"Saved\": null, \"New\": \"Wort\"}}"
+      }
+    },
+    {
+      "name": "words-047",
+      "input": {
+        "weave": "conformance/ui/fixtures/orders/weave.yaml",
+        "ui": "{\"language\": \"de_CH\", \"words\": {\"\": \"Wort\", \"Cancel\": \"{total} Wort\", \"No\": \"{item} Wort\", \"{from} to {to} of {total}\": \"Wort {name} {total} {to}\"}}"
+      }
+    },
+    {
+      "name": "words-048",
+      "input": {
+        "weave": "conformance/ui/fixtures/orders/weave.yaml",
+        "ui": "{\"words\": {\"Show more\": \"Wort {thing}\", \"{from} to {to} of {total}\": \"Wort {to} {from}\"}}"
+      }
+    },
+    {
+      "name": "words-049",
+      "input": {
+        "weave": "conformance/ui/fixtures/orders/weave.yaml",
+        "ui": "{\"words\": {\"New\": \"Wort\", \"Hello\": \"{total} Wort\", \"Nothing here yet.\": \"é Wort\"}}"
+      }
+    },
+    {
+      "name": "words-050",
+      "input": {
+        "weave": "conformance/ui/fixtures/orders/weave.yaml",
+        "ui": "{\"language\": \"de_CH\", \"words\": {\"This browser would round the long numbers here. Please update it to save.\": \"Wort {1}\", \"{from} to {to}\": \"Wort {to} {number}\", \"Delete\": \"Wort\"}}"
+      }
+    },
+    {
+      "name": "words-051",
+      "input": {
+        "weave": "conformance/ui/fixtures/orders/weave.yaml",
+        "ui": "{\"language\": \"en-GB\", \"words\": {\"Delete\": \"Wort\", \"Remove {entry} {number}\": \"{number} Wort 🙂\", \"Sign in first\": \"Wort\", \"Id\": \"Wort\", \"Previous\": \"Wort\"}}"
+      }
+    },
+    {
+      "name": "words-052",
+      "input": {
+        "weave": "conformance/ui/fixtures/orders/weave.yaml",
+        "ui": "{\"words\": {\"Sign out\": \"Wort\"}}"
+      }
+    },
+    {
+      "name": "words-053",
+      "input": {
+        "weave": "conformance/ui/fixtures/orders/weave.yaml",
+        "ui": "{\"language\": \"DE\", \"words\": {\"Show more\": \"Wort  \", \"Choose\": \"Wort\", \"Cancel\": \"Wort\", \"New: {item}\": \"Wort\", \"Next\": \"Wort 🙂\", \"No\": \"Wort\"}}"
+      }
+    },
+    {
+      "name": "words-054",
+      "input": {
+        "weave": "conformance/ui/fixtures/orders/weave.yaml",
+        "ui": "{\"words\": {\"Sign in\": \"Wort\", \"Next\": \"Wort\", \"No\": \"Wort\"}}"
+      }
+    },
+    {
+      "name": "words-055",
+      "input": {
+        "weave": "conformance/ui/fixtures/orders/weave.yaml",
+        "ui": "{\"language\": \"de_CH\", \"words\": {\"{action}: done\": \"{thing} {action} Wort\", \"The application cannot be reached\": true, \"Open another one\": \"Wort\", \"Id\": \"Wort\", \"No\": \"Wort\"}}"
+      }
+    },
+    {
+      "name": "words-056",
+      "input": {
+        "weave": "conformance/ui/fixtures/orders/weave.yaml",
+        "ui": "{\"words\": {\"New: {item}\": \"{ {item} Wort {item}\", \"No\": \"Wort\", \"is not complete\": \"{ Wort\", \"{entry} {number}\": \"{total} Wort {entry} {entry}\"}}"
+      }
+    },
+    {
+      "name": "words-057",
+      "input": {
+        "weave": "conformance/ui/fixtures/orders/weave.yaml",
+        "ui": "{\"words\": {\"There is nothing here for {name}\": \"Wort {name} {name}\", \"is too long for this browser\": \"Wort\", \"Open\": \"Wort\", \"Search\": \"Wort\", \"Delete\": \"\"}}"
+      }
+    },
+    {
+      "name": "words-058",
+      "input": {
+        "weave": "conformance/ui/fixtures/orders/weave.yaml",
+        "ui": "{\"language\": [\"de\"], \"words\": {\"Open\": \"Wort  \", \"is too long for this browser\": \"Wort ß\"}}"
+      }
+    },
+    {
+      "name": "words-059",
+      "input": {
+        "weave": "conformance/ui/fixtures/orders/weave.yaml",
+        "ui": "{\"words\": {\"\": \"Wort\", \"Yes\": \"{thing} Wort\", \"Search {field}\": \"Wort {field}\", \"Delete this {item}?\": \"Wort {item} {item}\", \"Sign in first\": \"ß Wort\", \"is not complete\": \"Wort\"}}"
+      }
+    },
+    {
+      "name": "words-060",
+      "input": {
+        "weave": "conformance/ui/fixtures/orders/weave.yaml",
+        "ui": "{\"words\": {\"Delete this {item}?\": \"Wort {item}\", \"Nothing found.\": \"{total} Wort\", \"Open another one\": true, \"All\": \"Wort\", \"Nothing here yet.\": \"Wort\"}}"
+      }
+    },
+    {
+      "name": "words-061",
+      "input": {
+        "weave": "conformance/ui/fixtures/orders/weave.yaml",
+        "ui": "{\"language\": \"de\", \"words\": \"\"}"
+      }
+    },
+    {
+      "name": "words-062",
+      "input": {
+        "weave": "conformance/ui/fixtures/orders/weave.yaml",
+        "ui": "{\"language\": \"gsw-CH\", \"words\": {\"Delete this {item}?\": \"{total} {item} {item} Wort\"}}"
+      }
+    },
+    {
+      "name": "words-063",
+      "input": {
+        "weave": "conformance/ui/fixtures/orders/weave.yaml",
+        "ui": "{\"language\": \"fr\", \"words\": {\"The application answered {status}\": \"Wort\", \"Saved\": \"Wort {name}\", \"{item}\": \"{item} {item} 🙂 Wort\", \"Show more\": \"Wort\"}}"
+      }
+    },
+    {
+      "name": "words-064",
+      "input": {
+        "weave": "conformance/ui/fixtures/orders/weave.yaml",
+        "ui": "{\"language\": \"rm\", \"words\": {\"Nothing here yet.\": \"Wort\", \"Cancel\": \"Wort\"}}"
+      }
+    },
+    {
+      "name": "words-065",
+      "input": {
+        "weave": "conformance/ui/fixtures/orders/weave.yaml",
+        "ui": "{\"language\": \"en-GB\", \"words\": {\"{action}: done\": \"{action} Wort {action}\", \"Sign out\": \"{total} Wort\", \"New: {item}\": \"Wort ä\", \"New:{item}\": \"{item} {item} Wort\", \"is required\": \"{total} Wort\", \"Show more\": \"Wort\", \"Sign in first\": \"Wort\", \"The application answered {status}\": \"{status} Wort\"}}"
+      }
+    },
+    {
+      "name": "words-066",
+      "input": {
+        "weave": "conformance/ui/fixtures/orders/weave.yaml",
+        "ui": "{\"words\": {\"Back to the list\": true, \"Choose\": \"Wort\"}}"
+      }
+    },
+    {
+      "name": "words-067",
+      "input": {
+        "weave": "conformance/ui/fixtures/orders/weave.yaml",
+        "ui": "{\"language\": \"fr\", \"words\": {\"Nothing here yet.\": \"Wort\", \"Load the latest state\": \"Wort {name}\", \"Nothing found.\": \"Wort\", \"This browser would round the long numbers here. Please update it to save.\": \"Wort\"}}"
+      }
+    },
+    {
+      "name": "words-068",
+      "input": {
+        "weave": "conformance/ui/fixtures/orders/weave.yaml",
+        "ui": "{\"words\": {\"{from} to {to}\": \"{to} Wort\"}}"
+      }
+    },
+    {
+      "name": "words-069",
+      "input": {
+        "weave": "conformance/ui/fixtures/orders/weave.yaml",
+        "ui": "{\"language\": \"fr\", \"words\": \"\"}"
+      }
+    },
+    {
+      "name": "words-070",
+      "input": {
+        "weave": "conformance/ui/fixtures/orders/weave.yaml",
+        "ui": "{\"language\": \"rm\", \"words\": {\"{from} to {to}\": \"{to} {from} Wort\", \"Previous\": true, \"Choose\": \"Wort\", \"Sign in first\": \"Wort\"}}"
+      }
+    },
+    {
+      "name": "words-071",
+      "input": {
+        "weave": "conformance/ui/fixtures/orders/weave.yaml",
+        "ui": "{\"words\": {\"Delete this {item}?\": \"Wort {item}\", \"Sign in first\": \"Wort\", \"Nothing here yet.\": \"Wort\", \"Sort by\": \"Wort\"}}"
+      }
+    },
+    {
+      "name": "words-072",
+      "input": {
+        "weave": "conformance/ui/fixtures/orders/weave.yaml",
+        "ui": "{\"words\": {\"de\": \"Speichern\"}}"
+      }
+    },
+    {
+      "name": "words-073",
+      "input": {
+        "weave": "conformance/ui/fixtures/orders/weave.yaml",
+        "ui": "{\"language\": \"de-CH\", \"words\": {\"Delete this {item}?\": \"{item} Wort\", \"Sign in first\": \"Wort {thing}\", \"{from} to {to} of {total}\": \"{total} Wort\"}}"
+      }
+    },
+    {
+      "name": "words-074",
+      "input": {
+        "weave": "conformance/ui/fixtures/orders/weave.yaml",
+        "ui": "{\"language\": \"en-GB\", \"words\": {\"Cancel\": \"Wort\", \"Open another one\": \"Wort\"}}"
+      }
+    },
+    {
+      "name": "words-075",
+      "input": {
+        "weave": "conformance/ui/fixtures/orders/weave.yaml",
+        "ui": "{\"language\": \"\", \"words\": {\"{from} to {to} of {total}\": \"Wort {number}\", \"New: {item}\": \"{item} Wort {item}\", \"Back\": \"{total} Wort\", \"Delete\": \"Wort\"}}"
+      }
+    },
+    {
+      "name": "words-076",
+      "input": {
+        "weave": "conformance/ui/fixtures/orders/weave.yaml",
+        "ui": "{\"language\": \"DE\", \"words\": {\"Back to the list\": \"Wort\", \"Cancel\": \"Wort\", \"{entry} {number}\": \"Wort\", \"Hello\": \"Wort {number}\", \"{from} to {to}\": \"Wort {from} {from}\"}}"
+      }
+    },
+    {
+      "name": "words-077",
+      "input": {
+        "weave": "conformance/ui/fixtures/orders/weave.yaml",
+        "ui": "{\"language\": \"gsw-CH\", \"words\": {\"Id\": \"Wort\", \"Remove {entry} {number}\": \"Wort\", \"Open another one\": \"Wort\", \"Save\": \"Wort\", \"Save \": \"Wort\"}}"
+      }
+    },
+    {
+      "name": "words-078",
+      "input": {
+        "weave": "conformance/ui/fixtures/orders/weave.yaml",
+        "ui": "{\"language\": 1, \"words\": {\"Nothing here yet.\": \"Wort\", \"There is nothing here for {name}\": \"{name} {name} Wort\", \"Choose\": \"Wort\", \"Sign in first\": \"Wort\", \"Search {field}\": \"{field} Wort {name}\"}}"
+      }
+    },
+    {
+      "name": "words-079",
+      "input": {
+        "weave": "conformance/ui/fixtures/orders/weave.yaml",
+        "ui": "{\"language\": \"de-CH\", \"words\": {\"Delete\": \"Wort\", \"{action}: done\": \"{action} Wort\", \"Sort by\": \"{thing} Wort\", \"Choose\": \"Wort\", \"The application answered {status}\": \"Wort {status}\", \"is too long for this browser\": \"Wort\", \"Previous\": \"Wort\"}}"
+      }
+    },
+    {
+      "name": "words-080",
+      "input": {
+        "weave": "conformance/ui/fixtures/orders/weave.yaml",
+        "ui": "{\"language\": null, \"words\": {\"Show more\": \"Wort\", \"is too long for this browser\": \"Wort\", \"{action}: done\": \"Wort {action} {action}\", \"Previous\": \"{ Wort\", \"Cancel\": \"Wort\", \"All\": \"Wort\", \"Delete\": \"Wort\", \"There is nothing here for {name}\": \"{name} {name} Wort {total}\"}}"
+      }
+    },
+    {
+      "name": "words-081",
+      "input": {
+        "weave": "conformance/ui/fixtures/orders/weave.yaml",
+        "ui": "{\"words\": {\"New\": \"Wort\", \"Save\": \"{1} Wort\", \"Nothing here yet.\": true, \"Search {field}\": \"Wort\", \"Delete\": \"Wort\", \"Next\": \"Wort\", \"{action}: done\": \"Wort {action}\"}}"
+      }
+    },
+    {
+      "name": "words-082",
+      "input": {
+        "weave": "conformance/ui/fixtures/orders/weave.yaml",
+        "ui": "{\"words\": {\"{from} to {to}\": \"Wort\", \"Search {field}\": \"Wort {thing}\", \"Back\": \"Wort {total}\", \"Delete\": \"Wort\", \"Sort by\": \"Wort\", \"Load the latest state\": \"Wort\"}}"
+      }
+    },
+    {
+      "name": "words-083",
+      "input": {
+        "weave": "conformance/ui/fixtures/orders/weave.yaml",
+        "ui": "{\"words\": {\"\": \"Wort\", \"Back\": \"Wort\", \"Id\": \"Wort\", \"{entry} {number}\": \"Wort {number} {entry}\", \"Hello\": \"Wort\", \"Save \": \"Wort\", \"{from} to {to}\": \"Wort {to}\"}}"
+      }
+    },
+    {
+      "name": "words-084",
+      "input": {
+        "weave": "conformance/ui/fixtures/orders/weave.yaml",
+        "ui": "{\"words\": {\"Back to the list\": \"Wort\", \"Sign out\": \"Wort\", \"is required\": \"Wort\", \"All\": \"Wort {1}\", \"Add {entry}\": \"Wort\", \"is not complete\": \"Wort {item}\", \"Delete this {item}?\": \"{item} Wort\"}}"
+      }
+    },
+    {
+      "name": "words-085",
+      "input": {
+        "weave": "conformance/ui/fixtures/orders/weave.yaml",
+        "ui": "{\"language\": \"de-\", \"words\": {\"de\": \"Speichern\"}}"
+      }
+    },
+    {
+      "name": "words-086",
+      "input": {
+        "weave": "conformance/ui/fixtures/orders/weave.yaml",
+        "ui": "{\"language\": \"gsw-CH\", \"words\": {\"This browser would round the long numbers here. Please update it to save.\": \"Wort\", \"Id\": \"Wort {total}\", \"Nothing here yet.\": \"Wort {name}\", \"No\": \"Wort\", \"Delete\": \"Wort {total}\", \"Save\": \"Wort\"}}"
+      }
+    },
+    {
+      "name": "words-087",
+      "input": {
+        "weave": "conformance/ui/fixtures/orders/weave.yaml",
+        "ui": "{\"language\": \"\", \"words\": {\"\": \"Wort\", \"Sign out\": \"Wort\", \"{from} to {to} of {total}\": \"Wort {to} {to}\", \"Nothing found.\": \"Wort\", \"This browser would round the long numbers here. Please update it to save.\": \"Wort ä\", \"Yes\": \"Wort\", \"optional\": \"Wort\", \"Cancel\": \"Wort\"}}"
+      }
+    },
+    {
+      "name": "words-088",
+      "input": {
+        "weave": "conformance/ui/fixtures/orders/weave.yaml",
+        "ui": "{\"language\": \"x\", \"words\": {\"Nothing here yet.\": \"Wort {thing}\", \"Sign out\": \"{total} Wort\", \"Yes\": \"Wort\", \"Remove {entry} {number}\": \"Wort {number} {entry}\", \"Delete this {item}?\": \"Wort\", \"New: {item}\": \"Wort\", \"Sign in first\": \"é Wort\"}}"
+      }
+    },
+    {
+      "name": "words-089",
+      "input": {
+        "weave": "conformance/ui/fixtures/orders/weave.yaml",
+        "ui": "{\"words\": {\"Deleted\": \"{x Wort\", \"Delete\": \"Wort\"}}"
+      }
+    },
+    {
+      "name": "words-090",
+      "input": {
+        "weave": "conformance/ui/fixtures/orders/weave.yaml",
+        "ui": "{\"language\": \"\", \"words\": {\"{action}: done\": \"{action} Wort\", \"{from} to {to}\": \"{ITEM} Wort\", \"Nothing here yet.\": \"Wort\", \"is required\": \"Wort\", \"Cancel\": \"Wort\", \"Search\": \"Wort\", \"New: {item}\": \"{item} Wort {item}\"}}"
+      }
+    },
+    {
+      "name": "words-091",
+      "input": {
+        "weave": "conformance/ui/fixtures/orders/weave.yaml",
+        "ui": "{\"language\": \"rm\", \"words\": {\"Delete this {item}?\": \"Wort {item} {number}\", \"Delete\": \"Wort {x\", \"New: {item}\": \"Wort\"}}"
+      }
+    },
+    {
+      "name": "words-092",
+      "input": {
+        "weave": "conformance/ui/fixtures/orders/weave.yaml",
+        "ui": "{\"words\": {\"Saved\": \"Wort\", \"Sign out\": true, \"Show more\": \"Wort\", \"Deleted\": \"Wort\"}}"
+      }
+    },
+    {
+      "name": "words-093",
+      "input": {
+        "weave": "conformance/ui/fixtures/orders/weave.yaml",
+        "ui": "{\"words\": {\"Open another one\": \"\", \"is too long for this browser\": [], \"Next\": \"Wort\", \"Delete this {item}?\": \"Wort\", \"Sign out\": {\"de\": \"Speichern\"}}}"
+      }
+    },
+    {
+      "name": "words-094",
+      "input": {
+        "weave": "conformance/ui/fixtures/orders/weave.yaml",
+        "ui": "{\"language\": \"deutsch\", \"words\": {\"This browser would round the long numbers here. Please update it to save.\": \"Wort\", \"Nothing found.\": \"Wort\", \"Sign in\": \"Wort\", \"is not complete\": \"é Wort\", \"Id\": \"Wort\", \"{action}: done\": \"Wort {action} {action}\"}}"
+      }
+    },
+    {
+      "name": "words-095",
+      "input": {
+        "weave": "conformance/ui/fixtures/orders/weave.yaml",
+        "ui": "{\"words\": {\"All\": \"Wort\", \"Open another one\": \"Wort\", \"Choose\": \"{x Wort\", \"{entry} {number}\": null, \"Remove {entry} {number}\": true, \"optional\": \"Wort\"}}"
+      }
+    },
+    {
+      "name": "words-096",
+      "input": {
+        "weave": "conformance/ui/fixtures/orders/weave.yaml",
+        "ui": "{\"words\": {\"Load the latest state\": \"Wort  \", \"save\": \"Wort\", \"There is nothing here for {name}\": \"{name} {name} Wort\", \"Sign in first\": \"Wort\", \"Back\": \"Wort\", \"New: {item}\": true, \"is required\": \"Wort\"}}"
+      }
+    },
+    {
+      "name": "words-097",
+      "input": {
+        "weave": "conformance/ui/fixtures/orders/weave.yaml",
+        "ui": "{\"words\": {\"Back to the list\": \"Wort\", \"Add {entry}\": \"Wort\", \"{entry} {number}\": \"{number} Wort {number}\", \"Deleted\": \"Wort\", \"{action}: done\": \"{action} {action} Wort {total}\"}}"
+      }
+    },
+    {
+      "name": "words-098",
+      "input": {
+        "weave": "conformance/ui/fixtures/orders/weave.yaml",
+        "ui": "{\"words\": {\"Deleted\": \"Wort\", \"Id\": \"Wort\", \"New\": \"Wort\", \"{entry} {number}\": \"Wort\", \"The application cannot be reached\": \"Wort\"}}"
+      }
+    },
+    {
+      "name": "words-099",
+      "input": {
+        "weave": "conformance/ui/fixtures/orders/weave.yaml",
+        "ui": "{\"words\": {\"This browser would round the long numbers here. Please update it to save.\": \"{thing} Wort\", \"Choose\": \"Wort\", \"Save\": \"Wort\"}}"
+      }
+    }
+  ]
+}

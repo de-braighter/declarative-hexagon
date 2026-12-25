@@ -123,13 +123,15 @@ final class PageVisit implements Scenarios.Way {
     }
 
     private void play(Step step) {
+      // The page's own words come with the view, which the first open page reads.
+      if (view == null) open(step.as(), step.at()).close();
       Operation<?, ?> operation = step.operation();
       if (operation == Operation.CREATE) create(step);
       else if (operation == Operation.LIST) list(step);
       else if (operation == Operation.READ) read(step);
       else if (operation == Operation.UPDATE) update(step);
-      else if (operation == Operation.DELETE) press(step, "Delete", "Deleted");
-      else press(step, label(step), label(step) + ": done");
+      else if (operation == Operation.DELETE) press(step, word("Delete"), word("Deleted"));
+      else press(step, label(step), word("{action}: done", "action", label(step)));
     }
 
     // Where a person is.
@@ -187,6 +189,29 @@ final class PageVisit implements Scenarios.Way {
 
     // What the page knows of the contract.
 
+    /** A name inside a sentence, as the page writes it: in small letters in English, as it is in other languages. */
+    private String inSentence(String name) {
+      String language = view == null ? "en" : view.path("language").asText("en");
+      return language.equals("en") || language.startsWith("en-") ? name.toLowerCase() : name;
+    }
+
+    /** The words of an entry of a list, whatever its number. */
+    private Pattern entryWords(JsonNode field) {
+      String number = "\u0000";
+      String words = word("{entry} {number}", "entry", field.get("entry").asText(), "number", number);
+      return Pattern.compile(Pattern.quote(words).replace(number, "\\E\\d+\\Q"));
+    }
+
+    /** The page's words for its English words, with each {name} replaced by the value that follows its name. */
+    private String word(String english, Object... namesAndValues) {
+      JsonNode own = view == null ? null : view.path("words").path(english);
+      String text = own != null && own.isTextual() ? own.asText() : english;
+      for (int at = 0; at + 1 < namesAndValues.length; at += 2) {
+        text = text.replace("{" + namesAndValues[at] + "}", String.valueOf(namesAndValues[at + 1]));
+      }
+      return text;
+    }
+
     private JsonNode page(String path) {
       for (JsonNode page : view.get("pages")) if (page.get("path").asText().equals(path)) return page;
       throw new AssertionError("there is no page for " + path);
@@ -206,7 +231,7 @@ final class PageVisit implements Scenarios.Way {
 
     private void create(Step step) {
       Tab tab = open(step.as(), step.at());
-      Tab.Thing start = part(tab).find("New", PRESSED);
+      Tab.Thing start = part(tab).find(word("New"), PRESSED);
       if (isAboutPerson(step)) {
         expect(start == null, "the page offers to create one");
         agreeOnReason(step, tab);
@@ -214,11 +239,11 @@ final class PageVisit implements Scenarios.Way {
       }
       expect(start != null, "the page does not offer to create one" + reasons(tab));
       send(tab, start);
-      until(() -> part(tab).find("Save", PRESSED), "there is no form");
+      until(() -> part(tab).find(word("Save"), PRESSED), "there is no form");
       if (!fill(tab, page(step.at()).get("fields"), step)) return;
-      send(tab, part(tab).find("Save", PRESSED));
+      send(tab, part(tab).find(word("Save"), PRESSED));
       if (refused(tab, step, page(step.at()).get("fields"))) return;
-      done(tab, "Saved");
+      done(tab, word("Saved"));
       String id = until(() -> {
         JsonNode found = tab.value("location.hash.endsWith('/+') ? null : decodeURIComponent(location.hash.split('/').pop())");
         return found == null ? null : found.asText();
@@ -244,7 +269,7 @@ final class PageVisit implements Scenarios.Way {
     }
 
     private void update(Step step) {
-      Tab.Thing save = button(step, "Save");
+      Tab.Thing save = button(step, word("Save"));
       Tab tab = item(step);
       if (isAboutPerson(step)) {
         expect(save == null, "the page offers to change it");
@@ -255,12 +280,12 @@ final class PageVisit implements Scenarios.Way {
       }
       expect(save != null, "the page does not offer to change it" + reasons(tab));
       if (!fill(tab, page(step.at()).get("fields"), step)) return;
-      send(tab, part(tab).find("Save", PRESSED));
+      send(tab, part(tab).find(word("Save"), PRESSED));
       if (refused(tab, step, page(step.at()).get("fields"))) {
         agreeOnItem(step, tab);
         return;
       }
-      done(tab, "Saved");
+      done(tab, word("Saved"));
       if (step.then() != null) compare(tab, step);
     }
 
@@ -301,13 +326,13 @@ final class PageVisit implements Scenarios.Way {
       Tab tab = open(step.as(), step.at());
       if (step.refused() != 0) {
         // Without the list the page asks for an id, or says why there is nothing.
-        expect(!reasons(tab).isEmpty() || part(tab).find("Open", PRESSED) != null, "the page shows a list");
+        expect(!reasons(tab).isEmpty() || part(tab).find(word("Open"), PRESSED) != null, "the page shows a list");
         agreeOnReason(step, tab);
         return;
       }
       if (!step.with().isEmpty()) {
         expect(fill(tab, page(step.at()).get("search"), step), "the page cannot search like this");
-        send(tab, part(tab).find("Search", PRESSED));
+        send(tab, part(tab).find(word("Search"), PRESSED));
       }
       if (step.then() == null) {
         expect(reasons(tab).isEmpty(), "the page shows no list" + reasons(tab));
@@ -320,7 +345,7 @@ final class PageVisit implements Scenarios.Way {
         expect(reasons(tab).isEmpty(), "the page shows no list" + reasons(tab));
         int rows = rows(tab).size();
         for (int row = 0; row < rows; row++) found.add(itemOf(tab, row));
-        Tab.Thing next = part(tab).find("Next", PRESSED);
+        Tab.Thing next = part(tab).find(word("Next"), PRESSED);
         if (next == null) break;
         send(tab, next);
       }
@@ -390,11 +415,12 @@ final class PageVisit implements Scenarios.Way {
 
     /** Leaves exactly these entries in a list. */
     private boolean enterList(Tab tab, JsonNode field, JsonNode value) {
-      String name = field.get("entry").asText().toLowerCase();
+      String name = inSentence(field.get("entry").asText());
       Tab.Thing list = list(tab, field);
       expect(list != null, "there is no list " + field.get("label").asText());
       for (int more = value.size() - entries(list, field).size(); more != 0; more += more > 0 ? -1 : 1) {
-        String way = more > 0 ? "Add " + name : "Remove " + name + " " + entries(list, field).size();
+        String way = more > 0 ? word("Add {entry}", "entry", name)
+            : word("Remove {entry} {number}", "entry", name, "number", entries(list, field).size());
         Tab.Thing pressed = list.find(way, PRESSED);
         expect(pressed != null, "there is no button " + way);
         pressed.click();
@@ -415,13 +441,13 @@ final class PageVisit implements Scenarios.Way {
       return labelled(part(tab), "", field, "group");
     }
 
-    private static List<Tab.Thing> entries(Tab.Thing list, JsonNode field) {
-      return list.all("group").stream().filter(one -> one.name().matches(Pattern.quote(field.get("entry").asText()) + " \\d+")).toList();
+    private List<Tab.Thing> entries(Tab.Thing list, JsonNode field) {
+      return list.all("group").stream().filter(one -> entryWords(field).matcher(one.name()).matches()).toList();
     }
 
     /** What a person reads for a value where there is a choice. */
     private String wordOf(JsonNode field, JsonNode value) {
-      if (value.isBoolean()) return value.asBoolean() ? "Yes" : "No";
+      if (value.isBoolean()) return value.asBoolean() ? word("Yes") : word("No");
       JsonNode item = entered.get(names.get(value.asText()));
       return field.has("from") && item != null ? item.path(field.path("show").asText()).asText(value.asText()) : value.asText();
     }
@@ -507,7 +533,7 @@ final class PageVisit implements Scenarios.Way {
       return control.is("invalid") && !control.description().replace(field.path("schema").path("description").asText(), "").isBlank();
     }
 
-    private static boolean refused(Tab tab, Step step, JsonNode fields) {
+    private boolean refused(Tab tab, Step step, JsonNode fields) {
       if (step.refused() == 0) return false;
       if (step.property() != null) {
         JsonNode field = named(fields, step.property());
@@ -520,13 +546,13 @@ final class PageVisit implements Scenarios.Way {
       } else {
         until(() -> !reasons(tab).isEmpty() || part(tab).all(FIELDS).stream().anyMatch(one -> one.is("invalid") && !one.description().isBlank()) ? true : null,
             "the page shows no reason");
-        expect(step.refused() != 412 || part(tab).all(PRESSED).stream().anyMatch(one -> one.name().equals("Load the latest state")), "the page does not offer the latest state");
+        expect(step.refused() != 412 || part(tab).all(PRESSED).stream().anyMatch(one -> one.name().equals(word("Load the latest state"))), "the page does not offer the latest state");
       }
       return true;
     }
 
     /** The field that a refusal is about, also in an entry of a list. */
-    private static Tab.Thing place(Tab tab, Step step, JsonNode field) {
+    private Tab.Thing place(Tab tab, Step step, JsonNode field) {
       if (!field.has("fields")) return control(tab, field);
       Tab.Thing list = list(tab, field);
       String[] way = step.place() == null ? new String[0] : step.place().split("/");
@@ -613,7 +639,7 @@ final class PageVisit implements Scenarios.Way {
         String item = expected.get("item").asText();
         return shown.equals(ids.get(item)) || field.has("show") && shown.equals(entered.get(item).path(field.get("show").asText()).asText());
       }
-      if (expected.isBoolean()) return List.of(expected.asText(), expected.asBoolean() ? "Yes" : "No").contains(shown);
+      if (expected.isBoolean()) return List.of(expected.asText(), expected.asBoolean() ? word("Yes") : word("No")).contains(shown);
       try {
         return expected.isNumber() ? new BigDecimal(shown).compareTo(expected.decimalValue()) == 0 : shown.equals(expected.asText());
       } catch (NumberFormatException e) {

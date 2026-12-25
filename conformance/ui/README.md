@@ -6,7 +6,7 @@ The browser files of the page lie once, in [`ui/`](../../ui/), and both builds s
 
 ## What a case holds
 
-`cases.json` holds the cases written by hand; `generated.json` holds 300 cases that `ui_cases.py` writes from the seed `20261225`, and `layout.json` 200 cases of sections, tones and conditions of display that `layout_cases.py` writes from the same seed.
+`cases.json` holds the cases written by hand; `generated.json` holds 300 cases that `ui_cases.py` writes from the seed `20261225`, `layout.json` 200 cases of sections, tones and conditions of display that `layout_cases.py` writes from the same seed, and `words.json` 100 cases of languages and words that `words_cases.py` writes from it too.
 A case names in `input`:
 
 - `weave`, a weave file of the repository, whose folder the case copies;
@@ -52,6 +52,8 @@ Each of these was decided once; both builds now answer it alike, and a case hold
 - A section, a tone or a condition of display whose form the schema refuses is left out of the view and judged no further; the schema's words name it.
 - A field stands in one section only. The id has no field, so a section that names it is refused like an unknown name.
 - Only a property whose schema holds `enum` has tones or is the other field of `when`, and only a text among its values counts. A `when` stands only at a field of an item, not in an entry of a list or an input of an action.
+- A word names only the `{name}` that its English words put in, as `[a-z]+` writes a name; any other is a problem, and the word goes into the view all the same. A word whose form the schema refuses is left out.
+- The labels of a search, `Search` and `Sort by`, are words of the page, which the application puts into the view in the words of `ui.yaml`.
 
 ## What the cases do not claim
 

@@ -1,4 +1,4 @@
 {
-  "files" : [ "/ui/", "/ui/app.json", "/ui/fields.js", "/ui/layout.js", "/ui/person.json", "/ui/ui.css", "/ui/ui.js" ],
+  "files" : [ "/ui/", "/ui/app.json", "/ui/fields.js", "/ui/layout.js", "/ui/person.json", "/ui/ui.css", "/ui/ui.js", "/ui/words.js" ],
   "problems" : [ "ui: $.pages./claims.fields.status: has a missing property 'from' which is dependent required because 'show' is present", "ui: $.pages./claims: property 'colour' is not defined in the schema and the schema does not allow additional properties", "ui: pages: the contract has no resource /invoices", "ui: /claims: fields: the contract has no property 'txt'", "ui: /claims: fields: text: from: the contract has no resource /suppliers", "ui: /claims: fields: note: show: /customers has no property 'fullName'", "ui: /claims: list: the contract has no property 'state'", "ui: /claims: actions: the contract has no action 'cancel'", "ui: /claims: actions: decline: fields: the contract has no property 'note'", "ui: /claims: actions: reopen: fields: the contract has no input 'note'", "ui: /articles: fields: available: from: an id is a text, this property is not" ]
 }

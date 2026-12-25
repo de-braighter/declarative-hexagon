@@ -1,11 +1,63 @@
 # yaml-language-server: $schema=../../schema/ui.schema.json
-title: Orders
+title: Bestellungen
+language: de-CH
+words:
+  Id: Nummer
+  New: Neu
+  "New: {item}": "Neu: {item}"
+  Open: Öffnen
+  Save: Speichern
+  Saved: Gespeichert
+  Cancel: Abbrechen
+  Delete: Löschen
+  Deleted: Gelöscht
+  "Delete this {item}?": "{item} löschen?"
+  "{action}: done": "{action}: erledigt"
+  Search: Suchen
+  "Search {field}": "{field} suchen"
+  Sort by: Sortieren nach
+  Nothing found.: Nichts gefunden.
+  Nothing here yet.: Noch nichts da.
+  Previous: Zurück
+  Next: Weiter
+  "{from} to {to}": "{from} bis {to}"
+  "{from} to {to} of {total}": "{from} bis {to} von {total}"
+  Back: Zurück
+  Back to the list: Zurück zur Liste
+  Open another one: Eine andere öffnen
+  Sign in: Anmelden
+  Sign in first: Bitte zuerst anmelden
+  Sign out: Abmelden
+  "There is nothing here for {name}": "Hier gibt es nichts für {name}"
+  "Yes": Ja
+  "No": Nein
+  All: Alle
+  Choose: Wählen
+  Show more: Mehr zeigen
+  optional: freiwillig
+  "Add {entry}": "{entry} hinzufügen"
+  "{entry} {number}": "{entry} {number}"
+  "Remove {entry} {number}": "{entry} {number} entfernen"
+  is required: fehlt
+  is not complete: ist nicht vollständig
+  Load the latest state: Neuesten Stand laden
+  The application cannot be reached: Die Anwendung ist nicht erreichbar
+  "The application answered {status}": "Die Anwendung antwortete {status}"
 pages:
   /orders:
+    title: Bestellungen
+    item: Bestellung
     list: [customer, total, currency, status]
     sections:
-      - { title: Order, fields: [customer, deliveryType, feeConfirmed, currency, total, status, rejectionReason] }
+      - { title: Angaben, fields: [customer, deliveryType, feeConfirmed, currency, total, status, rejectionReason] }
     fields:
+      customer: { label: Kunde }
+      deliveryType: { label: Lieferung }
+      feeConfirmed: { label: Expresszuschlag bestätigt, when: { deliveryType: [EXPRESS] } }
+      currency: { label: Währung }
+      lines: { label: Positionen, entry: Position, fields: { sku: { label: Artikel }, quantity: { label: Menge }, unitPrice: { label: Stückpreis } } }
+      total: { label: Summe }
       status: { tones: { SUBMITTED: info, REJECTED: danger } }
-      feeConfirmed: { label: Express fee confirmed, when: { deliveryType: [EXPRESS] } }
-      lines: { fields: { sku: { label: Article } } }
+      rejectionReason: { label: Ablehnungsgrund }
+    actions:
+      reject: { label: Ablehnen, fields: { reason: { label: Grund } } }

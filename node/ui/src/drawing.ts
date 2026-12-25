@@ -4,6 +4,8 @@ import type { Declarations, Json, Resource } from "@de-braighter/hexagon-core";
 export interface Drawing {
   readonly declarations: Declarations;
   readonly problems: string[];
+  /** The page's own words that ui.yaml names, if it names any. */
+  readonly words?: Json;
 }
 
 /** The resource at a path, if the contract offers it over HTTP; a page can show no other. */
