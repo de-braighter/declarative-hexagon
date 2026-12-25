@@ -54,3 +54,21 @@ describe("startArgumentsOf", () => {
     assert.match(String(startArgumentsOf(["--weave", WEAVE, "--colour", "red"])), /Usage/);
   });
 });
+
+describe("startArgumentsOf with code", () => {
+  it("takes the module of the application's handwritten code", () => {
+    assert.deepEqual(startArgumentsOf(["--weave", WEAVE, "--code", WEAVE]), {
+      weave: WEAVE,
+      port: 0,
+      broker: "memory",
+      code: WEAVE,
+    });
+  });
+
+  it("answers a module of code that does not exist with a text", () => {
+    assert.match(
+      String(startArgumentsOf(["--weave", WEAVE, "--code", "missing.ts"])),
+      /The code missing.ts is no file/,
+    );
+  });
+});

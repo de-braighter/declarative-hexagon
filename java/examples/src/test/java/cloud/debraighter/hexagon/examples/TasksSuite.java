@@ -38,15 +38,18 @@ abstract class TasksSuite {
 
   /** The hook that lets two callers meet. */
   static Aspect meeting() {
-    return registry -> registry.hook("meet", Object.class, Object.class, call -> {
-      CyclicBarrier here = meeting;
-      if (here == null) return;
-      try {
-        here.await(20, TimeUnit.SECONDS);
-      } catch (Exception missed) {
-        throw new IllegalStateException(missed);
-      }
-    });
+    return registry -> registry.hook("meet", Object.class, Object.class, call -> meet());
+  }
+
+  /** Waits for the other caller while a meeting is set; does nothing otherwise. */
+  static void meet() {
+    CyclicBarrier here = meeting;
+    if (here == null) return;
+    try {
+      here.await(20, TimeUnit.SECONDS);
+    } catch (Exception missed) {
+      throw new IllegalStateException(missed);
+    }
   }
 
   @BeforeAll

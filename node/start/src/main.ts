@@ -4,6 +4,7 @@ import { memoryBrokerOf, stdioBrokerOf } from "@de-braighter/hexagon-messages";
 import { addressOf, endpointOf, startHttpServer } from "@de-braighter/hexagon-rest";
 import { DatabaseKind, databaseOf } from "@de-braighter/hexagon-sql";
 import { BrokerChoice, startArgumentsOf } from "./arguments.ts";
+import { codeOf } from "./code.ts";
 import { servedApplicationOf } from "./weave.ts";
 
 /** The line a launcher waits for: it reads the address after the word. */
@@ -36,6 +37,7 @@ const application = await (async () => {
       stdioBroker ?? memoryBrokerOf(),
       database,
       says,
+      await codeOf(argumentsOrProblem.code),
     );
   } catch (error) {
     says(error instanceof Error ? error.message : String(error));

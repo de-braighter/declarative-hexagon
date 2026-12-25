@@ -5,7 +5,7 @@ import {
   type ReadApplication,
   type Resource,
 } from "@de-braighter/hexagon-core";
-import { isRuleCheck, memoryStoreOf, type Part, type Store, useCasesOf } from "@de-braighter/hexagon-flow";
+import { memoryStoreOf, type Part, type Store, useCasesOf } from "@de-braighter/hexagon-flow";
 import { type Broker, type Messaging, receiveMessages, sendingOf } from "@de-braighter/hexagon-messages";
 import { checkOf, Judged, restDelegateOf, type Served } from "@de-braighter/hexagon-rest";
 import { compileRules } from "@de-braighter/hexagon-rules";
@@ -16,6 +16,8 @@ import {
   prepareOwnTables,
   sqlStoreOf,
 } from "@de-braighter/hexagon-sql";
+import { type Code, NO_CODE } from "./code.ts";
+import { hookRefusalsOf } from "./hook-problems.ts";
 import { formatRefusalsOf, nestedRefusalsOf, startProblemsOf } from "./start-problems.ts";
 
 /** The resources of the weave file that this build serves over HTTP, by path, and what ends it. */
@@ -28,7 +30,7 @@ export interface ServedApplication {
 type StoreOf = (resource: Resource) => Store;
 
 /**
- * The resources of a weave file, each with its parts: REST, messages, the use cases of CRUD and a store in memory.
+ * The resources of a weave file, each with its parts: REST, messages, the use cases with their hooks, and a store.
  * Raises the problems of the files, and refuses what this build cannot serve yet, so nobody takes it for the whole.
  */
 export const servedApplicationOf = async (
@@ -36,11 +38,12 @@ export const servedApplicationOf = async (
   broker: Broker,
   database: Database,
   says: (line: string) => void,
+  code: Code = NO_CODE,
 ): Promise<ServedApplication> => {
   describe(weaveFile, compileRules);
   const application = applicationOf(weaveFile, "", [], compileRules);
   const resources = [...application.declarations.resources.values()];
-  const problems = startProblemsOf(resources);
+  const problems = startProblemsOf(resources, code.hooksByName);
   raise(weaveFile, problems.length > 0 ? problems : columnTypeProblemsOf(resources));
   const refusals = refusalsOf(application);
   if (refusals.length > 0) {
@@ -57,7 +60,7 @@ export const servedApplicationOf = async (
     schemaCheckOf: (schema) => checkOf(schema, Judged.body),
   };
   for (const resource of application.declarations.resources.values()) {
-    const useCases = servedUseCasesOf(resource, stores.storeOf(resource), messaging);
+    const useCases = servedUseCasesOf(resource, stores.storeOf(resource), messaging, code);
     receiveMessages(resource, useCases, messaging);
     if (resource.http) {
       servedByPath.set(resource.path, { resource, adapter: restDelegateOf(resource, useCases) });
@@ -94,8 +97,8 @@ const storesOf = async (
 };
 
 /** The use cases of CRUD and of the actions over the store, and after them the messages that the resource sends. */
-const servedUseCasesOf = (resource: Resource, kept: Store, messaging: Messaging): Part => {
-  const useCases = useCasesOf(resource, kept);
+const servedUseCasesOf = (resource: Resource, kept: Store, messaging: Messaging, code: Code): Part => {
+  const useCases = useCasesOf(resource, kept, code.hooksByName);
   return resource.send.size === 0 ? useCases : sendingOf(resource, useCases, messaging);
 };
 
@@ -112,18 +115,6 @@ const resourceRefusalsOf = (resource: Resource): readonly string[] => [
   ...nestedRefusalsOf(resource),
   ...formatRefusalsOf(resource),
 ];
-
-/**
- * The hooks that this build does not run yet: handwritten code, and a rule anywhere but before a create or an
- * update in the use case, or one that reads the stored item, gives outputs or records its decisions.
- */
-const hookRefusalsOf = (resource: Resource): readonly string[] =>
-  [...resource.hookNames]
-    .filter(
-      ([key, name]) =>
-        !isRuleCheck(resource, key, name) || resource.ruleBindings.get(name)?.isArchived === true,
-    )
-    .map(([key, name]) => `${resource.path}: the hook '${name}' at ${key}`);
 
 const isDefault = (resource: Resource): boolean =>
   resource.parts.driving === DefaultPart.driving &&

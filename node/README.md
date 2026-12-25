@@ -1,7 +1,7 @@
 # Declarative Hexagon in Node.js
 
 The Node.js implementation of the same idea, with the same contracts, weave files and cases as [Java](../java).
-It grows module by module; the plan names the order. Today it holds the frame; `core`, which reads a weave file and its contracts as Java does; `rules`; `documents`, with `documents-office` and `documents-html`, which write its model as files of Word and Excel and as a static page; `flow`, which carries a call through CRUD and the actions of a resource to a store, and asks a rule before a write; `rest`, which speaks HTTP as Java does; `messages`, which receives and sends the messages of the AsyncAPI contract through a broker; `sql`, which keeps the data in PostgreSQL in the tables that Java makes; and `start`, which serves the resources of a weave file without handwritten hooks or parts. A rule runs where a hook names it before a create or an update; a rule on an action, one that reads the stored item, gives outputs or records its decisions is refused at the start, until `flow` asks it as Java does.
+It grows module by module; the plan names the order. Today it holds the frame; `core`, which reads a weave file and its contracts as Java does; `rules`; `documents`, with `documents-office` and `documents-html`, which write its model as files of Word and Excel and as a static page; `flow`, which carries a call through CRUD and the actions of a resource to a store, and asks a rule before a write; `rest`, which speaks HTTP as Java does; `messages`, which receives and sends the messages of the AsyncAPI contract through a broker; `sql`, which keeps the data in PostgreSQL in the tables that Java makes; and `start`, which serves the resources of a weave file with the handwritten hooks of a module, but without parts of its own. A hook runs before and after the work of the use case and of the store, in the order Java runs it; a hook of the driving adapter and the query hook are refused at the start. A rule runs where a hook names it before a create or an update; a rule on an action, one that reads the stored item, gives outputs or records its decisions is refused at the start, until `flow` asks it as Java does.
 
 You need Node.js 24.
 
@@ -13,6 +13,8 @@ npm test
 node start/src/main.ts --weave ../example/masterdata/catalog/weave.yaml --port 8080
 # --broker stdio joins the broker of a test that started the process, see conformance/messages
 # DATABASE_URL=jdbc:postgresql://host/name keeps the data in PostgreSQL, see conformance/sql
+# --code shop.ts loads the handwritten hooks that the module exports as `hooks`, by the names the weave file uses;
+# a hook gets the call and tools, whose problemOf(status, detail) ends the call with that status
 ```
 
 ## One package per aspect

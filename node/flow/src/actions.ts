@@ -1,6 +1,7 @@
 import {
   type Action,
   type JsonObject,
+  Layer,
   memberOf,
   Operations,
   objectOfMembers,
@@ -10,6 +11,7 @@ import {
 } from "@de-braighter/hexagon-core";
 import { callOf, checkBeforeWrite, type IdCall, type ItemCall } from "./call.ts";
 import { withExactMember, withoutMember } from "./exact-member.ts";
+import { type Hooks, NO_HOOKS } from "./hooks.ts";
 import type { Store } from "./part.ts";
 import { conflictProblemOf, notFoundProblemOf } from "./problem.ts";
 import { pinRevision, storedOf } from "./stored.ts";
@@ -19,7 +21,7 @@ import { pinRevision, storedOf } from "./stored.ts";
  * the next state, takes over what the caller gives, and writes it only if nobody has changed it in between.
  */
 export const actionUseCaseOf =
-  (resource: Resource, driven: Store) =>
+  (resource: Resource, driven: Store, hooks: Hooks = NO_HOOKS) =>
   async (call: IdCall): Promise<void> => {
     const name = segmentOf(call.operation);
     const action = resource.actions.get(name);
@@ -28,6 +30,7 @@ export const actionUseCaseOf =
       throw new Error(`${resource.path}: the action '${name}' has no entry under actions`);
     }
     await pinRevision(driven, call, call.input);
+    await hooks.run(Layer.usecase, true, call);
     const item = await storedOf(driven, call.input);
     const state = textAt(item, resource.state);
     if (!action.from.includes(state)) {
@@ -47,6 +50,7 @@ export const actionUseCaseOf =
       throw notFoundProblemOf(call.input);
     }
     call.output = update.input;
+    await hooks.run(Layer.usecase, false, call);
   };
 
 /** What the write builds on: every property of the contract as it was read, null where it had no value, so that the write builds on it. */

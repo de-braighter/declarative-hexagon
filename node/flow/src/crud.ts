@@ -1,65 +1,74 @@
 import {
   type Json,
   type JsonObject,
+  Layer,
   memberOf,
   objectOfMembers,
   type Resource,
   textAt,
 } from "@de-braighter/hexagon-core";
-import { checkBeforeWrite, type IdCall, type ItemCall, type ListCall } from "./call.ts";
+import { type Call, checkBeforeWrite, type IdCall, type ItemCall, type ListCall } from "./call.ts";
 import { withExactMember } from "./exact-member.ts";
+import { type Hooks, NO_HOOKS } from "./hooks.ts";
 import type { Part, Store } from "./part.ts";
 import { notFoundProblemOf } from "./problem.ts";
 import { pinRevision, storedOf } from "./stored.ts";
 
-/** What the use cases ask before they write a proposal: the hooks of the weave file, such as a rule. */
-export interface WriteChecks {
-  readonly create: (call: ItemCall) => void;
-  readonly update: (call: ItemCall) => void;
-}
-
-const NO_CHECKS: WriteChecks = { create: () => undefined, update: () => undefined };
-
 /**
  * The use cases of CRUD for a resource: they give a new item its id and its first state, and keep what is
- * read-only. The checks come where Java's hooks before the use case come: after the revision is pinned, before
- * anything is read or changed.
+ * read-only. The hooks of the use case come where Java's come: after the revision is pinned, before anything is
+ * read or changed, and after the work.
  */
-export const crudOf = (resource: Resource, driven: Store, checks: WriteChecks = NO_CHECKS): Part => {
+export const crudOf = (resource: Resource, driven: Store, hooks: Hooks = NO_HOOKS): Part => {
+  const runWithHooks = async (call: Call<unknown, unknown>, work: () => Promise<void>): Promise<void> => {
+    await hooks.run(Layer.usecase, true, call);
+    await work();
+    await hooks.run(Layer.usecase, false, call);
+  };
   return {
-    list: (call: ListCall) => driven.list(call),
-    create: async (call: ItemCall) => {
-      checks.create(call);
-      call.input = withFirstState(resource, withId(call.input));
-      checkBeforeWrite(call, call.input);
-      await driven.create(call);
-    },
-    read: async (call: IdCall) => {
-      await driven.read(call);
-      if (call.output === undefined) {
-        throw notFoundProblemOf(call.input);
-      }
-    },
+    list: (call: ListCall) => runWithHooks(call, () => driven.list(call)),
+    create: (call: ItemCall) => runWithHooks(call, () => createItem(resource, driven, call)),
+    read: (call: IdCall) => runWithHooks(call, () => readItem(driven, call)),
     update: async (call: ItemCall) => {
-      const id = textAt(call.input, "id");
-      await pinRevision(driven, call, id);
-      checks.update(call);
-      const stored = await storedOf(driven, id);
-      keepReadOnly(resource, call, stored);
-      checkBeforeWrite(call, call.input);
-      await driven.update(call);
-      if (call.output === undefined) {
-        throw notFoundProblemOf(id);
-      }
+      await pinRevision(driven, call, textAt(call.input, "id"));
+      await runWithHooks(call, () => updateItem(resource, driven, call));
     },
     delete: async (call: IdCall) => {
       await pinRevision(driven, call, call.input);
-      const stored = await storedOf(driven, call.input);
-      checkBeforeWrite(call, stored);
-      await driven.delete(call);
-      call.output = stored;
+      await runWithHooks(call, () => deleteItem(driven, call));
     },
   };
+};
+
+const createItem = async (resource: Resource, driven: Store, call: ItemCall): Promise<void> => {
+  call.input = withFirstState(resource, withId(call.input));
+  checkBeforeWrite(call, call.input);
+  await driven.create(call);
+};
+
+const readItem = async (driven: Store, call: IdCall): Promise<void> => {
+  await driven.read(call);
+  if (call.output === undefined) {
+    throw notFoundProblemOf(call.input);
+  }
+};
+
+const updateItem = async (resource: Resource, driven: Store, call: ItemCall): Promise<void> => {
+  const id = textAt(call.input, "id");
+  const stored = await storedOf(driven, id);
+  keepReadOnly(resource, call, stored);
+  checkBeforeWrite(call, call.input);
+  await driven.update(call);
+  if (call.output === undefined) {
+    throw notFoundProblemOf(id);
+  }
+};
+
+const deleteItem = async (driven: Store, call: IdCall): Promise<void> => {
+  const stored = await storedOf(driven, call.input);
+  checkBeforeWrite(call, stored);
+  await driven.delete(call);
+  call.output = stored;
 };
 
 /** A driving adapter may bring the id along, as a message does. Otherwise the item gets a new one. */
