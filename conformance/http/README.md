@@ -38,6 +38,10 @@ The fixture `fixtures/formats/` names one property per format of a string; `form
 - No check of a format takes time that grows faster than its text, and none recurses per sign. networknt's patterns for `style`, `utc-millisec` and the split of an email at its `@` took time that grows with the square of a text, about 10 seconds for 50,000 signs in Java. Those for `hostname`, `json-pointer`, `relative-json-pointer`, `uri-template` and `color` overflowed Java's stack from about 1,600 signs, so the request got no answer. Both builds judge these by scans instead. `LinearFormatsTest` and the tests of `node/rest` compare each scan with its pattern on every short text, and the probes of 5,000 signs here judge in both.
 
 - The invented persons of `--persons` are read alike: each line names a person and a list of texts. A text alone, a boolean such as `yes`, a number, an alias, a list in a list or an empty file stops the start with one message in both builds, and a file that is no YAML, or names a person twice, with another. Before, Java took `Lea: [1]` as the role 1 and `Lea:` as a person without a list.
+- A YAML file is read up to the end of its first document, as Jackson reads one tree and stops, so what follows a `---` is never read, even where it is broken. A key that is a list or a mapping makes the file unreadable in both builds.
+- With a sign-in, the problems of the sign-in, such as a resource on its path, are named only once the weave file and its contract read without a problem of their own, as in Java.
+- An Origin that `java.net.URI` refuses, such as `http://host/a b`, names no site, so a change with a cookie is refused, in Node.js too.
+- A sign that stands alone of a pair of UTF-16 is written as `?` in the page where somebody chooses who to be, as Java's encoder of UTF-8 writes it.
 - The roles of a person keep the order of the file in the page where somebody chooses who to be. Before, Java ordered them by their hashes.
 
 ## What the cases leave out

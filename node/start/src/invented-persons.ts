@@ -19,8 +19,9 @@ const KEY_BYTES = 16;
 const NAME_BYTES = 4;
 /** What a proxy adds. Behind one, the address of this machine no longer keeps strangers out. */
 const PROXY_HEADERS: ReadonlySet<string> = new Set(["forwarded", "via", "x-real-ip"]);
-const FORWARDED = "x-forwarded-";
-const Method = { get: "GET", post: "POST" } as const;
+const FORWARDED_PREFIX = "x-forwarded-";
+/** The methods of the sign-in; RequestMethod of the endpoint holds only those that change nothing. */
+const SignInMethod = { get: "GET", post: "POST" } as const;
 
 /** The invented persons, with the address where to begin: whoever knows it may choose a person. */
 export interface InventedPersons {
@@ -69,10 +70,10 @@ const chosenOf = (persons: Persons, request: Request): string | undefined => {
 
 const personOf = (persons: Persons, request: Request): Person | undefined => {
   refuseProxies(request);
-  return personNamed(persons, chosenOf(persons, request));
+  return personOfName(persons, chosenOf(persons, request));
 };
 
-const personNamed = (persons: Persons, name: string | undefined): Person | undefined => {
+const personOfName = (persons: Persons, name: string | undefined): Person | undefined => {
   const roles = name === undefined ? undefined : persons.rolesByName.get(name);
   if (name === undefined || roles === undefined) {
     return undefined;
@@ -82,20 +83,23 @@ const personNamed = (persons: Persons, name: string | undefined): Person | undef
 
 const answerOf = (persons: Persons, request: Request): SignInAnswer => {
   refuseProxies(request);
-  const isPost = request.method === Method.post;
+  const isPost = request.method === SignInMethod.post;
   if (request.path === SignInPath.out) {
     if (!isPost) {
-      return { status: HttpStatus.methodNotAllowed, headers: { Allow: Method.post } };
+      return { status: HttpStatus.methodNotAllowed, headers: { Allow: SignInMethod.post } };
     }
-    return leave(
+    return cookieAnswerOf(
       persons,
       HttpStatus.noContent,
       START_PAGE,
       chosenOf(persons, request) === undefined ? "" : persons.key,
     );
   }
-  if (!isPost && request.method !== Method.get) {
-    return { status: HttpStatus.methodNotAllowed, headers: { Allow: `${Method.get}, ${Method.post}` } };
+  if (!isPost && request.method !== SignInMethod.get) {
+    return {
+      status: HttpStatus.methodNotAllowed,
+      headers: { Allow: `${SignInMethod.get}, ${SignInMethod.post}` },
+    };
   }
   return answerAtTheStart(persons, request, isPost);
 };
@@ -111,7 +115,7 @@ const answerAtTheStart = (persons: Persons, request: Request, isPost: boolean): 
   // The key leaves the address, so that it does not stay in the history of the browser.
   if (!isPost && parameterOf(request, "key") !== undefined) {
     const value = chosen === undefined ? persons.key : `${persons.key}.${chosen}`;
-    return leave(
+    return cookieAnswerOf(
       persons,
       HttpStatus.seeOther,
       `${SignInPath.in}?back=${formEncodedOf(backOf(request))}`,
@@ -125,10 +129,10 @@ const answerAtTheStart = (persons: Persons, request: Request, isPost: boolean): 
   if (name === undefined || !persons.rolesByName.has(name)) {
     throw invalidProblemOf("There is no such person");
   }
-  return leave(persons, HttpStatus.seeOther, backOf(request), `${persons.key}.${name}`);
+  return cookieAnswerOf(persons, HttpStatus.seeOther, backOf(request), `${persons.key}.${name}`);
 };
 
-const leave = (persons: Persons, status: number, to: string, value: string): SignInAnswer => ({
+const cookieAnswerOf = (persons: Persons, status: number, to: string, value: string): SignInAnswer => ({
   status,
   headers: {
     Location: to,
@@ -136,7 +140,7 @@ const leave = (persons: Persons, status: number, to: string, value: string): Sig
   },
 });
 
-const isProxyHeader = (name: string): boolean => PROXY_HEADERS.has(name) || name.startsWith(FORWARDED);
+const isProxyHeader = (name: string): boolean => PROXY_HEADERS.has(name) || name.startsWith(FORWARDED_PREFIX);
 
 const refuseProxies = (request: Request): void => {
   if ([...request.headers.keys()].some(isProxyHeader)) {

@@ -51,4 +51,48 @@
     "Content-Type" : "application/problem+json"
   },
   "body" : "{\"status\":404,\"detail\":\"No resource at /sign-in/more\"}"
+}, {
+  "status" : 401,
+  "headers" : {
+    "WWW-Authenticate" : "Session",
+    "Content-Type" : "application/problem+json"
+  },
+  "body" : "{\"status\":401,\"detail\":\"Sign in first\"}"
+}, {
+  "status" : 403,
+  "headers" : {
+    "Content-Type" : "application/problem+json"
+  },
+  "body" : "{\"status\":403,\"detail\":\"Only a page of this application may change something here\"}"
+}, {
+  "status" : 403,
+  "headers" : {
+    "Content-Type" : "application/problem+json"
+  },
+  "body" : "{\"status\":403,\"detail\":\"Only a page of this application may change something here\"}"
+}, {
+  "status" : 403,
+  "headers" : {
+    "Content-Type" : "application/problem+json"
+  },
+  "body" : "{\"status\":403,\"detail\":\"Only a page of this application may change something here\"}"
+}, {
+  "status" : 403,
+  "headers" : {
+    "Content-Type" : "application/problem+json"
+  },
+  "body" : "{\"status\":403,\"detail\":\"Only a page of this application may change something here\"}"
+}, {
+  "status" : 401,
+  "headers" : {
+    "WWW-Authenticate" : "Session",
+    "Content-Type" : "application/problem+json"
+  },
+  "body" : "{\"status\":401,\"detail\":\"Sign in first\"}"
+}, {
+  "status" : 403,
+  "headers" : {
+    "Content-Type" : "application/problem+json"
+  },
+  "body" : "{\"status\":403,\"detail\":\"Only a page of this application may change something here\"}"
 } ]

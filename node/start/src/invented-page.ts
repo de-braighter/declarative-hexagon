@@ -1,7 +1,9 @@
+import { HttpStatus } from "@de-braighter/hexagon-flow";
 import { formEncodedOf, type SignInAnswer, SignInPath } from "@de-braighter/hexagon-rest";
 import type { RolesByName } from "./persons-file.ts";
 
-const HTML_OK = 200;
+/** Half of a pair of UTF-16 that stands alone, which Java writes as a question mark when it encodes UTF-8. */
+const LONE_SURROGATE = /[\uD800-\uDBFF](?![\uDC00-\uDFFF])|(?<![\uD800-\uDBFF])[\uDC00-\uDFFF]/g;
 
 /** A text inside HTML, as Java's InventedPersons writes it. */
 const htmlTextOf = (raw: string): string =>
@@ -13,7 +15,7 @@ const buttonOf = (back: string, [name, roles]: readonly [string, ReadonlySet<str
 
 /** The page where somebody chooses who to be, the same as Java's. */
 export const choicePageOf = (rolesByName: RolesByName, back: string): SignInAnswer => ({
-  status: HTML_OK,
+  status: HttpStatus.ok,
   headers: {
     "Cache-Control": "no-store",
     "Content-Security-Policy":
@@ -27,5 +29,5 @@ export const choicePageOf = (rolesByName: RolesByName, back: string): SignInAnsw
 <h1>Who are you?</h1>
 <p>These persons are invented, to try the application. There is no password.</p>
 ${[...rolesByName].map((person) => buttonOf(back, person)).join("")}</html>
-`,
+`.replace(LONE_SURROGATE, "?"),
 });

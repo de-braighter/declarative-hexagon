@@ -1,0 +1,11 @@
+# yaml-language-server: $schema=../../schema/weave.schema.json
+openapi: openapi.yaml
+
+resources:
+  /expenses:
+    state: status
+    actions:
+      approve: { from: open, to: approved }
+      pay: { from: approved, to: paid }
+  /sign-in: {}
+  /nothere: {}

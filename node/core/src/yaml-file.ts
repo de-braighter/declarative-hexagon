@@ -1,5 +1,5 @@
 import { readFileSync } from "node:fs";
-import { type Document, isAlias, isMap, isScalar, isSeq, type Node, parseDocument, visit } from "yaml";
+import { Document, isAlias, isMap, isScalar, isSeq, type Node, parseAllDocuments, visit } from "yaml";
 import { bigDecimalTextOf, doubleTextOf } from "./decimal-text.ts";
 import { noteIntegerText } from "./integer-texts.ts";
 import type { Json, JsonObject } from "./json.ts";
@@ -40,11 +40,7 @@ export const yamlOf = (file: string, reading: Reading = CONTRACT): Json => {
 };
 
 export const yamlOfText = (text: string, file: string, reading: Reading = CONTRACT): Json => {
-  const document = parseDocument(text, {
-    schema: "failsafe",
-    uniqueKeys: reading.isStrict,
-    prettyErrors: false,
-  });
+  const document = firstDocumentOf(text, reading);
   if (document.errors.length > 0) {
     throw new Unreadable(`${file}: ${document.errors.map((error) => error.message).join("; ")}`);
   }
@@ -56,6 +52,17 @@ export const yamlOfText = (text: string, file: string, reading: Reading = CONTRA
     }
     throw error;
   }
+};
+
+/** The first document of the text: Jackson reads one tree and stops after it, so what follows is never read. */
+const firstDocumentOf = (text: string, reading: Reading): Document => {
+  const documents = parseAllDocuments(text, {
+    schema: "failsafe",
+    uniqueKeys: reading.isStrict,
+    prettyErrors: false,
+  });
+  const [first] = Array.isArray(documents) ? documents : [];
+  return first ?? new Document(null, { schema: "failsafe" });
 };
 
 interface Walk {
@@ -165,6 +172,10 @@ const nameOf = (walk: Walk, key: unknown): string => {
   if (walk.reading.expandsAliases && hasAliases(walk.document)) {
     const value = jsonOf(walk, key);
     return decimalTextOf(walk, key) ?? (value === null ? "null" : String(value));
+  }
+  if (isMap(key) || isSeq(key)) {
+    // Jackson names a member by a text, so it refuses a key that is a list or a mapping.
+    throw new UnreadableScalar("a key must be a single value, not a list or a mapping");
   }
   return isScalar(key) ? String(key.value) : String(jsonOf(walk, key));
 };

@@ -2,6 +2,7 @@ export { actionUseCaseOf } from "./actions.ts";
 export {
   addCheckBeforeWrite,
   type Call,
+  callForPersonOf,
   callOf,
   checkBeforeWrite,
   type IdCall,

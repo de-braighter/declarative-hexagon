@@ -1,7 +1,7 @@
 import { type Json, type Operation, Operations, segmentOf } from "@de-braighter/hexagon-core";
 import {
   type Call,
-  callOf,
+  callForPersonOf,
   type IdCall,
   type ItemCall,
   type ListCall,
@@ -33,7 +33,7 @@ export const invoke = async (
   const { resource, adapter } = route.served;
   // Every call goes out for the person who sends the request, so each part and hook knows who acts.
   const callFor = <Input, Output>(called: Operation, input: Input): Call<Input, Output> =>
-    person === undefined ? callOf(called, input) : { ...callOf<Input, Output>(called, input), person };
+    callForPersonOf(called, input, person);
   const id = route.id ?? "";
   // The header is read only where the contract protects the item, as only there it means anything.
   const expectedTagsOf = (): Tags | undefined =>

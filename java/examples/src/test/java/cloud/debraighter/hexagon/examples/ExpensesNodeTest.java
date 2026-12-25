@@ -14,7 +14,7 @@ import java.util.Map;
  * witness comes from the module of handwritten code in conformance/suites/expenses/: it tells this test over HTTP
  * who acted.
  */
-class ExpensesNodeTest extends ExpensesSuite {
+class ExpensesNodeTest extends InventedPersonsSuite {
   private static final Path CODE = Path.of("../../conformance/suites/expenses/code.ts");
   private static final Path PERSONS = EXPENSES.resolve("persons.yaml");
 

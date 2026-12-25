@@ -1,4 +1,5 @@
 import { HttpStatus, Problem } from "@de-braighter/hexagon-flow";
+import { parsedUriOf } from "./formats/uri-parser.ts";
 import { FetchSite, Header, type Request, RequestMethod } from "./request.ts";
 import type { SignIn } from "./sign-in.ts";
 
@@ -45,8 +46,9 @@ const isOwn = (
     : origin.toLowerCase() === signIn.address.toLowerCase();
 };
 
+/** An origin that java.net.URI refuses names no authority, as Java's URI.create throws for it. */
 const isSameAuthority = (origin: string, host: string | undefined): boolean => {
-  const authority = AUTHORITY.exec(origin)?.[1];
+  const authority = parsedUriOf(origin) === undefined ? undefined : AUTHORITY.exec(origin)?.[1];
   return (
     authority !== undefined &&
     authority !== "" &&

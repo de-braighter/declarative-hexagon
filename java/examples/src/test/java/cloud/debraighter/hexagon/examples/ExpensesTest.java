@@ -30,7 +30,7 @@ import org.junit.jupiter.api.io.TempDir;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.CsvSource;
 
-class ExpensesTest extends ExpensesSuite {
+class ExpensesTest extends InventedPersonsSuite {
   private static final Map<String, Set<String>> PERSONS = Map.of("Sam", Set.of("STAFF"), "Lea", Set.of("LEAD"),
       "Fay", Set.of("FINANCE"), "Kim", Set.of("FINANCE", "LEAD"), "Guest", Set.of());
   private static final InventedPersons INVENTED = new InventedPersons(PERSONS);

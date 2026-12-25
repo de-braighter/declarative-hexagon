@@ -64,8 +64,15 @@ export const innerCallOf = <Input, Output>(
   operation: Operation,
   input: Input,
   outer: Call<unknown, unknown>,
+): Call<Input, Output> => callForPersonOf(operation, input, outer.person);
+
+/** A new call for the person who acts, or for nobody. */
+export const callForPersonOf = <Input, Output>(
+  operation: Operation,
+  input: Input,
+  person: Person | undefined,
 ): Call<Input, Output> =>
-  outer.person === undefined ? callOf(operation, input) : { operation, input, person: outer.person };
+  person === undefined ? callOf(operation, input) : { ...callOf<Input, Output>(operation, input), person };
 
 /** A call of a list. */
 export type ListCall = Call<Query, Page>;

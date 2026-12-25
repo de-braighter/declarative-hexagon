@@ -94,13 +94,12 @@ const checkFile = (
   signInPaths: ReadonlySet<string> | undefined,
 ): void => {
   const resources = [...application.declarations.resources.values()];
+  // As in Java, the sign-in is judged only once the file itself reads without a problem.
+  const signInProblems =
+    application.declarations.problems.length === 0 ? signInProblemsOf(application, signInPaths) : [];
   const problems = [
     ...application.declarations.problems,
-    ...startProblemsOf(
-      resources,
-      hooksOfPart(code, application.name),
-      signInProblemsOf(application, signInPaths),
-    ),
+    ...startProblemsOf(resources, hooksOfPart(code, application.name), signInProblems),
   ];
   raise(application.file, problems.length > 0 ? problems : columnTypeProblemsOf(resources));
   for (const part of application.parts.values()) {

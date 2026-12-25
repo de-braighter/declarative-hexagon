@@ -11,7 +11,7 @@ import {
 /** The roles of each invented person by name, in the order of the file. */
 export type RolesByName = ReadonlyMap<string, ReadonlySet<string>>;
 
-const isRoles = (value: Json): value is readonly string[] =>
+const isListOfRoles = (value: Json): value is readonly string[] =>
   isList(value) && value.every((role) => typeof role === "string");
 
 /**
@@ -21,7 +21,7 @@ const isRoles = (value: Json): value is readonly string[] =>
 export const rolesByNameOf = (file: string): RolesByName => {
   const persons = personsOf(file);
   const lines = isObject(persons) ? membersOf(persons) : [];
-  if (!isObject(persons) || !lines.every(([, roles]) => isRoles(roles))) {
+  if (!isObject(persons) || !lines.every(([, roles]) => isListOfRoles(roles))) {
     throw new Error(`${file}: every line must name a person and a list of roles, such as Lea: [LEAD]`);
   }
   // Each line holds a list of texts, as the check above has found.
