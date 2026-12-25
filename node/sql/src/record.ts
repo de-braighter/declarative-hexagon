@@ -7,20 +7,32 @@ export interface MadeColumn {
   readonly isServed: boolean;
 }
 
+/** The words of one entry that has run, and whether an older version that lacks it has started since (Made.Words). */
+export interface MadeWords {
+  readonly fingerprint: string;
+  readonly words: string;
+  readonly isVisited: boolean;
+}
+
 /**
  * What the application has made in its database, as the database itself records it in the tables of the Java
- * build (Made): the columns by table, what the rows of each table were last checked against, and the entries of
- * the migrations that have run, as name and fingerprint.
+ * build (Made): the columns by table, what the rows of each table were last checked against, the entries of the
+ * migrations that have run, as name and fingerprint, their words by position, and the shapes inside the columns
+ * of lists and objects by table.column.
  */
 export interface Made {
   readonly columnsByTable: ReadonlyMap<string, ReadonlyMap<string, MadeColumn>>;
   readonly checkedByTable: ReadonlyMap<string, string | null>;
   readonly entries: readonly (readonly [string, string])[];
+  readonly wordsByPosition: ReadonlyMap<number, MadeWords>;
+  readonly shapesByPlace: ReadonlyMap<string, string>;
 }
 
 const COLUMNS = '"__hexagon_columns"';
 const TABLES = '"__hexagon_tables"';
 const ENTRIES = '"__hexagon_migrations"';
+const WORDS = '"__hexagon_words"';
+const SHAPES = '"__hexagon_shapes"';
 
 export const makeRecord = async (query: Query): Promise<void> => {
   await query(
@@ -30,6 +42,10 @@ export const makeRecord = async (query: Query): Promise<void> => {
   await query(
     `create table if not exists ${ENTRIES} (position integer primary key, name varchar, fingerprint varchar)`,
   );
+  await query(
+    `create table if not exists ${WORDS} (position integer primary key, fingerprint varchar, words varchar, visited boolean)`,
+  );
+  await query(`create table if not exists ${SHAPES} (place varchar primary key, shape varchar)`);
 };
 
 export const madeOf = async (query: Query): Promise<Made> => {
@@ -46,7 +62,20 @@ export const madeOf = async (query: Query): Promise<Made> => {
   }
   const entryOf = (row: Row): readonly [string, string] => [textAt(row, "name"), textAt(row, "fingerprint")];
   const entries = (await query(`select name, fingerprint from ${ENTRIES} order by position`)).map(entryOf);
-  return { columnsByTable, checkedByTable, entries };
+  const wordsByPosition = new Map<number, MadeWords>();
+  for (const row of await query(`select position, fingerprint, words, visited from ${WORDS}`)) {
+    const words = {
+      fingerprint: textAt(row, "fingerprint"),
+      words: textAt(row, "words"),
+      isVisited: row.visited === true,
+    };
+    wordsByPosition.set(Number(row.position), words);
+  }
+  const shapesByPlace = new Map<string, string>();
+  for (const row of await query(`select place, shape from ${SHAPES}`)) {
+    shapesByPlace.set(textAt(row, "place"), textAt(row, "shape"));
+  }
+  return { columnsByTable, checkedByTable, entries, wordsByPosition, shapesByPlace };
 };
 
 /** A text of the record. Only this application writes it, so anything else means that somebody changed it by hand. */
@@ -61,7 +90,7 @@ const textAt = (row: Row, column: string): string => {
 };
 
 export const writeMade = async (query: Query, made: Made): Promise<void> => {
-  for (const record of [COLUMNS, TABLES, ENTRIES]) {
+  for (const record of [COLUMNS, TABLES, ENTRIES, WORDS, SHAPES]) {
     await query(`delete from ${record}`);
   }
   for (const [table, columns] of made.columnsByTable) {
@@ -72,6 +101,12 @@ export const writeMade = async (query: Query, made: Made): Promise<void> => {
   }
   for (const [position, [name, fingerprint]] of made.entries.entries()) {
     await query(`insert into ${ENTRIES} values ($1, $2, $3)`, [position, name, fingerprint]);
+  }
+  for (const [position, { fingerprint, words, isVisited }] of made.wordsByPosition) {
+    await query(`insert into ${WORDS} values ($1, $2, $3, $4)`, [position, fingerprint, words, isVisited]);
+  }
+  for (const [place, shape] of made.shapesByPlace) {
+    await query(`insert into ${SHAPES} values ($1, $2)`, [place, shape]);
   }
 };
 
@@ -85,6 +120,8 @@ const madeTextOf = (made: Made): unknown => ({
     .map(([table, columns]) => [table, [...columns].sort(byName)]),
   checked: [...made.checkedByTable].sort(byName),
   entries: made.entries,
+  words: [...made.wordsByPosition].sort(([one], [other]) => one - other),
+  shapes: [...made.shapesByPlace].sort(byName),
 });
 
 const byName = (one: readonly [string, unknown], other: readonly [string, unknown]): number =>

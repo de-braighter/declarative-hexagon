@@ -1,0 +1,5 @@
+# yaml-language-server: $schema=../../../../../schema/weave.schema.json
+# The second version: part a fills a country, part b renames the ward, which closes the way back for b.
+parts:
+  a: { use: ../../way-back/v2-fill/weave.yaml, at: /a }
+  b: { use: ../../way-back/v2-rename/weave.yaml, at: /b }

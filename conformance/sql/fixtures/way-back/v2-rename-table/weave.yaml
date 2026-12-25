@@ -1,0 +1,8 @@
+# yaml-language-server: $schema=../../../../../schema/weave.schema.json
+# The table of the patients is called people.
+openapi: openapi.yaml
+migrations: migrations.yaml
+
+resources:
+  /patients: { table: people }
+  /orders: {}

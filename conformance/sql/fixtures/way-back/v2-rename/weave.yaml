@@ -1,0 +1,8 @@
+# yaml-language-server: $schema=../../../../../schema/weave.schema.json
+# The ward is called room.
+openapi: openapi.yaml
+migrations: migrations.yaml
+
+resources:
+  /patients: {}
+  /orders: {}

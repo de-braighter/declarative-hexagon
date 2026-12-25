@@ -1,0 +1,8 @@
+# yaml-language-server: $schema=../../../../../schema/weave.schema.json
+# A status that version 1 does not know.
+openapi: openapi.yaml
+migrations: migrations.yaml
+
+resources:
+  /patients: {}
+  /orders: {}

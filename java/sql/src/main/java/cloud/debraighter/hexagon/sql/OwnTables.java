@@ -80,7 +80,10 @@ public class OwnTables implements Storage {
   public boolean settled(Path migrations, List<Resource> resources) {
     try (Connection connection = dataSource.getConnection()) {
       Sql sql = Sql.on(connection);
-      return Made.exists(sql) && Change.settled(Made.read(sql), new Migrations(migrations).entries(), resources);
+      if (!Made.exists(sql)) return false;
+      Made recorded = Made.read(sql);
+      List<Migrations.Entry> entries = new Migrations(migrations).entries();
+      return Change.settled(recorded, entries, resources) || Visit.isSettled(sql, recorded, entries, resources);
     } catch (SQLException e) {
       throw failed(e);
     }
@@ -140,13 +143,41 @@ public class OwnTables implements Storage {
     Made.makeRecord(sql);
     made = Made.read(sql);
     List<Migrations.Entry> entries = new Migrations(migrations).entries();
+    if (Visit.isVisit(made, entries)) {
+      visit(sql, shared, entries, resources, problems);
+      return;
+    }
     if (Change.settled(made, entries, resources)) return;
     if (shared && !sql.yes("select pg_try_advisory_xact_lock(" + RUNNING + ")")) {
-      problems.add("The contract asks something else of the data, and another instance of the application still runs. Stop it first");
+      problems.add(STILL_RUNS);
     } else {
       new Change(sql, made, resources, problems, said::add).run(entries);
       if (problems.isEmpty()) made = Made.read(sql);
     }
+  }
+
+  private static final String STILL_RUNS =
+      "The contract asks something else of the data, and another instance of the application still runs. Stop it first";
+
+  /** An older version changes no table, see {@link Visit}. The first instance marks what it does not have. */
+  private void visit(Sql sql, boolean shared, List<Migrations.Entry> entries, List<Resource> resources, List<String> problems)
+      throws SQLException {
+    Visit visit = new Visit(sql, made, entries, resources);
+    problems.addAll(visit.problems());
+    if (!problems.isEmpty() || visit.isMarked() && !visit.completesOwn()) return;
+    if (shared && !sql.yes("select pg_try_advisory_xact_lock(" + RUNNING + ")")) {
+      problems.add(STILL_RUNS);
+      return;
+    }
+    Change change = new Change(sql, made, resources, problems, said::add);
+    // What an even older version wrote since the entries that this one has, this one completes before it starts.
+    change.completeVisits(entries);
+    if (!problems.isEmpty()) return;
+    change.checkEveryRow();
+    if (!problems.isEmpty()) return;
+    visit.mark();
+    said.add(visit.says());
+    made = Made.read(sql);
   }
 
   @Override

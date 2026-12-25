@@ -87,7 +87,7 @@ const HEX = 16;
 const ESCAPE_DIGITS = 4;
 
 /** A text as Jackson's writer of characters writes it: a surrogate stays as it is, unlike in its writer of UTF-8. */
-const writerStringOf = (text: string): string => `"${[...text].map(escapedOf).join("")}"`;
+export const writerStringOf = (text: string): string => `"${[...text].map(escapedOf).join("")}"`;
 
 const escapedOf = (character: string): string => {
   const code = character.charCodeAt(0);

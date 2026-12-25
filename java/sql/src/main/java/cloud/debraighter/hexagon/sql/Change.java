@@ -8,6 +8,7 @@ import cloud.debraighter.hexagon.sql.Migrations.Entry;
 import cloud.debraighter.hexagon.sql.Migrations.Place;
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.node.ObjectNode;
+import com.fasterxml.jackson.databind.node.TextNode;
 import com.networknt.schema.JsonSchema;
 import com.networknt.schema.JsonSchemaFactory;
 import com.networknt.schema.SchemaValidatorsConfig;
@@ -57,13 +58,14 @@ final class Change {
   /** Whether the database is already what the contract and the migrations ask for. */
   static boolean settled(Made made, List<Entry> entries, List<Resource> resources) {
     var wanted = Migrations.wanted(resources);
-    return !made.tables.isEmpty() && made.entries.equals(entries.stream().map(Change::ran).toList())
+    return !made.tables.isEmpty() && made.entries.equals(entries.stream().map(Change::ran).toList()) && made.holdsWordsOf(entries)
+        && made.shapes.equals(Shapes.of(resources))
         && made.tables.entrySet().stream().allMatch(table -> served(table.getValue())
             .equals(columns(resources, wanted, table.getKey())))
         && wanted.keySet().stream().allMatch(table -> check(resources, table).equals(made.checked.get(table)));
   }
 
-  private static List<String> ran(Entry entry) {
+  static List<String> ran(Entry entry) {
     return List.of(entry.name(), entry.fingerprint());
   }
 
@@ -87,7 +89,7 @@ final class Change {
   }
 
   /** Changes as soon as the contract asks something else of the rows of a table. */
-  private static String check(List<Resource> resources, String table) {
+  static String check(List<Resource> resources, String table) {
     return Migrations.fingerprint(resources.stream().filter(resource -> resource.table().equals(table))
         .map(resource -> resource.columns() + " " + resource.schema()).collect(joining("\n")));
   }
@@ -99,12 +101,15 @@ final class Change {
       List<Entry> open = open(entries);
       nothingRemovedByHand();
       if (!problems.isEmpty()) return;
+      boolean completes = complete(entries);
+      if (!problems.isEmpty()) return;
       for (Entry entry : open) {
         apply(entry);
         if (!problems.isEmpty()) return;
       }
       follow();
       if (!problems.isEmpty()) return;
+      if (completes) giveEveryDefault();
       for (String table : changed) {
         if (made.tables.get(table).containsKey(REVISION)) sql.renewRevisions(table, REVISION);
       }
@@ -117,7 +122,78 @@ final class Change {
     for (String table : wanted.keySet()) made.checked.put(table, check(resources, table));
     made.entries.clear();
     entries.forEach(entry -> made.entries.add(ran(entry)));
+    made.shapes.clear();
+    made.shapes.putAll(Shapes.of(resources));
+    made.words.clear();
+    for (int i = 0; i < entries.size(); i++) {
+      made.words.put(i, new Made.Words(entries.get(i).fingerprint(), entries.get(i).words(), false));
+    }
     made.write(sql);
+  }
+
+  /**
+   * Completes what an older version has written since the entries that it did not have, see #100: each column gets
+   * the value that the fills of those entries promise, where it has none.
+   *
+   * @return whether an older version has visited
+   */
+  private boolean complete(List<Entry> entries) throws SQLException {
+    Map<Place, JsonNode> folded = new LinkedHashMap<>();
+    boolean visited = false;
+    for (var one : made.words.entrySet()) {
+      if (!one.getValue().visited() || one.getKey() >= entries.size()) continue;
+      visited = true;
+      fold(entries.get(one.getKey()), folded);
+    }
+    if (!visited) return false;
+    for (var one : folded.entrySet()) {
+      if (has(one.getKey())) fill(one.getKey(), one.getValue());
+    }
+    // The older version may have written any table, so every item is read again and every revision renewed.
+    changed.addAll(made.tables.keySet());
+    return true;
+  }
+
+  /**
+   * Completes, in a start that is itself a visit, what an even older version wrote since the entries that this version
+   * has: as {@link #run} does, but it changes no table, and the entries beyond its file stay as they are.
+   */
+  void completeVisits(List<Entry> entries) throws SQLException {
+    if (!complete(entries) || !problems.isEmpty()) return;
+    giveEveryDefault();
+    for (String table : changed) {
+      if (made.tables.get(table).containsKey(REVISION)) sql.renewRevisions(table, REVISION);
+    }
+    for (int i = 0; i < entries.size(); i++) {
+      made.words.put(i, new Made.Words(entries.get(i).fingerprint(), entries.get(i).words(), false));
+    }
+    made.write(sql);
+  }
+
+  /** The value that a column has after the entry, where an earlier fill gave it one: a later word, or none after a drop. */
+  private static void fold(Entry entry, Map<Place, JsonNode> folded) {
+    entry.fill().forEach(folded::putIfAbsent);
+    entry.values().forEach((place, texts) -> {
+      JsonNode value = folded.get(place);
+      if (value != null && value.isTextual() && texts.containsKey(value.asText())) {
+        folded.put(place, TextNode.valueOf(texts.get(value.asText())));
+      }
+    });
+    for (Place place : entry.drop()) {
+      folded.keySet().removeIf(filled -> filled.equals(place) || place.column() == null && filled.table().equals(place.table()));
+    }
+  }
+
+  /** What is required and has a default is never missing in an item, also not in one that an older version wrote. */
+  private void giveEveryDefault() throws SQLException {
+    for (var table : wanted.entrySet()) {
+      for (String column : table.getValue().keySet()) giveDefault(new Place(table.getKey(), column));
+    }
+  }
+
+  /** Reads every item once, as after a change of the contract. */
+  void checkEveryRow() throws SQLException {
+    for (Resource resource : resources) checkRows(resource);
   }
 
   /** A new database gets the tables of today, so nothing has happened to its data yet. */

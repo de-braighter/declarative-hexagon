@@ -82,7 +82,30 @@ What the application cannot know, it asks. It does not start, names every open q
 
 An entry names tables and columns as they are called at its place in the file, and its verbs run in the order of this table. A table takes its new name before its columns do. The [schema](../schema/migrations.schema.json) describes the form.
 
-Entries stay in the file, and new ones stand at the end. Each database remembers what has run in it, so one that comes from an older version catches up with every entry it lacks. A new database starts with the tables of today and runs none. An entry that has run must not change. An older version of the application does not start on a database in which an entry has run that it does not have. When the newer version has only added something and needed no entry, the older one does start, and what it does not know stays in the database.
+Entries stay in the file, and new ones stand at the end. Each database remembers what has run in it, so one that comes from an older version catches up with every entry it lacks. A new database starts with the tables of today and runs none. An entry that has run must not change. When the newer version has only added something and needed no entry, the older one does start, and what it does not know stays in the database.
+
+### Back to an older version
+
+An older version may start again on a database in which entries have run that its file does not have, as long as its file is the start of what has run. It changes no table then: the tables stay those of the newer version, and the older one only reads and writes what it knows. The database keeps the words of each entry that has run, so the older version can judge the entries it lacks without their file. It does not start when one of them
+
+- renames a table or a column,
+- drops a table or a column that it knows, or replaces its values,
+- fills a column that it knows with a value that its contract does not take, or
+- has words that are missing or cannot be read, as in a database from before this rule.
+
+It does not start either when a table or a column that it knows is missing or has another type, when the newer version no longer serves a column that it knows, when the two versions keep revisions in different tables or name the column of the id differently, when the newer version says something else of what is inside a list or an object that the older one would rewrite as a whole, or when an item breaks its contract. The start then names every reason at once, and has changed nothing.
+
+The first start of the older version marks the entries it lacks. A second instance of it starts beside the first. The next start of the newer version completes what the older one wrote: it fills where a value is missing, with the fills of the marked entries as the later entries change them, gives each required property its default, checks every item and renews every revision, so an `ETag` from before no longer matches.
+
+A version between the two, whose file has some of the marked entries, completes those before it starts, and marks nothing new of them.
+
+The completion fills every empty value of a filled column, also one that the newer version left empty on purpose. A column that may stay empty for good does not take a fill.
+
+A second instance of the older version trusts the marks and reads no item again. A rebuild of the older version with the same migrations and a stricter contract must therefore not start beside one that marked.
+
+The first start of a build with this rule on a database from before it records the words and shapes, and needs every other instance stopped, once.
+
+A release that has needed no entry has nothing that an older version could judge. End each release with an entry, such as `"release 3": {keep: []}`, so that the way back stays open where it may.
 
 `Start --check weave.yaml` finds mistakes in the file without a database: a name that does not exist at its place, a value of the wrong type or outside its `enum`, a required column that is dropped.
 
