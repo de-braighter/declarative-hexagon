@@ -22,5 +22,6 @@ export const HttpStatus = {
   internalServerError: 500,
   notImplemented: 501,
   badGateway: 502,
+  serviceUnavailable: 503,
 } as const;
 export type HttpStatus = (typeof HttpStatus)[keyof typeof HttpStatus];

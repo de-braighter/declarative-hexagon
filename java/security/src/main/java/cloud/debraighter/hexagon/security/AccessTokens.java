@@ -58,8 +58,11 @@ final class AccessTokens {
     if (authorization == null) throw new Problem(401, "An access token of the provider is needed");
     if (authorization.length() > MAX_LENGTH || !authorization.regionMatches(true, 0, "Bearer ", 0, 7)) throw refused();
     try {
-      JWTClaimsSet claims = checking(audience).process(SignedJWT.parse(authorization.substring(7).strip()), null);
-      if (isIdToken(claims) || !isOfAPerson(claims)) throw refused();
+      SignedJWT token = SignedJWT.parse(PlainTokens.plainHeader(authorization.substring(7).strip()));
+      PlainTokens.refuseNullAudience(token);
+      JWTClaimsSet claims = checking(audience).process(token, null);
+      // Nimbus takes an exp of null as there, and would then never let the token run out.
+      if (claims.getExpirationTime() == null || isIdToken(claims) || !isOfAPerson(claims)) throw refused();
       return claims.toJSONObject();
     } catch (RateLimitReachedException e) {
       // The token names a key that the provider did not have a moment ago.

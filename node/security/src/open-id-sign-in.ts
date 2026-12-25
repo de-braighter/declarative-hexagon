@@ -9,6 +9,7 @@ import {
   SignInPath,
   START_PAGE,
 } from "@de-braighter/hexagon-rest";
+import { agentOf } from "./agent.ts";
 import { Charset, Digest } from "./charset.ts";
 import { cookieTextOf } from "./cookie-text.ts";
 import { finishOf, type Started } from "./finish.ts";
@@ -45,7 +46,9 @@ export const openIdSignInOf = async (provider: Provider, now: () => number = Dat
   return {
     address: provider.address,
     paths: new Set([SignInPath.in, CALLBACK, SignInPath.out]),
+    issuer: metadata.issuer,
     personOf: (request) => state.sessions.find(cookieOf(request, state.sessionCookie)),
+    agentOf: (request) => agentOf(state, request),
     answerOf: (request) => answerOf(state, request),
   };
 };

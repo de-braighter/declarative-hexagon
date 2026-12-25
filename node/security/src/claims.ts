@@ -14,7 +14,7 @@ export interface Expected {
 }
 
 /** How far the clocks of the provider and of this application may differ, as Nimbus allows. */
-const CLOCK_SKEW_MILLISECONDS = 60_000n;
+export const CLOCK_SKEW_MILLISECONDS = 60_000n;
 const MILLISECONDS_PER_SECOND = 1_000n;
 const LONG_BITS = 64;
 const LONG_MAX = 9_223_372_036_854_775_807n;
@@ -67,7 +67,7 @@ const isOfItsType = (name: string, value: NimbusJson): boolean => {
  * The time of a claim in milliseconds as Nimbus computes it: the number as a Java long, times 1000, in the 64 bits
  * of a long, so a time past about 9.2e15 seconds wraps around as it does in Java.
  */
-const millisecondsOf = (value: NimbusJson | undefined): bigint | undefined =>
+export const millisecondsOf = (value: NimbusJson | undefined): bigint | undefined =>
   value instanceof JavaNumber
     ? BigInt.asIntN(LONG_BITS, javaLongOf(value) * MILLISECONDS_PER_SECOND)
     : undefined;
@@ -88,9 +88,9 @@ const javaLongOf = (number: JavaNumber): bigint => {
 };
 
 /** Nimbus's DateUtils.isAfter and isBefore move a time by the clock skew in a long, which may wrap as well. */
-const movedOf = (time: bigint, by: bigint): bigint => BigInt.asIntN(LONG_BITS, time + by);
+export const movedOf = (time: bigint, by: bigint): bigint => BigInt.asIntN(LONG_BITS, time + by);
 
-const audiencesOf = (audiences: NimbusJson | undefined): readonly NimbusJson[] => {
+export const audiencesOf = (audiences: NimbusJson | undefined): readonly NimbusJson[] => {
   if (typeof audiences === "string") {
     return [audiences];
   }
