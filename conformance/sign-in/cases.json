@@ -1391,6 +1391,895 @@
         "redirect": 307,
         "location": "/moved/token"
       }
+    },
+    {
+      "name": "agent-works",
+      "accessToken": {}
+    },
+    {
+      "name": "agent-none",
+      "accessToken": {},
+      "authorization": ""
+    },
+    {
+      "name": "agent-basic",
+      "accessToken": {},
+      "authorization": "Basic {token}"
+    },
+    {
+      "name": "agent-lower-case",
+      "accessToken": {},
+      "authorization": "bearer {token}"
+    },
+    {
+      "name": "agent-spaces",
+      "accessToken": {},
+      "authorization": "Bearer   {token}  "
+    },
+    {
+      "name": "agent-no-space",
+      "accessToken": {},
+      "authorization": "Bearer{token}"
+    },
+    {
+      "name": "agent-too-long",
+      "accessToken": {},
+      "authorization": "Bearer aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+    },
+    {
+      "name": "agent-two-tokens",
+      "accessToken": {},
+      "authorization": "Bearer {token} {token}"
+    },
+    {
+      "name": "agent-typ-JWT",
+      "accessToken": {
+        "header": {
+          "typ": "JWT"
+        }
+      }
+    },
+    {
+      "name": "agent-typ-jwt",
+      "accessToken": {
+        "header": {
+          "typ": "jwt"
+        }
+      }
+    },
+    {
+      "name": "agent-typ-application-at-jwt",
+      "accessToken": {
+        "header": {
+          "typ": "application/at+jwt"
+        }
+      }
+    },
+    {
+      "name": "agent-typ-AT-JWT",
+      "accessToken": {
+        "header": {
+          "typ": "AT+JWT"
+        }
+      }
+    },
+    {
+      "name": "agent-typ-none",
+      "accessToken": {
+        "header": {
+          "typ": null
+        }
+      }
+    },
+    {
+      "name": "agent-typ-id-jwt",
+      "accessToken": {
+        "header": {
+          "typ": "id+jwt"
+        }
+      }
+    },
+    {
+      "name": "agent-typ-empty",
+      "accessToken": {
+        "header": {
+          "typ": ""
+        }
+      }
+    },
+    {
+      "name": "agent-typ-JOSE",
+      "accessToken": {
+        "header": {
+          "typ": "JOSE"
+        }
+      }
+    },
+    {
+      "name": "agent-claim-typ-ID",
+      "accessToken": {
+        "claims": {
+          "typ": "ID"
+        }
+      }
+    },
+    {
+      "name": "agent-claim-typ-id",
+      "accessToken": {
+        "claims": {
+          "typ": "id"
+        }
+      }
+    },
+    {
+      "name": "agent-claim-typ-u0130D",
+      "accessToken": {
+        "claims": {
+          "typ": "İD"
+        }
+      }
+    },
+    {
+      "name": "agent-claim-typ-u0131d",
+      "accessToken": {
+        "claims": {
+          "typ": "ıd"
+        }
+      }
+    },
+    {
+      "name": "agent-claim-typ-IDs",
+      "accessToken": {
+        "claims": {
+          "typ": "IDs"
+        }
+      }
+    },
+    {
+      "name": "agent-claim-typ-Bearer",
+      "accessToken": {
+        "claims": {
+          "typ": "Bearer"
+        }
+      }
+    },
+    {
+      "name": "agent-with-nonce",
+      "accessToken": {
+        "claims": {
+          "nonce": "x"
+        }
+      }
+    },
+    {
+      "name": "agent-with-at_hash",
+      "accessToken": {
+        "claims": {
+          "at_hash": "x"
+        }
+      }
+    },
+    {
+      "name": "agent-with-c_hash",
+      "accessToken": {
+        "claims": {
+          "c_hash": "x"
+        }
+      }
+    },
+    {
+      "name": "agent-with-nonce-null",
+      "accessToken": {
+        "claims": {
+          "nonce": null
+        }
+      }
+    },
+    {
+      "name": "agent-audience-client",
+      "accessToken": {
+        "claims": {
+          "aud": "expenses"
+        }
+      }
+    },
+    {
+      "name": "agent-audience-list",
+      "accessToken": {
+        "claims": {
+          "aud": [
+            "{application}/mcp"
+          ]
+        }
+      }
+    },
+    {
+      "name": "agent-audience-among",
+      "accessToken": {
+        "claims": {
+          "aud": [
+            "x",
+            "{application}/mcp"
+          ]
+        }
+      }
+    },
+    {
+      "name": "agent-audience-slash",
+      "accessToken": {
+        "claims": {
+          "aud": "{application}/mcp/"
+        }
+      }
+    },
+    {
+      "name": "agent-audience-application",
+      "accessToken": {
+        "claims": {
+          "aud": "{application}"
+        }
+      }
+    },
+    {
+      "name": "agent-audience-none",
+      "accessToken": {
+        "claims": {
+          "aud": null
+        }
+      }
+    },
+    {
+      "name": "agent-audience-number",
+      "accessToken": {
+        "claims": {
+          "aud": 5
+        }
+      }
+    },
+    {
+      "name": "agent-audience-empty",
+      "accessToken": {
+        "claims": {
+          "aud": []
+        }
+      }
+    },
+    {
+      "name": "agent-audience-elsewhere",
+      "accessToken": {
+        "claims": {
+          "aud": "{elsewhere}/mcp"
+        }
+      }
+    },
+    {
+      "name": "agent-expiry-past-in-skew",
+      "accessToken": {
+        "claims": {
+          "exp": "{now-30}"
+        }
+      }
+    },
+    {
+      "name": "agent-expiry-past",
+      "accessToken": {
+        "claims": {
+          "exp": "{now-90}"
+        }
+      }
+    },
+    {
+      "name": "agent-expiry-none",
+      "accessToken": {
+        "claims": {
+          "exp": null
+        }
+      }
+    },
+    {
+      "name": "agent-expiry-text",
+      "accessToken": {
+        "claims": {
+          "exp": "soon"
+        }
+      }
+    },
+    {
+      "name": "agent-expiry-decimal",
+      "accessToken": {
+        "claims": {
+          "exp": 9999999999.5
+        }
+      }
+    },
+    {
+      "name": "agent-not-before-in-skew",
+      "accessToken": {
+        "claims": {
+          "nbf": "{now+30}"
+        }
+      }
+    },
+    {
+      "name": "agent-not-before-future",
+      "accessToken": {
+        "claims": {
+          "nbf": "{now+90}"
+        }
+      }
+    },
+    {
+      "name": "agent-not-before-past",
+      "accessToken": {
+        "claims": {
+          "nbf": "{now-3600}"
+        }
+      }
+    },
+    {
+      "name": "agent-issuer-other",
+      "accessToken": {
+        "claims": {
+          "iss": "{elsewhere}"
+        }
+      }
+    },
+    {
+      "name": "agent-issuer-none",
+      "accessToken": {
+        "claims": {
+          "iss": null
+        }
+      }
+    },
+    {
+      "name": "agent-issuer-secure",
+      "accessToken": {
+        "claims": {
+          "iss": "{secureIssuer}"
+        }
+      }
+    },
+    {
+      "name": "agent-issuer-slash",
+      "accessToken": {
+        "claims": {
+          "iss": "{issuer}/"
+        }
+      }
+    },
+    {
+      "name": "agent-subject-none",
+      "accessToken": {
+        "claims": {
+          "sub": null
+        }
+      }
+    },
+    {
+      "name": "agent-subject-empty",
+      "accessToken": {
+        "claims": {
+          "sub": ""
+        }
+      }
+    },
+    {
+      "name": "agent-subject-blank",
+      "accessToken": {
+        "claims": {
+          "sub": "  "
+        }
+      }
+    },
+    {
+      "name": "agent-subject-number",
+      "accessToken": {
+        "claims": {
+          "sub": 4711
+        }
+      }
+    },
+    {
+      "name": "agent-subject-clients",
+      "accessToken": {
+        "claims": {
+          "sub": "4711@clients"
+        }
+      }
+    },
+    {
+      "name": "agent-subject-is-client-id",
+      "accessToken": {
+        "claims": {
+          "client_id": "4711"
+        }
+      }
+    },
+    {
+      "name": "agent-subject-is-azp",
+      "accessToken": {
+        "claims": {
+          "azp": "4711"
+        }
+      }
+    },
+    {
+      "name": "agent-subject-is-appid",
+      "accessToken": {
+        "claims": {
+          "appid": "4711"
+        }
+      }
+    },
+    {
+      "name": "agent-subject-is-oid",
+      "accessToken": {
+        "claims": {
+          "oid": "4711"
+        }
+      }
+    },
+    {
+      "name": "agent-subject-is-oid-with-scope",
+      "accessToken": {
+        "claims": {
+          "oid": "4711",
+          "scp": "read"
+        }
+      }
+    },
+    {
+      "name": "agent-idtyp-app",
+      "accessToken": {
+        "claims": {
+          "idtyp": "app"
+        }
+      }
+    },
+    {
+      "name": "agent-idtyp-user",
+      "accessToken": {
+        "claims": {
+          "idtyp": "user"
+        }
+      }
+    },
+    {
+      "name": "agent-grant-dash",
+      "accessToken": {
+        "claims": {
+          "gty": "client-credentials"
+        }
+      }
+    },
+    {
+      "name": "agent-grant-underscore",
+      "accessToken": {
+        "claims": {
+          "gty": "client_credentials"
+        }
+      }
+    },
+    {
+      "name": "agent-grant-list",
+      "accessToken": {
+        "claims": {
+          "gty": [
+            "client_credentials"
+          ]
+        }
+      }
+    },
+    {
+      "name": "agent-service-account",
+      "accessToken": {
+        "claims": {
+          "preferred_username": "service-account-robot"
+        }
+      }
+    },
+    {
+      "name": "agent-no-roles",
+      "accessToken": {
+        "claims": {
+          "realm_access": null
+        }
+      }
+    },
+    {
+      "name": "agent-lead",
+      "accessToken": {
+        "claims": {
+          "realm_access": {
+            "roles": [
+              "LEAD"
+            ]
+          }
+        }
+      }
+    },
+    {
+      "name": "agent-key-unknown",
+      "accessToken": {
+        "key": "unknown"
+      }
+    },
+    {
+      "name": "agent-key-short",
+      "accessToken": {
+        "key": "short"
+      }
+    },
+    {
+      "name": "agent-key-none",
+      "accessToken": {
+        "key": "none"
+      }
+    },
+    {
+      "name": "agent-key-ec",
+      "accessToken": {
+        "key": "published-ec",
+        "header": {
+          "alg": "ES256"
+        }
+      }
+    },
+    {
+      "name": "agent-alg-hs256",
+      "accessToken": {
+        "header": {
+          "alg": "HS256"
+        }
+      }
+    },
+    {
+      "name": "agent-alg-none",
+      "accessToken": {
+        "header": {
+          "alg": "none"
+        },
+        "key": "none"
+      }
+    },
+    {
+      "name": "agent-crit",
+      "accessToken": {
+        "header": {
+          "crit": [
+            "exp"
+          ]
+        }
+      }
+    },
+    {
+      "name": "agent-b64",
+      "accessToken": {
+        "header": {
+          "b64": false,
+          "crit": [
+            "b64"
+          ]
+        }
+      }
+    },
+    {
+      "name": "agent-kid-other",
+      "accessToken": {
+        "header": {
+          "kid": "other"
+        }
+      }
+    },
+    {
+      "name": "agent-text-garbage",
+      "accessToken": {
+        "text": "garbage"
+      }
+    },
+    {
+      "name": "agent-text-three-parts",
+      "accessToken": {
+        "text": "a.b.c"
+      }
+    },
+    {
+      "name": "agent-text-five-parts",
+      "accessToken": {
+        "text": "a.b.c.d.e"
+      }
+    },
+    {
+      "name": "agent-keys-status-500",
+      "accessToken": {},
+      "keys": {
+        "status": 500,
+        "text": "{}"
+      }
+    },
+    {
+      "name": "agent-keys-no-json",
+      "accessToken": {},
+      "keys": {
+        "text": "garbage"
+      }
+    },
+    {
+      "name": "agent-keys-silent",
+      "accessToken": {},
+      "keys": {
+        "silent": true
+      }
+    },
+    {
+      "name": "agent-header-enc",
+      "accessToken": {
+        "header": {
+          "enc": "A128GCM"
+        }
+      }
+    },
+    {
+      "name": "agent-header-enc-null",
+      "accessToken": {
+        "header": {
+          "enc": "{null}"
+        }
+      }
+    },
+    {
+      "name": "agent-header-jwk",
+      "accessToken": {
+        "header": {
+          "jwk": {}
+        }
+      }
+    },
+    {
+      "name": "agent-header-x5c",
+      "accessToken": {
+        "header": {
+          "x5c": [
+            5
+          ]
+        }
+      }
+    },
+    {
+      "name": "agent-header-jku",
+      "accessToken": {
+        "header": {
+          "jku": "http://a b"
+        }
+      }
+    },
+    {
+      "name": "agent-header-x5u",
+      "accessToken": {
+        "header": {
+          "x5u": "https://example.org/x"
+        }
+      }
+    },
+    {
+      "name": "agent-header-crit-empty",
+      "accessToken": {
+        "header": {
+          "crit": []
+        }
+      }
+    },
+    {
+      "name": "agent-header-crit-null",
+      "accessToken": {
+        "header": {
+          "crit": "{null}"
+        }
+      }
+    },
+    {
+      "name": "agent-header-b64-true",
+      "accessToken": {
+        "header": {
+          "b64": true
+        }
+      }
+    },
+    {
+      "name": "agent-spelling-standard",
+      "accessToken": {
+        "spelling": "standard",
+        "claims": {
+          "x": "???>>>"
+        }
+      }
+    },
+    {
+      "name": "agent-spelling-signature-standard",
+      "accessToken": {
+        "spelling": "signature-standard",
+        "claims": {
+          "x": "???>>>"
+        }
+      }
+    },
+    {
+      "name": "agent-spelling-stray",
+      "accessToken": {
+        "spelling": "stray",
+        "claims": {
+          "x": "???>>>"
+        }
+      }
+    },
+    {
+      "name": "agent-spelling-pairs",
+      "accessToken": {
+        "spelling": "pairs",
+        "claims": {
+          "x": "???>>>"
+        }
+      }
+    },
+    {
+      "name": "agent-audience-null-inside",
+      "accessToken": {
+        "claims": {
+          "aud": [
+            "{application}/mcp",
+            "{null}"
+          ]
+        }
+      }
+    },
+    {
+      "name": "agent-enc-keys-silent",
+      "accessToken": {
+        "header": {
+          "enc": "A128GCM"
+        }
+      },
+      "keys": {
+        "silent": true
+      }
+    },
+    {
+      "name": "agent-expiry-null",
+      "accessToken": {
+        "claims": {
+          "exp": "{null}"
+        }
+      }
+    },
+    {
+      "name": "agent-name-null",
+      "accessToken": {
+        "claims": {
+          "name": "{null}"
+        }
+      }
+    },
+    {
+      "name": "id-token-header-enc",
+      "idToken": {
+        "header": {
+          "enc": "A128GCM"
+        }
+      }
+    },
+    {
+      "name": "id-token-header-enc-null",
+      "idToken": {
+        "header": {
+          "enc": "{null}"
+        }
+      }
+    },
+    {
+      "name": "id-token-header-jwk",
+      "idToken": {
+        "header": {
+          "jwk": {}
+        }
+      }
+    },
+    {
+      "name": "id-token-header-x5c",
+      "idToken": {
+        "header": {
+          "x5c": [
+            5
+          ]
+        }
+      }
+    },
+    {
+      "name": "id-token-header-jku",
+      "idToken": {
+        "header": {
+          "jku": "http://a b"
+        }
+      }
+    },
+    {
+      "name": "id-token-header-x5u",
+      "idToken": {
+        "header": {
+          "x5u": "https://example.org/x"
+        }
+      }
+    },
+    {
+      "name": "id-token-header-crit-empty",
+      "idToken": {
+        "header": {
+          "crit": []
+        }
+      }
+    },
+    {
+      "name": "id-token-header-crit-null",
+      "idToken": {
+        "header": {
+          "crit": "{null}"
+        }
+      }
+    },
+    {
+      "name": "id-token-header-b64-true",
+      "idToken": {
+        "header": {
+          "b64": true
+        }
+      }
+    },
+    {
+      "name": "id-token-spelling-standard",
+      "idToken": {
+        "spelling": "standard",
+        "claims": {
+          "x": "???>>>"
+        }
+      }
+    },
+    {
+      "name": "id-token-spelling-signature-standard",
+      "idToken": {
+        "spelling": "signature-standard",
+        "claims": {
+          "x": "???>>>"
+        }
+      }
+    },
+    {
+      "name": "id-token-spelling-stray",
+      "idToken": {
+        "spelling": "stray",
+        "claims": {
+          "x": "???>>>"
+        }
+      }
+    },
+    {
+      "name": "id-token-spelling-pairs",
+      "idToken": {
+        "spelling": "pairs",
+        "claims": {
+          "x": "???>>>"
+        }
+      }
+    },
+    {
+      "name": "id-token-audience-null-inside",
+      "idToken": {
+        "claims": {
+          "aud": [
+            "expenses",
+            "{null}"
+          ]
+        }
+      }
     }
   ]
 }

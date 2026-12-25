@@ -12,6 +12,8 @@ Every build must sign a person in at a provider of OpenID Connect alike: it must
 - `tokenAnswer` changes the answer of the token endpoint, where `{id_token}` stands for the ID token: `text`, `type` and `status`.
 - `idToken` changes the ID token: `header` and `claims` change their members, and `key` names the key that signs it, or `none` for no signature. `text` replaces the whole token. A token is signed by hand, so its header may name another algorithm than the one that signed it.
 - `document`, `keys` and `tokenAnswer` may also answer otherwise than with a body: `redirect` answers that status with a `Location` to the same place under `/moved`, after `redirects` hops at the place itself, or to `location`, whose redirect body `stall`s where it says so; `padTo` pads the body with spaces to that many bytes, `silent` answers nothing for longer than both builds wait, and `pieces` with `pauseMilliseconds` sends the body in that many pieces, with that pause between them.
+- In a member that a case changes, the text `{null}` writes a JSON null, since a null takes the member away. `spelling` writes the token otherwise: `standard` in the alphabet of base64, `signature-standard` only its signature, `stray` with a `!` after the signature, `pairs` with the header as a list of pairs.
+- `accessToken` makes the case one of an agent: the application starts with the door for agents, and a program asks it for its tools with an access token of the provider, as `idToken` changes one, made by default with `typ` `at+jwt` for `{application}/mcp`. `authorization` is the header it sends, by default `Bearer {token}`, where `{token}` stands for that token. `agent_cases.py` writes these cases.
 - `back` is the query of the way back from the provider, by default `code=planted-code&state={state}`.
 - In every text, `{issuer}` stands for the address of the provider, `{secureIssuer}` for the same address with `https`, which the provider does not speak, `{elsewhere}` for the same provider at another port, `{state}` and `{nonce}` for those that the application gave the provider, and a text that is only `{now}`, `{now+300}` or `{now-3600}` for that time in seconds.
 
@@ -19,6 +21,7 @@ Every build must sign a person in at a provider of OpenID Connect alike: it must
 
 - `start` is `started`, or the refusal of the start in its words.
 - `leave` is the status and the address to the provider of `/sign-in`, `back` the status and the place of `/sign-in/callback`, and `failure` the line that names a failed sign-in, by the class of Java that found it.
+- `agent` is the status of the door's answer to an agent, its header `WWW-Authenticate` or `-`, and the names of the tools it offers or the words of its refusal.
 - After a sign-in, `expenses` is the status of `GET /expenses` with the session, and `signOut` the status and the address of the sign-out at the provider.
 - `{issuer}`, `{port}` and `{random}` stand for the address of the provider, the port of the application and the random values of the sign-in.
 
@@ -33,6 +36,10 @@ Every build must sign a person in at a provider of OpenID Connect alike: it must
 - Both read the times of an ID token as Nimbus does: the seconds as a Java long, times 1000 in 64 bits, so a time past about 9.2e15 seconds wraps around.
 - Both call the provider as Java's `HttpURLConnection` does: they wait five seconds for an answer and again for each read of it, they follow 300 to 303 and 307 within one protocol but never 308, at most 19 times, and no `Location` they cannot read. A POST that a 300 to 303 redirects goes again as a GET without its headers, and a redirect to another host or port leaves out `Authorization` and the cookies. They read no body of a redirect they follow, and refuse keys of 1 MiB or more while reading, so a provider cannot fill the memory.
 - Both name a failure of the network by Java's words, such as `SSLException` or `Read timed out`.
+
+- Both check an access token as Java's `AccessTokens` does with Nimbus's `DefaultJWTProcessor`: the header Authorization of at most 16,384 signs starts with `Bearer ` in any case, the token is signed, its `typ` is `at+jwt`, `application/at+jwt`, `JWT` or none, its audience holds the address of the request, its issuer is the provider's, and `exp` and `sub` are there, with a minute of skew for `exp` and `nbf`. A token that is an ID token, by `typ` `ID` or a `nonce`, `at_hash` or `c_hash`, or that a program got for itself, by its subject or `idtyp`, `gty` or `preferred_username`, does not count. Every failure answers 401, and keys that cannot be read 503.
+- Both take every signature that the provider alone can make for an access token, also one its document does not offer, and both refuse, before they read the keys, a token that is not written plainly: a part in another spelling than base64url, a header that is no JSON object or names `crit`, `b64`, `enc`, `jwk`, `x5c`, `jku` or `x5u` with any value, or an audience that lists a null. Nimbus would take some of these and jose others. This holds for ID tokens too.
+- An access token whose `exp` is null does not count in either build; Nimbus alone would take it as one that never runs out.
 
 ## Limits
 

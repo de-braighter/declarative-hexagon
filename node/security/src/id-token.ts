@@ -5,6 +5,7 @@ import { fail, JavaException } from "./java-exception.ts";
 import { headerOf, JwtKind, jwtOf } from "./jwt-syntax.ts";
 import type { Key } from "./key-set.ts";
 import { type NimbusObject, nimbusObjectOf } from "./nimbus-json.ts";
+import { refuseNullAudience, refuseUnplainHeader } from "./plain-token.ts";
 
 /** Only signatures that the provider alone can make. With HS256 this application could make them too. */
 export const SIGNATURES: readonly string[] = [
@@ -20,11 +21,6 @@ export const SIGNATURES: readonly string[] = [
 ];
 
 const JWT_TYPE = "jwt";
-/**
- * Members of a header that no provider of OpenID Connect needs, and that Nimbus and jose would each judge by rules
- * of their own: both builds refuse a token that names them.
- */
-const SPECIAL_MEMBERS: readonly string[] = ["crit", "b64"];
 /** An RSA key of fewer bits can be broken; neither build verifies with one, and jose would refuse it. */
 const LEAST_RSA_BITS = 2048;
 const BITS_PER_BYTE = 8;
@@ -48,14 +44,14 @@ export const claimsOfIdToken = async (token: string, expected: Expected): Promis
     fail(JavaException.badJwt, "Decryption of JWTs not configured");
   }
   const header = headerOf(jwt.parts[0] ?? "");
-  if (SPECIAL_MEMBERS.some((member) => header.has(member))) {
-    fail(JavaException.parse, "The header of the ID token names crit or b64, which a sign-in does not take");
-  }
+  refuseUnplainHeader(jwt.parts, header);
   const type = header.get("typ");
   if (typeof type === "string" && type.toLowerCase() !== JWT_TYPE) {
     fail(JavaException.badJose, `JOSE header typ (type) ${type} not allowed`);
   }
-  const claims = claimTypesOf(payloadOf(jwt.parts[1] ?? ""));
+  const payload = payloadOf(jwt.parts[1] ?? "");
+  refuseNullAudience(payload);
+  const claims = claimTypesOf(payload);
   await verifySignature(token, header, expected);
   checkClaims(claims, expected);
   return claims;
@@ -73,7 +69,11 @@ const payloadOf = (part: string): NimbusObject => {
  * Tries every key that fits, as Nimbus's JWSVerificationKeySelector offers them; one must verify the signature.
  * A signature that this application does not accept finds no key, and the keys are not read for it.
  */
-const verifySignature = async (token: string, header: NimbusObject, expected: Expected): Promise<void> => {
+export const verifySignature = async (
+  token: string,
+  header: NimbusObject,
+  expected: Pick<Expected, "signatures" | "keys">,
+): Promise<void> => {
   const signature = String(header.get("alg"));
   if (!expected.signatures.includes(signature)) {
     fail(JavaException.badJose, NO_KEY);

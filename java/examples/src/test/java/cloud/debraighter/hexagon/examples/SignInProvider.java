@@ -210,16 +210,52 @@ final class SignInProvider implements AutoCloseable {
 
   /** The ID token of the case: its header and claims changed as it says, signed by the key it names. */
   String idToken() throws IOException, GeneralSecurityException {
-    JsonNode part = testCase.path("idToken");
-    if (part.has("text")) return resolved(part.path("text").asText());
-    ObjectNode header = NODES.objectNode().put("alg", "RS256").put("kid", "published");
+    ObjectNode claims = personClaims().put("aud", CLIENT).put("nonce", "{nonce}");
+    return token(testCase.path("idToken"), NODES.objectNode().put("alg", "RS256").put("kid", "published"), claims);
+  }
+
+  /** The access token of the case, which an agent brings to the door: made for it, as a provider makes one. */
+  String accessToken() throws IOException, GeneralSecurityException {
+    ObjectNode header = NODES.objectNode().put("alg", "RS256").put("kid", "published").put("typ", "at+jwt");
+    return token(testCase.path("accessToken"), header, personClaims().put("aud", "{application}/mcp"));
+  }
+
+  private static ObjectNode personClaims() {
     ObjectNode claims = NODES.objectNode().put("sub", "4711").put("name", "Sam Staff");
     claims.set("realm_access", NODES.objectNode().set("roles", NODES.arrayNode().add("STAFF")));
-    claims.put("iss", "{issuer}").put("aud", CLIENT).put("iat", "{now}").put("exp", "{now+300}").put("nonce", "{nonce}");
-    String signed = BASE64URL.encodeToString(JSON.writeValueAsBytes(resolved(changed(header, part.path("header")))))
-        + "." + BASE64URL.encodeToString(JSON.writeValueAsBytes(resolved(changed(claims, part.path("claims")))));
+    return claims.put("iss", "{issuer}").put("iat", "{now}").put("exp", "{now+300}");
+  }
+
+  /** A token whose header and claims the part changes, signed by the key it names, or its text where it gives one. */
+  private String token(JsonNode part, ObjectNode header, ObjectNode claims) throws IOException, GeneralSecurityException {
+    if (part.has("text")) return resolved(part.path("text").asText());
+    String spelling = part.path("spelling").asText("");
+    JsonNode written = resolved(changed(header, part.path("header")));
+    String signed = spelled(BASE64URL.encodeToString(JSON.writeValueAsBytes(spelling.equals("pairs") ? pairsOf(written) : written)), spelling)
+        + "." + spelled(BASE64URL.encodeToString(JSON.writeValueAsBytes(resolved(changed(claims, part.path("claims"))))), spelling);
     String key = part.path("key").asText("published");
-    return signed + "." + (key.equals("none") ? "" : BASE64URL.encodeToString(signatureOf(signed, key)));
+    String signature = key.equals("none") ? "" : BASE64URL.encodeToString(signatureOf(signed, key));
+    return signed + "." + switch (spelling) {
+      case "stray" -> signature + "!";
+      case "signature-standard" -> standardOf(signature);
+      default -> spelled(signature, spelling);
+    };
+  }
+
+  /** A part in the spelling of the case: "standard" writes it in the alphabet of base64 instead of base64url. */
+  private static String spelled(String part, String spelling) {
+    return spelling.equals("standard") ? standardOf(part) : part;
+  }
+
+  private static String standardOf(String part) {
+    return part.replace('-', '+').replace('_', '/');
+  }
+
+  /** The header as a list of its members' pairs, which Gson would read as an object. */
+  private static JsonNode pairsOf(JsonNode header) {
+    ArrayNode pairs = NODES.arrayNode();
+    header.fields().forEachRemaining(member -> pairs.add(NODES.arrayNode().add(member.getKey()).add(member.getValue())));
+    return pairs;
   }
 
   private static byte[] signatureOf(String signed, String key) throws GeneralSecurityException {
@@ -239,7 +275,10 @@ final class SignInProvider implements AutoCloseable {
     }
   }
 
-  /** The members with the changes of a case: a null takes a member away, any other value sets it. */
+  /** The text that a case writes for a JSON null, since a null of its own takes a member away. */
+  private static final String NULL = "{null}";
+
+  /** The members with the changes of a case: a null takes a member away, any other value sets it, "{null}" to null. */
   private static ObjectNode changed(ObjectNode members, JsonNode changes) {
     for (Iterator<Map.Entry<String, JsonNode>> named = changes.fields(); named.hasNext(); ) {
       Map.Entry<String, JsonNode> change = named.next();
@@ -251,6 +290,7 @@ final class SignInProvider implements AutoCloseable {
 
   /** Every text with its placeholders filled in; a text that is only a time becomes its number of seconds. */
   private JsonNode resolved(JsonNode value) {
+    if (value.isTextual() && value.asText().equals(NULL)) return NODES.nullNode();
     if (value.isTextual()) {
       Matcher time = PLACEHOLDER.matcher(value.asText());
       if (time.matches() && time.group(1).equals("now")) return NODES.numberNode(secondsOf(time.group(2)));
