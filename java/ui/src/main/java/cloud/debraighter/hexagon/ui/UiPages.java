@@ -79,6 +79,7 @@ public final class UiPages implements Pages {
    * order of their names, so the first that is refused is the same on every platform.
    */
   public static Pages pages(Path folder) throws IOException {
+    if (!Files.isDirectory(folder)) throw new IllegalArgumentException(folder + " is no folder");
     Map<String, File> drawing = new TreeMap<>();
     Path root = folder.toRealPath();
     List<Path> paths;

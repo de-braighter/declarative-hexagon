@@ -419,6 +419,68 @@
           "text": "x"
         }
       ]
+    },
+    {
+      "name": "a-folder-given-with-a-slash",
+      "given": "page/",
+      "files": [
+        {
+          "name": "index.html",
+          "text": "<!doctype html><title>Mine</title>"
+        },
+        {
+          "name": "b.docx",
+          "text": "x"
+        }
+      ]
+    },
+    {
+      "name": "a-folder-given-with-two-slashes",
+      "given": "page//",
+      "files": [
+        {
+          "name": "index.html",
+          "text": "<!doctype html><title>Mine</title>"
+        },
+        {
+          "name": "b.docx",
+          "text": "x"
+        }
+      ]
+    },
+    {
+      "name": "a-folder-given-through-slashes",
+      "given": "/page",
+      "files": [
+        {
+          "name": "index.html",
+          "text": "<!doctype html><title>Mine</title>"
+        },
+        {
+          "name": "b.docx",
+          "text": "x"
+        }
+      ]
+    },
+    {
+      "name": "a-file-for-a-folder",
+      "given": "page/index.html",
+      "files": [
+        {
+          "name": "index.html",
+          "text": "<!doctype html><title>Mine</title>"
+        }
+      ]
+    },
+    {
+      "name": "a-folder-that-is-not-there",
+      "given": "missing",
+      "files": [
+        {
+          "name": "index.html",
+          "text": "<!doctype html><title>Mine</title>"
+        }
+      ]
     }
   ]
 }

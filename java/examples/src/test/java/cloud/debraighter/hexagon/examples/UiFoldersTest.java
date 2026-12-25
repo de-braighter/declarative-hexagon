@@ -37,6 +37,8 @@ class UiFoldersTest {
   private static final boolean WRITE = Boolean.getBoolean("conformance.write");
   /** The folder of a case stands as this in a problem, since its place differs per run. */
   private static final String FOLDER = "<folder>";
+  /** The folder around it, beside which a case may give another path. */
+  private static final String AROUND = "<around>";
 
   @TestFactory
   Stream<DynamicTest> everyBuildTakesTheFilesOfAFolderAlike() throws IOException {
@@ -47,7 +49,9 @@ class UiFoldersTest {
 
   private static void judge(JsonNode testCase) throws Exception {
     String name = testCase.path("name").asText();
-    Path folder = folderOf(testCase.path("files"));
+    Path around = aroundOf(testCase.path("files"));
+    // The folder as the start is given it, which every problem repeats as Path writes it.
+    Path folder = Path.of(around + "/" + testCase.path("given").asText("page"));
     ObjectNode answer = JSON.createObjectNode();
     try {
       Pages pages = UiPages.pages(folder);
@@ -59,7 +63,7 @@ class UiFoldersTest {
       });
       answer.set("files", JSON.valueToTree(drawn));
     } catch (IllegalArgumentException refused) {
-      answer.put("problem", refused.getMessage().replace(folder.toString(), FOLDER));
+      answer.put("problem", refused.getMessage().replace(around.resolve("page").toString(), FOLDER).replace(around.toString(), AROUND));
     }
     Path answerFile = CASES.resolve("answers/folder-" + name + ".json");
     if (WRITE) {
@@ -69,8 +73,8 @@ class UiFoldersTest {
     assertEquals(JSON.readTree(answerFile.toFile()), answer, name);
   }
 
-  /** A folder `page` with the entries of the case, beside a file `outside.txt` and a folder `elsewhere`. */
-  private static Path folderOf(JsonNode entries) throws IOException {
+  /** A folder that holds a folder `page` with the entries of the case, a file `outside.txt` and a folder `elsewhere`. */
+  private static Path aroundOf(JsonNode entries) throws IOException {
     Path around = Files.createTempDirectory("ui-folder");
     Files.writeString(around.resolve("outside.txt"), "outside");
     Files.createDirectories(around.resolve("elsewhere"));
@@ -83,7 +87,7 @@ class UiFoldersTest {
       else if (entry.has("hex")) Files.write(path, HexFormat.of().parseHex(entry.path("hex").asText()));
       else Files.write(path, entry.path("text").asText().getBytes(StandardCharsets.UTF_8));
     }
-    return folder;
+    return around;
   }
 
   private static String sha256Of(byte[] content) {

@@ -14,13 +14,19 @@ export const PERSON = "person.json";
 export const VIEW = "app.json";
 
 /** One file as it is sent, or the answer about the person, which only the request can give. */
-export type PageFile = { readonly contentType: string; readonly content: Uint8Array } | typeof PERSON_FILE;
+/** One file of a page as it is sent. */
+export interface DrawnFile {
+  readonly contentType: string;
+  readonly content: Uint8Array;
+}
+
+export type PageFile = DrawnFile | typeof PERSON_FILE;
 
 /** Stands for the answer of who asks, as Java's Pages.PERSON does. */
 export const PERSON_FILE = { person: true } as const;
 
 /** The files of a page by their path below the start; "" is the start page itself. */
-export type Drawn = ReadonlyMap<string, Exclude<PageFile, typeof PERSON_FILE>>;
+export type Drawn = ReadonlyMap<string, DrawnFile>;
 
 /** The browser files that every build shares, at the root of the repository. */
 const OWN_FOLDER = new URL("../../../ui/", import.meta.url);

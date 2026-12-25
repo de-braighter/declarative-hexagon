@@ -1,6 +1,7 @@
 export { type Differences, differencesOf } from "./differences.ts";
 export {
   type Drawn,
+  type DrawnFile,
   ownPage,
   type PageFile,
   type PageFiles,

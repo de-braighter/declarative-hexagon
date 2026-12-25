@@ -14,11 +14,13 @@ export interface FolderEntry {
 /** One shared case of another page: the entries of its folder. */
 export interface FolderCase {
   readonly name: string;
+  /** The folder as the start is given it, from the folder around it; `page` without it. */
+  readonly given?: string;
   readonly files: readonly FolderEntry[];
 }
 
-/** A folder `page` with the entries of the case, beside a file `outside.txt` and a folder `elsewhere`, as Java builds it. */
-export const folderOf = (entries: readonly FolderEntry[]): string => {
+/** A folder that holds a folder `page` with the entries of the case, a file `outside.txt` and a folder `elsewhere`, as Java builds it. */
+export const aroundOf = (entries: readonly FolderEntry[]): string => {
   const around = mkdtempSync(join(tmpdir(), "ui-folder"));
   writeFileSync(join(around, "outside.txt"), "outside");
   mkdirSync(join(around, "elsewhere"));
@@ -27,7 +29,7 @@ export const folderOf = (entries: readonly FolderEntry[]): string => {
   for (const entry of entries) {
     writeEntry(join(folder, entry.name), entry);
   }
-  return folder;
+  return around;
 };
 
 const writeEntry = (path: string, entry: FolderEntry): void => {
