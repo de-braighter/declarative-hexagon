@@ -1,0 +1,13 @@
+{
+  "name": "@de-braighter/hexagon-chunks",
+  "private": true,
+  "description": "Folds a paged source into one exact value, step by restartable step, as Java's ChunkWorker does.",
+  "license": "Apache-2.0",
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "dependencies": {
+    "@de-braighter/hexagon-rules": "*"
+  }
+}
