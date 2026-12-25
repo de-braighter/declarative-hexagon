@@ -1,0 +1,25 @@
+[ {
+  "started" : true
+}, {
+  "status" : 201,
+  "body" : "{\"title\":\"Alps\",\"days\":3,\"status\":\"waiting\",\"note\":\"by train\",\"id\":\"{0}\"}"
+}, {
+  "status" : 201,
+  "body" : "{\"title\":\"Sea\",\"days\":10,\"status\":\"open\",\"id\":\"{1}\"}"
+}, {
+  "status" : 201,
+  "body" : "{\"title\":\"Home\",\"status\":\"done\",\"note\":\"quiet\",\"id\":\"{2}\"}"
+}, {
+  "status" : 201,
+  "body" : "{\"name\":\"Ada\",\"id\":\"{3}\"}"
+}, {
+  "status" : 200,
+  "etag" : "\"{chosen}\"",
+  "body" : "{\"id\":\"{0}\",\"title\":\"Alps\",\"days\":3,\"status\":\"waiting\",\"note\":\"by train\"}"
+}, {
+  "started" : true,
+  "said" : [ "Migration 'fill' has run", "Migration 'swap' has run", "Migration 'name' has run" ]
+}, {
+  "status" : 412,
+  "body" : "{\"status\":412,\"detail\":\"The item has changed since it was read\"}"
+} ]

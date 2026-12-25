@@ -4,9 +4,11 @@
   "status" : 201,
   "body" : "{\"note\":\"one\",\"id\":\"{0}\"}"
 }, {
-  "started" : true
+  "started" : true,
+  "said" : [ "Migration 'one line' has run" ]
 }, {
-  "started" : true
+  "started" : true,
+  "said" : [ "This version does not have the migrations 'one line'. What it writes, the next start of a version with them completes" ]
 }, {
   "status" : 200,
   "total" : "1",

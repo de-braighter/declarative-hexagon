@@ -1,0 +1,31 @@
+[ {
+  "started" : true
+}, {
+  "status" : 201,
+  "body" : "{\"title\":\"Alps\",\"days\":3,\"status\":\"waiting\",\"note\":\"by train\",\"id\":\"{0}\"}"
+}, {
+  "status" : 201,
+  "body" : "{\"title\":\"Sea\",\"days\":10,\"status\":\"open\",\"id\":\"{1}\"}"
+}, {
+  "status" : 201,
+  "body" : "{\"title\":\"Home\",\"status\":\"done\",\"note\":\"quiet\",\"id\":\"{2}\"}"
+}, {
+  "status" : 201,
+  "body" : "{\"name\":\"Ada\",\"id\":\"{3}\"}"
+}, {
+  "started" : true,
+  "said" : [ "The contract no longer knows the table 'people'. Its data stays in the database" ]
+}, {
+  "columns" : [ "__hexagon_columns table_name character varying null", "__hexagon_columns column_name character varying null", "__hexagon_columns type character varying null", "__hexagon_columns served boolean null", "__hexagon_migrations position integer null", "__hexagon_migrations name character varying null", "__hexagon_migrations fingerprint character varying null", "__hexagon_shapes place character varying null", "__hexagon_shapes shape character varying null", "__hexagon_tables table_name character varying null", "__hexagon_tables checked character varying null", "__hexagon_words position integer null", "__hexagon_words fingerprint character varying null", "__hexagon_words words character varying null", "__hexagon_words visited boolean null", "people id character varying C", "people name character varying C", "requests days bigint null", "requests id character varying C", "requests note character varying C", "requests status character varying C", "requests title character varying C" ],
+  "keys" : [ "__hexagon_columns table_name", "__hexagon_columns column_name", "__hexagon_migrations position", "__hexagon_shapes place", "__hexagon_tables table_name", "__hexagon_words position", "people id", "requests id" ],
+  "record" : [ [ "people id string f", "people name string f", "requests days integer t", "requests id string t", "requests note string t", "requests status string t", "requests title string t" ], [ "people 3b148de85556c2acd20a14d88f72b42f51298348dc824cad4c94c74f1256d41b", "requests 64e13df3b25683f58443a6efd3ec99a92261d64d76c085a2d419f4d244bc7e85" ], [ ], [ ], [ ] ]
+}, {
+  "refused" : [ "The contract knows people again, and the database still holds 1 row from before. Write into the migrations whether to drop or to keep them: { drop: [people] } or { keep: [people] }", "The contract knows people.id again, and the database still holds 1 row from before. Write into the migrations whether to drop or to keep them: { drop: [people.id] } or { keep: [people.id] }", "The contract knows people.name again, and the database still holds 1 row from before. Write into the migrations whether to drop or to keep them: { drop: [people.name] } or { keep: [people.name] }" ]
+}, {
+  "started" : true,
+  "said" : [ "Migration 'alone' has run" ]
+}, {
+  "columns" : [ "__hexagon_columns table_name character varying null", "__hexagon_columns column_name character varying null", "__hexagon_columns type character varying null", "__hexagon_columns served boolean null", "__hexagon_migrations position integer null", "__hexagon_migrations name character varying null", "__hexagon_migrations fingerprint character varying null", "__hexagon_shapes place character varying null", "__hexagon_shapes shape character varying null", "__hexagon_tables table_name character varying null", "__hexagon_tables checked character varying null", "__hexagon_words position integer null", "__hexagon_words fingerprint character varying null", "__hexagon_words words character varying null", "__hexagon_words visited boolean null", "requests days bigint null", "requests id character varying C", "requests note character varying C", "requests status character varying C", "requests title character varying C" ],
+  "keys" : [ "__hexagon_columns table_name", "__hexagon_columns column_name", "__hexagon_migrations position", "__hexagon_shapes place", "__hexagon_tables table_name", "__hexagon_words position", "requests id" ],
+  "record" : [ [ "requests days integer t", "requests id string t", "requests note string t", "requests status string t", "requests title string t" ], [ "requests 64e13df3b25683f58443a6efd3ec99a92261d64d76c085a2d419f4d244bc7e85" ], [ "0 alone 8017ef82f7fd61704ce5c876d89cf91386d6774aaa1c26b792beeeaf64ffe7d4" ], [ "0 8017ef82f7fd61704ce5c876d89cf91386d6774aaa1c26b792beeeaf64ffe7d4 {\"drop\":[\"people\"]} f" ], [ ] ]
+} ]

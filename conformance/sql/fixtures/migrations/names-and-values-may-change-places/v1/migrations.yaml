@@ -1,0 +1,2 @@
+fill: { fill: { requests.note: none } }
+swap: { rename: { requests.title: note, requests.note: title }, values: { requests.status: { open: done, done: open } } }

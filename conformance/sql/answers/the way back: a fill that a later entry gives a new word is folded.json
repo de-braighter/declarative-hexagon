@@ -4,9 +4,11 @@
   "status" : 201,
   "body" : "{\"name\":\"Ada\",\"id\":\"{0}\"}"
 }, {
-  "started" : true
+  "started" : true,
+  "said" : [ "Migration 'add the country' has run", "Migration 'three letters' has run" ]
 }, {
-  "started" : true
+  "started" : true,
+  "said" : [ "This version does not have the migrations 'add the country', 'three letters'. What it writes, the next start of a version with them completes" ]
 }, {
   "status" : 201,
   "body" : "{\"name\":\"Cem\",\"id\":\"{1}\"}"

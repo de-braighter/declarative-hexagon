@@ -1,0 +1,26 @@
+[ {
+  "started" : true
+}, {
+  "status" : 201,
+  "body" : "{\"title\":\"Alps\",\"days\":3,\"status\":\"waiting\",\"note\":\"by train\",\"id\":\"{0}\"}"
+}, {
+  "status" : 201,
+  "body" : "{\"title\":\"Sea\",\"days\":10,\"status\":\"open\",\"id\":\"{1}\"}"
+}, {
+  "status" : 201,
+  "body" : "{\"title\":\"Home\",\"status\":\"done\",\"note\":\"quiet\",\"id\":\"{2}\"}"
+}, {
+  "status" : 201,
+  "body" : "{\"name\":\"Ada\",\"id\":\"{3}\"}"
+}, {
+  "refused" : [ "/requests: 3 rows in the database: : required property 'lines' not found. An entry of the migrations can fill what is missing and replace values" ]
+}, {
+  "refused" : [ "migrations: say it: requests.lines has the type array, and 'none' has the type string" ]
+}, {
+  "refused" : [ "migrations: say it: requests.note has the type string, and '[1]' has the type array" ]
+}, {
+  "started" : true
+}, {
+  "status" : 200,
+  "body" : "[{\"id\":\"{0}\",\"title\":\"Alps\",\"days\":3,\"status\":\"waiting\",\"note\":\"by train\",\"lines\":[]},{\"id\":\"{2}\",\"title\":\"Home\",\"status\":\"done\",\"note\":\"quiet\",\"lines\":[]},{\"id\":\"{1}\",\"title\":\"Sea\",\"days\":10,\"status\":\"open\",\"lines\":[]}]"
+} ]

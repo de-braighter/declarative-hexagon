@@ -1,0 +1,27 @@
+[ {
+  "started" : true
+}, {
+  "status" : 201,
+  "body" : "{\"title\":\"Alps\",\"days\":3,\"status\":\"waiting\",\"note\":\"by train\",\"id\":\"{0}\"}"
+}, {
+  "status" : 201,
+  "body" : "{\"title\":\"Sea\",\"days\":10,\"status\":\"open\",\"id\":\"{1}\"}"
+}, {
+  "status" : 201,
+  "body" : "{\"title\":\"Home\",\"status\":\"done\",\"note\":\"quiet\",\"id\":\"{2}\"}"
+}, {
+  "status" : 201,
+  "body" : "{\"name\":\"Ada\",\"id\":\"{3}\"}"
+}, {
+  "refused" : [ "The contract no longer knows the column requests.days, which holds data, and asks for requests.duration. Write into the migrations whether this is a rename: { rename: { requests.days: duration } } or { keep: [requests.days] }" ]
+}, {
+  "started" : true,
+  "said" : [ "Migration 'shorter' has run" ]
+}, {
+  "status" : 200,
+  "body" : "[{\"id\":\"{0}\",\"title\":\"Alps\",\"status\":\"waiting\",\"note\":\"by train\",\"duration\":3},{\"id\":\"{2}\",\"title\":\"Home\",\"status\":\"done\",\"note\":\"quiet\"},{\"id\":\"{1}\",\"title\":\"Sea\",\"status\":\"open\",\"duration\":10}]"
+}, {
+  "columns" : [ "__hexagon_columns table_name character varying null", "__hexagon_columns column_name character varying null", "__hexagon_columns type character varying null", "__hexagon_columns served boolean null", "__hexagon_migrations position integer null", "__hexagon_migrations name character varying null", "__hexagon_migrations fingerprint character varying null", "__hexagon_shapes place character varying null", "__hexagon_shapes shape character varying null", "__hexagon_tables table_name character varying null", "__hexagon_tables checked character varying null", "__hexagon_words position integer null", "__hexagon_words fingerprint character varying null", "__hexagon_words words character varying null", "__hexagon_words visited boolean null", "people id character varying C", "people name character varying C", "requests duration bigint null", "requests id character varying C", "requests note character varying C", "requests status character varying C", "requests title character varying C" ],
+  "keys" : [ "__hexagon_columns table_name", "__hexagon_columns column_name", "__hexagon_migrations position", "__hexagon_shapes place", "__hexagon_tables table_name", "__hexagon_words position", "people id", "requests id" ],
+  "record" : [ [ "people id string t", "people name string t", "requests duration integer t", "requests id string t", "requests note string t", "requests status string t", "requests title string t" ], [ "people 966cdaee55bd73b2091b08e7dbeafb4dbcde22cd534b1f2e96aa51ab67ec2aba", "requests 9b975f8c858051e9b9b7707771025b66336ac41bc6e09d1c7005386f4db8bbf5" ], [ "0 shorter b3572748caff721298ad295bcdaa252355dcc798dec9fce1ea989f73297319d6" ], [ "0 b3572748caff721298ad295bcdaa252355dcc798dec9fce1ea989f73297319d6 {\"rename\":{\"requests.days\":\"duration\"}} f" ], [ ] ]
+} ]

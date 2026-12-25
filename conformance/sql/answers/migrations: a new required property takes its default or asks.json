@@ -1,0 +1,25 @@
+[ {
+  "started" : true
+}, {
+  "status" : 201,
+  "body" : "{\"title\":\"Alps\",\"days\":3,\"status\":\"waiting\",\"note\":\"by train\",\"id\":\"{0}\"}"
+}, {
+  "status" : 201,
+  "body" : "{\"title\":\"Sea\",\"days\":10,\"status\":\"open\",\"id\":\"{1}\"}"
+}, {
+  "status" : 201,
+  "body" : "{\"title\":\"Home\",\"status\":\"done\",\"note\":\"quiet\",\"id\":\"{2}\"}"
+}, {
+  "status" : 201,
+  "body" : "{\"name\":\"Ada\",\"id\":\"{3}\"}"
+}, {
+  "refused" : [ "/requests: 3 rows in the database: : required property 'priority' not found. An entry of the migrations can fill what is missing and replace values" ]
+}, {
+  "refused" : [ "migrations: say it: requests.priority has the type string, and '5' has the type integer" ]
+}, {
+  "started" : true,
+  "said" : [ "Migration 'say it' has run" ]
+}, {
+  "status" : 200,
+  "body" : "[{\"id\":\"{0}\",\"title\":\"Alps\",\"days\":3,\"status\":\"waiting\",\"note\":\"by train\",\"priority\":5},{\"id\":\"{2}\",\"title\":\"Home\",\"status\":\"done\",\"note\":\"quiet\",\"priority\":5},{\"id\":\"{1}\",\"title\":\"Sea\",\"days\":10,\"status\":\"open\",\"priority\":5}]"
+} ]

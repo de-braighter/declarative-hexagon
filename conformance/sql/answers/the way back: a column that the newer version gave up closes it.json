@@ -4,7 +4,8 @@
   "status" : 201,
   "body" : "{\"name\":\"Ada\",\"ward\":\"east\",\"status\":\"inactive\",\"id\":\"{0}\"}"
 }, {
-  "started" : true
+  "started" : true,
+  "said" : [ "Migration 'release 2' has run", "The contract no longer knows the column patients.ward. Its data stays in the database" ]
 }, {
   "columns" : [ "__hexagon_columns table_name character varying null", "__hexagon_columns column_name character varying null", "__hexagon_columns type character varying null", "__hexagon_columns served boolean null", "__hexagon_migrations position integer null", "__hexagon_migrations name character varying null", "__hexagon_migrations fingerprint character varying null", "__hexagon_shapes place character varying null", "__hexagon_shapes shape character varying null", "__hexagon_tables table_name character varying null", "__hexagon_tables checked character varying null", "__hexagon_words position integer null", "__hexagon_words fingerprint character varying null", "__hexagon_words words character varying null", "__hexagon_words visited boolean null", "orders __hexagon_revision character varying C", "orders id character varying C", "orders lines character varying C", "orders note character varying C", "patients id character varying C", "patients name character varying C", "patients status character varying C", "patients ward character varying C" ],
   "keys" : [ "__hexagon_columns table_name", "__hexagon_columns column_name", "__hexagon_migrations position", "__hexagon_shapes place", "__hexagon_tables table_name", "__hexagon_words position", "orders id", "patients id" ],

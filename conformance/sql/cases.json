@@ -1606,6 +1606,1811 @@
           "start": "conformance/sql/fixtures/way-back/v1/weave.yaml"
         }
       ]
+    },
+    {
+      "name": "migrations: a new optional property is empty",
+      "javaOnlyUntil": "#107 step 2",
+      "weave": "conformance/sql/fixtures/migrations/a-new-optional-property-is-empty/v0/weave.yaml",
+      "steps": [
+        {
+          "request": {
+            "method": "POST",
+            "path": "/requests",
+            "body": "{\"title\":\"Alps\",\"days\":3,\"status\":\"waiting\",\"note\":\"by train\"}"
+          }
+        },
+        {
+          "request": {
+            "method": "POST",
+            "path": "/requests",
+            "body": "{\"title\":\"Sea\",\"days\":10,\"status\":\"open\"}"
+          }
+        },
+        {
+          "request": {
+            "method": "POST",
+            "path": "/requests",
+            "body": "{\"title\":\"Home\",\"status\":\"done\",\"note\":\"quiet\"}"
+          }
+        },
+        {
+          "request": {
+            "method": "POST",
+            "path": "/people",
+            "body": "{\"name\":\"Ada\"}"
+          }
+        },
+        {
+          "start": "conformance/sql/fixtures/migrations/a-new-optional-property-is-empty/v1/weave.yaml"
+        },
+        {
+          "request": {
+            "method": "GET",
+            "path": "/requests?sort=title"
+          }
+        }
+      ]
+    },
+    {
+      "name": "migrations: a new required property takes its default or asks",
+      "javaOnlyUntil": "#107 step 2",
+      "weave": "conformance/sql/fixtures/migrations/a-new-required-property-takes-its-default-or-asks/v0/weave.yaml",
+      "steps": [
+        {
+          "request": {
+            "method": "POST",
+            "path": "/requests",
+            "body": "{\"title\":\"Alps\",\"days\":3,\"status\":\"waiting\",\"note\":\"by train\"}"
+          }
+        },
+        {
+          "request": {
+            "method": "POST",
+            "path": "/requests",
+            "body": "{\"title\":\"Sea\",\"days\":10,\"status\":\"open\"}"
+          }
+        },
+        {
+          "request": {
+            "method": "POST",
+            "path": "/requests",
+            "body": "{\"title\":\"Home\",\"status\":\"done\",\"note\":\"quiet\"}"
+          }
+        },
+        {
+          "request": {
+            "method": "POST",
+            "path": "/people",
+            "body": "{\"name\":\"Ada\"}"
+          }
+        },
+        {
+          "start": "conformance/sql/fixtures/migrations/a-new-required-property-takes-its-default-or-asks/v1/weave.yaml"
+        },
+        {
+          "start": "conformance/sql/fixtures/migrations/a-new-required-property-takes-its-default-or-asks/v2/weave.yaml"
+        },
+        {
+          "start": "conformance/sql/fixtures/migrations/a-new-required-property-takes-its-default-or-asks/v3/weave.yaml"
+        },
+        {
+          "request": {
+            "method": "GET",
+            "path": "/requests?sort=title"
+          }
+        }
+      ]
+    },
+    {
+      "name": "migrations: a default needs no word",
+      "javaOnlyUntil": "#107 step 2",
+      "weave": "conformance/sql/fixtures/migrations/a-default-needs-no-word/v0/weave.yaml",
+      "steps": [
+        {
+          "request": {
+            "method": "POST",
+            "path": "/requests",
+            "body": "{\"title\":\"Alps\",\"days\":3,\"status\":\"waiting\",\"note\":\"by train\"}"
+          }
+        },
+        {
+          "request": {
+            "method": "POST",
+            "path": "/requests",
+            "body": "{\"title\":\"Sea\",\"days\":10,\"status\":\"open\"}"
+          }
+        },
+        {
+          "request": {
+            "method": "POST",
+            "path": "/requests",
+            "body": "{\"title\":\"Home\",\"status\":\"done\",\"note\":\"quiet\"}"
+          }
+        },
+        {
+          "request": {
+            "method": "POST",
+            "path": "/people",
+            "body": "{\"name\":\"Ada\"}"
+          }
+        },
+        {
+          "start": "conformance/sql/fixtures/migrations/a-default-needs-no-word/v1/weave.yaml"
+        },
+        {
+          "request": {
+            "method": "GET",
+            "path": "/requests?sort=title"
+          }
+        }
+      ]
+    },
+    {
+      "name": "migrations: a list follows the contract as a whole",
+      "javaOnlyUntil": "#107 step 2",
+      "weave": "conformance/sql/fixtures/migrations/a-list-follows-the-contract-as-a-whole/v0/weave.yaml",
+      "steps": [
+        {
+          "request": {
+            "method": "POST",
+            "path": "/requests",
+            "body": "{\"title\":\"Alps\",\"days\":3,\"status\":\"waiting\",\"note\":\"by train\"}"
+          }
+        },
+        {
+          "request": {
+            "method": "POST",
+            "path": "/requests",
+            "body": "{\"title\":\"Sea\",\"days\":10,\"status\":\"open\"}"
+          }
+        },
+        {
+          "request": {
+            "method": "POST",
+            "path": "/requests",
+            "body": "{\"title\":\"Home\",\"status\":\"done\",\"note\":\"quiet\"}"
+          }
+        },
+        {
+          "request": {
+            "method": "POST",
+            "path": "/people",
+            "body": "{\"name\":\"Ada\"}"
+          }
+        },
+        {
+          "start": "conformance/sql/fixtures/migrations/a-list-follows-the-contract-as-a-whole/v1/weave.yaml"
+        },
+        {
+          "request": {
+            "method": "POST",
+            "path": "/requests",
+            "body": "{\"title\":\"Zoo\",\"lines\":[{\"sku\":\"A\",\"colour\":\"red\"},{\"sku\":\"B\",\"colour\":\"blue\"}]}"
+          }
+        },
+        {
+          "request": {
+            "method": "POST",
+            "path": "/requests",
+            "body": "{\"title\":\"Zug\",\"lines\":[]}"
+          }
+        },
+        {
+          "start": "conformance/sql/fixtures/migrations/a-list-follows-the-contract-as-a-whole/v1/weave.yaml"
+        },
+        {
+          "request": {
+            "method": "GET",
+            "path": "/requests?sort=title"
+          }
+        },
+        {
+          "start": "conformance/sql/fixtures/migrations/a-list-follows-the-contract-as-a-whole/v2/weave.yaml"
+        },
+        {
+          "start": "conformance/sql/fixtures/migrations/a-list-follows-the-contract-as-a-whole/v3/weave.yaml"
+        },
+        {
+          "start": "conformance/sql/fixtures/migrations/a-list-follows-the-contract-as-a-whole/v4/weave.yaml"
+        },
+        {
+          "start": "conformance/sql/fixtures/migrations/a-list-follows-the-contract-as-a-whole/v5/weave.yaml"
+        },
+        {
+          "start": "conformance/sql/fixtures/migrations/a-list-follows-the-contract-as-a-whole/v6/weave.yaml"
+        },
+        {
+          "request": {
+            "method": "GET",
+            "path": "/requests?sort=title"
+          }
+        },
+        {
+          "start": "conformance/sql/fixtures/migrations/a-list-follows-the-contract-as-a-whole/v7/weave.yaml"
+        },
+        {
+          "request": {
+            "method": "GET",
+            "path": "/requests?sort=title"
+          }
+        },
+        {
+          "tables": true
+        }
+      ]
+    },
+    {
+      "name": "migrations: a new required list is filled",
+      "javaOnlyUntil": "#107 step 2",
+      "weave": "conformance/sql/fixtures/migrations/a-new-required-list-is-filled/v0/weave.yaml",
+      "steps": [
+        {
+          "request": {
+            "method": "POST",
+            "path": "/requests",
+            "body": "{\"title\":\"Alps\",\"days\":3,\"status\":\"waiting\",\"note\":\"by train\"}"
+          }
+        },
+        {
+          "request": {
+            "method": "POST",
+            "path": "/requests",
+            "body": "{\"title\":\"Sea\",\"days\":10,\"status\":\"open\"}"
+          }
+        },
+        {
+          "request": {
+            "method": "POST",
+            "path": "/requests",
+            "body": "{\"title\":\"Home\",\"status\":\"done\",\"note\":\"quiet\"}"
+          }
+        },
+        {
+          "request": {
+            "method": "POST",
+            "path": "/people",
+            "body": "{\"name\":\"Ada\"}"
+          }
+        },
+        {
+          "start": "conformance/sql/fixtures/migrations/a-new-required-list-is-filled/v1/weave.yaml"
+        },
+        {
+          "start": "conformance/sql/fixtures/migrations/a-new-required-list-is-filled/v2/weave.yaml"
+        },
+        {
+          "start": "conformance/sql/fixtures/migrations/a-new-required-list-is-filled/v3/weave.yaml"
+        },
+        {
+          "start": "conformance/sql/fixtures/migrations/a-new-required-list-is-filled/v4/weave.yaml"
+        },
+        {
+          "request": {
+            "method": "GET",
+            "path": "/requests?sort=title"
+          }
+        }
+      ]
+    },
+    {
+      "name": "migrations: an entry fills a list",
+      "javaOnlyUntil": "#107 step 2",
+      "weave": "conformance/sql/fixtures/migrations/an-entry-fills-a-list/v0/weave.yaml",
+      "steps": [
+        {
+          "request": {
+            "method": "POST",
+            "path": "/requests",
+            "body": "{\"title\":\"Alps\",\"days\":3,\"status\":\"waiting\",\"note\":\"by train\"}"
+          }
+        },
+        {
+          "request": {
+            "method": "POST",
+            "path": "/requests",
+            "body": "{\"title\":\"Sea\",\"days\":10,\"status\":\"open\"}"
+          }
+        },
+        {
+          "request": {
+            "method": "POST",
+            "path": "/requests",
+            "body": "{\"title\":\"Home\",\"status\":\"done\",\"note\":\"quiet\"}"
+          }
+        },
+        {
+          "request": {
+            "method": "POST",
+            "path": "/people",
+            "body": "{\"name\":\"Ada\"}"
+          }
+        },
+        {
+          "start": "conformance/sql/fixtures/migrations/an-entry-fills-a-list/v1/weave.yaml"
+        },
+        {
+          "request": {
+            "method": "GET",
+            "path": "/requests?sort=title"
+          }
+        }
+      ]
+    },
+    {
+      "name": "migrations: a whole number may become a number and nothing else",
+      "javaOnlyUntil": "#107 step 2",
+      "weave": "conformance/sql/fixtures/migrations/a-whole-number-may-become-a-number-and-nothing-else/v0/weave.yaml",
+      "steps": [
+        {
+          "request": {
+            "method": "POST",
+            "path": "/requests",
+            "body": "{\"title\":\"Alps\",\"days\":3,\"status\":\"waiting\",\"note\":\"by train\"}"
+          }
+        },
+        {
+          "request": {
+            "method": "POST",
+            "path": "/requests",
+            "body": "{\"title\":\"Sea\",\"days\":10,\"status\":\"open\"}"
+          }
+        },
+        {
+          "request": {
+            "method": "POST",
+            "path": "/requests",
+            "body": "{\"title\":\"Home\",\"status\":\"done\",\"note\":\"quiet\"}"
+          }
+        },
+        {
+          "request": {
+            "method": "POST",
+            "path": "/people",
+            "body": "{\"name\":\"Ada\"}"
+          }
+        },
+        {
+          "start": "conformance/sql/fixtures/migrations/a-whole-number-may-become-a-number-and-nothing-else/v1/weave.yaml"
+        },
+        {
+          "start": "conformance/sql/fixtures/migrations/a-whole-number-may-become-a-number-and-nothing-else/v2/weave.yaml"
+        },
+        {
+          "request": {
+            "method": "GET",
+            "path": "/requests?sort=title"
+          }
+        },
+        {
+          "request": {
+            "method": "POST",
+            "path": "/requests",
+            "body": "{\"title\":\"Zoo\",\"days\":2.5}"
+          }
+        },
+        {
+          "start": "conformance/sql/fixtures/migrations/a-whole-number-may-become-a-number-and-nothing-else/v2/weave.yaml"
+        },
+        {
+          "request": {
+            "method": "GET",
+            "path": "/requests?sort=title"
+          }
+        },
+        {
+          "tables": true
+        }
+      ]
+    },
+    {
+      "name": "migrations: what the contract gives up stays and comes back only on a word",
+      "javaOnlyUntil": "#107 step 2",
+      "weave": "conformance/sql/fixtures/migrations/what-the-contract-gives-up-stays-and-comes-back-only-on-a-wo/v0/weave.yaml",
+      "steps": [
+        {
+          "request": {
+            "method": "POST",
+            "path": "/requests",
+            "body": "{\"title\":\"Alps\",\"days\":3,\"status\":\"waiting\",\"note\":\"by train\"}"
+          }
+        },
+        {
+          "request": {
+            "method": "POST",
+            "path": "/requests",
+            "body": "{\"title\":\"Sea\",\"days\":10,\"status\":\"open\"}"
+          }
+        },
+        {
+          "request": {
+            "method": "POST",
+            "path": "/requests",
+            "body": "{\"title\":\"Home\",\"status\":\"done\",\"note\":\"quiet\"}"
+          }
+        },
+        {
+          "request": {
+            "method": "POST",
+            "path": "/people",
+            "body": "{\"name\":\"Ada\"}"
+          }
+        },
+        {
+          "start": "conformance/sql/fixtures/migrations/what-the-contract-gives-up-stays-and-comes-back-only-on-a-wo/v1/weave.yaml"
+        },
+        {
+          "tables": true
+        },
+        {
+          "start": "conformance/sql/fixtures/migrations/what-the-contract-gives-up-stays-and-comes-back-only-on-a-wo/v0/weave.yaml"
+        },
+        {
+          "start": "conformance/sql/fixtures/migrations/what-the-contract-gives-up-stays-and-comes-back-only-on-a-wo/v2/weave.yaml"
+        },
+        {
+          "request": {
+            "method": "GET",
+            "path": "/requests?sort=title"
+          }
+        }
+      ]
+    },
+    {
+      "name": "migrations: dropped data does not come back",
+      "javaOnlyUntil": "#107 step 2",
+      "weave": "conformance/sql/fixtures/migrations/dropped-data-does-not-come-back/v0/weave.yaml",
+      "steps": [
+        {
+          "request": {
+            "method": "POST",
+            "path": "/requests",
+            "body": "{\"title\":\"Alps\",\"days\":3,\"status\":\"waiting\",\"note\":\"by train\"}"
+          }
+        },
+        {
+          "request": {
+            "method": "POST",
+            "path": "/requests",
+            "body": "{\"title\":\"Sea\",\"days\":10,\"status\":\"open\"}"
+          }
+        },
+        {
+          "request": {
+            "method": "POST",
+            "path": "/requests",
+            "body": "{\"title\":\"Home\",\"status\":\"done\",\"note\":\"quiet\"}"
+          }
+        },
+        {
+          "request": {
+            "method": "POST",
+            "path": "/people",
+            "body": "{\"name\":\"Ada\"}"
+          }
+        },
+        {
+          "start": "conformance/sql/fixtures/migrations/dropped-data-does-not-come-back/v1/weave.yaml"
+        },
+        {
+          "start": "conformance/sql/fixtures/migrations/dropped-data-does-not-come-back/v2/weave.yaml"
+        },
+        {
+          "request": {
+            "method": "GET",
+            "path": "/requests?sort=title"
+          }
+        },
+        {
+          "tables": true
+        }
+      ]
+    },
+    {
+      "name": "migrations: a new name is a rename only on a word",
+      "javaOnlyUntil": "#107 step 2",
+      "weave": "conformance/sql/fixtures/migrations/a-new-name-is-a-rename-only-on-a-word/v0/weave.yaml",
+      "steps": [
+        {
+          "request": {
+            "method": "POST",
+            "path": "/requests",
+            "body": "{\"title\":\"Alps\",\"days\":3,\"status\":\"waiting\",\"note\":\"by train\"}"
+          }
+        },
+        {
+          "request": {
+            "method": "POST",
+            "path": "/requests",
+            "body": "{\"title\":\"Sea\",\"days\":10,\"status\":\"open\"}"
+          }
+        },
+        {
+          "request": {
+            "method": "POST",
+            "path": "/requests",
+            "body": "{\"title\":\"Home\",\"status\":\"done\",\"note\":\"quiet\"}"
+          }
+        },
+        {
+          "request": {
+            "method": "POST",
+            "path": "/people",
+            "body": "{\"name\":\"Ada\"}"
+          }
+        },
+        {
+          "start": "conformance/sql/fixtures/migrations/a-new-name-is-a-rename-only-on-a-word/v1/weave.yaml"
+        },
+        {
+          "start": "conformance/sql/fixtures/migrations/a-new-name-is-a-rename-only-on-a-word/v2/weave.yaml"
+        },
+        {
+          "request": {
+            "method": "GET",
+            "path": "/requests?sort=title"
+          }
+        },
+        {
+          "tables": true
+        }
+      ]
+    },
+    {
+      "name": "migrations: what is not a rename stays",
+      "javaOnlyUntil": "#107 step 2",
+      "weave": "conformance/sql/fixtures/migrations/what-is-not-a-rename-stays/v0/weave.yaml",
+      "steps": [
+        {
+          "request": {
+            "method": "POST",
+            "path": "/requests",
+            "body": "{\"title\":\"Alps\",\"days\":3,\"status\":\"waiting\",\"note\":\"by train\"}"
+          }
+        },
+        {
+          "request": {
+            "method": "POST",
+            "path": "/requests",
+            "body": "{\"title\":\"Sea\",\"days\":10,\"status\":\"open\"}"
+          }
+        },
+        {
+          "request": {
+            "method": "POST",
+            "path": "/requests",
+            "body": "{\"title\":\"Home\",\"status\":\"done\",\"note\":\"quiet\"}"
+          }
+        },
+        {
+          "request": {
+            "method": "POST",
+            "path": "/people",
+            "body": "{\"name\":\"Ada\"}"
+          }
+        },
+        {
+          "start": "conformance/sql/fixtures/migrations/what-is-not-a-rename-stays/v1/weave.yaml"
+        },
+        {
+          "request": {
+            "method": "GET",
+            "path": "/requests?sort=title"
+          }
+        },
+        {
+          "start": "conformance/sql/fixtures/migrations/what-is-not-a-rename-stays/v1/weave.yaml"
+        },
+        {
+          "request": {
+            "method": "GET",
+            "path": "/requests?sort=title"
+          }
+        },
+        {
+          "tables": true
+        }
+      ]
+    },
+    {
+      "name": "migrations: a resource may take another name",
+      "javaOnlyUntil": "#107 step 2",
+      "weave": "conformance/sql/fixtures/migrations/a-resource-may-take-another-name/v0/weave.yaml",
+      "steps": [
+        {
+          "request": {
+            "method": "POST",
+            "path": "/requests",
+            "body": "{\"title\":\"Alps\",\"days\":3,\"status\":\"waiting\",\"note\":\"by train\"}"
+          }
+        },
+        {
+          "request": {
+            "method": "POST",
+            "path": "/requests",
+            "body": "{\"title\":\"Sea\",\"days\":10,\"status\":\"open\"}"
+          }
+        },
+        {
+          "request": {
+            "method": "POST",
+            "path": "/requests",
+            "body": "{\"title\":\"Home\",\"status\":\"done\",\"note\":\"quiet\"}"
+          }
+        },
+        {
+          "request": {
+            "method": "POST",
+            "path": "/people",
+            "body": "{\"name\":\"Ada\"}"
+          }
+        },
+        {
+          "start": "conformance/sql/fixtures/migrations/a-resource-may-take-another-name/v1/weave.yaml"
+        },
+        {
+          "start": "conformance/sql/fixtures/migrations/a-resource-may-take-another-name/v2/weave.yaml"
+        },
+        {
+          "request": {
+            "method": "GET",
+            "path": "/leaves?sort=title"
+          }
+        }
+      ]
+    },
+    {
+      "name": "migrations: a resource may go",
+      "javaOnlyUntil": "#107 step 2",
+      "weave": "conformance/sql/fixtures/migrations/a-resource-may-go/v0/weave.yaml",
+      "steps": [
+        {
+          "request": {
+            "method": "POST",
+            "path": "/requests",
+            "body": "{\"title\":\"Alps\",\"days\":3,\"status\":\"waiting\",\"note\":\"by train\"}"
+          }
+        },
+        {
+          "request": {
+            "method": "POST",
+            "path": "/requests",
+            "body": "{\"title\":\"Sea\",\"days\":10,\"status\":\"open\"}"
+          }
+        },
+        {
+          "request": {
+            "method": "POST",
+            "path": "/requests",
+            "body": "{\"title\":\"Home\",\"status\":\"done\",\"note\":\"quiet\"}"
+          }
+        },
+        {
+          "request": {
+            "method": "POST",
+            "path": "/people",
+            "body": "{\"name\":\"Ada\"}"
+          }
+        },
+        {
+          "start": "conformance/sql/fixtures/migrations/a-resource-may-go/v1/weave.yaml"
+        },
+        {
+          "tables": true
+        },
+        {
+          "start": "conformance/sql/fixtures/migrations/a-resource-may-go/v0/weave.yaml"
+        },
+        {
+          "start": "conformance/sql/fixtures/migrations/a-resource-may-go/v2/weave.yaml"
+        },
+        {
+          "tables": true
+        }
+      ]
+    },
+    {
+      "name": "migrations: a resource may come",
+      "javaOnlyUntil": "#107 step 2",
+      "weave": "conformance/sql/fixtures/migrations/a-resource-may-come/v0/weave.yaml",
+      "steps": [
+        {
+          "start": "conformance/sql/fixtures/migrations/a-resource-may-come/v1/weave.yaml"
+        },
+        {
+          "request": {
+            "method": "POST",
+            "path": "/people",
+            "body": "{\"name\":\"Ada\"}"
+          }
+        }
+      ]
+    },
+    {
+      "name": "migrations: a word of a list may go when nobody uses it any more",
+      "javaOnlyUntil": "#107 step 2",
+      "weave": "conformance/sql/fixtures/migrations/a-word-of-a-list-may-go-when-nobody-uses-it-any-more/v0/weave.yaml",
+      "steps": [
+        {
+          "request": {
+            "method": "POST",
+            "path": "/requests",
+            "body": "{\"title\":\"Alps\",\"days\":3,\"status\":\"waiting\",\"note\":\"by train\"}"
+          }
+        },
+        {
+          "request": {
+            "method": "POST",
+            "path": "/requests",
+            "body": "{\"title\":\"Sea\",\"days\":10,\"status\":\"open\"}"
+          }
+        },
+        {
+          "request": {
+            "method": "POST",
+            "path": "/requests",
+            "body": "{\"title\":\"Home\",\"status\":\"done\",\"note\":\"quiet\"}"
+          }
+        },
+        {
+          "request": {
+            "method": "POST",
+            "path": "/people",
+            "body": "{\"name\":\"Ada\"}"
+          }
+        },
+        {
+          "start": "conformance/sql/fixtures/migrations/a-word-of-a-list-may-go-when-nobody-uses-it-any-more/v1/weave.yaml"
+        },
+        {
+          "start": "conformance/sql/fixtures/migrations/a-word-of-a-list-may-go-when-nobody-uses-it-any-more/v2/weave.yaml"
+        },
+        {
+          "request": {
+            "method": "GET",
+            "path": "/requests?sort=title"
+          }
+        }
+      ]
+    },
+    {
+      "name": "migrations: names and values may change places",
+      "javaOnlyUntil": "#107 step 2",
+      "weave": "conformance/sql/fixtures/migrations/names-and-values-may-change-places/v0/weave.yaml",
+      "steps": [
+        {
+          "request": {
+            "method": "POST",
+            "path": "/requests",
+            "body": "{\"title\":\"Alps\",\"days\":3,\"status\":\"waiting\",\"note\":\"by train\"}"
+          }
+        },
+        {
+          "request": {
+            "method": "POST",
+            "path": "/requests",
+            "body": "{\"title\":\"Sea\",\"days\":10,\"status\":\"open\"}"
+          }
+        },
+        {
+          "request": {
+            "method": "POST",
+            "path": "/requests",
+            "body": "{\"title\":\"Home\",\"status\":\"done\",\"note\":\"quiet\"}"
+          }
+        },
+        {
+          "request": {
+            "method": "POST",
+            "path": "/people",
+            "body": "{\"name\":\"Ada\"}"
+          }
+        },
+        {
+          "start": "conformance/sql/fixtures/migrations/names-and-values-may-change-places/v1/weave.yaml"
+        },
+        {
+          "request": {
+            "method": "GET",
+            "path": "/requests?sort=title"
+          }
+        }
+      ]
+    },
+    {
+      "name": "migrations: a limit that rows break is only reported",
+      "javaOnlyUntil": "#107 step 2",
+      "weave": "conformance/sql/fixtures/migrations/a-limit-that-rows-break-is-only-reported/v0/weave.yaml",
+      "steps": [
+        {
+          "request": {
+            "method": "POST",
+            "path": "/requests",
+            "body": "{\"title\":\"Alps\",\"days\":3,\"status\":\"waiting\",\"note\":\"by train\"}"
+          }
+        },
+        {
+          "request": {
+            "method": "POST",
+            "path": "/requests",
+            "body": "{\"title\":\"Sea\",\"days\":10,\"status\":\"open\"}"
+          }
+        },
+        {
+          "request": {
+            "method": "POST",
+            "path": "/requests",
+            "body": "{\"title\":\"Home\",\"status\":\"done\",\"note\":\"quiet\"}"
+          }
+        },
+        {
+          "request": {
+            "method": "POST",
+            "path": "/people",
+            "body": "{\"name\":\"Ada\"}"
+          }
+        },
+        {
+          "start": "conformance/sql/fixtures/migrations/a-limit-that-rows-break-is-only-reported/v1/weave.yaml"
+        },
+        {
+          "request": {
+            "method": "GET",
+            "path": "/requests?sort=title"
+          }
+        },
+        {
+          "start": "conformance/sql/fixtures/migrations/a-limit-that-rows-break-is-only-reported/v1/weave.yaml"
+        },
+        {
+          "request": {
+            "method": "GET",
+            "path": "/requests?sort=title"
+          }
+        }
+      ]
+    },
+    {
+      "name": "migrations: a jump over a version ends as the steps",
+      "javaOnlyUntil": "#107 step 2",
+      "weave": "conformance/sql/fixtures/migrations/a-jump-over-a-version-ends-as-the-steps/v0/weave.yaml",
+      "steps": [
+        {
+          "request": {
+            "method": "POST",
+            "path": "/requests",
+            "body": "{\"title\":\"Alps\",\"days\":3,\"status\":\"waiting\",\"note\":\"by train\"}"
+          }
+        },
+        {
+          "request": {
+            "method": "POST",
+            "path": "/requests",
+            "body": "{\"title\":\"Sea\",\"days\":10,\"status\":\"open\"}"
+          }
+        },
+        {
+          "request": {
+            "method": "POST",
+            "path": "/requests",
+            "body": "{\"title\":\"Home\",\"status\":\"done\",\"note\":\"quiet\"}"
+          }
+        },
+        {
+          "request": {
+            "method": "POST",
+            "path": "/people",
+            "body": "{\"name\":\"Ada\"}"
+          }
+        },
+        {
+          "start": "conformance/sql/fixtures/migrations/a-jump-over-a-version-ends-as-the-steps/v1/weave.yaml"
+        },
+        {
+          "start": "conformance/sql/fixtures/migrations/a-jump-over-a-version-ends-as-the-steps/v2/weave.yaml"
+        },
+        {
+          "request": {
+            "method": "GET",
+            "path": "/requests?sort=title"
+          }
+        },
+        {
+          "tables": true
+        }
+      ]
+    },
+    {
+      "name": "migrations: a jump over a version ends as the steps, in one start",
+      "javaOnlyUntil": "#107 step 2",
+      "weave": "conformance/sql/fixtures/migrations/a-jump-over-a-version-ends-as-the-steps--in-one-start/v0/weave.yaml",
+      "steps": [
+        {
+          "request": {
+            "method": "POST",
+            "path": "/requests",
+            "body": "{\"title\":\"Alps\",\"days\":3,\"status\":\"waiting\",\"note\":\"by train\"}"
+          }
+        },
+        {
+          "request": {
+            "method": "POST",
+            "path": "/requests",
+            "body": "{\"title\":\"Sea\",\"days\":10,\"status\":\"open\"}"
+          }
+        },
+        {
+          "request": {
+            "method": "POST",
+            "path": "/requests",
+            "body": "{\"title\":\"Home\",\"status\":\"done\",\"note\":\"quiet\"}"
+          }
+        },
+        {
+          "request": {
+            "method": "POST",
+            "path": "/people",
+            "body": "{\"name\":\"Ada\"}"
+          }
+        },
+        {
+          "start": "conformance/sql/fixtures/migrations/a-jump-over-a-version-ends-as-the-steps--in-one-start/v1/weave.yaml"
+        },
+        {
+          "request": {
+            "method": "GET",
+            "path": "/requests?sort=title"
+          }
+        },
+        {
+          "tables": true
+        }
+      ]
+    },
+    {
+      "name": "migrations: what has run stays in the file",
+      "javaOnlyUntil": "#107 step 2",
+      "weave": "conformance/sql/fixtures/migrations/what-has-run-stays-in-the-file/v0/weave.yaml",
+      "steps": [
+        {
+          "request": {
+            "method": "POST",
+            "path": "/requests",
+            "body": "{\"title\":\"Alps\",\"days\":3,\"status\":\"waiting\",\"note\":\"by train\"}"
+          }
+        },
+        {
+          "request": {
+            "method": "POST",
+            "path": "/requests",
+            "body": "{\"title\":\"Sea\",\"days\":10,\"status\":\"open\"}"
+          }
+        },
+        {
+          "request": {
+            "method": "POST",
+            "path": "/requests",
+            "body": "{\"title\":\"Home\",\"status\":\"done\",\"note\":\"quiet\"}"
+          }
+        },
+        {
+          "request": {
+            "method": "POST",
+            "path": "/people",
+            "body": "{\"name\":\"Ada\"}"
+          }
+        },
+        {
+          "start": "conformance/sql/fixtures/migrations/what-has-run-stays-in-the-file/v1/weave.yaml"
+        },
+        {
+          "start": "conformance/sql/fixtures/migrations/what-has-run-stays-in-the-file/v2/weave.yaml"
+        },
+        {
+          "start": "conformance/sql/fixtures/migrations/what-has-run-stays-in-the-file/v3/weave.yaml"
+        },
+        {
+          "start": "conformance/sql/fixtures/migrations/what-has-run-stays-in-the-file/v0/weave.yaml"
+        },
+        {
+          "start": "conformance/sql/fixtures/migrations/what-has-run-stays-in-the-file/v4/weave.yaml"
+        },
+        {
+          "request": {
+            "method": "GET",
+            "path": "/requests?sort=title"
+          }
+        }
+      ]
+    },
+    {
+      "name": "migrations: nothing changes under a running application",
+      "javaOnlyUntil": "#107 step 2",
+      "weave": "conformance/sql/fixtures/migrations/nothing-changes-under-a-running-application/v0/weave.yaml",
+      "steps": [
+        {
+          "start": "conformance/sql/fixtures/migrations/nothing-changes-under-a-running-application/v1/weave.yaml",
+          "beside": true
+        },
+        {
+          "start": "conformance/sql/fixtures/migrations/nothing-changes-under-a-running-application/v0/weave.yaml",
+          "beside": true
+        }
+      ]
+    },
+    {
+      "name": "migrations: nothing is a value where the contract says so",
+      "javaOnlyUntil": "#107 step 2",
+      "weave": "conformance/sql/fixtures/migrations/nothing-is-a-value-where-the-contract-says-so/v0/weave.yaml",
+      "steps": [
+        {
+          "request": {
+            "method": "POST",
+            "path": "/requests",
+            "body": "{\"title\":\"Alps\",\"end\":null}"
+          }
+        },
+        {
+          "start": "conformance/sql/fixtures/migrations/nothing-is-a-value-where-the-contract-says-so/v1/weave.yaml"
+        },
+        {
+          "request": {
+            "method": "GET",
+            "path": "/requests?sort=title"
+          }
+        }
+      ]
+    },
+    {
+      "name": "migrations: the id of an empty table may take another column",
+      "javaOnlyUntil": "#107 step 2",
+      "weave": "conformance/sql/fixtures/migrations/the-id-of-an-empty-table-may-take-another-column/v0/weave.yaml",
+      "steps": [
+        {
+          "start": "conformance/sql/fixtures/migrations/the-id-of-an-empty-table-may-take-another-column/v1/weave.yaml"
+        },
+        {
+          "request": {
+            "method": "POST",
+            "path": "/requests",
+            "body": "{\"title\":\"Alps\",\"days\":3,\"status\":\"waiting\",\"note\":\"by train\"}"
+          }
+        },
+        {
+          "request": {
+            "method": "POST",
+            "path": "/requests",
+            "body": "{\"title\":\"Sea\",\"days\":10,\"status\":\"open\"}"
+          }
+        },
+        {
+          "request": {
+            "method": "POST",
+            "path": "/requests",
+            "body": "{\"title\":\"Home\",\"status\":\"done\",\"note\":\"quiet\"}"
+          }
+        },
+        {
+          "request": {
+            "method": "POST",
+            "path": "/people",
+            "body": "{\"name\":\"Ada\"}"
+          }
+        },
+        {
+          "start": "conformance/sql/fixtures/migrations/the-id-of-an-empty-table-may-take-another-column/v0/weave.yaml"
+        },
+        {
+          "start": "conformance/sql/fixtures/migrations/the-id-of-an-empty-table-may-take-another-column/v1/weave.yaml"
+        },
+        {
+          "request": {
+            "method": "GET",
+            "path": "/requests?sort=title"
+          }
+        },
+        {
+          "tables": true
+        }
+      ]
+    },
+    {
+      "name": "migrations: an empty column from before is new again",
+      "javaOnlyUntil": "#107 step 2",
+      "weave": "conformance/sql/fixtures/migrations/an-empty-column-from-before-is-new-again/v0/weave.yaml",
+      "steps": [
+        {
+          "start": "conformance/sql/fixtures/migrations/an-empty-column-from-before-is-new-again/v1/weave.yaml"
+        },
+        {
+          "request": {
+            "method": "POST",
+            "path": "/requests",
+            "body": "{\"title\":\"Alps\",\"days\":3,\"status\":\"waiting\",\"note\":\"by train\"}"
+          }
+        },
+        {
+          "request": {
+            "method": "POST",
+            "path": "/requests",
+            "body": "{\"title\":\"Sea\",\"days\":10,\"status\":\"open\"}"
+          }
+        },
+        {
+          "request": {
+            "method": "POST",
+            "path": "/requests",
+            "body": "{\"title\":\"Home\",\"status\":\"done\",\"note\":\"quiet\"}"
+          }
+        },
+        {
+          "request": {
+            "method": "POST",
+            "path": "/people",
+            "body": "{\"name\":\"Ada\"}"
+          }
+        },
+        {
+          "start": "conformance/sql/fixtures/migrations/an-empty-column-from-before-is-new-again/v2/weave.yaml"
+        }
+      ]
+    },
+    {
+      "name": "migrations: one refusal keeps everything as it was",
+      "javaOnlyUntil": "#107 step 2",
+      "weave": "conformance/sql/fixtures/migrations/one-refusal-keeps-everything-as-it-was/v0/weave.yaml",
+      "steps": [
+        {
+          "request": {
+            "method": "POST",
+            "path": "/requests",
+            "body": "{\"title\":\"Alps\",\"days\":3,\"status\":\"waiting\",\"note\":\"by train\"}"
+          }
+        },
+        {
+          "request": {
+            "method": "POST",
+            "path": "/requests",
+            "body": "{\"title\":\"Sea\",\"days\":10,\"status\":\"open\"}"
+          }
+        },
+        {
+          "request": {
+            "method": "POST",
+            "path": "/requests",
+            "body": "{\"title\":\"Home\",\"status\":\"done\",\"note\":\"quiet\"}"
+          }
+        },
+        {
+          "request": {
+            "method": "POST",
+            "path": "/people",
+            "body": "{\"name\":\"Ada\"}"
+          }
+        },
+        {
+          "start": "conformance/sql/fixtures/migrations/one-refusal-keeps-everything-as-it-was/v1/weave.yaml"
+        },
+        {
+          "tables": true
+        }
+      ]
+    },
+    {
+      "name": "migrations: a new database has nothing to catch up with",
+      "javaOnlyUntil": "#107 step 2",
+      "weave": "conformance/sql/fixtures/migrations/a-new-database-has-nothing-to-catch-up-with/v0/weave.yaml",
+      "steps": [
+        {
+          "tables": true
+        },
+        {
+          "start": "conformance/sql/fixtures/migrations/a-new-database-has-nothing-to-catch-up-with/v0/weave.yaml"
+        },
+        {
+          "request": {
+            "method": "POST",
+            "path": "/requests",
+            "body": "{\"title\":\"Alps\",\"days\":3,\"status\":\"waiting\",\"note\":\"by train\"}"
+          }
+        },
+        {
+          "request": {
+            "method": "POST",
+            "path": "/requests",
+            "body": "{\"title\":\"Sea\",\"days\":10,\"status\":\"open\"}"
+          }
+        },
+        {
+          "request": {
+            "method": "POST",
+            "path": "/requests",
+            "body": "{\"title\":\"Home\",\"status\":\"done\",\"note\":\"quiet\"}"
+          }
+        },
+        {
+          "request": {
+            "method": "POST",
+            "path": "/people",
+            "body": "{\"name\":\"Ada\"}"
+          }
+        },
+        {
+          "start": "conformance/sql/fixtures/migrations/a-new-database-has-nothing-to-catch-up-with/v0/weave.yaml"
+        },
+        {
+          "request": {
+            "method": "GET",
+            "path": "/requests?sort=title"
+          }
+        }
+      ]
+    },
+    {
+      "name": "migrations: a start without a sign-in changes nothing",
+      "javaOnlyUntil": "#107 step 2",
+      "weave": "conformance/sql/fixtures/migrations/a-start-without-a-sign-in-changes-nothing/v0/weave.yaml",
+      "steps": [
+        {
+          "request": {
+            "method": "POST",
+            "path": "/requests",
+            "body": "{\"title\":\"Alps\",\"days\":3,\"status\":\"waiting\",\"note\":\"by train\"}"
+          }
+        },
+        {
+          "request": {
+            "method": "POST",
+            "path": "/requests",
+            "body": "{\"title\":\"Sea\",\"days\":10,\"status\":\"open\"}"
+          }
+        },
+        {
+          "request": {
+            "method": "POST",
+            "path": "/requests",
+            "body": "{\"title\":\"Home\",\"status\":\"done\",\"note\":\"quiet\"}"
+          }
+        },
+        {
+          "request": {
+            "method": "POST",
+            "path": "/people",
+            "body": "{\"name\":\"Ada\"}"
+          }
+        },
+        {
+          "start": "conformance/sql/fixtures/migrations/a-start-without-a-sign-in-changes-nothing/v1/weave.yaml"
+        },
+        {
+          "tables": true
+        },
+        {
+          "start": "conformance/sql/fixtures/migrations/a-start-without-a-sign-in-changes-nothing/v0/weave.yaml"
+        },
+        {
+          "request": {
+            "method": "GET",
+            "path": "/requests?sort=title"
+          }
+        }
+      ]
+    },
+    {
+      "name": "migrations: nothing as a default is no word",
+      "javaOnlyUntil": "#107 step 2",
+      "weave": "conformance/sql/fixtures/migrations/nothing-as-a-default-is-no-word/v0/weave.yaml",
+      "steps": [
+        {
+          "request": {
+            "method": "POST",
+            "path": "/requests",
+            "body": "{\"title\":\"Alps\",\"days\":3,\"status\":\"waiting\",\"note\":\"by train\"}"
+          }
+        },
+        {
+          "request": {
+            "method": "POST",
+            "path": "/requests",
+            "body": "{\"title\":\"Sea\",\"days\":10,\"status\":\"open\"}"
+          }
+        },
+        {
+          "request": {
+            "method": "POST",
+            "path": "/requests",
+            "body": "{\"title\":\"Home\",\"status\":\"done\",\"note\":\"quiet\"}"
+          }
+        },
+        {
+          "request": {
+            "method": "POST",
+            "path": "/people",
+            "body": "{\"name\":\"Ada\"}"
+          }
+        },
+        {
+          "start": "conformance/sql/fixtures/migrations/nothing-as-a-default-is-no-word/v1/weave.yaml"
+        },
+        {
+          "request": {
+            "method": "GET",
+            "path": "/requests?sort=title"
+          }
+        }
+      ]
+    },
+    {
+      "name": "migrations: an empty place from before takes the data",
+      "javaOnlyUntil": "#107 step 2",
+      "weave": "conformance/sql/fixtures/migrations/an-empty-place-from-before-takes-the-data/v0/weave.yaml",
+      "steps": [
+        {
+          "start": "conformance/sql/fixtures/migrations/an-empty-place-from-before-takes-the-data/v1/weave.yaml"
+        },
+        {
+          "request": {
+            "method": "POST",
+            "path": "/requests",
+            "body": "{\"title\":\"Alps\",\"days\":3,\"status\":\"waiting\",\"note\":\"by train\"}"
+          }
+        },
+        {
+          "request": {
+            "method": "POST",
+            "path": "/requests",
+            "body": "{\"title\":\"Sea\",\"days\":10,\"status\":\"open\"}"
+          }
+        },
+        {
+          "request": {
+            "method": "POST",
+            "path": "/requests",
+            "body": "{\"title\":\"Home\",\"status\":\"done\",\"note\":\"quiet\"}"
+          }
+        },
+        {
+          "request": {
+            "method": "POST",
+            "path": "/people",
+            "body": "{\"name\":\"Ada\"}"
+          }
+        },
+        {
+          "start": "conformance/sql/fixtures/migrations/an-empty-place-from-before-takes-the-data/v2/weave.yaml"
+        },
+        {
+          "start": "conformance/sql/fixtures/migrations/an-empty-place-from-before-takes-the-data/v3/weave.yaml"
+        },
+        {
+          "start": "conformance/sql/fixtures/migrations/an-empty-place-from-before-takes-the-data/v4/weave.yaml"
+        },
+        {
+          "request": {
+            "method": "GET",
+            "path": "/leaves?sort=title"
+          }
+        },
+        {
+          "tables": true
+        }
+      ]
+    },
+    {
+      "name": "migrations: a jump fills a whole number with a number",
+      "javaOnlyUntil": "#107 step 2",
+      "weave": "conformance/sql/fixtures/migrations/a-jump-fills-a-whole-number-with-a-number/v0/weave.yaml",
+      "steps": [
+        {
+          "request": {
+            "method": "POST",
+            "path": "/requests",
+            "body": "{\"title\":\"Alps\",\"days\":3,\"status\":\"waiting\",\"note\":\"by train\"}"
+          }
+        },
+        {
+          "request": {
+            "method": "POST",
+            "path": "/requests",
+            "body": "{\"title\":\"Sea\",\"days\":10,\"status\":\"open\"}"
+          }
+        },
+        {
+          "request": {
+            "method": "POST",
+            "path": "/requests",
+            "body": "{\"title\":\"Home\",\"status\":\"done\",\"note\":\"quiet\"}"
+          }
+        },
+        {
+          "request": {
+            "method": "POST",
+            "path": "/people",
+            "body": "{\"name\":\"Ada\"}"
+          }
+        },
+        {
+          "start": "conformance/sql/fixtures/migrations/a-jump-fills-a-whole-number-with-a-number/v1/weave.yaml"
+        },
+        {
+          "request": {
+            "method": "GET",
+            "path": "/requests?sort=title"
+          }
+        }
+      ]
+    },
+    {
+      "name": "migrations: a jump renames onto an empty column",
+      "javaOnlyUntil": "#107 step 2",
+      "weave": "conformance/sql/fixtures/migrations/a-jump-renames-onto-an-empty-column/v0/weave.yaml",
+      "steps": [
+        {
+          "request": {
+            "method": "POST",
+            "path": "/requests",
+            "body": "{\"title\":\"Alps\",\"days\":3,\"status\":\"waiting\",\"note\":\"by train\"}"
+          }
+        },
+        {
+          "request": {
+            "method": "POST",
+            "path": "/requests",
+            "body": "{\"title\":\"Sea\",\"days\":10,\"status\":\"open\"}"
+          }
+        },
+        {
+          "request": {
+            "method": "POST",
+            "path": "/requests",
+            "body": "{\"title\":\"Home\",\"status\":\"done\",\"note\":\"quiet\"}"
+          }
+        },
+        {
+          "request": {
+            "method": "POST",
+            "path": "/people",
+            "body": "{\"name\":\"Ada\"}"
+          }
+        },
+        {
+          "start": "conformance/sql/fixtures/migrations/a-jump-renames-onto-an-empty-column/v1/weave.yaml"
+        },
+        {
+          "request": {
+            "method": "GET",
+            "path": "/requests?sort=title"
+          }
+        }
+      ]
+    },
+    {
+      "name": "migrations: a jump renames onto an empty table",
+      "javaOnlyUntil": "#107 step 2",
+      "weave": "conformance/sql/fixtures/migrations/a-jump-renames-onto-an-empty-table/v0/weave.yaml",
+      "steps": [
+        {
+          "request": {
+            "method": "POST",
+            "path": "/requests",
+            "body": "{\"title\":\"Alps\"}"
+          }
+        },
+        {
+          "start": "conformance/sql/fixtures/migrations/a-jump-renames-onto-an-empty-table/v1/weave.yaml"
+        },
+        {
+          "request": {
+            "method": "GET",
+            "path": "/people?sort=title"
+          }
+        }
+      ]
+    },
+    {
+      "name": "migrations: an empty column from before can be filled",
+      "javaOnlyUntil": "#107 step 2",
+      "weave": "conformance/sql/fixtures/migrations/an-empty-column-from-before-can-be-filled/v0/weave.yaml",
+      "steps": [
+        {
+          "request": {
+            "method": "POST",
+            "path": "/requests",
+            "body": "{\"title\":\"Alps\",\"days\":3,\"status\":\"waiting\",\"note\":\"by train\"}"
+          }
+        },
+        {
+          "request": {
+            "method": "POST",
+            "path": "/requests",
+            "body": "{\"title\":\"Sea\",\"days\":10,\"status\":\"open\"}"
+          }
+        },
+        {
+          "request": {
+            "method": "POST",
+            "path": "/requests",
+            "body": "{\"title\":\"Home\",\"status\":\"done\",\"note\":\"quiet\"}"
+          }
+        },
+        {
+          "request": {
+            "method": "POST",
+            "path": "/people",
+            "body": "{\"name\":\"Ada\"}"
+          }
+        },
+        {
+          "start": "conformance/sql/fixtures/migrations/an-empty-column-from-before-can-be-filled/v1/weave.yaml"
+        },
+        {
+          "start": "conformance/sql/fixtures/migrations/an-empty-column-from-before-can-be-filled/v2/weave.yaml"
+        },
+        {
+          "request": {
+            "method": "GET",
+            "path": "/requests?sort=title"
+          }
+        }
+      ]
+    },
+    {
+      "name": "migrations: what may be nothing can be dropped",
+      "javaOnlyUntil": "#107 step 2",
+      "weave": "conformance/sql/fixtures/migrations/what-may-be-nothing-can-be-dropped/v0/weave.yaml",
+      "steps": [
+        {
+          "request": {
+            "method": "POST",
+            "path": "/requests",
+            "body": "{\"title\":\"Alps\",\"days\":3,\"status\":\"waiting\",\"note\":\"by train\"}"
+          }
+        },
+        {
+          "request": {
+            "method": "POST",
+            "path": "/requests",
+            "body": "{\"title\":\"Sea\",\"days\":10,\"status\":\"open\"}"
+          }
+        },
+        {
+          "request": {
+            "method": "POST",
+            "path": "/requests",
+            "body": "{\"title\":\"Home\",\"status\":\"done\",\"note\":\"quiet\"}"
+          }
+        },
+        {
+          "request": {
+            "method": "POST",
+            "path": "/people",
+            "body": "{\"name\":\"Ada\"}"
+          }
+        },
+        {
+          "start": "conformance/sql/fixtures/migrations/what-may-be-nothing-can-be-dropped/v1/weave.yaml"
+        },
+        {
+          "start": "conformance/sql/fixtures/migrations/what-may-be-nothing-can-be-dropped/v2/weave.yaml"
+        },
+        {
+          "request": {
+            "method": "GET",
+            "path": "/requests?sort=title"
+          }
+        }
+      ]
+    },
+    {
+      "name": "migrations: a table that comes back is one question",
+      "javaOnlyUntil": "#107 step 2",
+      "weave": "conformance/sql/fixtures/migrations/a-table-that-comes-back-is-one-question/v0/weave.yaml",
+      "steps": [
+        {
+          "request": {
+            "method": "POST",
+            "path": "/requests",
+            "body": "{\"title\":\"Alps\",\"days\":3,\"status\":\"waiting\",\"note\":\"by train\"}"
+          }
+        },
+        {
+          "request": {
+            "method": "POST",
+            "path": "/requests",
+            "body": "{\"title\":\"Sea\",\"days\":10,\"status\":\"open\"}"
+          }
+        },
+        {
+          "request": {
+            "method": "POST",
+            "path": "/requests",
+            "body": "{\"title\":\"Home\",\"status\":\"done\",\"note\":\"quiet\"}"
+          }
+        },
+        {
+          "request": {
+            "method": "POST",
+            "path": "/people",
+            "body": "{\"name\":\"Ada\"}"
+          }
+        },
+        {
+          "start": "conformance/sql/fixtures/migrations/a-table-that-comes-back-is-one-question/v1/weave.yaml"
+        },
+        {
+          "start": "conformance/sql/fixtures/migrations/a-table-that-comes-back-is-one-question/v2/weave.yaml"
+        }
+      ]
+    },
+    {
+      "name": "migrations: a tag from before a migration is too old",
+      "javaOnlyUntil": "#107 step 2",
+      "weave": "conformance/sql/fixtures/migrations/a-tag-from-before-a-migration-is-too-old/v0/weave.yaml",
+      "steps": [
+        {
+          "request": {
+            "method": "POST",
+            "path": "/requests",
+            "body": "{\"title\":\"Alps\",\"days\":3,\"status\":\"waiting\",\"note\":\"by train\"}"
+          }
+        },
+        {
+          "request": {
+            "method": "POST",
+            "path": "/requests",
+            "body": "{\"title\":\"Sea\",\"days\":10,\"status\":\"open\"}"
+          }
+        },
+        {
+          "request": {
+            "method": "POST",
+            "path": "/requests",
+            "body": "{\"title\":\"Home\",\"status\":\"done\",\"note\":\"quiet\"}"
+          }
+        },
+        {
+          "request": {
+            "method": "POST",
+            "path": "/people",
+            "body": "{\"name\":\"Ada\"}"
+          }
+        },
+        {
+          "request": {
+            "method": "GET",
+            "path": "/requests/{0}"
+          }
+        },
+        {
+          "start": "conformance/sql/fixtures/migrations/a-tag-from-before-a-migration-is-too-old/v1/weave.yaml"
+        },
+        {
+          "request": {
+            "method": "PUT",
+            "path": "/requests/{0}",
+            "body": "{\"title\":\"New\",\"status\":\"open\"}",
+            "headers": {
+              "If-Match": "{etag}"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "migrations: a tag from before a column came back is too old",
+      "javaOnlyUntil": "#107 step 2",
+      "weave": "conformance/sql/fixtures/migrations/a-tag-from-before-a-column-came-back-is-too-old/v0/weave.yaml",
+      "steps": [
+        {
+          "request": {
+            "method": "POST",
+            "path": "/requests",
+            "body": "{\"title\":\"Alps\",\"days\":3,\"status\":\"waiting\",\"note\":\"by train\"}"
+          }
+        },
+        {
+          "request": {
+            "method": "POST",
+            "path": "/requests",
+            "body": "{\"title\":\"Sea\",\"days\":10,\"status\":\"open\"}"
+          }
+        },
+        {
+          "request": {
+            "method": "POST",
+            "path": "/requests",
+            "body": "{\"title\":\"Home\",\"status\":\"done\",\"note\":\"quiet\"}"
+          }
+        },
+        {
+          "request": {
+            "method": "POST",
+            "path": "/people",
+            "body": "{\"name\":\"Ada\"}"
+          }
+        },
+        {
+          "start": "conformance/sql/fixtures/migrations/a-tag-from-before-a-column-came-back-is-too-old/v1/weave.yaml"
+        },
+        {
+          "request": {
+            "method": "GET",
+            "path": "/requests/{0}"
+          }
+        },
+        {
+          "start": "conformance/sql/fixtures/migrations/a-tag-from-before-a-column-came-back-is-too-old/v2/weave.yaml"
+        },
+        {
+          "request": {
+            "method": "PUT",
+            "path": "/requests/{0}",
+            "body": "{\"title\":\"New\",\"status\":\"open\"}",
+            "headers": {
+              "If-Match": "{etag}"
+            }
+          }
+        },
+        {
+          "request": {
+            "method": "GET",
+            "path": "/requests/{0}"
+          }
+        }
+      ]
+    },
+    {
+      "name": "migrations: a tag stays too old when tables change places",
+      "javaOnlyUntil": "#107 step 2",
+      "weave": "conformance/sql/fixtures/migrations/a-tag-stays-too-old-when-tables-change-places/v0/weave.yaml",
+      "steps": [
+        {
+          "request": {
+            "method": "POST",
+            "path": "/requests",
+            "body": "{\"title\":\"Alps\",\"days\":3,\"status\":\"waiting\",\"note\":\"by train\"}"
+          }
+        },
+        {
+          "request": {
+            "method": "POST",
+            "path": "/requests",
+            "body": "{\"title\":\"Sea\",\"days\":10,\"status\":\"open\"}"
+          }
+        },
+        {
+          "request": {
+            "method": "POST",
+            "path": "/requests",
+            "body": "{\"title\":\"Home\",\"status\":\"done\",\"note\":\"quiet\"}"
+          }
+        },
+        {
+          "request": {
+            "method": "POST",
+            "path": "/people",
+            "body": "{\"name\":\"Ada\"}"
+          }
+        },
+        {
+          "request": {
+            "method": "GET",
+            "path": "/requests/{0}"
+          }
+        },
+        {
+          "start": "conformance/sql/fixtures/migrations/a-tag-stays-too-old-when-tables-change-places/v1/weave.yaml"
+        },
+        {
+          "request": {
+            "method": "PUT",
+            "path": "/leaves/{0}",
+            "body": "{\"title\":\"New\",\"status\":\"open\"}",
+            "headers": {
+              "If-Match": "{etag}"
+            }
+          }
+        }
+      ]
     }
   ]
 }
