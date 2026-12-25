@@ -88,6 +88,7 @@ const mayOf = (
   person: Person | undefined,
   hiddenCalls: ReadonlySet<string>,
 ): { operations: string[]; actions: string[] } => {
+  // Only the whole application has pages, so the place of every resource here is the root.
   const isOffered = (operation: Operation): boolean =>
     !hiddenCalls.has(callOf(served.resource.path, operation)) &&
     isAllowed(served.resource.accesses.get(operation.name) ?? EVERYBODY, person);
