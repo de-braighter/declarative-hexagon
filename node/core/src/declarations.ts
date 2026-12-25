@@ -31,6 +31,8 @@ export interface Declarations {
   readonly ui?: string;
   /** The file that declares the documents of the resources. */
   readonly documents?: string;
+  /** The file that says what has happened to the data where the contract alone does not. */
+  readonly migrations?: string;
   /** The weave files this one is made of, by the name it gives them. */
   readonly parts: ReadonlyMap<string, Mount>;
   /** What the application does not offer to the outside: a path, a call or the address of a message. */
@@ -79,6 +81,7 @@ export const declarationsOf = (
     ...(title === undefined ? {} : { title }),
     ...optionalFile("ui", fileBesideOf(FileKey.ui)),
     ...optionalFile("documents", fileBesideOf(FileKey.documents)),
+    ...optionalFile("migrations", fileBesideOf(FileKey.migrations)),
     parts: mountsOf(weaveFile, file),
     hide: file.hide,
     set: new Map([...file.set].sort(([first], [second]) => (first < second ? -1 : 1))),

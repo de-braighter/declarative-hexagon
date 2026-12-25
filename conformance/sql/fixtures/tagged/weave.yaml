@@ -1,0 +1,8 @@
+# yaml-language-server: $schema=../../../../schema/weave.schema.json
+# A resource whose store keeps a revision of each item, for the ETag, with a table and a column of its own names.
+openapi: openapi.yaml
+
+resources:
+  /things:
+    table: kept_things
+    columns: { weight: weight_in_grams }

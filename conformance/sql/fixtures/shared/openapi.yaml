@@ -1,0 +1,23 @@
+openapi: 3.1.0
+info: { title: Shared, version: 1.0.0 }
+
+paths:
+  /lamps:
+    post:
+      requestBody: { required: true, content: { application/json: { schema: { $ref: "#/components/schemas/Lamp" } } } }
+      responses: { "201": { description: OK, content: { application/json: { schema: { $ref: "#/components/schemas/Lamp" } } } } }
+  /chairs:
+    post:
+      requestBody: { required: true, content: { application/json: { schema: { $ref: "#/components/schemas/Chair" } } } }
+      responses: { "201": { description: OK, content: { application/json: { schema: { $ref: "#/components/schemas/Chair" } } } } }
+
+components:
+  schemas:
+    Lamp:
+      type: object
+      required: [id]
+      properties: { id: { type: string, readOnly: true }, size: { type: integer } }
+    Chair:
+      type: object
+      required: [id]
+      properties: { id: { type: string, readOnly: true }, size: { type: string } }

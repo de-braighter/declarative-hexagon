@@ -64,6 +64,7 @@ export const FileKey = {
   archive: "archive",
   ui: "ui",
   documents: "documents",
+  migrations: "migrations",
 } as const;
 export type FileKey = (typeof FileKey)[keyof typeof FileKey];
 
