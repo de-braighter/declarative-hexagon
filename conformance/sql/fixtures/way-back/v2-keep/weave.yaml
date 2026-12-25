@@ -1,0 +1,8 @@
+# yaml-language-server: $schema=../../../../../schema/weave.schema.json
+# An entry that changes nothing.
+openapi: openapi.yaml
+migrations: migrations.yaml
+
+resources:
+  /patients: {}
+  /orders: {}

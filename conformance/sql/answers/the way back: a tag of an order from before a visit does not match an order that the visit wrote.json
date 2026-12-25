@@ -1,0 +1,30 @@
+[ {
+  "started" : true
+}, {
+  "started" : true
+}, {
+  "status" : 201,
+  "body" : "{\"note\":\"one\",\"id\":\"{0}\"}"
+}, {
+  "status" : 200,
+  "etag" : "\"{chosen}\"",
+  "body" : "{\"id\":\"{0}\",\"note\":\"one\"}"
+}, {
+  "started" : true
+}, {
+  "status" : 200,
+  "body" : "{\"note\":\"two\",\"id\":\"{0}\"}"
+}, {
+  "status" : 200,
+  "etag" : "\"{chosen}\"",
+  "body" : "{\"id\":\"{0}\",\"note\":\"two\"}"
+}, {
+  "started" : true
+}, {
+  "status" : 412,
+  "body" : "{\"status\":412,\"detail\":\"The item has changed since it was read\"}"
+}, {
+  "status" : 200,
+  "etag" : "\"{chosen}\"",
+  "body" : "{\"id\":\"{0}\",\"note\":\"two\"}"
+} ]

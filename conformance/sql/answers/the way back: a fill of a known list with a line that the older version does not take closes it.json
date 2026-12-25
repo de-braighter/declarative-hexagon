@@ -1,0 +1,10 @@
+[ {
+  "started" : true
+}, {
+  "status" : 201,
+  "body" : "{\"note\":\"one\",\"id\":\"{0}\"}"
+}, {
+  "started" : true
+}, {
+  "refused" : [ "The newer version says something else of what is inside orders.lines, which this version would rewrite as a whole", "migrations: 'a line of a number' has run in this database, and this version does not have it. It fills orders.lines with [{\"item\":5}], which this version does not take. Start a version that has it" ]
+} ]

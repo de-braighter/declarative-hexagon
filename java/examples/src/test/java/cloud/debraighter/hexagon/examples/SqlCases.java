@@ -25,6 +25,7 @@ import java.util.List;
 import java.util.regex.Pattern;
 import java.util.stream.Stream;
 import java.util.stream.StreamSupport;
+import org.junit.jupiter.api.Assumptions;
 import org.junit.jupiter.api.DynamicTest;
 
 /**
@@ -56,9 +57,21 @@ final class SqlCases {
    * @param write whether the answers are written, for a person to review, instead of compared
    */
   static Stream<DynamicTest> tests(Starter first, Starter then, boolean write) throws IOException {
+    return tests(first, then, write, false);
+  }
+
+  /**
+   * @param skipsJavaOnly whether a case that names an issue in {@code javaOnlyUntil} is skipped, since the Node.js
+   *     build cannot run it until that issue is done
+   */
+  static Stream<DynamicTest> tests(Starter first, Starter then, boolean write, boolean skipsJavaOnly) throws IOException {
     JsonNode cases = JSON.readTree(CASES.resolve("cases.json").toFile());
     return StreamSupport.stream(cases.path("cases").spliterator(), false).map(testCase -> dynamicTest(
-        testCase.path("name").asText(), () -> run(first, then, testCase, write)));
+        testCase.path("name").asText(), () -> {
+          Assumptions.assumeFalse(skipsJavaOnly && testCase.has("javaOnlyUntil"),
+              "The Node.js build runs this case once " + testCase.path("javaOnlyUntil").asText() + " is done");
+          run(first, then, testCase, write);
+        }));
   }
 
   private static void run(Starter first, Starter then, JsonNode testCase, boolean write) throws Exception {
@@ -88,11 +101,20 @@ final class SqlCases {
     ArrayNode answers = JSON.createArrayNode();
     Seen seen = new Seen(new ArrayList<>(), new ArrayList<>());
     HttpCases.Started started = startedOrRefusal(first, weave, address, answers, schema);
+    List<HttpCases.Started> beside = new ArrayList<>();
     try {
       for (JsonNode step : testCase.path("steps")) {
-        if (step.has("restart")) {
+        if (step.has("restart") || step.has("start") && !step.path("beside").asBoolean()) {
           if (started != null) started.close();
-          started = startedOrRefusal(then, weave, address, answers, schema);
+          // start names another version of the application, which starts on the same schema.
+          Path next = step.has("start") ? HttpCases.ROOT.resolve(step.path("start").asText()) : weave;
+          started = startedOrRefusal(then, next, address, answers, schema);
+        } else if (step.has("start")) {
+          // beside starts another instance while the one before still runs; its requests go to it.
+          if (started != null) beside.add(started);
+          started = startedOrRefusal(then, HttpCases.ROOT.resolve(step.path("start").asText()), address, answers, schema);
+        } else if (step.has("sql")) {
+          execute(address, step.path("sql").asText());
         } else if (step.has("tables")) {
           // true names the schema of the application, a name such as b.c the schema of that part.
           answers.add(SqlTables.of(address, step.path("tables").isTextual() ? step.path("tables").asText() : null));
@@ -104,6 +126,7 @@ final class SqlCases {
       }
     } finally {
       if (started != null) started.close();
+      for (HttpCases.Started other : beside) other.close();
     }
     return answers;
   }

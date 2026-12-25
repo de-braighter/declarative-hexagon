@@ -1,5 +1,5 @@
 {
-  "javaCommit": "5fe4f4c",
+  "javaCommit": "5d9a708",
   "cases": [
     {
       "name": "the catalog gets one table and a record of it",
@@ -791,6 +791,819 @@
         },
         {
           "tables": "a"
+        }
+      ]
+    },
+    {
+      "name": "the way back: an older version starts after a fill, and the next start of the newer one completes what it wrote",
+      "javaOnlyUntil": "#107 step 2",
+      "weave": "conformance/sql/fixtures/way-back/v1/weave.yaml",
+      "steps": [
+        {
+          "request": {
+            "method": "POST",
+            "path": "/patients",
+            "body": "{\"name\":\"Ada\"}"
+          }
+        },
+        {
+          "start": "conformance/sql/fixtures/way-back/v2-fill/weave.yaml"
+        },
+        {
+          "request": {
+            "method": "POST",
+            "path": "/patients",
+            "body": "{\"name\":\"Bea\",\"country\":\"DE\"}"
+          }
+        },
+        {
+          "start": "conformance/sql/fixtures/way-back/v1/weave.yaml"
+        },
+        {
+          "request": {
+            "method": "GET",
+            "path": "/patients?sort=name"
+          }
+        },
+        {
+          "request": {
+            "method": "POST",
+            "path": "/patients",
+            "body": "{\"name\":\"Cem\"}"
+          }
+        },
+        {
+          "request": {
+            "method": "PUT",
+            "path": "/patients/{0}",
+            "body": "{\"name\":\"Ada\",\"ward\":\"west\"}"
+          }
+        },
+        {
+          "start": "conformance/sql/fixtures/way-back/v2-fill/weave.yaml"
+        },
+        {
+          "request": {
+            "method": "GET",
+            "path": "/patients?sort=name"
+          }
+        },
+        {
+          "tables": true
+        },
+        {
+          "start": "conformance/sql/fixtures/way-back/v2-fill/weave.yaml"
+        },
+        {
+          "tables": true
+        }
+      ]
+    },
+    {
+      "name": "the way back: a visit changes no table and forgets no entry",
+      "javaOnlyUntil": "#107 step 2",
+      "weave": "conformance/sql/fixtures/way-back/v1/weave.yaml",
+      "steps": [
+        {
+          "request": {
+            "method": "POST",
+            "path": "/patients",
+            "body": "{\"name\":\"Ada\"}"
+          }
+        },
+        {
+          "start": "conformance/sql/fixtures/way-back/v2-fill/weave.yaml"
+        },
+        {
+          "tables": true
+        },
+        {
+          "start": "conformance/sql/fixtures/way-back/v1/weave.yaml"
+        },
+        {
+          "tables": true
+        }
+      ]
+    },
+    {
+      "name": "the way back: a rename of a column closes it and names the entry",
+      "javaOnlyUntil": "#107 step 2",
+      "weave": "conformance/sql/fixtures/way-back/v1/weave.yaml",
+      "steps": [
+        {
+          "request": {
+            "method": "POST",
+            "path": "/patients",
+            "body": "{\"name\":\"Ada\",\"ward\":\"east\",\"status\":\"inactive\"}"
+          }
+        },
+        {
+          "start": "conformance/sql/fixtures/way-back/v2-rename/weave.yaml"
+        },
+        {
+          "tables": true
+        },
+        {
+          "start": "conformance/sql/fixtures/way-back/v1/weave.yaml"
+        },
+        {
+          "tables": true
+        }
+      ]
+    },
+    {
+      "name": "the way back: a rename of a table closes it and names the entry",
+      "javaOnlyUntil": "#107 step 2",
+      "weave": "conformance/sql/fixtures/way-back/v1/weave.yaml",
+      "steps": [
+        {
+          "request": {
+            "method": "POST",
+            "path": "/patients",
+            "body": "{\"name\":\"Ada\",\"ward\":\"east\",\"status\":\"inactive\"}"
+          }
+        },
+        {
+          "start": "conformance/sql/fixtures/way-back/v2-rename-table/weave.yaml"
+        },
+        {
+          "tables": true
+        },
+        {
+          "start": "conformance/sql/fixtures/way-back/v1/weave.yaml"
+        },
+        {
+          "tables": true
+        }
+      ]
+    },
+    {
+      "name": "the way back: a drop of a column that the older version knows closes it",
+      "javaOnlyUntil": "#107 step 2",
+      "weave": "conformance/sql/fixtures/way-back/v1/weave.yaml",
+      "steps": [
+        {
+          "request": {
+            "method": "POST",
+            "path": "/patients",
+            "body": "{\"name\":\"Ada\",\"ward\":\"east\",\"status\":\"inactive\"}"
+          }
+        },
+        {
+          "start": "conformance/sql/fixtures/way-back/v2-drop/weave.yaml"
+        },
+        {
+          "tables": true
+        },
+        {
+          "start": "conformance/sql/fixtures/way-back/v1/weave.yaml"
+        },
+        {
+          "tables": true
+        }
+      ]
+    },
+    {
+      "name": "the way back: values of a column that the older version knows close it",
+      "javaOnlyUntil": "#107 step 2",
+      "weave": "conformance/sql/fixtures/way-back/v1/weave.yaml",
+      "steps": [
+        {
+          "request": {
+            "method": "POST",
+            "path": "/patients",
+            "body": "{\"name\":\"Ada\",\"ward\":\"east\",\"status\":\"inactive\"}"
+          }
+        },
+        {
+          "start": "conformance/sql/fixtures/way-back/v2-values/weave.yaml"
+        },
+        {
+          "tables": true
+        },
+        {
+          "start": "conformance/sql/fixtures/way-back/v1/weave.yaml"
+        },
+        {
+          "tables": true
+        }
+      ]
+    },
+    {
+      "name": "the way back: a fill with a value that the older version does not take closes it",
+      "javaOnlyUntil": "#107 step 2",
+      "weave": "conformance/sql/fixtures/way-back/v1/weave.yaml",
+      "steps": [
+        {
+          "request": {
+            "method": "POST",
+            "path": "/patients",
+            "body": "{\"name\":\"Ada\",\"ward\":\"east\",\"status\":\"inactive\"}"
+          }
+        },
+        {
+          "start": "conformance/sql/fixtures/way-back/v2-fill-invalid/weave.yaml"
+        },
+        {
+          "tables": true
+        },
+        {
+          "start": "conformance/sql/fixtures/way-back/v1/weave.yaml"
+        },
+        {
+          "tables": true
+        }
+      ]
+    },
+    {
+      "name": "the way back stays open after an entry that keeps, and after a fill of a known column with a value it takes",
+      "javaOnlyUntil": "#107 step 2",
+      "weave": "conformance/sql/fixtures/way-back/v1/weave.yaml",
+      "steps": [
+        {
+          "request": {
+            "method": "POST",
+            "path": "/patients",
+            "body": "{\"name\":\"Ada\"}"
+          }
+        },
+        {
+          "start": "conformance/sql/fixtures/way-back/v2-keep/weave.yaml"
+        },
+        {
+          "start": "conformance/sql/fixtures/way-back/v1/weave.yaml"
+        },
+        {
+          "start": "conformance/sql/fixtures/way-back/v2-fill-ward/weave.yaml"
+        },
+        {
+          "request": {
+            "method": "GET",
+            "path": "/patients?sort=name"
+          }
+        },
+        {
+          "start": "conformance/sql/fixtures/way-back/v1/weave.yaml"
+        },
+        {
+          "request": {
+            "method": "POST",
+            "path": "/patients",
+            "body": "{\"name\":\"Bea\"}"
+          }
+        },
+        {
+          "start": "conformance/sql/fixtures/way-back/v2-fill-ward/weave.yaml"
+        },
+        {
+          "request": {
+            "method": "GET",
+            "path": "/patients?sort=name"
+          }
+        }
+      ]
+    },
+    {
+      "name": "the way back: a database without the words of an entry gets them at the next start of the newer version",
+      "javaOnlyUntil": "#107 step 2",
+      "weave": "conformance/sql/fixtures/way-back/v1/weave.yaml",
+      "steps": [
+        {
+          "request": {
+            "method": "POST",
+            "path": "/patients",
+            "body": "{\"name\":\"Ada\"}"
+          }
+        },
+        {
+          "start": "conformance/sql/fixtures/way-back/v2-fill/weave.yaml"
+        },
+        {
+          "sql": "delete from __hexagon_words"
+        },
+        {
+          "start": "conformance/sql/fixtures/way-back/v1/weave.yaml"
+        },
+        {
+          "start": "conformance/sql/fixtures/way-back/v2-fill/weave.yaml"
+        },
+        {
+          "tables": true
+        },
+        {
+          "start": "conformance/sql/fixtures/way-back/v1/weave.yaml"
+        }
+      ]
+    },
+    {
+      "name": "the way back: a fill that a later entry drops is folded",
+      "javaOnlyUntil": "#107 step 2",
+      "weave": "conformance/sql/fixtures/way-back/v1/weave.yaml",
+      "steps": [
+        {
+          "request": {
+            "method": "POST",
+            "path": "/patients",
+            "body": "{\"name\":\"Ada\"}"
+          }
+        },
+        {
+          "start": "conformance/sql/fixtures/way-back/v2-fill-drop/weave.yaml"
+        },
+        {
+          "start": "conformance/sql/fixtures/way-back/v1/weave.yaml"
+        },
+        {
+          "request": {
+            "method": "POST",
+            "path": "/patients",
+            "body": "{\"name\":\"Bea\"}"
+          }
+        },
+        {
+          "start": "conformance/sql/fixtures/way-back/v2-fill-drop/weave.yaml"
+        },
+        {
+          "tables": true
+        },
+        {
+          "request": {
+            "method": "GET",
+            "path": "/patients?sort=name"
+          }
+        }
+      ]
+    },
+    {
+      "name": "the way back: a fill that a later entry gives a new word is folded",
+      "javaOnlyUntil": "#107 step 2",
+      "weave": "conformance/sql/fixtures/way-back/v1/weave.yaml",
+      "steps": [
+        {
+          "request": {
+            "method": "POST",
+            "path": "/patients",
+            "body": "{\"name\":\"Ada\"}"
+          }
+        },
+        {
+          "start": "conformance/sql/fixtures/way-back/v2-fill-values/weave.yaml"
+        },
+        {
+          "start": "conformance/sql/fixtures/way-back/v1/weave.yaml"
+        },
+        {
+          "request": {
+            "method": "POST",
+            "path": "/patients",
+            "body": "{\"name\":\"Cem\"}"
+          }
+        },
+        {
+          "start": "conformance/sql/fixtures/way-back/v2-fill-values/weave.yaml"
+        },
+        {
+          "request": {
+            "method": "GET",
+            "path": "/patients?sort=name"
+          }
+        }
+      ]
+    },
+    {
+      "name": "the way back: a column that the newer version gave up closes it",
+      "javaOnlyUntil": "#107 step 2",
+      "weave": "conformance/sql/fixtures/way-back/v1/weave.yaml",
+      "steps": [
+        {
+          "request": {
+            "method": "POST",
+            "path": "/patients",
+            "body": "{\"name\":\"Ada\",\"ward\":\"east\",\"status\":\"inactive\"}"
+          }
+        },
+        {
+          "start": "conformance/sql/fixtures/way-back/v2-gone/weave.yaml"
+        },
+        {
+          "tables": true
+        },
+        {
+          "start": "conformance/sql/fixtures/way-back/v1/weave.yaml"
+        },
+        {
+          "tables": true
+        }
+      ]
+    },
+    {
+      "name": "the way back: revisions that only the newer version tracks close it",
+      "javaOnlyUntil": "#107 step 2",
+      "weave": "conformance/sql/fixtures/way-back/v1/weave.yaml",
+      "steps": [
+        {
+          "request": {
+            "method": "POST",
+            "path": "/patients",
+            "body": "{\"name\":\"Ada\",\"ward\":\"east\",\"status\":\"inactive\"}"
+          }
+        },
+        {
+          "start": "conformance/sql/fixtures/way-back/v2-tracked/weave.yaml"
+        },
+        {
+          "tables": true
+        },
+        {
+          "start": "conformance/sql/fixtures/way-back/v1/weave.yaml"
+        },
+        {
+          "tables": true
+        }
+      ]
+    },
+    {
+      "name": "the way back: a list under another contract closes it",
+      "javaOnlyUntil": "#107 step 2",
+      "weave": "conformance/sql/fixtures/way-back/v1/weave.yaml",
+      "steps": [
+        {
+          "request": {
+            "method": "POST",
+            "path": "/patients",
+            "body": "{\"name\":\"Ada\",\"ward\":\"east\",\"status\":\"inactive\"}"
+          }
+        },
+        {
+          "start": "conformance/sql/fixtures/way-back/v2-lines/weave.yaml"
+        },
+        {
+          "tables": true
+        },
+        {
+          "start": "conformance/sql/fixtures/way-back/v1/weave.yaml"
+        },
+        {
+          "tables": true
+        }
+      ]
+    },
+    {
+      "name": "the way back: an item that the newer version wrote and the older contract refuses closes it",
+      "javaOnlyUntil": "#107 step 2",
+      "weave": "conformance/sql/fixtures/way-back/v1/weave.yaml",
+      "steps": [
+        {
+          "start": "conformance/sql/fixtures/way-back/v2-wide/weave.yaml"
+        },
+        {
+          "request": {
+            "method": "POST",
+            "path": "/patients",
+            "body": "{\"name\":\"Ada\",\"status\":\"archived\"}"
+          }
+        },
+        {
+          "start": "conformance/sql/fixtures/way-back/v1/weave.yaml"
+        }
+      ]
+    },
+    {
+      "name": "the way back: the newer version refuses what the older one wrote against its contract",
+      "javaOnlyUntil": "#107 step 2",
+      "weave": "conformance/sql/fixtures/way-back/v1/weave.yaml",
+      "steps": [
+        {
+          "request": {
+            "method": "POST",
+            "path": "/patients",
+            "body": "{\"name\":\"Ada\",\"ward\":\"east\"}"
+          }
+        },
+        {
+          "start": "conformance/sql/fixtures/way-back/v2-needs-ward/weave.yaml"
+        },
+        {
+          "start": "conformance/sql/fixtures/way-back/v1/weave.yaml"
+        },
+        {
+          "request": {
+            "method": "POST",
+            "path": "/patients",
+            "body": "{\"name\":\"Bea\"}"
+          }
+        },
+        {
+          "start": "conformance/sql/fixtures/way-back/v2-needs-ward/weave.yaml"
+        }
+      ]
+    },
+    {
+      "name": "the way back: two visits in a row, then an older one, and completion once",
+      "javaOnlyUntil": "#107 step 2",
+      "weave": "conformance/sql/fixtures/way-back/v1/weave.yaml",
+      "steps": [
+        {
+          "request": {
+            "method": "POST",
+            "path": "/patients",
+            "body": "{\"name\":\"Ada\"}"
+          }
+        },
+        {
+          "start": "conformance/sql/fixtures/way-back/v3/weave.yaml"
+        },
+        {
+          "start": "conformance/sql/fixtures/way-back/v2-fill/weave.yaml"
+        },
+        {
+          "request": {
+            "method": "POST",
+            "path": "/patients",
+            "body": "{\"name\":\"Bea\",\"country\":\"DE\"}"
+          }
+        },
+        {
+          "start": "conformance/sql/fixtures/way-back/v2-fill/weave.yaml"
+        },
+        {
+          "tables": true
+        },
+        {
+          "start": "conformance/sql/fixtures/way-back/v1/weave.yaml"
+        },
+        {
+          "request": {
+            "method": "POST",
+            "path": "/patients",
+            "body": "{\"name\":\"Cem\"}"
+          }
+        },
+        {
+          "tables": true
+        },
+        {
+          "start": "conformance/sql/fixtures/way-back/v3/weave.yaml"
+        },
+        {
+          "request": {
+            "method": "GET",
+            "path": "/patients?sort=name"
+          }
+        },
+        {
+          "tables": true
+        }
+      ]
+    },
+    {
+      "name": "the way back: a tag of an order from before a visit does not match an order that the visit wrote",
+      "javaOnlyUntil": "#107 step 2",
+      "weave": "conformance/sql/fixtures/way-back/v1/weave.yaml",
+      "steps": [
+        {
+          "start": "conformance/sql/fixtures/way-back/v2-keep/weave.yaml"
+        },
+        {
+          "request": {
+            "method": "POST",
+            "path": "/orders",
+            "body": "{\"note\":\"one\"}"
+          }
+        },
+        {
+          "request": {
+            "method": "GET",
+            "path": "/orders/{0}"
+          }
+        },
+        {
+          "start": "conformance/sql/fixtures/way-back/v1/weave.yaml"
+        },
+        {
+          "request": {
+            "method": "PUT",
+            "path": "/orders/{0}",
+            "body": "{\"note\":\"two\"}",
+            "headers": {
+              "If-Match": "{etag}"
+            }
+          }
+        },
+        {
+          "request": {
+            "method": "GET",
+            "path": "/orders/{0}"
+          }
+        },
+        {
+          "start": "conformance/sql/fixtures/way-back/v2-keep/weave.yaml"
+        },
+        {
+          "request": {
+            "method": "PUT",
+            "path": "/orders/{0}",
+            "body": "{\"note\":\"three\"}",
+            "headers": {
+              "If-Match": "{etag}"
+            }
+          }
+        },
+        {
+          "request": {
+            "method": "GET",
+            "path": "/orders/{0}"
+          }
+        }
+      ]
+    },
+    {
+      "name": "the way back: a part that cannot visit keeps every part as it was",
+      "javaOnlyUntil": "#107 step 2",
+      "weave": "conformance/sql/fixtures/way-back-parts/v1/weave.yaml",
+      "steps": [
+        {
+          "request": {
+            "method": "POST",
+            "path": "/a/patients",
+            "body": "{\"name\":\"Ada\"}"
+          }
+        },
+        {
+          "request": {
+            "method": "POST",
+            "path": "/b/patients",
+            "body": "{\"name\":\"Bea\",\"ward\":\"east\"}"
+          }
+        },
+        {
+          "start": "conformance/sql/fixtures/way-back-parts/v2/weave.yaml"
+        },
+        {
+          "tables": "a"
+        },
+        {
+          "start": "conformance/sql/fixtures/way-back-parts/v1/weave.yaml"
+        },
+        {
+          "tables": "a"
+        },
+        {
+          "tables": "b"
+        }
+      ]
+    },
+    {
+      "name": "the way back: a second instance of the older version starts beside the first",
+      "javaOnlyUntil": "#107 step 2",
+      "weave": "conformance/sql/fixtures/way-back/v1/weave.yaml",
+      "steps": [
+        {
+          "request": {
+            "method": "POST",
+            "path": "/patients",
+            "body": "{\"name\":\"Ada\"}"
+          }
+        },
+        {
+          "start": "conformance/sql/fixtures/way-back/v2-fill/weave.yaml"
+        },
+        {
+          "start": "conformance/sql/fixtures/way-back/v1/weave.yaml"
+        },
+        {
+          "start": "conformance/sql/fixtures/way-back/v1/weave.yaml",
+          "beside": true
+        },
+        {
+          "request": {
+            "method": "POST",
+            "path": "/patients",
+            "body": "{\"name\":\"Bea\"}"
+          }
+        },
+        {
+          "request": {
+            "method": "GET",
+            "path": "/patients?sort=name"
+          }
+        }
+      ]
+    },
+    {
+      "name": "the way back: a version between the older one and the newest completes what the older one wrote before it starts",
+      "javaOnlyUntil": "#107 step 2",
+      "weave": "conformance/sql/fixtures/way-back/v1/weave.yaml",
+      "steps": [
+        {
+          "request": {
+            "method": "POST",
+            "path": "/patients",
+            "body": "{\"name\":\"Ada\"}"
+          }
+        },
+        {
+          "start": "conformance/sql/fixtures/way-back/v3/weave.yaml"
+        },
+        {
+          "start": "conformance/sql/fixtures/way-back/v1/weave.yaml"
+        },
+        {
+          "request": {
+            "method": "POST",
+            "path": "/patients",
+            "body": "{\"name\":\"Late\"}"
+          }
+        },
+        {
+          "start": "conformance/sql/fixtures/way-back/v2-fill/weave.yaml"
+        },
+        {
+          "request": {
+            "method": "GET",
+            "path": "/patients?sort=name"
+          }
+        },
+        {
+          "tables": true
+        },
+        {
+          "start": "conformance/sql/fixtures/way-back/v3/weave.yaml"
+        },
+        {
+          "request": {
+            "method": "GET",
+            "path": "/patients?sort=name"
+          }
+        },
+        {
+          "tables": true
+        }
+      ]
+    },
+    {
+      "name": "the way back: a fill of a known list is judged with the references of its contract",
+      "javaOnlyUntil": "#107 step 2",
+      "weave": "conformance/sql/fixtures/way-back/v1/weave.yaml",
+      "steps": [
+        {
+          "request": {
+            "method": "POST",
+            "path": "/orders",
+            "body": "{\"note\":\"one\"}"
+          }
+        },
+        {
+          "start": "conformance/sql/fixtures/way-back/v2-fill-lines/weave.yaml"
+        },
+        {
+          "start": "conformance/sql/fixtures/way-back/v1/weave.yaml"
+        },
+        {
+          "request": {
+            "method": "GET",
+            "path": "/orders?sort=note"
+          }
+        }
+      ]
+    },
+    {
+      "name": "the way back: a fill of a known list with a line that the older version does not take closes it",
+      "javaOnlyUntil": "#107 step 2",
+      "weave": "conformance/sql/fixtures/way-back/v1/weave.yaml",
+      "steps": [
+        {
+          "request": {
+            "method": "POST",
+            "path": "/orders",
+            "body": "{\"note\":\"one\"}"
+          }
+        },
+        {
+          "start": "conformance/sql/fixtures/way-back/v2-fill-lines-invalid/weave.yaml"
+        },
+        {
+          "start": "conformance/sql/fixtures/way-back/v1/weave.yaml"
+        }
+      ]
+    },
+    {
+      "name": "the way back: revisions that only the older version tracks close it",
+      "javaOnlyUntil": "#107 step 2",
+      "weave": "conformance/sql/fixtures/way-back/v1/weave.yaml",
+      "steps": [
+        {
+          "request": {
+            "method": "POST",
+            "path": "/orders",
+            "body": "{\"note\":\"one\"}"
+          }
+        },
+        {
+          "start": "conformance/sql/fixtures/way-back/v2-untracked/weave.yaml"
+        },
+        {
+          "start": "conformance/sql/fixtures/way-back/v1/weave.yaml"
         }
       ]
     }

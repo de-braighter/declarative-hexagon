@@ -1,0 +1,19 @@
+[ {
+  "started" : true
+}, {
+  "status" : 201,
+  "body" : "{\"name\":\"Ada\",\"id\":\"{0}\"}"
+}, {
+  "started" : true
+}, {
+  "started" : true
+}, {
+  "status" : 201,
+  "body" : "{\"name\":\"Cem\",\"id\":\"{1}\"}"
+}, {
+  "started" : true
+}, {
+  "status" : 200,
+  "total" : "2",
+  "body" : "[{\"id\":\"{0}\",\"name\":\"Ada\",\"country\":\"CHE\"},{\"id\":\"{1}\",\"name\":\"Cem\",\"country\":\"CHE\"}]"
+} ]

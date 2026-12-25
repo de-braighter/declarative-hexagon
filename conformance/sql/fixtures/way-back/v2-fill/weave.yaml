@@ -1,0 +1,8 @@
+# yaml-language-server: $schema=../../../../../schema/weave.schema.json
+# Every patient has a country.
+openapi: openapi.yaml
+migrations: migrations.yaml
+
+resources:
+  /patients: {}
+  /orders: {}

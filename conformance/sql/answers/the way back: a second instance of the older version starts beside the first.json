@@ -1,0 +1,19 @@
+[ {
+  "started" : true
+}, {
+  "status" : 201,
+  "body" : "{\"name\":\"Ada\",\"id\":\"{0}\"}"
+}, {
+  "started" : true
+}, {
+  "started" : true
+}, {
+  "started" : true
+}, {
+  "status" : 201,
+  "body" : "{\"name\":\"Bea\",\"id\":\"{1}\"}"
+}, {
+  "status" : 200,
+  "total" : "2",
+  "body" : "[{\"id\":\"{0}\",\"name\":\"Ada\"},{\"id\":\"{1}\",\"name\":\"Bea\"}]"
+} ]

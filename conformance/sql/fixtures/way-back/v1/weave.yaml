@@ -1,0 +1,7 @@
+# yaml-language-server: $schema=../../../../../schema/weave.schema.json
+# The first version: patients and orders, without migrations.
+openapi: openapi.yaml
+
+resources:
+  /patients: {}
+  /orders: {}

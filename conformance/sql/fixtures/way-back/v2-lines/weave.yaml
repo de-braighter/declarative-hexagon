@@ -1,0 +1,8 @@
+# yaml-language-server: $schema=../../../../../schema/weave.schema.json
+# A line of an order has a count.
+openapi: openapi.yaml
+migrations: migrations.yaml
+
+resources:
+  /patients: {}
+  /orders: {}

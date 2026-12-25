@@ -427,7 +427,9 @@ class MigrationTest {
     assertTrue(dump().contains("name=Ada"));
     refused(version(), "The contract knows people again, and the database still holds 1 row from before");
     run(version().withoutPeople().migrations("alone: { drop: [people] }"));
-    assertFalse(dump().contains("people"), dump());
+    // The words of an entry that has run name the table by its old name, and stay; nothing else may.
+    String withoutWords = dump().replaceAll("(?mi)^.* words=.*$", "");
+    assertFalse(withoutWords.contains("people"), withoutWords);
   }
 
   @ParameterizedTest
@@ -502,7 +504,9 @@ class MigrationTest {
     run(version().migrations(fill));
     refused(version().migrations("first: { fill: { requests.note: nothing } }"), "'first' has run", "or other words");
     refused(version().migrations("before: { fill: { requests.days: 1 } }", fill), "'first' has run", "'before'");
-    refused(version(), "'first' has run", "an older version");
+    // A version without the entry visits, since the fill leaves its data readable and writable (#100).
+    run(version());
+    assertTrue(said.contains("does not have the migrations 'first'"), said);
     assertEquals(List.of("by train", "quiet", "none"), values(run(version().migrations(fill, "next: { fill: { requests.days: 1 } }")), "note"));
   }
 

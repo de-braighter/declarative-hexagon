@@ -23,7 +23,9 @@ final class SqlTables {
   private static final List<String> RECORD = List.of(
       "select table_name, column_name, type, served from \"__hexagon_columns\" order by table_name, column_name",
       "select table_name, checked from \"__hexagon_tables\" order by table_name",
-      "select position, name, fingerprint from \"__hexagon_migrations\" order by position");
+      "select position, name, fingerprint from \"__hexagon_migrations\" order by position",
+      "select position, fingerprint, words, visited from \"__hexagon_words\" order by position",
+      "select place, shape from \"__hexagon_shapes\" order by place");
 
   private SqlTables() {}
 

@@ -1,0 +1,5 @@
+# yaml-language-server: $schema=../../../../../schema/weave.schema.json
+# Two parts of the first version.
+parts:
+  a: { use: ../../way-back/v1/weave.yaml, at: /a }
+  b: { use: ../../way-back/v1/weave.yaml, at: /b }

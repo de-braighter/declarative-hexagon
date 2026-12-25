@@ -1,0 +1,10 @@
+[ {
+  "started" : true
+}, {
+  "started" : true
+}, {
+  "status" : 201,
+  "body" : "{\"name\":\"Ada\",\"status\":\"archived\",\"id\":\"{0}\"}"
+}, {
+  "refused" : [ "/patients: 1 row in the database: /status: does not have a value in the enumeration [\"active\", \"inactive\"]. An entry of the migrations can fill what is missing and replace values" ]
+} ]

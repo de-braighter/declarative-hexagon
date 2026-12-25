@@ -6,6 +6,7 @@ import com.fasterxml.jackson.core.StreamReadFeature;
 import com.fasterxml.jackson.databind.DeserializationFeature;
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
+import com.fasterxml.jackson.databind.json.JsonMapper;
 import com.fasterxml.jackson.dataformat.yaml.YAMLMapper;
 import com.networknt.schema.JsonSchemaFactory;
 import com.networknt.schema.SpecVersion.VersionFlag;
@@ -43,11 +44,17 @@ final class Migrations {
     }
   }
 
-  /** @param fingerprint what the entry says, so that a later change is noticed */
+  /**
+   * @param fingerprint what the entry says, so that a later change is noticed
+   * @param words the text that the fingerprint is taken of, which the database keeps for an older version
+   */
   record Entry(String name, Map<Place, String> rename, Map<Place, JsonNode> fill, Map<Place, Map<String, String>> values,
-      List<Place> drop, List<Place> keep, String fingerprint) {}
+      List<Place> drop, List<Place> keep, String fingerprint, String words) {}
 
   private static final ObjectMapper YAML = YAMLMapper.builder().enable(StreamReadFeature.STRICT_DUPLICATE_DETECTION)
+      .enable(DeserializationFeature.USE_BIG_DECIMAL_FOR_FLOATS).build();
+
+  private static final ObjectMapper JSON = JsonMapper.builder().enable(StreamReadFeature.STRICT_DUPLICATE_DETECTION)
       .enable(DeserializationFeature.USE_BIG_DECIMAL_FOR_FLOATS).build();
 
   private final List<Entry> entries = new ArrayList<>();
@@ -84,7 +91,28 @@ final class Migrations {
       one.getValue().properties().forEach(text -> texts.put(text.getKey(), text.getValue().asText()));
       values.put(Place.of(one.getKey()), texts);
     });
-    return new Entry(name, rename, fill, values, places(says.path("drop")), places(says.path("keep")), fingerprint(says.toString()));
+    String words = says.toString();
+    return new Entry(name, rename, fill, values, places(says.path("drop")), places(says.path("keep")), fingerprint(words), words);
+  }
+
+  /**
+   * An entry that the database keeps the words of, as this build reads them, or null if it cannot: if the words are
+   * not those of the fingerprint, or say what this build does not know, such as a verb of a later build.
+   */
+  static Entry recorded(String name, String fingerprint, String words) {
+    if (words == null || !fingerprint(words).equals(fingerprint)) return null;
+    try (InputStream schema = Migrations.class.getResourceAsStream("/migrations.schema.json")) {
+      JsonNode says = JSON.readTree(words);
+      JsonNode file = JSON.createObjectNode().set(name, says);
+      if (!says.isObject() || !JsonSchemaFactory.getInstance(VersionFlag.V202012).getSchema(schema).validate(file).isEmpty()) {
+        return null;
+      }
+      Entry read = entry(name, says);
+      // The words stay those that ran, whatever this build would write of them.
+      return new Entry(name, read.rename(), read.fill(), read.values(), read.drop(), read.keep(), fingerprint, words);
+    } catch (IOException unreadable) {
+      return null;
+    }
   }
 
   private static List<Place> places(JsonNode names) {

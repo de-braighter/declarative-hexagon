@@ -1,0 +1,15 @@
+[ {
+  "started" : true
+}, {
+  "status" : 201,
+  "body" : "{\"name\":\"Ada\",\"ward\":\"east\",\"id\":\"{0}\"}"
+}, {
+  "started" : true
+}, {
+  "started" : true
+}, {
+  "status" : 201,
+  "body" : "{\"name\":\"Bea\",\"id\":\"{1}\"}"
+}, {
+  "refused" : [ "/patients: 1 row in the database: : required property 'ward' not found. An entry of the migrations can fill what is missing and replace values" ]
+} ]

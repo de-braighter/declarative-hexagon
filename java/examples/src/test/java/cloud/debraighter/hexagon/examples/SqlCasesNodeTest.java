@@ -33,8 +33,8 @@ class SqlCasesNodeTest {
   @TestFactory
   Stream<DynamicContainer> theNodeBuildAnswersTheCasesAsJavaDoes() throws IOException {
     return Stream.of(
-        DynamicContainer.dynamicContainer("node, then node", SqlCases.tests(NODE, NODE, false)),
-        DynamicContainer.dynamicContainer("java, then node", SqlCases.tests(SqlCasesTest.JAVA, NODE, false)),
-        DynamicContainer.dynamicContainer("node, then java", SqlCases.tests(NODE, SqlCasesTest.JAVA, false)));
+        DynamicContainer.dynamicContainer("node, then node", SqlCases.tests(NODE, NODE, false, true)),
+        DynamicContainer.dynamicContainer("java, then node", SqlCases.tests(SqlCasesTest.JAVA, NODE, false, true)),
+        DynamicContainer.dynamicContainer("node, then java", SqlCases.tests(NODE, SqlCasesTest.JAVA, false, true)));
   }
 }
