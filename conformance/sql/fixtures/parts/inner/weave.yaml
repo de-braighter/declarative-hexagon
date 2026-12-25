@@ -1,0 +1,9 @@
+# yaml-language-server: $schema=../../../../../schema/weave.schema.json
+# A part with notes of its own and a part of its own.
+openapi: ../../../../http/fixtures/notes/openapi.yaml
+
+resources:
+  /notes: {}
+
+parts:
+  c: { use: ../../../../http/fixtures/notes/weave.yaml, at: /c }

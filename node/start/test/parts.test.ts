@@ -10,10 +10,6 @@ import { servedApplicationOf } from "../src/weave.ts";
 const MEMORY = { kind: DatabaseKind.memory } as const;
 const LENDING = fileURLToPath(new URL("../../../example/lending/weave.yaml", import.meta.url));
 const LIBRARY_CODE = fileURLToPath(new URL("../../../example/library/code.ts", import.meta.url));
-const POSTGRESQL = {
-  kind: DatabaseKind.postgresql,
-  address: { config: { host: "nowhere.invalid" }, sslMode: "disable" },
-} as const;
 
 const requestOf = (method: string, path: string, body = ""): Request => ({
   method,
@@ -40,14 +36,6 @@ describe("servedApplicationOf with parts", () => {
     await assert.rejects(
       servedApplicationOf(LENDING, memoryBrokerOf(), MEMORY, () => undefined, code),
       /the code names the part librry, which the application does not have/,
-    );
-  });
-
-  it("refuses parts with a database, until each part has a schema of its own", async () => {
-    const code = await codeOf([`library=${LIBRARY_CODE}`]);
-    await assert.rejects(
-      servedApplicationOf(LENDING, memoryBrokerOf(), POSTGRESQL, () => undefined, code),
-      /cannot serve this yet:\n- parts with a database/,
     );
   });
 });

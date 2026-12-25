@@ -1,0 +1,3 @@
+[ {
+  "refused" : [ "PostgreSQL has no room for the name of the schema {schema}-a-part-whose-name-is-far-too-long" ]
+} ]

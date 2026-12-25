@@ -1,0 +1,4 @@
+# yaml-language-server: $schema=../../../../schema/weave.schema.json
+# An application that keeps nothing itself: only its part has tables.
+parts:
+  a: { use: ../../../http/fixtures/notes/weave.yaml, at: /a }

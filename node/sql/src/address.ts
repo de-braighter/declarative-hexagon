@@ -93,6 +93,16 @@ export const postgresAddressOf = (address: string, user?: string, password?: str
   return schema === undefined ? { config, sslMode: mode } : { config, sslMode: mode, schema };
 };
 
+/**
+ * The same address in another schema, which the Java build sets with setSchema of pgjdbc: in quotes, so the
+ * schema is the one of that name exactly.
+ */
+export const withSchemaOf = (address: PostgresAddress, schema: string): PostgresAddress => ({
+  ...address,
+  config: { ...address.config, options: searchPathOf(`"${schema.replaceAll('"', '""')}"`) },
+  schema,
+});
+
 const portOf = (text: string | undefined): number => {
   const port = text === undefined ? DEFAULT_PORT : Number(text);
   if (port < LEAST_PORT || port > MOST_PORT) {
@@ -107,7 +117,9 @@ const portOf = (text: string | undefined): number => {
  * it only needs a space and a backslash escaped.
  */
 const searchPathOptionOf = (schema: string | undefined): string | undefined =>
-  schema === undefined ? undefined : `-c search_path=${schema.replace(/[\\ ]/g, "\\$&")}`;
+  schema === undefined ? undefined : searchPathOf(schema);
+
+const searchPathOf = (schemas: string): string => `-c search_path=${schemas.replace(/[\\ ]/g, "\\$&")}`;
 
 const unreadable = (): Error =>
   new Error(

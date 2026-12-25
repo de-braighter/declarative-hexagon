@@ -8,7 +8,7 @@ import {
   oneConnectionOf,
   type Query,
 } from "./connections.ts";
-import { databaseWordsOf } from "./database-words.ts";
+import { preparationFailureOf } from "./database-words.ts";
 import { isFittingName } from "./dialect.ts";
 import { wantedOf } from "./fingerprint.ts";
 import { isSameMade, type Made, madeOf } from "./record.ts";
@@ -30,15 +30,27 @@ export interface OwnTables {
 }
 
 /**
- * Prepares the tables of the resources, as the Java build's OwnTables does on PostgreSQL: waits for another start,
- * makes what the contract asks for, and holds a lock while the application runs. Answers the problems that stop
- * the start, in the Java build's words, or the tables. What is worth knowing goes to `says`.
+ * The tables of an application prepared in a transaction that is still open, as the Java build's OwnTables leaves
+ * them until every part is prepared: so all questions come at once, and a part with a problem leaves no other one
+ * changed.
  */
-export const prepareOwnTables = async (
+export interface PreparedTables {
+  /** Keeps what the start has made, and holds the lock of a running instance. */
+  commit(): Promise<OwnTables>;
+  /** Keeps nothing of it. */
+  abandon(): Promise<void>;
+}
+
+/**
+ * Prepares the tables of the resources, as the Java build's OwnTables does on PostgreSQL: waits for another start
+ * and makes what the contract asks for, without keeping it yet. Answers the problems that stop the start, in the
+ * Java build's words, or the prepared tables. What is worth knowing goes to `says`.
+ */
+export const prepareTables = async (
   address: PostgresAddress,
   resources: readonly Resource[],
   says: (line: string) => void,
-): Promise<readonly string[] | OwnTables> => {
+): Promise<readonly string[] | PreparedTables> => {
   const problems = longNameProblemsOf(resources);
   if (problems.length > 0) {
     return problems;
@@ -50,16 +62,34 @@ export const prepareOwnTables = async (
       await running.end();
       return problems;
     }
-    await running.query(`select pg_advisory_lock_shared(${RUNNING})`);
-    await running.query(`select pg_advisory_unlock(${START})`);
-    return ownTablesOf(running, made, says);
+    return preparedTablesOf(running, made, says);
   } catch (error) {
     await running.end().catch(() => undefined);
     throw failed(error);
   }
 };
 
-/** The record after the start has followed the contract, or undefined with its problems. */
+const preparedTablesOf = (
+  running: OneConnection,
+  made: Made,
+  says: (line: string) => void,
+): PreparedTables => ({
+  commit: async () => {
+    try {
+      await running.query("commit");
+      await running.query(`select pg_advisory_lock_shared(${RUNNING})`);
+      await running.query(`select pg_advisory_unlock(${START})`);
+    } catch (error) {
+      await running.end().catch(() => undefined);
+      throw failed(error);
+    }
+    return ownTablesOf(running, made, says);
+  },
+  // The end of the connection rolls the transaction back and gives its locks free.
+  abandon: () => running.end().catch(() => undefined),
+});
+
+/** The record after the start has followed the contract, in a transaction left open, or undefined with its problems. */
 const preparedOf = async (
   query: Query,
   resources: readonly Resource[],
@@ -72,7 +102,9 @@ const preparedOf = async (
   try {
     await query(`set local lock_timeout = ${PATIENCE}`);
     const made = await followInTime(query, resources, problems);
-    await query(problems.length === 0 ? "commit" : "rollback");
+    if (problems.length > 0) {
+      await query("rollback");
+    }
     return problems.length === 0 ? made : undefined;
   } catch (error) {
     await query("rollback");
@@ -151,5 +183,5 @@ const longNamesOfTable = ([table, columns]: readonly [string, ReadonlyMap<string
   [...columns.keys(), table].filter((name) => !isFittingName(name));
 
 const failed = (error: unknown): never => {
-  throw new Error(`The tables could not be prepared: ${databaseWordsOf(error)}`);
+  throw preparationFailureOf(error);
 };
