@@ -8,6 +8,7 @@ export { fileAnswerOf, type PageFile, type ServedFile, WHO_ASKS } from "./pages.
 export { type Answer, bodyTextOf, type Request } from "./request.ts";
 export { restDelegateOf } from "./rest-delegate.ts";
 export type { Served, ServedPlace } from "./route.ts";
+export { isAtOrBelow } from "./route.ts";
 export { type Check, checkOf } from "./schema-check.ts";
 export { type SignIn, type SignInAnswer, SignInPath } from "./sign-in.ts";
 export { backOf, cookieOf, decodedOf, parameterOf, START_PAGE } from "./sign-in-request.ts";

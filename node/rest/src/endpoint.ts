@@ -7,7 +7,14 @@ import { checkOrigin } from "./origin.ts";
 import { fileAnswerOf, type ServedFile } from "./pages.ts";
 import { answerOfProblem, problemAnswerOf } from "./problem-answer.ts";
 import { type Answer, ContentType, Header, type Request } from "./request.ts";
-import { operationsOfRoute, type Route, routeOf, type Served, type ServedPlace } from "./route.ts";
+import {
+  isAtOrBelow,
+  operationsOfRoute,
+  type Route,
+  routeOf,
+  type Served,
+  type ServedPlace,
+} from "./route.ts";
 import type { SignIn } from "./sign-in.ts";
 
 /** Speaks HTTP for the woven resources, whatever server receives the requests. */
@@ -92,7 +99,7 @@ const answerAt = (
   signIn: SignIn | undefined,
 ): Promise<Answer> => {
   for (const [at, part] of served.partsByPlace) {
-    if (request.path === at || request.path.startsWith(`${at}/`)) {
+    if (isAtOrBelow(request.path, at)) {
       const inside = request.path.length === at.length ? "/" : request.path.slice(at.length);
       return answerAt(part, place + at, outside, { ...request, path: inside }, undefined);
     }

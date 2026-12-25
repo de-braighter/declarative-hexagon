@@ -95,7 +95,8 @@ const partNamesOf = (application: ReadApplication): readonly string[] =>
 
 /**
  * Raises the problems of each file in Java's order: what the file says and its hooks, else the types of the columns,
- * then the pages of the whole application, which are drawn only once the rest is right.
+ * each with a part's ui.yaml that only the whole application can draw, then the pages of the whole application,
+ * which are drawn only once the rest is right.
  * @returns the files of the pages of the whole application, none for a part
  */
 const checkFile = (application: ReadApplication, code: Code, drawn: Drawn): PageFiles["files"] => {

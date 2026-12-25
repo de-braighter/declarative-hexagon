@@ -42,7 +42,7 @@ export const startArgumentsOf = (commandLine: readonly string[]): StartArguments
         broker: { type: "string", default: BrokerChoice.memory },
         code: { type: "string", multiple: true, default: [] },
         persons: { type: "string" },
-        page: { type: "string" },
+        page: { type: "string", multiple: true },
       },
       strict: true,
     });
@@ -52,9 +52,9 @@ export const startArgumentsOf = (commandLine: readonly string[]): StartArguments
     const withPeople =
       typeof withModules === "string" ? withModules : withPersons(withModules, values.persons);
     // The folder is judged at the start, as Java judges it, so a missing one is named in the words of the page.
-    return typeof withPeople === "string" || values.page === undefined
-      ? withPeople
-      : { ...withPeople, page: values.page };
+    // Java takes the first folder that is named, so a second one is never read.
+    const page = values.page?.[0];
+    return typeof withPeople === "string" || page === undefined ? withPeople : { ...withPeople, page };
   } catch (error) {
     return `${String(error instanceof Error ? error.message : error)}\n${USAGE}`;
   }

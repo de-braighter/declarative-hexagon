@@ -3,7 +3,7 @@ import { HttpStatus, type Person, textOfJson } from "@de-braighter/hexagon-flow"
 import { isAllowed } from "./access.ts";
 import { problemAnswerOf } from "./problem-answer.ts";
 import { type Answer, ContentType, Header, type Request, RequestMethod } from "./request.ts";
-import type { Served } from "./route.ts";
+import { lastOf, type Served } from "./route.ts";
 import { type SignIn, SignInPath } from "./sign-in.ts";
 
 /** One file of a page as it is sent. */
@@ -20,7 +20,7 @@ export type ServedFile = PageFile | typeof WHO_ASKS;
 
 /** The page may load and reach nothing but its own application, and no other page may frame it. */
 const FILE_HEADERS: Readonly<Record<string, string>> = {
-  "Content-Security-Policy":
+  [Header.contentSecurityPolicy]:
     "default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; font-src 'self'; " +
     "connect-src 'self'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'",
   [Header.cacheControl]: "no-cache",
@@ -52,7 +52,7 @@ export const fileAnswerOf = (
     // Relative, because the application may not know the address it is reached at.
     return {
       status: HttpStatus.permanentRedirect,
-      headers: { [Header.location]: `${lastSegmentOf(request.path)}/` },
+      headers: { [Header.location]: `${lastOf(request.path)}/` },
     };
   }
   if ("whoAsks" in file) {
@@ -60,8 +60,6 @@ export const fileAnswerOf = (
   }
   return { status: HttpStatus.ok, contentType: file.contentType, headers: FILE_HEADERS, body: file.content };
 };
-
-const lastSegmentOf = (path: string): string => path.slice(path.lastIndexOf("/") + 1);
 
 /** Who asks, and what this person may do, in the order of the paths. A page offers only that. */
 const whoAsksOf = (request: Request, asked: Asked): Answer => {

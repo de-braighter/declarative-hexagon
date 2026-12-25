@@ -39,6 +39,7 @@ export type ContentType = (typeof ContentType)[keyof typeof ContentType];
 export const Header = {
   allow: "Allow",
   cacheControl: "Cache-Control",
+  contentSecurityPolicy: "Content-Security-Policy",
   contentType: "content-type",
   cookie: "cookie",
   eTag: "ETag",

@@ -1,4 +1,5 @@
 import type { ReadApplication } from "@de-braighter/hexagon-core";
+import { isAtOrBelow } from "@de-braighter/hexagon-rest";
 import { type Drawn, type PageFiles, pageFilesOf } from "@de-braighter/hexagon-ui";
 
 /** What a part that names a ui.yaml is told: only the whole application serves pages, as in Java. */
@@ -18,7 +19,7 @@ export const pagesOf = (application: ReadApplication, drawn: Drawn): PageFiles =
   const taken = [...application.declarations.resources.values()]
     .filter((resource) => resource.http)
     .map((resource) => resource.path)
-    .filter((path) => paths.some((file) => file === path || file.startsWith(`${path}/`)))
+    .filter((path) => paths.some((file) => isAtOrBelow(file, path)))
     .map((path) => `${path}: the application serves its pages under this path`);
   return { files: pages.files, problems: [...pages.problems, ...taken] };
 };

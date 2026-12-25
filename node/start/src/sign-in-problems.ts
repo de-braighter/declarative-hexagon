@@ -1,4 +1,5 @@
 import { EVERYBODY, type ReadApplication, type Resource } from "@de-braighter/hexagon-core";
+import { isAtOrBelow } from "@de-braighter/hexagon-rest";
 
 /**
  * What only the place where an application runs can get wrong, in Java's words and order: an operation for a person
@@ -28,8 +29,6 @@ export const fitProblemsOf = (
       .map((path) => `${place}: the application serves ${path} itself, so no part can have this place`);
   return [...nobody, ...taken, ...placesOf(application).flatMap(placedAt)];
 };
-
-const isAtOrBelow = (path: string, place: string): boolean => path === place || path.startsWith(`${place}/`);
 
 const nobodyProblemsOf = (resource: Resource): readonly string[] => {
   const closed = resource.operations

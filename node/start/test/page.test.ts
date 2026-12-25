@@ -21,6 +21,24 @@ describe("the page of the start", () => {
     });
   });
 
+  it("takes the first folder that is named, as Java does", () => {
+    const named = startArgumentsOf(["--weave", WEAVE, "--page", "first", "--page", "second"]);
+    assert.equal(typeof named === "string" ? named : named.page, "first");
+  });
+
+  it("reads the working folder for an empty text, as Java's Path does", () => {
+    const folder = mkdtempSync(join(tmpdir(), "page-"));
+    writeFileSync(join(folder, "index.html"), "<!doctype html>");
+    writeFileSync(join(folder, "notes.weird"), "x");
+    const working = process.cwd();
+    process.chdir(folder);
+    try {
+      assert.throws(() => drawnOf(""), { message: ": notes.weird is no file of a page" });
+    } finally {
+      process.chdir(working);
+    }
+  });
+
   it("draws the own page without a folder", () => {
     assert.ok(drawnOf(undefined).has("ui.js"));
   });
