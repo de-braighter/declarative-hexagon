@@ -1,0 +1,16 @@
+[ {
+  "status" : 201,
+  "body" : "{\"title\":\"Lamp\",\"id\":\"{0}\",\"status\":\"open\"}",
+  "published" : { },
+  "failures" : [ ]
+}, {
+  "status" : 200,
+  "body" : "{\"id\":\"{0}\",\"title\":\"Lamp\",\"status\":\"closed\"}",
+  "published" : { },
+  "failures" : [ ]
+}, {
+  "status" : 200,
+  "body" : "{\"id\":\"{0}\",\"title\":\"Lamp\",\"status\":\"closed\"}",
+  "published" : { },
+  "failures" : [ ]
+} ]

@@ -4,6 +4,7 @@ import {
   type JsonObject,
   type Operation,
   Operations,
+  operationNamed,
   type Resource,
   textAt,
 } from "@de-braighter/hexagon-core";
@@ -17,7 +18,7 @@ const Received = { create: "create", update: "update", delete: "delete" } as con
 /**
  * The driving adapter of messages: every message on a channel that the resource receives becomes a call of its use
  * cases, once its payload keeps to the channel's schema. For create and update the payload is the item, as far as
- * the resource knows its properties; for delete the payload names the item by its id.
+ * the resource knows its properties; for delete and for an action the payload names the item by its id.
  */
 export const receiveMessages = (resource: Resource, useCases: Part, messaging: Messaging): void => {
   for (const [address, operation] of resource.receive) {
@@ -42,7 +43,17 @@ const callerOf = (resource: Resource, useCases: Part, operation: string): Caller
   if (operation === Received.delete) {
     return (payload) => useCases.delete(idCallOf(textAt(payload, "id")));
   }
-  throw new Error(`${resource.path}: a message cannot call '${operation}' in this build yet`);
+  return (payload) => actOf(resource, useCases)(callOf(operationNamed(operation), textAt(payload, "id")));
+};
+
+/** An action, which names the item by its id, as for a delete. */
+const actOf = (resource: Resource, useCases: Part): ((call: IdCall) => Promise<void>) => {
+  const act = useCases.act;
+  // The declarations let a message name only an operation that the resource has.
+  if (act === undefined) {
+    throw new Error(`${resource.path}: the use cases offer no actions`);
+  }
+  return act;
 };
 
 const itemCallOf = (operation: Operation, item: JsonObject): ItemCall => callOf(operation, item);

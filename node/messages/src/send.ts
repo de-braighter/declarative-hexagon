@@ -1,39 +1,43 @@
 import type { JsonObject, Operation, Resource } from "@de-braighter/hexagon-core";
-import type { Call, IdCall, ItemCall, ListCall, Part } from "@de-braighter/hexagon-flow";
+import {
+  addCheckBeforeWrite,
+  type Call,
+  type IdCall,
+  type ItemCall,
+  type ListCall,
+  type Part,
+} from "@de-braighter/hexagon-flow";
 import type { Messaging } from "./broker.ts";
 import { copyOf, namedPropertiesOf, onlyMembersOf, payloadCheckOf } from "./payload.ts";
 import { channelAt } from "./receive.ts";
 
-/** What sends the output of one call on its channel. */
-type Sender = (call: Call<unknown, JsonObject>) => Promise<void>;
-
 /**
- * The driven adapter of messages, as a step after the use cases: once an operation that the resource sends on has
- * stored its change, its output goes out on the channel. The message carries what its schema names, which may be
- * less than the item, and must keep to that schema; a message that breaks it ends the call with a problem.
+ * The driven adapter of messages, as a step around the use cases: an operation that the resource sends on checks
+ * its message before the store writes, from the item it is about to write, and sends it once the change is stored.
+ * The message carries what its schema names, which may be less than the item, and must keep to that schema; a
+ * message that breaks it ends the call with a problem, and nothing is stored (#105).
  */
 export const sendingOf = (resource: Resource, useCases: Part, messaging: Messaging): Part => {
-  const senderAt = senderByOperationOf(resource, messaging);
-  const after =
-    (operation: Operation) =>
-    async <Input>(call: Call<Input, JsonObject>): Promise<void> => {
-      await senderAt(operation)?.(call);
+  const messageAt = messageByOperationOf(resource, messaging);
+  const withMessage =
+    <Input>(handle: (call: Call<Input, JsonObject>) => Promise<void>) =>
+    async (call: Call<Input, JsonObject>): Promise<void> => {
+      const message = messageAt(call.operation);
+      if (message === undefined) {
+        return handle(call);
+      }
+      addCheckBeforeWrite(call, (item) => message.check(message.payloadOf(item)));
+      await handle(call);
+      await sendOutput(message, messaging, call);
     };
+  const act = useCases.act;
   return {
     list: (call: ListCall) => useCases.list(call),
-    create: async (call: ItemCall) => {
-      await useCases.create(call);
-      await after(call.operation)(call);
-    },
+    create: withMessage((call: ItemCall) => useCases.create(call)),
     read: (call: IdCall) => useCases.read(call),
-    update: async (call: ItemCall) => {
-      await useCases.update(call);
-      await after(call.operation)(call);
-    },
-    delete: async (call: IdCall) => {
-      await useCases.delete(call);
-      await after(call.operation)(call);
-    },
+    update: withMessage((call: ItemCall) => useCases.update(call)),
+    delete: withMessage((call: IdCall) => useCases.delete(call)),
+    ...(act === undefined ? {} : { act: withMessage((call: IdCall) => act(call)) }),
   };
 };
 
@@ -51,9 +55,10 @@ const messageByOperationOf = (
 ): ((operation: Operation) => Message | undefined) => {
   const messagesByOperation = new Map<string, Message>();
   for (const [operation, address] of resource.send) {
-    messagesByOperation.set(operation.toLowerCase(), messageOf(address, messaging));
+    messagesByOperation.set(operation, messageOf(address, messaging));
   }
-  return (operation) => messagesByOperation.get(operation.name.toLowerCase());
+  // The declarations key each channel by the operation's name, as Java keys it by the operation: markDone is not markdone.
+  return (operation) => messagesByOperation.get(operation.name);
 };
 
 const messageOf = (address: string, messaging: Messaging): Message => {
@@ -70,38 +75,17 @@ const messageOf = (address: string, messaging: Messaging): Message => {
   };
 };
 
-/** The check of the message that an operation would send for an item, by the operation; none if it sends none. */
-export const messageCheckOf = (
-  resource: Resource,
+const sendOutput = async (
+  message: Message,
   messaging: Messaging,
-): ((operation: Operation) => ((item: JsonObject) => void) | undefined) => {
-  const messageAt = messageByOperationOf(resource, messaging);
-  return (operation) => {
-    const message = messageAt(operation);
-    return message === undefined ? undefined : (item) => message.check(message.payloadOf(item));
-  };
+  call: Call<unknown, JsonObject>,
+): Promise<void> => {
+  // The use cases answer every operation that sends with its item, as Java's do; without one, Java fails too.
+  if (call.output === undefined) {
+    throw new Error(`${message.address}: the operation answered no item to send`);
+  }
+  const payload = message.payloadOf(call.output);
+  // Checked before the write too; this check sees what the store has set itself.
+  message.check(payload);
+  await messaging.broker.publish(message.address, payload);
 };
-
-const senderByOperationOf = (
-  resource: Resource,
-  messaging: Messaging,
-): ((operation: Operation) => Sender | undefined) => {
-  const messageAt = messageByOperationOf(resource, messaging);
-  return (operation) => {
-    const message = messageAt(operation);
-    return message === undefined ? undefined : senderOf(message, messaging);
-  };
-};
-
-const senderOf =
-  (message: Message, messaging: Messaging): Sender =>
-  async (call) => {
-    // The use cases answer every operation that sends with its item, as Java's do; without one, Java fails too.
-    if (call.output === undefined) {
-      throw new Error(`${message.address}: the operation answered no item to send`);
-    }
-    const payload = message.payloadOf(call.output);
-    // Checked before the write too; this check sees what the store has set itself.
-    message.check(payload);
-    await messaging.broker.publish(message.address, payload);
-  };

@@ -1,0 +1,6 @@
+[ {
+  "published" : {
+    "ticket.close-asked" : [ "{\"id\":\"nobody\"}" ]
+  },
+  "failures" : [ "ticket.close-asked: No item with id nobody" ]
+} ]

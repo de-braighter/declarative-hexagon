@@ -1,0 +1,6 @@
+[ {
+  "status" : 404,
+  "body" : "{\"status\":404,\"detail\":\"No item with id nobody\"}",
+  "published" : { },
+  "failures" : [ ]
+} ]
