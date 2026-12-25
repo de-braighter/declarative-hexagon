@@ -14,8 +14,10 @@ import java.io.IOException;
 import java.io.InputStream;
 import java.io.UncheckedIOException;
 import java.nio.file.Files;
+import java.nio.file.LinkOption;
 import java.nio.file.Path;
 import java.util.ArrayList;
+import java.util.Comparator;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Locale;
@@ -68,22 +70,40 @@ public final class UiPages implements Pages {
    * @param folder with an index.html
    */
   public static Aspect aspect(Path folder) throws IOException {
+    Pages pages = pages(folder);
+    return registry -> registry.pages(pages);
+  }
+
+  /**
+   * The page of the folder, without a registry, as the shared cases of the page ask it. Its files are judged in the
+   * order of their names, so the first that is refused is the same on every platform.
+   */
+  public static Pages pages(Path folder) throws IOException {
     Map<String, File> drawing = new TreeMap<>();
     Path root = folder.toRealPath();
+    List<Path> paths;
     try (Stream<Path> found = Files.walk(root)) {
-      for (Path path : (Iterable<Path>) found::iterator) {
-        String name = root.relativize(path).toString().replace('\\', '/');
-        if (Files.isDirectory(path) && !Files.isSymbolicLink(path)) continue;
-        String type = TYPES.get(name.substring(name.lastIndexOf('.') + 1).toLowerCase(Locale.ROOT));
-        // Whatever else lies there was not meant for everybody, and neither is what a link leads to.
-        if (!path.toRealPath().equals(path)) throw new IllegalArgumentException(folder + ": " + name + " is a link, and a page has files only");
-        if (type == null || ("/" + name).contains("/.")) throw new IllegalArgumentException(folder + ": " + name + " is no file of a page");
-        if (Set.of("app.json", "person.json").contains(name)) throw new IllegalArgumentException(folder + ": " + name + " comes from the application");
-        drawing.put(name.equals(INDEX) ? "" : name, new File(type, Files.readAllBytes(path)));
+      paths = found.sorted(Comparator.comparing(path -> nameOf(root, path))).toList();
+    }
+    for (Path path : paths) {
+      String name = nameOf(root, path);
+      if (Files.isDirectory(path, LinkOption.NOFOLLOW_LINKS)) continue;
+      int dot = name.lastIndexOf('.');
+      String type = dot < 0 ? null : TYPES.get(name.substring(dot + 1).toLowerCase(Locale.ROOT));
+      // Whatever else lies there was not meant for everybody, and neither is what a link leads to.
+      if (Files.isSymbolicLink(path)) throw new IllegalArgumentException(folder + ": " + name + " is a link, and a page has files only");
+      if (type == null || ("/" + name).contains("/.") || !Files.isRegularFile(path, LinkOption.NOFOLLOW_LINKS)) {
+        throw new IllegalArgumentException(folder + ": " + name + " is no file of a page");
       }
+      if (Set.of("app.json", "person.json").contains(name)) throw new IllegalArgumentException(folder + ": " + name + " comes from the application");
+      drawing.put(name.equals(INDEX) ? "" : name, new File(type, Files.readAllBytes(path)));
     }
     if (!drawing.containsKey("")) throw new IllegalArgumentException(folder + " has no " + INDEX);
-    return registry -> registry.pages(new UiPages(drawing));
+    return new UiPages(drawing);
+  }
+
+  private static String nameOf(Path root, Path path) {
+    return root.relativize(path).toString().replace('\\', '/');
   }
 
   @Override

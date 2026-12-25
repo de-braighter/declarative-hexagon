@@ -10,4 +10,5 @@ export {
   START,
   VIEW,
 } from "./page-files.ts";
+export { type FolderPage, pageOfFolder } from "./page-folder.ts";
 export { wordsOf } from "./words.ts";

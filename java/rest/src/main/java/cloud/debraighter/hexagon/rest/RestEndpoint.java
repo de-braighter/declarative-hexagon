@@ -245,7 +245,8 @@ public final class RestEndpoint {
     ObjectNode answer = JSON.createObjectNode().put("name", person == null ? null : person.name())
         .put("signIn", signIn != null && signIn.paths().contains(SignIn.IN));
     ObjectNode may = answer.putObject("may");
-    resources.forEach((path, woven) -> {
+    // In the order of the paths, so every build writes the same text; the map of the resources has no order.
+    new TreeMap<>(resources).forEach((path, woven) -> {
       ObjectNode here = may.putObject(path);
       var operations = here.putArray("operations");
       var actions = here.putArray("actions");

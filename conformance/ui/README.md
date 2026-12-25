@@ -24,6 +24,12 @@ Java writes them: `mvn -B test -pl examples -Dtest=UiCasesTest -Dsurefire.failIf
 `node --test ui/test/cases.test.ts` in `node/` compares the Node.js build with them.
 The view is written as Jackson writes it: a decimal keeps its form, such as `1E+2`.
 
+## Another page
+
+`folders.json` holds the cases of another page, as `--page <folder>` gives it: each case names the entries of a folder `page`, a text, bytes in `hex`, a `link` as written or an empty `folder`, beside a file `outside.txt` and a folder `elsewhere`.
+`answers/folder-<name>.json` holds the files that the page serves, each with its type and the SHA-256 of its content, or the problem that refuses the folder, with the folder written as `<folder>`.
+Java's `UiFoldersTest` writes and compares them, and `node --test ui/test/folders.test.ts` compares the Node.js build.
+
 ## Settled edge cases
 
 Each of these was decided once; both builds now answer it alike, and a case holds it.
@@ -38,9 +44,13 @@ Each of these was decided once; both builds now answer it alike, and a case hold
 - The words of a name start with its first code point in capitals, by `Locale.ROOT`, so `ß` becomes `SS`. Java used the default locale and one UTF-16 unit before.
 - The limit of a list is the contract's `maximum` read as Java's `int`, truncated and cut to its low 32 bits, then at most 20.
 - The problems of the schema of `ui.yaml` use networknt's words and paths, such as `$.pages['/orders']`.
+- The files of another page are judged in the order of their names, as `String.compareTo` orders them, so the first refused is the same on every platform. Before, Java judged them in the order of the file system.
+- A name without a dot has no ending, so a file named `html` is no file of a page. Before, Java took the whole name as its ending.
+- A link is refused before anything else is asked of it, also one that leads nowhere, and so is what is neither a folder nor a regular file. Before, Java threw on a broken link and would have read a pipe.
 
 ## What the cases do not claim
 
 - How the browser files behave: `UiTest` and `PageScenariosTest` judge them, against Java only until the Node.js build serves the page.
-- `/ui/person.json`, the answers over HTTP and another page by `--page`: they come with the next step of the slice.
+- `/ui/person.json` and the answers over HTTP: they come with the next step of the slice.
+- Names of files beyond ASCII: Java reads them in the encoding of the platform's locale, which may be ASCII alone.
 - Case mapping beyond the Unicode version that both platforms share: Java 21 knows Unicode 15, Node.js 24 Unicode 17, so a name with a letter cased only since then, such as U+A7DB, gets other words. No case holds such a name.
