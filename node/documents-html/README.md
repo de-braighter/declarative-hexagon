@@ -10,20 +10,24 @@ import { renderHtml } from "@de-braighter/hexagon-documents-html";
 const page: string = renderHtml(build({ definition, image }, item));
 ```
 
-The package has no dependency but the model, and its sources use no global of Node.js, so a page of a browser can render too. A test checks it.
+The package has no dependency but the model. Its sources name no global of Node.js, which a test checks for this package; those of the model name none either, so a page of a browser can render too.
 
 ## What a page holds
 
 - Every text of a definition and of its data stands as text: `&`, `<`, `>` and both quotes are escaped.
-- The font of the theme is quoted sign by sign in the sheet. The colour must be six hexadecimal digits, and a size or a margin a number from 0 on; any other value is refused.
+- The font of the theme is quoted sign by sign in the sheet. The colour must be six hexadecimal digits, with or without `#`, and a size, a margin or a width a number from 0 to 100,000; any other value is refused.
+- A model need not come from `build`. An alignment, a type of a picture, a size of the page and a kind of a block are read from closed tables, and the level of a heading must be a whole number from 1, so a model made by hand is refused where it names another.
+- The page states a content security policy: its own sheet and the pictures it holds, and nothing else. A browser then runs no script and calls no address, even if the escaping had a fault.
 - A length is written from a whole number of hundredths, such as `calc(1050pt/100)`, and a share of a row as a whole number of ten thousandths. A whole number is written alike by every runtime.
 - A browser that prints the page takes the size of the paper and its margins from the sheet. On a screen the page is a column as wide as the paper.
-- The measures of headings, colours and gaps are those of Word and Excel; they stand once, in `node/documents/src/measures.ts`.
+- The measures of headings, colours and gaps are those of Word and Excel; they stand once, in `node/documents/src/measures.ts`. The sizes of the papers stand here in millimetres and for Word in its own unit.
 
 ## Limits
 
 - A page of HTML is one page. It shows the header and the footer of the first page, above and below the content, and each page field reads 1. A browser that prints it on several sheets repeats neither.
-- A table wider than the page is not fitted; its words break.
+- A table is not fitted to the page. A word longer than its column breaks; a number does not, so a table of many numeric columns can still leave the page.
+- Several spaces in a row show as one, and spaces at the start of a line are dropped, as a browser does.
+- The bytes of a picture must be a `Uint8Array`. A model read from JSON holds them as text and is refused until they are read back.
 - No test opens a page in more than one browser. The look was checked by eye in Chromium, for the two examples.
 - The build in Java writes no page yet. `conformance/documents/html-cases.json` holds the page of each shared case, so that it can answer the same text.
 

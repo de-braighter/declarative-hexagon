@@ -1,8 +1,9 @@
 // The blocks of a document as the elements of a page.
 import {
-  type Align,
+  Align,
   type Block,
   BlockKind,
+  type Heading,
   ImageType,
   type List,
   type Picture,
@@ -11,7 +12,7 @@ import {
   type Theme,
 } from "@de-braighter/hexagon-documents";
 import { base64Of } from "./base64.ts";
-import { lengthOf, markupTextOf } from "./escape.ts";
+import { chosenOf, lengthOf, markupTextOf } from "./escape.ts";
 import { fieldsOf, tableOf } from "./tables.ts";
 
 /** A page of HTML is one page, so each page field of a header or a footer reads 1. */
@@ -20,6 +21,11 @@ const DEEPEST_HEADING = 6;
 /** The share of a cell of a row as a whole number, which every runtime writes alike. */
 const SHARE_PARTS = 10_000;
 const MEDIA_TYPES = { [ImageType.png]: "image/png", [ImageType.jpg]: "image/jpeg" } as const;
+const ALIGN_CLASSES = {
+  [Align.left]: ' class="is-left"',
+  [Align.center]: ' class="is-center"',
+  [Align.right]: ' class="is-right"',
+} as const;
 
 function runOf(run: Run): string {
   const text = markupTextOf(run.page === undefined ? run.text : ONLY_PAGE);
@@ -29,17 +35,26 @@ function runOf(run: Run): string {
 
 const runsOf = (runs: readonly Run[]): string => runs.map(runOf).join("");
 
+/** The class of an alignment. It comes from a closed table, so no value of a model reaches the page. */
 const alignClassOf = (align: Align | undefined): string =>
-  align === undefined ? "" : ` class="is-${align}"`;
+  align === undefined ? "" : chosenOf(ALIGN_CLASSES, align, "the alignment of a block");
 
 function pictureOf({ image, mm, align }: Picture): string {
-  const mediaType = MEDIA_TYPES[image.type];
-  if (mediaType === undefined) {
-    throw new Error(`a picture of the type "${String(image.type)}" is not PNG or JPEG`);
+  const mediaType = chosenOf(MEDIA_TYPES, image.type, "the type of a picture");
+  if (!(image.data instanceof Uint8Array)) {
+    throw new Error("the data of a picture must be its bytes");
   }
   const source = `data:${mediaType};base64,${base64Of(image.data)}`;
   const width = lengthOf(mm, "mm", "the width of a picture");
   return `<p${alignClassOf(align)}><img alt="" src="${source}" style="width:${width}"></p>`;
+}
+
+function headingOf({ level, align, runs }: Heading): string {
+  if (!Number.isInteger(level) || level < 1) {
+    throw new Error("the level of a heading must be a whole number from 1");
+  }
+  const tag = `h${Math.min(level, DEEPEST_HEADING)}`;
+  return `<${tag}${alignClassOf(align)}>${runsOf(runs)}</${tag}>`;
 }
 
 function listOf(list: List): string {
@@ -48,10 +63,10 @@ function listOf(list: List): string {
   return `<${tag}>\n${items}\n</${tag}>`;
 }
 
-function rowOf(row: Row, theme: Theme): string {
+function sideBySideOf(row: Row, theme: Theme): string {
   const cellOf = (cell: Row["cells"][number]): string => {
-    if (!Number.isFinite(cell.share) || cell.share < 0) {
-      throw new Error("the share of a cell of a row must be a number that is not below 0");
+    if (typeof cell.share !== "number" || !(cell.share >= 0 && cell.share <= 1)) {
+      throw new Error("the share of a cell of a row must be a number from 0 to 1");
     }
     return `<div style="flex:${Math.round(cell.share * SHARE_PARTS)} 1 0%">\n${blocksOf(cell.blocks, theme)}\n</div>`;
   };
@@ -60,16 +75,14 @@ function rowOf(row: Row, theme: Theme): string {
 
 function blockOf(block: Block, theme: Theme): string {
   switch (block.kind) {
-    case BlockKind.heading: {
-      const tag = `h${Math.min(Math.max(Math.trunc(block.level), 1), DEEPEST_HEADING)}`;
-      return `<${tag}${alignClassOf(block.align)}>${runsOf(block.runs)}</${tag}>`;
-    }
+    case BlockKind.heading:
+      return headingOf(block);
     case BlockKind.paragraph:
       return `<p${alignClassOf(block.align)}>${runsOf(block.runs)}</p>`;
     case BlockKind.image:
       return pictureOf(block);
     case BlockKind.row:
-      return rowOf(block, theme);
+      return sideBySideOf(block, theme);
     case BlockKind.list:
       return listOf(block);
     case BlockKind.fields:

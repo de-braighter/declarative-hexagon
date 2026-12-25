@@ -21,7 +21,7 @@ A case that computes holds `coreError`, the refusal that the core must give inst
 1. Add the input to `inputs.json` or `check-inputs.json`.
 2. Run `npm run cases -w documents` in [`node`](../../node), which writes the answers, and `npm run cases -w documents-html`, which writes the pages.
 3. Read the diff of the generated file: it must show the new case alone.
-4. Run `mvn verify` in `java`, so that Java answers it alike. Raise the counts of the test in Java that reads the file (the two of `ConformanceTest`, or the one of `CheckCasesTest` or `TextCasesTest`) and of the test for Node.js.
+4. Run `mvn verify` in `java`, so that Java answers it alike. Raise the counts of the test in Java that reads the file (the two of `ConformanceTest`, or the one of `CheckCasesTest` or `TextCasesTest`) and of the tests for Node.js, among them the two of `node/documents-html/test/page.test.ts`.
 
 The answers are those of the implementation for Node.js, pinned. They are no oracle of their own: a fault that it has, the cases have too.
 The implementation in Java was written apart from it and is judged by them, and an independent review compared both by invented inputs.

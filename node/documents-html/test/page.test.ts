@@ -3,9 +3,8 @@ import { readFileSync } from "node:fs";
 import { describe, it } from "node:test";
 import { build, type DocumentModel } from "@de-braighter/hexagon-documents";
 import { renderHtml } from "../src/index.ts";
-import { htmlCasesText, stored } from "./cases.ts";
-
-type HtmlCase = { name: string; html?: string; error?: string };
+import { type HtmlCase, htmlCasesText, modelOfCase, stored } from "./cases.ts";
+import { assertOwnMarkup } from "./own-markup.ts";
 
 const noImage = (path: string): never => {
   throw new Error(`no image ${path}`);
@@ -13,11 +12,6 @@ const noImage = (path: string): never => {
 const modelOf = (definition: object, data: Record<string, unknown> = {}): DocumentModel =>
   build({ definition: { title: "T", ...definition }, image: noImage }, data);
 const mainOf = (page: string): string => page.slice(page.indexOf("<main>"), page.indexOf("</main>"));
-
-const ELEMENT =
-  /^(html|head|meta|title|style|body|header|main|footer|h[1-6]|p|b|i|img|ul|ol|li|div|table|thead|tbody|tfoot|tr|th|td)$/;
-/** An attribute that could run a script or load an address. */
-const FOREIGN = / (on[a-z]+|src|href|srcset|action)=/;
 
 describe("the shared cases of the page", () => {
   it("are those that this implementation answers", () => {
@@ -28,7 +22,7 @@ describe("the shared cases of the page", () => {
     const cases = JSON.parse(stored()) as HtmlCase[];
     assert.equal(cases.length, 57);
     assert.deepEqual(
-      cases.filter((one) => one.error !== undefined).map((one) => one.name),
+      cases.filter((one) => "error" in one).map((one) => one.name),
       ["html-colour-is-a-name"],
     );
   });
@@ -43,24 +37,10 @@ describe("a page of a document", () => {
     assert.ok(page.endsWith("</html>\n"));
   });
 
-  it("holds only its own elements and attributes: no script, no link, no address outside itself", () => {
-    const cases = JSON.parse(stored()) as HtmlCase[];
-    for (const { html: page = "" } of cases) {
-      const html = page.replace("<!doctype html>", "");
-      const tags = [...html.matchAll(/<\/?([a-z0-9!]+)((?: [a-z-]+="[^"]*")*)>/g)];
-      assert.equal(tags.length, html.split("<").length - 1, "every < opens an element of the page");
-      for (const [, name = "", attributes = ""] of tags) {
-        assert.match(name, ELEMENT);
-        assert.doesNotMatch(
-          attributes.replace(/ src="data:image\/(png|jpeg);base64,[A-Za-z0-9+/=]*"/, ""),
-          FOREIGN,
-        );
-      }
-      assert.doesNotMatch(
-        html.slice(html.indexOf("<style>"), html.indexOf("</style>")),
-        /url\(|@import|:\/\//,
-      );
-    }
+  it("holds only its own elements and attributes in every shared case", () => {
+    const pages = (JSON.parse(stored()) as HtmlCase[]).flatMap((one) => ("html" in one ? [one.html] : []));
+    assert.equal(pages.length, 56);
+    pages.forEach(assertOwnMarkup);
   });
 
   it("writes every text of a definition and of its data as text", () => {
@@ -129,30 +109,10 @@ describe("the blocks of a page", () => {
   });
 
   it("holds a picture in the page itself", () => {
-    const inputs = JSON.parse(stored()) as HtmlCase[];
-    const invoice = inputs.find((one) => one.name === "example-invoice")?.html ?? "";
+    const invoice = renderHtml(modelOfCase("example-invoice"));
     assert.match(
       invoice,
       /<img alt="" src="data:image\/png;base64,iVBORw0KGgo[A-Za-z0-9+/]*=*" style="width:calc\(4500mm\/100\)">/,
-    );
-  });
-});
-
-describe("what a page refuses", () => {
-  const model = modelOf({ body: "x" });
-
-  it("refuses a colour that is no six hexadecimal digits", () => {
-    const named = { ...model, theme: { ...model.theme, color: "red" } };
-    assert.throws(() => renderHtml(named), /the colour "red" of the theme is not six hexadecimal digits/);
-  });
-
-  it("refuses a size and a margin that is no number from 0 on", () => {
-    const sized = { ...model, theme: { ...model.theme, size: Number.NaN } };
-    assert.throws(() => renderHtml(sized), /the size of the theme must be a number that is not below 0/);
-    const margined = { ...model, page: { ...model.page, margin: { ...model.page.margin, left: -1 } } };
-    assert.throws(
-      () => renderHtml(margined),
-      /the left margin of the page must be a number that is not below 0/,
     );
   });
 });

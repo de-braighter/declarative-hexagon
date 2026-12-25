@@ -14,7 +14,7 @@ import {
   type Theme,
   WHITE,
 } from "@de-braighter/hexagon-documents";
-import { lengthOf, sheetTextOf } from "./escape.ts";
+import { chosenOf, lengthOf, sheetTextOf } from "./escape.ts";
 
 /** Width and height of each paper in millimetres, upright. */
 const PAPER_MILLIMETRES = {
@@ -23,13 +23,10 @@ const PAPER_MILLIMETRES = {
 } as const;
 const PAPER_NAMES = { [PageSize.A4]: "A4", [PageSize.LETTER]: "letter" } as const;
 const PERCENT = 100;
-const HEADING_LEVELS = [1, 2, 3] as const;
+const HEADING_LEVELS = [1, 2, 3, 4, 5, 6] as const;
 
 function paperOf(page: Page): { name: string; width: number } {
-  const paper = PAPER_MILLIMETRES[page.size];
-  if (paper === undefined) {
-    throw new Error(`the page size "${String(page.size)}" is not A4 or LETTER`);
-  }
+  const paper = chosenOf(PAPER_MILLIMETRES, page.size, "the size of the page");
   return { name: PAPER_NAMES[page.size], width: page.landscape ? paper.height : paper.width };
 }
 
@@ -55,20 +52,22 @@ function blockRulesOf(theme: Theme): string {
   const font = `${lengthOf(theme.size, "pt", "the size of the theme")}/1.3 ${sheetTextOf(theme.font)},sans-serif`;
   return [
     `body{font:${font};color:black;background:white;print-color-adjust:exact}`,
-    `h1,h2,h3{color:#${color};margin:10pt 0 6pt;break-after:avoid;overflow-wrap:anywhere}`,
+    `h1,h2,h3,h4,h5,h6{color:#${color};margin:10pt 0 6pt;break-after:avoid;overflow-wrap:anywhere}`,
     HEADING_LEVELS.map(headingRuleOf).join(""),
     // A line break of a text stays one; between two elements it would open an empty line.
-    "h1,h2,h3,p,li,th,td{white-space:pre-line}",
+    "h1,h2,h3,h4,h5,h6,p,li,th,td{white-space:pre-line}",
     "p{margin:0 0 8pt;overflow-wrap:anywhere}li{overflow-wrap:anywhere}img{height:auto;max-width:100%}",
     ".is-left{text-align:left}.is-center{text-align:center}.is-right{text-align:right}",
     `.row{display:flex;gap:${GAP}mm}.row>div{min-width:0}.page-break{break-after:page}`,
     `.band{font-size:${SMALL_SIZE}pt;color:#${SMALL_COLOR}}`,
     "header.band{margin-bottom:12pt}footer.band{margin-top:12pt}",
     "table{border-collapse:collapse;margin:2pt 0 12pt}th,td{padding:4pt;text-align:left;vertical-align:top}",
-    `.fields th{font-weight:normal;color:#${LABEL_COLOR}}.fields td{overflow-wrap:anywhere}`,
+    `.fields th{font-weight:normal;color:#${LABEL_COLOR}}`,
+    // A word longer than its column breaks, so that no column leaves the page; a number stays whole.
+    ".fields th,.fields td,.data th,.data td{overflow-wrap:anywhere}",
     `.data{width:100%}.data tr{border-bottom:.5pt solid #${RULE_COLOR};break-inside:avoid}`,
     `.data thead th{background:#${color};color:#${WHITE};font-weight:bold}`,
-    ".data .is-numeric{text-align:right;white-space:nowrap}",
+    ".data .is-numeric{text-align:right;white-space:nowrap;overflow-wrap:normal}",
     `.data tfoot td{font-weight:bold;border-top:1pt solid #${color}}`,
   ].join("\n");
 }

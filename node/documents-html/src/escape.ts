@@ -28,14 +28,31 @@ const sheetSignOf = (sign: string): string =>
 export const sheetTextOf = (text: string): string => `"${Array.from(text, sheetSignOf).join("")}"`;
 
 const HUNDREDTHS = 100;
+/** The longest length that a page writes; above it a runtime may write a number in another form. */
+const LONGEST = 100_000;
 
 /**
  * A length as a sheet computes it from a whole number of hundredths, such as `calc(1050pt/100)`.
  * A whole number is written alike by every runtime; a fraction is not.
  */
 export function lengthOf(amount: number, unit: string, what: string): string {
-  if (!Number.isFinite(amount) || amount < 0) {
-    throw new Error(`${what} must be a number that is not below 0`);
+  if (typeof amount !== "number" || !(amount >= 0 && amount <= LONGEST)) {
+    throw new Error(`${what} must be a number from 0 to ${LONGEST}`);
   }
   return `calc(${Math.round(amount * HUNDREDTHS)}${unit}/${HUNDREDTHS})`;
+}
+
+/**
+ * What a closed table holds for a value of the model, or a refusal. A table is read by its own
+ * keys alone, so a name that every object inherits, such as `constructor`, finds nothing.
+ */
+export function chosenOf<Chosen>(
+  table: Readonly<Record<string, Chosen>>,
+  key: unknown,
+  what: string,
+): Chosen {
+  if (typeof key !== "string" || !Object.hasOwn(table, key)) {
+    throw new Error(`${what} must be one of ${Object.keys(table).join(", ")}`);
+  }
+  return table[key] as Chosen;
 }
