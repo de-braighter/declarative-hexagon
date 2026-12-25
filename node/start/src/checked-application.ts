@@ -1,8 +1,10 @@
 import { DefaultPart, OpenPlace, type ReadApplication, type Resource } from "@de-braighter/hexagon-core";
 import { columnTypeProblemsOf } from "@de-braighter/hexagon-sql";
+import type { Drawn, PageFiles } from "@de-braighter/hexagon-ui";
 import { type Code, hooksOfPart } from "./code.ts";
 import { hookRefusalsOf } from "./hook-problems.ts";
-import { signInProblemsOf } from "./sign-in-problems.ts";
+import { pagesOf, partPageProblemsOf } from "./page-problems.ts";
+import { fitProblemsOf } from "./sign-in-problems.ts";
 import { formatRefusalsOf, nestedRefusalsOf, startProblemsOf } from "./start-problems.ts";
 
 /**
@@ -15,10 +17,12 @@ export const checkApplication = (
   application: ReadApplication,
   code: Code,
   signInPaths: ReadonlySet<string> | undefined,
-): void => {
+  drawn: Drawn,
+): PageFiles["files"] => {
   raise(application.file, choiceProblemsOf(application));
   checkRunnable(application);
-  checkFile(application, code, signInPaths);
+  const files = checkFile(application, code, drawn);
+  checkFits(application, signInPaths, [...files.keys()]);
   const refusals = refusalsOfTree(application);
   if (refusals.length > 0) {
     throw new Error(
@@ -27,6 +31,7 @@ export const checkApplication = (
   }
   // The Java build is given its code by a function of the part's name, so it has no such problem to come first.
   checkCodeOfParts(application, code);
+  return files;
 };
 
 /** Raises the problems, if there are any, as the problems of the file. */
@@ -88,22 +93,36 @@ const checkRunnable = (application: ReadApplication): void => {
 const partNamesOf = (application: ReadApplication): readonly string[] =>
   [...application.parts.values()].flatMap((part) => [part.name, ...partNamesOf(part)]);
 
-const checkFile = (
-  application: ReadApplication,
-  code: Code,
-  signInPaths: ReadonlySet<string> | undefined,
-): void => {
+/**
+ * Raises the problems of each file in Java's order: what the file says and its hooks, else the types of the columns,
+ * then the pages of the whole application, which are drawn only once the rest is right.
+ * @returns the files of the pages of the whole application, none for a part
+ */
+const checkFile = (application: ReadApplication, code: Code, drawn: Drawn): PageFiles["files"] => {
   const resources = [...application.declarations.resources.values()];
-  // As in Java, the sign-in is judged only once the file itself reads without a problem.
-  const signInProblems =
-    application.declarations.problems.length === 0 ? signInProblemsOf(application, signInPaths) : [];
-  const problems = [
+  const checkProblems = [
     ...application.declarations.problems,
-    ...startProblemsOf(resources, hooksOfPart(code, application.name), signInProblems),
+    ...startProblemsOf(resources, hooksOfPart(code, application.name)),
   ];
-  raise(application.file, problems.length > 0 ? problems : columnTypeProblemsOf(resources));
+  const problems = checkProblems.length > 0 ? checkProblems : columnTypeProblemsOf(resources);
+  raise(application.file, [...problems, ...partPageProblemsOf(application)]);
+  const pages = application.name === "" ? pagesOf(application, drawn) : { files: new Map(), problems: [] };
+  raise(application.file, pages.problems);
   for (const part of application.parts.values()) {
-    checkFile(part, code, undefined);
+    checkFile(part, code, drawn);
+  }
+  return pages.files;
+};
+
+/** What only the place where the application runs can get wrong: the sign-in and the paths of its pages. */
+const checkFits = (
+  application: ReadApplication,
+  signInPaths: ReadonlySet<string> | undefined,
+  pagePaths: readonly string[],
+): void => {
+  raise(application.file, fitProblemsOf(application, signInPaths, pagePaths));
+  for (const part of application.parts.values()) {
+    checkFits(part, undefined, []);
   }
 };
 
@@ -115,7 +134,6 @@ const refusalsOfTree = (application: ReadApplication): readonly string[] => [
 const refusalsOf = (application: ReadApplication): readonly string[] => {
   const where = application.name === "" ? "" : `in part ${application.name}: `;
   return [
-    ...(application.declarations.ui === undefined ? [] : ["pages"]),
     ...(application.declarations.migrations === undefined ? [] : ["migrations of the tables"]),
     ...[...application.declarations.resources.values()].flatMap(resourceRefusalsOf),
   ].map((refusal) => where + refusal);

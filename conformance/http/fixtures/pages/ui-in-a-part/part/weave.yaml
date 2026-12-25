@@ -1,0 +1,5 @@
+# A part that names a ui.yaml, though only the whole application has pages.
+openapi: ../../../places/openapi.yaml
+ui: ui.yaml
+resources:
+  /offers: {}

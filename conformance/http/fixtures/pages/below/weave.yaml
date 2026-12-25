@@ -1,0 +1,4 @@
+# A resource at /ui itself, whose path the pages take too.
+openapi: openapi.yaml
+resources:
+  /ui: {}

@@ -5,9 +5,16 @@ import {
   raiseClaims,
 } from "@de-braighter/hexagon-core";
 import type { Broker } from "@de-braighter/hexagon-messages";
-import type { Served, ServedPlace, SignIn } from "@de-braighter/hexagon-rest";
+import {
+  type Served,
+  type ServedFile,
+  type ServedPlace,
+  type SignIn,
+  WHO_ASKS,
+} from "@de-braighter/hexagon-rest";
 import { compileRules } from "@de-braighter/hexagon-rules";
 import type { Database } from "@de-braighter/hexagon-sql";
+import { type Drawn, ownPage, type PageFile } from "@de-braighter/hexagon-ui";
 import { checkApplication } from "./checked-application.ts";
 import { type Code, NO_CODE } from "./code.ts";
 import { type BuildInputs, servedPlaceOf } from "./served-place.ts";
@@ -20,6 +27,8 @@ export interface ServedApplication extends ServedPlace {
   readonly hiddenCalls: ReadonlySet<string>;
   /** Who knows the person behind a request, where the application has a sign-in. */
   readonly signIn?: SignIn;
+  /** The files of the pages by their path, none where the application has no resource over HTTP. */
+  readonly filesByPath: ReadonlyMap<string, ServedFile>;
   close(): Promise<void>;
 }
 
@@ -34,6 +43,7 @@ export const servedApplicationOf = async (
   says: (line: string) => void,
   code: Code = NO_CODE,
   signIn?: SignIn,
+  drawn: Drawn = ownPage(),
 ): Promise<ServedApplication> => {
   const application = applicationOf(weaveFile, "", [], compileRules);
   raiseClaims(application, weaveFile);
@@ -41,11 +51,18 @@ export const servedApplicationOf = async (
   const description = isSound(application)
     ? describeApplication(application, weaveFile, compileRules)
     : undefined;
-  checkApplication(application, code, signIn?.paths);
+  const pageFiles = checkApplication(application, code, signIn?.paths, drawn);
   const stores = await storesOf(weaveFile, application, database, says);
   const served = servedOf(application, { broker, storeOf: stores.storeOf, code }, stores);
   const hiddenCalls = description?.hidden ?? new Set<string>();
-  return { ...served, hiddenCalls, ...(signIn === undefined ? {} : { signIn }), close: stores.close };
+  const filesByPath = new Map([...pageFiles].map(servedFileOf));
+  return {
+    ...served,
+    hiddenCalls,
+    filesByPath,
+    ...(signIn === undefined ? {} : { signIn }),
+    close: stores.close,
+  };
 };
 
 /** Whatever stops the build after the stores are open closes them, as the Java build closes every storage. */
@@ -57,6 +74,12 @@ const servedOf = (application: ReadApplication, inputs: BuildInputs, stores: Sto
     throw error;
   }
 };
+
+/** A file of the pages as the endpoint serves it; the answer about who asks is the endpoint's own. */
+const servedFileOf = ([path, file]: [string, PageFile]): [string, ServedFile] => [
+  path,
+  "person" in file ? WHO_ASKS : file,
+];
 
 const isSound = (application: ReadApplication): boolean =>
   application.declarations.problems.length === 0 && [...application.parts.values()].every(isSound);

@@ -46,7 +46,8 @@ final class HttpCases {
   private static final ObjectMapper JSON = new ObjectMapper().enable(SerializationFeature.INDENT_OUTPUT);
   private static final HttpClient CLIENT = HttpClient.newBuilder().proxy(HttpClient.Builder.NO_PROXY).build();
   /** The headers an answer records, besides its status and its body. */
-  private static final List<String> RECORDED = List.of("Content-Type", "Allow", "X-Total-Count", "Cache-Control", "WWW-Authenticate");
+  private static final List<String> RECORDED = List.of("Content-Type", "Allow", "X-Total-Count", "Cache-Control", "WWW-Authenticate", "Location",
+      "Content-Security-Policy");
   /** A created item's id, which the build chooses, stands in the answers as {1}, {2} and so on. */
   private static final String ID = "id";
   /** The member of an answer that names the problems for which the application does not start. */

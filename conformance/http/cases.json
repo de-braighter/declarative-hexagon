@@ -5153,6 +5153,153 @@
           "path": "/other"
         }
       ]
+    },
+    {
+      "name": "pages",
+      "weave": "conformance/http/fixtures/notes/weave.yaml",
+      "requests": [
+        {
+          "method": "GET",
+          "path": "/ui"
+        },
+        {
+          "method": "HEAD",
+          "path": "/ui/"
+        },
+        {
+          "method": "HEAD",
+          "path": "/ui/ui.js"
+        },
+        {
+          "method": "HEAD",
+          "path": "/ui/ui.css"
+        },
+        {
+          "method": "HEAD",
+          "path": "/ui/fields.js"
+        },
+        {
+          "method": "GET",
+          "path": "/ui/app.json"
+        },
+        {
+          "method": "GET",
+          "path": "/ui/app.json?x=1"
+        },
+        {
+          "method": "GET",
+          "path": "/ui/person.json"
+        },
+        {
+          "method": "POST",
+          "path": "/ui/",
+          "body": "{}"
+        },
+        {
+          "method": "PUT",
+          "path": "/ui/app.json",
+          "body": "{}"
+        },
+        {
+          "method": "DELETE",
+          "path": "/ui"
+        },
+        {
+          "method": "OPTIONS",
+          "path": "/ui/"
+        },
+        {
+          "method": "HEAD",
+          "path": "/ui"
+        },
+        {
+          "method": "GET",
+          "path": "/ui/index.html"
+        },
+        {
+          "method": "GET",
+          "path": "/ui/nothing.js"
+        },
+        {
+          "method": "GET",
+          "path": "/UI/"
+        },
+        {
+          "method": "GET",
+          "path": "/ui//"
+        },
+        {
+          "method": "GET",
+          "path": "/ui/person.json/"
+        },
+        {
+          "method": "POST",
+          "path": "/notes",
+          "body": "{\"title\":\"First\"}"
+        },
+        {
+          "method": "GET",
+          "path": "/ui/person.json"
+        }
+      ]
+    },
+    {
+      "name": "pages-with-sign-in",
+      "weave": "conformance/http/fixtures/closed/weave.yaml",
+      "persons": "conformance/http/fixtures/sign-in/persons/good.yaml",
+      "requests": [
+        {
+          "method": "GET",
+          "path": "/ui/person.json"
+        },
+        {
+          "method": "HEAD",
+          "path": "/ui/"
+        },
+        {
+          "method": "GET",
+          "path": "/ui/app.json"
+        }
+      ]
+    },
+    {
+      "name": "pages-with-actions",
+      "weave": "conformance/http/fixtures/actions/weave.yaml",
+      "requests": [
+        {
+          "method": "GET",
+          "path": "/ui/person.json"
+        },
+        {
+          "method": "GET",
+          "path": "/ui/app.json"
+        }
+      ]
+    },
+    {
+      "name": "pages-and-a-resource-below",
+      "weave": "conformance/http/fixtures/pages/taken/weave.yaml",
+      "refused": true
+    },
+    {
+      "name": "pages-taken-at",
+      "weave": "conformance/http/fixtures/pages/below/weave.yaml",
+      "refused": true
+    },
+    {
+      "name": "pages-ui-in-a-part",
+      "weave": "conformance/http/fixtures/pages/ui-in-a-part/weave.yaml",
+      "refused": true
+    },
+    {
+      "name": "pages-part-at-ui",
+      "weave": "conformance/http/fixtures/pages/part-at-ui/weave.yaml",
+      "refused": true
+    },
+    {
+      "name": "pages-mistake",
+      "weave": "conformance/http/fixtures/pages/mistake/weave.yaml",
+      "refused": true
     }
   ]
 }

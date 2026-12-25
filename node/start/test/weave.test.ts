@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import { describe, it } from "node:test";
 import { fileURLToPath } from "node:url";
 import { memoryBrokerOf } from "@de-braighter/hexagon-messages";
-import { endpointOf, type Request } from "@de-braighter/hexagon-rest";
+import { bodyTextOf, endpointOf, type Request } from "@de-braighter/hexagon-rest";
 import { DatabaseKind } from "@de-braighter/hexagon-sql";
 import { servedApplicationOf } from "../src/weave.ts";
 
@@ -30,16 +30,16 @@ describe("servedApplicationOf", () => {
     const endpoint = endpointOf((await servedOf(CATALOG)).servedByPath);
     const created = await endpoint(requestOf("POST", "/products", '{"name":"Lamp"}'));
     assert.equal(created.status, 201);
-    const id = JSON.parse(created.body ?? "{}").id;
+    const id = JSON.parse(bodyTextOf(created) || "{}").id;
     const read = await endpoint(requestOf("GET", `/products/${id}`));
-    assert.deepEqual(JSON.parse(read.body ?? "{}"), { id, name: "Lamp" });
+    assert.deepEqual(JSON.parse(bodyTextOf(read) || "{}"), { id, name: "Lamp" });
   });
 
   it("sends what the catalog created on its channel, once it is stored", async () => {
     const broker = memoryBrokerOf();
     const endpoint = endpointOf((await servedOf(CATALOG, broker)).servedByPath);
     const created = await endpoint(requestOf("POST", "/products", '{"name":"Lamp"}'));
-    assert.deepEqual(broker.published("product.created"), [JSON.parse(created.body ?? "{}")]);
+    assert.deepEqual(broker.published("product.created"), [JSON.parse(bodyTextOf(created) || "{}")]);
   });
 
   it("refuses what it cannot serve yet, such as the handwritten code of the shop", async () => {

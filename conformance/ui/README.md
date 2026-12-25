@@ -51,8 +51,8 @@ Each of these was decided once; both builds now answer it alike, and a case hold
 
 ## What the cases do not claim
 
-- How the browser files behave: `UiTest` and `PageScenariosTest` judge them, against Java only until the Node.js build serves the page.
-- `/ui/person.json` and the answers over HTTP: they come with the next step of the slice.
+- How the browser files behave: `UiTest` and `PageScenariosTest` judge them against Java, and `PageScenariosNodeTest` runs the same scenarios on the page that the Node.js build serves.
+- The answers over HTTP, `/ui/person.json` among them: the cases of [`conformance/http`](../http/) hold them.
 - An entry that changes between its check and its read, such as a file replaced by a link, is read as it then is, in both builds.
 - Names of files beyond ASCII: Java reads them in the encoding of the platform's locale, which may be ASCII alone.
 - Case mapping beyond the Unicode version that both platforms share: Java 21 knows Unicode 15, Node.js 24 Unicode 17, so a name with a letter cased only since then, such as U+A7DB, gets other words. No case holds such a name.

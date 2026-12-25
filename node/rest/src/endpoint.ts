@@ -1,8 +1,10 @@
-import { type Access, callOf, EVERYBODY, type Operation } from "@de-braighter/hexagon-core";
-import { HttpStatus, type Person, Problem, tagTextOf, textOfJson } from "@de-braighter/hexagon-flow";
+import { callOf, type Operation } from "@de-braighter/hexagon-core";
+import { HttpStatus, Problem, tagTextOf, textOfJson } from "@de-braighter/hexagon-flow";
+import { accessOf, allow } from "./access.ts";
 import { checkBody } from "./body.ts";
 import { invoke } from "./invoke.ts";
 import { checkOrigin } from "./origin.ts";
+import { fileAnswerOf, type ServedFile } from "./pages.ts";
 import { answerOfProblem, problemAnswerOf } from "./problem-answer.ts";
 import { type Answer, ContentType, Header, type Request } from "./request.ts";
 import { operationsOfRoute, type Route, routeOf, type Served, type ServedPlace } from "./route.ts";
@@ -14,6 +16,8 @@ export type Endpoint = (request: Request) => Promise<Answer>;
 /** What every answer of one endpoint shares: the calls that exist inside and are not offered to the outside. */
 interface Outside {
   readonly hiddenCalls: ReadonlySet<string>;
+  /** The files of the pages of the whole application, by their path. */
+  readonly filesByPath: ReadonlyMap<string, ServedFile>;
 }
 
 /** The type of a page that a sign-in answers, as Java's endpoint names it. */
@@ -27,6 +31,8 @@ export interface Inside {
   readonly hiddenCalls?: ReadonlySet<string>;
   /** Who knows the person behind a request; absent where the application knows nobody. Only the whole has one. */
   readonly signIn?: SignIn;
+  /** The files of the pages, by their path; only the whole has some. */
+  readonly filesByPath?: ReadonlyMap<string, ServedFile>;
 }
 
 /** The endpoint of an application whose resources are these, by path. Every answer says that its type is meant. */
@@ -34,12 +40,11 @@ export const endpointOf =
   (servedByPath: ReadonlyMap<string, Served>, inside: Inside = {}): Endpoint =>
   async (request) => {
     const served = { servedByPath, partsByPlace: inside.partsByPlace ?? new Map() };
-    const answer = await answerOf(
-      served,
-      { hiddenCalls: inside.hiddenCalls ?? new Set() },
-      request,
-      inside.signIn,
-    );
+    const outside = {
+      hiddenCalls: inside.hiddenCalls ?? new Set<string>(),
+      filesByPath: inside.filesByPath ?? new Map(),
+    };
+    const answer = await answerOf(served, outside, request, inside.signIn);
     return { ...answer, headers: { ...answer.headers, [Header.noSniff]: "nosniff" } };
   };
 
@@ -53,6 +58,10 @@ const answerOf = async (
     checkOrigin(request, signIn);
     if (signIn?.paths.has(request.path)) {
       return await signInAnswerOf(signIn, request);
+    }
+    const file = fileAnswerOf(outside.filesByPath, request, { servedByPath: served.servedByPath, signIn });
+    if (file !== undefined) {
+      return file;
     }
     return await answerAt(served, "", outside, request, signIn);
   } catch (error) {
@@ -148,22 +157,4 @@ const offeredOf = (
 ): readonly Operation[] => {
   const path = place + route.served.resource.path;
   return available.filter((operation) => !outside.hiddenCalls.has(callOf(path, operation)));
-};
-
-const accessOf = (route: Route, operation: Operation): Access =>
-  route.served.resource.accesses.get(operation.name) ?? EVERYBODY;
-
-/** Whether the person may call: everybody may an open operation, a person with all roles of one alternative the rest. */
-const isAllowed = (access: Access, person: Person | undefined): boolean =>
-  access.isOpen ||
-  (person !== undefined && access.alternatives.some((roles) => roles.every((role) => person.has(role))));
-
-const allow = (access: Access, person: Person | undefined): void => {
-  if (isAllowed(access, person)) {
-    return;
-  }
-  if (person === undefined) {
-    throw new Problem(HttpStatus.unauthorized, "Sign in first");
-  }
-  throw new Problem(HttpStatus.forbidden, `This needs a role that ${person.name} does not have`);
 };

@@ -40,11 +40,32 @@ final class PageVisit implements Scenarios.Way {
   /** Because of the person, the item or its state. Every other reason is shown to whoever tries. */
   private static final Set<Integer> LEFT_OUT = Set.of(401, 403, 404, 409);
 
+  /** Where a visit takes place: the address of a running application, and where its invented persons begin. */
+  record Hosted(String address, String start, AutoCloseable server) {}
+
+  /** Starts a build that serves an application that nobody has used yet. */
+  interface Host {
+    Hosted open(Weaver.Application application, InventedPersons persons) throws IOException;
+  }
+
   private final Browser browser;
+  private final Host host;
   private InventedPersons persons;
 
+  /** Visits the Java build. */
   PageVisit(Browser browser) {
+    this(browser, PageVisit::java);
+  }
+
+  /** @param host the build that serves the page, such as the Node.js build */
+  PageVisit(Browser browser, Host host) {
     this.browser = browser;
+    this.host = host;
+  }
+
+  private static Hosted java(Weaver.Application application, InventedPersons persons) throws IOException {
+    Server server = new Server(0, application);
+    return new Hosted("http://localhost:" + server.uri().getPort(), persons == null ? null : persons.start(), server);
   }
 
   @Override
@@ -55,9 +76,9 @@ final class PageVisit implements Scenarios.Way {
 
   @Override
   public String run(Weaver.Application application, List<Step> steps) throws IOException {
-    Visit visit;
-    try (Server server = new Server(0, application)) {
-      visit = new Visit(application, "http://localhost:" + server.uri().getPort());
+    Hosted hosted = host.open(application, persons);
+    try (AutoCloseable server = hosted.server()) {
+      Visit visit = new Visit(application, hosted.address(), hosted.start());
       try {
         for (Step step : steps) {
           try {
@@ -70,6 +91,10 @@ final class PageVisit implements Scenarios.Way {
       } finally {
         visit.people.values().forEach(Browser.Person::leave);
       }
+    } catch (IOException | RuntimeException failure) {
+      throw failure;
+    } catch (Exception failure) {
+      throw new IOException("The application did not stop", failure);
     }
   }
 
@@ -80,6 +105,8 @@ final class PageVisit implements Scenarios.Way {
   private final class Visit {
     private final Weaver.Application application;
     private final String address;
+    /** Where invented persons begin, or null where nobody signs in. */
+    private final String start;
     private final Map<String, Browser.Person> people = new HashMap<>();
     /** By person and item. */
     private final Map<List<String>, Tab> tabs = new HashMap<>();
@@ -89,9 +116,10 @@ final class PageVisit implements Scenarios.Way {
     private final Map<String, JsonNode> entered = new HashMap<>();
     private JsonNode view;
 
-    Visit(Weaver.Application application, String address) {
+    Visit(Weaver.Application application, String address, String start) {
       this.application = application;
       this.address = address;
+      this.start = start;
     }
 
     private void play(Step step) {
@@ -110,7 +138,7 @@ final class PageVisit implements Scenarios.Way {
       return people.computeIfAbsent(String.valueOf(name), key -> {
         Browser.Person person = browser.new Person();
         if (name != null) {
-          Tab tab = person.open(address + persons.start());
+          Tab tab = person.open(address + start);
           Tab.Thing choice = until(() -> tab.page().find(name, PRESSED), "nobody can sign in as " + name);
           choice.click();
           shown(tab);

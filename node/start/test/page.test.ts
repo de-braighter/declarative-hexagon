@@ -1,0 +1,40 @@
+import assert from "node:assert/strict";
+import { mkdtempSync, writeFileSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
+import { describe, it } from "node:test";
+import { fileURLToPath } from "node:url";
+import { startArgumentsOf } from "../src/arguments.ts";
+import { drawnOf } from "../src/page.ts";
+
+/** Any file that exists stands in for a weave file, since the arguments do not read it. */
+const WEAVE = fileURLToPath(import.meta.url);
+
+describe("the page of the start", () => {
+  it("takes the folder of another page, which is judged only at the start", () => {
+    assert.deepEqual(startArgumentsOf(["--weave", WEAVE, "--page", "missing"]), {
+      weave: WEAVE,
+      port: 0,
+      broker: "memory",
+      code: [],
+      page: "missing",
+    });
+  });
+
+  it("draws the own page without a folder", () => {
+    assert.ok(drawnOf(undefined).has("ui.js"));
+  });
+
+  it("serves the files of another page in place of the own ones", () => {
+    const folder = mkdtempSync(join(tmpdir(), "page-"));
+    writeFileSync(join(folder, "index.html"), "<!doctype html>");
+    assert.deepEqual([...drawnOf(folder).keys()], [""]);
+  });
+
+  it("refuses a folder that is none, in the words of the page", () => {
+    assert.throws(
+      () => drawnOf(join(tmpdir(), "no-such-page-folder")),
+      /is no folder|does not exist|no page/,
+    );
+  });
+});

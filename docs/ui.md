@@ -59,7 +59,7 @@ Whoever does not like this page brings another one. `Start` serves the files of 
 Start weave.yaml --page my-page
 ```
 
-An application in code writes `UiPages.aspect(Path.of("my-page"))` instead of `UiPages.aspect()`. Nothing else changes, neither the contract nor `weave.yaml` nor `ui.yaml`, and no file of the application can name a page. The choice belongs to whoever starts it.
+The Node.js build takes the same flag: `node node/start/src/main.ts --weave weave.yaml --page my-page`, and refuses a folder for the same reasons. An application in code writes `UiPages.aspect(Path.of("my-page"))` instead of `UiPages.aspect()`. Nothing else changes, neither the contract nor `weave.yaml` nor `ui.yaml`, and no file of the application can name a page. The choice belongs to whoever starts it.
 
 The page reads two files that the application serves beside its own, and [one schema](../schema/view.schema.json) describes both:
 
@@ -68,7 +68,7 @@ The page reads two files that the application serves beside its own, and [one sc
 | `/ui/app.json` | The view: titles, fields, lists, searches and actions, with the differences of `ui.yaml` already in it |
 | `/ui/person.json` | Who has the page open, and what this person may do |
 
-Everything else is a request to the resources of the contract, with the answers that any client gets. If the page keeps the addresses of this one, `#/orders`, `#/orders/+` and `#/orders/{id}`, links to it stay valid. The scenarios of the examples run on another page too, as long as it uses these addresses and the words of this page: `CHROME=… PAGE=/path/to/my-page mvn test -pl examples -am -Dtest=PageScenariosTest -Dsurefire.failIfNoSpecifiedTests=false`, with the whole path of the folder. They find everything by role and name.
+Everything else is a request to the resources of the contract, with the answers that any client gets. If the page keeps the addresses of this one, `#/orders`, `#/orders/+` and `#/orders/{id}`, links to it stay valid. The scenarios of the examples run on another page too, as long as it uses these addresses and the words of this page: `CHROME=… PAGE=/path/to/my-page mvn test -pl examples -am -Dtest=PageScenariosTest -Dsurefire.failIfNoSpecifiedTests=false`, with the whole path of the folder; `PageScenariosNodeTest` runs them on the page that the Node.js build serves. They find everything by role and name.
 
 - The page acts as the person who has it open, so whoever starts the application must trust it.
 - The folder holds an `index.html` and nothing that is not part of a page. A link, a hidden file or an unknown ending is refused at the start, because everybody can read what is served.

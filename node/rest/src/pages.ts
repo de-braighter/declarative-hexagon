@@ -1,0 +1,94 @@
+import { EVERYBODY, segmentOf } from "@de-braighter/hexagon-core";
+import { HttpStatus, type Person, textOfJson } from "@de-braighter/hexagon-flow";
+import { isAllowed } from "./access.ts";
+import { problemAnswerOf } from "./problem-answer.ts";
+import { type Answer, ContentType, Header, type Request, RequestMethod } from "./request.ts";
+import type { Served } from "./route.ts";
+import { type SignIn, SignInPath } from "./sign-in.ts";
+
+/** One file of a page as it is sent. */
+export interface PageFile {
+  readonly contentType: string;
+  readonly content: Uint8Array;
+}
+
+/** Stands for the file that says who has the page open, which only the request can answer, as Java's Pages.PERSON. */
+export const WHO_ASKS = { whoAsks: true } as const;
+
+/** A file that the application serves at its path: one of a page, or the answer about who asks. */
+export type ServedFile = PageFile | typeof WHO_ASKS;
+
+/** The page may load and reach nothing but its own application, and no other page may frame it. */
+const FILE_HEADERS: Readonly<Record<string, string>> = {
+  "Content-Security-Policy":
+    "default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; font-src 'self'; " +
+    "connect-src 'self'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'",
+  [Header.cacheControl]: "no-cache",
+};
+
+/** What the endpoint knows to answer about who asks. */
+export interface Asked {
+  readonly servedByPath: ReadonlyMap<string, Served>;
+  readonly signIn: SignIn | undefined;
+}
+
+/** The answer of the file at the path of the request, or none where no file is there, as Java's endpoint answers it. */
+export const fileAnswerOf = (
+  filesByPath: ReadonlyMap<string, ServedFile>,
+  request: Request,
+  asked: Asked,
+): Answer | undefined => {
+  const file = filesByPath.get(request.path);
+  const isStart = file === undefined && filesByPath.has(`${request.path}/`);
+  if (file === undefined && !isStart) {
+    return undefined;
+  }
+  if (request.method !== RequestMethod.get && request.method !== RequestMethod.head) {
+    return problemAnswerOf(HttpStatus.methodNotAllowed, "This is a page", [], {
+      [Header.allow]: "GET, HEAD",
+    });
+  }
+  if (file === undefined) {
+    // Relative, because the application may not know the address it is reached at.
+    return {
+      status: HttpStatus.permanentRedirect,
+      headers: { [Header.location]: `${lastSegmentOf(request.path)}/` },
+    };
+  }
+  if ("whoAsks" in file) {
+    return whoAsksOf(request, asked);
+  }
+  return { status: HttpStatus.ok, contentType: file.contentType, headers: FILE_HEADERS, body: file.content };
+};
+
+const lastSegmentOf = (path: string): string => path.slice(path.lastIndexOf("/") + 1);
+
+/** Who asks, and what this person may do, in the order of the paths. A page offers only that. */
+const whoAsksOf = (request: Request, asked: Asked): Answer => {
+  const person = asked.signIn?.personOf(request);
+  const mayByPath = [...asked.servedByPath]
+    .sort(([one], [other]) => (one < other ? -1 : 1))
+    .map(([path, served]) => [path, mayOf(served, person)] as const);
+  const answer = {
+    name: person?.name ?? null,
+    signIn: asked.signIn?.paths.has(SignInPath.in) ?? false,
+    may: Object.fromEntries(mayByPath),
+  };
+  return {
+    status: HttpStatus.ok,
+    contentType: ContentType.json,
+    headers: { [Header.cacheControl]: "no-store" },
+    body: textOfJson(answer),
+  };
+};
+
+/** The operations and the actions of a resource that the person may call, each by its segment. */
+const mayOf = (served: Served, person: Person | undefined): { operations: string[]; actions: string[] } => {
+  const allowed = [...served.resource.operations.values()].filter((operation) =>
+    isAllowed(served.resource.accesses.get(operation.name) ?? EVERYBODY, person),
+  );
+  return {
+    operations: allowed.filter((operation) => !operation.isAction).map(segmentOf),
+    actions: allowed.filter((operation) => operation.isAction).map(segmentOf),
+  };
+};

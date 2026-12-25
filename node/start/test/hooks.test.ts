@@ -6,7 +6,7 @@ import { describe, it } from "node:test";
 import { fileURLToPath } from "node:url";
 import { type Hook, HttpStatus, Problem } from "@de-braighter/hexagon-flow";
 import { memoryBrokerOf } from "@de-braighter/hexagon-messages";
-import { endpointOf, type Request } from "@de-braighter/hexagon-rest";
+import { bodyTextOf, endpointOf, type Request } from "@de-braighter/hexagon-rest";
 import { DatabaseKind } from "@de-braighter/hexagon-sql";
 import { codeOf } from "../src/code.ts";
 import { servedApplicationOf } from "../src/weave.ts";
@@ -79,7 +79,7 @@ describe("the hooks of handwritten code", () => {
     const endpoint = endpointOf((await servedOf(HOOKS, hooksByName)).servedByPath);
     const created = await endpoint(requestOf("POST", "/tasks", '{"title":"First"}'));
     assert.equal(created.status, HttpStatus.unprocessableContent);
-    assert.match(created.body ?? "", /Not today/);
+    assert.match(bodyTextOf(created), /Not today/);
   });
 });
 
