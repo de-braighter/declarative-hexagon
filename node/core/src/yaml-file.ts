@@ -5,6 +5,7 @@ import { noteIntegerText } from "./integer-texts.ts";
 import type { Json, JsonObject } from "./json.ts";
 import { noteWritten, objectOfMembers } from "./written.ts";
 import { hasAliases } from "./yaml-aliases.ts";
+import { CONTRACT, type Reading } from "./yaml-readings.ts";
 import { integerOf, isDecimal, plainValueOf, UnreadableScalar } from "./yaml-scalar.ts";
 import { breaksBeyondAscii, holdsAliasKeys, holdsTags } from "./yaml-versions.ts";
 
@@ -13,27 +14,7 @@ export class Unreadable extends Error {
   override readonly name = "Unreadable";
 }
 
-/** How a file is read, as the Java build reads files of its kind. */
-export interface Reading {
-  /** Whether a key twice at one place refuses the file; otherwise the last one counts. */
-  readonly isStrict: boolean;
-  /** Whether an alias stands for what its anchor holds; otherwise for the anchor's name, as Jackson reads it. */
-  readonly expandsAliases: boolean;
-  /** Whether a decimal is a BigDecimal, as Jackson holds it with USE_BIG_DECIMAL_FOR_FLOATS; otherwise a double. */
-  readonly holdsDecimalsExactly: boolean;
-  /**
-   * Whether a tag, such as !!str, an alias as a key, or a line broken by U+0085, U+2028 or U+2029 refuses the file,
-   * which the readers of YAML 1.1 and 1.2 read apart and the Java build refuses for that reason.
-   */
-  readonly refusesWhatVersionsReadApart?: boolean;
-}
-
-/** A contract of OpenAPI: strict, and an alias stands for what it names. */
-export const CONTRACT: Reading = { isStrict: true, expandsAliases: true, holdsDecimalsExactly: true };
-/** A weave file: strict, and an alias is the name of its anchor. */
-export const WEAVE: Reading = { isStrict: true, expandsAliases: false, holdsDecimalsExactly: true };
-/** A contract of AsyncAPI: of a key twice the last counts, and an alias is the name of its anchor. */
-export const MESSAGES: Reading = { isStrict: false, expandsAliases: false, holdsDecimalsExactly: false };
+export { CONTRACT, MESSAGES, PERSONS, type Reading, WEAVE } from "./yaml-readings.ts";
 
 /** Reads a YAML or JSON file, or throws Unreadable. */
 export const yamlOf = (file: string, reading: Reading = CONTRACT): Json => {
@@ -54,7 +35,7 @@ export const yamlOfText = (text: string, file: string, reading: Reading = CONTRA
   if (document.errors.length > 0) {
     throw new Unreadable(`${file}: ${document.errors.map((error) => error.message).join("; ")}`);
   }
-  if (reading.refusesWhatVersionsReadApart === true && (holdsTags(document) || holdsAliasKeys(document))) {
+  if (reading.refusesWhatVersionsReadApart === true && (holdsTags(text) || holdsAliasKeys(document))) {
     throw new Unreadable(`${file}: a tag or an alias as a key, which the readers of YAML read apart`);
   }
   try {

@@ -35,7 +35,7 @@ Java's `UiFoldersTest` writes and compares them, and `node --test ui/test/folder
 Each of these was decided once; both builds now answer it alike, and a case holds it.
 
 - A `ui.yaml` must be UTF-8. A file that is not, also one of UTF-16, is `ui: the file cannot be read as YAML`; a file that cannot be read at all is `ui: the file cannot be read`. Both words replace the messages of Jackson.
-- A tag, such as `!!str`, and a line broken by U+0085, U+2028 or U+2029 refuse the file as unreadable. YAML 1.1, which Java reads, and YAML 1.2, which Node.js reads, read them apart.
+- A tag, such as `!!str`, the plain `!` or `!<!>`, and a line broken by U+0085, U+2028 or U+2029 refuse the file as unreadable. YAML 1.1, which Java reads, and YAML 1.2, which Node.js reads, read them apart.
 - The signs of the whole text are judged first, also in comments and in later documents: a sign outside YAML's printable set, a tab, a CR without LF, a directive line (`%`) and a line `...` refuse the file. The readers of YAML read these apart, and SnakeYAML judges a sign only where it has buffered it. Java's `UiSigns` and Node's `ui-signs.ts` hold the rule.
 - An alias as a key refuses the file, as Jackson refuses it. Lists and objects nested deeper than 1,000, the root counted, refuse it too, as Jackson's limits of a stream do.
 - Only the first document of the file counts, as Jackson reads one tree and stops.

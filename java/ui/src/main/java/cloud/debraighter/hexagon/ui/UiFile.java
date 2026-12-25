@@ -62,7 +62,7 @@ final class UiFile {
       if (event.is(Event.ID.DocumentEnd)) return false;
       String tag = event instanceof ScalarEvent scalar ? scalar.getTag()
           : event instanceof CollectionStartEvent collection ? collection.getTag() : null;
-      if (tag != null && !tag.equals("!")) return true;
+      if (tag != null) return true;
     }
     return false;
   }

@@ -17,7 +17,11 @@ import java.net.http.HttpResponse;
 import java.net.http.HttpResponse.BodyHandlers;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.util.LinkedHashMap;
 import java.util.Map;
+import java.util.concurrent.ExecutorService;
+import java.util.concurrent.Executors;
+import java.util.concurrent.Future;
 import java.util.stream.Collectors;
 import java.util.stream.Stream;
 import java.util.stream.StreamSupport;
@@ -53,13 +57,28 @@ final class SignInCases {
   }
 
   static Stream<DynamicTest> tests(Starter starter, boolean write) throws IOException {
+    return tests(starter, write, 1);
+  }
+
+  /**
+   * @param atOnce how many cases run at the same time. A case of a provider that waits takes seconds, so a build that
+   *     runs as its own process asks several at once; one that shares this process with the test, and its output,
+   *     asks one after the other.
+   */
+  static Stream<DynamicTest> tests(Starter starter, boolean write, int atOnce) throws IOException {
     JsonNode cases = JSON.readTree(CASES.resolve("cases.json").toFile());
     Path file = CASES.resolve("answers.json");
     ObjectNode written = JSON.createObjectNode();
     JsonNode expected = write ? null : JSON.readTree(file.toFile());
+    ExecutorService runner = Executors.newFixedThreadPool(atOnce);
+    Map<String, Future<JsonNode>> answersByName = new LinkedHashMap<>();
+    for (JsonNode testCase : cases.path("cases")) {
+      answersByName.put(testCase.path("name").asText(), runner.submit(() -> answerOf(starter, testCase)));
+    }
+    runner.shutdown();
     Stream<DynamicTest> tests = StreamSupport.stream(cases.path("cases").spliterator(), false).map(testCase -> dynamicTest(
         testCase.path("name").asText(), () -> {
-          JsonNode answer = answerOf(starter, testCase);
+          JsonNode answer = answersByName.get(testCase.path("name").asText()).get();
           if (write) {
             written.set(testCase.path("name").asText(), answer);
           } else {
@@ -133,9 +152,21 @@ final class SignInCases {
     return held.replace(String.valueOf(URI.create(provider.application).getPort()), "{port}");
   }
 
+  /**
+   * Below the range from which the system hands out a port to whoever asks for any, so that no other program of the
+   * run takes it between this check and the start of the application, and never twice to cases that run at once.
+   */
+  private static final java.util.concurrent.atomic.AtomicInteger NEXT_PORT =
+      new java.util.concurrent.atomic.AtomicInteger(20_000 + (int) (ProcessHandle.current().pid() % 1_000) * 10);
+
   private static int freePort() throws IOException {
-    try (ServerSocket free = new ServerSocket(0)) {
-      return free.getLocalPort();
+    while (true) {
+      int port = NEXT_PORT.getAndIncrement();
+      try (ServerSocket free = new ServerSocket(port)) {
+        return free.getLocalPort();
+      } catch (IOException taken) {
+        // Another program holds it; the next one may be free.
+      }
     }
   }
 }

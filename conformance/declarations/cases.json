@@ -2135,6 +2135,132 @@
         "weave": "conformance/declarations/fixtures/action/filled-own-driving/weave.yaml"
       },
       "answer": "answers/action-filled-own-driving.json"
+    },
+    {
+      "name": "apart-weave-tag: a weave file that names a type by a tag",
+      "input": {
+        "weave": "conformance/declarations/fixtures/apart/weave-tag/weave.yaml"
+      },
+      "answer": "answers/apart-weave-tag.json"
+    },
+    {
+      "name": "apart-weave-own-tag: a weave file with a tag of its own",
+      "input": {
+        "weave": "conformance/declarations/fixtures/apart/weave-own-tag/weave.yaml"
+      },
+      "answer": "answers/apart-weave-own-tag.json"
+    },
+    {
+      "name": "apart-weave-plain-tag: a weave file with the plain tag ! on a text",
+      "input": {
+        "weave": "conformance/declarations/fixtures/apart/weave-plain-tag/weave.yaml"
+      },
+      "answer": "answers/apart-weave-plain-tag.json"
+    },
+    {
+      "name": "apart-weave-plain-tag-of-map: a weave file with the plain tag ! on a mapping",
+      "input": {
+        "weave": "conformance/declarations/fixtures/apart/weave-plain-tag-of-map/weave.yaml"
+      },
+      "answer": "answers/apart-weave-plain-tag-of-map.json"
+    },
+    {
+      "name": "apart-weave-verbatim-plain-tag: a weave file with the plain tag written verbatim",
+      "input": {
+        "weave": "conformance/declarations/fixtures/apart/weave-verbatim-plain-tag/weave.yaml"
+      },
+      "answer": "answers/apart-weave-verbatim-plain-tag.json"
+    },
+    {
+      "name": "apart-weave-escaped-plain-tag: a weave file with the plain tag written in escapes",
+      "input": {
+        "weave": "conformance/declarations/fixtures/apart/weave-escaped-plain-tag/weave.yaml"
+      },
+      "answer": "answers/apart-weave-escaped-plain-tag.json"
+    },
+    {
+      "name": "apart-weave-tag-of-map: a weave file that names a mapping by a tag",
+      "input": {
+        "weave": "conformance/declarations/fixtures/apart/weave-tag-of-map/weave.yaml"
+      },
+      "answer": "answers/apart-weave-tag-of-map.json"
+    },
+    {
+      "name": "apart-weave-alias-key: a weave file with an alias as a key",
+      "input": {
+        "weave": "conformance/declarations/fixtures/apart/weave-alias-key/weave.yaml"
+      },
+      "answer": "answers/apart-weave-alias-key.json"
+    },
+    {
+      "name": "apart-weave-next-line: a weave file broken by U+0085",
+      "input": {
+        "weave": "conformance/declarations/fixtures/apart/weave-next-line/weave.yaml"
+      },
+      "answer": "answers/apart-weave-next-line.json"
+    },
+    {
+      "name": "apart-weave-line-separator: a weave file broken by U+2028",
+      "input": {
+        "weave": "conformance/declarations/fixtures/apart/weave-line-separator/weave.yaml"
+      },
+      "answer": "answers/apart-weave-line-separator.json"
+    },
+    {
+      "name": "apart-weave-paragraph-separator: a weave file broken by U+2029",
+      "input": {
+        "weave": "conformance/declarations/fixtures/apart/weave-paragraph-separator/weave.yaml"
+      },
+      "answer": "answers/apart-weave-paragraph-separator.json"
+    },
+    {
+      "name": "apart-weave-tag-in-later-document: a weave file with a tag in a later document",
+      "input": {
+        "weave": "conformance/declarations/fixtures/apart/weave-tag-in-later-document/weave.yaml"
+      },
+      "answer": "answers/apart-weave-tag-in-later-document.json"
+    },
+    {
+      "name": "apart-contract-tag: a contract that names a type by a tag",
+      "input": {
+        "weave": "conformance/declarations/fixtures/apart/contract-tag/weave.yaml"
+      },
+      "answer": "answers/apart-contract-tag.json"
+    },
+    {
+      "name": "apart-contract-alias-key: a contract with an alias as a key",
+      "input": {
+        "weave": "conformance/declarations/fixtures/apart/contract-alias-key/weave.yaml"
+      },
+      "answer": "answers/apart-contract-alias-key.json"
+    },
+    {
+      "name": "apart-contract-line-separator: a contract broken by U+2028",
+      "input": {
+        "weave": "conformance/declarations/fixtures/apart/contract-line-separator/weave.yaml"
+      },
+      "answer": "answers/apart-contract-line-separator.json"
+    },
+    {
+      "name": "apart-contract-reference-tag: a file that a contract refers to with a tag",
+      "input": {
+        "weave": "conformance/declarations/fixtures/apart/contract-reference-tag/weave.yaml"
+      },
+      "answer": "answers/apart-contract-reference-tag.json"
+    },
+    {
+      "name": "apart-messages-tag: an AsyncAPI contract that names a type by a tag",
+      "input": {
+        "weave": "conformance/declarations/fixtures/apart/messages-tag/weave.yaml"
+      },
+      "answer": "answers/apart-messages-tag.json"
+    },
+    {
+      "name": "apart-messages-paragraph-separator: an AsyncAPI contract broken by U+2029",
+      "input": {
+        "weave": "conformance/declarations/fixtures/apart/messages-paragraph-separator/weave.yaml"
+      },
+      "answer": "answers/apart-messages-paragraph-separator.json"
     }
   ]
 }

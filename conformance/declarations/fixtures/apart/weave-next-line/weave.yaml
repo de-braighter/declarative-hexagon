@@ -1,0 +1,4 @@
+# ab
+openapi: openapi.yaml
+resources:
+  /notes: {}

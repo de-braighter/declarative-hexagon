@@ -1,0 +1,3 @@
+openapi: !<%21> openapi.yaml
+resources:
+  /notes: {}
