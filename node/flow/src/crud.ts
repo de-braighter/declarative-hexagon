@@ -20,22 +20,22 @@ import { pinRevision, storedOf } from "./stored.ts";
  * read or changed, and after the work.
  */
 export const crudOf = (resource: Resource, driven: Store, hooks: Hooks = NO_HOOKS): Part => {
-  const around = async (call: Call<unknown, unknown>, work: () => Promise<void>): Promise<void> => {
+  const runWithHooks = async (call: Call<unknown, unknown>, work: () => Promise<void>): Promise<void> => {
     await hooks.run(Layer.usecase, true, call);
     await work();
     await hooks.run(Layer.usecase, false, call);
   };
   return {
-    list: (call: ListCall) => around(call, () => driven.list(call)),
-    create: (call: ItemCall) => around(call, () => createItem(resource, driven, call)),
-    read: (call: IdCall) => around(call, () => readItem(driven, call)),
+    list: (call: ListCall) => runWithHooks(call, () => driven.list(call)),
+    create: (call: ItemCall) => runWithHooks(call, () => createItem(resource, driven, call)),
+    read: (call: IdCall) => runWithHooks(call, () => readItem(driven, call)),
     update: async (call: ItemCall) => {
       await pinRevision(driven, call, textAt(call.input, "id"));
-      await around(call, () => updateItem(resource, driven, call));
+      await runWithHooks(call, () => updateItem(resource, driven, call));
     },
     delete: async (call: IdCall) => {
       await pinRevision(driven, call, call.input);
-      await around(call, () => deleteItem(driven, call));
+      await runWithHooks(call, () => deleteItem(driven, call));
     },
   };
 };

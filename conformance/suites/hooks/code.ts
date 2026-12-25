@@ -4,7 +4,7 @@
  */
 const trace = process.env.HEXAGON_TRACE;
 
-const told =
+const tracingHookOf =
   (name: string) =>
   async (call: { readonly operation: { readonly name: string } }): Promise<void> => {
     if (trace === undefined) {
@@ -17,8 +17,8 @@ const told =
   };
 
 export const hooks = {
-  useBefore: told("useBefore"),
-  useAfter: told("useAfter"),
-  storeBefore: told("storeBefore"),
-  storeAfter: told("storeAfter"),
+  useBefore: tracingHookOf("useBefore"),
+  useAfter: tracingHookOf("useAfter"),
+  storeBefore: tracingHookOf("storeBefore"),
+  storeAfter: tracingHookOf("storeAfter"),
 };

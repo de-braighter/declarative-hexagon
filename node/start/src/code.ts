@@ -33,6 +33,8 @@ const hookOf = (file: string, name: string, hook: unknown): Hook => {
   if (typeof hook !== "function") {
     throw new Error(`${file}: the hook ${name} must be a function`);
   }
-  // A module of JavaScript carries no types; a hook gets the call and may change it, as its contract says.
-  return hook as Hook;
+  // Nothing can check what a function of JavaScript takes or answers, so the hook is called and awaited as Hook says.
+  return async (call, tools) => {
+    await Reflect.apply(hook, undefined, [call, tools]);
+  };
 };

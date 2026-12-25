@@ -37,7 +37,7 @@ export const isRuleCheck = (resource: Resource, key: string, name: string): bool
 export const ruleCheckOf =
   (binding: RuleBinding) =>
   (call: Call<unknown, unknown>): void => {
-    // isRuleCheck places a rule only before a create or an update, whose input is the proposed item.
+    // hooksOf places a rule only where isRuleCheck holds: before a create or an update, whose input is the item.
     judge(binding, call.input as JsonObject);
   };
 

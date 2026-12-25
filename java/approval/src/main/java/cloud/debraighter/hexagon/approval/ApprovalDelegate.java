@@ -63,6 +63,7 @@ public class ApprovalDelegate extends Part implements RulesOnActions {
     call.checkBeforeWrite(item);
     driven.handle(update);
     if (update.output() == null) throw Problem.notFound(call.input());
-    call.output(managed ? update.output() : item);
+    // What was written, also if a hook of the store has replaced the item on its way.
+    call.output(managed ? update.output() : update.input());
   }
 }

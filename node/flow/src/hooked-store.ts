@@ -8,7 +8,7 @@ import type { Store } from "./part.ts";
  * also around the reads that a use case makes before it writes.
  */
 export const hookedStoreOf = (store: Store, hooks: Hooks): Store => {
-  const around =
+  const runWithHooks =
     <Kept extends Call<unknown, unknown>>(work: (call: Kept) => Promise<void>) =>
     async (call: Kept): Promise<void> => {
       await hooks.run(Layer.driven, true, call);
@@ -16,11 +16,11 @@ export const hookedStoreOf = (store: Store, hooks: Hooks): Store => {
       await hooks.run(Layer.driven, false, call);
     };
   return {
-    list: around((call) => store.list(call)),
-    create: around((call) => store.create(call)),
-    read: around((call) => store.read(call)),
-    update: around((call) => store.update(call)),
-    delete: around((call) => store.delete(call)),
+    list: runWithHooks((call) => store.list(call)),
+    create: runWithHooks((call) => store.create(call)),
+    read: runWithHooks((call) => store.read(call)),
+    update: runWithHooks((call) => store.update(call)),
+    delete: runWithHooks((call) => store.delete(call)),
     snapshotOf: (id) => store.snapshotOf(id),
   };
 };

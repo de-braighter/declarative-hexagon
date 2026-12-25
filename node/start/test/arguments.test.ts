@@ -68,7 +68,7 @@ describe("startArgumentsOf with code", () => {
   it("answers a module of code that does not exist with a text", () => {
     assert.match(
       String(startArgumentsOf(["--weave", WEAVE, "--code", "missing.ts"])),
-      /The code missing.ts does not exist/,
+      /The code missing.ts is no file/,
     );
   });
 });

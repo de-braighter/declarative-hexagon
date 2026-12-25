@@ -1,4 +1,4 @@
-import { existsSync } from "node:fs";
+import { existsSync, statSync } from "node:fs";
 import { parseArgs } from "node:util";
 
 /** Where the messages go: a broker inside the process, or the broker of a test that started the process. */
@@ -73,5 +73,7 @@ const withCode = (startArguments: StartArguments, code: string | undefined): Sta
   if (code === undefined) {
     return startArguments;
   }
-  return existsSync(code) ? { ...startArguments, code } : `The code ${code} does not exist.\n${USAGE}`;
+  return existsSync(code) && statSync(code).isFile()
+    ? { ...startArguments, code }
+    : `The code ${code} is no file.\n${USAGE}`;
 };

@@ -13,7 +13,8 @@ npm test
 node start/src/main.ts --weave ../example/masterdata/catalog/weave.yaml --port 8080
 # --broker stdio joins the broker of a test that started the process, see conformance/messages
 # DATABASE_URL=jdbc:postgresql://host/name keeps the data in PostgreSQL, see conformance/sql
-# --code shop.ts loads the handwritten hooks that the module exports as `hooks`, by the names the weave file uses
+# --code shop.ts loads the handwritten hooks that the module exports as `hooks`, by the names the weave file uses;
+# a hook gets the call and tools, whose problemOf(status, detail) ends the call with that status
 ```
 
 ## One package per aspect

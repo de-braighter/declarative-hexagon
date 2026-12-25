@@ -1,0 +1,12 @@
+# The tasks with hooks that change a call in place, replace its input, and refuse it. HookChangeTest sends the
+# same calls to Java and Node.js and compares the answers.
+openapi: openapi.yaml
+
+resources:
+  /tasks:
+    state: status
+    actions: { finish: { from: open, to: done } }
+    hooks:
+      usecase.beforeCreate: stamp
+      driven.beforeUpdate: replace
+      usecase.beforeDelete: refuse

@@ -35,6 +35,7 @@ export {
 export { modelOf } from "./model.ts";
 export { type Operation, OperationSet, Operations, operationNamed, segmentOf } from "./operation.ts";
 export { Raised } from "./raised.ts";
+export { rereadOf } from "./reread.ts";
 export {
   type Action,
   DefaultPart,

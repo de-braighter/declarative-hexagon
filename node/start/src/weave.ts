@@ -23,7 +23,7 @@ import {
   sqlStoreOf,
 } from "@de-braighter/hexagon-sql";
 import { type Code, NO_CODE } from "./code.ts";
-import { hookProblemsOf, hookRefusalsOf } from "./hook-problems.ts";
+import { hookRefusalsOf } from "./hook-problems.ts";
 import { formatRefusalsOf, nestedRefusalsOf, startProblemsOf } from "./start-problems.ts";
 
 /** The resources of the weave file that this build serves over HTTP, by path, and what ends it. */
@@ -49,10 +49,7 @@ export const servedApplicationOf = async (
   describe(weaveFile, compileRules);
   const application = applicationOf(weaveFile, "", [], compileRules);
   const resources = [...application.declarations.resources.values()];
-  const problems = [
-    ...startProblemsOf(resources),
-    ...resources.flatMap((resource) => hookProblemsOf(resource, code.hooksByName)),
-  ];
+  const problems = startProblemsOf(resources, code.hooksByName);
   raise(weaveFile, problems.length > 0 ? problems : columnTypeProblemsOf(resources));
   const refusals = refusalsOf(application);
   if (refusals.length > 0) {

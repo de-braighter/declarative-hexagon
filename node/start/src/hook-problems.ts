@@ -7,25 +7,25 @@ import { type Hook, isRuleCheck } from "@de-braighter/hexagon-flow";
  */
 export const hookProblemsOf = (
   resource: Resource,
-  codeByName: ReadonlyMap<string, Hook>,
+  hooksByName: ReadonlyMap<string, Hook>,
 ): readonly string[] =>
   [...resource.hookNames]
     .filter(([key]) => hookPointOf(key) !== undefined)
-    .flatMap(([, name]) => hookProblemOf(resource, name, codeByName));
+    .flatMap(([, name]) => hookProblemOf(resource, name, hooksByName));
 
 const hookProblemOf = (
   resource: Resource,
   name: string,
-  codeByName: ReadonlyMap<string, Hook>,
+  hooksByName: ReadonlyMap<string, Hook>,
 ): readonly string[] => {
   const isRule = resource.ruleBindings.has(name);
-  if (isRule && codeByName.has(name)) {
+  if (isRule && hooksByName.has(name)) {
     return [`${resource.path}: hook '${name}' has a rule binding and a registered hook`];
   }
-  if (!isRule && !codeByName.has(name)) {
+  if (!isRule && !hooksByName.has(name)) {
     // Java names the known ones as a TreeSet prints them, sorted by their code units.
     return [
-      `${resource.path}: hook '${name}' is not registered, known are [${[...codeByName.keys()].sort().join(", ")}]`,
+      `${resource.path}: hook '${name}' is not registered, known are [${[...hooksByName.keys()].sort().join(", ")}]`,
     ];
   }
   return [];

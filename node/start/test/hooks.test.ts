@@ -1,5 +1,5 @@
 import assert from "node:assert/strict";
-import { copyFileSync, mkdtempSync, readFileSync, writeFileSync } from "node:fs";
+import { mkdtempSync, readFileSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { describe, it } from "node:test";
@@ -31,9 +31,9 @@ const requestOf = (method: string, path: string, body = ""): Request => ({
 });
 
 /** The tasks with one more line under the resource, written to a folder of their own. */
-const tasksWith = (line: string): string => {
+const tasksWith = (line: string, contractOf = (contract: string) => contract): string => {
   const folder = mkdtempSync(join(tmpdir(), "hooks-"));
-  copyFileSync(join(TASKS, "openapi.yaml"), join(folder, "openapi.yaml"));
+  writeFileSync(join(folder, "openapi.yaml"), contractOf(readFileSync(join(TASKS, "openapi.yaml"), "utf8")));
   writeFileSync(
     join(folder, "weave.yaml"),
     `${readFileSync(join(TASKS, "weave.yaml"), "utf8")}    ${line}\n`,
@@ -46,6 +46,14 @@ describe("the hooks of handwritten code", () => {
     await assert.rejects(
       servedOf(HOOKS, new Map([["storeAfter", nothing]])),
       /- \/tasks: hook 'useBefore' is not registered, known are \[storeAfter\]\n/,
+    );
+  });
+  it("names the problems of each resource in Java's order: its hooks, then its properties", async () => {
+    const withNothing = (contract: string) =>
+      contract.replace("        title: {", '        nothing: { type: "null" }\n        title: {');
+    await assert.rejects(
+      servedOf(tasksWith("hooks: { usecase.beforeCreate: missing }", withNothing), new Map()),
+      /:\n- \/tasks: hook 'missing' is not registered, known are \[\]\n- \/tasks: property 'nothing' is not a string/,
     );
   });
   it("names a hook that is a rule and code at once", async () => {

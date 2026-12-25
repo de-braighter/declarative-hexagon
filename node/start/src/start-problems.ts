@@ -8,7 +8,9 @@ import {
   textAt,
   typeOf,
 } from "@de-braighter/hexagon-core";
+import type { Hook } from "@de-braighter/hexagon-flow";
 import { UNCHECKED_FORMATS } from "@de-braighter/hexagon-rest";
+import { hookProblemsOf } from "./hook-problems.ts";
 
 /** The types of a property that a store of rows can keep, as the Java build's store of SQL names them. */
 const KEPT_TYPES: ReadonlySet<string> = new Set([
@@ -21,12 +23,21 @@ const KEPT_TYPES: ReadonlySet<string> = new Set([
 ]);
 
 /**
- * The problems for which the Java build does not start an application of these resources, in its words: a
- * property that no store of rows keeps, and an operation for a person where the application knows nobody.
- * This build has no sign-in yet, so every operation for a person is such a problem.
+ * The problems for which the Java build does not start an application of these resources, in its words and its
+ * order: per resource a hook that no code registers and a property that no store of rows keeps; only when there
+ * is none of those, an operation for a person where the application knows nobody. This build has no sign-in
+ * yet, so every operation for a person is such a problem.
  */
-export const startProblemsOf = (resources: readonly Resource[]): readonly string[] =>
-  resources.flatMap((resource) => [...kindProblemsOf(resource), ...signInProblemsOf(resource)]);
+export const startProblemsOf = (
+  resources: readonly Resource[],
+  hooksByName: ReadonlyMap<string, Hook>,
+): readonly string[] => {
+  const checkProblems = resources.flatMap((resource) => [
+    ...hookProblemsOf(resource, hooksByName),
+    ...kindProblemsOf(resource),
+  ]);
+  return checkProblems.length > 0 ? checkProblems : resources.flatMap(signInProblemsOf);
+};
 
 const kindProblemsOf = (resource: Resource): readonly string[] =>
   [...resource.properties]
