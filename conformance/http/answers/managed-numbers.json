@@ -1,0 +1,151 @@
+[ {
+  "status" : 201,
+  "headers" : {
+    "Content-Type" : "application/json"
+  },
+  "body" : "{\"customer\":\"Post\",\"lines\":[],\"id\":\"{1}\",\"status\":\"open\",\"total\":0}"
+}, {
+  "status" : 201,
+  "headers" : {
+    "Content-Type" : "application/json"
+  },
+  "body" : "{\"customer\":\"Post\",\"lines\":[{\"quantity\":1,\"price\":100}],\"id\":\"{2}\",\"status\":\"open\",\"total\":100}"
+}, {
+  "status" : 201,
+  "headers" : {
+    "Content-Type" : "application/json"
+  },
+  "body" : "{\"customer\":\"Post\",\"lines\":[{\"quantity\":2,\"price\":0.5}],\"id\":\"{3}\",\"status\":\"open\",\"total\":1}"
+}, {
+  "status" : 201,
+  "headers" : {
+    "Content-Type" : "application/json"
+  },
+  "body" : "{\"customer\":\"Post\",\"lines\":[{\"quantity\":1,\"price\":0.12345678901234567890123456789}],\"id\":\"{4}\",\"status\":\"open\",\"total\":0.12345678901234567890123456789}"
+}, {
+  "status" : 201,
+  "headers" : {
+    "Content-Type" : "application/json"
+  },
+  "body" : "{\"customer\":\"Post\",\"lines\":[{\"quantity\":9007199254740993,\"price\":1}],\"id\":\"{5}\",\"status\":\"open\",\"total\":9007199254740993}"
+}, {
+  "status" : 201,
+  "headers" : {
+    "Content-Type" : "application/json"
+  },
+  "body" : "{\"customer\":\"Post\",\"lines\":[{\"quantity\":9223372036854775807,\"price\":3.7}],\"id\":\"{6}\",\"status\":\"open\",\"total\":34126476536362670485.9}"
+}, {
+  "status" : 201,
+  "headers" : {
+    "Content-Type" : "application/json"
+  },
+  "body" : "{\"customer\":\"Post\",\"lines\":[{\"quantity\":1,\"price\":0.000000000000000000000000000001}],\"id\":\"{7}\",\"status\":\"open\",\"total\":0.000000000000000000000000000001}"
+}, {
+  "status" : 201,
+  "headers" : {
+    "Content-Type" : "application/json"
+  },
+  "body" : "{\"customer\":\"Post\",\"lines\":[{\"quantity\":1,\"price\":1}],\"id\":\"{8}\",\"status\":\"open\",\"total\":1}"
+}, {
+  "status" : 201,
+  "headers" : {
+    "Content-Type" : "application/json"
+  },
+  "body" : "{\"customer\":\"Post\",\"lines\":[{\"quantity\":1,\"price\":1}],\"id\":\"{9}\",\"status\":\"open\",\"total\":1}"
+}, {
+  "status" : 201,
+  "headers" : {
+    "Content-Type" : "application/json"
+  },
+  "body" : "{\"customer\":\"Post\",\"lines\":[{\"quantity\":1,\"price\":1}],\"id\":\"{10}\",\"status\":\"open\",\"total\":1}"
+}, {
+  "status" : 201,
+  "headers" : {
+    "Content-Type" : "application/json"
+  },
+  "body" : "{\"customer\":\"Post\",\"lines\":[{\"quantity\":1,\"price\":1}],\"id\":\"{11}\",\"status\":\"open\",\"total\":1}"
+}, {
+  "status" : 201,
+  "headers" : {
+    "Content-Type" : "application/json"
+  },
+  "body" : "{\"customer\":\"Post\",\"lines\":[{\"quantity\":1,\"price\":1}],\"id\":\"{12}\",\"status\":\"open\",\"total\":1}"
+}, {
+  "status" : 200,
+  "headers" : {
+    "Content-Type" : "application/json"
+  },
+  "body" : "{\"id\":\"{1}\",\"customer\":\"Post\",\"lines\":[],\"total\":0,\"status\":\"open\"}"
+}, {
+  "status" : 200,
+  "headers" : {
+    "Content-Type" : "application/json"
+  },
+  "body" : "{\"id\":\"{2}\",\"customer\":\"Post\",\"lines\":[{\"quantity\":1,\"price\":100}],\"total\":100,\"status\":\"open\"}"
+}, {
+  "status" : 200,
+  "headers" : {
+    "Content-Type" : "application/json"
+  },
+  "body" : "{\"id\":\"{3}\",\"customer\":\"Post\",\"lines\":[{\"quantity\":2,\"price\":0.5}],\"total\":1,\"status\":\"open\"}"
+}, {
+  "status" : 200,
+  "headers" : {
+    "Content-Type" : "application/json"
+  },
+  "body" : "{\"id\":\"{4}\",\"customer\":\"Post\",\"lines\":[{\"quantity\":1,\"price\":0.12345678901234567890123456789}],\"total\":0.12345678901234567890123456789,\"status\":\"open\"}"
+}, {
+  "status" : 200,
+  "headers" : {
+    "Content-Type" : "application/json"
+  },
+  "body" : "{\"id\":\"{5}\",\"customer\":\"Post\",\"lines\":[{\"quantity\":9007199254740993,\"price\":1}],\"total\":9007199254740993,\"status\":\"open\"}"
+}, {
+  "status" : 200,
+  "headers" : {
+    "Content-Type" : "application/json"
+  },
+  "body" : "{\"id\":\"{6}\",\"customer\":\"Post\",\"lines\":[{\"quantity\":9223372036854775807,\"price\":3.7}],\"total\":34126476536362670485.9,\"status\":\"open\"}"
+}, {
+  "status" : 200,
+  "headers" : {
+    "Content-Type" : "application/json"
+  },
+  "body" : "{\"id\":\"{7}\",\"customer\":\"Post\",\"lines\":[{\"quantity\":1,\"price\":0.000000000000000000000000000001}],\"total\":0.000000000000000000000000000001,\"status\":\"open\"}"
+}, {
+  "status" : 200,
+  "headers" : {
+    "Content-Type" : "application/json"
+  },
+  "body" : "{\"id\":\"{8}\",\"customer\":\"Post\",\"lines\":[{\"quantity\":1,\"price\":1}],\"total\":1,\"status\":\"open\"}"
+}, {
+  "status" : 200,
+  "headers" : {
+    "Content-Type" : "application/json"
+  },
+  "body" : "{\"id\":\"{9}\",\"customer\":\"Post\",\"lines\":[{\"quantity\":1,\"price\":1}],\"total\":1,\"status\":\"open\"}"
+}, {
+  "status" : 200,
+  "headers" : {
+    "Content-Type" : "application/json"
+  },
+  "body" : "{\"id\":\"{10}\",\"customer\":\"Post\",\"lines\":[{\"quantity\":1,\"price\":1}],\"total\":1,\"status\":\"open\"}"
+}, {
+  "status" : 200,
+  "headers" : {
+    "Content-Type" : "application/json"
+  },
+  "body" : "{\"id\":\"{11}\",\"customer\":\"Post\",\"lines\":[{\"quantity\":1,\"price\":1}],\"total\":1,\"status\":\"open\"}"
+}, {
+  "status" : 200,
+  "headers" : {
+    "Content-Type" : "application/json"
+  },
+  "body" : "{\"id\":\"{12}\",\"customer\":\"Post\",\"lines\":[{\"quantity\":1,\"price\":1}],\"total\":1,\"status\":\"open\"}"
+}, {
+  "status" : 200,
+  "headers" : {
+    "Content-Type" : "application/json"
+  },
+  "body" : "{\"customer\":\"Post\",\"lines\":[{\"quantity\":3,\"price\":0.1}],\"id\":\"{1}\",\"total\":0.3,\"status\":\"open\"}"
+} ]

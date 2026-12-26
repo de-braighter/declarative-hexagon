@@ -5,6 +5,8 @@ import { addressOf } from "@de-braighter/hexagon-rest";
 import { agentsLineOf } from "./agents-line.ts";
 import { BrokerChoice, startArgumentsOf } from "./arguments.ts";
 import { type Hexagon, hexagonOf } from "./hexagon.ts";
+import { asksForTask, taskArgumentsOf } from "./task-arguments.ts";
+import { taskReportOf } from "./tasks.ts";
 
 /** The line a launcher waits for: it reads the address after the word, and where invented persons begin. */
 const LISTENING = "listening";
@@ -12,7 +14,32 @@ const LISTENING = "listening";
 const EXIT_ON_WRONG_ARGUMENTS = 2;
 const EXIT_ON_WRONG_FILES = 1;
 
-const argumentsOrProblem = startArgumentsOf(process.argv.slice(2));
+/** Exits once the text has left: a pipe takes a long one in pieces, and an exit in between would cut it off. */
+const exitWith = (text: string, output: NodeJS.WriteStream, exitCode: number): Promise<never> =>
+  new Promise(() => output.write(text, () => process.exit(exitCode)));
+
+/** A task starts nothing: it says what it has found, and the exit tells whether everything is right. */
+const doTask = async (commandLine: readonly string[]): Promise<never> => {
+  const task = taskArgumentsOf(commandLine);
+  if (typeof task === "string") {
+    return exitWith(`${task}\n`, process.stderr, EXIT_ON_WRONG_ARGUMENTS);
+  }
+  try {
+    const { isRight, lines } = await taskReportOf(task);
+    const text = lines.map((line) => `${line}\n`).join("");
+    return await exitWith(text, process.stdout, isRight ? 0 : EXIT_ON_WRONG_FILES);
+  } catch (error) {
+    return exitWith(`${messageOf(error)}\n`, process.stderr, EXIT_ON_WRONG_FILES);
+  }
+};
+
+const messageOf = (error: unknown): string => (error instanceof Error ? error.message : String(error));
+
+const commandLine = process.argv.slice(2);
+if (asksForTask(commandLine)) {
+  await doTask(commandLine);
+}
+const argumentsOrProblem = startArgumentsOf(commandLine);
 if (typeof argumentsOrProblem === "string") {
   process.stderr.write(`${argumentsOrProblem}\n`);
   process.exit(EXIT_ON_WRONG_ARGUMENTS);
@@ -25,7 +52,7 @@ const says = (line: string): void => {
 };
 /** What is wrong with the files or the environment ends the start, with the words of the problem. */
 const exitOnWrongFiles = (error: unknown): never => {
-  says(error instanceof Error ? error.message : String(error));
+  says(messageOf(error));
   return process.exit(EXIT_ON_WRONG_FILES);
 };
 const hexagon: Hexagon = await hexagonOf({

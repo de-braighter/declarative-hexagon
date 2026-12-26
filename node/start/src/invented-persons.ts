@@ -71,7 +71,7 @@ const chosenOf = (persons: Persons, request: Request): string | undefined => {
 
 const personOf = (persons: Persons, request: Request): Person | undefined => {
   refuseProxies(request);
-  return personOfName(persons, chosenOf(persons, request));
+  return personNamed(persons.rolesByName, chosenOf(persons, request));
 };
 
 /** Java's replaceFirst of (?i)^bearer +: the word and the spaces after it, in any case. */
@@ -89,7 +89,7 @@ const agentOf = (persons: Persons, request: Request): Person | undefined => {
   // Java decodes the name only once the key fits, so a wrong name of a wrong key is never read.
   const person =
     dot >= 0 && given.slice(0, dot) === persons.key
-      ? personOfName(persons, decodedOf(given.slice(dot + 1)))
+      ? personNamed(persons.rolesByName, decodedOf(given.slice(dot + 1)))
       : undefined;
   if (person === undefined) {
     throw new Problem(
@@ -104,8 +104,9 @@ const agentOf = (persons: Persons, request: Request): Person | undefined => {
 export const bearerOf = (persons: InventedPersons, name: string): string =>
   `Bearer ${persons.start.slice(persons.start.indexOf("=") + 1)}.${formEncodedOf(name)}`;
 
-const personOfName = (persons: Persons, name: string | undefined): Person | undefined => {
-  const roles = name === undefined ? undefined : persons.rolesByName.get(name);
+/** The person with this name, or undefined where the file names nobody so. */
+export const personNamed = (rolesByName: RolesByName, name: string | undefined): Person | undefined => {
+  const roles = name === undefined ? undefined : rolesByName.get(name);
   if (name === undefined || roles === undefined) {
     return undefined;
   }

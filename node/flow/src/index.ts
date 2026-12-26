@@ -46,7 +46,7 @@ export {
   Problem,
   type PropertyError,
 } from "./problem.ts";
-export { isRuleCheck, ruleCheckOf } from "./rule-checks.ts";
+export { isRuleCheck } from "./rule-checks.ts";
 export { HttpStatus } from "./status.ts";
 export { isAccepted, onlyTagsOf, type Tags, tagsOf, tagTextOf } from "./tags.ts";
 export { useCasesOf } from "./use-cases.ts";

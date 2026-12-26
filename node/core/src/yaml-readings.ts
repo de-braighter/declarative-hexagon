@@ -29,6 +29,8 @@ export const WEAVE: Reading = {
 };
 /** A file of invented persons, read as a weave file before the Java build refused what the versions read apart. */
 export const PERSONS: Reading = { isStrict: true, expandsAliases: false, holdsDecimalsExactly: true };
+/** A file of scenarios: strict, and an alias is the name of its anchor, as Java's Scenarios reads it. */
+export const SCENARIOS: Reading = { isStrict: true, expandsAliases: false, holdsDecimalsExactly: true };
 /** A contract of AsyncAPI: of a key twice the last counts, and an alias is the name of its anchor. */
 export const MESSAGES: Reading = {
   isStrict: false,

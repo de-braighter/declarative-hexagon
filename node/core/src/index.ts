@@ -36,6 +36,7 @@ export {
   valueAt,
 } from "./json.ts";
 export { modelOf } from "./model.ts";
+export { schemaOf } from "./openapi.ts";
 export { type Operation, OperationSet, Operations, operationNamed, segmentOf } from "./operation.ts";
 export { Raised } from "./raised.ts";
 export { rereadOf } from "./reread.ts";
@@ -43,6 +44,7 @@ export {
   type Action,
   DefaultPart,
   lastSegmentOf,
+  managedOutputsOf,
   type Parts,
   REVISION_COLUMN,
   type Refusal,
@@ -50,6 +52,7 @@ export {
   type RuleBinding,
   type RuleFacts,
   RuleRejection,
+  requiresRevision,
   tracksRevision,
 } from "./resource.ts";
 export { type Bound, type CompileRules, compileNoRules, type RuleFiles, type Rules } from "./rules-port.ts";
@@ -64,5 +67,14 @@ export {
   withMember,
   writtenOf,
 } from "./written.ts";
-export { MESSAGES, MIGRATIONS, PERSONS, Unreadable, WEAVE, yamlOf, yamlOfText } from "./yaml-file.ts";
+export {
+  MESSAGES,
+  MIGRATIONS,
+  PERSONS,
+  SCENARIOS,
+  Unreadable,
+  WEAVE,
+  yamlOf,
+  yamlOfText,
+} from "./yaml-file.ts";
 export { isDecimal } from "./yaml-scalar.ts";

@@ -64,8 +64,10 @@ export interface RuleBinding {
   readonly refusal?: Refusal;
   /** Whether the rule records each decision in an archive, as a versioned decision may. */
   readonly isArchived: boolean;
-  /** Runs the rule on the facts, and throws a RuleRejection when it says no. */
-  readonly judge: (facts: RuleFacts) => void;
+  /** The properties of the proposal that the rule reads. */
+  readonly proposedProperties: ReadonlySet<string>;
+  /** The values that the rule gives its outputs for the facts; throws a RuleRejection when it says no. */
+  readonly valuesOf: (facts: RuleFacts) => JsonObject;
 }
 
 /** Everything there is to know about one resource: its contract and the differences from the weave file. */
@@ -106,11 +108,18 @@ const BEFORE_UPDATE = "usecase.beforeUpdate";
 
 /** Whether the store has to keep a revision of every item, for its rules or for the ETag. */
 export const tracksRevision = (resource: Resource): boolean =>
-  resource.versioning.answered ||
+  resource.versioning.answered || requiresRevision(resource);
+
+/** Whether each update has to build on the stored item with its revision, since a rule reads it or gives a value. */
+export const requiresRevision = (resource: Resource): boolean =>
   [...resource.ruleBindings].some(
     ([name, binding]) =>
       binding.outputs.size > 0 || (binding.usesStored && resource.hookNames.get(BEFORE_UPDATE) === name),
   );
+
+/** The properties whose value a rule gives, also those that it gives on one write only. */
+export const managedOutputsOf = (resource: Resource): ReadonlySet<string> =>
+  new Set([...resource.ruleBindings.values()].flatMap((binding) => [...binding.outputs]).sort());
 
 export const snakeCaseOf = (name: string): string =>
   name

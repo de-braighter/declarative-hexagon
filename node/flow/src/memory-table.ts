@@ -63,6 +63,7 @@ const isWritableBy = (rowsById: ReadonlyMap<string, Row>, call: ItemCall): boole
   return (
     row !== undefined &&
     isKnown(call.expected, row) &&
+    (call.stored === undefined || call.stored.revision === row.revision) &&
     (call.unchanged === undefined || isUnchanged(row.item, call.unchanged))
   );
 };

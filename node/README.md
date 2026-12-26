@@ -1,7 +1,7 @@
 # Declarative Hexagon in Node.js
 
 The Node.js implementation of the same idea, with the same contracts, weave files and cases as [Java](../java).
-It grows module by module; the plan names the order. Today it holds the frame; `core`, which reads a weave file and its contracts as Java does; `rules`; `chunks`, which folds a source page by page with a rule and keeps a checkpoint after each step, as Java's chunk worker does; `documents`, with `documents-office` and `documents-html`, which write its model as files of Word and Excel and as a static page; `flow`, which carries a call through CRUD and the actions of a resource to a store, and asks a rule before a write; `rest`, which speaks HTTP as Java does; `ui`, which draws the view of a page from the declarations and `ui.yaml` and reads a folder of another page, as Java does; `messages`, which receives and sends the messages of the AsyncAPI contract through a broker; `sql`, which keeps the data in PostgreSQL in the tables that Java makes; `security`, which signs persons in at a provider of OpenID Connect, by the authorization code flow with PKCE, as Java's OpenIdSignIn does, with `jose` for the tokens; and `start`, which serves the resources of a weave file and of the files it is made of, each part at its place with its own store and the handwritten hooks of its own module, given as `--code <part>=<module>`. The whole application serves its page under `/ui/`, the own page of [`ui/`](../ui/) or the folder of `--page <folder>`, with `person.json` for whoever asks, as in Java. An operation that the contract closes to a role answers 401 without a person and 403 without the role, as in Java, and the invented persons of `--persons <file>` sign in by the key that the start prints, or persons sign in at the provider that `SIGN_IN_ISSUER`, `SIGN_IN_CLIENT`, `SIGN_IN_SECRET`, `SIGN_IN_ROLES` and `SIGN_IN_ADDRESS` name, with `DATABASE_URL` set, as in Java; a hook gets the person in the call. With PostgreSQL each part keeps its tables in a schema of its own, as in Java. A hook runs before and after the work of the use case and of the store, in the order Java runs it; a hook of the driving adapter and the query hook are refused at the start. A rule runs where a hook names it before a create or an update; a rule on an action, one that reads the stored item, gives outputs or records its decisions is refused at the start, until `flow` asks it as Java does.
+It grows module by module; the plan names the order. Today it holds the frame; `core`, which reads a weave file and its contracts as Java does; `rules`; `chunks`, which folds a source page by page with a rule and keeps a checkpoint after each step, as Java's chunk worker does; `documents`, with `documents-office` and `documents-html`, which write its model as files of Word and Excel and as a static page; `flow`, which carries a call through CRUD and the actions of a resource to a store, and asks a rule before a write; `rest`, which speaks HTTP as Java does; `ui`, which draws the view of a page from the declarations and `ui.yaml` and reads a folder of another page, as Java does; `messages`, which receives and sends the messages of the AsyncAPI contract through a broker; `sql`, which keeps the data in PostgreSQL in the tables that Java makes; `security`, which signs persons in at a provider of OpenID Connect, by the authorization code flow with PKCE, as Java's OpenIdSignIn does, with `jose` for the tokens; and `start`, which serves the resources of a weave file and of the files it is made of, each part at its place with its own store and the handwritten hooks of its own module, given as `--code <part>=<module>`. The whole application serves its page under `/ui/`, the own page of [`ui/`](../ui/) or the folder of `--page <folder>`, with `person.json` for whoever asks, as in Java. An operation that the contract closes to a role answers 401 without a person and 403 without the role, as in Java, and the invented persons of `--persons <file>` sign in by the key that the start prints, or persons sign in at the provider that `SIGN_IN_ISSUER`, `SIGN_IN_CLIENT`, `SIGN_IN_SECRET`, `SIGN_IN_ROLES` and `SIGN_IN_ADDRESS` name, with `DATABASE_URL` set, as in Java; a hook gets the person in the call. With PostgreSQL each part keeps its tables in a schema of its own, as in Java. A hook runs before and after the work of the use case and of the store, in the order Java runs it; a hook of the driving adapter and the query hook are refused at the start. A rule runs where a hook names it before a create, an update or an action. It may read the stored item and give values of the item, which nobody else may set: `flow` keeps what a rule has approved, and a write that a hook has changed since is refused with 409, as in Java. A rule that records its decisions in an archive is refused at the start.
 
 You need Node.js 24.
 
@@ -17,6 +17,10 @@ node start/src/main.ts --weave ../example/masterdata/catalog/weave.yaml --port 8
 # the path that follows it, to choose one
 # --code shop.ts loads the handwritten hooks that the module exports as `hooks`, by the names the weave file uses;
 # a hook gets the call and tools, whose problemOf(status, detail) ends the call with that status
+
+# start nothing, say what is wrong with the files, or play the scenarios; a mistake or a failure ends with 1
+node start/src/main.ts --weave ../example/orders/weave.yaml --check
+node start/src/main.ts --weave ../example/orders/weave.yaml --scenarios ../example/orders/scenarios.yaml
 ```
 
 ## Running a package
@@ -40,6 +44,17 @@ const server = await hexagon.listen(8080); // or the application serves them its
 ```
 
 `hexagonOf` throws what is wrong with the files or the environment; the command prints it and ends with 1. `close()` ends the stores and their database; a server of `listen` and a broker that the program passed stay the program's to end. `endpoint` judges no Host header: `listen` refuses a host other than the loopback and the address of the sign-in with 421, as Java does, so a program with a server of its own must judge it there.
+
+A program can also judge an application without starting it. Neither function opens a port or a database:
+
+```ts
+import { checkWeave, playedScenariosOf } from "@de-braighter/hexagon-start";
+
+await checkWeave({ weave: "weave.yaml" }); // throws what is wrong with the files, or what this build cannot serve
+const results = await playedScenariosOf({ weave: "weave.yaml", scenarios: "scenarios.yaml" }); // each with its first failure, if any
+```
+
+`checkWeave` says nothing of a sign-in, which belongs to the place where the application runs. The [scenarios](../docs/scenarios.md) are played by requests, each with an empty application in memory, and fail in the words of the Java build; only the words of a wrong value are the validator's own.
 
 ## One package per aspect
 

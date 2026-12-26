@@ -5,6 +5,7 @@ import {
   isTrueAt,
   type Json,
   type JsonObject,
+  managedOutputsOf,
   memberOf,
   Operations,
   objectOfMembers,
@@ -116,7 +117,7 @@ const valuesOf = (
   known: ReadonlyMap<string, Json>,
   isItem: boolean,
 ): JsonObject => {
-  const managed = new Set([...resource.ruleBindings.values()].flatMap((binding) => [...binding.outputs]));
+  const managed = managedOutputsOf(resource);
   const isOwn = (name: string, property: Json): boolean =>
     isTrueAt(property, "readOnly") || (isItem && managed.has(name));
   const properties = [...known].filter(([name, property]) => !isOwn(name, property));

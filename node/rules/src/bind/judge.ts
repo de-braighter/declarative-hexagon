@@ -1,17 +1,18 @@
-import { type RuleFacts, RuleRejection } from "@de-braighter/hexagon-core";
+import { type JsonObject, type RuleFacts, RuleRejection } from "@de-braighter/hexagon-core";
 import type { BoundRule } from "./binding-of.ts";
 import { outputsOf, Rejection } from "./evaluation.ts";
+import { jsonOfOutputs } from "./output-values.ts";
 import { type Source, SourceKind } from "./sources.ts";
 
 /**
- * Runs a bound rule on the facts and ends with a RuleRejection when it says no, as Java's RuleBinding.apply ends
+ * Runs a bound rule on the facts and answers the values of its outputs, or ends with a RuleRejection when it says no, as Java's RuleBinding.apply ends
  * with a Problem of status 422 that names its properties.
  */
-export const judgeOf =
+export const outputValuesOf =
   (binding: BoundRule) =>
-  (facts: RuleFacts): void => {
+  (facts: RuleFacts): JsonObject => {
     try {
-      outputsOf(binding, facts);
+      return jsonOfOutputs(binding.outputs, outputsOf(binding, facts));
     } catch (failure) {
       if (failure instanceof Rejection) {
         throw new RuleRejection(failure.message, rejectionPropertiesOf(binding));
@@ -35,6 +36,10 @@ const rejectionPropertiesOf = (binding: BoundRule): readonly string[] => {
   ]);
   return [...properties].sort((first, second) => (first < second ? -1 : 1));
 };
+
+/** The properties of the proposal that a rule reads, also through an argument of a calculation. */
+export const proposedPropertiesOf = (binding: BoundRule): ReadonlySet<string> =>
+  new Set([...binding.sources.values()].flatMap(propertiesOf(SourceKind.proposed)));
 
 /** The properties of one kind that a source reads, itself or through an argument of its calculation. */
 const propertiesOf =

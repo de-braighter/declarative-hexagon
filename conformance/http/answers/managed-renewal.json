@@ -1,0 +1,61 @@
+[ {
+  "status" : 422,
+  "headers" : {
+    "Content-Type" : "application/problem+json"
+  },
+  "body" : "{\"status\":422,\"detail\":\"Rule 'registerAgreementResult' rejected the proposal\",\"errors\":[{\"property\":\"listCents\",\"message\":\"Rule 'registerAgreementResult' rejected the proposal\"},{\"property\":\"months\",\"message\":\"Rule 'registerAgreementResult' rejected the proposal\"},{\"property\":\"signed\",\"message\":\"Rule 'registerAgreementResult' rejected the proposal\"}]}"
+}, {
+  "status" : 201,
+  "headers" : {
+    "Content-Type" : "application/json"
+  },
+  "body" : "{\"title\":\"A\",\"months\":24,\"score\":80,\"overdueDays\":0,\"years\":6,\"listCents\":100000,\"costCents\":50000,\"signed\":true,\"id\":\"{1}\",\"activated\":true,\"agreedNetCents\":100000,\"decision\":\"Accept\",\"discountPct\":0,\"priceCapCents\":100000}"
+}, {
+  "status" : 200,
+  "headers" : {
+    "Content-Type" : "application/json"
+  },
+  "body" : "{\"title\":\"A\",\"months\":24,\"score\":80,\"overdueDays\":0,\"years\":6,\"listCents\":100000,\"costCents\":50000,\"signed\":true,\"id\":\"{1}\",\"agreedNetCents\":90000,\"priceCapCents\":90000,\"discountPct\":10,\"decision\":\"Accept\",\"activated\":true}"
+}, {
+  "status" : 422,
+  "headers" : {
+    "Content-Type" : "application/problem+json"
+  },
+  "body" : "{\"status\":422,\"detail\":\"Rule 'protectedRenewal' rejected the proposal\",\"errors\":[{\"property\":\"costCents\",\"message\":\"Rule 'protectedRenewal' rejected the proposal\"},{\"property\":\"listCents\",\"message\":\"Rule 'protectedRenewal' rejected the proposal\"},{\"property\":\"months\",\"message\":\"Rule 'protectedRenewal' rejected the proposal\"},{\"property\":\"overdueDays\",\"message\":\"Rule 'protectedRenewal' rejected the proposal\"},{\"property\":\"score\",\"message\":\"Rule 'protectedRenewal' rejected the proposal\"},{\"property\":\"signed\",\"message\":\"Rule 'protectedRenewal' rejected the proposal\"},{\"property\":\"years\",\"message\":\"Rule 'protectedRenewal' rejected the proposal\"}]}"
+}, {
+  "status" : 422,
+  "headers" : {
+    "Content-Type" : "application/problem+json"
+  },
+  "body" : "{\"status\":422,\"detail\":\"Rule 'protectedRenewal' rejected the proposal\",\"errors\":[{\"property\":\"costCents\",\"message\":\"Rule 'protectedRenewal' rejected the proposal\"},{\"property\":\"listCents\",\"message\":\"Rule 'protectedRenewal' rejected the proposal\"},{\"property\":\"months\",\"message\":\"Rule 'protectedRenewal' rejected the proposal\"},{\"property\":\"overdueDays\",\"message\":\"Rule 'protectedRenewal' rejected the proposal\"},{\"property\":\"score\",\"message\":\"Rule 'protectedRenewal' rejected the proposal\"},{\"property\":\"signed\",\"message\":\"Rule 'protectedRenewal' rejected the proposal\"},{\"property\":\"years\",\"message\":\"Rule 'protectedRenewal' rejected the proposal\"}]}"
+}, {
+  "status" : 200,
+  "headers" : {
+    "Content-Type" : "application/json"
+  },
+  "body" : "{\"title\":\"A\",\"months\":24,\"score\":80,\"overdueDays\":0,\"years\":6,\"listCents\":90000,\"costCents\":50000,\"signed\":true,\"id\":\"{1}\",\"agreedNetCents\":81000,\"priceCapCents\":81000,\"discountPct\":10,\"decision\":\"Accept\",\"activated\":true}"
+}, {
+  "status" : 422,
+  "headers" : {
+    "Content-Type" : "application/problem+json"
+  },
+  "body" : "{\"status\":422,\"detail\":\"Rule 'protectedRenewal' rejected the proposal\",\"errors\":[{\"property\":\"costCents\",\"message\":\"Rule 'protectedRenewal' rejected the proposal\"},{\"property\":\"listCents\",\"message\":\"Rule 'protectedRenewal' rejected the proposal\"},{\"property\":\"months\",\"message\":\"Rule 'protectedRenewal' rejected the proposal\"},{\"property\":\"overdueDays\",\"message\":\"Rule 'protectedRenewal' rejected the proposal\"},{\"property\":\"score\",\"message\":\"Rule 'protectedRenewal' rejected the proposal\"},{\"property\":\"signed\",\"message\":\"Rule 'protectedRenewal' rejected the proposal\"},{\"property\":\"years\",\"message\":\"Rule 'protectedRenewal' rejected the proposal\"}]}"
+}, {
+  "status" : 400,
+  "headers" : {
+    "Content-Type" : "application/problem+json"
+  },
+  "body" : "{\"status\":400,\"detail\":\"/score: must have a maximum value of 100\",\"errors\":[{\"property\":\"score\",\"message\":\"must have a maximum value of 100\",\"at\":\"/score\"}]}"
+}, {
+  "status" : 404,
+  "headers" : {
+    "Content-Type" : "application/problem+json"
+  },
+  "body" : "{\"status\":404,\"detail\":\"No item with id none\"}"
+}, {
+  "status" : 200,
+  "headers" : {
+    "Content-Type" : "application/json"
+  },
+  "body" : "{\"id\":\"{1}\",\"title\":\"A\",\"months\":24,\"score\":80,\"overdueDays\":0,\"years\":6,\"listCents\":90000,\"costCents\":50000,\"signed\":true,\"agreedNetCents\":81000,\"priceCapCents\":81000,\"discountPct\":10,\"decision\":\"Accept\",\"activated\":true}"
+} ]

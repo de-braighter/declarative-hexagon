@@ -14,7 +14,7 @@ export class Unreadable extends Error {
   override readonly name = "Unreadable";
 }
 
-export { CONTRACT, MESSAGES, MIGRATIONS, PERSONS, type Reading, WEAVE } from "./yaml-readings.ts";
+export { CONTRACT, MESSAGES, MIGRATIONS, PERSONS, type Reading, SCENARIOS, WEAVE } from "./yaml-readings.ts";
 
 /** Reads a YAML or JSON file, or throws Unreadable. */
 export const yamlOf = (file: string, reading: Reading = CONTRACT): Json => {

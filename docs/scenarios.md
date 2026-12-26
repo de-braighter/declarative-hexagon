@@ -15,6 +15,8 @@ scenarios:
 Start --scenarios example/expenses/scenarios.yaml example/expenses/weave.yaml
 ```
 
+The [Node.js build](../node) does the same with `--weave example/expenses/weave.yaml --scenarios example/expenses/scenarios.yaml`.
+
 Each scenario gets an empty application of its own, which keeps its data in memory. `DATABASE_URL` is not used. When a scenario fails, the output names the step and the difference, and the command ends with a code other than 0. The [schema](../schema/scenarios.schema.json) describes the form.
 
 ## A step
@@ -48,7 +50,7 @@ A wrong name would make a scenario pass or fail for the wrong reason. So the per
 List<Scenarios.Result> results = Scenarios.read(file).run(weaveFile, database -> Library.code(Start.registry(database, new InMemoryBroker())));
 ```
 
-The scenarios of the [library](../example/library/scenarios.yaml) run like this. Those of [expenses](../example/expenses/scenarios.yaml), [tasks](../example/tasks/scenarios.yaml) and [orders](../example/orders/scenarios.yaml) need no code.
+The scenarios of the [library](../example/library/scenarios.yaml) run like this. Those of [expenses](../example/expenses/scenarios.yaml), [tasks](../example/tasks/scenarios.yaml) and [orders](../example/orders/scenarios.yaml) need no code. The Node.js build loads such code with `--code`, as for a start.
 
 ## On the page
 

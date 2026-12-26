@@ -1,0 +1,102 @@
+openapi: 3.1.0
+info: { title: Managed values, version: 1.0.0 }
+paths:
+  /orders:
+    get: { responses: { "200": { $ref: "#/components/responses/Orders" } } }
+    post:
+      requestBody: { $ref: "#/components/requestBodies/Order" }
+      responses: { "201": { $ref: "#/components/responses/Order" } }
+  /orders/{id}:
+    parameters: [ { $ref: "#/components/parameters/id" } ]
+    get: { responses: { "200": { $ref: "#/components/responses/ReadOrder" } } }
+    put:
+      parameters: [ { $ref: "#/components/parameters/ifMatch" } ]
+      requestBody: { $ref: "#/components/requestBodies/Order" }
+      responses: { "200": { $ref: "#/components/responses/Order" } }
+    delete:
+      parameters: [ { $ref: "#/components/parameters/ifMatch" } ]
+      responses: { "204": { description: Deleted } }
+  /orders/{id}/reject:
+    parameters: [ { $ref: "#/components/parameters/id" } ]
+    post:
+      parameters: [ { $ref: "#/components/parameters/ifMatch" } ]
+      requestBody: { required: true, content: { application/json: { schema: { $ref: "#/components/schemas/Rejection" } } } }
+      responses: { "200": { $ref: "#/components/responses/Order" } }
+  /orders/{id}/pause:
+    parameters: [ { $ref: "#/components/parameters/id" } ]
+    post:
+      parameters: [ { $ref: "#/components/parameters/ifMatch" } ]
+      responses: { "200": { $ref: "#/components/responses/Order" } }
+  /notes:
+    post:
+      requestBody: { $ref: "#/components/requestBodies/Note" }
+      responses: { "201": { $ref: "#/components/responses/Note" } }
+  /notes/{id}:
+    parameters: [ { $ref: "#/components/parameters/id" } ]
+    get: { responses: { "200": { $ref: "#/components/responses/Note" } } }
+    put:
+      requestBody: { $ref: "#/components/requestBodies/Note" }
+      responses: { "200": { $ref: "#/components/responses/Note" } }
+  /notes/{id}/close:
+    parameters: [ { $ref: "#/components/parameters/id" } ]
+    post:
+      responses: { "200": { $ref: "#/components/responses/Note" } }
+components:
+  parameters:
+    id: { name: id, in: path, required: true, schema: { type: string } }
+    ifMatch: { name: If-Match, in: header, required: true, schema: { type: string } }
+  headers:
+    tag: { description: The version, schema: { type: string } }
+  schemas:
+    Order:
+      type: object
+      required: [id, customer, lines, total, status]
+      properties:
+        id: { type: string, readOnly: true }
+        customer: { type: string, minLength: 1 }
+        lines: { type: array, items: { $ref: "#/components/schemas/Line" } }
+        total: { type: number, readOnly: true }
+        status: { type: string, readOnly: true, enum: [open, paused, rejected], default: open }
+        reason: { type: string, readOnly: true }
+    Line:
+      type: object
+      required: [quantity, price]
+      additionalProperties: false
+      properties:
+        quantity: { type: integer, minimum: 0 }
+        price: { type: number }
+    Lines: { type: array, items: { $ref: "#/components/schemas/Line" } }
+    Said:
+      type: object
+      required: [said, long]
+      properties: { said: { type: string }, long: { type: boolean } }
+    Rejection:
+      type: object
+      required: [reason]
+      properties: { reason: { type: string, minLength: 3 } }
+    Decision:
+      type: object
+      required: [allowed, total]
+      properties: { allowed: { type: boolean }, total: { type: number } }
+    Note:
+      type: object
+      required: [id, title, amount, double, status]
+      properties:
+        id: { type: string, readOnly: true }
+        title: { type: string }
+        amount: { type: integer }
+        double: { type: integer, readOnly: true }
+        long: { type: boolean, readOnly: true }
+        said: { type: string, readOnly: true }
+        status: { type: string, readOnly: true, enum: [open, closed], default: open }
+  requestBodies:
+    Order: { required: true, content: { application/json: { schema: { $ref: "#/components/schemas/Order" } } } }
+    Note: { required: true, content: { application/json: { schema: { $ref: "#/components/schemas/Note" } } } }
+  responses:
+    Order: { description: OK, content: { application/json: { schema: { $ref: "#/components/schemas/Order" } } } }
+    Orders: { description: OK, content: { application/json: { schema: { type: array, items: { $ref: "#/components/schemas/Order" } } } } }
+    ReadOrder:
+      description: OK
+      headers: { ETag: { $ref: "#/components/headers/tag" } }
+      content: { application/json: { schema: { $ref: "#/components/schemas/Order" } } }
+    Note: { description: OK, content: { application/json: { schema: { $ref: "#/components/schemas/Note" } } } }

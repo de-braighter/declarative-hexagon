@@ -1,0 +1,142 @@
+[ {
+  "status" : 201,
+  "headers" : {
+    "Content-Type" : "application/json"
+  },
+  "body" : "{\"customer\":\"Post\",\"lines\":[{\"quantity\":3,\"price\":0.1},{\"quantity\":1,\"price\":0.2},{\"quantity\":7,\"price\":19.95}],\"id\":\"{1}\",\"status\":\"open\",\"total\":140.15}"
+}, {
+  "status" : 200,
+  "headers" : {
+    "Content-Type" : "application/json"
+  },
+  "body" : "{\"id\":\"{1}\",\"customer\":\"Post\",\"lines\":[{\"quantity\":3,\"price\":0.1},{\"quantity\":1,\"price\":0.2},{\"quantity\":7,\"price\":19.95}],\"total\":140.15,\"status\":\"open\"}"
+}, {
+  "status" : 200,
+  "headers" : {
+    "Content-Type" : "application/json"
+  },
+  "body" : "{\"customer\":\"Post\",\"lines\":[{\"quantity\":10,\"price\":0.1}],\"id\":\"{1}\",\"total\":1,\"status\":\"open\"}"
+}, {
+  "status" : 412,
+  "headers" : {
+    "Content-Type" : "application/problem+json"
+  },
+  "body" : "{\"status\":412,\"detail\":\"The item has changed since it was read\"}"
+}, {
+  "status" : 428,
+  "headers" : {
+    "Content-Type" : "application/problem+json"
+  },
+  "body" : "{\"status\":428,\"detail\":\"Read the item first, and send its ETag in the header If-Match\"}"
+}, {
+  "status" : 404,
+  "headers" : {
+    "Content-Type" : "application/problem+json"
+  },
+  "body" : "{\"status\":404,\"detail\":\"No item with id none\"}"
+}, {
+  "status" : 200,
+  "headers" : {
+    "Content-Type" : "application/json"
+  },
+  "body" : "{\"customer\":\"Post\",\"lines\":[{\"quantity\":4,\"price\":250}],\"id\":\"{1}\",\"total\":1000,\"status\":\"open\"}"
+}, {
+  "status" : 400,
+  "headers" : {
+    "Content-Type" : "application/problem+json"
+  },
+  "body" : "{\"status\":400,\"detail\":\"/reason: must be at least 3 characters long\",\"errors\":[{\"property\":\"reason\",\"message\":\"must be at least 3 characters long\",\"at\":\"/reason\"}]}"
+}, {
+  "status" : 428,
+  "headers" : {
+    "Content-Type" : "application/problem+json"
+  },
+  "body" : "{\"status\":428,\"detail\":\"Read the item first, and send its ETag in the header If-Match\"}"
+}, {
+  "status" : 412,
+  "headers" : {
+    "Content-Type" : "application/problem+json"
+  },
+  "body" : "{\"status\":412,\"detail\":\"The item has changed since it was read\"}"
+}, {
+  "status" : 404,
+  "headers" : {
+    "Content-Type" : "application/problem+json"
+  },
+  "body" : "{\"status\":404,\"detail\":\"No item with id none\"}"
+}, {
+  "status" : 422,
+  "headers" : {
+    "Content-Type" : "application/problem+json"
+  },
+  "body" : "{\"status\":422,\"detail\":\"A large order needs a reason of 20 characters\",\"errors\":[{\"property\":\"reason\",\"message\":\"A large order needs a reason of 20 characters\"}]}"
+}, {
+  "status" : 422,
+  "headers" : {
+    "Content-Type" : "application/problem+json"
+  },
+  "body" : "{\"status\":422,\"detail\":\"Rule 'small' rejected the proposal\"}"
+}, {
+  "status" : 200,
+  "headers" : {
+    "Content-Type" : "application/json"
+  },
+  "body" : "{\"id\":\"{1}\",\"customer\":\"Post\",\"lines\":[{\"quantity\":4,\"price\":250}],\"total\":1000,\"status\":\"open\"}"
+}, {
+  "status" : 200,
+  "headers" : {
+    "Content-Type" : "application/json"
+  },
+  "body" : "{\"id\":\"{1}\",\"customer\":\"Post\",\"lines\":[{\"quantity\":4,\"price\":250}],\"total\":1000,\"status\":\"rejected\",\"reason\":\"The supplier cannot promise it\"}"
+}, {
+  "status" : 409,
+  "headers" : {
+    "Content-Type" : "application/problem+json"
+  },
+  "body" : "{\"status\":409,\"detail\":\"'reject' is not allowed in state 'rejected'\"}"
+}, {
+  "status" : 422,
+  "headers" : {
+    "Content-Type" : "application/problem+json"
+  },
+  "body" : "{\"status\":422,\"detail\":\"Only an open order can change\"}"
+}, {
+  "status" : 200,
+  "headers" : {
+    "Content-Type" : "application/json"
+  },
+  "body" : "{\"id\":\"{1}\",\"customer\":\"Post\",\"lines\":[{\"quantity\":4,\"price\":250}],\"total\":1000,\"status\":\"rejected\",\"reason\":\"The supplier cannot promise it\"}"
+}, {
+  "status" : 201,
+  "headers" : {
+    "Content-Type" : "application/json"
+  },
+  "body" : "{\"customer\":\"Post\",\"lines\":[{\"quantity\":1,\"price\":999.99}],\"id\":\"{2}\",\"status\":\"open\",\"total\":999.99}"
+}, {
+  "status" : 200,
+  "headers" : {
+    "Content-Type" : "application/json"
+  },
+  "body" : "{\"id\":\"{2}\",\"customer\":\"Post\",\"lines\":[{\"quantity\":1,\"price\":999.99}],\"total\":999.99,\"status\":\"paused\"}"
+}, {
+  "status" : 200,
+  "headers" : {
+    "Content-Type" : "application/json"
+  },
+  "body" : "{\"id\":\"{2}\",\"customer\":\"Post\",\"lines\":[{\"quantity\":1,\"price\":999.99}],\"total\":999.99,\"status\":\"rejected\",\"reason\":\"Too much\"}"
+}, {
+  "status" : 204,
+  "headers" : { }
+}, {
+  "status" : 422,
+  "headers" : {
+    "Content-Type" : "application/problem+json"
+  },
+  "body" : "{\"status\":422,\"detail\":\"Rule 'placed' rejected the proposal\",\"errors\":[{\"property\":\"lines\",\"message\":\"Rule 'placed' rejected the proposal\"}]}"
+}, {
+  "status" : 200,
+  "headers" : {
+    "Content-Type" : "application/json"
+  },
+  "body" : "[{\"id\":\"{1}\",\"customer\":\"Post\",\"lines\":[{\"quantity\":4,\"price\":250}],\"total\":1000,\"status\":\"rejected\",\"reason\":\"The supplier cannot promise it\"}]"
+} ]

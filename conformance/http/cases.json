@@ -7329,6 +7329,530 @@
       ]
     },
     {
+      "name": "managed-orders",
+      "weave": "conformance/http/fixtures/managed/weave.yaml",
+      "requests": [
+        {
+          "method": "POST",
+          "path": "/orders",
+          "headers": {
+            "Content-Type": "application/json"
+          },
+          "body": "{\"customer\":\"Post\",\"lines\":[{\"quantity\":3,\"price\":0.1},{\"quantity\":1,\"price\":0.2},{\"quantity\":7,\"price\":19.95}]}"
+        },
+        {
+          "method": "GET",
+          "path": "/orders/{1}"
+        },
+        {
+          "method": "PUT",
+          "path": "/orders/{1}",
+          "headers": {
+            "Content-Type": "application/json",
+            "If-Match": "*"
+          },
+          "body": "{\"customer\":\"Post\",\"lines\":[{\"quantity\":10,\"price\":0.1}]}"
+        },
+        {
+          "method": "PUT",
+          "path": "/orders/{1}",
+          "headers": {
+            "Content-Type": "application/json",
+            "If-Match": "\"old\""
+          },
+          "body": "{\"customer\":\"Post\",\"lines\":[{\"quantity\":10,\"price\":0.1}]}"
+        },
+        {
+          "method": "PUT",
+          "path": "/orders/{1}",
+          "headers": {
+            "Content-Type": "application/json"
+          },
+          "body": "{\"customer\":\"Post\",\"lines\":[{\"quantity\":10,\"price\":0.1}]}"
+        },
+        {
+          "method": "PUT",
+          "path": "/orders/none",
+          "headers": {
+            "Content-Type": "application/json",
+            "If-Match": "*"
+          },
+          "body": "{\"customer\":\"Post\",\"lines\":[]}"
+        },
+        {
+          "method": "PUT",
+          "path": "/orders/{1}",
+          "headers": {
+            "Content-Type": "application/json",
+            "If-Match": "*"
+          },
+          "body": "{\"customer\":\"Post\",\"lines\":[{\"quantity\":4,\"price\":250}]}"
+        },
+        {
+          "method": "POST",
+          "path": "/orders/{1}/reject",
+          "headers": {
+            "Content-Type": "application/json",
+            "If-Match": "*"
+          },
+          "body": "{\"reason\":\"no\"}",
+          "words": false
+        },
+        {
+          "method": "POST",
+          "path": "/orders/{1}/reject",
+          "headers": {
+            "Content-Type": "application/json"
+          },
+          "body": "{\"reason\":\"Too much\"}"
+        },
+        {
+          "method": "POST",
+          "path": "/orders/{1}/reject",
+          "headers": {
+            "Content-Type": "application/json",
+            "If-Match": "\"old\""
+          },
+          "body": "{\"reason\":\"Too much\"}"
+        },
+        {
+          "method": "POST",
+          "path": "/orders/none/reject",
+          "headers": {
+            "Content-Type": "application/json",
+            "If-Match": "*"
+          },
+          "body": "{\"reason\":\"Too much\"}"
+        },
+        {
+          "method": "POST",
+          "path": "/orders/{1}/reject",
+          "headers": {
+            "Content-Type": "application/json",
+            "If-Match": "*"
+          },
+          "body": "{\"reason\":\"Too much\"}"
+        },
+        {
+          "method": "POST",
+          "path": "/orders/{1}/pause",
+          "headers": {
+            "If-Match": "*"
+          }
+        },
+        {
+          "method": "GET",
+          "path": "/orders/{1}"
+        },
+        {
+          "method": "POST",
+          "path": "/orders/{1}/reject",
+          "headers": {
+            "Content-Type": "application/json",
+            "If-Match": "*"
+          },
+          "body": "{\"reason\":\"The supplier cannot promise it\"}"
+        },
+        {
+          "method": "POST",
+          "path": "/orders/{1}/reject",
+          "headers": {
+            "Content-Type": "application/json",
+            "If-Match": "*"
+          },
+          "body": "{\"reason\":\"Too much\"}"
+        },
+        {
+          "method": "PUT",
+          "path": "/orders/{1}",
+          "headers": {
+            "Content-Type": "application/json",
+            "If-Match": "*"
+          },
+          "body": "{\"customer\":\"Post\",\"lines\":[]}"
+        },
+        {
+          "method": "GET",
+          "path": "/orders/{1}"
+        },
+        {
+          "method": "POST",
+          "path": "/orders",
+          "headers": {
+            "Content-Type": "application/json"
+          },
+          "body": "{\"customer\":\"Post\",\"lines\":[{\"quantity\":1,\"price\":999.99}]}"
+        },
+        {
+          "method": "POST",
+          "path": "/orders/{2}/pause",
+          "headers": {
+            "If-Match": "*"
+          }
+        },
+        {
+          "method": "POST",
+          "path": "/orders/{2}/reject",
+          "headers": {
+            "Content-Type": "application/json",
+            "If-Match": "*"
+          },
+          "body": "{\"reason\":\"Too much\"}"
+        },
+        {
+          "method": "DELETE",
+          "path": "/orders/{2}",
+          "headers": {
+            "If-Match": "*"
+          }
+        },
+        {
+          "method": "POST",
+          "path": "/orders",
+          "headers": {
+            "Content-Type": "application/json"
+          },
+          "body": "{\"customer\":\"Post\",\"lines\":[{\"quantity\":1,\"price\":-1}]}"
+        },
+        {
+          "method": "GET",
+          "path": "/orders"
+        }
+      ]
+    },
+    {
+      "name": "managed-numbers",
+      "weave": "conformance/http/fixtures/managed/weave.yaml",
+      "requests": [
+        {
+          "method": "POST",
+          "path": "/orders",
+          "headers": {
+            "Content-Type": "application/json"
+          },
+          "body": "{\"customer\":\"Post\",\"lines\":[]}"
+        },
+        {
+          "method": "POST",
+          "path": "/orders",
+          "headers": {
+            "Content-Type": "application/json"
+          },
+          "body": "{\"customer\":\"Post\",\"lines\":[{\"quantity\":1,\"price\":1e2}]}"
+        },
+        {
+          "method": "POST",
+          "path": "/orders",
+          "headers": {
+            "Content-Type": "application/json"
+          },
+          "body": "{\"customer\":\"Post\",\"lines\":[{\"quantity\":2,\"price\":0.50}]}"
+        },
+        {
+          "method": "POST",
+          "path": "/orders",
+          "headers": {
+            "Content-Type": "application/json"
+          },
+          "body": "{\"customer\":\"Post\",\"lines\":[{\"quantity\":1,\"price\":0.123456789012345678901234567890}]}"
+        },
+        {
+          "method": "POST",
+          "path": "/orders",
+          "headers": {
+            "Content-Type": "application/json"
+          },
+          "body": "{\"customer\":\"Post\",\"lines\":[{\"quantity\":9007199254740993,\"price\":1}]}"
+        },
+        {
+          "method": "POST",
+          "path": "/orders",
+          "headers": {
+            "Content-Type": "application/json"
+          },
+          "body": "{\"customer\":\"Post\",\"lines\":[{\"quantity\":9223372036854775807,\"price\":3.7}]}"
+        },
+        {
+          "method": "POST",
+          "path": "/orders",
+          "headers": {
+            "Content-Type": "application/json"
+          },
+          "body": "{\"customer\":\"Post\",\"lines\":[{\"quantity\":1,\"price\":1e-30}]}"
+        },
+        {
+          "method": "POST",
+          "path": "/orders",
+          "headers": {
+            "Content-Type": "application/json"
+          },
+          "body": "{\"customer\":\"Post\",\"lines\":[{\"quantity\":1,\"price\":1}],\"total\":999}"
+        },
+        {
+          "method": "POST",
+          "path": "/orders",
+          "headers": {
+            "Content-Type": "application/json"
+          },
+          "body": "{\"customer\":\"Post\",\"lines\":[{\"quantity\":1,\"price\":1}],\"total\":\"nine\"}"
+        },
+        {
+          "method": "POST",
+          "path": "/orders",
+          "headers": {
+            "Content-Type": "application/json"
+          },
+          "body": "{\"customer\":\"Post\",\"lines\":[{\"quantity\":1,\"price\":1}],\"total\":null}"
+        },
+        {
+          "method": "POST",
+          "path": "/orders",
+          "headers": {
+            "Content-Type": "application/json"
+          },
+          "body": "{\"customer\":\"Post\",\"lines\":[{\"quantity\":1,\"price\":1}],\"status\":\"rejected\"}"
+        },
+        {
+          "method": "POST",
+          "path": "/orders",
+          "headers": {
+            "Content-Type": "application/json"
+          },
+          "body": "{\"customer\":\"Post\",\"lines\":[{\"quantity\":1,\"price\":1}],\"id\":\"mine\"}"
+        },
+        {
+          "method": "GET",
+          "path": "/orders/{1}"
+        },
+        {
+          "method": "GET",
+          "path": "/orders/{2}"
+        },
+        {
+          "method": "GET",
+          "path": "/orders/{3}"
+        },
+        {
+          "method": "GET",
+          "path": "/orders/{4}"
+        },
+        {
+          "method": "GET",
+          "path": "/orders/{5}"
+        },
+        {
+          "method": "GET",
+          "path": "/orders/{6}"
+        },
+        {
+          "method": "GET",
+          "path": "/orders/{7}"
+        },
+        {
+          "method": "GET",
+          "path": "/orders/{8}"
+        },
+        {
+          "method": "GET",
+          "path": "/orders/{9}"
+        },
+        {
+          "method": "GET",
+          "path": "/orders/{10}"
+        },
+        {
+          "method": "GET",
+          "path": "/orders/{11}"
+        },
+        {
+          "method": "GET",
+          "path": "/orders/{12}"
+        },
+        {
+          "method": "PUT",
+          "path": "/orders/{1}",
+          "headers": {
+            "Content-Type": "application/json",
+            "If-Match": "*"
+          },
+          "body": "{\"customer\":\"Post\",\"lines\":[{\"quantity\":3,\"price\":0.1}],\"total\":{\"a\":1}}"
+        }
+      ]
+    },
+    {
+      "name": "managed-notes",
+      "weave": "conformance/http/fixtures/managed/weave.yaml",
+      "requests": [
+        {
+          "method": "POST",
+          "path": "/notes",
+          "headers": {
+            "Content-Type": "application/json"
+          },
+          "body": "{\"title\":\"First\",\"amount\":5,\"said\":\"forged\",\"long\":true,\"double\":1}"
+        },
+        {
+          "method": "GET",
+          "path": "/notes/{1}"
+        },
+        {
+          "method": "PUT",
+          "path": "/notes/{1}",
+          "headers": {
+            "Content-Type": "application/json"
+          },
+          "body": "{\"title\":\"Second\",\"amount\":50,\"double\":1,\"said\":\"forged\"}"
+        },
+        {
+          "method": "GET",
+          "path": "/notes/{1}"
+        },
+        {
+          "method": "PUT",
+          "path": "/notes/none",
+          "headers": {
+            "Content-Type": "application/json"
+          },
+          "body": "{\"title\":\"Second\",\"amount\":50}"
+        },
+        {
+          "method": "POST",
+          "path": "/notes/{1}/close"
+        },
+        {
+          "method": "POST",
+          "path": "/notes/{1}/close"
+        },
+        {
+          "method": "POST",
+          "path": "/notes/none/close"
+        },
+        {
+          "method": "PUT",
+          "path": "/notes/{1}",
+          "headers": {
+            "Content-Type": "application/json"
+          },
+          "body": "{\"title\":\"Third\",\"amount\":7}"
+        },
+        {
+          "method": "GET",
+          "path": "/notes/{1}"
+        },
+        {
+          "method": "POST",
+          "path": "/notes",
+          "headers": {
+            "Content-Type": "application/json"
+          },
+          "body": "{\"title\":\"Large\",\"amount\":4503599627370497}"
+        },
+        {
+          "method": "PUT",
+          "path": "/notes/{2}",
+          "headers": {
+            "Content-Type": "application/json"
+          },
+          "body": "{\"title\":\"Large\",\"amount\":1}"
+        },
+        {
+          "method": "POST",
+          "path": "/notes",
+          "headers": {
+            "Content-Type": "application/json"
+          },
+          "body": "{\"title\":\"Larger\",\"amount\":4611686018427387903}"
+        },
+        {
+          "method": "GET",
+          "path": "/notes/{3}"
+        }
+      ]
+    },
+    {
+      "name": "managed-renewal",
+      "weave": "example/renewal/weave.yaml",
+      "requests": [
+        {
+          "method": "POST",
+          "path": "/contracts",
+          "headers": {
+            "Content-Type": "application/json"
+          },
+          "body": "{\"title\": \"A\", \"months\": 61, \"score\": 80, \"overdueDays\": 0, \"years\": 6, \"listCents\": 100000, \"costCents\": 50000, \"signed\": true}"
+        },
+        {
+          "method": "POST",
+          "path": "/contracts",
+          "headers": {
+            "Content-Type": "application/json"
+          },
+          "body": "{\"title\": \"A\", \"months\": 24, \"score\": 80, \"overdueDays\": 0, \"years\": 6, \"listCents\": 100000, \"costCents\": 50000, \"signed\": true, \"agreedNetCents\": 1, \"decision\": \"Review\"}"
+        },
+        {
+          "method": "PUT",
+          "path": "/contracts/{1}",
+          "headers": {
+            "Content-Type": "application/json"
+          },
+          "body": "{\"title\": \"A\", \"months\": 24, \"score\": 80, \"overdueDays\": 0, \"years\": 6, \"listCents\": 100000, \"costCents\": 50000, \"signed\": true}"
+        },
+        {
+          "method": "PUT",
+          "path": "/contracts/{1}",
+          "headers": {
+            "Content-Type": "application/json"
+          },
+          "body": "{\"title\": \"A\", \"months\": 24, \"score\": 80, \"overdueDays\": 0, \"years\": 6, \"listCents\": 200000, \"costCents\": 50000, \"signed\": true}"
+        },
+        {
+          "method": "PUT",
+          "path": "/contracts/{1}",
+          "headers": {
+            "Content-Type": "application/json"
+          },
+          "body": "{\"title\": \"A\", \"months\": 24, \"score\": 80, \"overdueDays\": 0, \"years\": 6, \"listCents\": 100000, \"costCents\": 50000, \"signed\": false}"
+        },
+        {
+          "method": "PUT",
+          "path": "/contracts/{1}",
+          "headers": {
+            "Content-Type": "application/json"
+          },
+          "body": "{\"title\": \"A\", \"months\": 24, \"score\": 80, \"overdueDays\": 0, \"years\": 6, \"listCents\": 90000, \"costCents\": 50000, \"signed\": true}"
+        },
+        {
+          "method": "PUT",
+          "path": "/contracts/{1}",
+          "headers": {
+            "Content-Type": "application/json"
+          },
+          "body": "{\"title\": \"A\", \"months\": 24, \"score\": 80, \"overdueDays\": 0, \"years\": 6, \"listCents\": 100000, \"costCents\": 50000, \"signed\": true}"
+        },
+        {
+          "method": "PUT",
+          "path": "/contracts/{1}",
+          "headers": {
+            "Content-Type": "application/json"
+          },
+          "body": "{\"title\": \"A\", \"months\": 24, \"score\": 101, \"overdueDays\": 0, \"years\": 6, \"listCents\": 100000, \"costCents\": 50000, \"signed\": true}",
+          "words": false
+        },
+        {
+          "method": "PUT",
+          "path": "/contracts/none",
+          "headers": {
+            "Content-Type": "application/json"
+          },
+          "body": "{\"title\": \"A\", \"months\": 24, \"score\": 80, \"overdueDays\": 0, \"years\": 6, \"listCents\": 100000, \"costCents\": 50000, \"signed\": true}"
+        },
+        {
+          "method": "GET",
+          "path": "/contracts/{1}"
+        }
+      ]
+    },
+    {
       "name": "parts-page-unwrapped",
       "weave": "conformance/http/fixtures/parts/named/weave.yaml",
       "persons": "conformance/http/fixtures/sign-in/persons/good.yaml",
