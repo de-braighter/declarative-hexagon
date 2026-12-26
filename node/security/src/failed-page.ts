@@ -20,7 +20,7 @@ export type Failure = (typeof Failure)[keyof typeof Failure];
 
 /** @param reason for the operator. It names no token, no code and no person */
 export const failedAnswerOf = (failure: Failure, reason: string): SignInAnswer => {
-  process.stderr.write(`A sign-in has failed: ${reason}\n`);
+  console.error(`A sign-in has failed: ${reason}`);
   return {
     status: failure.status,
     headers: {

@@ -24,6 +24,8 @@ export interface HexagonOptions {
   readonly persons?: string;
   /** The folder of another page, served at /ui/ in place of the own one. */
   readonly page?: string;
+  /** Where people reach the application, such as https://shop.example, where no sign-in names it already. */
+  readonly publicAddress?: string;
   /** Whether agents may use the application at /mcp. */
   readonly mcp?: boolean;
   /** Hears what is worth knowing about the start, such as where the data lives. */
@@ -36,8 +38,13 @@ export interface Hexagon {
   readonly endpoint: Endpoint;
   readonly signIn?: SignIn;
   readonly persons?: InventedPersons;
-  /** Serves the application at the port, where 0 lets the system choose. */
-  listen(port: number): Promise<Server>;
+  /**
+   * Serves the application at the port, where 0 lets the system choose.
+   * @param host the address of this machine to listen on; without it only this machine reaches the application
+   */
+  listen(port: number, host?: string): Promise<Server>;
+  /** Whether the tables are still those of the start. If not, the application answers no more calls about its data. */
+  isCurrent(): boolean;
   close(): Promise<void>;
 }
 
@@ -90,13 +97,15 @@ export const hexagonOf = async (options: HexagonOptions): Promise<Hexagon> => {
     drawn,
     doors,
   );
-  const authority = signIn?.address === undefined ? undefined : authorityOf(signIn.address);
+  const address = signIn?.address ?? options.publicAddress;
+  const authority = address === undefined ? undefined : authorityOf(address);
   const endpoint = endpointOf(application.servedByPath, application);
   return {
     endpoint,
     ...(signIn === undefined ? {} : { signIn }),
     ...(persons === undefined ? {} : { persons }),
-    listen: (port) => startHttpServer(endpoint, port, authority),
+    listen: (port, host) => startHttpServer(endpoint, port, authority, host),
+    isCurrent: () => application.isCurrent(),
     close: () => application.close(),
   };
 };

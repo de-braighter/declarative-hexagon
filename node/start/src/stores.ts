@@ -10,11 +10,12 @@ import {
   prepareTables,
   sqlStoreOf,
 } from "@de-braighter/hexagon-sql";
-import { raise } from "./checked-application.ts";
 
 /** The store of each resource of each file, by the name of the part, "" for the application itself. */
 export interface Stores {
   storeOf(part: string, resource: Resource): Store;
+  /** Whether the tables are still those of the start. */
+  isCurrent(): boolean;
   close(): Promise<void>;
 }
 
@@ -42,7 +43,11 @@ export const storesOf = async (
   says: (line: string) => void,
 ): Promise<Stores> => {
   if (database.kind === DatabaseKind.memory) {
-    return { storeOf: (_part, resource) => memoryStoreOf(resource), close: async () => undefined };
+    return {
+      storeOf: (_part, resource) => memoryStoreOf(resource),
+      isCurrent: () => true,
+      close: async () => undefined,
+    };
   }
   const preparation: Preparation = { prepared: [], problems: [] };
   try {
@@ -53,7 +58,8 @@ export const storesOf = async (
   }
   if (preparation.problems.length > 0) {
     await abandonAll(preparation.prepared);
-    raise(weaveFile, preparation.problems);
+    // The files may be right and the data in the way, so this is no Raised of the files.
+    throw new Error(`${weaveFile}:\n${preparation.problems.map((one) => `- ${one}`).join("\n")}`);
   }
   return sqlStoresOf(await keptOf(preparation.prepared));
 };
@@ -112,6 +118,7 @@ const sqlStoresOf = (tablesByPart: ReadonlyMap<string, OwnTables>): Stores => ({
     }
     return sqlStoreOf(resource, tables.connections.query);
   },
+  isCurrent: () => [...tablesByPart.values()].every((tables) => tables.isCurrent()),
   close: async () => {
     await Promise.all([...tablesByPart.values()].map((tables) => tables.close()));
   },

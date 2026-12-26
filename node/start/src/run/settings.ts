@@ -1,0 +1,134 @@
+import { providerOf, SignInVariable } from "@de-braighter/hexagon-security";
+import { DatabaseVariable, databaseOf } from "@de-braighter/hexagon-sql";
+import { type Environment, startVariablesOf } from "./start-variables.ts";
+import { addressProblemOf, numberOf, wordOf } from "./values.ts";
+
+/** Whom the application listens to: this machine only, or every address of it. */
+export const Listen = { local: "local", all: "all" } as const;
+export type Listen = (typeof Listen)[keyof typeof Listen];
+
+/** How a line of the log is written: as a text for a person, or as an object of JSON for a program. */
+export const LogFormat = { text: "text", json: "json" } as const;
+export type LogFormat = (typeof LogFormat)[keyof typeof LogFormat];
+
+/** What the environment says about a package that runs in it. */
+export interface Settings {
+  readonly port: number;
+  /** Where the application says how it is, where the environment asks for it. */
+  readonly healthPort?: number;
+  readonly listen: Listen;
+  readonly publicAddress?: string;
+  readonly stopSeconds: number;
+  /** The variables of the database and of the sign-in, as the start of a weave file reads them. */
+  readonly start: Environment;
+}
+
+/** The variables that only the run of a package reads. */
+export const RunVariable = {
+  port: "PORT",
+  healthPort: "HEALTH_PORT",
+  listen: "LISTEN",
+  publicAddress: "PUBLIC_ADDRESS",
+  stopSeconds: "STOP_SECONDS",
+  logFormat: "LOG_FORMAT",
+} as const;
+
+const DEFAULT_PORT = 8080;
+const HIGHEST_PORT = 65_535;
+const DEFAULT_STOP_SECONDS = 20;
+const MOST_STOP_SECONDS = 3600;
+
+/** The settings of an environment, or every problem in it. */
+export const settingsOf = (
+  environment: Environment,
+): { readonly settings: Settings } | { readonly problems: readonly string[] } => {
+  const problems: string[] = [];
+  const port = numberOf(environment, RunVariable.port, HIGHEST_PORT, problems) ?? DEFAULT_PORT;
+  const healthPort = numberOf(environment, RunVariable.healthPort, HIGHEST_PORT, problems);
+  const listen = wordOf(environment, RunVariable.listen, Object.values(Listen), problems) ?? Listen.local;
+  const stopSeconds =
+    numberOf(environment, RunVariable.stopSeconds, MOST_STOP_SECONDS, problems) ?? DEFAULT_STOP_SECONDS;
+  wordOf(environment, RunVariable.logFormat, Object.values(LogFormat), problems);
+  const known = startVariablesOf(environment, problems);
+  const publicAddress = publicAddressOf(environment, known, problems);
+  const own = withSignInAddress(known, publicAddress);
+  problems.push(...openProblemsOf(own, listen, publicAddress), ...startProblemsOf(own));
+  if (problems.length > 0) {
+    return { problems };
+  }
+  return {
+    settings: {
+      port,
+      listen,
+      stopSeconds,
+      start: own,
+      ...(healthPort === undefined ? {} : { healthPort }),
+      ...(publicAddress === undefined ? {} : { publicAddress }),
+    },
+  };
+};
+
+/** The format of the log, read on its own since the problems of the settings are written in it. */
+export const logFormatOf = (environment: Environment): LogFormat =>
+  environment[RunVariable.logFormat] === LogFormat.json ? LogFormat.json : LogFormat.text;
+
+/** The one public address, under its own name or under that of the sign-in, which came first. */
+const publicAddressOf = (
+  environment: Environment,
+  known: Environment,
+  problems: string[],
+): string | undefined => {
+  const address = environment[RunVariable.publicAddress];
+  const signInAddress = known[SignInVariable.address];
+  if (address !== undefined && signInAddress !== undefined && address !== signInAddress) {
+    problems.push(`${RunVariable.publicAddress} and ${SignInVariable.address} name different addresses`);
+  }
+  const problem = address === undefined ? undefined : addressProblemOf(RunVariable.publicAddress, address);
+  if (problem !== undefined) {
+    problems.push(problem);
+  }
+  return address ?? signInAddress;
+};
+
+/** The sign-in knows the application by its public address, so nobody has to write it twice. */
+const withSignInAddress = (known: Environment, publicAddress: string | undefined): Environment =>
+  publicAddress === undefined || !namesSignIn(known)
+    ? known
+    : { ...known, [SignInVariable.address]: publicAddress };
+
+/** Whoever is reached from outside must know its name, and must say so if the data may be lost. */
+const openProblemsOf = (
+  known: Environment,
+  listen: Listen,
+  publicAddress: string | undefined,
+): readonly string[] =>
+  listen === Listen.local
+    ? []
+    : [
+        ...(publicAddress === undefined
+          ? [`${RunVariable.listen}=${Listen.all} needs ${RunVariable.publicAddress}`]
+          : []),
+        ...((known[DatabaseVariable.address] ?? "") === ""
+          ? [
+              `${RunVariable.listen}=${Listen.all} needs ${DatabaseVariable.address}. Write ${DatabaseVariable.address}=memory if the data may be lost`,
+            ]
+          : []),
+      ];
+
+/** What the start of a weave file would refuse in these variables, found before anything has started. */
+const startProblemsOf = (known: Environment): readonly string[] => [
+  ...refusalOf(() => providerOf(known)),
+  ...refusalOf(() => databaseOf(known, namesSignIn(known))),
+];
+
+const refusalOf = (read: () => unknown): readonly string[] => {
+  try {
+    read();
+    return [];
+  } catch (error) {
+    return [error instanceof Error ? error.message : String(error)];
+  }
+};
+
+const namesSignIn = (known: Environment): boolean =>
+  Object.values(SignInVariable).some((name) => known[name] !== undefined);

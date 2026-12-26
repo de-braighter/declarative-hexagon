@@ -1,0 +1,35 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/de-braighter/declarative-hexagon/schema/package.schema.json",
+  "title": "Package",
+  "description": "What an application says of itself when it is packed. The same in every language.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "name",
+    "version",
+    "hexagon"
+  ],
+  "properties": {
+    "name": {
+      "description": "The name of the application.",
+      "type": "string",
+      "pattern": "^[a-z][a-z0-9]*(-[a-z0-9]+)*$"
+    },
+    "version": {
+      "description": "The version of the application. Another content is another version.",
+      "type": "string",
+      "pattern": "^(0|[1-9][0-9]*)\\.(0|[1-9][0-9]*)\\.(0|[1-9][0-9]*)(-[0-9A-Za-z-]+(\\.[0-9A-Za-z-]+)*)?$"
+    },
+    "hexagon": {
+      "description": "The version of Declarative Hexagon that the package was checked with, as two numbers in quotes.",
+      "type": "string",
+      "pattern": "^(0|[1-9][0-9]*)\\.(0|[1-9][0-9]*)$"
+    },
+    "agents": {
+      "description": "Whether agents find the application at /mcp.",
+      "type": "boolean",
+      "default": false
+    }
+  }
+}

@@ -1,6 +1,6 @@
 # Packed and run
 
-> **Status:** a proposal for [issue 151](https://github.com/de-braighter/declarative-hexagon/issues/151). Little of it is built, the [table of requirements](#requirements) says what. Until then, the [store](store.md) and the [sign-in](sign-in.md) describe what an application can be told today.
+> **Status:** the Node.js build runs packages by the command `hexagon-run`. The images and the Java build follow, see the [requirements](#requirements) and [issue 151](https://github.com/de-braighter/declarative-hexagon/issues/151).
 
 **An application is a folder. An image of this project runs any such folder, and every environment that runs containers runs the image.** Whoever builds an application keeps to the first part of this page, and whoever runs one to the second. Neither has to know the other.
 
@@ -22,12 +22,12 @@ shop/
 # package.yaml
 name: shop            # small letters, digits and hyphens
 version: "1.5.0"      # of the application
-hexagon: "0.2"        # the version of this project it was checked with
+hexagon: "0.1"        # the version of this project it was checked with
 agents: true          # whether agents find it at /mcp; false if missing
 ```
 
 1. **Everything has its place.** The start finds `weave.yaml`, the hooks and the page by their names, so nobody has to repeat them as arguments. `hooks.ts` or `hooks.js` lies beside the weave file whose hooks it exports as `hooks`. Two parts that use the same weave file share its hooks.
-2. **Everything is inside.** No file refers to one outside the folder, and nothing is installed at the start. Whoever uses npm packages installs them with `npm ci --omit=dev --ignore-scripts` before packing.
+2. **Everything is inside.** No part lies outside the folder, and nothing is installed at the start. Whoever uses npm packages installs them with `npm ci --omit=dev --ignore-scripts` before packing.
 3. **Nothing of an environment is inside.** No address, no password and no invented persons. What is missing is an open place, which the start names.
 4. **A version never changes.** Another content is another version. Each version ends its `migrations.yaml` with an entry, so that the [way back](store.md#back-to-an-older-version) stays open.
 
@@ -40,7 +40,7 @@ An application with hooks belongs to the language of its hooks. Without hooks, e
 Each build has an image that holds the runtime and nothing of an application. Copying the folder into it makes the image of the application:
 
 ```dockerfile
-FROM ghcr.io/de-braighter/hexagon-node:0.2
+FROM ghcr.io/de-braighter/hexagon-node:0.1
 COPY . /application
 ```
 
@@ -48,11 +48,11 @@ COPY . /application
 - It runs as a user without rights, and needs no file system that it can write to.
 - A build pipeline names the image by its digest, so that the same package always gets the same runtime.
 
-Without a container, `hexagon-start <folder>` does the same.
+Without a container, `hexagon-run <folder>` does the same. The command `hexagon-start` stays for trying a weave file, with arguments and invented persons.
 
 ## What the environment sets
 
-Only variables of the environment. The arguments of the command remain for trying things out.
+Only variables of the environment. `hexagon-run` takes no argument but the folder.
 
 | Variable | Meaning | If missing |
 | :--- | :--- | :--- |
@@ -63,11 +63,12 @@ Only variables of the environment. The arguments of the command remain for tryin
 | `DATABASE_URL`, `DATABASE_USER`, `DATABASE_PASSWORD` | The [database](store.md) | the data lives in memory; needed with `LISTEN=all` |
 | `SIGN_IN_ISSUER`, `SIGN_IN_CLIENT`, `SIGN_IN_SECRET`, `SIGN_IN_ROLES` | The provider of the [sign-in](sign-in.md) | nobody can sign in |
 | `STOP_SECONDS` | How long calls under way may take when it stops | 20 |
+| `LOG_FORMAT` | `text`, or `json` for one object in each line | `text`; `json` in the image |
 
 - `PUBLIC_ADDRESS` takes the place of `SIGN_IN_ADDRESS`, which keeps working. The application answers to this name only, as it does today with a sign-in, so that no other web site can pass for it.
 - `DATABASE_URL=memory` says that the data may be lost, also with `LISTEN=all`.
 - A secret may lie in a file. `DATABASE_PASSWORD_FILE` and `SIGN_IN_SECRET_FILE` name it.
-- A variable with one of these beginnings that the start does not know is reported, because it is probably misspelled.
+- A variable that begins with `DATABASE_` or `SIGN_IN_` and is none of these is reported and not read. It is probably misspelled.
 
 The application speaks http. The environment brings https, passes on the header `Host`, and limits the time and the number of connections.
 
@@ -83,8 +84,8 @@ The application speaks http. The environment brings https, passes on the header 
 | Exit code | Meaning | Does another try help? |
 | ---: | :--- | :--- |
 | 0 | It was stopped | |
-| 1 | It could not run, such as without its database | Perhaps |
-| 2 | The package, the variables or the arguments are wrong, or the package does not say how to change the data | No, and every reason stands in the log |
+| 1 | It could not run, such as without its database, or with data that the package does not say how to change | Perhaps, and every reason stands in the log |
+| 2 | The package or the variables are wrong | No, and every reason stands in the log |
 | 3 | Calls were cut off at the end of `STOP_SECONDS` | |
 
 ### How it is
@@ -93,14 +94,14 @@ At `HEALTH_PORT`, whatever the name in `Host`. It is a port of its own, so that 
 
 | Path | 200 | 503 |
 | :--- | :--- | :--- |
-| `/livez` | The process works, also while it migrates | It has to be started again, such as after it [lost its connections](store.md#when-the-contract-changes) to PostgreSQL |
+| `/livez` | The process works, also while it migrates | It has to be started again, because it [lost its connections](store.md#when-the-contract-changes) to PostgreSQL and somebody changed the tables meanwhile |
 | `/readyz` | It takes calls | It is starting or stopping |
 
 The answer has no details. They stand in the log.
 
 ### What it writes
 
-One line for each event, to the standard error. In the image, a line is a JSON object with `time`, `level` and `message`, and with `error` where there is one. Neither secrets nor the content of items are written. The standard output holds the line `listening` with the address and nothing else, for the program that started it.
+Each event goes to the standard error. As `json`, it is one line with an object that has `time`, `level` and `message`, and with `error` where there is one. Neither secrets nor the content of items are written. The standard output holds the line `listening` with the address and nothing else, for the program that started it.
 
 ## Several instances
 
@@ -149,32 +150,23 @@ The startup probe gives a migration ten minutes here. Whoever has a lot of data 
 
 ## Requirements
 
-A build keeps to this page when it passes the cases of `conformance/running/`, which start it as a process and as an image. The state is that of 26 December 2026.
+The cases of [`conformance/running/`](../conformance/running/README.md) hold what both builds answer alike for `package.yaml` and the variables. The state is that of 26 December 2026.
 
 | | Requirement | Java | Node.js |
 | :--- | :--- | :--- | :--- |
-| P1 | Reads `package.yaml`, against a schema in `schema/` | no | no |
-| P2 | Starts a folder, and finds hooks and page by their place | no | no |
-| P3 | Refuses a package for another version | no | no |
-| R1 | Reads the port from the environment | no, an argument | no, an argument |
-| R2 | Listens on every address when told to, and then needs `PUBLIC_ADDRESS` | no, this machine only | no, this machine only |
+| P1 | Reads `package.yaml`, by [its schema](../schema/package.schema.json) | no | yes |
+| P2 | Starts a folder, and finds hooks and page by their place | no | yes |
+| P3 | Refuses a package for another version | no | yes |
+| R1 | Reads the port from the environment | no | yes |
+| R2 | Listens on every address when told to, and then needs `PUBLIC_ADDRESS` | no | yes |
 | R3 | Reads the database and the sign-in from the environment | yes | yes |
-| R4 | Reads secrets from files | no | no |
+| R4 | Reads secrets from files | no | yes |
 | R5 | Listens only when the data is ready | yes | yes |
-| R6 | Answers `/livez` and `/readyz` | no | no |
-| R7 | Ends the calls under way when it stops | no | no, the database closes first |
-| R8 | Uses the exit codes | no | in part: 1 for files, 2 for arguments |
-| R9 | Writes one line for each event, as JSON when told to | no | no |
+| R6 | Answers `/livez` and `/readyz` | no | yes |
+| R7 | Ends the calls under way when it stops | no | yes |
+| R8 | Uses the exit codes | no | yes |
+| R9 | Writes one line for each event, as JSON when told to | no | yes |
 | R10 | Has an image, released with a version | no | no |
-
-## To decide
-
-| Question | Recommendation | Its price |
-| :--- | :--- | :--- |
-| May the image start with data in memory? | Only with `DATABASE_URL=memory`. A forgotten variable would otherwise lose data | One more line for a first try |
-| Health on a port of its own? | Yes. A path beside those of the contract could be taken, and would be public | A second port to configure |
-| Where do images and packages of this project appear? | Images on ghcr.io, and the packages of Node.js on npm with the same version | Every release has to be kept up |
-| Which build comes first? | Node.js, then Java by the same cases | Java waits |
 
 ## Limits
 

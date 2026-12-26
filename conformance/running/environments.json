@@ -1,0 +1,332 @@
+{
+  "cases": [
+    {
+      "name": "nothing has to be set to try a package",
+      "input": {
+        "environment": {}
+      },
+      "answer": {
+        "settings": {
+          "port": 8080,
+          "listen": "local",
+          "stopSeconds": 20,
+          "start": {}
+        }
+      }
+    },
+    {
+      "name": "the ports and the time to stop are whole numbers",
+      "input": {
+        "environment": {
+          "PORT": "80",
+          "HEALTH_PORT": "8081",
+          "STOP_SECONDS": "0"
+        }
+      },
+      "answer": {
+        "settings": {
+          "port": 80,
+          "listen": "local",
+          "stopSeconds": 0,
+          "start": {},
+          "healthPort": 8081
+        }
+      }
+    },
+    {
+      "name": "a number with other signs is refused",
+      "input": {
+        "environment": {
+          "PORT": "1e3",
+          "HEALTH_PORT": "",
+          "STOP_SECONDS": "-1"
+        }
+      },
+      "answer": {
+        "problems": [
+          "PORT must be a whole number from 0 to 65535",
+          "HEALTH_PORT must be a whole number from 0 to 65535",
+          "STOP_SECONDS must be a whole number from 0 to 3600"
+        ]
+      }
+    },
+    {
+      "name": "a port beyond the highest is refused",
+      "input": {
+        "environment": {
+          "PORT": "65536"
+        }
+      },
+      "answer": {
+        "problems": [
+          "PORT must be a whole number from 0 to 65535"
+        ]
+      }
+    },
+    {
+      "name": "other words of listen and of the log are refused",
+      "input": {
+        "environment": {
+          "LISTEN": "0.0.0.0",
+          "LOG_FORMAT": "JSON"
+        }
+      },
+      "answer": {
+        "problems": [
+          "LISTEN must be local or all",
+          "LOG_FORMAT must be text or json"
+        ]
+      }
+    },
+    {
+      "name": "whoever is reached from outside names an address and a database",
+      "input": {
+        "environment": {
+          "LISTEN": "all"
+        }
+      },
+      "answer": {
+        "problems": [
+          "LISTEN=all needs PUBLIC_ADDRESS",
+          "LISTEN=all needs DATABASE_URL. Write DATABASE_URL=memory if the data may be lost"
+        ]
+      }
+    },
+    {
+      "name": "the word memory says that the data may be lost",
+      "input": {
+        "environment": {
+          "LISTEN": "all",
+          "PUBLIC_ADDRESS": "https://shop.example",
+          "DATABASE_URL": "memory"
+        }
+      },
+      "answer": {
+        "settings": {
+          "port": 8080,
+          "listen": "all",
+          "stopSeconds": 20,
+          "start": {
+            "DATABASE_URL": "memory"
+          },
+          "publicAddress": "https://shop.example"
+        }
+      }
+    },
+    {
+      "name": "an address may speak http without a sign-in, and name a port",
+      "input": {
+        "environment": {
+          "PUBLIC_ADDRESS": "http://shop:8080"
+        }
+      },
+      "answer": {
+        "settings": {
+          "port": 8080,
+          "listen": "local",
+          "stopSeconds": 20,
+          "start": {},
+          "publicAddress": "http://shop:8080"
+        }
+      }
+    },
+    {
+      "name": "an address has no path",
+      "input": {
+        "environment": {
+          "PUBLIC_ADDRESS": "https://shop.example/"
+        }
+      },
+      "answer": {
+        "problems": [
+          "PUBLIC_ADDRESS must be an address without a path, such as https://shop.example"
+        ]
+      }
+    },
+    {
+      "name": "an address names its scheme",
+      "input": {
+        "environment": {
+          "PUBLIC_ADDRESS": "shop.example"
+        }
+      },
+      "answer": {
+        "problems": [
+          "PUBLIC_ADDRESS must be an address without a path, such as https://shop.example"
+        ]
+      }
+    },
+    {
+      "name": "the sign-in takes the public address",
+      "input": {
+        "environment": {
+          "SIGN_IN_ISSUER": "https://id.example",
+          "SIGN_IN_CLIENT": "shop",
+          "SIGN_IN_SECRET": "s",
+          "SIGN_IN_ROLES": "roles",
+          "PUBLIC_ADDRESS": "https://shop.example",
+          "DATABASE_URL": "jdbc:postgresql://db.example/shop"
+        }
+      },
+      "answer": {
+        "settings": {
+          "port": 8080,
+          "listen": "local",
+          "stopSeconds": 20,
+          "start": {
+            "SIGN_IN_ISSUER": "https://id.example",
+            "SIGN_IN_CLIENT": "shop",
+            "SIGN_IN_SECRET": "s",
+            "SIGN_IN_ROLES": "roles",
+            "SIGN_IN_ADDRESS": "https://shop.example",
+            "DATABASE_URL": "jdbc:postgresql://db.example/shop"
+          },
+          "publicAddress": "https://shop.example"
+        }
+      }
+    },
+    {
+      "name": "the address of the sign-in is the public one where no other is named",
+      "input": {
+        "environment": {
+          "SIGN_IN_ISSUER": "https://id.example",
+          "SIGN_IN_CLIENT": "shop",
+          "SIGN_IN_SECRET": "s",
+          "SIGN_IN_ROLES": "roles",
+          "SIGN_IN_ADDRESS": "https://shop.example",
+          "DATABASE_URL": "jdbc:postgresql://db.example/shop",
+          "LISTEN": "all"
+        }
+      },
+      "answer": {
+        "settings": {
+          "port": 8080,
+          "listen": "all",
+          "stopSeconds": 20,
+          "start": {
+            "SIGN_IN_ISSUER": "https://id.example",
+            "SIGN_IN_CLIENT": "shop",
+            "SIGN_IN_SECRET": "s",
+            "SIGN_IN_ROLES": "roles",
+            "SIGN_IN_ADDRESS": "https://shop.example",
+            "DATABASE_URL": "jdbc:postgresql://db.example/shop"
+          },
+          "publicAddress": "https://shop.example"
+        }
+      }
+    },
+    {
+      "name": "two different addresses are refused",
+      "input": {
+        "environment": {
+          "SIGN_IN_ISSUER": "https://id.example",
+          "SIGN_IN_CLIENT": "shop",
+          "SIGN_IN_SECRET": "s",
+          "SIGN_IN_ROLES": "roles",
+          "SIGN_IN_ADDRESS": "https://a.example",
+          "PUBLIC_ADDRESS": "https://b.example",
+          "DATABASE_URL": "jdbc:postgresql://db.example/shop"
+        }
+      },
+      "answer": {
+        "problems": [
+          "PUBLIC_ADDRESS and SIGN_IN_ADDRESS name different addresses"
+        ]
+      }
+    },
+    {
+      "name": "a sign-in names all of its variables",
+      "input": {
+        "environment": {
+          "SIGN_IN_ISSUER": "https://id.example",
+          "PUBLIC_ADDRESS": "https://shop.example",
+          "DATABASE_URL": "jdbc:postgresql://db.example/shop"
+        }
+      },
+      "answer": {
+        "problems": [
+          "The sign-in needs SIGN_IN_CLIENT, SIGN_IN_SECRET, SIGN_IN_ROLES"
+        ]
+      }
+    },
+    {
+      "name": "a variable that only looks like one of the sign-in starts none",
+      "input": {
+        "environment": {
+          "SIGN_IN_SERVICE_HOST": "10.0.0.1",
+          "DATABASE_PORT": "5432"
+        }
+      },
+      "answer": {
+        "settings": {
+          "port": 8080,
+          "listen": "local",
+          "stopSeconds": 20,
+          "start": {}
+        }
+      }
+    },
+    {
+      "name": "a user without a database is refused",
+      "input": {
+        "environment": {
+          "DATABASE_USER": "shop"
+        }
+      },
+      "answer": {
+        "problems": [
+          "There are settings for a database, but DATABASE_URL is missing"
+        ]
+      }
+    },
+    {
+      "name": "a secret may lie in a file, whose last end of line does not count",
+      "input": {
+        "environment": {
+          "DATABASE_URL": "jdbc:postgresql://db.example/shop",
+          "DATABASE_PASSWORD_FILE": "{folder}/password"
+        }
+      },
+      "answer": {
+        "settings": {
+          "port": 8080,
+          "listen": "local",
+          "stopSeconds": 20,
+          "start": {
+            "DATABASE_URL": "jdbc:postgresql://db.example/shop",
+            "DATABASE_PASSWORD": "pass word"
+          }
+        }
+      }
+    },
+    {
+      "name": "a secret is given once",
+      "input": {
+        "environment": {
+          "DATABASE_URL": "jdbc:postgresql://db.example/shop",
+          "DATABASE_PASSWORD": "x",
+          "DATABASE_PASSWORD_FILE": "{folder}/password"
+        }
+      },
+      "answer": {
+        "problems": [
+          "DATABASE_PASSWORD and DATABASE_PASSWORD_FILE are both set, and only one can count"
+        ]
+      }
+    },
+    {
+      "name": "a file that is not there is named by its variable",
+      "input": {
+        "environment": {
+          "DATABASE_URL": "jdbc:postgresql://db.example/shop",
+          "DATABASE_PASSWORD_FILE": "{folder}/none"
+        }
+      },
+      "answer": {
+        "problems": [
+          "DATABASE_PASSWORD_FILE names a file that cannot be read"
+        ]
+      }
+    }
+  ]
+}

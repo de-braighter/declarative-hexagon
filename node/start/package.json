@@ -1,5 +1,6 @@
 {
   "name": "@de-braighter/hexagon-start",
+  "version": "0.1.0",
   "private": true,
   "description": "Starts an application from a weave file, by the command hexagon-start or inside another program: REST, messages, the use cases of CRUD, a store in memory or in PostgreSQL, and its pages.",
   "license": "Apache-2.0",
@@ -8,7 +9,8 @@
     ".": "./src/index.ts"
   },
   "bin": {
-    "hexagon-start": "./src/main.ts"
+    "hexagon-start": "./src/main.ts",
+    "hexagon-run": "./src/run/main.ts"
   },
   "dependencies": {
     "@de-braighter/hexagon-core": "*",

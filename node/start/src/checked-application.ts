@@ -1,4 +1,10 @@
-import { DefaultPart, OpenPlace, type ReadApplication, type Resource } from "@de-braighter/hexagon-core";
+import {
+  DefaultPart,
+  OpenPlace,
+  Raised,
+  type ReadApplication,
+  type Resource,
+} from "@de-braighter/hexagon-core";
 import { migrationStoreProblemsOf, storageProblemsOf } from "@de-braighter/hexagon-sql";
 import type { Drawn, PageFiles } from "@de-braighter/hexagon-ui";
 import { type Code, hooksOfPart } from "./code.ts";
@@ -33,9 +39,7 @@ export const checkApplication = (
   checkPersonsOfParts(application, signInPaths !== undefined);
   const refusals = refusalsOfTree(application);
   if (refusals.length > 0) {
-    throw new Error(
-      `${application.file}: the Node.js build cannot serve this yet:\n${refusals.map((one) => `- ${one}`).join("\n")}`,
-    );
+    raise(`${application.file}: the Node.js build cannot serve this yet`, refusals);
   }
   // The Java build is given its code by a function of the part's name, so it has no such problem to come first.
   checkCodeOfParts(application, code);
@@ -45,7 +49,7 @@ export const checkApplication = (
 /** Raises the problems, if there are any, as the problems of the file. */
 export const raise = (file: string, problems: readonly string[]): void => {
   if (problems.length > 0) {
-    throw new Error(`${file}:\n${problems.map((one) => `- ${one}`).join("\n")}`);
+    throw new Raised(file, problems);
   }
 };
 
