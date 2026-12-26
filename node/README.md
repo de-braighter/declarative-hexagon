@@ -17,6 +17,10 @@ node start/src/main.ts --weave ../example/masterdata/catalog/weave.yaml --port 8
 # the path that follows it, to choose one
 # --code shop.ts loads the handwritten hooks that the module exports as `hooks`, by the names the weave file uses;
 # a hook gets the call and tools, whose problemOf(status, detail) ends the call with that status
+
+# start nothing, say what is wrong with the files, or play the scenarios; a mistake or a failure ends with 1
+node start/src/main.ts --weave ../example/orders/weave.yaml --check
+node start/src/main.ts --weave ../example/orders/weave.yaml --scenarios ../example/orders/scenarios.yaml
 ```
 
 ## Embedding
@@ -32,6 +36,17 @@ const server = await hexagon.listen(8080); // or the application serves them its
 ```
 
 `hexagonOf` throws what is wrong with the files or the environment; the command prints it and ends with 1. `close()` ends the stores and their database; a server of `listen` and a broker that the program passed stay the program's to end. `endpoint` judges no Host header: `listen` refuses a host other than the loopback and the address of the sign-in with 421, as Java does, so a program with a server of its own must judge it there.
+
+A program can also judge an application without starting it. Neither function opens a port or a database:
+
+```ts
+import { checkWeave, playedScenariosOf } from "@de-braighter/hexagon-start";
+
+await checkWeave({ weave: "weave.yaml" }); // throws what is wrong with the files, or what this build cannot serve
+const results = await playedScenariosOf({ weave: "weave.yaml", scenarios: "scenarios.yaml" }); // each with its first failure, if any
+```
+
+`checkWeave` says nothing of a sign-in, which belongs to the place where the application runs. The [scenarios](../docs/scenarios.md) are played by requests, each with an empty application in memory, and fail in the words of the Java build; only the words of a wrong value are the validator's own.
 
 ## One package per aspect
 

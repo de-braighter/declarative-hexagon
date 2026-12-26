@@ -4,7 +4,7 @@ import { fileURLToPath } from "node:url";
 import type { ErrorObject, ValidateFunction } from "ajv";
 import { Ajv2020 } from "ajv/dist/2020.js";
 import draft04 from "ajv-draft-04";
-import { isDecimalAt, isList, type Json, memberOf, textAt } from "./json.ts";
+import { isDecimalAt, isList, type Json, type JsonObject, memberOf, textAt } from "./json.ts";
 import { selfContainedOf } from "./references.ts";
 import { SchemaType } from "./schema-type.ts";
 import { yamlOf } from "./yaml-file.ts";
@@ -93,10 +93,10 @@ const isSecurity = (place: readonly string[]): boolean =>
   (place.length > 3 && place[0] === "paths" && place[3] === "security");
 
 /** A schema of the folder that every language shares. */
-export const schemaOf = (name: string): object => {
+export const schemaOf = (name: string): JsonObject => {
   const schema: unknown = JSON.parse(readFileSync(join(SCHEMA_FOLDER, name), "utf8"));
   // The schemas are files of this repository, so a parse that answers anything but an object is a broken checkout.
-  return schema as object;
+  return schema as JsonObject;
 };
 
 // The package is CommonJS, so its class stands under default.

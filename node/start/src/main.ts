@@ -5,6 +5,7 @@ import { addressOf } from "@de-braighter/hexagon-rest";
 import { agentsLineOf } from "./agents-line.ts";
 import { BrokerChoice, startArgumentsOf } from "./arguments.ts";
 import { type Hexagon, hexagonOf } from "./hexagon.ts";
+import { checkReportOf, scenarioReportOf, type TaskReport } from "./tasks.ts";
 
 /** The line a launcher waits for: it reads the address after the word, and where invented persons begin. */
 const LISTENING = "listening";
@@ -28,6 +29,19 @@ const exitOnWrongFiles = (error: unknown): never => {
   says(error instanceof Error ? error.message : String(error));
   return process.exit(EXIT_ON_WRONG_FILES);
 };
+/** A task that starts nothing: it says what it has found, and the exit tells whether everything is right. */
+const end = async (task: Promise<TaskReport>): Promise<never> => {
+  const { isRight, lines } = await task.catch(exitOnWrongFiles);
+  process.stdout.write(lines.map((line) => `${line}\n`).join(""));
+  return process.exit(isRight ? 0 : EXIT_ON_WRONG_FILES);
+};
+if (argumentsOrProblem.isCheck === true) {
+  await end(checkReportOf(argumentsOrProblem.weave, argumentsOrProblem.code));
+}
+if (argumentsOrProblem.scenarios !== undefined) {
+  const { scenarios, weave, code } = argumentsOrProblem;
+  await end(scenarioReportOf(scenarios, weave, code));
+}
 const hexagon: Hexagon = await hexagonOf({
   weave: argumentsOrProblem.weave,
   ...(stdioBroker === undefined ? {} : { broker: stdioBroker }),

@@ -19,6 +19,10 @@ export interface StartArguments {
   readonly page?: string;
   /** Whether agents may use the application, by the Model Context Protocol at /mcp. */
   readonly mcp: boolean;
+  /** Whether to say what is wrong with the files, and to start nothing. */
+  readonly isCheck?: boolean;
+  /** The file of the scenarios to play in place of a start. */
+  readonly scenarios?: string;
 }
 
 const BROKERS: readonly BrokerChoice[] = Object.values(BrokerChoice);
@@ -28,7 +32,7 @@ const HIGHEST_PORT = 65_535;
 const DIGITS = /^\d+$/;
 
 const USAGE =
-  "Usage: hexagon-start --weave <weave.yaml> [--port <number>] [--broker memory|stdio] [--code [<part>=]<module>]... [--persons <persons.yaml>] [--mcp] [--page <folder>]";
+  "Usage: hexagon-start --weave <weave.yaml> [--port <number>] [--broker memory|stdio] [--code [<part>=]<module>]... [--persons <persons.yaml>] [--mcp] [--page <folder>],\nor hexagon-start --weave <weave.yaml> --check | --scenarios <scenarios.yaml> [--code [<part>=]<module>]...";
 
 /**
  * The arguments of the command line, or the text that tells the person what is wrong with them.
@@ -46,6 +50,8 @@ export const startArgumentsOf = (commandLine: readonly string[]): StartArguments
         persons: { type: "string" },
         page: { type: "string", multiple: true },
         mcp: { type: "boolean", default: false },
+        check: { type: "boolean", default: false },
+        scenarios: { type: "string" },
       },
       strict: true,
     });
@@ -60,7 +66,12 @@ export const startArgumentsOf = (commandLine: readonly string[]): StartArguments
     if (typeof withPeople === "string") {
       return withPeople;
     }
-    const withAgents = { ...withPeople, mcp: values.mcp };
+    const withAgents = {
+      ...withPeople,
+      mcp: values.mcp,
+      ...(values.check ? { isCheck: true } : {}),
+      ...(values.scenarios === undefined ? {} : { scenarios: values.scenarios }),
+    };
     return page === undefined ? withAgents : { ...withAgents, page };
   } catch (error) {
     return `${String(error instanceof Error ? error.message : error)}\n${USAGE}`;
