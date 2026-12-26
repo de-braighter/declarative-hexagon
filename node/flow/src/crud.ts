@@ -10,9 +10,10 @@ import {
   textAt,
 } from "@de-braighter/hexagon-core";
 import { prepareManagedOutputs, rememberIdentity } from "./approval.ts";
-import { type Call, checkBeforeWrite, type IdCall, type ItemCall, type ListCall } from "./call.ts";
+import type { Call, IdCall, ItemCall, ListCall } from "./call.ts";
 import { withExactMember } from "./exact-member.ts";
 import { type Hooks, NO_HOOKS } from "./hooks.ts";
+import { NO_OUT_EVENTS, type OutEvents } from "./out-events.ts";
 import type { Part, Store } from "./part.ts";
 import { notFoundProblemOf } from "./problem.ts";
 import { pinRevision, storedOf } from "./stored.ts";
@@ -20,37 +21,67 @@ import { pinRevision, storedOf } from "./stored.ts";
 /**
  * The use cases of CRUD for a resource: they give a new item its id and its first state, and keep what is
  * read-only. The hooks of the use case come where Java's come: after the revision is pinned, before anything is
- * read or changed, and after the work.
+ * read or changed, and after the work. A change is announced once all of that is done.
  */
-export const crudOf = (resource: Resource, driven: Store, hooks: Hooks = NO_HOOKS): Part => {
+export const crudOf = (
+  resource: Resource,
+  driven: Store,
+  hooks: Hooks = NO_HOOKS,
+  outEvents: OutEvents = NO_OUT_EVENTS,
+): Part => {
   const runWithHooks = async (call: Call<unknown, unknown>, work: () => Promise<void>): Promise<void> => {
     await hooks.run(Layer.usecase, true, call);
     await work();
     await hooks.run(Layer.usecase, false, call);
   };
+  const announce = async <Input>(
+    call: Call<Input, JsonObject>,
+    change: () => Promise<void>,
+  ): Promise<void> => {
+    await outEvents.announce(call.operation, async () => {
+      await change();
+      return changedItemOf(call);
+    });
+  };
   return {
     list: (call: ListCall) => runWithHooks(call, () => driven.list(call)),
-    create: (call: ItemCall) => {
-      identifyNew(resource, call);
-      return runWithHooks(call, () => createItem(resource, driven, call));
-    },
+    create: (call: ItemCall) =>
+      announce(call, () => {
+        identifyNew(resource, call);
+        return runWithHooks(call, () => createItem(resource, driven, outEvents, call));
+      }),
     read: (call: IdCall) => runWithHooks(call, () => readItem(driven, call)),
-    update: async (call: ItemCall) => {
-      await pinRevision(driven, call, textAt(call.input, "id"));
-      await attachStored(resource, driven, call);
-      await runWithHooks(call, () => updateItem(resource, driven, call));
-    },
-    delete: async (call: IdCall) => {
-      await pinRevision(driven, call, call.input);
-      await runWithHooks(call, () => deleteItem(driven, call));
-    },
+    update: (call: ItemCall) =>
+      announce(call, async () => {
+        await pinRevision(driven, call, textAt(call.input, "id"));
+        await attachStored(resource, driven, call);
+        await runWithHooks(call, () => updateItem(resource, driven, outEvents, call));
+      }),
+    delete: (call: IdCall) =>
+      announce(call, async () => {
+        await pinRevision(driven, call, call.input);
+        await runWithHooks(call, () => deleteItem(driven, outEvents, call));
+      }),
   };
 };
 
-const createItem = async (resource: Resource, driven: Store, call: ItemCall): Promise<void> => {
+/** The item that a change answers, as the hooks after it have left it. */
+const changedItemOf = (call: Call<unknown, JsonObject>): JsonObject => {
+  if (call.output === undefined) {
+    throw new Error(`${call.operation.name}: the change answered no item`);
+  }
+  return call.output;
+};
+
+const createItem = async (
+  resource: Resource,
+  driven: Store,
+  outEvents: OutEvents,
+  call: ItemCall,
+): Promise<void> => {
   call.input = withFirstState(resource, withId(call.input));
   prepareManagedOutputs(resource, call);
-  checkBeforeWrite(call, call.input);
+  outEvents.check(call.operation, call.input);
   await driven.create(call);
 };
 
@@ -82,21 +113,26 @@ const readItem = async (driven: Store, call: IdCall): Promise<void> => {
   }
 };
 
-const updateItem = async (resource: Resource, driven: Store, call: ItemCall): Promise<void> => {
+const updateItem = async (
+  resource: Resource,
+  driven: Store,
+  outEvents: OutEvents,
+  call: ItemCall,
+): Promise<void> => {
   const id = textAt(call.input, "id");
   const stored = call.stored?.item ?? (await storedOf(driven, id, call));
   keepReadOnly(resource, call, stored);
   prepareManagedOutputs(resource, call);
-  checkBeforeWrite(call, call.input);
+  outEvents.check(call.operation, call.input);
   await driven.update(call);
   if (call.output === undefined) {
     throw notFoundProblemOf(id);
   }
 };
 
-const deleteItem = async (driven: Store, call: IdCall): Promise<void> => {
+const deleteItem = async (driven: Store, outEvents: OutEvents, call: IdCall): Promise<void> => {
   const stored = await storedOf(driven, call.input, call);
-  checkBeforeWrite(call, stored);
+  outEvents.check(call.operation, stored);
   await driven.delete(call);
   call.output = stored;
 };

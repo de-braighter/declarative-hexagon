@@ -1,10 +1,8 @@
 export { actionUseCaseOf } from "./actions.ts";
 export {
-  addCheckBeforeWrite,
   type Call,
   callForPersonOf,
   callOf,
-  checkBeforeWrite,
   type IdCall,
   type ItemCall,
   innerCallOf,
@@ -34,6 +32,7 @@ export { hookedStoreOf } from "./hooked-store.ts";
 export { type Hook, type Hooks, type HookTools, hooksOf, NO_HOOKS, NO_HOOKS_BY_NAME } from "./hooks.ts";
 export { JsonTarget, jsonStringOf } from "./json-string.ts";
 export { memoryStoreOf } from "./memory-store.ts";
+export { NO_OUT_EVENTS, type OutEvents } from "./out-events.ts";
 export type { Part, Snapshot, SnapshotReader, Store } from "./part.ts";
 export type { Person } from "./person.ts";
 export {

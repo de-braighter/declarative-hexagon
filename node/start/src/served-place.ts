@@ -5,14 +5,14 @@ import {
   type Resource,
   resourceInsideOf,
 } from "@de-braighter/hexagon-core";
-import { type Hook, type Part, type Store, useCasesOf } from "@de-braighter/hexagon-flow";
+import { type Store, useCasesOf } from "@de-braighter/hexagon-flow";
 import {
   type Broker,
   type Messaging,
+  outEventsOf,
   type Post,
   receiveMessages,
   routedBrokerOf,
-  sendingOf,
 } from "@de-braighter/hexagon-messages";
 import { checkOf, Judged, restDelegateOf, type Served, type ServedPlace } from "@de-braighter/hexagon-rest";
 import { type Code, hooksOfPart } from "./code.ts";
@@ -80,27 +80,12 @@ const ownServedOf = (
   const servedByPath = new Map<string, Served>();
   for (const declared of application.declarations.resources.values()) {
     const resource = resourceInsideOf(declared, insideAddressesByAddress);
-    const useCases = servedUseCasesOf(
-      resource,
-      inputs.storeOf(application.name, resource),
-      messaging,
-      hooksByName,
-    );
+    const store = inputs.storeOf(application.name, resource);
+    const useCases = useCasesOf(resource, store, hooksByName, outEventsOf(resource, messaging));
     receiveMessages(resource, useCases, messaging);
     if (resource.http) {
       servedByPath.set(resource.path, { resource, adapter: restDelegateOf(resource, useCases) });
     }
   }
   return servedByPath;
-};
-
-/** The use cases of CRUD and of the actions over the store, and after them the messages that the resource sends. */
-const servedUseCasesOf = (
-  resource: Resource,
-  kept: Store,
-  messaging: Messaging,
-  hooksByName: ReadonlyMap<string, Hook>,
-): Part => {
-  const useCases = useCasesOf(resource, kept, hooksByName);
-  return resource.send.size === 0 ? useCases : sendingOf(resource, useCases, messaging);
 };
