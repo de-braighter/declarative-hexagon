@@ -16,6 +16,7 @@ import {
 } from "@de-braighter/hexagon-messages";
 import { checkOf, Judged, restDelegateOf, type Served, type ServedPlace } from "@de-braighter/hexagon-rest";
 import { type Code, hooksOfPart } from "./code.ts";
+import { ownStoreOf } from "./own-stores.ts";
 
 /** What every file of an application is built with: the brokers they share, the stores and the code. */
 export interface BuildInputs {
@@ -81,7 +82,9 @@ const ownServedOf = (
   for (const declared of application.declarations.resources.values()) {
     const resource = resourceInsideOf(declared, insideAddressesByAddress);
     const store = inputs.storeOf(application.name, resource);
-    const useCases = useCasesOf(resource, store, hooksByName, outEventsOf(resource, messaging));
+    const isOwnStore = ownStoreOf(inputs.code, application.name, resource) !== undefined;
+    const outEvents = outEventsOf(resource, messaging);
+    const useCases = useCasesOf(resource, store, hooksByName, outEvents, isOwnStore);
     receiveMessages(resource, useCases, messaging);
     if (resource.http) {
       servedByPath.set(resource.path, { resource, adapter: restDelegateOf(resource, useCases) });

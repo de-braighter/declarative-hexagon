@@ -192,11 +192,23 @@ abstract class PartsSuite {
         + ", which is no contract. Take it with use"), noContract);
   }
 
+  /** The start brings what a developer's machine has: a database in memory, a broker in the process, and REST. */
   @Test
-  void aChoiceWithSetNeedsACatalogue() throws Exception {
-    String problem = problem(weave("local: %s }".formatted(use("lending-local"))));
-    assertTrue(problem.contains("- in part local: set needs a catalogue to choose from,"
-        + " so start with application(weaveFile, catalogue, registries)"), problem);
+  void aPlaceWhereItRunsChoosesWithSet() throws Exception {
+    try (var running = start(EXAMPLES.resolve("lending-local/weave.yaml"), List.of("lending.library"))) {
+      Http http = new Http(running.uri());
+      String id = http.send("POST", "/library/loans", "{\"bookId\":\"book-1\",\"memberId\":\"member-1\",\"days\":14}").body().path("id").asText();
+      assertEquals(200, http.send("POST", "/library/loans/" + id + "/approve", "").status());
+      assertEquals(200, http.send("GET", "/desk/pickups/" + id, "").status());
+    }
+  }
+
+  @Test
+  void aChoiceThatTheStartDoesNotHaveIsNamed() throws Exception {
+    String problem = problem(Files.writeString(directory.resolve("chosen.yaml"), "parts:\n  library: " + use("library") + " }\n"
+        + "set: { broker: database in memory, http: rset, library.store: database in memory }\n"));
+    assertTrue(problem.contains("- set: broker takes a broker, and 'database in memory' is a store\n"
+        + "- set: the catalogue has no 'rset' for http, known are [broker in the process, database in memory, rest]"), problem);
   }
 
   @Test

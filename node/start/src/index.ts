@@ -1,3 +1,20 @@
+export type { JsonObject } from "@de-braighter/hexagon-core";
+export {
+  changedProblemOf,
+  conflictProblemOf,
+  invalidProblemOf,
+  isAccepted,
+  type Page,
+  Problem,
+  type PropertyError,
+  type Query,
+  type Snapshot,
+  type Store,
+  type StoredItem,
+  type Tags,
+  tagsOf,
+  type UpdateCondition,
+} from "@de-braighter/hexagon-flow";
 export { type CheckOptions, checkWeave } from "./checked-weave.ts";
 export { type Hexagon, type HexagonOptions, hexagonOf } from "./hexagon.ts";
 export type { InventedPersons } from "./invented-persons.ts";

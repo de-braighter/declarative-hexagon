@@ -299,6 +299,8 @@ Catalogue catalogue = new Catalogue()
 Weaver.application(weaveFile, catalogue, part -> code(part));
 ```
 
+An application that is started from its files needs no catalogue. The start itself, as a command or in a [package](docs/running.md), offers what it brings anyway: `rest`, `broker in the process` and `database in memory`. So `example/lending-local/weave.yaml` starts as it is, in Java and in Node.js. A part that chooses `database in memory` loses its data at the end, also where `DATABASE_URL` keeps that of the others. With `BROKER_URL` nobody can choose `broker in the process`. The start reads no file of a catalogue; that takes a Java program, as here.
+
 The catalogue can be a file as well. A blueprint says which settings it has, and every entry around it fills some of them. So an enterprise decides what holds for everybody, and a project and the place where it runs fill the rest:
 
 ```yaml

@@ -56,6 +56,21 @@ const files = memoryFilesOf({ "weave.yaml": weave, "openapi.yaml": contract }); 
 const hexagon = await hexagonOf({ weave: "weave.yaml", files });
 ```
 
+A program that keeps items itself, such as containers that it starts and stops, gives a store for their resource. The contract, the states of the actions, the hooks, the roles, REST and MCP stay as they are:
+
+```ts
+import { conflictProblemOf, hexagonOf, type Store } from "@de-braighter/hexagon-start";
+
+const deployments: Store = { ... }; // list, create, read, update, delete and snapshotOf
+const hexagon = await hexagonOf({ weave: "weave.yaml", stores: new Map([["/deployments", deployments]]) });
+```
+
+- The name is the path of the resource in the weave file, or `part=/path` for a resource of a part, such as `library=/books`. A path or a part that is not there is refused at the start.
+- The answer of the store counts, also after an action, so it may add values such as an address that comes into being only then.
+- It throws a `Problem`, such as `conflictProblemOf("...")`, where a request is fine but cannot be carried out.
+- The start makes no table for such a resource, and asks for no database where every resource has a store of the program. `close()` leaves the store to the program.
+- Such a resource cannot send or receive messages, since the start keeps a message in the transaction of its change, and a store of the program has no part in that.
+
 A program without Node.js, such as a page in a browser, reads and checks the files with `applicationOf` of `core` alone.
 
 A program can also judge an application without starting it. Neither function opens a port or a database:

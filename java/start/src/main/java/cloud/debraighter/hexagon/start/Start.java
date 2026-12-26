@@ -29,6 +29,8 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Set;
+import java.util.UUID;
 import java.util.concurrent.atomic.AtomicReference;
 import java.util.function.Consumer;
 import java.util.function.Function;
@@ -39,6 +41,9 @@ import org.h2.jdbcx.JdbcDataSource;
  * contracts and its weave file are all there is.
  */
 public final class Start {
+  private static final String DATABASE_IN_MEMORY = "database in memory";
+  private static final String BROKER_INSIDE = "broker in the process";
+
   private Start() {}
 
   private static final String USAGE = "Usage: Start weave.yaml [port] [--persons persons.yaml] [--mcp] [--page folder], or Start --check weave.yaml,\n"
@@ -104,8 +109,9 @@ public final class Start {
   }
 
   private static Server start(Path weaveFile, int port, Database database, Broker broker, SignIn signIn, List<Aspect> more) throws IOException {
-    Weaver.Application application = Weaver.application(weaveFile, part -> {
-      Registry registry = registries(database, broker).apply(part);
+    Function<String, Registry> registries = registries(weaveFile, database, broker, tables -> {}, System.out::println);
+    Weaver.Application application = Weaver.application(weaveFile, offers(), part -> {
+      Registry registry = registries.apply(part);
       if (part.isEmpty()) more.forEach(registry.signIn(signIn)::with);
       return registry;
     });
@@ -131,6 +137,30 @@ public final class Start {
   }
 
   /**
+   * What a weave file can choose with set where a start of this module runs it: what the start brings anyway, and a
+   * database in memory for a part whose data may be lost, also where the others keep theirs. The registries of the
+   * start fill these places, so an offer adds nothing to them.
+   */
+  public static Catalogue offers() {
+    return offersBeside().offer(BROKER_INSIDE, Description.BROKER, part -> registry -> {});
+  }
+
+  /** The same where a broker outside carries the messages, so nobody can choose the one in the process. */
+  static Catalogue offersBeside() {
+    return new Catalogue().offer("rest", Description.HTTP, part -> registry -> {})
+        .offer(DATABASE_IN_MEMORY, Description.STORE, part -> registry -> {});
+  }
+
+  /** The registries for a weave file, which may choose a database in memory for a part with set. */
+  static Function<String, Registry> registries(Path weaveFile, Database database, Broker broker, Consumer<OwnTables> opened,
+      Consumer<String> says) throws IOException {
+    Set<String> inMemory = Weaver.storesSetTo(DATABASE_IN_MEMORY, weaveFile);
+    Function<String, Registry> usual = registries(database, broker, opened, says);
+    Function<String, Registry> memory = registries(Database.named("set-" + UUID.randomUUID()), broker, tables -> {}, says);
+    return part -> (inMemory.contains(part) ? memory : usual).apply(part);
+  }
+
+  /**
    * @param opened hears of the tables of every part that a database server keeps
    * @param says hears what is worth knowing about the data
    */
@@ -146,8 +176,8 @@ public final class Start {
   public static Catalogue catalogue(String database, Broker broker) {
     return new Catalogue()
         .offer("rest", Description.HTTP, part -> RestDelegate.aspect())
-        .offer("broker in the process", Description.BROKER, part -> MessageDelegate.aspect(broker))
-        .offer("database in memory", Description.STORE, part -> {
+        .offer(BROKER_INSIDE, Description.BROKER, part -> MessageDelegate.aspect(broker))
+        .offer(DATABASE_IN_MEMORY, Description.STORE, part -> {
           JdbcDataSource dataSource = new JdbcDataSource();
           dataSource.setURL("jdbc:h2:mem:" + database + "-" + part + ";DB_CLOSE_DELAY=-1");
           return SqlStoreDelegate.aspect(dataSource);
@@ -163,7 +193,7 @@ public final class Start {
   public static Catalogue catalogue(Path file, String database, Broker broker) throws IOException {
     return Catalogue.read(file)
         .offer("rest", Description.HTTP, part -> RestDelegate.aspect())
-        .offer("broker in the process", Description.BROKER, part -> MessageDelegate.aspect(broker))
+        .offer(BROKER_INSIDE, Description.BROKER, part -> MessageDelegate.aspect(broker))
         .blueprint("h2 database", (part, settings) -> {
           JdbcDataSource dataSource = new JdbcDataSource();
           dataSource.setURL("jdbc:h2:" + settings.get("address") + "-" + database + ";DB_CLOSE_DELAY=-1");
@@ -196,7 +226,7 @@ public final class Start {
   /** Says what is wrong with a weave file and its contracts. Opens no port and no database. */
   static boolean check(Path weaveFile) {
     try {
-      Weaver.check(weaveFile, registries("check", new InMemoryBroker()));
+      Weaver.check(weaveFile, offers(), registries("check", new InMemoryBroker()));
       System.out.println(weaveFile + ": no mistakes found");
       return true;
     } catch (IllegalArgumentException | IOException e) {

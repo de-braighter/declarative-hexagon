@@ -18,6 +18,7 @@ import java.io.IOException;
 import java.net.InetAddress;
 import java.net.InetSocketAddress;
 import java.net.URI;
+import java.nio.file.Path;
 import java.time.Duration;
 import java.util.ArrayList;
 import java.util.List;
@@ -116,7 +117,7 @@ final class RunningPackage {
   /** Finds the mistakes of the files before anything has started. What goes wrong later, another try may cure. */
   private static void check(PackageFolder found, List<Aspect> more) throws WrongPackage {
     try {
-      Weaver.check(found.weave(), registries(Database.named("check"), new ProcessBroker(said -> {}), more, opened -> {}, said -> {}));
+      Weaver.check(found.weave(), Start.offers(), registries(found.weave(), Database.named("check"), new ProcessBroker(said -> {}), more, opened -> {}, said -> {}));
     } catch (IOException | IllegalArgumentException e) {
       throw new WrongPackage(e.getMessage());
     }
@@ -125,8 +126,8 @@ final class RunningPackage {
   private Server start(PackageFolder found, List<Aspect> more, RunLog log) throws IOException {
     Database database = Database.of(settings.start(), Provider.of(settings.start()) != null);
     log.info(database.lasts() ? "The data goes to " + database : "The data lives in memory and is gone when the application ends");
-    Weaver.Application application = Weaver.application(found.weave(),
-        registries(database, broker, more, tables::add, log::info));
+    Weaver.Application application = Weaver.application(found.weave(), broker instanceof RoutedBroker ? Start.offersBeside() : Start.offers(),
+        registries(found.weave(), database, broker, more, tables::add, log::info));
     try {
       Weaver.deprecations(found.weave()).forEach(log::info);
       broker.start();
@@ -138,9 +139,9 @@ final class RunningPackage {
     }
   }
 
-  private static Function<String, Registry> registries(Database database, Broker broker, List<Aspect> more,
-      Consumer<OwnTables> opened, Consumer<String> says) {
-    Function<String, Registry> registries = Start.registries(database, broker, opened, says);
+  private static Function<String, Registry> registries(Path weave, Database database, Broker broker, List<Aspect> more,
+      Consumer<OwnTables> opened, Consumer<String> says) throws IOException {
+    Function<String, Registry> registries = Start.registries(weave, database, broker, opened, says);
     return part -> {
       Registry registry = registries.apply(part);
       if (part.isEmpty()) more.forEach(registry::with);

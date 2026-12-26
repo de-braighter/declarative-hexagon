@@ -23,22 +23,31 @@ import type { Snapshot } from "./store.ts";
 import { pinRevision, storedOf } from "./stored.ts";
 import type { ActRequest } from "./use-case-port.ts";
 
+/** What the actions of a resource work with. */
+interface Actions {
+  readonly resource: Resource;
+  readonly driven: HookedStore;
+  readonly outEvents: OutEvents;
+  /** Whether the store is one of the program, whose answer counts since it may add values of its own. */
+  readonly isOwnStore: boolean;
+}
+
 /**
  * The use case of every action of a resource, such as accept: it reads the item, checks its state, moves it to
  * the next state, takes over what the caller gives, and writes it only if nobody has changed it in between. The
  * change is announced once the hooks after it have run.
  */
 export const actionUseCaseOf =
-  (resource: Resource, driven: HookedStore, hooks: Hooks, outEvents: OutEvents) =>
+  (actions: Actions, hooks: Hooks) =>
   (request: ActRequest): Promise<JsonObject> => {
     const call: IdCall = callOfRequest(request.operation, request.id, request);
     if (request.input !== undefined) {
       call.arguments = request.input;
     }
-    return outEvents.announce(call.operation, async () => {
-      await pinRevision(driven, call, call.input);
+    return actions.outEvents.announce(call.operation, async () => {
+      await pinRevision(actions.driven, call, call.input);
       await hooks.run(Layer.usecase, true, call);
-      call.output = await movedItemOf(resource, driven, outEvents, call);
+      call.output = await movedItemOf(actions, call);
       await hooks.run(Layer.usecase, false, call);
       return outputOf(call);
     });
@@ -46,9 +55,7 @@ export const actionUseCaseOf =
 
 /** Moves the item of an action to the next state, and answers it as it is stored now. */
 const movedItemOf = async (
-  resource: Resource,
-  driven: HookedStore,
-  outEvents: OutEvents,
+  { resource, driven, outEvents, isOwnStore }: Actions,
   call: IdCall,
 ): Promise<JsonObject> => {
   const { action, state } = transitionOf(resource, call.operation);
@@ -79,7 +86,7 @@ const movedItemOf = async (
     throw notFoundProblemOf(call.input);
   }
   // With the values of a rule, the store's answer counts, as in Java: a hook after the store may have changed it.
-  return stored === undefined ? update.input : update.output;
+  return stored === undefined && !isOwnStore ? update.input : update.output;
 };
 
 /** The entry of an action under actions, and the property that holds the state. */

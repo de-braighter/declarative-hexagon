@@ -1,0 +1,52 @@
+import type { ReadApplication, Resource } from "@de-braighter/hexagon-core";
+import type { Store } from "@de-braighter/hexagon-flow";
+import type { Code } from "./code.ts";
+
+/** Names a resource of a part: part=path, such as lending.library=/loans. */
+const PART_AND_PATH = /^([^=/]+)=(\/.*)$/;
+
+/** The stores that a program gives, by the name of the part and the path of the resource, "" for the outermost file. */
+export const storesByPartOf = (
+  storesByResource: ReadonlyMap<string, Store> = new Map(),
+): ReadonlyMap<string, ReadonlyMap<string, Store>> => {
+  const storesByPart = new Map<string, Map<string, Store>>();
+  for (const [name, store] of storesByResource) {
+    const [, part = "", path = name] = PART_AND_PATH.exec(name) ?? [];
+    const stores = storesByPart.get(part) ?? new Map<string, Store>();
+    storesByPart.set(part, stores.set(path, store));
+  }
+  return storesByPart;
+};
+
+/** The store that the program gives for a resource, or undefined where the start keeps its items. */
+export const ownStoreOf = (code: Code, part: string, resource: Resource): Store | undefined =>
+  code.storesByPart?.get(part)?.get(resource.path);
+
+/** The resources of a file whose items the start keeps. */
+export const keptResourcesOf = (application: ReadApplication, code: Code): readonly Resource[] =>
+  [...application.declarations.resources.values()].filter(
+    (resource) => ownStoreOf(code, application.name, resource) === undefined,
+  );
+
+/** Whether the start keeps the items of any resource, so that it has to know where. */
+export const keepsItems = (application: ReadApplication, code: Code): boolean =>
+  keptResourcesOf(application, code).length > 0 ||
+  [...application.parts.values()].some((part) => keepsItems(part, code));
+
+/**
+ * What is wrong with the stores that a program gives for the resources of one file. The start keeps a message in the
+ * transaction of its change, which a store of the program has no part in, so such a resource has no messages.
+ */
+export const ownStoreProblemsOf = (application: ReadApplication, code: Code): readonly string[] => {
+  const { resources } = application.declarations;
+  const known = [...resources.keys()].sort().join(", ");
+  return [...(code.storesByPart?.get(application.name)?.keys() ?? [])].flatMap((path) => {
+    const resource = resources.get(path);
+    if (resource === undefined) {
+      return [`stores: there is no resource ${path}, known are [${known}]`];
+    }
+    return resource.send.size + resource.receive.size > 0
+      ? [`${path}: a resource with a store of the program cannot send or receive messages`]
+      : [];
+  });
+};

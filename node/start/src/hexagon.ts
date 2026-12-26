@@ -1,16 +1,18 @@
 import type { Server } from "node:http";
 import type { ApplicationFiles } from "@de-braighter/hexagon-core";
 import { diskFiles } from "@de-braighter/hexagon-files";
+import type { Store } from "@de-braighter/hexagon-flow";
 import { mcpDoorOf } from "@de-braighter/hexagon-mcp";
 import { type Broker, lostTo, processBrokerOf } from "@de-braighter/hexagon-messages";
 import { type Endpoint, endpointOf, type SignIn, startHttpServer } from "@de-braighter/hexagon-rest";
 import { authorityOf, openIdSignInOf, providerOf } from "@de-braighter/hexagon-security";
-import { DatabaseKind, databaseOf } from "@de-braighter/hexagon-sql";
+import { type Database, DatabaseKind, databaseOf } from "@de-braighter/hexagon-sql";
 import { codeOf } from "./code.ts";
 import { type InventedPersons, inventedPersonsOf } from "./invented-persons.ts";
+import { storesByPartOf } from "./own-stores.ts";
 import { drawnOf } from "./page.ts";
 import { rolesByNameOf } from "./persons-file.ts";
-import { servedApplicationOf } from "./weave.ts";
+import { keepsItemsOf, servedApplicationOf } from "./weave.ts";
 
 /** What an application is started from: what the command line and the environment give the start. */
 export interface HexagonOptions {
@@ -27,6 +29,12 @@ export interface HexagonOptions {
   readonly environment?: Readonly<Record<string, string | undefined>>;
   /** The modules of the handwritten code: a file for the outermost weave file, or part=file. */
   readonly code?: readonly string[];
+  /**
+   * The stores of the program itself, by the path of their resource, such as /deployments, or part=path for a resource
+   * of a part. The start keeps nothing of such a resource, and needs no database where every resource has one. Whoever
+   * gives a store closes it.
+   */
+  readonly stores?: ReadonlyMap<string, Store>;
   /** The file of the invented persons, who may sign in by the key of their start. */
   readonly persons?: string;
   /** The folder of another page, served at /ui/ in place of the own one. */
@@ -76,6 +84,24 @@ const inventedPersonsOfFile = (
   return persons;
 };
 
+/** Where nothing is kept, no address is asked for and nothing is said. */
+const NO_DATABASE: Database = { kind: DatabaseKind.memory };
+
+/** The database that the environment names, once the start has told where the data goes. */
+const saidDatabaseOf = (
+  environment: Readonly<Record<string, string | undefined>>,
+  signsIn: boolean,
+  says: (line: string) => void,
+): Database => {
+  const database = databaseOf(environment, signsIn);
+  says(
+    database.kind === DatabaseKind.memory
+      ? "The data lives in memory and is gone when the application ends"
+      : "The data goes to PostgreSQL",
+  );
+  return database;
+};
+
 /**
  * Starts the application of a weave file inside this process, as the command hexagon-start does, so that another
  * program can embed it. Throws what is wrong with the files or the environment, in the words of the start.
@@ -89,16 +115,13 @@ export const hexagonOf = async (options: HexagonOptions): Promise<Hexagon> => {
   const persons = inventedPersonsOfFile(options.persons, ownSignIn, says);
   const signIn = persons?.signIn ?? ownSignIn;
   const drawn = drawnOf(options.page === undefined ? undefined : { files, path: options.page });
-  const database = databaseOf(environment, provider !== undefined);
-  says(
-    database.kind === DatabaseKind.memory
-      ? "The data lives in memory and is gone when the application ends"
-      : "The data goes to PostgreSQL",
-  );
   const doors = options.mcp === true ? [mcpDoorOf()] : [];
-  const code = await codeOf(options.code ?? []);
+  const code = { ...(await codeOf(options.code ?? [])), storesByPart: storesByPartOf(options.stores) };
+  const weaveFile = { files, path: options.weave };
+  const isEveryStoreOwn = code.storesByPart.size > 0 && !keepsItemsOf(weaveFile, code);
+  const database = isEveryStoreOwn ? NO_DATABASE : saidDatabaseOf(environment, provider !== undefined, says);
   const application = await servedApplicationOf(
-    { files, path: options.weave },
+    weaveFile,
     options.broker ?? processBrokerOf(lostTo(says)),
     database,
     says,

@@ -10,17 +10,20 @@ import type { UseCases } from "./use-case-port.ts";
 /**
  * The use cases of a resource over its two driven ports, the store and the events it announces: CRUD and its
  * actions, with the hooks that the weave file names, each a rule or the handwritten code of that name.
+ * @param isOwnStore whether the store is one of the program, which may add values of its own to an item, so that an
+ *   action answers what it has stored. A store of the start adds none
  */
 export const useCasesOf = (
   resource: Resource,
   driven: Store,
   hooksByName = NO_HOOKS_BY_NAME,
   outEvents: OutEvents = NO_OUT_EVENTS,
+  isOwnStore = false,
 ): UseCases => {
   const hooks = hooksOf(resource, hooksByName);
   const store = hookedStoreOf(resource, driven, hooks);
   const crud = crudOf(resource, store, hooks, outEvents);
   return resource.actions.size === 0
     ? crud
-    : { ...crud, act: actionUseCaseOf(resource, store, hooks, outEvents) };
+    : { ...crud, act: actionUseCaseOf({ resource, driven: store, outEvents, isOwnStore }, hooks) };
 };
