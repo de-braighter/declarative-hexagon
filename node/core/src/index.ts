@@ -36,6 +36,7 @@ export {
   valueAt,
 } from "./json.ts";
 export { modelOf } from "./model.ts";
+export { schemaOf } from "./openapi.ts";
 export { type Operation, OperationSet, Operations, operationNamed, segmentOf } from "./operation.ts";
 export { Raised } from "./raised.ts";
 export { rereadOf } from "./reread.ts";
@@ -66,5 +67,14 @@ export {
   withMember,
   writtenOf,
 } from "./written.ts";
-export { MESSAGES, MIGRATIONS, PERSONS, Unreadable, WEAVE, yamlOf, yamlOfText } from "./yaml-file.ts";
+export {
+  MESSAGES,
+  MIGRATIONS,
+  PERSONS,
+  SCENARIOS,
+  Unreadable,
+  WEAVE,
+  yamlOf,
+  yamlOfText,
+} from "./yaml-file.ts";
 export { isDecimal } from "./yaml-scalar.ts";

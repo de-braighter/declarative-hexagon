@@ -8,9 +8,9 @@ import { pathProblemsOf, personProblemsOf } from "./sign-in-problems.ts";
 import { formatRefusalsOf, startProblemsOf } from "./start-problems.ts";
 
 /**
- * Raises the problems of every file of the application, each with its own file, and refuses what this build cannot
- * serve yet, so nobody takes it for the whole. Every file is checked before the first one is built, so a mistake in
- * one leaves no other half started, as in the Java build.
+ * Raises the problems of every file of the application and of the place where it runs, and refuses what this build
+ * cannot serve yet. Every file is checked before the first one is built, so a mistake in one leaves no other half
+ * started, as in the Java build.
  * @param signInPaths the paths of the application's sign-in, or undefined where it has none
  * @param doorPaths the paths of the other doors of the application, such as the one for agents
  */
@@ -21,16 +21,40 @@ export const checkApplication = (
   drawn: Drawn,
   doorPaths: readonly string[] = [],
 ): PageFiles["files"] => {
-  raise(application.file, choiceProblemsOf(application));
-  checkRunnable(application);
-  checkFile(application, code, drawn);
-  const { files, problems } = pagesOfWhole(application, drawn);
-  raise(application.file, problems);
+  const files = checkedPagesOf(application, code, drawn);
   raise(application.file, [
     ...personProblemsOf(application, signInPaths !== undefined),
     ...pathProblemsOf(application, signInPaths, [...files.keys()], doorPaths),
   ]);
   checkPersonsOfParts(application, signInPaths !== undefined);
+  checkServed(application, code);
+  return files;
+};
+
+/**
+ * The problems of the files alone, whoever will run them: whether somebody can sign in, and at which paths, belongs
+ * to the place where the application runs, so nothing is said of it, as in Java's check.
+ */
+export const checkFiles = (application: ReadApplication, code: Code, drawn: Drawn): void => {
+  checkedPagesOf(application, code, drawn);
+  checkServed(application, code);
+};
+
+/**
+ * Raises the problems of every file of the application, each with its own file.
+ * @returns the files of the pages of the whole application
+ */
+const checkedPagesOf = (application: ReadApplication, code: Code, drawn: Drawn): PageFiles["files"] => {
+  raise(application.file, choiceProblemsOf(application));
+  checkRunnable(application);
+  checkFile(application, code, drawn);
+  const { files, problems } = pagesOfWhole(application, drawn);
+  raise(application.file, problems);
+  return files;
+};
+
+/** Refuses what this build cannot serve yet, so nobody takes it for the whole, and code of a part that is not there. */
+const checkServed = (application: ReadApplication, code: Code): void => {
   const refusals = refusalsOfTree(application);
   if (refusals.length > 0) {
     throw new Error(
@@ -39,7 +63,6 @@ export const checkApplication = (
   }
   // The Java build is given its code by a function of the part's name, so it has no such problem to come first.
   checkCodeOfParts(application, code);
-  return files;
 };
 
 /** Raises the problems, if there are any, as the problems of the file. */

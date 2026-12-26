@@ -27,8 +27,8 @@ const HIGHEST_PORT = 65_535;
 
 const DIGITS = /^\d+$/;
 
-const USAGE =
-  "Usage: hexagon-start --weave <weave.yaml> [--port <number>] [--broker memory|stdio] [--code [<part>=]<module>]... [--persons <persons.yaml>] [--mcp] [--page <folder>]";
+export const USAGE =
+  "Usage: hexagon-start --weave <weave.yaml> [--port <number>] [--broker memory|stdio] [--code [<part>=]<module>]... [--persons <persons.yaml>] [--mcp] [--page <folder>],\nor hexagon-start --weave <weave.yaml> --check|--scenarios <scenarios.yaml> [--code [<part>=]<module>]...";
 
 /**
  * The arguments of the command line, or the text that tells the person what is wrong with them.
@@ -93,7 +93,11 @@ const argumentsOfValues = (
 const repeatsAnEarlierPart = (module: Module, position: number, modules: readonly Module[]): boolean =>
   modules.slice(0, position).some((earlier) => earlier.part === module.part);
 
-const withCode = (startArguments: StartArguments, code: readonly string[]): StartArguments | string => {
+const withCode = (startArguments: StartArguments, code: readonly string[]): StartArguments | string =>
+  codeProblemOf(code) ?? { ...startArguments, code };
+
+/** What is wrong with the modules of the handwritten code, or undefined. */
+export const codeProblemOf = (code: readonly string[]): string | undefined => {
   const modules = code.map(moduleOf);
   const missing = modules.find((module) => !existsSync(module.file) || !statSync(module.file).isFile());
   if (missing !== undefined) {
@@ -104,7 +108,7 @@ const withCode = (startArguments: StartArguments, code: readonly string[]): Star
     const whose = twice.part === "" ? "the weave file" : `the part ${twice.part}`;
     return `The code of ${whose} is given twice.\n${USAGE}`;
   }
-  return { ...startArguments, code };
+  return undefined;
 };
 
 const withPersons = (

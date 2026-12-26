@@ -1,5 +1,6 @@
 import {
   applicationOf,
+  type Description,
   describeApplication,
   type ReadApplication,
   raiseClaims,
@@ -16,7 +17,7 @@ import {
 import { compileRules } from "@de-braighter/hexagon-rules";
 import type { Database } from "@de-braighter/hexagon-sql";
 import { type Drawn, ownPage, type PageFile } from "@de-braighter/hexagon-ui";
-import { checkApplication } from "./checked-application.ts";
+import { checkApplication, checkFiles } from "./checked-application.ts";
 import { type Code, NO_CODE } from "./code.ts";
 import { type BuildInputs, servedPlaceOf } from "./served-place.ts";
 import { type Stores, storesOf } from "./stores.ts";
@@ -32,6 +33,8 @@ export interface ServedApplication extends ServedPlace {
   readonly filesByPath: ReadonlyMap<string, ServedFile>;
   /** The other ways in, such as the one of agents. */
   readonly doors: readonly Door[];
+  /** Whether the application is made of others. */
+  readonly isComposed: boolean;
   close(): Promise<void>;
 }
 
@@ -49,12 +52,7 @@ export const servedApplicationOf = async (
   drawn: Drawn = ownPage(),
   doors: readonly Door[] = [],
 ): Promise<ServedApplication> => {
-  const application = applicationOf(weaveFile, "", [], compileRules);
-  raiseClaims(application, weaveFile);
-  // As in Java, the description judges the files only once each of them reads without a problem of its own.
-  const description = isSound(application)
-    ? describeApplication(application, weaveFile, compileRules)
-    : undefined;
+  const { application, description } = readApplicationOf(weaveFile);
   const doorPaths = doors.flatMap((door) => [...door.paths]);
   const pageFiles = checkApplication(application, code, signIn?.paths, drawn, doorPaths);
   const stores = await storesOf(weaveFile, application, database, says);
@@ -66,9 +64,29 @@ export const servedApplicationOf = async (
     hiddenCalls,
     filesByPath,
     doors,
+    isComposed: application.parts.size > 0,
     ...(signIn === undefined ? {} : { signIn }),
     close: stores.close,
   };
+};
+
+/** Finds the mistakes of a weave file and of the files it is made of, without a store, a port or a message. */
+export const checkWeaveFile = (weaveFile: string, code: Code = NO_CODE): void => {
+  checkFiles(readApplicationOf(weaveFile).application, code, ownPage());
+};
+
+interface DescribedApplication {
+  readonly application: ReadApplication;
+  readonly description?: Description;
+}
+
+const readApplicationOf = (weaveFile: string): DescribedApplication => {
+  const application = applicationOf(weaveFile, "", [], compileRules);
+  raiseClaims(application, weaveFile);
+  // As in Java, the description judges the files only once each of them reads without a problem of its own.
+  return isSound(application)
+    ? { application, description: describeApplication(application, weaveFile, compileRules) }
+    : { application };
 };
 
 /** Whatever stops the build after the stores are open closes them, as the Java build closes every storage. */
