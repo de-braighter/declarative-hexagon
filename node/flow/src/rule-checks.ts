@@ -51,7 +51,7 @@ export const ruleCheckOf =
       throw new Error(`The stored facts needed by rule '${binding.name}' were not supplied`);
     }
     const stored = write.stored === undefined ? {} : { stored: write.stored.item };
-    const outputs = decidedOf(binding, { proposed: write.input, ...stored });
+    const outputs = outputsOf(binding, { proposed: write.input, ...stored });
     if (binding.usesStored || managedOutputsOf(resource).size > 0) {
       approve(write, binding, outputs);
     }
@@ -66,13 +66,13 @@ export const judgeAction = (resource: Resource, call: IdCall, stored: JsonObject
       isRuleOfAction(resource, key) &&
       hookPointOf(key)?.operation.name === call.operation.name
     ) {
-      decidedOf(binding, { stored, ...(call.arguments === undefined ? {} : { input: call.arguments }) });
+      outputsOf(binding, { stored, ...(call.arguments === undefined ? {} : { input: call.arguments }) });
     }
   }
 };
 
 /** What a rule decides: its outputs. A no ends the call with 422 and names each property it is about, as in Java. */
-const decidedOf = (binding: RuleBinding, facts: RuleFacts): JsonObject => {
+const outputsOf = (binding: RuleBinding, facts: RuleFacts): JsonObject => {
   try {
     return binding.valuesOf(facts);
   } catch (failure) {

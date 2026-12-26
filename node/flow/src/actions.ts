@@ -60,7 +60,8 @@ export const actionUseCaseOf =
     if (update.output === undefined) {
       throw notFoundProblemOf(call.input);
     }
-    call.output = update.input;
+    // With the values of a rule, the store's answer counts, as in Java: a hook after the store may have changed it.
+    call.output = stored === undefined ? update.input : update.output;
     await hooks.run(Layer.usecase, false, call);
   };
 

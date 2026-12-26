@@ -14,16 +14,19 @@ import { servedApplicationOf } from "../src/weave.ts";
 const MANAGED = fileURLToPath(new URL("../../../conformance/http/fixtures/managed/", import.meta.url));
 const RULES_OF_NOTES = "      usecase.beforeCreate: doubled\n";
 
+const doNothing: Hook = () => undefined;
+
 /** The notes of the shared fixture with the hook `meddle` before each write of the store. */
-const endpointWith = async (meddle: Hook): Promise<Endpoint> => {
+const endpointWith = async (meddle: Hook, afterUpdate: Hook = doNothing): Promise<Endpoint> => {
   const folder = mkdtempSync(join(tmpdir(), "managed-"));
   for (const name of ["openapi.yaml", "rules.yaml"]) {
     writeFileSync(join(folder, name), readFileSync(join(MANAGED, name), "utf8"));
   }
   const weave = readFileSync(join(MANAGED, "weave.yaml"), "utf8");
-  const hooks = "      driven.beforeCreate: meddle\n      driven.beforeUpdate: meddle\n";
+  const hooks =
+    "      driven.beforeCreate: meddle\n      driven.beforeUpdate: meddle\n      driven.afterUpdate: afterUpdate\n";
   writeFileSync(join(folder, "weave.yaml"), weave.replace(RULES_OF_NOTES, RULES_OF_NOTES + hooks));
-  const code = { hooksByName: new Map([["meddle", meddle]]), hooksByPart: new Map() };
+  const code = { hooksByName: new Map(Object.entries({ meddle, afterUpdate })), hooksByPart: new Map() };
   const served = await servedApplicationOf(
     join(folder, "weave.yaml"),
     memoryBrokerOf(),
@@ -73,6 +76,15 @@ describe("the values that a rule gives", () => {
     changed = { amount: 7 };
     const updated = await send(endpoint, "PUT", path, NOTE);
     assert.deepEqual([updated.status, JSON.parse(updated.text).amount], [HttpStatus.ok, 7]);
+  });
+
+  it("are answered by an action as the hooks after the store leave them", async () => {
+    const endpoint = await endpointWith(doNothing, (call) => {
+      call.output = { ...(call.output as JsonObject), title: "From the hook" };
+    });
+    const { id } = JSON.parse((await send(endpoint, "POST", "/notes", NOTE)).text);
+    const closed = await send(endpoint, "POST", `/notes/${id}/close`);
+    assert.equal(JSON.parse(closed.text).title, "From the hook");
   });
 
   it("are not written on an item that another call has changed in between", async () => {
