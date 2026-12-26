@@ -20,4 +20,12 @@ public interface Messaging {
       Resource resource, Map<String, Channels.Channel> contract, Map<Operation<?, ?>, String> channels) {
     return call -> {};
   }
+
+  /**
+   * Returns the use cases of a resource that sends, as the driving adapters and the received messages call them, so
+   * that a change and its message can be stored together. The same use cases by default.
+   */
+  default Part around(Resource resource, Part useCases) {
+    return useCases;
+  }
 }

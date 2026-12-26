@@ -29,6 +29,7 @@ final class FileStorage implements Storage {
   private final Path name;
   private final Function<Path, DataSource> open;
   private final Consumer<String> says;
+  private final Runnable end;
   /** Held as long as the application runs, also in the moment when one file takes the place of the other. */
   private FileChannel lock;
   /** The changed copy, until it takes the place of the file. */
@@ -39,11 +40,13 @@ final class FileStorage implements Storage {
   /**
    * @param name the file without the ending that H2 gives it
    * @param open opens the file with such a name
+   * @param end what has to happen before the file closes
    */
-  FileStorage(Path name, Function<Path, DataSource> open, Consumer<String> says) {
+  FileStorage(Path name, Function<Path, DataSource> open, Consumer<String> says, Runnable end) {
     this.name = name;
     this.open = open;
     this.says = says;
+    this.end = end;
   }
 
   @Override
@@ -139,6 +142,7 @@ final class FileStorage implements Storage {
   @Override
   public void close() {
     if (lock == null) return;
+    end.run();
     try (FileChannel ending = lock) {
       lock = null;
       if (changed != null) changed.close();

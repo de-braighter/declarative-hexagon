@@ -80,7 +80,7 @@ public class OwnTables implements Storage {
   public boolean settled(Path migrations, List<Resource> resources) {
     try (Connection connection = dataSource.getConnection()) {
       Sql sql = Sql.on(connection);
-      if (!Made.exists(sql)) return false;
+      if (!Made.exists(sql) || !MessageTables.exist(sql)) return false;
       Made recorded = Made.read(sql);
       List<Migrations.Entry> entries = new Migrations(migrations).entries();
       return Change.settled(recorded, entries, resources) || Visit.isSettled(sql, recorded, entries, resources);

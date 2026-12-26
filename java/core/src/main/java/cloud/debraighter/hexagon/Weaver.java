@@ -785,6 +785,7 @@ public final class Weaver {
       Part useCases = ownUseCases || resource.actions().isEmpty() ? checked.useCase().apply(resource, store)
           : checked.useCase() != null ? new UseCases(resource, checked.useCase().apply(resource, store), actions)
           : actions;
+      if (!resource.send().isEmpty()) useCases = registry.messaging.around(resource.on(inside), useCases);
       if (!resource.receive().isEmpty()) {
         registry.messaging.receive(resource.on(inside), channels(), useCases);
       }

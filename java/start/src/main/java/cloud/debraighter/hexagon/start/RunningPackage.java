@@ -5,7 +5,7 @@ import cloud.debraighter.hexagon.Registry;
 import cloud.debraighter.hexagon.Weaver;
 import cloud.debraighter.hexagon.mcp.McpDoor;
 import cloud.debraighter.hexagon.messages.Broker;
-import cloud.debraighter.hexagon.messages.InMemoryBroker;
+import cloud.debraighter.hexagon.messages.ProcessBroker;
 import cloud.debraighter.hexagon.rest.Server;
 import cloud.debraighter.hexagon.security.OpenIdSignIn;
 import cloud.debraighter.hexagon.security.Provider;
@@ -80,7 +80,7 @@ final class RunningPackage {
   /** Finds the mistakes of the files before anything has started. What goes wrong later, another try may cure. */
   private static void check(PackageFolder found, List<Aspect> more) throws WrongPackage {
     try {
-      Weaver.check(found.weave(), registries(Database.named("check"), new InMemoryBroker(), more, opened -> {}, said -> {}));
+      Weaver.check(found.weave(), registries(Database.named("check"), new ProcessBroker(said -> {}), more, opened -> {}, said -> {}));
     } catch (IOException | IllegalArgumentException e) {
       throw new WrongPackage(e.getMessage());
     }
@@ -90,7 +90,7 @@ final class RunningPackage {
     Database database = Database.of(settings.start(), Provider.of(settings.start()) != null);
     log.info(database.lasts() ? "The data goes to " + database : "The data lives in memory and is gone when the application ends");
     Weaver.Application application = Weaver.application(found.weave(),
-        registries(database, new InMemoryBroker(), more, tables::add, log::info));
+        registries(database, new ProcessBroker(log::info), more, tables::add, log::info));
     try {
       return new Server(place(settings.port()), application,
           settings.publicAddress() == null ? null : URI.create(settings.publicAddress()));

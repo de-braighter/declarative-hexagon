@@ -14,6 +14,8 @@ import cloud.debraighter.hexagon.mcp.McpDoor;
 import cloud.debraighter.hexagon.messages.Broker;
 import cloud.debraighter.hexagon.messages.InMemoryBroker;
 import cloud.debraighter.hexagon.messages.MessageDelegate;
+import cloud.debraighter.hexagon.messages.Post;
+import cloud.debraighter.hexagon.messages.ProcessBroker;
 import cloud.debraighter.hexagon.rest.RestDelegate;
 import cloud.debraighter.hexagon.rest.Server;
 import cloud.debraighter.hexagon.security.OpenIdSignIn;
@@ -26,6 +28,7 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.concurrent.atomic.AtomicReference;
 import java.util.function.Consumer;
 import java.util.function.Function;
 import org.h2.jdbcx.JdbcDataSource;
@@ -74,7 +77,7 @@ public final class Start {
     System.out.println(database.lasts() ? "The data goes to " + database
         : "The data lives in memory and is gone when the application ends");
     int port = rest.isEmpty() ? 8080 : Integer.parseInt(rest.getFirst());
-    Server server = start(Path.of(args[0]), port, database, new InMemoryBroker(), signIn, more);
+    Server server = start(Path.of(args[0]), port, database, new ProcessBroker(System.err::println), signIn, more);
     System.out.println("Listening on " + server.uri() + (signIn instanceof InventedPersons persons ? persons.start() : ""));
     if (agents) {
       System.out.println("Agents find their tools at " + (provider == null ? server.uri() : provider.address()) + McpDoor.PATH + (signIn instanceof InventedPersons persons
@@ -128,8 +131,8 @@ public final class Start {
    * @param says hears what is worth knowing about the data
    */
   static Function<String, Registry> registries(Database database, Broker broker, Consumer<OwnTables> opened, Consumer<String> says) {
-    return part -> part.isEmpty() ? part(database, broker, opened, says).with(UiPages.aspect())
-        : part(database.part(part), broker, opened, says);
+    return part -> part.isEmpty() ? part(part, database, broker, opened, says).with(UiPages.aspect())
+        : part(part, database.part(part), broker, opened, says);
   }
 
   /**
@@ -232,12 +235,17 @@ public final class Start {
   }
 
   private static Registry part(Database database, Broker broker) {
-    return part(database, broker, tables -> {}, System.out::println);
+    return part("", database, broker, tables -> {}, System.out::println);
   }
 
-  private static Registry part(Database database, Broker broker, Consumer<OwnTables> opened, Consumer<String> says) {
+  private static Registry part(String part, Database database, Broker broker, Consumer<OwnTables> opened, Consumer<String> says) {
+    AtomicReference<Post> post = new AtomicReference<>();
+    Aspect data = database.aspect(says, opened, postbox -> {
+      post.set(new Post(postbox, broker, says));
+      return post.get()::stop;
+    });
+    Aspect messages = post.get() == null ? MessageDelegate.aspect(broker) : MessageDelegate.aspect(part, post.get());
     return new Registry(
-        RestDelegate.aspect(), MessageDelegate.aspect(broker), CrudDelegate.aspect(), ApprovalDelegate.aspect(),
-        database.aspect(says, opened), new DeclaredDocuments().aspect());
+        RestDelegate.aspect(), messages, CrudDelegate.aspect(), ApprovalDelegate.aspect(), data, new DeclaredDocuments().aspect());
   }
 }

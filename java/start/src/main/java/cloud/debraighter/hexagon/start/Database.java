@@ -1,8 +1,11 @@
 package cloud.debraighter.hexagon.start;
 
 import cloud.debraighter.hexagon.Aspect;
+import cloud.debraighter.hexagon.messages.Postbox;
 import cloud.debraighter.hexagon.sql.OwnTables;
+import cloud.debraighter.hexagon.sql.SqlPostbox;
 import cloud.debraighter.hexagon.sql.SqlStoreDelegate;
+import cloud.debraighter.hexagon.sql.Transactions;
 import com.zaxxer.hikari.HikariDataSource;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Path;
@@ -172,8 +175,21 @@ public record Database(String address, String user, String password, String part
     return aspect(says, tables -> {});
   }
 
-  /** @param opened hears of the tables on a database server, which somebody may change while the application runs */
+  /** Where the messages of a part go that its database keeps, and what ends that before the database closes. */
+  @FunctionalInterface
+  interface Keeper {
+    Runnable keep(Postbox postbox);
+  }
+
   Aspect aspect(Consumer<String> says, Consumer<OwnTables> opened) {
+    return aspect(says, opened, postbox -> () -> {});
+  }
+
+  /**
+   * @param opened hears of the tables on a database server, which somebody may change while the application runs
+   * @param keeper gets the postbox where the data outlives the process
+   */
+  Aspect aspect(Consumer<String> says, Consumer<OwnTables> opened, Keeper keeper) {
     if (address.startsWith(POSTGRESQL)) {
       DataSource server = postgresql();
       // The first call opens the pool, so an application that keeps nothing itself needs no connection.
@@ -192,9 +208,12 @@ public record Database(String address, String user, String password, String part
           return super.getConnection();
         }
       };
+      Transactions connections = new Transactions(pool);
+      Runnable end = keeper.keep(new SqlPostbox(connections));
       OwnTables tables = new OwnTables(server, says) {
         @Override
         public void close() {
+          end.run();
           pool.close();
           super.close();
         }
@@ -208,15 +227,17 @@ public record Database(String address, String user, String password, String part
           return tables.join(server.getConnection());
         }
       });
-      return SqlStoreDelegate.aspect(pool, tables);
+      return SqlStoreDelegate.aspect(connections, tables);
     }
     if (!lasts()) {
       DataSource memory = h2(address + KEEP_OPEN);
       return SqlStoreDelegate.aspect(memory, new OwnTables(memory, says));
     }
     Path name = file(address.substring(FILE.length()));
-    return SqlStoreDelegate.aspect(h2(FILE + name + WRITE_AT_ONCE + KEEP_OPEN),
-        new FileStorage(name, path -> h2(FILE + path + WRITE_AT_ONCE + CLOSE_WITH_CONNECTION), says));
+    Transactions connections = new Transactions(h2(FILE + name + WRITE_AT_ONCE + KEEP_OPEN));
+    Runnable end = keeper.keep(new SqlPostbox(connections));
+    return SqlStoreDelegate.aspect(connections,
+        new FileStorage(name, path -> h2(FILE + path + WRITE_AT_ONCE + CLOSE_WITH_CONNECTION), says, end));
   }
 
   private DataSource h2(String address) {
