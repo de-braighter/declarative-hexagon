@@ -1,28 +1,30 @@
 import { EVERYBODY, type ReadApplication, type Resource } from "@de-braighter/hexagon-core";
 import { isAtOrBelow } from "@de-braighter/hexagon-rest";
+import { httpPathsOf, pathsBesideOf, placesOf } from "./paths.ts";
+
+/** An operation for a person in a file of an application that knows nobody, in Java's words. */
+export const personProblemsOf = (application: ReadApplication, hasSignIn: boolean): readonly string[] =>
+  hasSignIn ? [] : [...application.declarations.resources.values()].flatMap(nobodyProblemsOf);
 
 /**
- * What only the place where an application runs can get wrong, in Java's words and order: an operation for a person
- * where the file knows nobody, a path of the sign-in that a page or a resource takes, and a part whose place takes a
- * path that the application serves itself, a page or one of the sign-in. A part has no sign-in or pages of its own,
- * as in Java.
- * @param signInPaths the paths of the sign-in of the whole application, or undefined for a part or without one
- * @param pagePaths the paths of the files of the pages of the whole application
- * @param doorPaths the paths of the other doors of the whole application, judged before the sign-in's, as in Java
+ * What stands beside the whole application answers before a resource or a part does, so it needs paths of its own:
+ * a path of a door or of the sign-in that a page or a resource takes, and a part whose place takes a path that the
+ * application serves itself, in Java's words and order.
+ * @param signInPaths the paths of the sign-in, or undefined without one
+ * @param pagePaths the paths of the files of the pages
+ * @param doorPaths the paths of the other doors, judged before the sign-in's, as in Java
  */
-export const fitProblemsOf = (
+export const pathProblemsOf = (
   application: ReadApplication,
   signInPaths: ReadonlySet<string> | undefined,
   pagePaths: readonly string[],
   doorPaths: readonly string[] = [],
 ): readonly string[] => {
-  const resources = [...application.declarations.resources.values()];
-  const nobody = signInPaths === undefined ? resources.flatMap(nobodyProblemsOf) : [];
+  const resourcePaths = [...httpPathsOf(application.declarations), ...pathsBesideOf(application)];
   // Java's set of the paths has no order of its own, so both builds name them sorted.
   const paths = [...(signInPaths ?? [])].sort();
   const isTaken = (path: string): boolean =>
-    pagePaths.includes(path) ||
-    resources.some((resource) => resource.http && isAtOrBelow(path, resource.path));
+    pagePaths.includes(path) || resourcePaths.some((resourcePath) => isAtOrBelow(path, resourcePath));
   const doors = [...doorPaths].sort();
   const takenByDoors = doors
     .filter(isTaken)
@@ -33,7 +35,7 @@ export const fitProblemsOf = (
     beside
       .filter((path) => isAtOrBelow(path, place))
       .map((path) => `${place}: the application serves ${path} itself, so no part can have this place`);
-  return [...nobody, ...takenByDoors, ...taken, ...placesOf(application).flatMap(placedAt)];
+  return [...takenByDoors, ...taken, ...placesOf(application).flatMap(placedAt)];
 };
 
 const nobodyProblemsOf = (resource: Resource): readonly string[] => {
@@ -47,14 +49,3 @@ const nobodyProblemsOf = (resource: Resource): readonly string[] => {
         `${resource.path}: the contract asks for a person, but the application has no sign-in, see [${closed.join(", ")}]`,
       ];
 };
-
-/** Where the parts stand, sorted; the parts of a part without a place of its own stand beside it, as in Java. */
-const placesOf = (application: ReadApplication): readonly string[] =>
-  [
-    ...new Set(
-      [...application.parts].flatMap(([name, part]) => {
-        const at = application.declarations.parts.get(name)?.at;
-        return at === undefined ? placesOf(part) : [at];
-      }),
-    ),
-  ].sort();

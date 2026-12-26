@@ -190,7 +190,7 @@ public final class Start {
   /** Runs scenarios, each against an empty application in memory, and says what came of them. */
   static boolean scenarios(Path file, Path weaveFile) {
     try {
-      List<Scenarios.Result> results = Scenarios.read(file).run(weaveFile, name -> registry(name, new InMemoryBroker()));
+      List<Scenarios.Result> results = Scenarios.read(file).runParts(weaveFile, name -> registries(name, new InMemoryBroker()));
       for (Scenarios.Result result : results) {
         System.out.println(result.failure() == null ? "ok      " + result.scenario()
             : "FAILED  " + result.scenario() + ": " + result.failure());
@@ -215,7 +215,7 @@ public final class Start {
     return part(database, broker).with(UiPages.aspect());
   }
 
-  /** The same without pages, for an application that is a part of another one. */
+  /** The same without pages, for an application that is a part of another one: the pages of the whole show it too. */
   public static Registry part(String database, Broker broker) {
     return part(Database.named(database), broker);
   }

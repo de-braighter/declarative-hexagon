@@ -93,6 +93,19 @@ class McpTest extends McpSuite {
     assertEquals(List.of(), results.stream().filter(result -> result.failure() != null).toList());
   }
 
+  /** An agent hears who it acts for in a part too, and finds its tools by their whole path. */
+  @ParameterizedTest
+  @ValueSource(strings = {"", "/office"})
+  void aPartKeepsItsPromisesToAnAgent(String at) throws IOException {
+    Path expenses = EXAMPLES.resolve("expenses");
+    List<Scenarios.Result> results = Scenarios.read(Wrapped.scenarios(expenses, at)).runParts(
+        Wrapped.file(expenses.resolve("weave.yaml"), at), name -> {
+          var plain = Start.registries(name, new InMemoryBroker());
+          return part -> part.isEmpty() ? plain.apply(part).with(McpDoor.aspect()) : plain.apply(part);
+        }, new ToolVisit());
+    assertEquals(List.of(), results.stream().filter(result -> result.failure() != null).toList());
+  }
+
   private static ObjectNode object() {
     return Mcp.JSON.createObjectNode();
   }

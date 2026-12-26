@@ -47,6 +47,19 @@ class PageScenariosTest {
     run(EXAMPLES.resolve(example + "/scenarios.yaml"), example);
   }
 
+  /** A part has the page of the whole application, also where its paths have a place before them. */
+  @ParameterizedTest
+  @ValueSource(strings = {"", "/office"})
+  void aPartKeepsItsPromisesOnThePage(String at) throws IOException {
+    Path expenses = EXAMPLES.resolve("expenses");
+    Aspect page = page();
+    List<Scenarios.Result> results = Scenarios.read(Wrapped.scenarios(expenses, at)).runParts(
+        Wrapped.file(expenses.resolve("weave.yaml"), at), name -> part -> part.isEmpty()
+            ? Start.part(name, new InMemoryBroker()).with(page) : Start.part(name + part, new InMemoryBroker()),
+        new PageVisit(browser));
+    assertEquals(List.of(), results.stream().filter(result -> result.failure() != null).toList());
+  }
+
   /** Two people have the same task open. */
   @Test
   void whoSeesSomethingOutOfDateIsOfferedTheLatestState(@TempDir Path directory) throws IOException {
@@ -166,13 +179,17 @@ class PageScenariosTest {
     assertTrue(results.getLast().failure() != null, "the refusal is about another field");
   }
 
+  private static Aspect page() throws IOException {
+    String folder = System.getenv("PAGE");
+    return folder == null ? UiPages.aspect() : UiPages.aspect(Path.of(folder));
+  }
+
   private static void run(Path scenarios, String example) throws IOException {
     assertEquals(List.of(), results(scenarios, example).stream().filter(result -> result.failure() != null).toList());
   }
 
   private static List<Scenarios.Result> results(Path scenarios, String example) throws IOException {
-    String folder = System.getenv("PAGE");
-    Aspect page = folder == null ? UiPages.aspect() : UiPages.aspect(Path.of(folder));
+    Aspect page = page();
     return Scenarios.read(scenarios).run(
         EXAMPLES.resolve(example + "/weave.yaml"), name -> Library.code(Start.registry(name, new InMemoryBroker())).with(page), new PageVisit(browser));
   }

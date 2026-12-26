@@ -1,0 +1,47 @@
+[ {
+  "status" : 200,
+  "headers" : {
+    "Content-Type" : "application/json",
+    "Cache-Control" : "no-cache",
+    "Content-Security-Policy" : "default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; font-src 'self'; connect-src 'self'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'"
+  },
+  "body" : "{\"title\":\"Office\",\"language\":\"en-GB\",\"words\":{\"Save\":\"Keep\"},\"pages\":[{\"path\":\"/office/policies\",\"title\":\"House rules\",\"item\":\"House rule\",\"state\":null,\"operations\":[\"list\",\"create\",\"read\"],\"versioned\":false,\"fields\":[{\"name\":\"title\",\"schema\":{\"type\":\"string\",\"minLength\":1},\"label\":\"Title\",\"required\":true,\"readOnly\":false}],\"list\":[\"title\"],\"search\":[],\"actions\":[],\"parts\":[\"policy-seal\"]}],\"start\":{\"title\":\"Overview\",\"show\":[{\"list\":\"/office/policies\",\"label\":\"All policies\",\"where\":{}}]},\"texts\":[{\"path\":\"/office/help\",\"title\":\"Help\",\"text\":\"# Help\\n\\nAsk a lead.\\n\"}],\"look\":{\"style\":\"own/look.css\"},\"parts\":[{\"name\":\"policy-seal\",\"script\":\"own/seal.js\"}]}"
+}, {
+  "status" : 200,
+  "headers" : {
+    "Content-Type" : "application/json",
+    "Cache-Control" : "no-store"
+  },
+  "body" : "{\"name\":null,\"signIn\":true,\"may\":{\"/office/policies\":{\"operations\":[\"list\",\"read\"],\"actions\":[]}}}"
+}, {
+  "status" : 200,
+  "headers" : {
+    "Content-Type" : "application/json"
+  },
+  "body" : "[]"
+}, {
+  "status" : 401,
+  "headers" : {
+    "Content-Type" : "application/problem+json",
+    "WWW-Authenticate" : "Session"
+  },
+  "body" : "{\"status\":401,\"detail\":\"Sign in first\"}"
+}, {
+  "status" : 404,
+  "headers" : {
+    "Content-Type" : "application/problem+json"
+  },
+  "body" : "{\"status\":404,\"detail\":\"No resource at /policies\"}"
+}, {
+  "status" : 404,
+  "headers" : {
+    "Content-Type" : "application/problem+json"
+  },
+  "body" : "{\"status\":404,\"detail\":\"No resource at /office/ui/app.json\"}"
+}, {
+  "status" : 404,
+  "headers" : {
+    "Content-Type" : "application/problem+json"
+  },
+  "body" : "{\"status\":404,\"detail\":\"No resource at /office/sign-in\"}"
+} ]

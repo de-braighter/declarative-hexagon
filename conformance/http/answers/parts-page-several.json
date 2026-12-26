@@ -1,0 +1,45 @@
+[ {
+  "status" : 200,
+  "headers" : {
+    "Content-Type" : "application/json",
+    "Cache-Control" : "no-cache",
+    "Content-Security-Policy" : "default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; font-src 'self'; connect-src 'self'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'"
+  },
+  "body" : "{\"title\":\"Everything\",\"words\":{\"Save\":\"Store\"},\"pages\":[{\"path\":\"/notes\",\"title\":\"Notes\",\"item\":\"Note\",\"state\":null,\"operations\":[\"list\",\"create\",\"read\",\"update\",\"delete\"],\"versioned\":false,\"fields\":[{\"name\":\"title\",\"schema\":{\"type\":\"string\",\"minLength\":1},\"label\":\"Title\",\"required\":true,\"readOnly\":false},{\"name\":\"rank\",\"schema\":{\"type\":\"integer\"},\"label\":\"Rank\",\"required\":false,\"readOnly\":false},{\"name\":\"price\",\"schema\":{\"type\":\"number\"},\"label\":\"Price\",\"required\":false,\"readOnly\":false},{\"name\":\"done\",\"schema\":{\"type\":\"boolean\"},\"label\":\"Done\",\"required\":false,\"readOnly\":false},{\"name\":\"tag\",\"schema\":{\"type\":\"string\"},\"label\":\"Tag\",\"required\":false,\"readOnly\":false},{\"name\":\"made\",\"schema\":{\"type\":\"string\",\"format\":\"date\"},\"label\":\"Made\",\"required\":false,\"readOnly\":false}],\"list\":[\"title\",\"rank\",\"price\",\"done\",\"tag\",\"made\"],\"search\":[{\"name\":\"q\",\"schema\":{\"type\":\"string\"},\"label\":\"Search\",\"required\":false},{\"name\":\"sort\",\"schema\":{\"type\":\"string\",\"enum\":[\"title\",\"-title\",\"rank\",\"-rank\",\"price\",\"-price\",\"done\",\"-done\"]},\"label\":\"Sort by\",\"required\":false},{\"name\":\"rank\",\"schema\":{\"type\":\"integer\"},\"label\":\"Rank\",\"required\":false},{\"name\":\"price\",\"schema\":{\"type\":\"number\"},\"label\":\"Price\",\"required\":false},{\"name\":\"done\",\"schema\":{\"type\":\"boolean\"},\"label\":\"Done\",\"required\":false},{\"name\":\"tag\",\"schema\":{\"type\":\"string\"},\"label\":\"Tag\",\"required\":false}],\"limit\":20,\"actions\":[]},{\"path\":\"/office/policies\",\"title\":\"House rules\",\"item\":\"House rule\",\"state\":null,\"operations\":[\"list\",\"create\",\"read\"],\"versioned\":false,\"fields\":[{\"name\":\"title\",\"schema\":{\"type\":\"string\",\"minLength\":1},\"label\":\"Title\",\"required\":true,\"readOnly\":false}],\"list\":[\"title\"],\"search\":[],\"actions\":[],\"parts\":[\"policy-seal\"]},{\"path\":\"/home/policies\",\"title\":\"Policies\",\"item\":\"Policy\",\"state\":null,\"operations\":[\"list\",\"create\",\"read\"],\"versioned\":false,\"fields\":[{\"name\":\"title\",\"schema\":{\"type\":\"string\",\"minLength\":1},\"label\":\"Title\",\"required\":true,\"readOnly\":false}],\"list\":[\"title\"],\"search\":[],\"actions\":[],\"parts\":[\"policy-seal\"]}],\"texts\":[{\"path\":\"/office/help\",\"title\":\"Help\",\"text\":\"# Help\\n\\nAsk a lead.\\n\"}],\"parts\":[{\"name\":\"policy-seal\",\"script\":\"own-office/seal.js\"}]}"
+}, {
+  "status" : 200,
+  "headers" : {
+    "Content-Type" : "application/json",
+    "Cache-Control" : "no-store"
+  },
+  "body" : "{\"name\":null,\"signIn\":true,\"may\":{\"/home/policies\":{\"operations\":[\"list\",\"read\"],\"actions\":[]},\"/notes\":{\"operations\":[\"list\",\"create\",\"read\",\"update\",\"delete\"],\"actions\":[]},\"/office/policies\":{\"operations\":[\"list\",\"read\"],\"actions\":[]}}}"
+}, {
+  "status" : 200,
+  "headers" : {
+    "Cache-Control" : "no-cache",
+    "Content-Security-Policy" : "default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; font-src 'self'; connect-src 'self'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'"
+  }
+}, {
+  "status" : 200,
+  "headers" : {
+    "Cache-Control" : "no-cache",
+    "Content-Security-Policy" : "default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; font-src 'self'; connect-src 'self'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'"
+  }
+}, {
+  "status" : 404,
+  "headers" : { }
+}, {
+  "status" : 405,
+  "headers" : {
+    "Content-Type" : "application/problem+json",
+    "Allow" : "GET"
+  },
+  "body" : "{\"status\":405,\"detail\":\"The contract does not offer POST /home/policies\"}"
+}, {
+  "status" : 401,
+  "headers" : {
+    "Content-Type" : "application/problem+json",
+    "WWW-Authenticate" : "Session"
+  },
+  "body" : "{\"status\":401,\"detail\":\"Sign in first\"}"
+} ]

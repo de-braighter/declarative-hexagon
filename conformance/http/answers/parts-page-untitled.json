@@ -1,0 +1,16 @@
+[ {
+  "status" : 200,
+  "headers" : {
+    "Content-Type" : "application/json",
+    "Cache-Control" : "no-cache",
+    "Content-Security-Policy" : "default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; font-src 'self'; connect-src 'self'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'"
+  },
+  "body" : "{\"title\":\"Untitled\",\"pages\":[{\"path\":\"/desk/notes\",\"title\":\"Notes\",\"item\":\"Note\",\"state\":null,\"operations\":[\"list\",\"create\",\"read\",\"update\",\"delete\"],\"versioned\":false,\"fields\":[{\"name\":\"title\",\"schema\":{\"type\":\"string\",\"minLength\":1},\"label\":\"Title\",\"required\":true,\"readOnly\":false},{\"name\":\"rank\",\"schema\":{\"type\":\"integer\"},\"label\":\"Rank\",\"required\":false,\"readOnly\":false},{\"name\":\"price\",\"schema\":{\"type\":\"number\"},\"label\":\"Price\",\"required\":false,\"readOnly\":false},{\"name\":\"done\",\"schema\":{\"type\":\"boolean\"},\"label\":\"Done\",\"required\":false,\"readOnly\":false},{\"name\":\"tag\",\"schema\":{\"type\":\"string\"},\"label\":\"Tag\",\"required\":false,\"readOnly\":false},{\"name\":\"made\",\"schema\":{\"type\":\"string\",\"format\":\"date\"},\"label\":\"Made\",\"required\":false,\"readOnly\":false}],\"list\":[\"title\",\"rank\",\"price\",\"done\",\"tag\",\"made\"],\"search\":[{\"name\":\"q\",\"schema\":{\"type\":\"string\"},\"label\":\"Search\",\"required\":false},{\"name\":\"sort\",\"schema\":{\"type\":\"string\",\"enum\":[\"title\",\"-title\",\"rank\",\"-rank\",\"price\",\"-price\",\"done\",\"-done\"]},\"label\":\"Sort by\",\"required\":false},{\"name\":\"rank\",\"schema\":{\"type\":\"integer\"},\"label\":\"Rank\",\"required\":false},{\"name\":\"price\",\"schema\":{\"type\":\"number\"},\"label\":\"Price\",\"required\":false},{\"name\":\"done\",\"schema\":{\"type\":\"boolean\"},\"label\":\"Done\",\"required\":false},{\"name\":\"tag\",\"schema\":{\"type\":\"string\"},\"label\":\"Tag\",\"required\":false}],\"limit\":20,\"actions\":[]},{\"path\":\"/offers\",\"title\":\"Offers\",\"item\":\"Offer\",\"state\":null,\"operations\":[\"create\"],\"versioned\":false,\"fields\":[{\"name\":\"discount\",\"schema\":{\"type\":\"integer\"},\"label\":\"Discount\",\"required\":false,\"readOnly\":false},{\"name\":\"reason\",\"schema\":{\"type\":\"string\"},\"label\":\"Reason\",\"required\":false,\"readOnly\":false},{\"name\":\"code\",\"schema\":{\"type\":\"string\"},\"label\":\"Code\",\"required\":false,\"readOnly\":false},{\"name\":\"constructor\",\"schema\":{\"type\":\"number\"},\"label\":\"Constructor\",\"required\":false,\"readOnly\":false},{\"name\":\"x/y~z\",\"schema\":{\"type\":\"integer\",\"minimum\":0},\"label\":\"X/y~z\",\"required\":false,\"readOnly\":false}],\"list\":[\"discount\",\"reason\",\"code\",\"constructor\",\"x/y~z\"],\"search\":[],\"actions\":[]}]}"
+}, {
+  "status" : 200,
+  "headers" : {
+    "Content-Type" : "application/json",
+    "Cache-Control" : "no-store"
+  },
+  "body" : "{\"name\":null,\"signIn\":false,\"may\":{\"/desk/notes\":{\"operations\":[\"list\",\"create\",\"read\",\"update\",\"delete\"],\"actions\":[]},\"/offers\":{\"operations\":[\"create\"],\"actions\":[]}}}"
+} ]

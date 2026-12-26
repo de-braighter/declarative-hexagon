@@ -32,6 +32,8 @@ An application with a `main` of its own does the same with one line:
 registry.signIn(new OpenIdSignIn(Provider.of(System.getenv())))
 ```
 
+An application that is [made of parts](../README.md#applications-as-parts) has one sign-in for all of them. It belongs to the registry of the whole application, and each part decides by the roles of its own contract.
+
 ## What it does
 
 - The authorization code flow with PKCE, state and nonce, by the [SDK of Connect2id](https://connect2id.com/products/nimbus-oauth-openid-connect-sdk). Only signatures that the provider alone can make are accepted.

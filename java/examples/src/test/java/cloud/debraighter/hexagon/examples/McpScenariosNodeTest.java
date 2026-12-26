@@ -28,16 +28,28 @@ class McpScenariosNodeTest {
   void theExampleKeepsItsPromisesToAnAgentOfNode(String example) throws IOException {
     Path folder = EXAMPLES.resolve(example);
     List<Scenarios.Result> results = Scenarios.read(folder.resolve("scenarios.yaml")).run(folder.resolve("weave.yaml"),
-        name -> Library.code(Start.registry(name, new InMemoryBroker())).with(McpDoor.aspect()), new ToolVisit(node(folder)));
+        name -> Library.code(Start.registry(name, new InMemoryBroker())).with(McpDoor.aspect()), new ToolVisit(node(folder, folder.resolve("weave.yaml"))));
     assertEquals(List.of(), results.stream().filter(result -> result.failure() != null).toList());
   }
 
-  private static ToolVisit.Host node(Path folder) {
+  @ParameterizedTest
+  @ValueSource(strings = {"", "/office"})
+  void aPartKeepsItsPromisesToAnAgentOfNode(String at) throws IOException {
+    Path folder = EXAMPLES.resolve("expenses");
+    Path weave = Wrapped.file(folder.resolve("weave.yaml"), at);
+    List<Scenarios.Result> results = Scenarios.read(Wrapped.scenarios(folder, at)).runParts(weave, name -> {
+      var plain = Start.registries(name, new InMemoryBroker());
+      return part -> part.isEmpty() ? plain.apply(part).with(McpDoor.aspect()) : plain.apply(part);
+    }, new ToolVisit(node(folder, weave)));
+    assertEquals(List.of(), results.stream().filter(result -> result.failure() != null).toList());
+  }
+
+  private static ToolVisit.Host node(Path folder, Path weave) {
     List<String> more = new ArrayList<>(List.of("--mcp"));
     if (Files.exists(folder.resolve("persons.yaml"))) more.addAll(List.of("--persons", folder.resolve("persons.yaml").toString()));
     if (Files.exists(folder.resolve("code.ts"))) more.addAll(List.of("--code", folder.resolve("code.ts").toString()));
     return (application, persons) -> {
-      NodeProcess process = NodeProcess.start(folder.resolve("weave.yaml"), null, Map.of(), more);
+      NodeProcess process = NodeProcess.start(weave, null, Map.of(), more);
       return new ToolVisit.Hosted(McpWire.over(process.uri(), process.start()), process);
     };
   }
