@@ -66,15 +66,21 @@ record Field(String name, String type, boolean enumeration, boolean required, bo
     }
   }
 
+  /**
+   * The bounds of a text's length as a pattern, since JSON Schema counts code points and {@code @Size} counts UTF-16
+   * units: a {@code .} of Java's regular expressions takes one code point. The words stay those of {@code @Size}.
+   */
+  private String lengthRule() {
+    int shortest = schema.path("minLength").asInt(0);
+    String longest = schema.has("maxLength") ? String.valueOf(schema.path("maxLength").asInt()) : "";
+    String words = "size must be between " + shortest + " and " + (longest.isEmpty() ? Integer.MAX_VALUE : longest);
+    return "@Pattern(regexp = " + Names.string("(?s).{" + shortest + "," + longest + "}") + ", message = " + Names.string(words) + ")";
+  }
+
   /** The rules of the contract as annotations of Jakarta Validation, each followed by a space. */
   String rules() {
     List<String> rules = new ArrayList<>();
-    if (schema.has("minLength") || schema.has("maxLength")) {
-      List<String> bounds = new ArrayList<>();
-      if (schema.has("minLength")) bounds.add("min = " + schema.path("minLength").asInt());
-      if (schema.has("maxLength")) bounds.add("max = " + schema.path("maxLength").asInt());
-      rules.add("@Size(" + String.join(", ", bounds) + ")");
-    }
+    if (schema.has("minLength") || schema.has("maxLength")) rules.add(lengthRule());
     if (type.equals("String") && schema.has("enum")) {
       String values = StreamSupport.stream(schema.path("enum").spliterator(), false)
           .map(value -> Pattern.compile("[A-Za-z0-9_-]+").matcher(value.asText()).matches() ? value.asText() : Pattern.quote(value.asText()))

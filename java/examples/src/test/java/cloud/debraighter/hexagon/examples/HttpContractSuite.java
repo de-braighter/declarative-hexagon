@@ -2,6 +2,7 @@ package cloud.debraighter.hexagon.examples;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertNotEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.junit.jupiter.api.DynamicTest.dynamicTest;
 
@@ -37,6 +38,8 @@ import org.junit.jupiter.api.function.Executable;
 @TestInstance(TestInstance.Lifecycle.PER_CLASS)
 abstract class HttpContractSuite {
   private static final YAMLMapper YAML = new YAMLMapper();
+  /** One code point beyond the Basic Multilingual Plane, two UTF-16 units. */
+  private static final String EMOJI = "\uD83D\uDE00";
 
   final InMemoryBroker broker = new InMemoryBroker();
   Http http;
@@ -232,6 +235,8 @@ abstract class HttpContractSuite {
         extended.put("unknownField", 1);
         assertEquals(400, http.send("POST", path, extended).status());
       });
+      schema.path("properties").properties().forEach(property ->
+          addLengthTests(tests, path, first, property.getKey(), property.getValue()));
       for (JsonNode required : schema.path("required")) {
         if (schema.path("properties").path(required.asText()).path("readOnly").asBoolean()) continue;
         add(tests, "'" + required.asText() + "' is required", () -> {
@@ -340,6 +345,22 @@ abstract class HttpContractSuite {
           assertEquals(405, http.send("POST", path, "").status()));
     }
     return tests;
+  }
+
+  /** A text counts its length in code points, as JSON Schema does: an emoji is one, though Java holds it as two units. */
+  private void addLengthTests(List<DynamicTest> tests, String path, JsonNode first, String name, JsonNode property) {
+    if (!property.has("maxLength") || property.path("readOnly").asBoolean()) return;
+    int longest = property.path("maxLength").asInt();
+    add(tests, "'" + name + "' holds " + longest + " emoji, counted in code points", () ->
+        assertNotEquals(400, http.send("POST", path, withText(first, name, longest)).status()));
+    add(tests, "'" + name + "' refuses " + (longest + 1) + " emoji", () ->
+        assertEquals(400, http.send("POST", path, withText(first, name, longest + 1)).status()));
+  }
+
+  private static ObjectNode withText(JsonNode first, String name, int emoji) {
+    ObjectNode item = first.deepCopy();
+    item.put(name, EMOJI.repeat(emoji));
+    return item;
   }
 
   static void add(List<DynamicTest> tests, String name, Executable test) {
