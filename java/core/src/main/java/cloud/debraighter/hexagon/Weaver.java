@@ -6,6 +6,7 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.ArrayDeque;
 import java.util.ArrayList;
+import java.util.Collection;
 import java.util.Deque;
 import java.util.HashMap;
 import java.util.LinkedHashMap;
@@ -35,8 +36,9 @@ public final class Weaver {
    * Everything a server needs.
    *
    * @param resources the woven resources by path
-   * @param files the files beside them by path, see {@link Pages}
-   * @param signIn who knows the person behind a request, or null if the application has nobody who does
+   * @param files the files beside them by path, see {@link Pages}. Only the whole application has some
+   * @param signIn who knows the person behind a request, for the parts too, or null if the application has nobody
+   *     who does. A part has none of its own
    * @param parts the applications this one is made of, by the path under which each of them is reached
    * @param hidden the calls that exist inside and are not offered to the outside, such as GET /library/members
    * @param storages what the application and its parts hold until it ends
@@ -58,6 +60,14 @@ public final class Weaver {
     /** An application that is not made of others. */
     public Application(Map<String, Woven> resources, Map<String, Pages.File> files, SignIn signIn) {
       this(resources, files, signIn, Map.of(), Set.of(), List.of());
+    }
+
+    /** The resource that the outside reaches at this path, also inside a part, or null. */
+    public Woven at(String path) {
+      Woven own = resources.get(path);
+      if (own != null) return own;
+      return parts.entrySet().stream().filter(part -> path.startsWith(part.getKey() + "/")).findFirst()
+          .map(part -> part.getValue().at(path.substring(part.getKey().length()))).orElse(null);
     }
 
     @Override
@@ -145,16 +155,16 @@ public final class Weaver {
     // First what the files say about themselves, so that a place set twice or misspelled is named as such.
     if (sound(read)) description(read);
     Function<String, Registry> once = filled(read, catalogue, registries);
-    checked(read, once);
+    Map<String, Pages.File> files = checked(read, once);
     Description description = description(read);
     List<Storage> storages = new ArrayList<>();
     try {
-      fits(read, once);
+      fits(read, once, files, signIn(once));
       prepare(read, once, storages, problems);
       raise(weaveFile, problems);
       storages.forEach(Storage::commit);
       Application built = build(read, once, Map.of());
-      return new Application(built.resources(), built.files(), built.signIn(), built.parts(), description.hidden(), storages, built.doors());
+      return new Application(built.resources(), files, signIn(once), built.parts(), description.hidden(), storages, built.doors());
     } catch (RuntimeException e) {
       storages.forEach(Storage::close);
       throw e;
@@ -323,17 +333,23 @@ public final class Weaver {
       weaver.check();
       weaver.documents();
       weaver.checkStorages();
-      if (!weaver.files().isEmpty() && !read.name().isEmpty()) weaver.problems.add(NO_PAGES);
+      if (!read.name().isEmpty() && weaver.registry.pages != null) weaver.problems.add(NO_PAGES);
+      weaver.checkPages(pages(registries), read.name().isEmpty());
     }
     raise(read.file(), weaver == null ? read.declarations().problems() : weaver.problems);
     read.parts().values().forEach(part -> check(part, registries));
   }
 
-  /** Checks every file, and says with a mistake which places nobody has filled. */
-  private static void checked(Read read, Function<String, Registry> registries) {
+  /**
+   * Checks every file, and says with a mistake which places nobody has filled.
+   *
+   * @return the files of the pages of the whole application
+   */
+  private static Map<String, Pages.File> checked(Read read, Function<String, Registry> registries) {
     runnable(read);
     try {
       check(read, registries);
+      return files(read, pages(registries));
     } catch (IllegalArgumentException e) {
       Set<String> open = new TreeSet<>();
       open(read, registries, open);
@@ -370,7 +386,63 @@ public final class Weaver {
     read.parts().values().forEach(part -> open(part, registries, open));
   }
 
-  private static final String NO_PAGES = "the pages of a part are not served yet, so its registry must have none";
+  private static final String NO_PAGES = "the pages belong to the whole application and not to a part, so its registry must have none";
+
+  /** Who draws the pages of the whole application, or null if it has none. */
+  private static Pages pages(Function<String, Registry> registries) {
+    Registry whole = registries.apply("");
+    return whole == null ? null : whole.pages;
+  }
+
+  /** Who knows the persons of the whole application, or null if nobody does. */
+  private static SignIn signIn(Function<String, Registry> registries) {
+    Registry whole = registries.apply("");
+    return whole == null ? null : whole.signIn;
+  }
+
+  /** The files of the pages of the whole application, once every file is right by itself. */
+  private static Map<String, Pages.File> files(Read read, Pages pages) {
+    if (pages == null) return Map.of();
+    List<String> problems = new ArrayList<>();
+    Map<String, Pages.File> files = pages.files(placed(read, ""), problems);
+    underPages(files, beside(read)).forEach(problems::add);
+    raise(read.file(), problems);
+    return files;
+  }
+
+  /** The files that a page shows. One that only wraps a part has nothing to show, so the part stands for it. */
+  private static List<Pages.Placed> placed(Read read, String place) {
+    Declarations own = read.declarations();
+    boolean wraps = read.parts().size() == 1 && own.ui() == null && own.resources().values().stream().noneMatch(Resource::http);
+    List<Pages.Placed> placed = new ArrayList<>();
+    if (!wraps) placed.add(new Pages.Placed(read.file(), read.name(), place, own));
+    read.parts().forEach((name, part) -> {
+      String at = own.parts().get(name).at();
+      placed.addAll(placed(part, at == null ? place : place + at));
+    });
+    return placed;
+  }
+
+  /** The paths of the parts without a place of their own, which stand beside those of the file itself. */
+  private static Set<String> beside(Read read) {
+    Set<String> beside = new TreeSet<>();
+    read.parts().forEach((name, part) -> {
+      if (read.declarations().parts().get(name).at() != null) return;
+      beside.addAll(paths(part.declarations()));
+      beside.addAll(beside(part));
+    });
+    return beside;
+  }
+
+  private static List<String> paths(Declarations declarations) {
+    return declarations.resources().values().stream().filter(Resource::http).map(Resource::path).toList();
+  }
+
+  /** A mistake for each of the paths that a file of the pages takes. */
+  private static List<String> underPages(Map<String, Pages.File> files, Collection<String> paths) {
+    return paths.stream().filter(path -> files.keySet().stream().anyMatch(file -> file.equals(path) || file.startsWith(path + "/")))
+        .map(path -> path + ": the application serves its pages under this path").toList();
+  }
 
   /** Reads a weave file with everything it is made of, and puts in the applications that set chooses. */
   private static Read tree(Path weaveFile) throws IOException {
@@ -505,23 +577,40 @@ public final class Weaver {
     return new Application(resources, own.files(), own.signIn(), parts, Set.of(), List.of(), own.doors());
   }
 
-  /** What only the place where the application runs can get wrong. It is asked before any store changes. */
-  private static void fits(Read read, Function<String, Registry> registries) {
+  /**
+   * What only the place where the application runs can get wrong. It is asked before any store changes.
+   *
+   * @param files the files of the pages of the whole application
+   * @param signIn who knows the persons of the whole application, or null
+   */
+  private static void fits(Read read, Function<String, Registry> registries, Map<String, Pages.File> files, SignIn signIn) {
     Weaver weaver = weaver(read, registries);
     if (weaver != null) {
-      Map<String, Pages.File> files = weaver.files();
-      weaver.checkSignIn(files);
-      SignIn signIn = weaver.registry.signIn;
-      if (!read.name().isEmpty() && signIn != null) weaver.problems.add("a sign-in in a part is not supported yet");
-      if (!read.name().isEmpty() && !weaver.registry.doors.isEmpty()) weaver.problems.add("a door belongs to the whole application and not to a part");
-      Set<String> beside = new TreeSet<>(files.keySet());
-      weaver.registry.doors.forEach(door -> beside.addAll(door.paths()));
-      if (signIn != null) beside.addAll(signIn.paths());
-      places(read).forEach(at -> beside.stream().filter(path -> path.equals(at) || path.startsWith(at + "/"))
-          .forEach(path -> weaver.problems.add(at + ": the application serves " + path + " itself, so no part can have this place")));
+      weaver.checkPersons(signIn);
+      if (read.name().isEmpty()) weaver.checkPaths(read, files);
+      else weaver.checkPart();
       raise(read.file(), weaver.problems);
     }
-    read.parts().values().forEach(part -> fits(part, registries));
+    read.parts().values().forEach(part -> fits(part, registries, files, signIn));
+  }
+
+  /** What stands beside the whole application answers before a resource or a part does, so it needs paths of its own. */
+  private void checkPaths(Read read, Map<String, Pages.File> files) {
+    List<String> paths = new ArrayList<>(paths(declarations));
+    paths.addAll(beside(read));
+    registry.doors.forEach(door -> free(door.paths(), files, paths, "the path belongs to another door of the application"));
+    if (registry.signIn != null) free(registry.signIn.paths(), files, paths, "the path belongs to the sign-in");
+    Set<String> beside = new TreeSet<>(files.keySet());
+    registry.doors.forEach(door -> beside.addAll(door.paths()));
+    if (registry.signIn != null) beside.addAll(registry.signIn.paths());
+    places(read).forEach(at -> beside.stream().filter(path -> path.equals(at) || path.startsWith(at + "/"))
+        .forEach(path -> problems.add(at + ": the application serves " + path + " itself, so no part can have this place")));
+  }
+
+  /** A part does not know the outside, so it has nothing that speaks to it for the whole. */
+  private void checkPart() {
+    if (registry.signIn != null) problems.add("a sign-in belongs to the whole application and not to a part");
+    if (!registry.doors.isEmpty()) problems.add("a door belongs to the whole application and not to a part");
   }
 
   /** Where the parts stand. The parts of a part without a place of its own stand beside it. */
@@ -537,7 +626,6 @@ public final class Weaver {
 
   private Application build(Path weaveFile) {
     List<Checked> checked = check();
-    Map<String, Pages.File> files = files();
     documents();
     raise(weaveFile, problems);
     Map<String, Woven> woven = new TreeMap<>();
@@ -546,7 +634,7 @@ public final class Weaver {
       if (result != null) woven.put(resource.resource().path(), result);
     });
     raise(weaveFile, problems);
-    return new Application(woven, files, registry.signIn, Map.of(), Set.of(), List.of(), registry.doors);
+    return new Application(woven, Map.of(), null, Map.of(), Set.of(), List.of(), registry.doors);
   }
 
   private static void raise(Path weaveFile, List<String> problems) {
@@ -556,21 +644,19 @@ public final class Weaver {
   }
 
   /** An application that asks for a person must not start without anybody who knows one. */
-  private void checkSignIn(Map<String, Pages.File> files) {
+  private void checkPersons(SignIn signIn) {
     for (Resource resource : declarations.resources().values()) {
       List<Operation<?, ?>> closed = resource.operations().stream().filter(o -> !resource.access(o).open()).toList();
-      if (registry.signIn == null && !closed.isEmpty()) {
+      if (signIn == null && !closed.isEmpty()) {
         problems.add(resource.path() + ": the contract asks for a person, but the application has no sign-in, see " + closed);
       }
     }
-    registry.doors.forEach(door -> free(door.paths(), files, "the path belongs to another door of the application"));
-    if (registry.signIn != null) free(registry.signIn.paths(), files, "the path belongs to the sign-in");
   }
 
-  private void free(Set<String> paths, Map<String, Pages.File> files, String otherwise) {
+  /** @param taken the paths of the resources that the outside reaches at the top */
+  private void free(Set<String> paths, Map<String, Pages.File> files, List<String> taken, String otherwise) {
     for (String path : paths) {
-      if (files.containsKey(path) || declarations.resources().values().stream().filter(Resource::http)
-          .anyMatch(resource -> path.equals(resource.path()) || path.startsWith(resource.path() + "/"))) {
+      if (files.containsKey(path) || taken.stream().anyMatch(resource -> path.equals(resource) || path.startsWith(resource + "/"))) {
         problems.add(path + ": " + otherwise);
       }
     }
@@ -622,15 +708,17 @@ public final class Weaver {
     if (registry.documents != null) registry.documents.check(declarations, problems);
   }
 
-  /** Pages are made of the declarations, so these have to be right first. */
-  private Map<String, Pages.File> files() {
-    if (declarations.ui() != null && registry.pages == null) problems.add("ui needs pages in the registry");
-    if (registry.pages == null || !problems.isEmpty()) return Map.of();
-    Map<String, Pages.File> files = registry.pages.files(declarations, problems);
-    declarations.resources().values().stream().filter(Resource::http).map(Resource::path)
-        .filter(path -> files.keySet().stream().anyMatch(file -> file.equals(path) || file.startsWith(path + "/")))
-        .forEach(path -> problems.add(path + ": the application serves its pages under this path"));
-    return files;
+  /**
+   * What this file says about its pages. They are made of the declarations, so these have to be right first.
+   *
+   * @param pages who draws the pages of the whole application, or null
+   * @param outermost whether the resources stand at the top, where the pages do
+   */
+  private void checkPages(Pages pages, boolean outermost) {
+    if (declarations.ui() != null && pages == null) problems.add("ui needs pages in the registry");
+    if (pages == null || !problems.isEmpty()) return;
+    Map<String, Pages.File> files = pages.files(declarations, problems);
+    if (outermost) problems.addAll(underPages(files, paths(declarations)));
   }
 
   private Checked check(Resource declared) {

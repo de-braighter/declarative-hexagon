@@ -1,0 +1,4 @@
+# Two parts and no contract beside them, so the folder gives the title.
+parts:
+  notes: { use: ../../notes/weave.yaml, at: /desk }
+  offers: { use: ../../places/weave.yaml }

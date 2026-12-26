@@ -87,16 +87,17 @@ public final class RestEndpoint {
   }
 
   public RestEndpoint(Weaver.Application application) {
-    this(application, "", application.hidden());
+    this(application, "", application.hidden(), application.signIn());
   }
 
-  private RestEndpoint(Weaver.Application application, String place, Set<String> hidden) {
+  /** @param signIn who knows the persons of the whole application. Its parts hear from it who asks */
+  private RestEndpoint(Weaver.Application application, String place, Set<String> hidden, SignIn signIn) {
     this.place = place;
     this.hidden = hidden;
-    application.parts().forEach((at, part) -> parts.put(at, new RestEndpoint(part, place + at, hidden)));
+    application.parts().forEach((at, part) -> parts.put(at, new RestEndpoint(part, place + at, hidden, signIn)));
     this.resources = new HashMap<>(application.resources());
     this.files = application.files();
-    this.signIn = application.signIn();
+    this.signIn = signIn;
     // A resource that lives on messages only is not there for HTTP.
     this.resources.values().removeIf(woven -> woven.adapter() == null);
     application.doors().forEach(door -> door.paths().forEach(path -> doors.put(path, door)));
@@ -117,15 +118,7 @@ public final class RestEndpoint {
       Origin.check(request, signIn);
       if (signIn != null && signIn.paths().contains(request.path())) return signIn(request);
       Answer file = file(request);
-      if (file != null) return file;
-      for (var part : parts.entrySet()) {
-        String at = part.getKey();
-        if (!request.path().equals(at) && !request.path().startsWith(at + "/")) continue;
-        // A part sees the paths of its own contract and does not know where it was put.
-        String inside = request.path().length() == at.length() ? "/" : request.path().substring(at.length());
-        return part.getValue().answer(new Request(request.method(), inside, request.query(), request.headers(), request.body()));
-      }
-      return dispatch(request);
+      return file != null ? file : inside(request);
     } catch (Problem problem) {
       return problem(problem.status, problem.getMessage(), problem.errors,
           problem.status == 401 ? Map.of("WWW-Authenticate", "Session") : Map.of());
@@ -133,6 +126,18 @@ public final class RestEndpoint {
       e.printStackTrace(); // the details are for the operator, not for the caller
       return problem(500, "Internal error", List.of(), Map.of());
     }
+  }
+
+  /** The answer of the part at whose place the path lies, or else of the resources here. */
+  private Answer inside(Request request) throws IOException {
+    for (var part : parts.entrySet()) {
+      String at = part.getKey();
+      if (!request.path().equals(at) && !request.path().startsWith(at + "/")) continue;
+      // A part sees the paths of its own contract and does not know where it was put.
+      String inside = request.path().length() == at.length() ? "/" : request.path().substring(at.length());
+      return part.getValue().inside(new Request(request.method(), inside, request.query(), request.headers(), request.body()));
+    }
+    return dispatch(request);
   }
 
   private Answer through(Door door, Request request) throws IOException {
@@ -244,18 +249,26 @@ public final class RestEndpoint {
     Person person = signIn == null ? null : signIn.person(asked(request));
     ObjectNode answer = JSON.createObjectNode().put("name", person == null ? null : person.name())
         .put("signIn", signIn != null && signIn.paths().contains(SignIn.IN));
-    ObjectNode may = answer.putObject("may");
     // In the order of the paths, so every build writes the same text; the map of the resources has no order.
-    new TreeMap<>(resources).forEach((path, woven) -> {
-      ObjectNode here = may.putObject(path);
+    Map<String, ObjectNode> may = new TreeMap<>();
+    may(person, may);
+    may.forEach(answer.putObject("may")::set);
+    return new Answer(200, "application/json", Map.of("Cache-Control", "no-store"), JSON.writeValueAsBytes(answer));
+  }
+
+  /** What the person may do here and in the parts, by the path under which the outside reaches each resource. */
+  private void may(Person person, Map<String, ObjectNode> may) {
+    resources.forEach((path, woven) -> {
+      ObjectNode here = JSON.createObjectNode();
       var operations = here.putArray("operations");
       var actions = here.putArray("actions");
       // A hidden call is not there for the outside, so the page does not offer it either.
       woven.resource().operations().stream().filter(operation -> !isHidden(woven, operation))
           .filter(operation -> woven.resource().access(operation).allows(person))
           .forEach(operation -> (operation.action ? actions : operations).add(operation.segment()));
+      may.put(place + path, here);
     });
-    return new Answer(200, "application/json", Map.of("Cache-Control", "no-store"), JSON.writeValueAsBytes(answer));
+    parts.values().forEach(part -> part.may(person, may));
   }
 
   /** Turns the HTTP request into a call, sends it through the hexagon and answers with the result. */

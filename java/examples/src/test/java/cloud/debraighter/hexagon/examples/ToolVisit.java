@@ -85,13 +85,13 @@ final class ToolVisit implements Scenarios.Way {
     }
 
     private String play(Step step) throws IOException {
-      Resource resource = application.resources().get(step.at()).resource();
+      Resource resource = application.at(step.at()).resource();
       Operation<?, ?> operation = step.operation();
       Mcp agent = agent(step.as());
       List<String> who = Arrays.asList(step.as(), step.item());
       boolean changes = step.item() != null && operation != Operation.READ;
       JsonNode looked = null;
-      if (changes && !seen.containsKey(who)) looked = look(resource, agent, who, ids.get(step.item()));
+      if (changes && !seen.containsKey(who)) looked = look(step, resource, agent, who, ids.get(step.item()));
 
       String name = tool(step.at(), operation);
       JsonNode shown = agent.tools().get(name);
@@ -126,11 +126,11 @@ final class ToolVisit implements Scenarios.Way {
         String id = body.path("item").path("id").asText();
         ids.put(step.name(), id);
         names.put(id, step.name());
-        look(resource, agent, Arrays.asList(step.as(), step.name()), id);
+        look(step, resource, agent, Arrays.asList(step.as(), step.name()), id);
       } else if (operation == Operation.READ) {
         seen.put(who, body);
       } else {
-        look(resource, agent, who, ids.get(step.item()));
+        look(step, resource, agent, who, ids.get(step.item()));
       }
       if (step.then() == null) return null;
       for (var expected : step.then().properties()) {
@@ -140,9 +140,9 @@ final class ToolVisit implements Scenarios.Way {
       return null;
     }
 
-    private JsonNode look(Resource resource, Mcp agent, List<String> who, String id) throws IOException {
+    private JsonNode look(Step step, Resource resource, Mcp agent, List<String> who, String id) throws IOException {
       if (!resource.operations().contains(Operation.READ)) return null;
-      JsonNode answer = agent.call(tool(resource.path(), Operation.READ), JSON.createObjectNode().put("id", id));
+      JsonNode answer = agent.call(tool(step.at(), Operation.READ), JSON.createObjectNode().put("id", id));
       if (!answer.get("isError").asBoolean()) seen.put(who, answer.get("structuredContent"));
       return answer;
     }

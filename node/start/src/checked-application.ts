@@ -3,8 +3,8 @@ import { migrationStoreProblemsOf, storageProblemsOf } from "@de-braighter/hexag
 import type { Drawn, PageFiles } from "@de-braighter/hexagon-ui";
 import { type Code, hooksOfPart } from "./code.ts";
 import { hookRefusalsOf } from "./hook-problems.ts";
-import { pagesOf, partPageProblemsOf } from "./page-problems.ts";
-import { fitProblemsOf } from "./sign-in-problems.ts";
+import { pageProblemsOf, pagesOfWhole } from "./page-problems.ts";
+import { pathProblemsOf, personProblemsOf } from "./sign-in-problems.ts";
 import { formatRefusalsOf, startProblemsOf } from "./start-problems.ts";
 
 /**
@@ -23,8 +23,14 @@ export const checkApplication = (
 ): PageFiles["files"] => {
   raise(application.file, choiceProblemsOf(application));
   checkRunnable(application);
-  const files = checkFile(application, code, drawn);
-  checkFits(application, signInPaths, [...files.keys()], doorPaths);
+  checkFile(application, code, drawn);
+  const { files, problems } = pagesOfWhole(application, drawn);
+  raise(application.file, problems);
+  raise(application.file, [
+    ...personProblemsOf(application, signInPaths !== undefined),
+    ...pathProblemsOf(application, signInPaths, [...files.keys()], doorPaths),
+  ]);
+  checkPersonsOfParts(application, signInPaths !== undefined);
   const refusals = refusalsOfTree(application);
   if (refusals.length > 0) {
     throw new Error(
@@ -97,11 +103,9 @@ const partNamesOf = (application: ReadApplication): readonly string[] =>
 
 /**
  * Raises the problems of each file in Java's order: what the file says and its hooks, else the types of the columns,
- * each with a part's ui.yaml that only the whole application can draw, then the pages of the whole application,
- * which are drawn only once the rest is right.
- * @returns the files of the pages of the whole application, none for a part
+ * then its page, which is drawn only once the rest is right.
  */
-const checkFile = (application: ReadApplication, code: Code, drawn: Drawn): PageFiles["files"] => {
+const checkFile = (application: ReadApplication, code: Code, drawn: Drawn): void => {
   const resources = [...application.declarations.resources.values()];
   const checkProblems = [
     ...application.declarations.problems,
@@ -113,25 +117,18 @@ const checkFile = (application: ReadApplication, code: Code, drawn: Drawn): Page
     checkProblems.length > 0 || noStore.length > 0
       ? [...checkProblems, ...noStore]
       : storageProblemsOf(resources, migrations);
-  raise(application.file, [...problems, ...partPageProblemsOf(application)]);
-  const pages = application.name === "" ? pagesOf(application, drawn) : { files: new Map(), problems: [] };
-  raise(application.file, pages.problems);
+  raise(application.file, problems);
+  raise(application.file, pageProblemsOf(application, drawn));
   for (const part of application.parts.values()) {
     checkFile(part, code, drawn);
   }
-  return pages.files;
 };
 
-/** What only the place where the application runs can get wrong: the sign-in and the paths of its pages. */
-const checkFits = (
-  application: ReadApplication,
-  signInPaths: ReadonlySet<string> | undefined,
-  pagePaths: readonly string[],
-  doorPaths: readonly string[],
-): void => {
-  raise(application.file, fitProblemsOf(application, signInPaths, pagePaths, doorPaths));
+/** The sign-in of the whole application says to its parts too who asks, so without one no part can ask for a person. */
+const checkPersonsOfParts = (application: ReadApplication, hasSignIn: boolean): void => {
   for (const part of application.parts.values()) {
-    checkFits(part, undefined, [], []);
+    raise(part.file, personProblemsOf(part, hasSignIn));
+    checkPersonsOfParts(part, hasSignIn);
   }
 };
 

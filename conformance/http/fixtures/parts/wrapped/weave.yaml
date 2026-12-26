@@ -1,0 +1,3 @@
+# A file that only wraps one part: the part speaks for the whole, as without the wrapper.
+parts:
+  policies: { use: ../named/weave.yaml }

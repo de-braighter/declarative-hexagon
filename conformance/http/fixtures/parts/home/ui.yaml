@@ -1,0 +1,4 @@
+title: Home
+parts: { policy-seal: seal.js }
+pages:
+  /policies: { parts: [policy-seal] }

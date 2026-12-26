@@ -73,10 +73,10 @@ final class Requests implements Scenarios.Way {
     }
 
     private String run(Scenarios.Step step) throws IOException {
-      Resource resource = application.resources().get(step.at()).resource();
+      Resource resource = application.at(step.at()).resource();
       boolean changes = step.item() != null && step.operation() != Operation.READ;
       List<String> who = Arrays.asList(step.as(), step.item());
-      Answer looked = changes && !seen.containsKey(who) ? look(resource, step.as(), step.item()) : null;
+      Answer looked = changes && !seen.containsKey(who) ? look(step, resource, step.item()) : null;
       Seen before = changes ? seen.get(who) : null;
 
       String path = step.at() + (step.item() == null ? "" : "/" + ids.get(step.item()))
@@ -95,11 +95,11 @@ final class Requests implements Scenarios.Way {
       if (step.name() != null) {
         ids.put(step.name(), body.path("id").asText());
         names.put(body.path("id").asText(), step.name());
-        look(resource, step.as(), step.name());
+        look(step, resource, step.name());
       } else if (step.operation() == Operation.READ) {
         seen.put(who, new Seen((ObjectNode) body, answer.headers().get("ETag")));
       } else if (changes) {
-        look(resource, step.as(), step.item());
+        look(step, resource, step.item());
       }
       return null;
     }
@@ -109,10 +109,10 @@ final class Requests implements Scenarios.Way {
      *
      * @return the answer, or null if the contract has no way to see one
      */
-    private Answer look(Resource resource, String as, String item) throws IOException {
-      List<String> who = Arrays.asList(as, item);
+    private Answer look(Scenarios.Step step, Resource resource, String item) throws IOException {
+      List<String> who = Arrays.asList(step.as(), item);
       if (!resource.operations().contains(Operation.READ)) return null;
-      Answer answer = send(as, Operation.READ, resource.path() + "/" + ids.get(item), null, Map.of(), null);
+      Answer answer = send(step.as(), Operation.READ, step.at() + "/" + ids.get(item), null, Map.of(), null);
       if (answer.status() == Operation.READ.status) {
         seen.put(who, new Seen((ObjectNode) JSON.readTree(answer.body()), answer.headers().get("ETag")));
       }

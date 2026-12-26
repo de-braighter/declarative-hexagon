@@ -101,29 +101,48 @@ public final class Scenarios {
     return run(weaveFile, registry, new Requests());
   }
 
+  /** The same for an application that may be made of parts, by requests, see {@link #runParts(Path, Function, Way)}. */
+  public List<Result> runParts(Path weaveFile, Function<String, Function<String, Registry>> registries) throws IOException {
+    return runParts(weaveFile, registries, new Requests());
+  }
+
   /**
    * Runs every scenario against an application of its own, which keeps its data in memory.
    *
    * @param registry all parts and hooks, with a store that uses the database of the given name
    */
   public List<Result> run(Path weaveFile, Function<String, Registry> registry, Way way) throws IOException {
+    return runParts(weaveFile, database -> part -> part.isEmpty() ? registry.apply(database) : null, way);
+  }
+
+  /**
+   * The same for an application that may be made of parts, each with a registry of its own.
+   *
+   * @param registries gives the registries of one application, whose stores use the databases of the given name,
+   *     by the name of the part, or "" for the file itself
+   */
+  public List<Result> runParts(Path weaveFile, Function<String, Function<String, Registry>> registries, Way way)
+      throws IOException {
     Map<String, List<Step>> scenarios;
-    try (Weaver.Application application = application(weaveFile, registry, way)) {
+    try (Weaver.Application application = application(weaveFile, registries, way)) {
       scenarios = checked(application);
     }
     List<Result> results = new ArrayList<>();
     for (var scenario : scenarios.entrySet()) {
-      try (Weaver.Application application = application(weaveFile, registry, way)) {
+      try (Weaver.Application application = application(weaveFile, registries, way)) {
         results.add(new Result(scenario.getKey(), way.run(application, scenario.getValue())));
       }
     }
     return results;
   }
 
-  private Weaver.Application application(Path weaveFile, Function<String, Registry> registry, Way way)
+  private Weaver.Application application(Path weaveFile, Function<String, Function<String, Registry>> registries, Way way)
       throws IOException {
-    Registry parts = registry.apply("scenario-" + UUID.randomUUID());
-    return Weaver.application(weaveFile, persons == null ? parts : parts.signIn(way.signIn(persons)));
+    Function<String, Registry> parts = registries.apply("scenario-" + UUID.randomUUID());
+    return Weaver.application(weaveFile, part -> {
+      Registry registry = parts.apply(part);
+      return part.isEmpty() && persons != null ? registry.signIn(way.signIn(persons)) : registry;
+    });
   }
 
   private static void throwProblems(Path file, List<String> problems) {
@@ -180,7 +199,7 @@ public final class Scenarios {
       problems.add("no step before names an item " + item);
       return null;
     }
-    Weaver.Woven woven = application.resources().get(at);
+    Weaver.Woven woven = application.at(at);
     if (woven == null || !woven.resource().http()) {
       problems.add("the contract has no resource " + at);
       return null;

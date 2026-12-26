@@ -49,6 +49,15 @@ class ScenariosTest {
     assertTrue(results.size() > 2);
   }
 
+  @ParameterizedTest
+  @ValueSource(strings = {"", "/office"})
+  void aPartKeepsItsPromises(String at) throws IOException {
+    List<Scenarios.Result> results = Scenarios.read(Wrapped.scenarios(EXAMPLES.resolve("expenses"), at))
+        .runParts(Wrapped.file(EXPENSES, at), name -> Start.registries(name, new InMemoryBroker()));
+    assertEquals(List.of(), results.stream().filter(result -> result.failure() != null).toList());
+    assertTrue(results.size() > 2);
+  }
+
   /** An application with code of its own brings its registry. */
   @Test
   void theLibraryKeepsItsPromises() throws IOException {
