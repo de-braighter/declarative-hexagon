@@ -10,7 +10,9 @@ describe("sealedOf", () => {
     const text = sealed.seal("state\nnonce");
     assert.equal(sealed.open(text), "state\nnonce");
     assert.equal(sealed.open(`${text}x`), undefined);
-    assert.equal(sealed.open(`a${text.slice(1)}`), undefined);
+    // A first sign that differs from the sealed one, so the change never leaves the text as it was.
+    const otherFirst = text.startsWith("a") ? "b" : "a";
+    assert.equal(sealed.open(`${otherFirst}${text.slice(1)}`), undefined);
     assert.equal(sealedOf(100, () => now).open(text), undefined, "another key opens nothing");
     now += 101;
     assert.equal(sealed.open(text), undefined);
