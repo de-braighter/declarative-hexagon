@@ -43,6 +43,7 @@ export {
   type Action,
   DefaultPart,
   lastSegmentOf,
+  managedOutputsOf,
   type Parts,
   REVISION_COLUMN,
   type Refusal,
@@ -50,6 +51,7 @@ export {
   type RuleBinding,
   type RuleFacts,
   RuleRejection,
+  requiresRevision,
   tracksRevision,
 } from "./resource.ts";
 export { type Bound, type CompileRules, compileNoRules, type RuleFiles, type Rules } from "./rules-port.ts";

@@ -1,0 +1,85 @@
+[ {
+  "status" : 201,
+  "headers" : {
+    "Content-Type" : "application/json"
+  },
+  "body" : "{\"title\":\"First\",\"amount\":5,\"id\":\"{1}\",\"status\":\"open\",\"double\":10}"
+}, {
+  "status" : 200,
+  "headers" : {
+    "Content-Type" : "application/json"
+  },
+  "body" : "{\"id\":\"{1}\",\"title\":\"First\",\"amount\":5,\"double\":10,\"status\":\"open\"}"
+}, {
+  "status" : 200,
+  "headers" : {
+    "Content-Type" : "application/json"
+  },
+  "body" : "{\"title\":\"Second\",\"amount\":50,\"id\":\"{1}\",\"double\":10,\"status\":\"open\",\"long\":false,\"said\":\"Second\"}"
+}, {
+  "status" : 200,
+  "headers" : {
+    "Content-Type" : "application/json"
+  },
+  "body" : "{\"id\":\"{1}\",\"title\":\"Second\",\"amount\":50,\"double\":10,\"long\":false,\"said\":\"Second\",\"status\":\"open\"}"
+}, {
+  "status" : 404,
+  "headers" : {
+    "Content-Type" : "application/problem+json"
+  },
+  "body" : "{\"status\":404,\"detail\":\"No item with id none\"}"
+}, {
+  "status" : 200,
+  "headers" : {
+    "Content-Type" : "application/json"
+  },
+  "body" : "{\"id\":\"{1}\",\"title\":\"Second\",\"amount\":50,\"double\":10,\"long\":false,\"said\":\"Second\",\"status\":\"closed\"}"
+}, {
+  "status" : 409,
+  "headers" : {
+    "Content-Type" : "application/problem+json"
+  },
+  "body" : "{\"status\":409,\"detail\":\"'close' is not allowed in state 'closed'\"}"
+}, {
+  "status" : 404,
+  "headers" : {
+    "Content-Type" : "application/problem+json"
+  },
+  "body" : "{\"status\":404,\"detail\":\"No item with id none\"}"
+}, {
+  "status" : 200,
+  "headers" : {
+    "Content-Type" : "application/json"
+  },
+  "body" : "{\"title\":\"Third\",\"amount\":7,\"id\":\"{1}\",\"double\":10,\"long\":false,\"said\":\"Third\",\"status\":\"closed\"}"
+}, {
+  "status" : 200,
+  "headers" : {
+    "Content-Type" : "application/json"
+  },
+  "body" : "{\"id\":\"{1}\",\"title\":\"Third\",\"amount\":7,\"double\":10,\"long\":false,\"said\":\"Third\",\"status\":\"closed\"}"
+}, {
+  "status" : 201,
+  "headers" : {
+    "Content-Type" : "application/json"
+  },
+  "body" : "{\"title\":\"Large\",\"amount\":4503599627370497,\"id\":\"{2}\",\"status\":\"open\",\"double\":9007199254740994}"
+}, {
+  "status" : 200,
+  "headers" : {
+    "Content-Type" : "application/json"
+  },
+  "body" : "{\"title\":\"Large\",\"amount\":1,\"id\":\"{2}\",\"double\":9007199254740994,\"status\":\"open\",\"long\":true,\"said\":\"Large\"}"
+}, {
+  "status" : 201,
+  "headers" : {
+    "Content-Type" : "application/json"
+  },
+  "body" : "{\"title\":\"Larger\",\"amount\":4611686018427387903,\"id\":\"{3}\",\"status\":\"open\",\"double\":9223372036854775806}"
+}, {
+  "status" : 200,
+  "headers" : {
+    "Content-Type" : "application/json"
+  },
+  "body" : "{\"id\":\"{3}\",\"title\":\"Larger\",\"amount\":4611686018427387903,\"double\":9223372036854775806,\"status\":\"open\"}"
+} ]

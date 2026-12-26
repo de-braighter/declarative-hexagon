@@ -21,6 +21,7 @@ Every build must answer the same requests to a woven resource with the same stat
 The fixture `fixtures/notes/` declares one resource with a text, an integer, a decimal, a boolean and a date, and every list parameter: `q`, `sort`, `limit`, `offset` and a filter per property.
 The cases hold CRUD, read-only members, the order of members, mistakes of the schema, the place of each mistake, bodies that are no JSON object, numbers at Jackson's limit of 1000 digits and beyond a long, methods and `Allow`, paths with escapes, the decoding of a query as `java.net.URLDecoder` reads it, filters, search, sort and paging, the check of the origin, and texts with controls, emoji and lone surrogates.
 The fixture `fixtures/actions/` declares actions guarded by If-Match, with a required and an optional input, and rules before a create and an update, with and without a refusal; the case `actions` moves an item through its states and tries each answer on the way.
+The cases `managed-…`, which `managed_cases.py` writes, ask rules that read the stored item, give values of it, or stand before an action. `fixtures/managed/` declares orders whose total follows from their lines, with every digit, and notes whose values come from two rules; the case `managed-renewal` runs the composed rules of `example/renewal`.
 The cases `pages…` ask for the page under `/ui/`: its files, a method that a page does not take, the way to `/ui/` from `/ui`, paths beside a file, and `person.json` without a sign-in, with one and with actions. The fixtures `fixtures/pages/` hold starts that are refused for the page: a resource at `/ui`, a part at `/ui`, a part that names a `ui.yaml`, and a `ui.yaml` that names a resource the contract lacks. A resource below `/ui`, such as `/ui/panels`, takes no file of the page, so the application starts. The fixture `fixtures/pages/hidden/` hides one call, one action and a whole path, which `person.json` leaves out.
 The cases `mcp-…`, which `mcp_cases.py` writes, ask the door for agents: messages that are no JSON or no JSON-RPC, the headers of MCP and its versions, the arguments of each kind of tool, numbers as list parameters, methods other than POST, and the header Authorization of an agent in many forms. `fixtures/mcp/taken/` puts a resource at `/mcp`, so the start with the door is refused.
 The fixture `fixtures/formats/` names one property per format of a string; `formats_cases.py` writes it and 545 probes, one case `formats-<property>` per format, each probe chosen to try one branch of the Java code that judges it.
@@ -59,8 +60,7 @@ The fixture `fixtures/formats/` names one property per format of a string; `form
 
 ## What the cases leave out
 
-- Actions, states, rules and hooks: S3's later steps add them, judged by the suites of the shop and of the tasks.
-- Lists and objects inside an item: the Java build keeps them, and the Node.js build refuses to start a contract that declares one, until it does so too.
+- Hooks of handwritten code, judged by the suites of the shop and of the tasks, and an archive of decisions, which the Node.js build does not keep yet.
 - Parts under `at`, a store in SQL and messages, which their own cases and suites judge.
 - The bodies of the browser files: a HEAD shows that they are served, and `PageScenariosNodeTest` runs the scenarios on the page that the Node.js build serves. `person.json` of a signed-in person is judged there too.
 - A sign-in once a person is chosen: the key and the name of the cookie differ per start, so `ExpensesSuite` judges it over HTTP in both builds.

@@ -1,50 +1,80 @@
 import {
+  type HookPoint,
   hookPointOf,
   type JsonObject,
   Layer,
+  managedOutputsOf,
   Operations,
   type Resource,
   type RuleBinding,
+  type RuleFacts,
   RuleRejection,
+  segmentOf,
 } from "@de-braighter/hexagon-core";
-import type { Call } from "./call.ts";
+import { approve } from "./approval.ts";
+import type { Call, IdCall, ItemCall } from "./call.ts";
 import { Problem } from "./problem.ts";
 import { HttpStatus } from "./status.ts";
 
-/** The operations before which this build asks a rule: the writes of CRUD, whose proposal the rule looks at. */
+/** The operations of CRUD before which a rule is asked: the writes, whose proposal it looks at. */
 const CHECKED_OPERATIONS: readonly string[] = [Operations.create.name, Operations.update.name];
 
+const isBeforeUseCase = (point: HookPoint | undefined): point is HookPoint =>
+  point !== undefined && point.layer === Layer.usecase && point.isBefore;
+
 /**
- * Whether this build asks the rule that a hook names, as Java's weaver does: in the use case, before a create or
- * an update, with nothing but the proposal, without outputs of its own and without an archive of its decisions.
+ * Whether this build asks the rule that a hook names, as Java's weaver does: in the use case, before a create, an
+ * update or an action. It keeps no archive yet, so it asks no rule that records its decisions in one.
  */
 export const isRuleCheck = (resource: Resource, key: string, name: string): boolean => {
   const point = hookPointOf(key);
-  const binding = resource.ruleBindings.get(name);
   return (
-    point !== undefined &&
-    binding !== undefined &&
-    point.layer === Layer.usecase &&
-    point.isBefore &&
-    CHECKED_OPERATIONS.includes(point.operation.name) &&
-    !binding.usesStored &&
-    !binding.isArchived &&
-    binding.outputs.size === 0
+    isBeforeUseCase(point) &&
+    (CHECKED_OPERATIONS.includes(point.operation.name) || isRuleOfAction(resource, key)) &&
+    resource.ruleBindings.get(name)?.isArchived === false
   );
+};
+
+/** Whether a hook stands before an action of the resource in the use case. */
+export const isRuleOfAction = (resource: Resource, key: string): boolean => {
+  const point = hookPointOf(key);
+  return isBeforeUseCase(point) && resource.actions.has(segmentOf(point.operation));
 };
 
 /** The check that a rule makes of the proposal of a write, as a hook before the use case writes. */
 export const ruleCheckOf =
-  (binding: RuleBinding) =>
+  (resource: Resource, binding: RuleBinding) =>
   (call: Call<unknown, unknown>): void => {
     // hooksOf places a rule only where isRuleCheck holds: before a create or an update, whose input is the item.
-    judge(binding, call.input as JsonObject);
+    const write = call as ItemCall;
+    if (binding.usesStored && write.stored === undefined) {
+      throw new Error(`The stored facts needed by rule '${binding.name}' were not supplied`);
+    }
+    const stored = write.stored === undefined ? {} : { stored: write.stored.item };
+    const outputs = decidedOf(binding, { proposed: write.input, ...stored });
+    if (binding.usesStored || managedOutputsOf(resource).size > 0) {
+      approve(write, binding, outputs);
+    }
   };
 
-/** A rule that says no ends the call with 422, and names each property it is about, as Java's Problem does. */
-const judge = (binding: RuleBinding, proposed: JsonObject): void => {
+/** Ends the call if the rule before an action, where the weave file names one, does not allow it for the stored item. */
+export const judgeAction = (resource: Resource, call: IdCall, stored: JsonObject): void => {
+  for (const [key, name] of resource.hookNames) {
+    const binding = resource.ruleBindings.get(name);
+    if (
+      binding !== undefined &&
+      isRuleOfAction(resource, key) &&
+      hookPointOf(key)?.operation.name === call.operation.name
+    ) {
+      decidedOf(binding, { stored, ...(call.arguments === undefined ? {} : { input: call.arguments }) });
+    }
+  }
+};
+
+/** What a rule decides: its outputs. A no ends the call with 422 and names each property it is about, as in Java. */
+const decidedOf = (binding: RuleBinding, facts: RuleFacts): JsonObject => {
   try {
-    binding.judge({ proposed });
+    return binding.valuesOf(facts);
   } catch (failure) {
     if (failure instanceof RuleRejection) {
       const errors = failure.properties.map((property) => ({ property, message: failure.message }));

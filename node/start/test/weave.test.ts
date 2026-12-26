@@ -17,6 +17,9 @@ const SHOP = fileURLToPath(new URL("../../../example/shop/weave.yaml", import.me
 const SHOP_FLOW = fileURLToPath(new URL("../../../conformance/suites/shop-flow/weave.yaml", import.meta.url));
 const DESK = fileURLToPath(new URL("../../../example/desk/weave.yaml", import.meta.url));
 const RENEWAL = fileURLToPath(new URL("../../../example/renewal/weave.yaml", import.meta.url));
+const VERSIONED_RENEWAL = fileURLToPath(
+  new URL("../../../example/versioned-renewal/weave.yaml", import.meta.url),
+);
 
 const requestOf = (method: string, path: string, body = ""): Request => ({
   method,
@@ -71,10 +74,14 @@ describe("servedApplicationOf with actions and rules", () => {
     const served = await servedOf(DESK);
     await served.close();
   });
-  it("refuses a rule that gives outputs or reads the stored item, such as those of the renewal", async () => {
+  it("serves rules that give outputs or read the stored item, such as those of the renewal", async () => {
+    const served = await servedOf(RENEWAL);
+    await served.close();
+  });
+  it("refuses a rule that records its decisions, such as those of the versioned renewal", async () => {
     await assert.rejects(
-      servedOf(RENEWAL),
-      /- \/contracts: the hook 'registerAgreement' at usecase.beforeCreate\n- \/contracts: the hook 'activateRenewal' at usecase.beforeUpdate$/,
+      servedOf(VERSIONED_RENEWAL),
+      /- \/contracts: the hook 'newTerm' at usecase.beforeCreate\n- \/contracts: the hook 'reviseTerm' at usecase.beforeUpdate$/,
     );
   });
 });

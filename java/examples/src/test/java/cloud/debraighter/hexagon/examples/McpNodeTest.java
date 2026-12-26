@@ -46,10 +46,10 @@ class McpNodeTest extends McpSuite {
     return new Mcp(wire, person == null ? null : wire.bearer(person));
   }
 
-  /** The shop and the orders are left out: the Node.js build cannot serve their hooks yet, and says so at its start. */
+  /** The shop is left out: the Node.js build cannot serve its query hook and its own parts yet, and says so at its start. */
   @Override
   List<String> schemaExamples() {
-    return List.of("expenses", "tasks", "library", "desk");
+    return List.of("expenses", "tasks", "library", "desk", "orders");
   }
 
   @Override

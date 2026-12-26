@@ -95,6 +95,17 @@ function requireStorable(output: RuleOutput, selected: Value): void {
   require(isStorable, "result exceeds the SQL decimal storage range");
 }
 
+/** A number that a decimal holds exactly, as its plain digits: 1/8 is 0.125. */
+export function decimalTextOf({ numerator, denominator }: Rational): string {
+  const places = decimalPlacesOf(denominator);
+  require(places !== undefined, "expected a number that a decimal holds exactly");
+  const magnitude = numerator < 0n ? -numerator : numerator;
+  const digits = ((magnitude * TEN ** BigInt(places)) / denominator).toString().padStart(places + 1, "0");
+  const whole = digits.slice(0, digits.length - places);
+  const sign = numerator < 0n ? "-" : "";
+  return places === 0 ? `${sign}${whole}` : `${sign}${whole}.${digits.slice(-places)}`;
+}
+
 function decimalPlacesOf(denominator: bigint): number | undefined {
   let rest = denominator;
   let twos = 0;

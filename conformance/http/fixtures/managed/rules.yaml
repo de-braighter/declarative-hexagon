@@ -1,0 +1,28 @@
+placed:
+  inputs: { lines: "openapi#/components/schemas/Lines" }
+  returns: openapi#/components/schemas/Decision
+  derive:
+    - total: &total { fold: lines, seed: 0, step: acc + item.quantity * item.price }
+  result: { allowed: total >= 0, total: total }
+changed:
+  inputs: { lines: "openapi#/components/schemas/Lines", status: string }
+  returns: openapi#/components/schemas/Decision
+  derive:
+    - total: *total
+  result: { allowed: status == 'open', total: total }
+wellFounded:
+  inputs: { orderTotal: number, reason: string }
+  returns: boolean
+  result: orderTotal < 1000 or utf16Length(reason) >= 20
+small:
+  inputs: { orderTotal: number }
+  returns: boolean
+  result: orderTotal < 1000
+doubled:
+  inputs: { amount: integer }
+  returns: integer
+  result: amount * 2
+said:
+  inputs: { title: string, previous: integer }
+  returns: openapi#/components/schemas/Said
+  result: { said: title, long: previous > 10 }

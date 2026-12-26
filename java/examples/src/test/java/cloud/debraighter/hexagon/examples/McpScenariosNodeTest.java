@@ -23,9 +23,8 @@ import org.junit.jupiter.params.provider.ValueSource;
 class McpScenariosNodeTest {
   private static final Path EXAMPLES = Path.of("../../example").toAbsolutePath().normalize();
 
-  /** Orders is left out: the Node.js build cannot serve its hooks yet, and says so at its start. */
   @ParameterizedTest
-  @ValueSource(strings = {"expenses", "tasks", "library"})
+  @ValueSource(strings = {"expenses", "tasks", "library", "orders"})
   void theExampleKeepsItsPromisesToAnAgentOfNode(String example) throws IOException {
     Path folder = EXAMPLES.resolve(example);
     List<Scenarios.Result> results = Scenarios.read(folder.resolve("scenarios.yaml")).run(folder.resolve("weave.yaml"),

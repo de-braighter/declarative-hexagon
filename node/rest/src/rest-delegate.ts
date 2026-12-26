@@ -4,6 +4,7 @@ import {
   isObject,
   type Json,
   type JsonObject,
+  managedOutputsOf,
   memberOf,
   type Resource,
   segmentOf,
@@ -71,7 +72,7 @@ export const restDelegateOf = (resource: Resource, useCase: Part): Part => {
 
 /** The item of a body, once the contract accepts it. Clients may send back what they received, but read-only values are not theirs to set. */
 const itemReaderOf = (resource: Resource): ((body: JsonObject) => JsonObject) => {
-  const checkItem = bodyCheckOf(resource.schema, resource.properties);
+  const checkItem = bodyCheckOf(resource.schema, resource.properties, managedOutputsOf(resource));
   const readOnlyNames = [...resource.properties]
     .filter(([, schema]) => memberOf(schema, "readOnly") === true)
     .map(([name]) => name);
@@ -85,9 +86,10 @@ const itemReaderOf = (resource: Resource): ((body: JsonObject) => JsonObject) =>
 const bodyCheckOf = (
   schema: JsonObject,
   properties: ReadonlyMap<string, Json>,
+  managed: ReadonlySet<string> = new Set(),
 ): ((body: JsonObject) => void) => {
   const boundsByProperty = boundsByPropertyOf(properties);
-  const check = checkOf(requestSchemaOf(schema, properties, new Set()), Judged.body, (body) =>
+  const check = checkOf(requestSchemaOf(schema, properties, managed), Judged.body, (body) =>
     isObject(body) ? boundMistakesOf(body, boundsByProperty) : [],
   );
   return (body) => {
