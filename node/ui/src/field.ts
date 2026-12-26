@@ -93,7 +93,7 @@ const referTo = (
   if (!other.properties.has(show)) {
     drawing.problems.push(`${where}: show: ${path} has no property '${show}'`);
   }
-  field.from = path;
+  field.from = drawing.place + path;
   field.show = show;
 };
 

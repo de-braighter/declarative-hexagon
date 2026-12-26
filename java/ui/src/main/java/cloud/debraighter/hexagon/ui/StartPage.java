@@ -22,10 +22,13 @@ final class StartPage {
   private static final String LIST = "list";
 
   private final Declarations declarations;
+  private final String place;
   private final List<String> problems;
 
-  StartPage(Declarations declarations, List<String> problems) {
+  /** @param place what stands before the paths of the resources */
+  StartPage(Declarations declarations, String place, List<String> problems) {
     this.declarations = declarations;
+    this.place = place;
     this.problems = problems;
   }
 
@@ -61,7 +64,7 @@ final class StartPage {
       problems.add(where + ": the contract counts no total of " + path);
       return null;
     }
-    ObjectNode entry = JsonNodeFactory.instance.objectNode().put(kind, path);
+    ObjectNode entry = JsonNodeFactory.instance.objectNode().put(kind, place + path);
     if (own.path("label").isTextual()) entry.put("label", own.path("label").asText());
     ObjectNode chosen = entry.putObject("where");
     own.path("where").fields().forEachRemaining(value -> {

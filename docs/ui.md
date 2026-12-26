@@ -79,6 +79,16 @@ pages:
 
 The [schema](../schema/ui.schema.json) describes the format. The file must be UTF-8; a file that is not is reported as `ui: the file cannot be read as YAML`, and so is a tag such as `!!str`, which YAML 1.1 and 1.2 read apart. A name that the contract does not know is reported at the start, or without a start by `Start --check weave.yaml`. The format belongs to this project and to no drawing.
 
+## An application made of parts
+
+An application of several [parts](../README.md#applications-as-parts) has one page at `/ui/`, with the resources of all of them in one menu. Each part may have a `ui.yaml` of its own beside its weave file.
+
+- The outermost weave file speaks for the whole: its `ui.yaml` gives the title, the language, the words, the look and the start page. Without a contract and without a title, the name of its folder is the title.
+- A weave file that only wraps one part has nothing to show: no resource over HTTP and no `ui.yaml`. Then the part speaks for the whole, and its page is the same as without the wrapper.
+- Every other part adds its own: the pages of its resources, its `texts` and its `parts`, each with the place of the part before its path, such as `/library/help`. Its title, language, words, look and start page count only when it runs by itself or in a wrapper.
+- A `ui.yaml` names the resources of its own contract only, so the outermost one cannot put a list of a part on its start page yet.
+- Two parts may bring an element of the same name only if both files are equal, because a browser takes a name once. Two pages of text, or a text and a resource, must not have the same path. Both mistakes are reported at the start.
+
 ## Another page
 
 Whoever does not like this page brings another one. `Start` serves the files of a folder at `/ui/` in its place:

@@ -7851,6 +7851,177 @@
           "path": "/contracts/{1}"
         }
       ]
+    },
+    {
+      "name": "parts-page-unwrapped",
+      "weave": "conformance/http/fixtures/parts/named/weave.yaml",
+      "persons": "conformance/http/fixtures/sign-in/persons/good.yaml",
+      "requests": [
+        {
+          "method": "GET",
+          "path": "/ui/app.json"
+        },
+        {
+          "method": "GET",
+          "path": "/ui/person.json"
+        },
+        {
+          "method": "HEAD",
+          "path": "/ui/own/seal.js"
+        },
+        {
+          "method": "GET",
+          "path": "/policies"
+        },
+        {
+          "method": "POST",
+          "path": "/policies",
+          "body": "{}"
+        }
+      ]
+    },
+    {
+      "name": "parts-page-wrapped",
+      "weave": "conformance/http/fixtures/parts/wrapped/weave.yaml",
+      "persons": "conformance/http/fixtures/sign-in/persons/good.yaml",
+      "requests": [
+        {
+          "method": "GET",
+          "path": "/ui/app.json"
+        },
+        {
+          "method": "GET",
+          "path": "/ui/person.json"
+        },
+        {
+          "method": "HEAD",
+          "path": "/ui/own/seal.js"
+        },
+        {
+          "method": "GET",
+          "path": "/policies"
+        },
+        {
+          "method": "POST",
+          "path": "/policies",
+          "body": "{}"
+        }
+      ]
+    },
+    {
+      "name": "parts-page-wrapped-at",
+      "weave": "conformance/http/fixtures/parts/wrapped-at/weave.yaml",
+      "persons": "conformance/http/fixtures/sign-in/persons/good.yaml",
+      "requests": [
+        {
+          "method": "GET",
+          "path": "/ui/app.json"
+        },
+        {
+          "method": "GET",
+          "path": "/ui/person.json"
+        },
+        {
+          "method": "GET",
+          "path": "/office/policies"
+        },
+        {
+          "method": "POST",
+          "path": "/office/policies",
+          "body": "{}"
+        },
+        {
+          "method": "GET",
+          "path": "/policies"
+        },
+        {
+          "method": "GET",
+          "path": "/office/ui/app.json"
+        },
+        {
+          "method": "GET",
+          "path": "/office/sign-in"
+        }
+      ]
+    },
+    {
+      "name": "parts-page-several",
+      "weave": "conformance/http/fixtures/parts/several/weave.yaml",
+      "persons": "conformance/http/fixtures/sign-in/persons/good.yaml",
+      "requests": [
+        {
+          "method": "GET",
+          "path": "/ui/app.json"
+        },
+        {
+          "method": "GET",
+          "path": "/ui/person.json"
+        },
+        {
+          "method": "HEAD",
+          "path": "/ui/own-office/seal.js"
+        },
+        {
+          "method": "HEAD",
+          "path": "/ui/own-home/seal.js"
+        },
+        {
+          "method": "HEAD",
+          "path": "/ui/own/seal.js"
+        },
+        {
+          "method": "POST",
+          "path": "/home/policies",
+          "body": "{}"
+        },
+        {
+          "method": "POST",
+          "path": "/office/policies",
+          "body": "{}"
+        }
+      ]
+    },
+    {
+      "name": "parts-page-untitled",
+      "weave": "conformance/http/fixtures/parts/untitled/weave.yaml",
+      "requests": [
+        {
+          "method": "GET",
+          "path": "/ui/app.json"
+        },
+        {
+          "method": "GET",
+          "path": "/ui/person.json"
+        }
+      ]
+    },
+    {
+      "name": "parts-without-sign-in",
+      "weave": "conformance/http/fixtures/parts/wrapped-at/weave.yaml",
+      "refused": true
+    },
+    {
+      "name": "parts-other-element",
+      "weave": "conformance/http/fixtures/parts/other-element/weave.yaml",
+      "persons": "conformance/http/fixtures/sign-in/persons/good.yaml",
+      "refused": true
+    },
+    {
+      "name": "parts-same-text",
+      "weave": "conformance/http/fixtures/parts/same-text/weave.yaml",
+      "persons": "conformance/http/fixtures/sign-in/persons/good.yaml",
+      "refused": true
+    },
+    {
+      "name": "parts-at-the-page",
+      "weave": "conformance/http/fixtures/parts/at-the-page/weave.yaml",
+      "refused": true
+    },
+    {
+      "name": "parts-at-the-sign-in",
+      "weave": "conformance/http/fixtures/parts/at-the-sign-in/weave.yaml",
+      "persons": "conformance/http/fixtures/sign-in/persons/good.yaml",
+      "refused": true
     }
   ]
 }

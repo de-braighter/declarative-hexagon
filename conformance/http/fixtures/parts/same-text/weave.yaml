@@ -1,0 +1,4 @@
+# The text of a part lies at the path of another part's resource.
+parts:
+  office: { use: part/weave.yaml }
+  notes: { use: ../../notes/weave.yaml }

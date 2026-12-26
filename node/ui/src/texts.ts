@@ -1,6 +1,6 @@
-import { type Declarations, isObject, type Json, membersOf } from "@de-braighter/hexagon-core";
+import { isObject, type Json, membersOf } from "@de-braighter/hexagon-core";
 import { besideFileOf, isUnread, type Unread } from "./beside-file.ts";
-import type { ViewObject } from "./drawing.ts";
+import type { Drawing, ViewObject } from "./drawing.ts";
 import { memberAt } from "./node-text.ts";
 
 /** The largest text, in bytes. */
@@ -16,23 +16,17 @@ const UTF8 = new TextDecoder("utf-8", { fatal: true, ignoreBOM: true });
  * a link, of at most 64 KiB of UTF-8, and its path is none of the contract's. A member of the wrong form is left out,
  * since the schema of ui.yaml names it already.
  */
-export const putTexts = (
-  view: ViewObject,
-  differences: Json,
-  declarations: Declarations,
-  problems: string[],
-): void => {
+export const putTexts = (view: ViewObject, differences: Json, drawing: Drawing): void => {
   const texts = memberAt(differences, "texts");
   if (!isObject(texts)) {
     return;
   }
-  const shown = membersOf(texts).map(([path, own]) => textOf(declarations, problems, path, own));
+  const shown = membersOf(texts).map(([path, own]) => textOf(drawing, path, own));
   view.texts = shown.filter((text): text is ViewObject => text !== undefined);
 };
 
 const textOf = (
-  declarations: Declarations,
-  problems: string[],
+  { declarations, place, problems }: Drawing,
   path: string,
   own: Json,
 ): ViewObject | undefined => {
@@ -54,7 +48,7 @@ const textOf = (
     problems.push(`${where}: ${name} ${read.problem}`);
     return undefined;
   }
-  return { path, title, text: read };
+  return { path: place + path, title, text: read };
 };
 
 /** The words of the file, or what keeps a page from them. */

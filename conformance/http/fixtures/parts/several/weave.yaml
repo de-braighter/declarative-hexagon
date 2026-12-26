@@ -1,0 +1,8 @@
+# Two parts beside a resource of the outermost file, whose ui.yaml speaks for the whole.
+openapi: ../../notes/openapi.yaml
+ui: ui.yaml
+resources:
+  /notes: {}
+parts:
+  office: { use: ../named/weave.yaml, at: /office }
+  home: { use: ../home/weave.yaml, at: /home }

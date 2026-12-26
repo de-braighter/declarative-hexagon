@@ -42,7 +42,7 @@ export interface Inside {
   readonly partsByPlace?: ReadonlyMap<string, ServedPlace>;
   /** The calls, such as GET /library/members, that answer as a path nobody has. */
   readonly hiddenCalls?: ReadonlySet<string>;
-  /** Who knows the person behind a request; absent where the application knows nobody. Only the whole has one. */
+  /** Who knows the person behind a request, for the parts too; absent where the application knows nobody. */
   readonly signIn?: SignIn;
   /** The files of the pages, by their path; only the whole has some. */
   readonly filesByPath?: ReadonlyMap<string, ServedFile>;
@@ -82,7 +82,7 @@ const answerOf = async (
       return await signInAnswerOf(signIn, request);
     }
     const file = fileAnswerOf(outside.filesByPath, request, {
-      servedByPath: served.servedByPath,
+      served,
       signIn,
       hiddenCalls: outside.hiddenCalls,
     });
@@ -107,8 +107,8 @@ const signInAnswerOf = async (signIn: SignIn, request: Request): Promise<Answer>
 };
 
 /**
- * The answer of the part whose place the path lies in, or else of the resources of this place. A part has no
- * sign-in of its own, as in Java, so nobody is signed in there.
+ * The answer of the part whose place the path lies in, or else of the resources of this place. The sign-in is the one
+ * of the whole application, and every part hears from it who asks, as in Java.
  */
 const answerAt = (
   served: ServedPlace,
@@ -120,7 +120,7 @@ const answerAt = (
   for (const [at, part] of served.partsByPlace) {
     if (isAtOrBelow(request.path, at)) {
       const inside = request.path.length === at.length ? "/" : request.path.slice(at.length);
-      return answerAt(part, place + at, outside, { ...request, path: inside }, undefined);
+      return answerAt(part, place + at, outside, { ...request, path: inside }, signIn);
     }
   }
   return dispatch(served.servedByPath, place, outside, request, signIn);

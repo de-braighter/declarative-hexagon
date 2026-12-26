@@ -1,3 +1,3 @@
 {
-  "refused" : [ "/offers: 'x/y~z' is not a valid table or column name", "ui needs pages in the registry" ]
+  "refused" : [ "ui: pages: the contract has no resource /bids" ]
 }

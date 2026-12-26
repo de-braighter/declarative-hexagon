@@ -1,0 +1,7 @@
+# The closed policies again, with one call hidden and the same element as the office.
+openapi: ../../closed/openapi.yaml
+ui: ui.yaml
+resources:
+  /policies: {}
+hide:
+  - POST /policies

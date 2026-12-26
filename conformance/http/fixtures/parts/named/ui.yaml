@@ -1,0 +1,13 @@
+title: Office
+language: en-GB
+words: { Save: Keep }
+look: { style: look.css }
+parts: { policy-seal: seal.js }
+start:
+  title: Overview
+  show:
+    - { list: /policies, label: All policies }
+texts:
+  /help: { title: Help, text: help.md }
+pages:
+  /policies: { title: House rules, item: House rule, parts: [policy-seal] }

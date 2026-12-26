@@ -1,0 +1,3 @@
+# A part without a place, whose resource lies where the page is.
+parts:
+  panels: { use: ../../pages/below/weave.yaml }

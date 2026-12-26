@@ -9,10 +9,14 @@ import cloud.debraighter.hexagon.Weaver;
 import cloud.debraighter.hexagon.library.Library;
 import cloud.debraighter.hexagon.messages.InMemoryBroker;
 import cloud.debraighter.hexagon.rest.Server;
+import cloud.debraighter.hexagon.start.InventedPersons;
 import cloud.debraighter.hexagon.start.Start;
+import cloud.debraighter.hexagon.ui.UiPages;
 import java.net.URI;
 import java.nio.file.Path;
 import java.util.List;
+import java.util.Map;
+import java.util.Set;
 import java.util.UUID;
 import java.util.function.Function;
 import org.junit.jupiter.api.Test;
@@ -63,6 +67,19 @@ class PartsTest extends PartsSuite {
     String problem = assertThrows(IllegalArgumentException.class,
         () -> Weaver.application(weave, Start.registry("one-for-all", broker))).getMessage();
     assertTrue(problem.contains("part 'library' has no registry of its own"), problem);
+  }
+
+  @Test
+  void theSignInAndThePagesBelongToTheWhole() {
+    Path weave = EXAMPLES.resolve("lending/weave.yaml");
+    var plain = registries(List.of("library"));
+    var invented = new InventedPersons(Map.of("Sam", Set.of()));
+    String signIn = assertThrows(IllegalArgumentException.class, () -> Weaver.application(weave,
+        part -> part.equals("desk") ? plain.apply(part).signIn(invented) : plain.apply(part))).getMessage();
+    assertTrue(signIn.contains("a sign-in belongs to the whole application and not to a part"), signIn);
+    String pages = assertThrows(IllegalArgumentException.class, () -> Weaver.application(weave,
+        part -> part.equals("desk") ? plain.apply(part).with(UiPages.aspect()) : plain.apply(part))).getMessage();
+    assertTrue(pages.contains("the pages belong to the whole application and not to a part"), pages);
   }
 
   @Test

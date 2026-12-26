@@ -10,10 +10,13 @@ import cloud.debraighter.hexagon.Weaver;
 import cloud.debraighter.hexagon.library.Library;
 import cloud.debraighter.hexagon.messages.InMemoryBroker;
 import cloud.debraighter.hexagon.rest.Server;
+import cloud.debraighter.hexagon.start.InventedPersons;
 import cloud.debraighter.hexagon.start.Start;
+import cloud.debraighter.hexagon.ui.UiPages;
 import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.util.Map;
 import java.util.Set;
 import java.util.UUID;
 import java.util.function.Function;
@@ -53,6 +56,23 @@ class SetTest {
       assertEquals(422, http.send("POST", "/library/loans", "{\"bookId\":\"book-1\",\"memberId\":\"member-1\",\"days\":61}").status());
       http.send("POST", "/library/loans/" + id + "/approve", "");
       assertEquals("waiting", http.send("GET", "/desk/pickups/" + id, "").body().path("status").asText());
+    }
+  }
+
+  /** The persons and the page belong to the whole, whoever fills the places of the part. */
+  @Test
+  void thePartThatSetFillsHasTheSignInOfTheWhole() throws Exception {
+    Path weave = weave("parts:\n  expenses: { use: " + EXAMPLES.resolve("expenses/weave.yaml") + " }\n"
+        + "set: { http: rest, expenses.store: database in memory }\n");
+    var invented = new InventedPersons(Map.of("Sam", Set.of("STAFF")));
+    try (Server server = new Server(0, Weaver.application(weave, catalogue,
+        part -> part.isEmpty() ? new Registry().with(UiPages.aspect()).signIn(invented) : Start.useCases()))) {
+      Http http = new Http(server.uri());
+      assertEquals(401, http.send("GET", "/expenses", "").status());
+      var in = http.page("POST", invented.start() + "&person=Sam", "Sec-Fetch-Site", "same-origin");
+      String cookie = in.headers().firstValue("Set-Cookie").orElseThrow().split(";")[0];
+      assertEquals(200, http.send("GET", "/expenses", "", "Cookie", cookie, "Sec-Fetch-Site", "same-origin").status());
+      assertEquals("Expenses", http.send("GET", "/ui/app.json", "").body().path("title").asText());
     }
   }
 

@@ -25,7 +25,7 @@ describe("every build draws the view alike", () => {
     it(testCase.name, () => {
       const declarations = declarationsOf(weaveOf(testCase.input), compileRules);
       deepStrictEqual(declarations.problems, [], "a case is about the page, so its files must read");
-      const { files, problems } = pageFilesOf(declarations, DRAWN);
+      const { files, problems } = pageFilesOf([{ name: "", place: "", declarations }], DRAWN);
       const own = ownOf(files);
       const answer = {
         files: [...files.keys()].sort(),

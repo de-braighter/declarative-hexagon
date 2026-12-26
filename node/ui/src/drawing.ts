@@ -4,11 +4,15 @@ import type { OwnFile } from "./own-files.ts";
 /** What the view of one application is drawn from: its declarations, and the problems it finds on the way. */
 export interface Drawing {
   readonly declarations: Declarations;
+  /** What stands before the paths of the contract, such as /library, or empty where they stay as they are. */
+  readonly place: string;
   readonly problems: string[];
-  /** The page's own words that ui.yaml names, if it names any. */
+  /** The page's own words that the first ui.yaml names for the whole application, if it names any. */
   readonly words?: Json;
-  /** Where the files of the application's own go that the view names, by their path below the start of the page. */
-  readonly ownFiles?: Map<string, OwnFile>;
+  /** Where the page serves the files of the application's own, below its start, such as own/. */
+  readonly ownFolder: string;
+  /** Where these files go when the view names them, by their path below the start of the page. */
+  readonly ownFiles: Map<string, OwnFile>;
   /** The parts of the application's own that ui.yaml names, by the names of their elements. */
   readonly parts?: Json;
 }

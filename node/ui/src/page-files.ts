@@ -1,9 +1,8 @@
 import { readFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
-import type { Declarations } from "@de-braighter/hexagon-core";
 import { NumberForm, textOfJsonIn } from "@de-braighter/hexagon-flow";
-import { differencesOf } from "./differences.ts";
-import { httpPathsOf, viewOf } from "./view.ts";
+import { httpPathsOf } from "./view.ts";
+import { type PlacedFile, wholeViewOf } from "./whole-view.ts";
 
 /** Where the pages of an application begin. */
 export const START = "/ui/";
@@ -59,23 +58,23 @@ export interface PageFiles {
 }
 
 /**
- * A page for every resource of the contract, below /ui/. The browser gets a view of the declarations and draws
+ * A page for every resource of the contracts, below /ui/. The browser gets a view of the declarations and draws
  * it. An application that lives on messages only has nobody to show a page to, so it has none.
+ * @param application the weave files it is made of. The first one speaks for the whole application, and the others are
+ *   its parts in the order in which the files name them
  */
-export const pageFilesOf = (declarations: Declarations, drawn: Drawn): PageFiles => {
-  if (httpPathsOf(declarations).length === 0) {
+export const pageFilesOf = (application: readonly PlacedFile[], drawn: Drawn): PageFiles => {
+  const [first, ...others] = application;
+  if (first === undefined || application.every((placed) => httpPathsOf(placed.declarations).length === 0)) {
     return { files: new Map(), problems: [] };
   }
-  const { differences, problems } = differencesOf(declarations.ui);
-  const drawing = { declarations, problems: [...problems], ownFiles: new Map<string, DrawnFile>() };
-  const view = viewOf(drawing, differences);
+  const { view, ownFiles, problems } = wholeViewOf(first, others);
   const files = new Map<string, PageFile>([...drawn].map(([path, file]) => [START + path, file]));
-  for (const [path, file] of drawing.ownFiles) {
+  for (const [path, file] of ownFiles) {
     files.set(START + path, file);
   }
   files.set(START + PERSON, PERSON_FILE);
   const json = textOfJsonIn(view, NumberForm.scientific);
   files.set(START + VIEW, { contentType: "application/json", content: new TextEncoder().encode(json) });
-  // A field that is also a search is looked at twice.
-  return { files, problems: [...new Set(drawing.problems)] };
+  return { files, problems };
 };

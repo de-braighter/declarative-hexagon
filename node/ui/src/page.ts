@@ -27,7 +27,7 @@ const PAGING: readonly string[] = [SearchParameter.limit, SearchParameter.offset
 export const pageOf = (drawing: Drawing, resource: Resource, own: Json | undefined): ViewObject => {
   const where = `ui: ${resource.path}`;
   const page: ViewObject = {
-    path: resource.path,
+    path: drawing.place + resource.path,
     title: textOr(own, "title", wordsOf(lastSegmentOf(resource.path))),
     item: textOr(own, "item", wordsOf(resource.name)),
     state: resource.state ?? null,
