@@ -18,6 +18,7 @@ import cloud.debraighter.hexagon.rest.RestDelegate;
 import cloud.debraighter.hexagon.rest.Server;
 import cloud.debraighter.hexagon.security.OpenIdSignIn;
 import cloud.debraighter.hexagon.security.Provider;
+import cloud.debraighter.hexagon.sql.OwnTables;
 import cloud.debraighter.hexagon.sql.SqlStoreDelegate;
 import cloud.debraighter.hexagon.ui.UiPages;
 import java.io.IOException;
@@ -25,6 +26,7 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.function.Consumer;
 import java.util.function.Function;
 import org.h2.jdbcx.JdbcDataSource;
 
@@ -118,7 +120,16 @@ public final class Start {
   }
 
   private static Function<String, Registry> registries(Database database, Broker broker) {
-    return part -> part.isEmpty() ? registry(database, broker) : part(database.part(part), broker);
+    return registries(database, broker, tables -> {}, System.out::println);
+  }
+
+  /**
+   * @param opened hears of the tables of every part that a database server keeps
+   * @param says hears what is worth knowing about the data
+   */
+  static Function<String, Registry> registries(Database database, Broker broker, Consumer<OwnTables> opened, Consumer<String> says) {
+    return part -> part.isEmpty() ? part(database, broker, opened, says).with(UiPages.aspect())
+        : part(database.part(part), broker, opened, says);
   }
 
   /**
@@ -221,8 +232,12 @@ public final class Start {
   }
 
   private static Registry part(Database database, Broker broker) {
+    return part(database, broker, tables -> {}, System.out::println);
+  }
+
+  private static Registry part(Database database, Broker broker, Consumer<OwnTables> opened, Consumer<String> says) {
     return new Registry(
         RestDelegate.aspect(), MessageDelegate.aspect(broker), CrudDelegate.aspect(), ApprovalDelegate.aspect(),
-        database.aspect(System.out::println), new DeclaredDocuments().aspect());
+        database.aspect(says, opened), new DeclaredDocuments().aspect());
   }
 }

@@ -1,5 +1,6 @@
 package cloud.debraighter.hexagon.security;
 
+import cloud.debraighter.hexagon.Failures;
 import cloud.debraighter.hexagon.Person;
 import cloud.debraighter.hexagon.SignIn;
 import com.nimbusds.common.contenttype.ContentType;
@@ -319,7 +320,7 @@ public final class OpenIdSignIn implements SignIn {
 
   /** @param reason for the operator. It names no token, no code and no person */
   private static Answer failed(int status, String text, String reason) {
-    System.err.println("A sign-in has failed: " + reason);
+    Failures.report("A sign-in has failed: " + reason);
     return new Answer(status, Map.of("Cache-Control", "no-store",
         "Content-Security-Policy", "default-src 'none'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'"),
         """

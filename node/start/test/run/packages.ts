@@ -41,3 +41,10 @@ export const folderOf = (files: Files): string => {
   }
   return folder;
 };
+
+/** The same package without a hook, which every build runs. */
+export const NOTES_WITHOUT_HOOK: Files = {
+  "package.yaml": 'name: notes\nversion: 1.0.0\nhexagon: "0.1"\n',
+  "weave.yaml": "openapi: openapi.yaml\nresources:\n  /notes: {}\n",
+  "openapi.yaml": NOTES_CONTRACT,
+};

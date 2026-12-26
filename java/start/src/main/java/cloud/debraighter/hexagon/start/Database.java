@@ -162,8 +162,18 @@ public record Database(String address, String user, String password, String part
     }
   }
 
+  /** Throws if the driver does not understand the address, so that this shows before anything has started. */
+  void understood() {
+    if (address.startsWith(POSTGRESQL)) postgresql();
+  }
+
   /** @param says hears what is worth knowing about the data */
   Aspect aspect(Consumer<String> says) {
+    return aspect(says, tables -> {});
+  }
+
+  /** @param opened hears of the tables on a database server, which somebody may change while the application runs */
+  Aspect aspect(Consumer<String> says, Consumer<OwnTables> opened) {
     if (address.startsWith(POSTGRESQL)) {
       DataSource server = postgresql();
       // The first call opens the pool, so an application that keeps nothing itself needs no connection.
@@ -190,6 +200,7 @@ public record Database(String address, String user, String password, String part
         }
       };
       known.set(tables);
+      opened.accept(tables);
       pool.setMinimumIdle(1);
       pool.setDataSource(new PGSimpleDataSource() {
         @Override

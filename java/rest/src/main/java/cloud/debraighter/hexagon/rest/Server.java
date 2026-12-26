@@ -7,19 +7,27 @@ import java.io.IOException;
 import java.net.InetAddress;
 import java.net.InetSocketAddress;
 import java.net.URI;
+import java.time.Duration;
 import java.util.HashMap;
 import java.util.Map;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
+import java.util.concurrent.atomic.AtomicInteger;
 
 /** Connects the woven resources to the HTTP server of the JDK. */
 public final class Server implements AutoCloseable {
+  /** How often a stopping server looks whether the last call has its answer. */
+  private static final Duration PAUSE = Duration.ofMillis(20);
+
   private final Weaver.Application application;
   private final RestEndpoint endpoint;
   /** The host at which people reach the application, or null if only this machine does. */
   private final String host;
   private final HttpServer http;
   private final ExecutorService executor = Executors.newVirtualThreadPerTaskExecutor();
+  /** The calls that wait for their answer. */
+  private final AtomicInteger underWay = new AtomicInteger();
+  private volatile boolean stopping;
 
   /** Listens on this machine only. Port 0 picks a free port. */
   public Server(int port, Map<String, Weaver.Woven> resources) throws IOException {
@@ -28,11 +36,20 @@ public final class Server implements AutoCloseable {
 
   /** The same with the files of the application, such as its pages. */
   public Server(int port, Weaver.Application application) throws IOException {
+    this(new InetSocketAddress(InetAddress.getLoopbackAddress(), port), application,
+        application.signIn() == null ? null : application.signIn().address());
+  }
+
+  /**
+   * Listens where it is told to, which may be every address of this machine.
+   *
+   * @param address where people reach the application, or null if only this machine does
+   */
+  public Server(InetSocketAddress place, Weaver.Application application, URI address) throws IOException {
     this.application = application;
     endpoint = new RestEndpoint(application);
-    URI address = application.signIn() == null ? null : application.signIn().address();
     host = address == null ? null : address.getAuthority();
-    http = HttpServer.create(new InetSocketAddress(InetAddress.getLoopbackAddress(), port), 0);
+    http = HttpServer.create(place, 0);
     http.setExecutor(executor);
     http.createContext("/", this::exchange);
     http.start();
@@ -40,6 +57,26 @@ public final class Server implements AutoCloseable {
 
   public URI uri() {
     return URI.create("http://localhost:" + http.getAddress().getPort());
+  }
+
+  /**
+   * Answers no new call, waits for those under way and closes the application. If they take longer, they are cut
+   * off, and the application stays open since they may still work with it: the process should end then.
+   *
+   * @return whether every call got its answer
+   */
+  public boolean stop(Duration patience) throws InterruptedException {
+    stopping = true;
+    // The server of the JDK would wait the whole time if there is no call at all, and does not say whether it cut one off.
+    long end = System.nanoTime() + patience.toNanos();
+    while (underWay.get() > 0 && System.nanoTime() < end) Thread.sleep(PAUSE);
+    boolean complete = underWay.get() == 0;
+    http.stop(0);
+    if (complete) {
+      executor.close();
+      application.close();
+    }
+    return complete;
   }
 
   @Override
@@ -59,7 +96,13 @@ public final class Server implements AutoCloseable {
   }
 
   private void exchange(HttpExchange exchange) throws IOException {
+    underWay.incrementAndGet();
     try (exchange) {
+      if (stopping) {
+        exchange.getResponseHeaders().set("Connection", "close");
+        exchange.sendResponseHeaders(503, -1);
+        return;
+      }
       URI uri = exchange.getRequestURI();
       Map<String, String> headers = new HashMap<>();
       exchange.getRequestHeaders().forEach((name, values) -> headers.put(name.toLowerCase(), values.getFirst()));
@@ -77,6 +120,8 @@ public final class Server implements AutoCloseable {
       exchange.getResponseHeaders().set("Content-Type", answer.contentType());
       exchange.sendResponseHeaders(answer.status(), answer.body().length);
       exchange.getResponseBody().write(answer.body());
+    } finally {
+      underWay.decrementAndGet();
     }
   }
 }

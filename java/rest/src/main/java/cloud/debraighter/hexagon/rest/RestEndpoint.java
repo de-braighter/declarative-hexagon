@@ -4,6 +4,7 @@ import cloud.debraighter.hexagon.Access;
 import cloud.debraighter.hexagon.Call;
 import cloud.debraighter.hexagon.Description;
 import cloud.debraighter.hexagon.Door;
+import cloud.debraighter.hexagon.Failures;
 import cloud.debraighter.hexagon.Operation;
 import cloud.debraighter.hexagon.Page;
 import cloud.debraighter.hexagon.Pages;
@@ -123,7 +124,7 @@ public final class RestEndpoint {
       return problem(problem.status, problem.getMessage(), problem.errors,
           problem.status == 401 ? Map.of("WWW-Authenticate", "Session") : Map.of());
     } catch (RuntimeException e) {
-      e.printStackTrace(); // the details are for the operator, not for the caller
+      Failures.report(e); // the details are for the operator, not for the caller
       return problem(500, "Internal error", List.of(), Map.of());
     }
   }

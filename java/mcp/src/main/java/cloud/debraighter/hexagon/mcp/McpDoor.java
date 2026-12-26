@@ -2,6 +2,7 @@ package cloud.debraighter.hexagon.mcp;
 
 import cloud.debraighter.hexagon.Aspect;
 import cloud.debraighter.hexagon.Door;
+import cloud.debraighter.hexagon.Failures;
 import cloud.debraighter.hexagon.Person;
 import cloud.debraighter.hexagon.Problem;
 import com.fasterxml.jackson.core.JsonGenerator;
@@ -284,7 +285,7 @@ public final class McpDoor implements Door {
       }
       return said(true, body);
     } catch (RuntimeException e) {
-      e.printStackTrace(); // the details are for the operator, not for the caller
+      Failures.report(e); // the details are for the operator, not for the caller
       return said(true, JSON.createObjectNode().put("status", 500).put("detail", "Internal error"));
     }
   }

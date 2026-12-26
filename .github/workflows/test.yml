@@ -103,8 +103,8 @@ jobs:
       - run: npm run check
       - run: npm test
 
-  # Builds the image as a release would, and runs a package in it.
-  image:
+  # Builds both images as a release would, and runs a package in each.
+  images:
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:
@@ -117,7 +117,9 @@ jobs:
       - run: npm ci
         working-directory: node
       - run: docker build --file node/Dockerfile --tag hexagon-node .
+      - run: docker build --file java/Dockerfile --tag hexagon-java .
       - run: node --test start/test/run/image.test.ts
         working-directory: node
         env:
-          HEXAGON_IMAGE: hexagon-node
+          HEXAGON_NODE_IMAGE: hexagon-node
+          HEXAGON_JAVA_IMAGE: hexagon-java

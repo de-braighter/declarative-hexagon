@@ -1,6 +1,6 @@
 # Packed and run
 
-> **Status:** the Node.js build runs packages by the command `hexagon-run`. A release and the Java build follow, see the [requirements](#requirements) and [issue 151](https://github.com/de-braighter/declarative-hexagon/issues/151).
+> **Status:** both builds run packages, and an image of each can be built from the source. A release follows, see the [requirements](#requirements) and [issue 151](https://github.com/de-braighter/declarative-hexagon/issues/151).
 
 **An application is a folder. An image of this project runs any such folder, and every environment that runs containers runs the image.** Whoever builds an application keeps to the first part of this page, and whoever runs one to the second. Neither has to know the other.
 
@@ -33,11 +33,18 @@ agents: true          # whether agents find it at /mcp; false if missing
 
 `hexagon` names a version of this project as `major.minor`. A start refuses a package that asks for a newer version than its own, or for another `major`. Before 1.0, another `minor` counts as another `major`.
 
-An application with hooks belongs to the language of its hooks. Without hooks, every build runs it. An application with hooks in Java stays a program of its own, which embeds the starter.
+An application with hooks belongs to the language of its hooks. Without hooks, both builds run it. The Java build refuses a package with `hooks.ts` or `hooks.js`. An application with hooks in Java stays a program of its own, which embeds the starter.
 
 ## The image
 
-The image of a build holds the runtime and nothing of an application. None is released yet, so one builds it here first, with `docker build --file node/Dockerfile --tag ghcr.io/de-braighter/hexagon-node:0.1 .` Copying the folder into it makes the image of the application:
+The image of a build holds the runtime and nothing of an application. None is released yet, so one builds it here first:
+
+```sh
+docker build --file node/Dockerfile --tag ghcr.io/de-braighter/hexagon-node:0.1 .
+docker build --file java/Dockerfile --tag ghcr.io/de-braighter/hexagon-java:0.1 .
+```
+
+Copying the folder into it makes the image of the application:
 
 ```dockerfile
 FROM ghcr.io/de-braighter/hexagon-node:0.1
@@ -48,11 +55,11 @@ COPY . /application
 - It runs as a user without rights, and needs no file system that it can write to.
 - A build pipeline names the image by its digest, so that the same package always gets the same runtime.
 
-Without a container, `hexagon-run <folder>` does the same. The command `hexagon-start` stays for trying a weave file, with arguments and invented persons.
+Without a container, `hexagon-run <folder>` of the Node.js build does the same, and so does the class [`Run`](../java/start/src/main/java/cloud/debraighter/hexagon/start/Run.java) of the Java build. The command `hexagon-start` stays for trying a weave file, with arguments and invented persons.
 
 ## What the environment sets
 
-Only variables of the environment. `hexagon-run` takes no argument but the folder.
+Only variables of the environment. The command takes no argument but the folder.
 
 | Variable | Meaning | If missing |
 | :--- | :--- | :--- |
@@ -78,7 +85,7 @@ The application speaks http. The environment brings https, passes on the header 
 | :--- | :--- |
 | Start | Checks the package and the environment, changes the data if a migration asks for it, and only then listens at `PORT` |
 | Ready | Answers calls |
-| `SIGTERM` | Says that it is no longer ready, ends the calls under way, closes the database and ends |
+| `SIGTERM` | Says that it is no longer ready, takes no new call, ends those under way, closes the database and ends |
 | `STOP_SECONDS` are over | Ends in any case. What was not finished has not been answered |
 
 | Exit code | Meaning | Does another try help? |
@@ -154,19 +161,19 @@ The cases of [`conformance/running/`](../conformance/running/README.md) hold wha
 
 | | Requirement | Java | Node.js |
 | :--- | :--- | :--- | :--- |
-| P1 | Reads `package.yaml`, by [its schema](../schema/package.schema.json) | no | yes |
-| P2 | Starts a folder, and finds hooks and page by their place | no | yes |
-| P3 | Refuses a package for another version | no | yes |
-| R1 | Reads the port from the environment | no | yes |
-| R2 | Listens on every address when told to, and then needs `PUBLIC_ADDRESS` | no | yes |
+| P1 | Reads `package.yaml`, by [its schema](../schema/package.schema.json) | yes | yes |
+| P2 | Starts a folder, and finds hooks and page by their place | yes, without hooks | yes |
+| P3 | Refuses a package for another version | yes | yes |
+| R1 | Reads the port from the environment | yes | yes |
+| R2 | Listens on every address when told to, and then needs `PUBLIC_ADDRESS` | yes | yes |
 | R3 | Reads the database and the sign-in from the environment | yes | yes |
-| R4 | Reads secrets from files | no | yes |
+| R4 | Reads secrets from files | yes | yes |
 | R5 | Listens only when the data is ready | yes | yes |
-| R6 | Answers `/livez` and `/readyz` | no | yes |
-| R7 | Ends the calls under way when it stops | no | yes |
-| R8 | Uses the exit codes | no | yes |
-| R9 | Writes one line for each event, as JSON when told to | no | yes |
-| R10 | Has an image | no | yes, [built from the source](../node/Dockerfile) |
+| R6 | Answers `/livez` and `/readyz` | yes | yes |
+| R7 | Ends the calls under way when it stops | yes | yes |
+| R8 | Uses the exit codes | yes | yes |
+| R9 | Writes one line for each event, as JSON when told to | yes | yes |
+| R10 | Has an image, built from the source | [yes](../java/Dockerfile) | [yes](../node/Dockerfile) |
 | R11 | Releases the image and its packages with a version | no | no |
 
 ## Limits
