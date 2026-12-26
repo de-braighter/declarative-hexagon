@@ -33,6 +33,8 @@ export interface ServedApplication extends ServedPlace {
   readonly filesByPath: ReadonlyMap<string, ServedFile>;
   /** The other ways in, such as the one of agents. */
   readonly doors: readonly Door[];
+  /** Whether the tables are still those of the start. */
+  isCurrent(): boolean;
   /** Whether the application is made of others. */
   readonly isComposed: boolean;
   close(): Promise<void>;
@@ -66,6 +68,7 @@ export const servedApplicationOf = async (
     doors,
     isComposed: application.parts.size > 0,
     ...(signIn === undefined ? {} : { signIn }),
+    isCurrent: stores.isCurrent,
     close: stores.close,
   };
 };

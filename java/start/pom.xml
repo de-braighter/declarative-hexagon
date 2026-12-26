@@ -80,4 +80,14 @@
       <scope>runtime</scope>
     </dependency>
   </dependencies>
+
+  <build>
+    <resources>
+      <!-- The version of this build, which a package has to fit. -->
+      <resource>
+        <directory>src/main/resources</directory>
+        <filtering>true</filtering>
+      </resource>
+    </resources>
+  </build>
 </project>

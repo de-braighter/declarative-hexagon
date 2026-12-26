@@ -266,6 +266,18 @@ public final class Weaver {
     });
   }
 
+  /** The weave file and those of its parts, by the name of the part, or "" for the file itself. Throws if one cannot be read. */
+  public static Map<String, Path> weaveFiles(Path weaveFile) throws IOException {
+    Map<String, Path> files = new LinkedHashMap<>();
+    weaveFiles(tree(weaveFile), files);
+    return files;
+  }
+
+  private static void weaveFiles(Read read, Map<String, Path> files) {
+    files.put(read.name(), read.file());
+    read.parts().values().forEach(part -> weaveFiles(part, files));
+  }
+
   /**
    * What the application says about itself to the outside: the calls and messages it offers and the messages
    * it needs. It takes no registry, because the files say it all. Throws if the files contain any mistake.

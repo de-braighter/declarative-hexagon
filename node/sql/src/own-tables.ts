@@ -27,6 +27,8 @@ const OUTDATED = "The database has been changed for another version of the appli
 export interface OwnTables {
   /** The connections that serve the stores; each new one checks that the tables are still those of this start. */
   readonly connections: Connections;
+  /** Whether the tables are still those of this start. If not, no connection serves any more. */
+  isCurrent(): boolean;
   close(): Promise<void>;
 }
 
@@ -179,6 +181,7 @@ const ownTablesOf = (running: OneConnection, made: Made, says: (line: string) =>
   const connections = connectionsOf(running.config, join, refuse, says);
   return {
     connections,
+    isCurrent: () => !isOutdated,
     close: async () => {
       await connections.close();
       await running.end();

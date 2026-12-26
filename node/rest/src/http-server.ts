@@ -7,7 +7,7 @@ import { ContentType, Header, type Request, RequestMethod } from "./request.ts";
 import { isRefusal, pageOf, type Refusal, type Target, targetOf } from "./request-target.ts";
 import { textOfEscapes } from "./url-decoding.ts";
 
-/** The host the server listens on. The tests reach it there, and nothing else should. */
+/** The host a server listens on unless it is told another. The tests reach it there, and nothing else should. */
 export const LOOPBACK = "127.0.0.1";
 
 /**
@@ -29,8 +29,16 @@ const VERSION_THAT_NAMES_ITS_HOST = "1.1";
 const NAME_AND_VALUE = 2;
 
 /** Starts a server on this machine that hands every request to the endpoint. Port 0 picks a free port. */
-/** @param publicHost the host and port of the public address, such as expenses.example, where a sign-in knows it */
-export const startHttpServer = (endpoint: Endpoint, port: number, publicHost?: string): Promise<Server> =>
+/**
+ * @param publicHost the host and port of the public address, such as expenses.example, where one is known
+ * @param host the address of this machine to listen on, such as 0.0.0.0 for every one
+ */
+export const startHttpServer = (
+  endpoint: Endpoint,
+  port: number,
+  publicHost?: string,
+  host: string = LOOPBACK,
+): Promise<Server> =>
   new Promise((resolve, reject) => {
     // The Host header is judged below, as the JDK's server judges it, not by Node.js.
     const answerRequest = (incoming: IncomingMessage, response: ServerResponse): void => {
@@ -40,7 +48,7 @@ export const startHttpServer = (endpoint: Endpoint, port: number, publicHost?: s
     const server = createServer({ requireHostHeader: false, maxHeaderSize: MAX_HEADER_BYTES }, answerRequest);
     server.on("clientError", answerUnparsed);
     server.once("error", reject);
-    server.listen(port, LOOPBACK, () => resolve(server));
+    server.listen(port, host, () => resolve(server));
   });
 
 const exchange = async (

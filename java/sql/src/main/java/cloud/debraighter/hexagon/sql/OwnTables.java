@@ -218,6 +218,11 @@ public class OwnTables implements Storage {
     }
   }
 
+  /** False once somebody has changed the tables for another version, so that only a new start helps. */
+  public boolean isCurrent() {
+    return !outdated;
+  }
+
   /** Refuses at once what no new connection can serve. */
   public void stillKnown() throws SQLException {
     if (outdated) throw new SQLException(OUTDATED);

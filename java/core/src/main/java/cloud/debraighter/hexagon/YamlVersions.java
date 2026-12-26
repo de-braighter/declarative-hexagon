@@ -19,13 +19,13 @@ import org.yaml.snakeyaml.events.ScalarEvent;
  * such as {@code !!str} or the plain {@code !}, an alias as a key, and a line broken by U+0085, U+2028 or
  * U+2029. Jackson reads YAML 1.1 and the Node.js build YAML 1.2, so such a file would mean two things.
  */
-final class YamlVersions {
+public final class YamlVersions {
   private static final Pattern BREAKS_BEYOND_ASCII = Pattern.compile("[\\u0085\\u2028\\u2029]");
 
   private YamlVersions() {}
 
   /** Throws where the file holds what the readers read apart; a file that is no UTF-8 is left to the reader. */
-  static void check(Path file) throws IOException {
+  public static void check(Path file) throws IOException {
     String text;
     try {
       text = Files.readString(file, StandardCharsets.UTF_8);

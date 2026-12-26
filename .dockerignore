@@ -1,0 +1,10 @@
+# The image takes only what is named here.
+*
+!java
+!node
+!schema
+!ui
+!LICENSE
+**/node_modules
+**/test
+**/target

@@ -1,0 +1,312 @@
+{
+  "cases": [
+    {
+      "name": "the three members are enough",
+      "input": {
+        "manifest": "name: shop\nversion: 1.5.0\nhexagon: \"0.1\"\n",
+        "build": "0.1.0"
+      },
+      "answer": {
+        "manifest": {
+          "name": "shop",
+          "version": "1.5.0",
+          "hexagon": "0.1",
+          "agents": false
+        }
+      }
+    },
+    {
+      "name": "agents are let in only when the package says so",
+      "input": {
+        "manifest": "name: shop\nversion: 1.5.0\nhexagon: \"0.1\"\nagents: true\n",
+        "build": "0.1.0"
+      },
+      "answer": {
+        "manifest": {
+          "name": "shop",
+          "version": "1.5.0",
+          "hexagon": "0.1",
+          "agents": true
+        }
+      }
+    },
+    {
+      "name": "a version may name a step before it",
+      "input": {
+        "manifest": "name: shop\nversion: 1.5.0-rc.1\nhexagon: \"0.1\"\n",
+        "build": "0.1.0"
+      },
+      "answer": {
+        "manifest": {
+          "name": "shop",
+          "version": "1.5.0-rc.1",
+          "hexagon": "0.1",
+          "agents": false
+        }
+      }
+    },
+    {
+      "name": "a version may be written in quotes",
+      "input": {
+        "manifest": "name: shop\nversion: \"1.5.0\"\nhexagon: \"0.1\"\n",
+        "build": "0.1.0"
+      },
+      "answer": {
+        "manifest": {
+          "name": "shop",
+          "version": "1.5.0",
+          "hexagon": "0.1",
+          "agents": false
+        }
+      }
+    },
+    {
+      "name": "every missing member is named at once",
+      "input": {
+        "manifest": "agents: true\n",
+        "build": "0.1.0"
+      },
+      "answer": {
+        "problems": [
+          "name is missing",
+          "version is missing",
+          "hexagon is missing"
+        ]
+      }
+    },
+    {
+      "name": "an empty file holds nothing",
+      "input": {
+        "manifest": "",
+        "build": "0.1.0"
+      },
+      "answer": {
+        "problems": [
+          "the file must hold name, version and hexagon"
+        ]
+      }
+    },
+    {
+      "name": "a list is no manifest",
+      "input": {
+        "manifest": "- shop\n",
+        "build": "0.1.0"
+      },
+      "answer": {
+        "problems": [
+          "the file must hold name, version and hexagon"
+        ]
+      }
+    },
+    {
+      "name": "a member without a value is missing",
+      "input": {
+        "manifest": "name:\nversion: 1.5.0\nhexagon: \"0.1\"\n",
+        "build": "0.1.0"
+      },
+      "answer": {
+        "problems": [
+          "name is missing"
+        ]
+      }
+    },
+    {
+      "name": "a name in capitals is refused",
+      "input": {
+        "manifest": "name: Shop\nversion: 1.5.0\nhexagon: \"0.1\"\n",
+        "build": "0.1.0"
+      },
+      "answer": {
+        "problems": [
+          "name must be small letters, digits and hyphens, such as book-shop"
+        ]
+      }
+    },
+    {
+      "name": "a name must not end with a hyphen",
+      "input": {
+        "manifest": "name: shop-\nversion: 1.5.0\nhexagon: \"0.1\"\n",
+        "build": "0.1.0"
+      },
+      "answer": {
+        "problems": [
+          "name must be small letters, digits and hyphens, such as book-shop"
+        ]
+      }
+    },
+    {
+      "name": "a version of two numbers is refused, also where YAML reads a decimal",
+      "input": {
+        "manifest": "name: shop\nversion: 1.5\nhexagon: \"0.1\"\n",
+        "build": "0.1.0"
+      },
+      "answer": {
+        "problems": [
+          "version must have three numbers, such as 1.5.0"
+        ]
+      }
+    },
+    {
+      "name": "a number of a version has no leading zero",
+      "input": {
+        "manifest": "name: shop\nversion: 1.05.0\nhexagon: \"0.1\"\n",
+        "build": "0.1.0"
+      },
+      "answer": {
+        "problems": [
+          "version must have three numbers, such as 1.5.0"
+        ]
+      }
+    },
+    {
+      "name": "hexagon without quotes is a decimal, which cannot tell 0.1 from 0.10",
+      "input": {
+        "manifest": "name: shop\nversion: 1.5.0\nhexagon: 0.1\n",
+        "build": "0.1.0"
+      },
+      "answer": {
+        "problems": [
+          "hexagon must be two numbers in quotes, such as \"0.1\""
+        ]
+      }
+    },
+    {
+      "name": "hexagon names no third number",
+      "input": {
+        "manifest": "name: shop\nversion: 1.5.0\nhexagon: \"0.1.0\"\n",
+        "build": "0.1.0"
+      },
+      "answer": {
+        "problems": [
+          "hexagon must be two numbers in quotes, such as \"0.1\""
+        ]
+      }
+    },
+    {
+      "name": "agents: yes is true, as in every file that is read as YAML 1.1",
+      "input": {
+        "manifest": "name: shop\nversion: 1.5.0\nhexagon: \"0.1\"\nagents: yes\n",
+        "build": "0.1.0"
+      },
+      "answer": {
+        "manifest": {
+          "name": "shop",
+          "version": "1.5.0",
+          "hexagon": "0.1",
+          "agents": true
+        }
+      }
+    },
+    {
+      "name": "agents takes no other word",
+      "input": {
+        "manifest": "name: shop\nversion: 1.5.0\nhexagon: \"0.1\"\nagents: 1\n",
+        "build": "0.1.0"
+      },
+      "answer": {
+        "problems": [
+          "agents must be true or false"
+        ]
+      }
+    },
+    {
+      "name": "an unknown member is probably misspelled",
+      "input": {
+        "manifest": "name: shop\nversion: 1.5.0\nhexagon: \"0.1\"\nagent: true\n",
+        "build": "0.1.0"
+      },
+      "answer": {
+        "problems": [
+          "agent is unknown, known are name, version, hexagon, agents"
+        ]
+      }
+    },
+    {
+      "name": "a file that is no YAML is refused",
+      "input": {
+        "manifest": "name: [\n",
+        "build": "0.1.0"
+      },
+      "answer": {
+        "problems": [
+          "the file cannot be read as YAML"
+        ]
+      }
+    },
+    {
+      "name": "a member twice is refused",
+      "input": {
+        "manifest": "name: shop\nversion: 1.5.0\nhexagon: \"0.1\"\nname: shop\n",
+        "build": "0.1.0"
+      },
+      "answer": {
+        "problems": [
+          "the file cannot be read as YAML"
+        ]
+      }
+    },
+    {
+      "name": "before 1.0 an older minor version is not served",
+      "input": {
+        "manifest": "name: shop\nversion: 1.5.0\nhexagon: \"0.1\"\n",
+        "build": "0.2.0"
+      },
+      "answer": {
+        "problems": [
+          "the package asks for version 0.1 of Declarative Hexagon, and this is 0.2"
+        ]
+      }
+    },
+    {
+      "name": "before 1.0 a newer minor version is not served",
+      "input": {
+        "manifest": "name: shop\nversion: 1.5.0\nhexagon: \"0.2\"\n",
+        "build": "0.1.0"
+      },
+      "answer": {
+        "problems": [
+          "the package asks for version 0.2 of Declarative Hexagon, and this is 0.1"
+        ]
+      }
+    },
+    {
+      "name": "from 1.0 on an older minor version is served",
+      "input": {
+        "manifest": "name: shop\nversion: 1.5.0\nhexagon: \"1.2\"\n",
+        "build": "1.10.3"
+      },
+      "answer": {
+        "manifest": {
+          "name": "shop",
+          "version": "1.5.0",
+          "hexagon": "1.2",
+          "agents": false
+        }
+      }
+    },
+    {
+      "name": "from 1.0 on a newer minor version is not served",
+      "input": {
+        "manifest": "name: shop\nversion: 1.5.0\nhexagon: \"1.11\"\n",
+        "build": "1.10.3"
+      },
+      "answer": {
+        "problems": [
+          "the package asks for version 1.11 of Declarative Hexagon, and this is 1.10"
+        ]
+      }
+    },
+    {
+      "name": "another major version is never served",
+      "input": {
+        "manifest": "name: shop\nversion: 1.5.0\nhexagon: \"1.0\"\n",
+        "build": "2.0.0"
+      },
+      "answer": {
+        "problems": [
+          "the package asks for version 1.0 of Declarative Hexagon, and this is 2.0"
+        ]
+      }
+    }
+  ]
+}

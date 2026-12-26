@@ -23,6 +23,14 @@ node start/src/main.ts --weave ../example/orders/weave.yaml --check
 node start/src/main.ts --weave ../example/orders/weave.yaml --scenarios ../example/orders/scenarios.yaml
 ```
 
+## Running a package
+
+`hexagon-run <folder>` runs a [packed application](../docs/running.md): it finds the weave file, the hooks and the page in the folder, and takes everything else from the environment.
+
+```bash
+PORT=8080 HEALTH_PORT=8081 node start/src/run/main.ts <folder>
+```
+
 ## Embedding
 
 Another program starts the application inside its own process with `hexagonOf` of `@de-braighter/hexagon-start`, as Java's starter weaves it into a Spring application. It takes what the command takes, with the environment as an argument:

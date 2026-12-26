@@ -77,6 +77,6 @@ if (argumentsOrProblem.mcp) {
 // The test hears every subscription before the address, so it may publish as soon as it knows where to call.
 stdioBroker?.open();
 process.once("SIGTERM", () => {
-  server.close();
-  void hexagon.close();
+  // A call under way still needs the stores, so they close after the last answer.
+  server.close(() => void hexagon.close());
 });
