@@ -1,6 +1,13 @@
 import { readFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
-import { isDecimal, type Json, type JsonObject, Unreadable, yamlOfText } from "@de-braighter/hexagon-core";
+import {
+  type ApplicationFile,
+  isDecimal,
+  type Json,
+  type JsonObject,
+  Unreadable,
+  yamlOfText,
+} from "@de-braighter/hexagon-core";
 import { depthOf, MAX_DEPTH } from "./depth.ts";
 import { mistakesOf } from "./schema-check.ts";
 import { holdsSignsApart } from "./ui-signs.ts";
@@ -36,13 +43,13 @@ const UTF8 = new TextDecoder("utf-8", { fatal: true, ignoreBOM: true });
  * The differences that ui.yaml names, or none without the file. The mistakes of its form come sorted, as the Java
  * build sorts them. The words of a reader of YAML are its own, so a file that is no YAML is named alike in both.
  */
-export const differencesOf = (file: string | undefined): Differences => {
+export const differencesOf = (file: ApplicationFile | undefined): Differences => {
   if (file === undefined) {
     return { differences: NONE, problems: [] };
   }
   let bytes: Uint8Array;
   try {
-    bytes = readFileSync(file);
+    bytes = file.files.bytesOf(file.path);
   } catch {
     return { differences: NONE, problems: ["ui: the file cannot be read"] };
   }
@@ -60,7 +67,7 @@ export const differencesOf = (file: string | undefined): Differences => {
   }
   let differences: Json;
   try {
-    differences = yamlOfText(text, file, UI_READING);
+    differences = yamlOfText(text, file.path, UI_READING);
   } catch (error) {
     if (error instanceof Unreadable) {
       return { differences: NONE, problems: [NO_YAML] };

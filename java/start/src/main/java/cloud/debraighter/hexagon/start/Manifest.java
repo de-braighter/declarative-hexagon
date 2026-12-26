@@ -1,5 +1,6 @@
 package cloud.debraighter.hexagon.start;
 
+import cloud.debraighter.hexagon.YamlFiles;
 import cloud.debraighter.hexagon.YamlVersions;
 import com.fasterxml.jackson.core.StreamReadFeature;
 import com.fasterxml.jackson.databind.JsonNode;
@@ -42,7 +43,7 @@ public record Manifest(String name, String version, String hexagon, boolean agen
     JsonNode content;
     try {
       YamlVersions.check(file);
-      content = YAML.readTree(file.toFile());
+      content = YamlFiles.tree(YAML, file);
     } catch (IOException e) {
       problems.add("the file cannot be read as YAML");
       return null;

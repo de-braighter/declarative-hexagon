@@ -3,6 +3,7 @@ import { readFileSync } from "node:fs";
 import { dirname, join, resolve } from "node:path";
 import { describe as group, it } from "node:test";
 import { fileURLToPath } from "node:url";
+import { diskFileOf } from "@de-braighter/hexagon-files";
 import { compileRules } from "@de-braighter/hexagon-rules";
 import { type Agreement, agreementOf, describe, type Side } from "../src/index.ts";
 
@@ -22,7 +23,7 @@ const casesOf = (): readonly AgreementCase[] => {
 
 const sideOf = (weave: string): Side => ({
   name: weave,
-  description: describe(join(ROOT, weave), compileRules),
+  description: describe(diskFileOf(join(ROOT, weave)), compileRules),
 });
 
 group("every build compares two applications alike", () => {

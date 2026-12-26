@@ -1,4 +1,5 @@
 import { agreementOf, describe, type Side } from "@de-braighter/hexagon-core";
+import { diskFileOf } from "@de-braighter/hexagon-files";
 import { compileRules } from "@de-braighter/hexagon-rules";
 import { checkWeave } from "./checked-weave.ts";
 import { playedScenariosOf, type ScenarioResult } from "./scenarios/played-scenarios.ts";
@@ -26,7 +27,10 @@ const agreementReportOf = (weave: string, other: string): TaskReport => {
     : { isRight: true, lines: [`${weave} and ${other} agree on ${shared.join(", ")}`] };
 };
 
-const sideOf = (weave: string): Side => ({ name: weave, description: describe(weave, compileRules) });
+const sideOf = (weave: string): Side => ({
+  name: weave,
+  description: describe(diskFileOf(weave), compileRules),
+});
 
 /** What the command says of the files alone, in the words of Java's Start --check. Throws what is wrong with them. */
 const checkReportOf = async (weave: string, code: readonly string[]): Promise<TaskReport> => {

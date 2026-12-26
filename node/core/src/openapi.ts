@@ -1,19 +1,16 @@
-import { readFileSync } from "node:fs";
-import { dirname, join } from "node:path";
-import { fileURLToPath } from "node:url";
 import type { ErrorObject, ValidateFunction } from "ajv";
 import { Ajv2020 } from "ajv/dist/2020.js";
 import draft04 from "ajv-draft-04";
-import { isDecimalAt, isList, type Json, type JsonObject, memberOf, textAt } from "./json.ts";
+import openapi30 from "../../../schema/openapi/3.0.json" with { type: "json" };
+import openapi31 from "../../../schema/openapi/3.1.json" with { type: "json" };
+import type { ApplicationFile } from "./files.ts";
+import { isDecimalAt, isList, type Json, memberOf, textAt } from "./json.ts";
 import { selfContainedOf } from "./references.ts";
 import { SchemaType } from "./schema-type.ts";
 import { yamlOf } from "./yaml-file.ts";
 
-/** The folder of the schemas that every language shares. */
-export const SCHEMA_FOLDER = join(dirname(fileURLToPath(import.meta.url)), "../../../schema");
-
 /** Reads a contract; what it borrows from another file is put in its place, and what cannot be followed is a problem. */
-export const contractOf = (file: string, problems: string[]): Json =>
+export const contractOf = (file: ApplicationFile, problems: string[]): Json =>
   selfContainedOf(file, yamlOf(file), true, yamlOf, problems);
 
 /** The keywords whose mistake means: a member at a place where OpenAPI does not know it. */
@@ -92,13 +89,6 @@ const isSecurity = (place: readonly string[]): boolean =>
   (place[0] === "security" && place.length > 1) ||
   (place.length > 3 && place[0] === "paths" && place[3] === "security");
 
-/** A schema of the folder that every language shares. */
-export const schemaOf = (name: string): JsonObject => {
-  const schema: unknown = JSON.parse(readFileSync(join(SCHEMA_FOLDER, name), "utf8"));
-  // The schemas are files of this repository, so a parse that answers anything but an object is a broken checkout.
-  return schema as JsonObject;
-};
-
 // The package is CommonJS, so its class stands under default.
 const AjvDraft04 = draft04.default;
 
@@ -108,13 +98,13 @@ let validator30: ValidateFunction | undefined;
 let validator31: ValidateFunction | undefined;
 
 const validatorOf30 = (): ValidateFunction => {
-  const validator = validator30 ?? new AjvDraft04(OPTIONS).compile(schemaOf("openapi/3.0.json"));
+  const validator = validator30 ?? new AjvDraft04(OPTIONS).compile(openapi30);
   validator30 = validator;
   return validator;
 };
 
 const validatorOf31 = (): ValidateFunction => {
-  const validator = validator31 ?? new Ajv2020(OPTIONS).compile(schemaOf("openapi/3.1.json"));
+  const validator = validator31 ?? new Ajv2020(OPTIONS).compile(openapi31);
   validator31 = validator;
   return validator;
 };

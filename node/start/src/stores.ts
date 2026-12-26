@@ -12,6 +12,7 @@ import {
   sqlPostboxOf,
   sqlStoreOf,
 } from "@de-braighter/hexagon-sql";
+import { migrationsFileOf } from "./migrations-file.ts";
 
 /** The store of each resource of each file, by the name of the part, "" for the application itself. */
 export interface Stores {
@@ -80,7 +81,7 @@ const prepareFile = async (
   if (resources.length > 0) {
     const part = application.name;
     const own = part === "" ? address : await partAddressOf(address, part, says);
-    const tablesOrProblems = await prepareTables(own, resources, application.declarations.migrations, says);
+    const tablesOrProblems = await prepareTables(own, resources, migrationsFileOf(application), says);
     if ("commit" in tablesOrProblems) {
       preparation.prepared.push({ part, tables: tablesOrProblems });
     } else {

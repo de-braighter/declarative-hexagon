@@ -1,8 +1,8 @@
-import { relative } from "node:path";
 import type { Access } from "./access.ts";
 import type { Channel } from "./channels.ts";
 import type { Declarations } from "./declarations.ts";
 import type { Json, JsonObject } from "./json.ts";
+import type { Paths } from "./paths.ts";
 import type { Action, Resource, RuleBinding } from "./resource.ts";
 
 /**
@@ -11,30 +11,33 @@ import type { Action, Resource, RuleBinding } from "./resource.ts";
  *
  * @param home the folder of the weave file, against which the paths of other files are written
  */
-export const modelOf = (declarations: Declarations, home: string): JsonObject => ({
-  title: declarations.title ?? null,
-  ui: relativeOf(home, declarations.ui),
-  documents: relativeOf(home, declarations.documents),
-  parts: Object.fromEntries(
-    [...declarations.parts].map(([name, part]) => [
-      name,
-      { use: relativeOf(home, part.weaveFile), at: part.at ?? null },
-    ]),
-  ),
-  hide: sortedTexts(declarations.hide),
-  required: sortedObjectOf(
-    new Map([...declarations.required].map(([path, byAddress]) => [path, sortedObjectOf(byAddress)])),
-  ),
-  channels: sortedObjectOf(
-    new Map([...declarations.channels].map(([address, channel]) => [address, channelOf(channel)])),
-  ),
-  resources: sortedObjectOf(
-    new Map([...declarations.resources].map(([path, resource]) => [path, resourceOf(resource)])),
-  ),
-});
+export const modelOf = (declarations: Declarations, home: string): JsonObject => {
+  const { paths } = declarations.files;
+  return {
+    title: declarations.title ?? null,
+    ui: relativeOf(paths, home, declarations.ui),
+    documents: relativeOf(paths, home, declarations.documents),
+    parts: Object.fromEntries(
+      [...declarations.parts].map(([name, part]) => [
+        name,
+        { use: relativeOf(paths, home, part.weaveFile), at: part.at ?? null },
+      ]),
+    ),
+    hide: sortedTexts(declarations.hide),
+    required: sortedObjectOf(
+      new Map([...declarations.required].map(([path, byAddress]) => [path, sortedObjectOf(byAddress)])),
+    ),
+    channels: sortedObjectOf(
+      new Map([...declarations.channels].map(([address, channel]) => [address, channelOf(channel)])),
+    ),
+    resources: sortedObjectOf(
+      new Map([...declarations.resources].map(([path, resource]) => [path, resourceOf(resource)])),
+    ),
+  };
+};
 
-const relativeOf = (home: string, file: string | undefined): string | null =>
-  file === undefined ? null : relative(home, file);
+const relativeOf = (paths: Paths, home: string, file: string | undefined): string | null =>
+  file === undefined ? null : paths.relative(home, file);
 
 const sortedObjectOf = (values: ReadonlyMap<string, Json>): JsonObject =>
   Object.fromEntries([...values].sort(([first], [second]) => (first < second ? -1 : 1)));

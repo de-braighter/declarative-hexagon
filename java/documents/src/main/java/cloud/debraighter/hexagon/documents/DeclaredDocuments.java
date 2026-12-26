@@ -4,6 +4,7 @@ import cloud.debraighter.hexagon.Aspect;
 import cloud.debraighter.hexagon.Declarations;
 import cloud.debraighter.hexagon.DocumentCheck;
 import cloud.debraighter.hexagon.Resource;
+import cloud.debraighter.hexagon.YamlFiles;
 import com.fasterxml.jackson.core.StreamReadFeature;
 import com.fasterxml.jackson.core.type.TypeReference;
 import com.fasterxml.jackson.databind.JsonNode;
@@ -72,7 +73,7 @@ public final class DeclaredDocuments implements DocumentCheck {
     if (declarations.documents() == null || !problems.isEmpty()) return;
     JsonNode file;
     try {
-      file = YAML.readTree(declarations.documents().toFile());
+      file = YamlFiles.tree(YAML, declarations.documents());
     } catch (IOException e) {
       problems.add("documents: " + e.getMessage());
       return;

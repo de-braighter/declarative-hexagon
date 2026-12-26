@@ -4,6 +4,7 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { describe, it } from "node:test";
 import { fileURLToPath } from "node:url";
+import { diskFileOf } from "@de-braighter/hexagon-files";
 import { type Hook, HttpStatus, Problem } from "@de-braighter/hexagon-flow";
 import { memoryBrokerOf } from "@de-braighter/hexagon-messages";
 import { bodyTextOf, endpointOf, type Request } from "@de-braighter/hexagon-rest";
@@ -24,7 +25,7 @@ const nothing: Hook = () => undefined;
 const TRACING = ["useBefore", "useAfter", "storeBefore", "storeAfter"];
 
 const servedOf = (weave: string, hooksByName: ReadonlyMap<string, Hook>) =>
-  servedApplicationOf(weave, memoryBrokerOf(), MEMORY, () => undefined, {
+  servedApplicationOf(diskFileOf(weave), memoryBrokerOf(), MEMORY, () => undefined, {
     hooksByName,
     hooksByPart: new Map(),
   });
@@ -95,7 +96,7 @@ describe("the hooks of what only messages bring", () => {
       ["check", noting],
       ["note", noting],
     ]);
-    await servedApplicationOf(HOOK_ON_RECEIVED, broker, MEMORY, () => undefined, {
+    await servedApplicationOf(diskFileOf(HOOK_ON_RECEIVED), broker, MEMORY, () => undefined, {
       hooksByName,
       hooksByPart: new Map(),
     });
@@ -115,7 +116,7 @@ describe("the hooks at the store", () => {
       writes += 1;
     };
     const { servedByPath } = await servedApplicationOf(
-      tasksWith("hooks: { usecase.beforeCreate: count, driven.beforeCreate: count }"),
+      diskFileOf(tasksWith("hooks: { usecase.beforeCreate: count, driven.beforeCreate: count }")),
       memoryBrokerOf(),
       MEMORY,
       (line) => lines.push(line),

@@ -1,4 +1,5 @@
 import type { Resource } from "@de-braighter/hexagon-core";
+import { diskFileOf } from "@de-braighter/hexagon-files";
 import { memoryBrokerOf } from "@de-braighter/hexagon-messages";
 import { endpointOf, type SignIn } from "@de-braighter/hexagon-rest";
 import { DatabaseKind } from "@de-braighter/hexagon-sql";
@@ -40,7 +41,7 @@ export const playedScenariosOf = async (options: ScenarioOptions): Promise<reado
   const code = await codeOf(options.code ?? []);
   const start = (): Promise<ServedApplication> =>
     servedApplicationOf(
-      options.weave,
+      diskFileOf(options.weave),
       memoryBrokerOf(),
       { kind: DatabaseKind.memory },
       sayNothing,

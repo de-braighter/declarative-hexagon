@@ -1,7 +1,8 @@
-import { isObject, type Json, membersOf } from "@de-braighter/hexagon-core";
+import { type ApplicationFile, isObject, type Json, membersOf } from "@de-braighter/hexagon-core";
 import { besideFileOf, isUnread, type Unread } from "./beside-file.ts";
 import type { Drawing, ViewObject } from "./drawing.ts";
 import { memberAt } from "./node-text.ts";
+import { uiFileOf } from "./ui-file.ts";
 
 /** The largest text, in bytes. */
 const MAX_BYTES = 65_536;
@@ -40,10 +41,11 @@ const textOf = (
     problems.push(`${where}: the contract has a resource there`);
     return undefined;
   }
-  if (!NAME.test(name) || declarations.ui === undefined) {
+  const ui = uiFileOf(declarations);
+  if (!NAME.test(name) || ui === undefined) {
     return undefined;
   }
-  const read = textOfFile(declarations.ui, name);
+  const read = textOfFile(ui, name);
   if (typeof read !== "string") {
     problems.push(`${where}: ${name} ${read.problem}`);
     return undefined;
@@ -52,7 +54,7 @@ const textOf = (
 };
 
 /** The words of the file, or what keeps a page from them. */
-const textOfFile = (ui: string, name: string): string | Unread => {
+const textOfFile = (ui: ApplicationFile, name: string): string | Unread => {
   const read = besideFileOf(ui, name, MAX_BYTES);
   if (isUnread(read)) {
     return read;

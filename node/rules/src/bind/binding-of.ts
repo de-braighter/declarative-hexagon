@@ -1,5 +1,6 @@
 import {
   type Action,
+  type ApplicationFile,
   type Entry,
   type JsonObject,
   type Operation,
@@ -24,7 +25,7 @@ export interface CompiledRules {
   readonly compositions: ReadonlyMap<string, Composition>;
   readonly versions?: VersionedRules;
   readonly context: JsonObject;
-  readonly weave: string;
+  readonly weave: ApplicationFile;
   readonly archive?: string;
 }
 

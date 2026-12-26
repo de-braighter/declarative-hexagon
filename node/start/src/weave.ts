@@ -1,4 +1,5 @@
 import {
+  type ApplicationFile,
   applicationOf,
   type Description,
   deprecationsOf,
@@ -48,7 +49,7 @@ export interface ServedApplication extends ServedPlace {
  * with their hooks, and a store. Raises the problems of the files, and refuses what this build cannot serve yet.
  */
 export const servedApplicationOf = async (
-  weaveFile: string,
+  weaveFile: ApplicationFile,
   broker: Broker,
   database: Database,
   says: (line: string) => void,
@@ -60,7 +61,7 @@ export const servedApplicationOf = async (
   const { application, description } = readApplicationOf(weaveFile);
   const doorPaths = doors.flatMap((door) => [...door.paths]);
   const pageFiles = checkApplication(application, code, signIn?.paths, drawn, doorPaths);
-  const stores = await storesOf(weaveFile, application, database, says);
+  const stores = await storesOf(weaveFile.path, application, database, says);
   const posts: Post[] = [];
   const inputs: BuildInputs = {
     broker,
@@ -112,7 +113,7 @@ const startOrClose = async (broker: Broker, close: () => Promise<void>): Promise
 };
 
 /** Finds the mistakes of a weave file and of the files it is made of, without a store, a port or a message. */
-export const checkWeaveFile = (weaveFile: string, code: Code = NO_CODE): void => {
+export const checkWeaveFile = (weaveFile: ApplicationFile, code: Code = NO_CODE): void => {
   checkFiles(readApplicationOf(weaveFile).application, code, ownPage());
 };
 
@@ -121,12 +122,12 @@ interface DescribedApplication {
   readonly description?: Description;
 }
 
-const readApplicationOf = (weaveFile: string): DescribedApplication => {
+const readApplicationOf = (weaveFile: ApplicationFile): DescribedApplication => {
   const application = applicationOf(weaveFile, "", [], compileRules);
-  raiseClaims(application, weaveFile);
+  raiseClaims(application, weaveFile.path);
   // As in Java, the description judges the files only once each of them reads without a problem of its own.
   return isSound(application)
-    ? { application, description: describeApplication(application, weaveFile, compileRules) }
+    ? { application, description: describeApplication(application, weaveFile.path, compileRules) }
     : { application };
 };
 

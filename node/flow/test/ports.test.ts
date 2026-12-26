@@ -2,6 +2,7 @@ import assert from "node:assert/strict";
 import { describe, it } from "node:test";
 import { fileURLToPath } from "node:url";
 import { applicationOf, type JsonObject, type Resource } from "@de-braighter/hexagon-core";
+import { diskFileOf } from "@de-braighter/hexagon-files";
 import { memoryStoreOf } from "../src/memory-store.ts";
 import type { Store, UpdateCondition } from "../src/store.ts";
 import { useCasesOf } from "../src/use-cases.ts";
@@ -9,7 +10,7 @@ import { useCasesOf } from "../src/use-cases.ts";
 const TASKS = fileURLToPath(new URL("../../../example/tasks/weave.yaml", import.meta.url));
 
 const tasksOf = (): Resource => {
-  const resource = applicationOf(TASKS, "", [], undefined).declarations.resources.get("/tasks");
+  const resource = applicationOf(diskFileOf(TASKS), "", [], undefined).declarations.resources.get("/tasks");
   assert.ok(resource);
   return resource;
 };

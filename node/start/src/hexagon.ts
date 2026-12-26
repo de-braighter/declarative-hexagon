@@ -1,4 +1,6 @@
 import type { Server } from "node:http";
+import type { ApplicationFiles } from "@de-braighter/hexagon-core";
+import { diskFiles } from "@de-braighter/hexagon-files";
 import { mcpDoorOf } from "@de-braighter/hexagon-mcp";
 import { type Broker, lostTo, processBrokerOf } from "@de-braighter/hexagon-messages";
 import { type Endpoint, endpointOf, type SignIn, startHttpServer } from "@de-braighter/hexagon-rest";
@@ -14,6 +16,11 @@ import { servedApplicationOf } from "./weave.ts";
 export interface HexagonOptions {
   /** The weave file of the application. */
   readonly weave: string;
+  /**
+   * The files that the weave file and the page lie among, such as those that a host keeps in its database; those of
+   * the disk where none are given. The code and the persons belong to the process, so they stay on its disk.
+   */
+  readonly files?: ApplicationFiles;
   /** Where the messages go; a broker inside the process where none is given. Whoever gives one closes it. */
   readonly broker?: Broker;
   /** The variables that name the database and the provider of a sign-in, as the start reads its environment. */
@@ -75,12 +82,13 @@ const inventedPersonsOfFile = (
  */
 export const hexagonOf = async (options: HexagonOptions): Promise<Hexagon> => {
   const says = options.says ?? sayNothing;
+  const files = options.files ?? diskFiles;
   const environment = options.environment ?? {};
   const provider = providerOf(environment);
   const ownSignIn = provider === undefined ? undefined : await openIdSignInOf(provider);
   const persons = inventedPersonsOfFile(options.persons, ownSignIn, says);
   const signIn = persons?.signIn ?? ownSignIn;
-  const drawn = drawnOf(options.page);
+  const drawn = drawnOf(options.page === undefined ? undefined : { files, path: options.page });
   const database = databaseOf(environment, provider !== undefined);
   says(
     database.kind === DatabaseKind.memory
@@ -90,7 +98,7 @@ export const hexagonOf = async (options: HexagonOptions): Promise<Hexagon> => {
   const doors = options.mcp === true ? [mcpDoorOf()] : [];
   const code = await codeOf(options.code ?? []);
   const application = await servedApplicationOf(
-    options.weave,
+    { files, path: options.weave },
     options.broker ?? processBrokerOf(lostTo(says)),
     database,
     says,

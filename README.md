@@ -157,6 +157,13 @@ new Registry(RestDelegate.aspect(), CrudDelegate.aspect())    // REST and CRUD o
 
 An application that only receives messages needs no OpenAPI contract: its items have the form of the messages. What the weave file uses but nobody has registered is reported at start. [`AspectsTest`](java/examples/src/test/java/cloud/debraighter/hexagon/examples/AspectsTest.java) runs every aspect without the others.
 
+Wherever the code names a weave file, its files may also lie elsewhere than on the disk, such as in an archive or a database. They then stand behind the port `ApplicationFiles`: in Java it gives a `Path` for the weave file, and in Node.js [`hexagonOf`](node/README.md#embedding) takes it as `files`:
+
+```java
+ApplicationFiles files = ApplicationFiles.inMemory(contentsByName);
+Weaver.application(files.path("weave.yaml"), registry);
+```
+
 ## A page from the contract
 
 With the module `ui`, every application has a page at `/ui/`: lists with search and paging, forms, and the actions that the state of an item allows. It needs nothing but the contract and the weave file. What should look different goes into a `ui.yaml`, and only that. See [The page](docs/ui.md).

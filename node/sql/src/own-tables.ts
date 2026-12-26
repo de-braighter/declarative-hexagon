@@ -1,4 +1,4 @@
-import type { Resource } from "@de-braighter/hexagon-core";
+import type { ApplicationFile, Resource } from "@de-braighter/hexagon-core";
 import type { PostgresAddress } from "./address.ts";
 import {
   type Connections,
@@ -52,7 +52,7 @@ export interface PreparedTables {
 export const prepareTables = async (
   address: PostgresAddress,
   resources: readonly Resource[],
-  migrations: string | undefined,
+  migrations: ApplicationFile | undefined,
   says: (line: string) => void,
 ): Promise<readonly string[] | PreparedTables> => {
   const problems = longNameProblemsOf(resources);

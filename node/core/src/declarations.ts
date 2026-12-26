@@ -1,7 +1,7 @@
-import { dirname, resolve } from "node:path";
 import { type Channel, channelsOf } from "./channels.ts";
 import { entriesOf } from "./contract.ts";
 import type { Entry } from "./contract-entry.ts";
+import { type ApplicationFile, type ApplicationFiles, fileBesideOf } from "./files.ts";
 import { memberOf, textAt } from "./json.ts";
 import { messagesEntryOf } from "./messages-entry.ts";
 import { contractOf, mistakesOf } from "./openapi.ts";
@@ -25,6 +25,8 @@ export interface Mount {
  * application, so a generator can work from it as well as the weaver.
  */
 export interface Declarations {
+  /** The files that these ones were read from, where every path in here leads. */
+  readonly files: ApplicationFiles;
   /** The resources by path, as far as they could be read. Use them only if there are no problems. */
   readonly resources: ReadonlyMap<string, Resource>;
   readonly channels: ReadonlyMap<string, Channel>;
@@ -53,24 +55,24 @@ export interface Declarations {
 
 /** Mistakes in how the files fit together are problems; a weave file of a wrong form throws Refused or Unreadable. */
 export const declarationsOf = (
-  weaveFile: string,
+  weaveFile: ApplicationFile,
   compileRules: CompileRules = compileNoRules,
 ): Declarations => {
   const file = weaveFileOf(weaveFile);
-  const fileBesideOf = (key: FileKey): string | undefined => {
+  const fileOf = (key: FileKey): ApplicationFile | undefined => {
     const name = file.files[key];
-    return name === undefined ? undefined : resolve(dirname(weaveFile), name);
+    return name === undefined ? undefined : fileBesideOf(weaveFile, name);
   };
   const problems: string[] = [];
-  const contractFile = fileBesideOf(FileKey.openapi);
+  const contractFile = fileOf(FileKey.openapi);
   const openapi = contractFile === undefined ? undefined : contractOf(contractFile, problems);
   if (openapi !== undefined) {
     problems.push(...mistakesOf(openapi));
   }
   const contract = openapi === undefined ? new Map<string, Entry>() : entriesOf(openapi, problems);
-  const asyncapi = fileBesideOf(FileKey.asyncapi);
+  const asyncapi = fileOf(FileKey.asyncapi);
   const channels = asyncapi === undefined ? new Map<string, Channel>() : channelsOf(asyncapi, problems);
-  const rules = compileRules(ruleFilesOf(weaveFile, file, fileBesideOf));
+  const rules = compileRules(ruleFilesOf(weaveFile, file, fileOf));
   const resources = resourcesOf({ file, contract, channels, rules, problems });
   checkStoredRuleTables(resources, problems);
   const info = openapi === undefined ? undefined : memberOf(openapi, "info");
@@ -78,17 +80,18 @@ export const declarationsOf = (
   // As Jackson's asText(null): a missing title or null is none, any other value its text, 100.0 as 1E+2.
   const title = titleValue === undefined || titleValue === null ? undefined : textAt(info, "title");
   return {
+    files: weaveFile.files,
     resources,
     channels,
     ...(title === undefined ? {} : { title }),
-    ...optionalFile("ui", fileBesideOf(FileKey.ui)),
-    ...optionalFile("documents", fileBesideOf(FileKey.documents)),
-    ...optionalFile("migrations", fileBesideOf(FileKey.migrations)),
+    ...optionalFile("ui", fileOf(FileKey.ui)),
+    ...optionalFile("documents", fileOf(FileKey.documents)),
+    ...optionalFile("migrations", fileOf(FileKey.migrations)),
     parts: mountsOf(weaveFile, file),
     hide: file.hide,
     set: new Map([...file.set].sort(([first], [second]) => (first < second ? -1 : 1))),
     isContract: file.isContract,
-    implements: file.implements.map((contract) => resolve(dirname(weaveFile), contract)),
+    implements: file.implements.map((contract) => fileBesideOf(weaveFile, contract).path),
     required: new Map(
       [...resources.values()].filter(isRequiring).map((resource) => [resource.path, resource.required]),
     ),
@@ -98,32 +101,33 @@ export const declarationsOf = (
 
 const isRequiring = (resource: Resource): boolean => resource.required.size > 0;
 
-const optionalFile = (name: string, file: string | undefined): Record<string, string> =>
-  file === undefined ? {} : { [name]: file };
+const optionalFile = (name: string, file: ApplicationFile | undefined): Record<string, string> =>
+  file === undefined ? {} : { [name]: file.path };
 
 const ruleFilesOf = (
-  weaveFile: string,
+  weaveFile: ApplicationFile,
   file: WeaveFile,
-  fileBesideOf: (key: FileKey) => string | undefined,
+  fileOf: (key: FileKey) => ApplicationFile | undefined,
 ) => {
-  const contract = fileBesideOf(FileKey.openapi);
+  const contract = fileOf(FileKey.openapi);
   return {
-    ...optionalFile("rules", fileBesideOf(FileKey.rules)),
-    ...optionalFile("compositions", fileBesideOf(FileKey.compositions)),
-    ...optionalFile("pins", fileBesideOf(FileKey.pins)),
-    ...optionalFile("archive", fileBesideOf(FileKey.archive)),
-    schemas: new Map(contract === undefined ? [] : [["openapi", contract]]),
+    ...optionalFile("rules", fileOf(FileKey.rules)),
+    ...optionalFile("compositions", fileOf(FileKey.compositions)),
+    ...optionalFile("pins", fileOf(FileKey.pins)),
+    ...optionalFile("archive", fileOf(FileKey.archive)),
+    schemas: new Map(contract === undefined ? [] : [["openapi", contract.path]]),
     context: file.context,
-    weave: weaveFile,
+    weave: weaveFile.path,
+    files: weaveFile.files,
   };
 };
 
-const mountsOf = (weaveFile: string, file: WeaveFile): ReadonlyMap<string, Mount> =>
+const mountsOf = (weaveFile: ApplicationFile, file: WeaveFile): ReadonlyMap<string, Mount> =>
   new Map(
     [...file.parts].map(([name, part]) => [
       name,
       {
-        weaveFile: resolve(dirname(weaveFile), part.use),
+        weaveFile: fileBesideOf(weaveFile, part.use).path,
         isOpen: part.isOpen,
         ...(part.at === undefined ? {} : { at: part.at }),
       },

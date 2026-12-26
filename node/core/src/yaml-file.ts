@@ -1,6 +1,6 @@
-import { readFileSync } from "node:fs";
 import { Document, isAlias, isMap, isScalar, isSeq, type Node, parseAllDocuments } from "yaml";
 import { bigDecimalTextOf, doubleTextOf } from "./decimal-text.ts";
+import type { ApplicationFile } from "./files.ts";
 import { noteIntegerText } from "./integer-texts.ts";
 import type { Json, JsonObject } from "./json.ts";
 import { noteWritten, objectOfMembers } from "./written.ts";
@@ -16,15 +16,18 @@ export class Unreadable extends Error {
 
 export { CONTRACT, MESSAGES, MIGRATIONS, PERSONS, type Reading, SCENARIOS, WEAVE } from "./yaml-readings.ts";
 
+/** A mark of the order of bytes stays a sign, which the reader of YAML judges. */
+const UTF8 = new TextDecoder("utf-8", { ignoreBOM: true });
+
 /** Reads a YAML or JSON file, or throws Unreadable. */
-export const yamlOf = (file: string, reading: Reading = CONTRACT): Json => {
+export const yamlOf = ({ files, path }: ApplicationFile, reading: Reading = CONTRACT): Json => {
   let text: string;
   try {
-    text = readFileSync(file, "utf8");
+    text = UTF8.decode(files.bytesOf(path));
   } catch {
-    throw new Unreadable(`${file}: the file cannot be read`);
+    throw new Unreadable(`${path}: the file cannot be read`);
   }
-  return yamlOfText(text, file, reading);
+  return yamlOfText(text, path, reading);
 };
 
 export const yamlOfText = (text: string, file: string, reading: Reading = CONTRACT): Json => {

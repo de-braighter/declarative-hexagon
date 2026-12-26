@@ -1,5 +1,10 @@
-import { readFileSync } from "node:fs";
-import { type CompileRules, Refused, type RuleFiles, type Rules } from "@de-braighter/hexagon-core";
+import {
+  type ApplicationFiles,
+  type CompileRules,
+  Refused,
+  type RuleFiles,
+  type Rules,
+} from "@de-braighter/hexagon-core";
 import { compile } from "../compile.ts";
 import { compositionsOf } from "../compositions.ts";
 import { InvalidRule, require } from "../invalid.ts";
@@ -13,21 +18,21 @@ const SCHEMA_PREFIX = "schema:";
 // The decoder keeps a byte order mark, so the YAML reader refuses it as Java's does.
 const UTF8 = new TextDecoder("utf-8", { fatal: true, ignoreBOM: true });
 
-function textAt(file: string): string {
+function textAt(files: ApplicationFiles, file: string): string {
   try {
-    return UTF8.decode(readFileSync(file));
+    return UTF8.decode(files.bytesOf(file));
   } catch {
     throw new InvalidRule(`${file}: the file cannot be read`);
   }
 }
 
 const schemaTextsOf = (files: RuleFiles): ReadonlyMap<string, string> =>
-  new Map([...files.schemas].map(([name, file]) => [name, textAt(file)]));
+  new Map([...files.schemas].map(([name, file]) => [name, textAt(files.files, file)]));
 
 function versionsOf(files: RuleFiles, rules: string, pins: string): VersionedRules {
   const documents = new Map([
-    ["rules", textAt(rules)],
-    ["pins", textAt(pins)],
+    ["rules", textAt(files.files, rules)],
+    ["pins", textAt(files.files, pins)],
   ]);
   for (const [name, text] of schemaTextsOf(files)) {
     documents.set(`${SCHEMA_PREFIX}${name}`, text);
@@ -48,15 +53,17 @@ function compiledOf(files: RuleFiles): CompiledRules {
     versions?.definitions ??
     (files.rules === undefined
       ? new Map()
-      : compile(textAt(files.rules), schemaTypesOf(schemaTextsOf(files))));
+      : compile(textAt(files.files, files.rules), schemaTypesOf(schemaTextsOf(files))));
   const compositions =
-    files.compositions === undefined ? new Map() : compositionsOf(textAt(files.compositions), definitions);
+    files.compositions === undefined
+      ? new Map()
+      : compositionsOf(textAt(files.files, files.compositions), definitions);
   return {
     definitions,
     compositions,
     ...(versions === undefined ? {} : { versions }),
     context: files.context,
-    weave: files.weave,
+    weave: { files: files.files, path: files.weave },
     ...(files.archive === undefined ? {} : { archive: files.archive }),
   };
 }

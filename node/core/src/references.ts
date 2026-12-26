@@ -1,10 +1,11 @@
-import { basename, dirname, resolve } from "node:path";
+import type { ApplicationFile } from "./files.ts";
 import { isList, isObject, type Json, type JsonObject, memberOf, membersOf, valueAt } from "./json.ts";
+import type { Paths } from "./paths.ts";
 import { listOfElements, objectOfMembers } from "./written.ts";
 import { Unreadable } from "./yaml-file.ts";
 
 /** Reads one file of contracts. It throws Unreadable where it cannot. */
-export type ReadFile = (file: string) => Json;
+export type ReadFile = (file: ApplicationFile) => Json;
 
 const EMPTY: JsonObject = {};
 
@@ -15,27 +16,32 @@ const EMPTY: JsonObject = {};
  * @param keepOwn whether references inside the file itself stay, because the reader follows them
  */
 export const selfContainedOf = (
-  file: string,
+  { files, path }: ApplicationFile,
   value: Json,
   keepOwn: boolean,
   readFile: ReadFile,
   problems: string[],
 ): Json => {
-  const home = resolve(file);
-  const files = new Map<string, Json>();
+  const home = files.paths.resolve(path);
+  const documentsByPath = new Map<string, Json>();
   const cachedRead = (target: string): Json => {
-    const known = files.get(target) ?? readFile(target);
-    files.set(target, known);
+    const known = documentsByPath.get(target) ?? readFile({ files, path: target });
+    documentsByPath.set(target, known);
     return known;
   };
-  return inline({ home, keepOwn, readFile: cachedRead, problems, around: [], document: value }, home, value);
+  return inline(
+    { home, paths: files.paths, keepOwn, readFile: cachedRead, problems, around: [], document: value },
+    home,
+    value,
+  );
 };
 
 /** What every step of one inlining shares. */
 interface Inlining {
   readonly home: string;
   readonly keepOwn: boolean;
-  readonly readFile: ReadFile;
+  readonly paths: Paths;
+  readonly readFile: (path: string) => Json;
   readonly problems: string[];
   /** The places being followed, so that a circle is seen. */
   readonly around: string[];
@@ -69,7 +75,7 @@ const isOwn = (inlining: Inlining, file: string, reference: string): boolean =>
 
 /** A reference that the reader follows itself must lead somewhere, or the reader meets nothing there. */
 const checkOwn = (inlining: Inlining, file: string, reference: string): void => {
-  const where = `$ref ${reference} in ${basename(file)}`;
+  const where = `$ref ${reference} in ${inlining.paths.basename(file)}`;
   const fragment = reference.slice(1);
   if (fragment !== "" && !fragment.startsWith("/")) {
     inlining.problems.push(`${where}: what follows # must be empty or start with /`);
@@ -79,9 +85,9 @@ const checkOwn = (inlining: Inlining, file: string, reference: string): void => 
 };
 
 const follow = (inlining: Inlining, file: string, value: JsonObject, reference: string): Json => {
-  const where = `$ref ${reference} in ${basename(file)}`;
+  const where = `$ref ${reference} in ${inlining.paths.basename(file)}`;
   const [fileName, fragment] = splitAtHash(reference);
-  const target = fileName === "" ? file : resolve(dirname(file), fileName);
+  const target = fileName === "" ? file : inlining.paths.resolve(inlining.paths.dirname(file), fileName);
   const place = `${target}#${fragment}`;
   reportBeside(inlining, where, value);
   if (inlining.around.includes(place)) {

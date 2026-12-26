@@ -9,6 +9,7 @@ import { migrationStoreProblemsOf, storageProblemsOf } from "@de-braighter/hexag
 import type { Drawn, PageFiles } from "@de-braighter/hexagon-ui";
 import { type Code, hooksOfPart } from "./code.ts";
 import { hookRefusalsOf } from "./hook-problems.ts";
+import { migrationsFileOf } from "./migrations-file.ts";
 import { pageProblemsOf, pagesOfWhole } from "./page-problems.ts";
 import { pathProblemsOf, personProblemsOf } from "./sign-in-problems.ts";
 import { formatRefusalsOf, startProblemsOf } from "./start-problems.ts";
@@ -138,7 +139,7 @@ const checkFile = (application: ReadApplication, code: Code, drawn: Drawn): void
     ...application.declarations.problems,
     ...startProblemsOf(resources, hooksOfPart(code, application.name)),
   ];
-  const { migrations } = application.declarations;
+  const migrations = migrationsFileOf(application);
   const noStore = migrationStoreProblemsOf(resources, migrations);
   const problems =
     checkProblems.length > 0 || noStore.length > 0

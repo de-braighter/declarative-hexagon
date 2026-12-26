@@ -2,6 +2,7 @@ package cloud.debraighter.hexagon.sql;
 
 import cloud.debraighter.hexagon.Nested;
 import cloud.debraighter.hexagon.Resource;
+import cloud.debraighter.hexagon.YamlFiles;
 import com.fasterxml.jackson.core.StreamReadFeature;
 import com.fasterxml.jackson.databind.DeserializationFeature;
 import com.fasterxml.jackson.databind.JsonNode;
@@ -64,7 +65,7 @@ final class Migrations {
   Migrations(Path file) {
     if (file == null) return;
     try (InputStream schema = Migrations.class.getResourceAsStream("/migrations.schema.json")) {
-      JsonNode tree = YAML.readTree(file.toFile());
+      JsonNode tree = YamlFiles.tree(YAML, file);
       if (tree.isMissingNode() || tree.isNull()) return;
       JsonSchemaFactory.getInstance(VersionFlag.V202012).getSchema(schema).validate(tree).stream()
           .map(mistake -> "migrations: " + mistake.getMessage()).sorted().distinct().forEach(problems::add);

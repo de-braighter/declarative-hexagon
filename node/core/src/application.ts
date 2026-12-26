@@ -1,12 +1,13 @@
-import { resolve } from "node:path";
 import { type Declarations, declarationsOf } from "./declarations.ts";
-import { isFile } from "./files.ts";
+import { type ApplicationFile, type ApplicationFiles, isFile } from "./files.ts";
 import { raise } from "./raised.ts";
 import type { CompileRules } from "./rules-port.ts";
 
 /** A weave file read with the files it is made of. */
 export interface ReadApplication {
   readonly file: string;
+  /** The files that it lies among. */
+  readonly files: ApplicationFiles;
   /** The names of the parts around it, such as lending.library, or empty for the outermost file. */
   readonly name: string;
   readonly declarations: Declarations;
@@ -17,23 +18,24 @@ export interface ReadApplication {
 
 /** Reads a weave file and, through it, the files it is made of. A file whose parts cannot be read raises. */
 export const applicationOf = (
-  weaveFile: string,
+  weaveFile: ApplicationFile,
   name: string,
   around: readonly string[],
   compileRules: CompileRules | undefined,
 ): ReadApplication => {
-  const file = resolve(weaveFile);
+  const { files, path } = weaveFile;
+  const file = files.paths.resolve(path);
   const declarations = declarationsOf(weaveFile, compileRules);
   const problems: string[] = [];
   const parts = new Map<string, ReadApplication>();
   const filesAround = [...around, file];
   for (const [partName, mount] of declarations.parts) {
-    const target = resolve(mount.weaveFile);
+    const target = files.paths.resolve(mount.weaveFile);
     if (filesAround.includes(target)) {
       problems.push(`parts.${partName}: the file would be a part of itself`);
-    } else if (isFile(target)) {
+    } else if (isFile({ files, path: target })) {
       const nested = name === "" ? partName : `${name}.${partName}`;
-      const part = applicationOf(target, nested, filesAround, compileRules);
+      const part = applicationOf({ files, path: target }, nested, filesAround, compileRules);
       if (mount.isOpen && !part.declarations.isContract) {
         problems.push(`parts.${partName}: contract names ${target}, which is no contract. Take it with use`);
       }
@@ -42,8 +44,8 @@ export const applicationOf = (
       problems.push(`parts.${partName}: there is no weave file at ${target}`);
     }
   }
-  raise(weaveFile, problems);
-  return { file, name, declarations, parts, isOpen: false };
+  raise(path, problems);
+  return { file, files, name, declarations, parts, isOpen: false };
 };
 
 /**

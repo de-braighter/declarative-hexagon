@@ -1,5 +1,4 @@
-import type { Resource } from "@de-braighter/hexagon-core";
-import { typeOf } from "@de-braighter/hexagon-core";
+import { type ApplicationFile, type Resource, typeOf } from "@de-braighter/hexagon-core";
 import { migrationProblemsOf } from "./migrations-check.ts";
 
 /**
@@ -30,12 +29,12 @@ export const columnTypeProblemsOf = (resources: readonly Resource[]): readonly s
 /** What the Java build's Weaver refuses of a file of migrations that has nothing to run on. */
 export const migrationStoreProblemsOf = (
   resources: readonly Resource[],
-  migrations: string | undefined,
+  migrations: ApplicationFile | undefined,
 ): readonly string[] =>
   migrations !== undefined && resources.length === 0 ? ["migrations need a store that can run them"] : [];
 
 /** What the Java build's OwnTables.check refuses before it connects: the types of the columns, then the migrations. */
 export const storageProblemsOf = (
   resources: readonly Resource[],
-  migrations: string | undefined,
+  migrations: ApplicationFile | undefined,
 ): readonly string[] => [...columnTypeProblemsOf(resources), ...migrationProblemsOf(migrations, resources)];

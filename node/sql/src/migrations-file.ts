@@ -1,5 +1,6 @@
 import { readFileSync } from "node:fs";
 import {
+  type ApplicationFile,
   isList,
   isObject,
   type Json,
@@ -51,7 +52,7 @@ function schemaOf(): JsonObject {
 }
 
 /** @param file or undefined if nothing has happened */
-export const migrationsOf = (file: string | undefined): Migrations => {
+export const migrationsOf = (file: ApplicationFile | undefined): Migrations => {
   if (file === undefined) {
     return { entries: [], problems: [] };
   }

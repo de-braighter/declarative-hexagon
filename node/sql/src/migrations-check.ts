@@ -1,4 +1,4 @@
-import { type Resource, SchemaType } from "@de-braighter/hexagon-core";
+import { type ApplicationFile, type Resource, SchemaType } from "@de-braighter/hexagon-core";
 import { beforeOf, type Known, knownTablesOf, NOTHING } from "./migration-known.ts";
 import { columnPlaceOf, type Place, placeTextOf } from "./migration-place.ts";
 import { isTypeFitting } from "./migration-values.ts";
@@ -17,7 +17,7 @@ interface Then {
  * run, and must be right today unless a later entry changes it.
  */
 export const migrationProblemsOf = (
-  file: string | undefined,
+  file: ApplicationFile | undefined,
   resources: readonly Resource[],
 ): readonly string[] => {
   const migrations = migrationsOf(file);

@@ -1,4 +1,5 @@
 import type { Entry } from "./contract-entry.ts";
+import type { ApplicationFiles } from "./files.ts";
 import type { Json, JsonObject } from "./json.ts";
 import type { Action, Parts, RuleBinding } from "./resource.ts";
 import { Refused } from "./weave-file.ts";
@@ -14,6 +15,8 @@ export interface RuleFiles {
   /** The fixed facts of the weave file, as it holds them. */
   readonly context: JsonObject;
   readonly weave: string;
+  /** The files that all of these lie among. */
+  readonly files: ApplicationFiles;
 }
 
 /** What binding the rules of one resource found: the bindings, or why they do not fit. */
