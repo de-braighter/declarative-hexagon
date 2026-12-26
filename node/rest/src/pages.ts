@@ -35,11 +35,11 @@ export interface Asked {
 }
 
 /** The answer of the file at the path of the request, or none where no file is there, as Java's endpoint answers it. */
-export const fileAnswerOf = (
+export const fileAnswerOf = async (
   filesByPath: ReadonlyMap<string, ServedFile>,
   request: Request,
   asked: Asked,
-): Answer | undefined => {
+): Promise<Answer | undefined> => {
   const file = filesByPath.get(request.path);
   const isStart = file === undefined && filesByPath.has(`${request.path}/`);
   if (file === undefined && !isStart) {
@@ -64,8 +64,8 @@ export const fileAnswerOf = (
 };
 
 /** Who asks, and what this person may do, in the order of the paths. A page offers only that. */
-const whoAsksOf = (request: Request, asked: Asked): Answer => {
-  const person = asked.signIn?.personOf(request);
+const whoAsksOf = async (request: Request, asked: Asked): Promise<Answer> => {
+  const person = await asked.signIn?.personOf(request);
   const mayByPath = resourcesOf(asked.served, "")
     .sort(([one], [other]) => (one < other ? -1 : 1))
     .map(([path, served]) => [path, mayOf(path, served, person, asked.hiddenCalls)] as const);

@@ -42,6 +42,22 @@ An application that is [made of parts](../README.md#applications-as-parts) has o
 - Signing out ends the session here and leads to the provider, to end it there too.
 - The server answers only to the name in `SIGN_IN_ADDRESS`, and a change has to come from a page of this address.
 
+## Programs
+
+A program calls the application without a page and without a session. It brings an access token of the same provider in the header `Authorization`, as `Bearer` and the token:
+
+```sh
+curl https://expenses.example/expenses --header "Authorization: Bearer $TOKEN"
+```
+
+- **For a person or as itself.** A token that a person has allowed acts for this person. One that a program got for itself, with the grant *client credentials*, acts as the program: its `sub` is who it is, so a rule that asks for two different persons takes it for one of them.
+- **The token is for this application.** Its audience must be the address in `SIGN_IN_ADDRESS`, such as `https://expenses.example`, without a slash at the end. In Keycloak, that is a mapper of type *Audience* with this address as *Included Custom Audience* and *Add to access token*.
+- **The roles** come from the claim in `SIGN_IN_ROLES`, so it has to be in the access token too. Without a role, a program may do what everybody may who is signed in. So let the provider make tokens for this address only for the programs that you mean.
+- **The token counts before a session.** A wrong one answers 401 with `WWW-Authenticate: Bearer`, also where a session would have been enough, and 503 says that the keys of the provider cannot be read.
+- **The door of agents stays apart.** A token for the application does not count at `/mcp`, and one for `/mcp` counts nowhere else. A program cannot act as itself there, see [agents](agents.md#in-the-name-of-a-person).
+
+With the invented persons of a start, `Bearer`, the key, a dot and the name of a person take the place of the token.
+
 ## Behind a proxy
 
 The server listens on its own machine and speaks http. A proxy on the same machine brings https, and must pass on the header `Host`. It should also limit the time and the number of the connections, because this server does not. Headers such as `X-Forwarded-Host` are not used, so nobody can lie with them.
@@ -50,6 +66,6 @@ The server listens on its own machine and speaks http. A proxy on the same machi
 
 - Sessions live in the memory of the process. A restart ends them, and two instances do not share them.
 - A role that is taken away at the provider counts until the session ends.
-- A page needs a session. A token counts for [agents](agents.md#in-the-name-of-a-person) only.
+- The access token has to be a signed JWT with a key that the provider publishes. Nobody is asked whether it was revoked, so it counts until it ends.
 - Who may see which item is a rule of the application.
 - In a [Spring Boot application](spring.md#who-may-do-what), Spring Security takes this place.

@@ -104,7 +104,8 @@ final class SignInCases {
       }
       try (started) {
         answer.put("start", "started");
-        if (testCase.has("accessToken")) answer.put("agent", agentAnswerOf(provider, address, testCase));
+        if (testCase.has("call")) answer.put("call", callAnswerOf(provider, address, testCase));
+        else if (testCase.has("accessToken")) answer.put("agent", agentAnswerOf(provider, address, testCase));
         else signIn(provider, address, testCase, answer);
         answer.put("failure", failureOf(started.log()));
       }
@@ -150,6 +151,23 @@ final class SignInCases {
         .map(tool -> tool.path("name").asText()).collect(Collectors.joining(",")) : body.path("detail").asText();
     return answer.statusCode() + " " + placeheld(answer.headers().firstValue("WWW-Authenticate").orElse("-"), provider)
         + " " + said;
+  }
+
+  /**
+   * What a resource or the page answers to a program that brings the access token of the case, beside a cookie where the
+   * case has one: the status, the challenge, and the name of who asks or the words of the refusal.
+   */
+  private static String callAnswerOf(SignInProvider provider, URI address, JsonNode testCase) throws Exception {
+    String[] call = testCase.path("call").asText().split(" ", 2);
+    String authorization = testCase.path("authorization").asText("Bearer {token}").replace("{token}", provider.accessToken());
+    var request = HttpRequest.newBuilder(address.resolve(call[1])).header("Content-Type", "application/json")
+        .method(call[0], call[0].equals("GET") ? BodyPublishers.noBody() : BodyPublishers.ofString(testCase.path("body").toString()));
+    if (!authorization.isEmpty()) request.header("Authorization", authorization);
+    if (testCase.has("cookie")) request.header("Cookie", testCase.path("cookie").asText());
+    var answer = BROWSER.send(request.build(), BodyHandlers.ofString());
+    JsonNode body = JSON.readTree(answer.body());
+    return answer.statusCode() + " " + placeheld(answer.headers().firstValue("WWW-Authenticate").orElse("-"), provider) + " "
+        + body.path("name").asText(body.path("detail").asText());
   }
 
   private static HttpResponse<String> send(URI address, String method, String path, String... headers) throws Exception {

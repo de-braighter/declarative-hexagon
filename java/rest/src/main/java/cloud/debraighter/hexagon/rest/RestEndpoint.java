@@ -122,7 +122,7 @@ public final class RestEndpoint {
       return file != null ? file : inside(request);
     } catch (Problem problem) {
       return problem(problem.status, problem.getMessage(), problem.errors,
-          problem.status == 401 ? Map.of("WWW-Authenticate", "Session") : Map.of());
+          problem.status == 401 ? Map.of("WWW-Authenticate", asked(request).bringsToken() ? "Bearer" : "Session") : Map.of());
     } catch (RuntimeException e) {
       Failures.report(e); // the details are for the operator, not for the caller
       return problem(500, "Internal error", List.of(), Map.of());

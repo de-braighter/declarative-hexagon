@@ -35,6 +35,11 @@ public interface SignIn {
       return null;
     }
 
+    /** Whether a program brings a token in the header Authorization. It counts before any cookie. */
+    public boolean bringsToken() {
+      return headers.getOrDefault("authorization", "").regionMatches(true, 0, "Bearer ", 0, 7);
+    }
+
     /** The parameter with this name out of the query, or null. */
     public String parameter(String name) {
       if (query == null) return null;
@@ -67,7 +72,10 @@ public interface SignIn {
   /** @param html a page, or null if there is none */
   record Answer(int status, Map<String, String> headers, String html) {}
 
-  /** The person who sends the request, or null. A role is never taken from the request itself. */
+  /**
+   * The person who sends the request, or null. A role is never taken from the request itself. A program that brings a
+   * token acts for the person of the token, or as itself; a wrong token is a {@link Problem} with status 401.
+   */
   Person person(Request request);
 
   /**

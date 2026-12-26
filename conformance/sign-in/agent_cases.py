@@ -1,7 +1,8 @@
-"""Writes the shared cases of an agent that brings an access token of the provider to the door for agents.
+"""Writes the shared cases of an access token of the provider, which an agent brings to the door for agents, or a
+program to a resource.
 
 Run from conformance/sign-in with python3 -I agent_cases.py; then let the Java build write the answers
-(SignInCasesTest with -Dconformance.write=true). The cases replace the earlier agent-* entries of cases.json.
+(SignInCasesTest with -Dconformance.write=true). The cases replace the earlier agent-* and program-* entries.
 """
 import json
 
@@ -27,6 +28,36 @@ def header(name, **changes):
 
 def said(name, authorization):
     return {'name': 'agent-' + name, 'accessToken': {}, 'authorization': authorization}
+
+
+def program(name, call='GET /ui/person.json', **parts):
+    """A program that brings a token, made for the application and not for the door, to a path that is no door."""
+    return {'name': 'program-' + name, 'call': call, 'accessToken': {}, **parts}
+
+
+def program_cases():
+    itself = {'sub': 'robot', 'azp': 'robot', 'name': None, 'preferred_username': 'service-account-robot'}
+    expenses = 'GET /expenses'
+    made = [program('for-a-person'), program('itself', accessToken={'claims': itself}),
+        program('itself-by-grant', accessToken={'claims': {'gty': 'client-credentials'}}),
+        program('without-token', authorization=''), program('basic', authorization='Basic {token}'),
+        program('lower-case', authorization='bearer {token}'), program('no-token-after-bearer', authorization='Bearer x'),
+        program('beside-a-cookie', cookie='session=other'), program('wrong-beside-a-cookie', cookie='session=other', authorization='Bearer x')]
+    for label, audience in [('door', '{application}/mcp'), ('slash', '{application}/'), ('client', 'expenses'),
+            ('among', ['x', '{application}']), ('path', '{application}/expenses')]:
+        made.append(program('audience-' + label, accessToken={'claims': {'aud': audience}}))
+    for label, changes in [('id-token', {'nonce': 'x'}), ('expired', {'exp': '{now-90}'}), ('no-subject', {'sub': None}),
+            ('blank-subject', {'sub': ' '}), ('other-issuer', {'iss': '{elsewhere}'})]:
+        made.append(program(label, accessToken={'claims': changes}))
+    return made + [program('unknown-key', accessToken={'key': 'unknown'}),
+        dict(program('keys-status-500'), keys={'status': 500, 'text': '{}'}),
+        program('lists', expenses), program('itself-lists', expenses, accessToken={'claims': itself}),
+        program('without-roles-lists', expenses, accessToken={'claims': {'realm_access': None}}),
+        program('without-token-lists', expenses, authorization=''),
+        program('wrong-lists', expenses, authorization='Bearer x'),
+        # Without a cookie, a change need not say which page it comes from.
+        program('changes', 'POST /expenses', body={'title': 'Train', 'amount': 12.5}),
+        program('at-the-door', 'POST /mcp', body={})]
 
 
 def cases():
@@ -95,8 +126,8 @@ def unplain(make, prefix):
 def main():
     with open(CASES, encoding='utf-8') as file:
         all_cases = json.load(file)
-    kept = [case for case in all_cases['cases'] if not case['name'].startswith('agent-')]
-    all_cases['cases'] = kept + cases()
+    kept = [case for case in all_cases['cases'] if not case['name'].startswith(('agent-', 'program-'))]
+    all_cases['cases'] = kept + cases() + program_cases()
     with open(CASES, 'w', encoding='utf-8') as file:
         json.dump(all_cases, file, indent=2, ensure_ascii=False)
         file.write('\n')

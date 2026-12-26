@@ -160,15 +160,20 @@ public final class OpenIdSignIn implements SignIn {
     return Set.of(IN, CALLBACK, OUT);
   }
 
+  /**
+   * The person of the session, or whoever the access token says that a program brings: a person, or the program itself.
+   * The token has to be made for the address of the application, so one for the door of agents does not count here.
+   */
   @Override
   public Person person(Request request) {
+    if (request.bringsToken()) return known(tokens.claims(request.headers().get("authorization"), provider.address().toString(), true));
     return sessions.find(request.cookie(sessionCookie));
   }
 
   /** The token has to be made for the address that the request goes to, so it counts nowhere else. */
   @Override
   public Person agent(Request request) {
-    return known(tokens.claims(request.headers().get("authorization"), provider.address() + request.path()));
+    return known(tokens.claims(request.headers().get("authorization"), provider.address() + request.path(), false));
   }
 
   @Override

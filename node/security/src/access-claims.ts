@@ -7,6 +7,8 @@ export interface Asked {
   readonly issuer: string;
   readonly audience: string;
   readonly now: () => number;
+  /** Whether a token that a program got for itself counts too. */
+  readonly takesPrograms: boolean;
 }
 
 /** What a provider writes into an ID token only. That one says who has signed in, and lets nobody in. */
@@ -17,12 +19,15 @@ const GRANTS_OF_A_PROGRAM: readonly string[] = ["client-credentials", "client_cr
 const ID_TYPE = "ID";
 
 /**
- * Whether the claims let the token act for a person here, as Nimbus's DefaultJWTClaimsVerifier checks them with
+ * Whether the claims let the token act here, for a person or as the program itself where that counts, as Nimbus's DefaultJWTClaimsVerifier checks them with
  * the audience, the issuer and the required exp and sub, and then Java's AccessTokens: no ID token, and no token
- * that a program got for itself.
+ * that a program got for itself where only persons count.
  */
 export const isAccepted = (claims: NimbusObject, asked: Asked): boolean =>
-  isOfThisRequest(claims, asked) && !isIdToken(claims) && isOfAPerson(claims);
+  isOfThisRequest(claims, asked) &&
+  !isIdToken(claims) &&
+  isSubjectNamed(claims) &&
+  (asked.takesPrograms || isOfAPerson(claims));
 
 const isOfThisRequest = (claims: NimbusObject, asked: Asked): boolean => {
   const expiry = millisecondsOf(claims.get("exp"));
@@ -44,14 +49,18 @@ const isPresent = (claims: NimbusObject, name: string): boolean =>
 const isIdToken = (claims: NimbusObject): boolean =>
   isIdType(javaTextOf(claims.get("typ"))) || OF_AN_ID_TOKEN.some((name) => isPresent(claims, name));
 
+/** A subject that is a text and not blank. */
+const isSubjectNamed = (claims: NimbusObject): boolean => {
+  const subject = claims.get("sub");
+  return typeof subject === "string" && !isJavaBlank(subject);
+};
+
 /** A program can get a token for itself. There is no standard sign of that, so these are the ones that providers use. */
 const isOfAPerson = (claims: NimbusObject): boolean => {
   const subject = claims.get("sub");
   const isNamedAsTheClient = (name: string): boolean => claims.get(name) === subject;
   const isItself =
-    typeof subject !== "string" ||
-    isJavaBlank(subject) ||
-    subject.endsWith("@clients") ||
+    javaTextOf(subject).endsWith("@clients") ||
     OF_THE_CLIENT.some(isNamedAsTheClient) ||
     // Some providers name a person this way too, but then the token says what the person has allowed.
     (claims.get("oid") === subject && !isPresent(claims, "scp"));

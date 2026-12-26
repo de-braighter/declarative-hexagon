@@ -40,7 +40,7 @@ The provider has to know two things about it:
 - The client of the agent, with the authorization code flow. Whether a client may register itself is a setting of the provider.
 - That the token is for this application. Its audience must be the address of the tools, such as `https://expenses.example/mcp`. In Keycloak, that is a mapper of type *Audience* with this address as *Included Custom Audience* and *Add to access token*.
 
-The roles come from the same claim as at the [sign-in](sign-in.md), so it has to be in the access token too. A token for another application, an ID token, an old one, or one that shows that it belongs to a program and not to a person, are refused. The token counts at `/mcp` only, and the session of a browser does not count there.
+The roles come from the same claim as at the [sign-in](sign-in.md), so it has to be in the access token too. A token for another application, an ID token, an old one, or one that shows that it belongs to a program and not to a person, are refused. The token counts at `/mcp` only, and neither the session of a browser nor the token of a [program](sign-in.md#programs) counts there.
 
 ## The protocol
 

@@ -38,6 +38,7 @@ export type ContentType = (typeof ContentType)[keyof typeof ContentType];
 /** The headers that the endpoint reads and writes, as HTTP names them. */
 export const Header = {
   allow: "Allow",
+  authorization: "authorization",
   cacheControl: "Cache-Control",
   contentSecurityPolicy: "Content-Security-Policy",
   contentType: "content-type",

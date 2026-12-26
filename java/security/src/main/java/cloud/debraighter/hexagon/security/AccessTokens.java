@@ -24,7 +24,7 @@ import java.util.function.BooleanSupplier;
 import java.util.stream.Stream;
 
 /**
- * Checks the access token that a program brings, so that it acts for a person. The provider has to have made
+ * Checks the access token that a program brings, so that it acts for a person or as itself. The provider has to have made
  * it for this address: a token for another application is worth nothing here, and one from here nothing there.
  */
 final class AccessTokens {
@@ -48,13 +48,14 @@ final class AccessTokens {
   }
 
   /**
-   * What the token says about the person. Whatever is wrong with it is a {@link Problem}, which does not say more
+   * What the token says about the person, or about the program that got it for itself. Whatever is wrong with it is a {@link Problem}, which does not say more
    * than the caller has to know.
    *
    * @param authorization the header, or null
    * @param audience the address that the token has to be made for
+   * @param programs whether a token that a program got for itself counts too
    */
-  Map<String, Object> claims(String authorization, String audience) {
+  Map<String, Object> claims(String authorization, String audience, boolean programs) {
     if (authorization == null) throw new Problem(401, "An access token of the provider is needed");
     if (authorization.length() > MAX_LENGTH || !authorization.regionMatches(true, 0, "Bearer ", 0, 7)) throw refused();
     try {
@@ -62,7 +63,7 @@ final class AccessTokens {
       PlainTokens.refuseNullAudience(token);
       JWTClaimsSet claims = checking(audience).process(token, null);
       // Nimbus takes an exp of null as there, and would then never let the token run out.
-      if (claims.getExpirationTime() == null || isIdToken(claims) || !isOfAPerson(claims)) throw refused();
+      if (claims.getExpirationTime() == null || isIdToken(claims) || isBlank(claims.getSubject()) || !programs && !isOfAPerson(claims)) throw refused();
       return claims.toJSONObject();
     } catch (RateLimitReachedException e) {
       // The token names a key that the provider did not have a moment ago.
@@ -91,10 +92,14 @@ final class AccessTokens {
     return "ID".equalsIgnoreCase(String.valueOf(claims.getClaim("typ"))) || OF_AN_ID_TOKEN.stream().anyMatch(name -> claims.getClaim(name) != null);
   }
 
+  private static boolean isBlank(String subject) {
+    return subject == null || subject.isBlank();
+  }
+
   /** A program can get a token for itself. There is no standard sign of that, so these are the ones that providers use. */
   private static boolean isOfAPerson(JWTClaimsSet claims) {
     String subject = claims.getSubject();
-    boolean itself = subject == null || subject.isBlank() || subject.endsWith("@clients")
+    boolean itself = subject.endsWith("@clients")
         || Stream.of("client_id", "azp", "appid").anyMatch(name -> subject.equals(claims.getClaim(name)))
         // Some providers name a person this way too, but then the token says what the person has allowed.
         || subject.equals(claims.getClaim("oid")) && claims.getClaim("scp") == null;

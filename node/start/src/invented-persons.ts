@@ -2,6 +2,7 @@ import { randomBytes } from "node:crypto";
 import { HttpStatus, invalidProblemOf, type Person, Problem } from "@de-braighter/hexagon-flow";
 import {
   backOf,
+  bringsToken,
   cookieOf,
   decodedOf,
   formEncodedOf,
@@ -70,6 +71,9 @@ const chosenOf = (persons: Persons, request: Request): string | undefined => {
 };
 
 const personOf = (persons: Persons, request: Request): Person | undefined => {
+  if (bringsToken(request)) {
+    return agentOf(persons, request);
+  }
   refuseProxies(request);
   return personNamed(persons.rolesByName, chosenOf(persons, request));
 };

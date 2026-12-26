@@ -1,10 +1,12 @@
 import { HttpStatus, type Problem, type PropertyError, textOfJson } from "@de-braighter/hexagon-flow";
-import { type Answer, ContentType, Header } from "./request.ts";
+import { type Answer, ContentType, Header, type Request } from "./request.ts";
+import { bringsToken } from "./sign-in-request.ts";
 
 /** A problem as application/problem+json: the status, a detail for a person, and the errors of single properties. */
-export const answerOfProblem = (problem: Problem): Answer => {
+export const answerOfProblem = (problem: Problem, request: Request): Answer => {
+  const challenge = bringsToken(request) ? "Bearer" : "Session";
   const headers: Record<string, string> =
-    problem.status === HttpStatus.unauthorized ? { [Header.authenticate]: "Session" } : {};
+    problem.status === HttpStatus.unauthorized ? { [Header.authenticate]: challenge } : {};
   return problemAnswerOf(problem.status, problem.message, problem.errors, headers);
 };
 
