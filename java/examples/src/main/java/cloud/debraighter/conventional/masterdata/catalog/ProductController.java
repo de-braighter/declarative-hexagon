@@ -63,11 +63,13 @@ class ProductController {
       if (!FIELDS.contains(field)) throw ApiException.badRequest("Unknown field '" + field + "'");
     });
     JsonNode name = json.get("name");
-    if (name == null || !name.isTextual() || name.asText().isEmpty()) {
-      throw ApiException.badRequest("'name' is required and must be a non-empty string");
+    if (name == null || !name.isTextual() || name.asText().isEmpty() || !HttpUtil.isAtMost(name, 200)) {
+      throw ApiException.badRequest("'name' is required and must be a string of 1 to 200 characters");
     }
     JsonNode sku = json.get("sku");
-    if (sku != null && !sku.isTextual()) throw ApiException.badRequest("'sku' must be a string");
+    if (sku != null && (!sku.isTextual() || !HttpUtil.isAtMost(sku, 64))) {
+      throw ApiException.badRequest("'sku' must be a string of at most 64 characters");
+    }
     return new Product(null, name.asText(), sku == null ? null : sku.asText());
   }
 

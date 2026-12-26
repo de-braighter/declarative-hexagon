@@ -79,11 +79,13 @@ class BookController {
       if (!FIELDS.contains(field)) throw ApiException.badRequest("Unknown field '" + field + "'");
     });
     JsonNode title = json.get("title");
-    if (title == null || !title.isTextual() || title.asText().isEmpty()) {
-      throw ApiException.badRequest("'title' is required and must be a non-empty string");
+    if (title == null || !title.isTextual() || title.asText().isEmpty() || !HttpUtil.isAtMost(title, 200)) {
+      throw ApiException.badRequest("'title' is required and must be a string of 1 to 200 characters");
     }
     JsonNode author = json.get("author");
-    if (author != null && !author.isTextual()) throw ApiException.badRequest("'author' must be a string");
+    if (author != null && (!author.isTextual() || !HttpUtil.isAtMost(author, 200))) {
+      throw ApiException.badRequest("'author' must be a string of at most 200 characters");
+    }
     JsonNode year = json.get("year");
     if (year != null && !HttpUtil.isIntegerBetween(year, 0, 9999)) {
       throw ApiException.badRequest("'year' must be an integer between 0 and 9999");

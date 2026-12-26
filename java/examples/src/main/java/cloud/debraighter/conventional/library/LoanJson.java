@@ -23,8 +23,8 @@ final class LoanJson {
 
   private static String text(ObjectNode json, String name) {
     JsonNode value = json.get(name);
-    if (value == null || !value.isTextual() || value.asText().isEmpty()) {
-      throw ApiException.badRequest("'" + name + "' is required and must be a non-empty string");
+    if (value == null || !value.isTextual() || value.asText().isEmpty() || !HttpUtil.isAtMost(value, 64)) {
+      throw ApiException.badRequest("'" + name + "' is required and must be a string of 1 to 64 characters");
     }
     return value.asText();
   }

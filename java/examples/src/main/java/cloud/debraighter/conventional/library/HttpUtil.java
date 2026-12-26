@@ -65,6 +65,11 @@ public final class HttpUtil {
     return query;
   }
 
+  /** Whether a text is at most this long, counted in code points as the contract counts it, not in UTF-16 units. */
+  public static boolean isAtMost(JsonNode text, int longest) {
+    return text.asText().codePointCount(0, text.asText().length()) <= longest;
+  }
+
   /** Whether the JSON value is an integer in the sense of the contract: 3 and 3.0 are, 3.5 is not. */
   public static boolean isIntegerBetween(JsonNode value, long minimum, long maximum) {
     if (value == null || !value.isNumber()) return false;
