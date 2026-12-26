@@ -16,7 +16,7 @@ public final class Names {
   private Names() {}
 
   /** What the address of a channel has to be for NATS, or null if it is that. */
-  static String problemOf(String channel) {
+  public static String problemOf(String channel) {
     return ADDRESS.matcher(channel).matches() ? null : "the broker cannot carry the channel '" + channel
         + "': NATS needs words with dots between them, without spaces, * and >";
   }

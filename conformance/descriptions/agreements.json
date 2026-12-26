@@ -1,0 +1,56 @@
+{
+  "cases": [
+    {
+      "name": "two applications that agree in both directions",
+      "one": "conformance/messages/fixtures/apart/orders/weave.yaml",
+      "other": "conformance/messages/fixtures/apart/parcels/weave.yaml",
+      "shared": [
+        "order.placed",
+        "parcel.packed"
+      ],
+      "problems": []
+    },
+    {
+      "name": "a receiver that reads the channel of the sender itself",
+      "one": "example/desk/weave.yaml",
+      "other": "example/library/weave.yaml",
+      "shared": [
+        "desk.book-returned",
+        "loan.approved"
+      ],
+      "problems": []
+    },
+    {
+      "name": "a copy that no longer fits, in both directions",
+      "one": "conformance/messages/fixtures/apart/orders/weave.yaml",
+      "other": "conformance/descriptions/fixtures/old-copy/weave.yaml",
+      "shared": [
+        "order.placed",
+        "parcel.packed"
+      ],
+      "problems": [
+        "conformance/descriptions/fixtures/old-copy/weave.yaml requires 'weight' in the message order.placed, and conformance/messages/fixtures/apart/orders/weave.yaml does not carry it",
+        "'id' in the message order.placed is string in conformance/messages/fixtures/apart/orders/weave.yaml and string:uuid in conformance/descriptions/fixtures/old-copy/weave.yaml",
+        "conformance/messages/fixtures/apart/orders/weave.yaml requires 'id' in the message parcel.packed, and conformance/descriptions/fixtures/old-copy/weave.yaml does not carry it"
+      ]
+    },
+    {
+      "name": "the messages of a part count for the whole application",
+      "one": "example/lending/weave.yaml",
+      "other": "example/lending/weave.yaml",
+      "shared": [],
+      "problems": [
+        "neither example/lending/weave.yaml nor example/lending/weave.yaml receives a message that the other sends"
+      ]
+    },
+    {
+      "name": "no message between them",
+      "one": "conformance/messages/fixtures/apart/orders/weave.yaml",
+      "other": "example/tasks/weave.yaml",
+      "shared": [],
+      "problems": [
+        "neither conformance/messages/fixtures/apart/orders/weave.yaml nor example/tasks/weave.yaml receives a message that the other sends"
+      ]
+    }
+  ]
+}

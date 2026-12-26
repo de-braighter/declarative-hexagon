@@ -19,6 +19,21 @@ The fixture `fixtures/tickets/` declares a resource with actions: one that sends
 The fixture `fixtures/notes/` declares one resource that receives create, update and delete by messages and sends on two channels: one that names less than the item, and one that asks for a tag that the item need not have.
 The cases hold what a received create keeps (the id of the message, no unknown and no read-only member), payloads that break their schema, an update and a delete of an unknown or missing id, a second create of one id, a decimal, what a sent message carries, a create, an update and a delete whose message would break its channel, by a request and by a message, and a refused request.
 
+## Messages that are kept
+
+`kept.json` holds the cases of messages that are kept beside the items, on a PostgreSQL. They run `fixtures/parcels/`, where an order asks for a parcel and the parcel confirms the order. Each step is one of these:
+
+- `request` calls the application, which has to answer `status`.
+- `kept` puts a message into the outbox, as an earlier change would have, with the number of its `attempts` so far.
+- `now` names what a path answers at once, each item as its article and status, and `soon` what it answers before long.
+- `waiting` counts the messages of a channel in the outbox before long, and `tried` the tries of one message. `due` makes every waiting message due now, so that no case waits for a long pause.
+- `setAside` names the messages set aside before long, each as its receiver and its id.
+- `withoutOutbox` removes the table, so that a message cannot be kept.
+
+`fixtures/apart/` holds two packages, `orders` and `parcels`, that do the same as two applications, through NATS. `orders` also hides a channel, which stays in its process. [`ApartTest`](../../java/examples/src/test/java/cloud/debraighter/hexagon/examples/ApartTest.java) runs them in all four pairs of the builds, on a PostgreSQL in `POSTGRES_URL` and a NATS with JetStream in `NATS_URL`.
+
+`names.json` holds the names under which NATS remembers a receiver, and the addresses that it can carry.
+
 ## Answers that the cases settled
 
 - A receiver that fails leaves the sender alone: its failure is the channel and the words of the problem, and the change of the sender stays stored.
@@ -32,12 +47,13 @@ The cases hold what a received create keeps (the id of the message, no unknown a
 ## What the cases leave out
 
 - Two receivers of one channel in one application, a channel whose schema names no properties, and a read-only flag written as a text are not yet pinned by a shared case.
-- A broker outside the process. Both builds offer only a broker in the process; the Node.js build reaches a test's broker over its standard input and output, see below.
+- A broker that goes away and comes back.
 
 ## Who reads them
 
 - Java: [`MessageCasesTest`](../../java/examples/src/test/java/cloud/debraighter/hexagon/examples/MessageCasesTest.java). With `-Dconformance.write=true` it writes the answers from the Java build, for a person to review before they are committed.
 - Node.js: [`MessageCasesNodeTest`](../../java/examples/src/test/java/cloud/debraighter/hexagon/examples/MessageCasesNodeTest.java) starts the Node.js build through `NodeProcess` with `--broker stdio`, joins it to the test's broker by [`NodeBroker`](../../java/examples/src/test/java/cloud/debraighter/hexagon/examples/NodeBroker.java), and compares its answers with the same files.
+- The kept messages: [`KeptMessagesTest`](../../java/examples/src/test/java/cloud/debraighter/hexagon/examples/KeptMessagesTest.java) and [`kept-messages.test.ts`](../../node/start/test/kept-messages.test.ts).
 
 ## The broker of a test
 

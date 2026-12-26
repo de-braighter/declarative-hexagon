@@ -1,5 +1,6 @@
 package cloud.debraighter.hexagon.start;
 
+import cloud.debraighter.hexagon.Agreement;
 import cloud.debraighter.hexagon.Registry;
 import cloud.debraighter.hexagon.SignIn;
 import cloud.debraighter.hexagon.Weaver;
@@ -41,7 +42,7 @@ public final class Start {
   private Start() {}
 
   private static final String USAGE = "Usage: Start weave.yaml [port] [--persons persons.yaml] [--mcp] [--page folder], or Start --check weave.yaml,\n"
-      + "or Start --scenarios scenarios.yaml weave.yaml, or Start --kit weave.yaml catalogue.yaml new-weave.yaml";
+      + "or Start --scenarios scenarios.yaml weave.yaml, or Start --fits weave.yaml other-weave.yaml, or Start --kit weave.yaml catalogue.yaml new-weave.yaml";
 
   public static void main(String[] args) throws IOException {
     if (args.length == 4 && args[0].equals("--kit")) {
@@ -49,12 +50,13 @@ public final class Start {
       return;
     }
     String task = args.length == 0 ? "" : args[0];
-    if (args.length < (task.equals("--check") ? 2 : task.equals("--scenarios") ? 3 : 1)) {
+    if (args.length < (task.equals("--check") ? 2 : task.equals("--scenarios") || task.equals("--fits") ? 3 : 1)) {
       System.err.println(USAGE);
       return;
     }
     if (task.equals("--check")) System.exit(check(Path.of(args[1])) ? 0 : 1);
     if (task.equals("--scenarios")) System.exit(scenarios(Path.of(args[1]), Path.of(args[2])) ? 0 : 1);
+    if (task.equals("--fits")) System.exit(fits(Path.of(args[1]), Path.of(args[2])) ? 0 : 1);
     List<String> rest = new ArrayList<>(List.of(args).subList(1, args.length));
     Provider provider = Provider.of(System.getenv());
     SignIn signIn = provider == null ? null : new OpenIdSignIn(provider);
@@ -200,6 +202,25 @@ public final class Start {
       System.err.println(e.getMessage());
       return false;
     }
+  }
+
+  /** Says whether two applications mean the same by the messages between them, read from their files alone. */
+  static boolean fits(Path one, Path other) {
+    try {
+      Agreement agreement = Agreement.between(side(one), side(other));
+      agreement.problems().forEach(System.out::println);
+      if (agreement.problems().isEmpty()) {
+        System.out.println(one + " and " + other + " agree on " + String.join(", ", agreement.shared()));
+      }
+      return agreement.problems().isEmpty();
+    } catch (IllegalArgumentException | IOException e) {
+      System.err.println(e.getMessage());
+      return false;
+    }
+  }
+
+  private static Agreement.Side side(Path weaveFile) throws IOException {
+    return new Agreement.Side(weaveFile.toString(), Weaver.describe(weaveFile));
   }
 
   /** Runs scenarios, each against an empty application in memory, and says what came of them. */

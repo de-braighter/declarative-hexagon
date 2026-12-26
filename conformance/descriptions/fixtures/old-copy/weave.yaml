@@ -1,0 +1,11 @@
+# yaml-language-server: $schema=../../../../schema/weave.schema.json
+# Holds a copy of the channels of conformance/messages/fixtures/apart/orders/ that no longer fits.
+openapi: ../../../messages/fixtures/apart/parcels/openapi.yaml
+asyncapi: asyncapi.yaml
+
+resources:
+  /parcels:
+    receive:
+      order.placed: create
+    send:
+      create: parcel.packed

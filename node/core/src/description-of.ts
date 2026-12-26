@@ -38,6 +38,7 @@ export const descriptionOf = (
     wired,
     hidden: gathered.hidden,
     open: gathered.open,
+    messages: gathered.messages,
   };
   hide(description, declarations.hide, problems);
   return description;

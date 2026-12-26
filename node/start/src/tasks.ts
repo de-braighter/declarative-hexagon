@@ -1,3 +1,5 @@
+import { agreementOf, describe, type Side } from "@de-braighter/hexagon-core";
+import { compileRules } from "@de-braighter/hexagon-rules";
 import { checkWeave } from "./checked-weave.ts";
 import { playedScenariosOf, type ScenarioResult } from "./scenarios/played-scenarios.ts";
 import type { TaskArguments } from "./task-arguments.ts";
@@ -8,9 +10,23 @@ export interface TaskReport {
   readonly lines: readonly string[];
 }
 
-/** Does the task: checks the files, or plays the scenarios. Throws what is wrong with the files. */
-export const taskReportOf = ({ weave, code, scenarios }: TaskArguments): Promise<TaskReport> =>
-  scenarios === undefined ? checkReportOf(weave, code) : scenarioReportOf(scenarios, weave, code);
+/** Does the task: checks the files, plays the scenarios, or compares two applications. Throws what is wrong with the files. */
+export const taskReportOf = async ({ weave, code, scenarios, fits }: TaskArguments): Promise<TaskReport> => {
+  if (fits !== undefined) {
+    return agreementReportOf(weave, fits);
+  }
+  return scenarios === undefined ? checkReportOf(weave, code) : scenarioReportOf(scenarios, weave, code);
+};
+
+/** Whether two applications mean the same by the messages between them, in the words of Java's Start --fits. */
+const agreementReportOf = (weave: string, other: string): TaskReport => {
+  const { shared, problems } = agreementOf(sideOf(weave), sideOf(other));
+  return problems.length > 0
+    ? { isRight: false, lines: problems }
+    : { isRight: true, lines: [`${weave} and ${other} agree on ${shared.join(", ")}`] };
+};
+
+const sideOf = (weave: string): Side => ({ name: weave, description: describe(weave, compileRules) });
 
 /** What the command says of the files alone, in the words of Java's Start --check. Throws what is wrong with them. */
 const checkReportOf = async (weave: string, code: readonly string[]): Promise<TaskReport> => {
