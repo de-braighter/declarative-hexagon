@@ -77,7 +77,9 @@ describe("the values that a rule gives", () => {
     const updated = await send(endpoint, "PUT", path, NOTE);
     assert.deepEqual([updated.status, JSON.parse(updated.text).amount], [HttpStatus.ok, 7]);
   });
+});
 
+describe("the values that a rule gives, beside other code and other calls", () => {
   it("are answered by an action as the hooks after the store leave them", async () => {
     const endpoint = await endpointWith(doNothing, (call) => {
       call.output = { ...(call.output as JsonObject), title: "From the hook" };
