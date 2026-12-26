@@ -8,7 +8,7 @@ import {
 } from "@de-braighter/hexagon-core";
 import type { Call } from "./call.ts";
 import { Problem, type PropertyError } from "./problem.ts";
-import { isRuleCheck, ruleCheckOf } from "./rule-checks.ts";
+import { isRuleCheck, isRuleOfAction, ruleCheckOf } from "./rule-checks.ts";
 import type { HttpStatus } from "./status.ts";
 
 /** What the build hands a hook beside the call, so that a module that imports nothing can end a call. */
@@ -74,6 +74,10 @@ const placedHooksOf = (
   if (point === undefined) {
     return [];
   }
+  if (resource.ruleBindings.has(name) && isRuleOfAction(resource, key)) {
+    // The use case of the action asks its rule itself, once the state allows the action.
+    return [];
+  }
   const hook = resource.ruleBindings.has(name) ? ruleHookOf(resource, key, name) : hooksByName.get(name);
   if (hook === undefined) {
     throw new Error(`${resource.path}: hook '${name}' is not registered`);
@@ -86,7 +90,7 @@ const ruleHookOf = (resource: Resource, key: string, name: string): Hook => {
   if (binding === undefined || !isRuleCheck(resource, key, name)) {
     throw new Error(`${resource.path}: the rule '${name}' at ${key} is not asked as a hook in this build`);
   }
-  return ruleCheckOf(binding);
+  return ruleCheckOf(resource, binding);
 };
 
 const isAt = (point: HookPoint, layer: Layer, isBefore: boolean, call: Call<unknown, unknown>): boolean =>

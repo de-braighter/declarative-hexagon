@@ -1,4 +1,6 @@
 import type { JsonObject, Operation } from "@de-braighter/hexagon-core";
+import type { Approval } from "./approval.ts";
+import type { Snapshot } from "./part.ts";
 import type { Person } from "./person.ts";
 import type { Tags } from "./tags.ts";
 
@@ -32,6 +34,10 @@ export interface Call<Input, Output> {
   unchanged?: JsonObject;
   /** Who acts; absent if nobody is signed in. A call that a call makes inside carries the same person. */
   person?: Person;
+  /** What the rules and the write build on: the stored item with its revision, where the resource needs both. */
+  stored?: Snapshot;
+  /** What the rules have approved of this write; absent until a use case or a rule has looked at it. */
+  approval?: Approval;
   /** The checks of the item that this call is about to write, or for a delete of the item it removes, as Java's Call holds them. */
   checksBeforeWrite?: ((item: JsonObject) => void)[];
 }

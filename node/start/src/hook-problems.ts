@@ -33,8 +33,7 @@ const hookProblemOf = (
 
 /**
  * The hooks that this build does not run yet: the query hook, a hook of the driving adapter, and a rule anywhere
- * but before a create or an update in the use case, or one that reads the stored item, gives outputs or records
- * its decisions.
+ * but before a create, an update or an action in the use case, or one that records its decisions.
  */
 export const hookRefusalsOf = (resource: Resource): readonly string[] =>
   [...resource.hookNames]

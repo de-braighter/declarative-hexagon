@@ -2,11 +2,14 @@ import {
   type Json,
   type JsonObject,
   Layer,
+  managedOutputsOf,
   memberOf,
   objectOfMembers,
   type Resource,
+  requiresRevision,
   textAt,
 } from "@de-braighter/hexagon-core";
+import { prepareManagedOutputs, rememberIdentity } from "./approval.ts";
 import { type Call, checkBeforeWrite, type IdCall, type ItemCall, type ListCall } from "./call.ts";
 import { withExactMember } from "./exact-member.ts";
 import { type Hooks, NO_HOOKS } from "./hooks.ts";
@@ -27,10 +30,14 @@ export const crudOf = (resource: Resource, driven: Store, hooks: Hooks = NO_HOOK
   };
   return {
     list: (call: ListCall) => runWithHooks(call, () => driven.list(call)),
-    create: (call: ItemCall) => runWithHooks(call, () => createItem(resource, driven, call)),
+    create: (call: ItemCall) => {
+      identifyNew(resource, call);
+      return runWithHooks(call, () => createItem(resource, driven, call));
+    },
     read: (call: IdCall) => runWithHooks(call, () => readItem(driven, call)),
     update: async (call: ItemCall) => {
       await pinRevision(driven, call, textAt(call.input, "id"));
+      await attachStored(resource, driven, call);
       await runWithHooks(call, () => updateItem(resource, driven, call));
     },
     delete: async (call: IdCall) => {
@@ -42,8 +49,30 @@ export const crudOf = (resource: Resource, driven: Store, hooks: Hooks = NO_HOOK
 
 const createItem = async (resource: Resource, driven: Store, call: ItemCall): Promise<void> => {
   call.input = withFirstState(resource, withId(call.input));
+  prepareManagedOutputs(resource, call);
   checkBeforeWrite(call, call.input);
   await driven.create(call);
+};
+
+/** A rule that gives a value approves one item, so a new one gets its id before any rule or hook sees it. */
+const identifyNew = (resource: Resource, call: ItemCall): void => {
+  if (managedOutputsOf(resource).size > 0) {
+    call.input = withId(call.input);
+    rememberIdentity(call);
+  }
+};
+
+/** The stored item and its revision in one read, for the rules that read it and the write that builds on it. */
+const attachStored = async (resource: Resource, driven: Store, call: ItemCall): Promise<void> => {
+  if (!requiresRevision(resource)) {
+    return;
+  }
+  const id = textAt(call.input, "id");
+  const stored = await driven.snapshotOf(id);
+  if (stored === undefined) {
+    throw notFoundProblemOf(id);
+  }
+  call.stored = stored;
 };
 
 const readItem = async (driven: Store, call: IdCall): Promise<void> => {
@@ -55,8 +84,9 @@ const readItem = async (driven: Store, call: IdCall): Promise<void> => {
 
 const updateItem = async (resource: Resource, driven: Store, call: ItemCall): Promise<void> => {
   const id = textAt(call.input, "id");
-  const stored = await storedOf(driven, id, call);
+  const stored = call.stored?.item ?? (await storedOf(driven, id, call));
   keepReadOnly(resource, call, stored);
+  prepareManagedOutputs(resource, call);
   checkBeforeWrite(call, call.input);
   await driven.update(call);
   if (call.output === undefined) {

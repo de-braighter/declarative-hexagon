@@ -54,8 +54,8 @@ const updateOf = (table: Table, call: ItemCall, bound: Bound): string => {
     assignments.push(`${REVISION} = ${bound.mark(crypto.randomUUID())}`);
   }
   const where = `${table.idColumn} = ${bound.mark(textAt(call.input, "id"))}`;
-  const unchanged = unchangedIn(table, call.unchanged, bound);
-  return `update ${table.name} set ${assignments.join(", ")} where ${where}${revisionIn(call.expected, bound)}${unchanged} returning 1`;
+  const conditions = `${revisionIn(call.expected, bound)}${storedIn(call, bound)}${unchangedIn(table, call.unchanged, bound)}`;
+  return `update ${table.name} set ${assignments.join(", ")} where ${where}${conditions} returning 1`;
 };
 
 /** The condition that the row still has a revision the caller knows. */
@@ -68,6 +68,12 @@ const revisionIn = (expected: Tags | undefined, bound: Bound): string => {
   }
   return ` and ${REVISION} in (${expected.revisions.map(bound.mark).join(", ")})`;
 };
+
+/** The condition that the row still is the one that the rules have read; a row of an older table may have no revision. */
+const storedIn = (call: ItemCall, bound: Bound): string =>
+  call.stored === undefined
+    ? ""
+    : ` and ${REVISION} is not distinct from ${bound.mark(call.stored.revision)}`;
 
 /** The condition that what a use case built on is still stored; null where it had no value. */
 const unchangedIn = (table: Table, unchanged: JsonObject | undefined, bound: Bound): string => {

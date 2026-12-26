@@ -37,9 +37,8 @@ class PageScenariosNodeTest {
     browser.close();
   }
 
-  /** Orders is left out: the Node.js build cannot serve its lists of lines yet, and says so at its start. */
   @ParameterizedTest
-  @ValueSource(strings = {"expenses", "tasks", "library"})
+  @ValueSource(strings = {"expenses", "tasks", "library", "orders"})
   void theExampleKeepsItsPromisesOnTheNodePage(String example) throws IOException {
     Path folder = EXAMPLES.resolve(example);
     List<Scenarios.Result> results = Scenarios.read(folder.resolve("scenarios.yaml")).run(folder.resolve("weave.yaml"),

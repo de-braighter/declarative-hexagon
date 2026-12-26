@@ -2,6 +2,7 @@ import {
   type Action,
   type JsonObject,
   Layer,
+  managedOutputsOf,
   memberOf,
   Operations,
   objectOfMembers,
@@ -9,11 +10,13 @@ import {
   segmentOf,
   textAt,
 } from "@de-braighter/hexagon-core";
+import { prepareManagedOutputs } from "./approval.ts";
 import { checkBeforeWrite, type IdCall, type ItemCall, innerCallOf } from "./call.ts";
 import { withExactMember, withoutMember } from "./exact-member.ts";
 import { type Hooks, NO_HOOKS } from "./hooks.ts";
-import type { Store } from "./part.ts";
+import type { Snapshot, Store } from "./part.ts";
 import { conflictProblemOf, notFoundProblemOf } from "./problem.ts";
+import { judgeAction } from "./rule-checks.ts";
 import { pinRevision, storedOf } from "./stored.ts";
 
 /**
@@ -31,28 +34,52 @@ export const actionUseCaseOf =
     }
     await pinRevision(driven, call, call.input);
     await hooks.run(Layer.usecase, true, call);
-    const item = await storedOf(driven, call.input, call);
+    const stored = await snapshotForRulesOf(resource, driven, call.input);
+    const item = stored?.item ?? (await storedOf(driven, call.input, call));
     const state = textAt(item, resource.state);
     if (!action.from.includes(state)) {
       throw conflictProblemOf(`'${name}' is not allowed in state '${state}'`);
     }
+    const basis = basisOf(resource, item);
+    judgeAction(resource, call, basis);
     const update: ItemCall = innerCallOf(
       Operations.update,
       nextItemOf(item, resource.state, action, call.arguments),
       call,
     );
-    update.unchanged = basisOf(resource, item);
+    update.unchanged = basis;
     if (call.expected !== undefined) {
       update.expected = call.expected;
+    }
+    if (stored !== undefined) {
+      update.stored = stored;
+      prepareManagedOutputs(resource, update);
     }
     checkBeforeWrite(call, update.input);
     await driven.update(update);
     if (update.output === undefined) {
       throw notFoundProblemOf(call.input);
     }
-    call.output = update.input;
+    // With the values of a rule, the store's answer counts, as in Java: a hook after the store may have changed it.
+    call.output = stored === undefined ? update.input : update.output;
     await hooks.run(Layer.usecase, false, call);
   };
+
+/** The item with its revision where a rule gives a value of it, since a write then builds on both. */
+const snapshotForRulesOf = async (
+  resource: Resource,
+  driven: Store,
+  id: string,
+): Promise<Snapshot | undefined> => {
+  if (managedOutputsOf(resource).size === 0) {
+    return undefined;
+  }
+  const stored = await driven.snapshotOf(id);
+  if (stored === undefined) {
+    throw notFoundProblemOf(id);
+  }
+  return stored;
+};
 
 /** What the write builds on: every property of the contract as it was read, null where it had no value, so that the write builds on it. */
 const basisOf = (resource: Resource, item: JsonObject): JsonObject =>
