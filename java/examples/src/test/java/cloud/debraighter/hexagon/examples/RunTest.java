@@ -43,7 +43,6 @@ class RunTest {
       components: { schemas: { Note: { type: object, required: [id, text], properties: { id: { type: string, readOnly: true }, text: { type: string } } } } }
       """;
   private static final String BODY = "{\"text\":\"milk\"}";
-  private static final String CONTINUE = "HTTP/1.1 100 Continue\r\n\r\n";
   /** Long enough for a call to be handed on, and for a signal to arrive. */
   private static final long ARRIVAL_MILLISECONDS = 500;
   private static final long SECONDS_TO_END = 30;
@@ -106,15 +105,25 @@ class RunTest {
     }
   }
 
+  /** @param answer what the server says from now on */
+  private record Begun(Socket socket, BufferedReader answer) implements AutoCloseable {
+    @Override
+    public void close() throws IOException {
+      socket.close();
+    }
+  }
+
   /** A create whose body has not arrived in whole, so that the call is under way for as long as the test likes. */
-  private static Socket begun(URI address) throws IOException, InterruptedException {
+  private static Begun begun(URI address) throws IOException, InterruptedException {
     Socket socket = new Socket("127.0.0.1", address.getPort());
     write(socket, "POST /notes HTTP/1.1\r\nHost: localhost\r\nContent-Type: application/json\r\nContent-Length: "
         + BODY.length() + "\r\nExpect: 100-continue\r\n\r\n" + BODY.substring(0, 1));
     // The server says this right before it hands the call on, however busy the machine is.
-    assertEquals(CONTINUE, new String(socket.getInputStream().readNBytes(CONTINUE.length()), StandardCharsets.UTF_8));
+    BufferedReader answer = reader(socket);
+    assertEquals("HTTP/1.1 100 Continue", answer.readLine());
+    while (!answer.readLine().isEmpty()) continue;
     Thread.sleep(ARRIVAL_MILLISECONDS);
-    return socket;
+    return new Begun(socket, answer);
   }
 
   private static void write(Socket socket, String text) throws IOException {
@@ -122,8 +131,8 @@ class RunTest {
     socket.getOutputStream().flush();
   }
 
-  private static String firstLine(Socket socket) throws IOException {
-    return new BufferedReader(new InputStreamReader(socket.getInputStream(), StandardCharsets.UTF_8)).readLine();
+  private static BufferedReader reader(Socket socket) throws IOException {
+    return new BufferedReader(new InputStreamReader(socket.getInputStream(), StandardCharsets.UTF_8));
   }
 
   @Test
@@ -135,13 +144,13 @@ class RunTest {
     assertEquals(200, status(health.resolve("/livez")));
     assertEquals(200, status(health.resolve("/readyz")));
     assertEquals(404, status(health.resolve("/notes")));
-    try (Socket call = begun(address)) {
+    try (Begun call = begun(address)) {
       process.destroy();
       Thread.sleep(ARRIVAL_MILLISECONDS);
       assertEquals(200, status(health.resolve("/livez")));
       assertEquals(503, status(health.resolve("/readyz")));
-      write(call, BODY.substring(1));
-      assertEquals("HTTP/1.1 201 Created", firstLine(call));
+      write(call.socket(), BODY.substring(1));
+      assertEquals("HTTP/1.1 201 Created", call.answer().readLine());
     }
     assertEquals(0, exitCode());
   }
@@ -159,7 +168,7 @@ class RunTest {
   @Test
   void cutsACallOffAtTheEndOfItsTime() throws Exception {
     environment.put("STOP_SECONDS", "0");
-    try (Socket call = begun(start())) {
+    try (Begun call = begun(start())) {
       process.destroy();
       assertEquals(3, exitCode());
     }
@@ -176,7 +185,7 @@ class RunTest {
   private static String answerTo(URI address, String host) throws IOException {
     try (Socket socket = new Socket("127.0.0.1", address.getPort())) {
       write(socket, "GET /notes HTTP/1.1\r\nHost: " + host + "\r\n\r\n");
-      return firstLine(socket).split(" ")[1];
+      return reader(socket).readLine().split(" ")[1];
     }
   }
 

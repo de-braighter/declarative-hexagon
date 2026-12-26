@@ -7,7 +7,7 @@ import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Properties;
-import java.util.concurrent.atomic.AtomicBoolean;
+import java.util.concurrent.CountDownLatch;
 import sun.misc.Signal;
 
 /** Runs a packaged application, as docs/running.md says. The environment sets everything but the folder. */
@@ -19,8 +19,8 @@ public final class Run {
   private static final int CUT_OFF = 3;
 
   private final RunLog log;
-  private final AtomicBoolean stopping = new AtomicBoolean();
-  private volatile RunningPackage running;
+  private final CountDownLatch asked = new CountDownLatch(1);
+  private volatile boolean started;
 
   private Run(RunLog log) {
     this.log = log;
@@ -47,28 +47,30 @@ public final class Run {
     }
     RunSettings.unknown(System.getenv()).forEach(name -> log.info(name + " is no variable of an application, so it is not read"));
     // A hook of the JVM for its end would run beside that of the database, which closes it under the last calls.
-    Signal.handle(new Signal("TERM"), signal -> stop());
-    Signal.handle(new Signal("INT"), signal -> stop());
+    Signal.handle(new Signal("TERM"), signal -> askToStop());
+    Signal.handle(new Signal("INT"), signal -> askToStop());
     try {
-      running = new RunningPackage(PackageFolder.read(folder, build()), settings, log);
+      RunningPackage running = new RunningPackage(PackageFolder.read(folder, build()), settings, log);
+      started = true;
       System.out.println("listening " + running.uri());
+      // This thread keeps the process alive. The one of the signal does not, and it would end without its exit code.
+      asked.await();
+      System.exit(running.stop() ? STOPPED : CUT_OFF);
     } catch (WrongPackage e) {
       log.error(e.getMessage(), null);
       System.exit(WRONG);
     } catch (IOException | RuntimeException e) {
       log.error(e.getMessage() == null ? e.toString() : e.getMessage(), null);
       System.exit(COULD_NOT_RUN);
-    }
-  }
-
-  private void stop() {
-    if (!stopping.compareAndSet(false, true)) return;
-    try {
-      // A start may be cut off at any time: a migration happens completely or not at all.
-      System.exit(running == null || running.stop() ? STOPPED : CUT_OFF);
     } catch (InterruptedException e) {
       System.exit(CUT_OFF);
     }
+  }
+
+  /** A start may be cut off at any time: a migration happens completely or not at all. */
+  private void askToStop() {
+    if (!started) System.exit(STOPPED);
+    asked.countDown();
   }
 
   /** The version of this build, which Maven writes. */
