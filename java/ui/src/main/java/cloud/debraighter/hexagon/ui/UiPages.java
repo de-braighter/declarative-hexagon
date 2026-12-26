@@ -16,7 +16,6 @@ import java.io.UncheckedIOException;
 import java.nio.file.Files;
 import java.nio.file.LinkOption;
 import java.nio.file.Path;
-import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.HashMap;
 import java.util.List;
@@ -111,20 +110,16 @@ public final class UiPages implements Pages {
   }
 
   @Override
-  public Map<String, File> files(Declarations declarations, List<String> problems) {
+  public Map<String, File> files(List<Placed> application, List<String> problems) {
     // An application that lives on messages only has nobody to show a page to.
-    if (declarations.resources().values().stream().noneMatch(Resource::http)) return Map.of();
+    if (application.stream().allMatch(placed -> placed.declarations().resources().values().stream().noneMatch(Resource::http))) return Map.of();
     try {
-      List<String> mistakes = new ArrayList<>();
-      View drawn = new View(declarations, differences(declarations, mistakes), mistakes);
-      JsonNode view = drawn.draw();
-      // A field that is also a search is looked at twice.
-      mistakes.stream().distinct().forEach(problems::add);
+      WholeView drawn = WholeView.of(application, problems);
       Map<String, File> files = new HashMap<>();
       drawing.forEach((name, file) -> files.put(START + name, file));
       drawn.ownFiles().forEach((name, file) -> files.put(START + name, file));
       files.put(START + "person.json", PERSON);
-      files.put(START + "app.json", new File("application/json", new ObjectMapper().writeValueAsBytes(view)));
+      files.put(START + "app.json", new File("application/json", new ObjectMapper().writeValueAsBytes(drawn.view())));
       return files;
     } catch (IOException e) {
       throw new UncheckedIOException(e);
@@ -132,7 +127,7 @@ public final class UiPages implements Pages {
   }
 
   /** What the file of the application says. A mistake in its form is reported with its place. */
-  private static JsonNode differences(Declarations declarations, List<String> problems) throws IOException {
+  static JsonNode differences(Declarations declarations, List<String> problems) throws IOException {
     if (declarations.ui() == null) return YAML.createObjectNode();
     JsonNode differences = UiFile.read(declarations.ui(), problems);
     if (differences.isMissingNode() || differences.isNull()) return YAML.createObjectNode();

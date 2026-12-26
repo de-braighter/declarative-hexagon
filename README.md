@@ -369,7 +369,13 @@ A hidden call answers like a path nobody has, and the page does not offer it. An
 
 A hidden message travels under a name of the application's own, such as `lending.inside.loan.approved`, after the folder of the weave file that hides it. So nobody outside hears it, and nobody outside can send it.
 
-Not yet supported in a part: pages and a sign-in. The generator for Spring writes one application, so each part is generated on its own.
+The sign-in and the page belong to the whole application, so a person signs in once and finds everything in one menu:
+
+- Every part hears from the one sign-in who asks, and decides by the roles of its own contract. A role has the same name in every part, as the provider gives it.
+- The [page](docs/ui.md#an-application-made-of-parts) at `/ui/` shows the resources of every part. A weave file that only wraps one part leaves everything to it, so that part looks as it does without the wrapper.
+- Whoever starts the application in code gives the sign-in and the pages to the registry of the whole. The registry of a part must have neither.
+
+The generator for Spring writes one application, so each part is generated on its own.
 
 ## Limits
 

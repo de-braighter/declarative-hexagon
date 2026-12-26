@@ -10,6 +10,7 @@ import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.node.ArrayNode;
 import com.fasterxml.jackson.databind.node.JsonNodeFactory;
 import com.fasterxml.jackson.databind.node.ObjectNode;
+import java.nio.file.Path;
 import java.util.HashSet;
 import java.util.LinkedHashMap;
 import java.util.LinkedHashSet;
@@ -31,6 +32,7 @@ final class View {
   private static final int PAGE = 20;
   private static final Set<String> PAGING = Set.of(SearchParameters.LIMIT, SearchParameters.OFFSET);
 
+  private final Pages.Placed placed;
   private final Declarations declarations;
   private final JsonNode differences;
   private final List<String> problems;
@@ -38,19 +40,50 @@ final class View {
   private final Words words;
   private final OwnFiles own;
 
-  View(Declarations declarations, JsonNode differences, List<String> problems) {
-    this.declarations = declarations;
+  /**
+   * @param words the page's own words, which the first file of an application names for all of them
+   * @param own receives the files that the view names
+   */
+  View(Pages.Placed placed, JsonNode differences, Words words, OwnFiles own, List<String> problems) {
+    this.placed = placed;
+    this.declarations = placed.declarations();
     this.differences = differences;
     this.problems = problems;
     this.layout = new Layout(problems);
-    this.words = new Words(differences);
-    this.own = new OwnFiles(declarations, problems);
+    this.words = words;
+    this.own = own;
   }
 
+  /** The view of the file that speaks for the whole application. */
   ObjectNode draw() {
     ObjectNode view = JsonNodeFactory.instance.objectNode();
-    view.put("title", differences.path("title").asText(declarations.title()));
+    view.put("title", differences.path("title").asText(title()));
     words.put(view, differences, problems);
+    putPages(view);
+    new StartPage(declarations, placed.place(), problems).put(view, differences, words);
+    new Texts(declarations, placed.place(), problems).put(view, differences);
+    own.putLook(view, differences);
+    own.putParts(view, differences);
+    return view;
+  }
+
+  /** What a part adds to the view of the whole: its pages, its texts and its elements. */
+  ObjectNode drawPart() {
+    ObjectNode view = JsonNodeFactory.instance.objectNode();
+    putPages(view);
+    new Texts(declarations, placed.place(), problems).put(view, differences);
+    own.putParts(view, differences);
+    return view;
+  }
+
+  /** The title of the contract. A file that is only made of parts has none, so the name of its folder stands for it. */
+  private String title() {
+    if (declarations.title() != null || placed.weaveFile() == null) return declarations.title();
+    Path folder = placed.weaveFile().toAbsolutePath().normalize().getParent();
+    return folder.getFileName() == null ? "Application" : words(folder.getFileName().toString());
+  }
+
+  private void putPages(ObjectNode view) {
     Set<String> paths = new LinkedHashSet<>();
     differences.path("pages").fieldNames().forEachRemaining(path -> {
       if (resource(path) == null) problems.add("ui: pages: the contract has no resource " + path);
@@ -59,15 +92,6 @@ final class View {
     declarations.resources().values().stream().filter(Resource::http).map(Resource::path).forEach(paths::add);
     ArrayNode pages = view.putArray("pages");
     paths.forEach(path -> pages.add(page(resource(path), differences.path("pages").path(path))));
-    new StartPage(declarations, problems).put(view, differences, words);
-    new Texts(declarations, problems).put(view, differences);
-    own.put(view, differences);
-    return view;
-  }
-
-  /** The files of the application's own that the view names, by their path below the start of the page. */
-  Map<String, Pages.File> ownFiles() {
-    return own.files();
   }
 
   private Resource resource(String path) {
@@ -78,7 +102,7 @@ final class View {
   private ObjectNode page(Resource resource, JsonNode own) {
     String where = "ui: " + resource.path();
     ObjectNode page = JsonNodeFactory.instance.objectNode();
-    page.put("path", resource.path());
+    page.put("path", placed.place() + resource.path());
     String last = resource.path().substring(resource.path().lastIndexOf('/') + 1);
     page.put("title", own.path("title").asText(words(last)));
     page.put("item", own.path("item").asText(words(resource.name())));
@@ -216,7 +240,7 @@ final class View {
     if (!other.properties().containsKey(show)) {
       problems.add(where + ": show: " + path + " has no property '" + show + "'");
     }
-    field.put("from", path).put("show", show);
+    field.put("from", placed.place() + path).put("show", show);
   }
 
   private void named(String where, JsonNode own, Set<String> known, String kind) {

@@ -18,6 +18,8 @@ type ShownKind = (typeof ShownKind)[keyof typeof ShownKind];
 /** What the start page is drawn from: the declarations, the problems found on the way, and the word for its title. */
 export interface StartSource {
   readonly declarations: Declarations;
+  /** What stands before the paths of the resources. */
+  readonly place: string;
   readonly problems: string[];
   readonly startWord: string;
 }
@@ -64,7 +66,8 @@ const shownOf = (source: StartSource, where: string, own: Json): ViewObject | un
     return undefined;
   }
   const label = memberAt(own, "label");
-  const entry: ViewObject = typeof label === "string" ? { [kind]: path, label } : { [kind]: path };
+  const shownPath = source.place + path;
+  const entry: ViewObject = typeof label === "string" ? { [kind]: shownPath, label } : { [kind]: shownPath };
   entry.where = chosenOf(source.problems, where, resource, memberAt(own, "where"));
   return entry;
 };
