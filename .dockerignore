@@ -1,0 +1,8 @@
+# The image takes only what is named here.
+*
+!node
+!schema
+!ui
+!LICENSE
+**/node_modules
+**/test

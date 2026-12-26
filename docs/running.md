@@ -1,6 +1,6 @@
 # Packed and run
 
-> **Status:** the Node.js build runs packages by the command `hexagon-run`. The images and the Java build follow, see the [requirements](#requirements) and [issue 151](https://github.com/de-braighter/declarative-hexagon/issues/151).
+> **Status:** the Node.js build runs packages by the command `hexagon-run`. A release and the Java build follow, see the [requirements](#requirements) and [issue 151](https://github.com/de-braighter/declarative-hexagon/issues/151).
 
 **An application is a folder. An image of this project runs any such folder, and every environment that runs containers runs the image.** Whoever builds an application keeps to the first part of this page, and whoever runs one to the second. Neither has to know the other.
 
@@ -37,7 +37,7 @@ An application with hooks belongs to the language of its hooks. Without hooks, e
 
 ## The image
 
-Each build has an image that holds the runtime and nothing of an application. Copying the folder into it makes the image of the application:
+The image of a build holds the runtime and nothing of an application. None is released yet, so one builds it here first, with `docker build --file node/Dockerfile --tag ghcr.io/de-braighter/hexagon-node:0.1 .` Copying the folder into it makes the image of the application:
 
 ```dockerfile
 FROM ghcr.io/de-braighter/hexagon-node:0.1
@@ -166,7 +166,8 @@ The cases of [`conformance/running/`](../conformance/running/README.md) hold wha
 | R7 | Ends the calls under way when it stops | no | yes |
 | R8 | Uses the exit codes | no | yes |
 | R9 | Writes one line for each event, as JSON when told to | no | yes |
-| R10 | Has an image, released with a version | no | no |
+| R10 | Has an image | no | yes, [built from the source](../node/Dockerfile) |
+| R11 | Releases the image and its packages with a version | no | no |
 
 ## Limits
 
