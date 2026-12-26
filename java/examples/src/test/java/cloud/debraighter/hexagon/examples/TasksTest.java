@@ -84,7 +84,7 @@ class TasksTest extends TasksSuite {
       "If-Match, in: header, required: true | If-Match, in: header | If-Match must be required",
       "If-Match, in: header, required: true, schema: { type: string } | If-Match, in: header, required: true, schema: { type: string, enum: ['*'] } | the schema of If-Match must be",
       "name: If-Match | name: If-None-Match | parameter 'If-None-Match' is not supported",
-      "title: { type: string, minLength: 1 } | __hexagon_revision: { type: string } | column '__hexagon_revision' is reserved"})
+      "title: { type: string, minLength: 1, maxLength: 200 } | __hexagon_revision: { type: string } | column '__hexagon_revision' is reserved"})
   void aMistakeInTheContractIsReported(String correct, String wrong, String message, @TempDir Path directory) throws Exception {
     String contract = Files.readString(TASKS.resolve("openapi.yaml"));
     assertTrue(contract.contains(correct));

@@ -962,6 +962,60 @@
       ]
     },
     {
+      "name": "text-lengths",
+      "weave": "conformance/http/fixtures/lengths/weave.yaml",
+      "requests": [
+        {
+          "method": "POST",
+          "path": "/labels",
+          "body": "{\"text\":\"abc\"}",
+          "words": false
+        },
+        {
+          "method": "POST",
+          "path": "/labels",
+          "body": "{\"text\":\"abcd\"}",
+          "words": false
+        },
+        {
+          "method": "POST",
+          "path": "/labels",
+          "body": "{\"text\":\"😀😀😀\"}",
+          "words": false
+        },
+        {
+          "method": "POST",
+          "path": "/labels",
+          "body": "{\"text\":\"😀😀😀😀\"}",
+          "words": false
+        },
+        {
+          "method": "POST",
+          "path": "/labels",
+          "body": "{\"text\":\"😀\"}",
+          "words": false
+        },
+        {
+          "method": "POST",
+          "path": "/labels",
+          "body": "{\"text\":\"éé\"}",
+          "words": false
+        },
+        {
+          "method": "POST",
+          "path": "/labels",
+          "body": "{\"text\":\"\\ud83d\\ude00\\ud83d\\ude00\\ud83d\\ude00\"}",
+          "words": false
+        },
+        {
+          "method": "POST",
+          "path": "/labels",
+          "body": "{\"text\":\"\\ud83d\\ude00\"}",
+          "words": false
+        }
+      ]
+    },
+    {
       "name": "body-bytes",
       "weave": "conformance/http/fixtures/notes/weave.yaml",
       "requests": [

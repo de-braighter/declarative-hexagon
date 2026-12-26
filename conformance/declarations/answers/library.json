@@ -36,11 +36,13 @@
             },
             "bookId" : {
               "type" : "string",
-              "minLength" : 1
+              "minLength" : 1,
+              "maxLength" : 64
             },
             "memberId" : {
               "type" : "string",
-              "minLength" : 1
+              "minLength" : 1,
+              "maxLength" : 64
             },
             "days" : {
               "type" : "integer",
@@ -79,11 +81,13 @@
             },
             "bookId" : {
               "type" : "string",
-              "minLength" : 1
+              "minLength" : 1,
+              "maxLength" : 64
             },
             "memberId" : {
               "type" : "string",
-              "minLength" : 1
+              "minLength" : 1,
+              "maxLength" : 64
             },
             "days" : {
               "type" : "integer",
@@ -125,10 +129,12 @@
             },
             "title" : {
               "type" : "string",
-              "minLength" : 1
+              "minLength" : 1,
+              "maxLength" : 200
             },
             "author" : {
-              "type" : "string"
+              "type" : "string",
+              "maxLength" : 200
             },
             "year" : {
               "type" : "integer",
@@ -205,10 +211,12 @@
                   },
                   "title" : {
                     "type" : "string",
-                    "minLength" : 1
+                    "minLength" : 1,
+                    "maxLength" : 200
                   },
                   "author" : {
-                    "type" : "string"
+                    "type" : "string",
+                    "maxLength" : 200
                   },
                   "year" : {
                     "type" : "integer",
@@ -236,10 +244,12 @@
                   },
                   "name" : {
                     "type" : "string",
-                    "minLength" : 1
+                    "minLength" : 1,
+                    "maxLength" : 200
                   },
                   "email" : {
-                    "type" : "string"
+                    "type" : "string",
+                    "maxLength" : 254
                   }
                 },
                 "examples" : [ {
@@ -260,11 +270,13 @@
                   },
                   "bookId" : {
                     "type" : "string",
-                    "minLength" : 1
+                    "minLength" : 1,
+                    "maxLength" : 64
                   },
                   "memberId" : {
                     "type" : "string",
-                    "minLength" : 1
+                    "minLength" : 1,
+                    "maxLength" : 64
                   },
                   "days" : {
                     "type" : "integer",
@@ -545,11 +557,13 @@
             },
             "bookId" : {
               "type" : "string",
-              "minLength" : 1
+              "minLength" : 1,
+              "maxLength" : 64
             },
             "memberId" : {
               "type" : "string",
-              "minLength" : 1
+              "minLength" : 1,
+              "maxLength" : 64
             },
             "days" : {
               "type" : "integer",
@@ -633,10 +647,12 @@
                   },
                   "title" : {
                     "type" : "string",
-                    "minLength" : 1
+                    "minLength" : 1,
+                    "maxLength" : 200
                   },
                   "author" : {
-                    "type" : "string"
+                    "type" : "string",
+                    "maxLength" : 200
                   },
                   "year" : {
                     "type" : "integer",
@@ -664,10 +680,12 @@
                   },
                   "name" : {
                     "type" : "string",
-                    "minLength" : 1
+                    "minLength" : 1,
+                    "maxLength" : 200
                   },
                   "email" : {
-                    "type" : "string"
+                    "type" : "string",
+                    "maxLength" : 254
                   }
                 },
                 "examples" : [ {
@@ -688,11 +706,13 @@
                   },
                   "bookId" : {
                     "type" : "string",
-                    "minLength" : 1
+                    "minLength" : 1,
+                    "maxLength" : 64
                   },
                   "memberId" : {
                     "type" : "string",
-                    "minLength" : 1
+                    "minLength" : 1,
+                    "maxLength" : 64
                   },
                   "days" : {
                     "type" : "integer",
@@ -982,10 +1002,12 @@
             },
             "name" : {
               "type" : "string",
-              "minLength" : 1
+              "minLength" : 1,
+              "maxLength" : 200
             },
             "email" : {
-              "type" : "string"
+              "type" : "string",
+              "maxLength" : 254
             }
           },
           "examples" : [ {
@@ -1055,10 +1077,12 @@
                   },
                   "title" : {
                     "type" : "string",
-                    "minLength" : 1
+                    "minLength" : 1,
+                    "maxLength" : 200
                   },
                   "author" : {
-                    "type" : "string"
+                    "type" : "string",
+                    "maxLength" : 200
                   },
                   "year" : {
                     "type" : "integer",
@@ -1086,10 +1110,12 @@
                   },
                   "name" : {
                     "type" : "string",
-                    "minLength" : 1
+                    "minLength" : 1,
+                    "maxLength" : 200
                   },
                   "email" : {
-                    "type" : "string"
+                    "type" : "string",
+                    "maxLength" : 254
                   }
                 },
                 "examples" : [ {
@@ -1110,11 +1136,13 @@
                   },
                   "bookId" : {
                     "type" : "string",
-                    "minLength" : 1
+                    "minLength" : 1,
+                    "maxLength" : 64
                   },
                   "memberId" : {
                     "type" : "string",
-                    "minLength" : 1
+                    "minLength" : 1,
+                    "maxLength" : 64
                   },
                   "days" : {
                     "type" : "integer",

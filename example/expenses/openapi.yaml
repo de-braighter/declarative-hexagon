@@ -61,7 +61,7 @@ components:
       required: [id, title, amount, status]
       properties:
         id: { type: string, readOnly: true }
-        title: { type: string, minLength: 1 }
+        title: { type: string, minLength: 1, maxLength: 200 }
         amount: { type: number, exclusiveMinimum: 0 }
         status: { type: string, readOnly: true, enum: [open, approved, paid], default: open }
     Policy:
@@ -69,7 +69,7 @@ components:
       required: [id, title]
       properties:
         id: { type: string, readOnly: true }
-        title: { type: string, minLength: 1 }
+        title: { type: string, minLength: 1, maxLength: 200 }
 
   requestBodies:
     Expense: { required: true, content: { application/json: { schema: { $ref: "#/components/schemas/Expense" } } } }

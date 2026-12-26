@@ -42,7 +42,7 @@ components:
       required: [id, title, months, pause, agreedVersion, lastRelease, lastEvidence]
       properties:
         id: {type: string, readOnly: true}
-        title: {type: string, minLength: 1}
+        title: {type: string, minLength: 1, maxLength: 200}
         months: {type: integer, minimum: 1}
         pause: {type: integer, minimum: 0}
         agreedVersion: {type: string, enum: [V1, V2, V3], readOnly: true}

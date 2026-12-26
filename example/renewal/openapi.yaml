@@ -45,7 +45,7 @@ components:
       required: [id, title, months, score, overdueDays, years, listCents, costCents, signed, agreedNetCents, priceCapCents, discountPct, decision, activated]
       properties:
         id: { type: string, readOnly: true }
-        title: { type: string, minLength: 1 }
+        title: { type: string, minLength: 1, maxLength: 200 }
         months: { type: integer, minimum: 1 }
         score: { type: integer, minimum: 0, maximum: 100 }
         overdueDays: { type: integer, minimum: 0 }

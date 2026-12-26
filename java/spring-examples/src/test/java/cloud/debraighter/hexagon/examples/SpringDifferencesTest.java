@@ -275,7 +275,7 @@ class SpringDifferencesTest {
     Files.copy(EXAMPLES.resolve("masterdata/catalog/weave.yaml"), directory.resolve("weave.yaml"));
     String contract = Files.readString(EXAMPLES.resolve("masterdata/catalog/openapi.yaml"));
     Files.writeString(directory.resolve("openapi.yaml"),
-        contract.replace("sku: { type: string }", "sku: { type: string, format: uri }"));
+        contract.replace("sku: { type: string, maxLength: 64 }", "sku: { type: string, maxLength: 64, format: uri }"));
     var error = assertThrows(IllegalArgumentException.class, this::generate);
     assertTrue(error.getMessage().contains("no Java for the format 'uri' of 'sku'"), error.getMessage());
   }
@@ -303,8 +303,8 @@ class SpringDifferencesTest {
 
   @ParameterizedTest
   @CsvSource(delimiter = '|', quoteCharacter = '`', textBlock = """
-      sku: { type: string } | sku: { type: string, enum: [in-stock, in_stock] } | two values of 'sku'
-      sku: { type: string } | toString: { type: string }                        | 'toString' cannot be the name
+      sku: { type: string, maxLength: 64 } | sku: { type: string, enum: [in-stock, in_stock] } | two values of 'sku'
+      sku: { type: string, maxLength: 64 } | toString: { type: string }                        | 'toString' cannot be the name
       additionalProperties: false | minProperties: 1                            | no Java for 'minProperties'
       additionalProperties: false | additionalProperties: true                  | no Java for additionalProperties
       """)
