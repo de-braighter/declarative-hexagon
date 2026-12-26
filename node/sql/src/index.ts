@@ -5,6 +5,7 @@ export { type Transact, transactionsOf } from "./chunk-transactions.ts";
 export { type Database, DatabaseKind, databaseOf } from "./database.ts";
 export { type OwnTables, type PreparedTables, prepareTables } from "./own-tables.ts";
 export { partAddressOf } from "./part-schema.ts";
+export { sqlPostboxOf } from "./sql-postbox.ts";
 export { sqlStoreOf } from "./sql-store.ts";
 export { columnTypeProblemsOf, migrationStoreProblemsOf, storageProblemsOf } from "./storage-check.ts";
 export {

@@ -1,6 +1,6 @@
 import type { Server } from "node:http";
 import { mcpDoorOf } from "@de-braighter/hexagon-mcp";
-import { type Broker, memoryBrokerOf } from "@de-braighter/hexagon-messages";
+import { type Broker, lostTo, processBrokerOf } from "@de-braighter/hexagon-messages";
 import { type Endpoint, endpointOf, type SignIn, startHttpServer } from "@de-braighter/hexagon-rest";
 import { authorityOf, openIdSignInOf, providerOf } from "@de-braighter/hexagon-security";
 import { DatabaseKind, databaseOf } from "@de-braighter/hexagon-sql";
@@ -89,7 +89,7 @@ export const hexagonOf = async (options: HexagonOptions): Promise<Hexagon> => {
   const code = await codeOf(options.code ?? []);
   const application = await servedApplicationOf(
     options.weave,
-    options.broker ?? memoryBrokerOf(),
+    options.broker ?? processBrokerOf(lostTo(says)),
     database,
     says,
     code,

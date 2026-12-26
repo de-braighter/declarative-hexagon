@@ -1,21 +1,55 @@
 import type { Channel, JsonObject } from "@de-braighter/hexagon-core";
 import type { SchemaCheckOf } from "./payload.ts";
+import type { Post } from "./post.ts";
 
-/** What a receiver does with one message. It throws a problem if it cannot handle it. */
-export type Receiver = (payload: JsonObject) => Promise<void>;
-
-/**
- * What the message adapters need from a message broker, whatever the product, as the Java build's `Broker` names
- * it. A publish ends once every receiver has had the message, so a sender may rely on its delivery.
- */
-export interface Broker {
-  publish(channel: string, payload: JsonObject): Promise<void>;
-  subscribe(channel: string, receiver: Receiver): void;
+/** One message on its way. Its id stays the same however often it is delivered. */
+export interface Message {
+  readonly id: string;
+  readonly channel: string;
+  readonly payload: JsonObject;
 }
 
-/** What the adapters of messages of one application share: its channels, its broker and its check of a payload. */
+/** A message that is handed over, and how many times that has been tried by now, this time included. */
+export interface Delivery extends Message {
+  readonly attempt: number;
+}
+
+/** What came of a delivery: nothing where it is done, or the pause after which it has to come again. */
+export interface Outcome {
+  readonly againAfterMilliseconds?: number;
+}
+
+export const DONE: Outcome = {};
+
+/** What a receiver does with one message. It throws what it cannot handle where nobody keeps the message for it. */
+export type Receiver = (delivery: Delivery) => Promise<Outcome>;
+
+/** A receiver of one channel, by a name that is its own in the whole application and the same after every start. */
+export interface Subscription {
+  readonly name: string;
+  readonly channel: string;
+  readonly receive: Receiver;
+}
+
+/** What the message adapters need from a message broker, whatever the product, as the Java build's `Broker` names it. */
+export interface Broker {
+  /**
+   * Whether a publish on the channel ends only once every receiver has had the message, as in a broker inside the
+   * process. Then a sender may wait for it, so that its caller sees what the message has done.
+   */
+  isInProcess(channel: string): boolean;
+  /** Ends once the broker keeps the message, or once every receiver has had it. */
+  publish(delivery: Delivery): Promise<Outcome>;
+  subscribe(subscription: Subscription): void;
+}
+
+/** What the adapters of messages of one part of an application share. */
 export interface Messaging {
+  /** The name of the part, "" for the application itself. */
+  readonly part: string;
   readonly channels: ReadonlyMap<string, Channel>;
   readonly broker: Broker;
   readonly schemaCheckOf: SchemaCheckOf;
+  /** Keeps the messages beside the items, where the items outlive the process. */
+  readonly post?: Post;
 }

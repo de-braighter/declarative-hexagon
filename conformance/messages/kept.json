@@ -1,0 +1,76 @@
+{
+  "cases": [
+    {
+      "name": "a caller sees what its message has done, and the answer to it follows",
+      "steps": [
+        { "request": { "method": "POST", "path": "/orders", "body": { "article": "tea" } }, "status": 201 },
+        { "now": { "path": "/parcels", "articles": ["tea packed"] } },
+        { "soon": { "path": "/orders", "articles": ["tea confirmed"] } },
+        { "waiting": { "channel": "order.placed", "count": 0 } },
+        { "setAside": [] }
+      ]
+    },
+    {
+      "name": "a message that comes twice has its effect once",
+      "steps": [
+        { "kept": { "id": "m1", "channel": "order.placed", "payload": { "id": "a", "article": "tea" } } },
+        { "kept": { "id": "m1", "channel": "order.placed", "payload": { "id": "a", "article": "tea" } } },
+        { "waiting": { "channel": "order.placed", "count": 0 } },
+        { "now": { "path": "/parcels", "articles": ["tea packed"] } },
+        { "request": { "method": "POST", "path": "/parcels/a/send" }, "status": 200 },
+        { "kept": { "id": "m1", "channel": "order.placed", "payload": { "id": "a", "article": "tea" } } },
+        { "waiting": { "channel": "order.placed", "count": 0 } },
+        { "now": { "path": "/parcels", "articles": ["tea sent"] } }
+      ]
+    },
+    {
+      "name": "a message that breaks its channel is set aside at once, and the next one goes on",
+      "steps": [
+        { "kept": { "id": "m1", "channel": "order.placed", "payload": { "id": "a" } } },
+        { "kept": { "id": "m2", "channel": "order.placed", "payload": { "id": "b", "article": "tea" } } },
+        { "soon": { "path": "/parcels", "articles": ["tea packed"] } },
+        { "setAside": ["/parcels create m1"] }
+      ]
+    },
+    {
+      "name": "a message that comes too early is tried again",
+      "steps": [
+        { "kept": { "id": "m1", "channel": "parcel.fetched", "payload": { "id": "a" } } },
+        { "tried": { "id": "m1", "times": 1 } },
+        { "kept": { "id": "m2", "channel": "order.placed", "payload": { "id": "a", "article": "tea" } } },
+        { "soon": { "path": "/parcels", "articles": ["tea sent"] } },
+        { "waiting": { "channel": "parcel.fetched", "count": 0 } },
+        { "setAside": [] }
+      ]
+    },
+    {
+      "name": "a message holds back the next ones of its channel until its last try, and is then set aside",
+      "steps": [
+        { "kept": { "id": "m0", "channel": "order.placed", "payload": { "id": "a", "article": "tea" } } },
+        { "kept": { "id": "m1", "channel": "order.placed", "payload": { "id": "a", "article": "rum" }, "attempts": 4 } },
+        { "tried": { "id": "m1", "times": 5 } },
+        { "kept": { "id": "m2", "channel": "order.placed", "payload": { "id": "b", "article": "nut" } } },
+        { "waiting": { "channel": "order.placed", "count": 2 } },
+        { "due": true },
+        { "soon": { "path": "/parcels", "articles": ["tea packed", "nut packed"] } },
+        { "setAside": ["/parcels create m1"] }
+      ]
+    },
+    {
+      "name": "a change whose message would break its channel stores neither",
+      "steps": [
+        { "request": { "method": "POST", "path": "/orders", "body": { "article": "x" } }, "status": 400 },
+        { "now": { "path": "/orders", "articles": [] } },
+        { "waiting": { "channel": "order.placed", "count": 0 } }
+      ]
+    },
+    {
+      "name": "a change whose message cannot be kept is not stored either",
+      "steps": [
+        { "withoutOutbox": true },
+        { "request": { "method": "POST", "path": "/orders", "body": { "article": "tea" } }, "status": 500 },
+        { "now": { "path": "/orders", "articles": [] } }
+      ]
+    }
+  ]
+}

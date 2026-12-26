@@ -5,7 +5,7 @@ import {
   type ReadApplication,
   raiseClaims,
 } from "@de-braighter/hexagon-core";
-import type { Broker } from "@de-braighter/hexagon-messages";
+import { type Broker, lostTo, type Post, postOf, processBrokerOf } from "@de-braighter/hexagon-messages";
 import {
   type Door,
   type Served,
@@ -58,7 +58,23 @@ export const servedApplicationOf = async (
   const doorPaths = doors.flatMap((door) => [...door.paths]);
   const pageFiles = checkApplication(application, code, signIn?.paths, drawn, doorPaths);
   const stores = await storesOf(weaveFile, application, database, says);
-  const served = servedOf(application, { broker, storeOf: stores.storeOf, code }, stores);
+  const posts: Post[] = [];
+  const inputs: BuildInputs = {
+    broker,
+    insideBroker: processBrokerOf(lostTo(says)),
+    storeOf: stores.storeOf,
+    postOf: (part, partBroker) => {
+      const postbox = stores.postboxOf(part);
+      if (postbox === undefined) {
+        return undefined;
+      }
+      const post = postOf(postbox, partBroker, says);
+      posts.push(post);
+      return post;
+    },
+    code,
+  };
+  const served = servedOf(application, inputs, stores);
   const hiddenCalls = description?.hidden ?? new Set<string>();
   const filesByPath = new Map([...pageFiles].map(servedFileOf));
   return {
@@ -69,7 +85,10 @@ export const servedApplicationOf = async (
     isComposed: application.parts.size > 0,
     ...(signIn === undefined ? {} : { signIn }),
     isCurrent: stores.isCurrent,
-    close: stores.close,
+    close: async () => {
+      await Promise.all(posts.map((post) => post.stop()));
+      await stores.close();
+    },
   };
 };
 

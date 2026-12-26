@@ -6,13 +6,24 @@ import {
   resourceInsideOf,
 } from "@de-braighter/hexagon-core";
 import { type Hook, type Part, type Store, useCasesOf } from "@de-braighter/hexagon-flow";
-import { type Broker, type Messaging, receiveMessages, sendingOf } from "@de-braighter/hexagon-messages";
+import {
+  type Broker,
+  type Messaging,
+  type Post,
+  receiveMessages,
+  routedBrokerOf,
+  sendingOf,
+} from "@de-braighter/hexagon-messages";
 import { checkOf, Judged, restDelegateOf, type Served, type ServedPlace } from "@de-braighter/hexagon-rest";
 import { type Code, hooksOfPart } from "./code.ts";
 
-/** What every file of an application is built with: the broker they share, the stores and the code. */
+/** What every file of an application is built with: the brokers they share, the stores and the code. */
 export interface BuildInputs {
   readonly broker: Broker;
+  /** The broker of the messages that a file hides, which never leave the process. */
+  readonly insideBroker: Broker;
+  /** What sends the kept messages of a part to its broker, or undefined where its items live in memory. */
+  readonly postOf: (part: string, broker: Broker) => Post | undefined;
   /** The store of a resource of the file of a part, by the part's name, "" for the application itself. */
   readonly storeOf: (part: string, resource: Resource) => Store;
   readonly code: Code;
@@ -54,9 +65,14 @@ const ownServedOf = (
   insideAddressesByAddress: ReadonlyMap<string, string>,
   inputs: BuildInputs,
 ): Map<string, Served> => {
+  const hidden = new Set(insideAddressesByAddress.values());
+  const broker = routedBrokerOf(inputs.insideBroker, inputs.broker, hidden);
+  const post = inputs.postOf(application.name, broker);
   const messaging: Messaging = {
+    part: application.name,
     channels: channelsInsideOf(application.declarations.channels, insideAddressesByAddress),
-    broker: inputs.broker,
+    broker,
+    ...(post === undefined ? {} : { post }),
     // A message is judged as the body of a request is.
     schemaCheckOf: (schema) => checkOf(schema, Judged.body),
   };

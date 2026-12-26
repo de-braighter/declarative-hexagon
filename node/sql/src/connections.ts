@@ -1,13 +1,18 @@
 import pg, { type ClientConfig } from "pg";
 import { isTlsPreferred, type PostgresAddress } from "./address.ts";
+import { type Lend, type Transactions, transactionsOn } from "./transactions.ts";
 import type { Row, SqlValue } from "./values.ts";
 
 /** A statement and its values, answered by its rows. */
 export type Query = (sql: string, values?: readonly (SqlValue | number)[]) => Promise<readonly Row[]>;
 
-/** The connections of one application: a statement takes one, and gives it back when it is answered. */
+/**
+ * The connections of one application: a statement takes one, and gives it back when it is answered. Inside a
+ * transaction it takes the connection of that one.
+ */
 export interface Connections {
   readonly query: Query;
+  readonly transactions: Transactions;
   close(): Promise<void>;
 }
 
@@ -77,7 +82,7 @@ export const connectionsOf = (
     await join(async (sql, values) => (await client.query(sql, [...(values ?? [])])).rows);
     joined.add(client);
   };
-  const query: Query = async (sql, values) => {
+  const lend: Lend = async (work) => {
     refuse();
     const client = await livingClientOf(pool);
     let isReusable = true;
@@ -85,16 +90,23 @@ export const connectionsOf = (
       if (!joined.has(client)) {
         await prepare(client);
       }
-      return (await client.query(sql, [...(values ?? [])])).rows;
+      return await work(client);
     } catch (error) {
-      // A connection that did not join, or whose failure is no answer of the database, is given to nobody else.
-      isReusable = joined.has(client) && isAnswerOfDatabase(error);
+      // A connection that did not join, or that no longer answers, is given to nobody else.
+      isReusable = joined.has(client) && (isAnswerOfDatabase(error) || (await isAnswering(client)));
       throw error;
     } finally {
       client.release(!isReusable);
     }
   };
-  return { query, close: () => pool.end() };
+  const transactions = transactionsOn(lend);
+  const query: Query = (sql, values) => {
+    const current = transactions.current();
+    return current === undefined
+      ? lend(async (client) => (await client.query(sql, [...(values ?? [])])).rows)
+      : current(sql, values);
+  };
+  return { query, transactions, close: () => pool.end() };
 };
 
 /** How many connections the driver's pool holds at most, as it does unless told otherwise. */
@@ -107,20 +119,20 @@ const MOST_CONNECTIONS = 10;
 const livingClientOf = async (pool: pg.Pool): Promise<pg.PoolClient> => {
   for (let attempt = 0; attempt < MOST_CONNECTIONS; attempt += 1) {
     const client = await pool.connect();
-    if (await isLiving(client)) {
+    if (await isAnswering(client)) {
       return client;
     }
+    client.release(true);
   }
   return pool.connect();
 };
 
 /** An empty statement, which pgjdbc's isValid sends too; a connection that cannot answer it is given to nobody. */
-const isLiving = async (client: pg.PoolClient): Promise<boolean> => {
+const isAnswering = async (client: pg.PoolClient): Promise<boolean> => {
   try {
     await client.query("");
     return true;
   } catch {
-    client.release(true);
     return false;
   }
 };
