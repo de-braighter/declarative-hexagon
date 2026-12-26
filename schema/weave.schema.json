@@ -257,7 +257,7 @@
           }
         },
         "hooks": {
-          "description": "A hook by its registered name or rule binding, for a point in the flow of an operation or an action.",
+          "description": "A hook by its registered name or rule binding, for a point in the flow of an operation or an action. driven.before… and driven.after… are deprecated: a store only keeps items, so a rule of the domain belongs into the use case.",
           "type": "object",
           "propertyNames": {
             "pattern": "^((driving|usecase|driven)\\.(before|after)[A-Z][A-Za-z0-9]*|driven\\.query)$"

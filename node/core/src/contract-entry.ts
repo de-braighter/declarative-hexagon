@@ -2,7 +2,7 @@ import type { Access } from "./access.ts";
 import { type ContractReading, listText, targetOf } from "./contract-document.ts";
 import { answersTag, changesItem, type Input, propertiesOf, withComponents } from "./contract-operation.ts";
 import { isObject, isTrueAt, type Json, type JsonObject, memberOf, membersOf, textAt } from "./json.ts";
-import { type OperationSet, Operations, segmentOf } from "./operation.ts";
+import { type Operation, OperationSet, Operations, segmentOf } from "./operation.ts";
 import { SchemaType } from "./schema-type.ts";
 
 /** The protection against changes by several callers at once, as the contract declares it. */
@@ -30,6 +30,15 @@ export interface Entry {
   /** The inputs of the actions by segment, such as approve. */
   readonly inputs: ReadonlyMap<string, Input>;
 }
+
+/** The entry with these operations beside its own. */
+export const withOperations = (entry: Entry, more: readonly Operation[]): Entry => {
+  const operations = new OperationSet();
+  for (const operation of [...entry.operations.values(), ...more]) {
+    operations.add(operation);
+  }
+  return { ...entry, operations };
+};
 
 /** What the paths of one collection say, before it becomes an entry. */
 export interface CollectionFindings {

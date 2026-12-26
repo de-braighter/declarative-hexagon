@@ -13,6 +13,7 @@ import java.util.TreeMap;
 import java.util.TreeSet;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
+import java.util.stream.Stream;
 
 /** Reads the resources, their CRUD operations and their actions out of a plain OpenAPI document. No extensions are needed or used. */
 final class Contract {
@@ -26,7 +27,19 @@ final class Contract {
       Resource.Versioning versioning,
       Map<Operation<?, ?>, Access> access,
       Map<Operation<?, ?>, String> words,
-      Map<String, Resource.Input> inputs) {}
+      Map<String, Resource.Input> inputs) {
+
+    /**
+     * The entry with every operation that a caller reaches, whether by the contract or by a message: receive creates,
+     * updates and deletes through the same use cases, also where the contract does not offer the operation.
+     */
+    Entry reachedBy(Stream<Operation<?, ?>> received) {
+      Set<Operation<?, ?>> reached = Contract.operations();
+      reached.addAll(operations);
+      received.forEach(reached::add);
+      return new Entry(name, reached, schema, properties, parameters, countsTotal, versioning, access, words, inputs);
+    }
+  }
 
   /** An action on an item, for example /things/{id}/approve. */
   private static final Pattern ACTION = Pattern.compile("(.+)/\\{[^/{}]+}/([a-z][A-Za-z0-9]*)");

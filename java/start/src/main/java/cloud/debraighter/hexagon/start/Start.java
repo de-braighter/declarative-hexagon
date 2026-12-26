@@ -80,6 +80,7 @@ public final class Start {
         : "The data lives in memory and is gone when the application ends");
     int port = rest.isEmpty() ? 8080 : Integer.parseInt(rest.getFirst());
     Server server = start(Path.of(args[0]), port, database, new ProcessBroker(System.err::println), signIn, more);
+    Weaver.deprecations(Path.of(args[0])).forEach(System.out::println);
     System.out.println("Listening on " + server.uri() + (signIn instanceof InventedPersons persons ? persons.start() : ""));
     if (agents) {
       System.out.println("Agents find their tools at " + (provider == null ? server.uri() : provider.address()) + McpDoor.PATH + (signIn instanceof InventedPersons persons

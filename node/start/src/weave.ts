@@ -1,6 +1,7 @@
 import {
   applicationOf,
   type Description,
+  deprecationsOf,
   describeApplication,
   type ReadApplication,
   raiseClaims,
@@ -77,6 +78,7 @@ export const servedApplicationOf = async (
     code,
   };
   const served = servedOf(application, inputs, stores);
+  deprecationsOf(application).forEach(says);
   const stopReceiving = async (): Promise<void> => broker.stop?.();
   const close = async (): Promise<void> => {
     await stopReceiving();

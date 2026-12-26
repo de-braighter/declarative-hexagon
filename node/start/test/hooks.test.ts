@@ -15,6 +15,9 @@ const MEMORY = { kind: DatabaseKind.memory } as const;
 const HOOKS = fileURLToPath(new URL("../../../conformance/suites/hooks/weave.yaml", import.meta.url));
 const SHOP_FLOW = fileURLToPath(new URL("../../../conformance/suites/shop-flow/weave.yaml", import.meta.url));
 const TASKS = fileURLToPath(new URL("../../../example/tasks/", import.meta.url));
+const HOOK_ON_RECEIVED = fileURLToPath(
+  new URL("../../../conformance/declarations/fixtures/hook-on-received/weave.yaml", import.meta.url),
+);
 const CODE = fileURLToPath(new URL("fixtures/code/", import.meta.url));
 
 const nothing: Hook = () => undefined;
@@ -80,6 +83,49 @@ describe("the hooks of handwritten code", () => {
     const created = await endpoint(requestOf("POST", "/tasks", '{"title":"First"}'));
     assert.equal(created.status, HttpStatus.unprocessableContent);
     assert.match(bodyTextOf(created), /Not today/);
+  });
+});
+
+describe("the hooks of what only messages bring", () => {
+  it("runs the hooks of the use case around a received create, and before a received delete", async () => {
+    const operationNames: string[] = [];
+    const noting: Hook = (call) => void operationNames.push(call.operation.name);
+    const broker = memoryBrokerOf();
+    const hooksByName = new Map([
+      ["check", noting],
+      ["note", noting],
+    ]);
+    await servedApplicationOf(HOOK_ON_RECEIVED, broker, MEMORY, () => undefined, {
+      hooksByName,
+      hooksByPart: new Map(),
+    });
+    const lamp = { id: "p1", name: "Lamp" };
+    for (const channel of ["product.created", "product.updated", "product.deleted"]) {
+      await broker.publish({ id: channel, channel, payload: lamp, attempt: 1 });
+    }
+    assert.deepEqual(operationNames, ["Create", "Update", "Delete"]);
+  });
+});
+
+describe("the hooks at the store", () => {
+  it("are named at the start as deprecated, and still run", async () => {
+    const lines: string[] = [];
+    let writes = 0;
+    const counting: Hook = () => {
+      writes += 1;
+    };
+    const { servedByPath } = await servedApplicationOf(
+      tasksWith("hooks: { usecase.beforeCreate: count, driven.beforeCreate: count }"),
+      memoryBrokerOf(),
+      MEMORY,
+      (line) => lines.push(line),
+      { hooksByName: new Map([["count", counting]]), hooksByPart: new Map() },
+    );
+    assert.deepEqual(lines, [
+      "/tasks: hook driven.beforeCreate is deprecated, because a store only keeps items. Use a hook of the use case",
+    ]);
+    await endpointOf(servedByPath)(requestOf("POST", "/tasks", '{"title":"First"}'));
+    assert.equal(writes, 2);
   });
 });
 

@@ -279,6 +279,25 @@ public final class Weaver {
   }
 
   /**
+   * What works today and goes away: the hooks at the store, by the file and its parts. A store only keeps items, so a
+   * rule of the domain belongs into the use case. Throws if a file cannot be read.
+   */
+  public static List<String> deprecations(Path weaveFile) throws IOException {
+    List<String> found = new ArrayList<>();
+    deprecations(tree(weaveFile), found);
+    return found;
+  }
+
+  private static void deprecations(Read read, List<String> found) {
+    String where = read.name().isEmpty() ? "" : "in part " + read.name() + ": ";
+    read.declarations().resources().values().forEach(resource -> resource.hookNames().keySet().stream().sorted()
+        .filter(key -> Hook.Point.parse(key).filter(point -> point.layer() == Hook.Layer.DRIVEN).isPresent())
+        .forEach(key -> found.add(where + resource.path() + ": hook " + key
+            + " is deprecated, because a store only keeps items. Use a hook of the use case")));
+    read.parts().values().forEach(part -> deprecations(part, found));
+  }
+
+  /**
    * What the application says about itself to the outside: the calls and messages it offers and the messages
    * it needs. It takes no registry, because the files say it all. Throws if the files contain any mistake.
    */

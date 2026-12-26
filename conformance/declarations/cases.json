@@ -156,6 +156,20 @@
       "answer": "answers/unknown-column.json"
     },
     {
+      "name": "hook-on-received: a hook of a create, an update and a delete that only messages bring",
+      "input": {
+        "weave": "conformance/declarations/fixtures/hook-on-received/weave.yaml"
+      },
+      "answer": "answers/hook-on-received.json"
+    },
+    {
+      "name": "hook-on-not-received: a hook of an operation that neither the contract nor a message brings",
+      "input": {
+        "weave": "conformance/declarations/fixtures/hook-on-not-received/weave.yaml"
+      },
+      "answer": "answers/hook-on-not-received.json"
+    },
+    {
       "name": "unknown-hook-point: a hook at a point that does not exist",
       "input": {
         "weave": "conformance/declarations/fixtures/unknown-hook-point/weave.yaml"

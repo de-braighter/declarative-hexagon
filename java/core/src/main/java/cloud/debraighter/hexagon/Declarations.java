@@ -235,7 +235,9 @@ public record Declarations(Map<String, Resource> resources, Map<String, Channels
     if (!sql && (special.table() != null || !special.columns().isEmpty())) {
       problems.add(path + ": table and columns have no effect with driven adapter '" + delegates.driven() + "'");
     }
-    checkHooks(path, entry, special, delegates);
+    Contract.Entry reached = entry.reachedBy(
+        special.receive().values().stream().filter(CHANGES::contains).map(Declarations::operation));
+    checkHooks(path, reached, special, delegates);
     // Without handwritten code in between, the default has to understand every parameter.
     boolean allDefault = sql && delegates.driving().equals(Registry.REST) && delegates.usecase().equals(Registry.CRUD);
     if (allDefault && special.hooks().keySet().stream().noneMatch(
@@ -261,7 +263,7 @@ public record Declarations(Map<String, Resource> resources, Map<String, Channels
 
     Map<String, RuleBinding> ruleBindings = Map.of();
     try {
-      ruleBindings = rules.bind(entry, delegates, special.hooks(), special.ruleBindings(), special.state(), actions);
+      ruleBindings = rules.bind(reached, delegates, special.hooks(), special.ruleBindings(), special.state(), actions);
     } catch (IllegalArgumentException error) {
       problems.add(path + ": " + error.getMessage());
     }

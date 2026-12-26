@@ -12,7 +12,10 @@ import java.util.regex.Pattern;
 public interface Hook<I, O> {
   void apply(Call<I, O> call);
 
-  /** The three parts of ports and adapters, whatever the technology. */
+  /**
+   * The three parts of ports and adapters, whatever the technology. A hook at DRIVEN is deprecated: a store only keeps
+   * items, so a rule of the domain belongs into the use case.
+   */
   public enum Layer { DRIVING, USECASE, DRIVEN }
 
   /** Around the work of the part, which is called apply. */

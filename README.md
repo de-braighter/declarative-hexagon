@@ -87,6 +87,8 @@ For special queries, every part has a hook before the search: `driving.beforeLis
 
 Every part handles every call in the same way: **before, apply, after**. `apply` is the work of the part, and `before` and `after` are hooks that do nothing by default. With three parts (`driving`, `usecase`, `driven`) and five operations, that makes a full matrix of 30 points. The name always follows the same pattern, such as `usecase.beforeCreate` or `driving.afterList`.
 
+A rule of the domain belongs into the use case. There a hook runs whoever calls: a request, an agent, or a [message](#beyond-crud) that `receive` turns into a create, an update or a delete, also where the contract offers no such call. The hooks at the store, `driven.before…` and `driven.after…`, are deprecated, because a store only keeps items. They still run, and the start names them.
+
 All parts and all hooks work on the same structure, the [`Call<I, O>`](java/core/src/main/java/cloud/debraighter/hexagon/Call.java). It carries the input through the hexagon and the output back. Generics give every operation its types:
 
 | Operation | Input `I` | Output `O` |

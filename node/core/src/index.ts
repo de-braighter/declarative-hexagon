@@ -6,6 +6,7 @@ export type { Entry, Versioning } from "./contract-entry.ts";
 export type { Input } from "./contract-operation.ts";
 export { bigDecimalTextOf } from "./decimal-text.ts";
 export { type Declarations, declarationsOf, type Mount } from "./declarations.ts";
+export { deprecationsOf } from "./deprecations.ts";
 export { describe, describeApplication, raiseClaims } from "./describe.ts";
 export {
   breaksOf,

@@ -128,6 +128,7 @@ final class RunningPackage {
     Weaver.Application application = Weaver.application(found.weave(),
         registries(database, broker, more, tables::add, log::info));
     try {
+      Weaver.deprecations(found.weave()).forEach(log::info);
       broker.start();
       return new Server(place(settings.port()), application,
           settings.publicAddress() == null ? null : URI.create(settings.publicAddress()));
