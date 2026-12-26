@@ -2,6 +2,7 @@ import type { Resource } from "@de-braighter/hexagon-core";
 import { memoryBrokerOf } from "@de-braighter/hexagon-messages";
 import { endpointOf, type SignIn } from "@de-braighter/hexagon-rest";
 import { DatabaseKind } from "@de-braighter/hexagon-sql";
+import { raise } from "../checked-application.ts";
 import { codeOf } from "../code.ts";
 import { personNamed } from "../invented-persons.ts";
 import type { RolesByName } from "../persons-file.ts";
@@ -27,6 +28,9 @@ export interface ScenarioResult {
   readonly failure?: string;
 }
 
+/** As in Java, a part has scenarios of its own, and the whole has none. */
+const COMPOSED = "an application made of others has no scenarios yet. Those of its parts run for each part";
+
 /**
  * Plays every scenario by requests, each with an application of its own, which keeps its data in memory. Throws what
  * is wrong with the files before the first step.
@@ -43,10 +47,15 @@ export const playedScenariosOf = async (options: ScenarioOptions): Promise<reado
       code,
       file.persons === undefined ? undefined : signInOf(file.persons),
     );
-  const scenarios = await usedOnce(start, async (application) => scenariosOf(file, resourcesOf(application)));
+  const scenarios = await startAndUse(start, async (application) => {
+    if (application.isComposed) {
+      raise(options.weave, [COMPOSED]);
+    }
+    return scenariosOf(file, resourcesOf(application));
+  });
   const results: ScenarioResult[] = [];
   for (const { name, steps } of scenarios) {
-    const failure = await usedOnce(start, (application) =>
+    const failure = await startAndUse(start, (application) =>
       new Visit(endpointOf(application.servedByPath, application)).failureOf(steps),
     );
     results.push(failure === undefined ? { scenario: name } : { scenario: name, failure });
@@ -69,7 +78,7 @@ const signInOf = (persons: RolesByName): SignIn => ({
 });
 
 /** Uses an application that nobody else uses, and ends it whatever comes of it. */
-const usedOnce = async <Answered>(
+const startAndUse = async <Answered>(
   start: () => Promise<ServedApplication>,
   use: (application: ServedApplication) => Promise<Answered>,
 ): Promise<Answered> => {

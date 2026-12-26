@@ -1,5 +1,6 @@
 import assert from "node:assert/strict";
-import { join } from "node:path";
+import { writeFileSync } from "node:fs";
+import { dirname, join } from "node:path";
 import { describe, it } from "node:test";
 import { playedScenariosOf } from "../src/index.ts";
 import { EXAMPLES, failureOf, scenarioFileWith } from "./scenario-files.ts";
@@ -35,6 +36,19 @@ describe("a mistake in the scenarios", () => {
       "- one: step 7: there is an item train already",
       "- one: step 8: a deletion answers nothing",
     ]);
+  });
+});
+
+describe("names and applications that no scenario can speak of", () => {
+  it("are found inside a list within a list", async () => {
+    const step = "{ as: Sam, do: create, at: /expenses, with: { title: [ [ { item: hotel } ] ] } }";
+    await assert.rejects(failureOf(EXPENSES, step), /no step before names an item hotel/);
+  });
+
+  it("are applications made of others", async () => {
+    const weave = join(dirname(scenarioFileWith()), "weave.yaml");
+    writeFileSync(weave, `parts: { todo: { use: ${join(EXAMPLES, "tasks/weave.yaml")} } }\n`);
+    await assert.rejects(failureOf(weave, "{ do: list, at: /tasks }"), /made of others has no scenarios yet/);
   });
 });
 

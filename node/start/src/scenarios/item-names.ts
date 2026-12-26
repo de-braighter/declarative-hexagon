@@ -22,13 +22,17 @@ const isName = (value: Json): boolean =>
 export const itemNamesOf = (said: Json): readonly string[] => {
   if (isList(said)) {
     return said.flatMap((entry) =>
-      membersOf(entry)
-        .filter(([, inside]) => isName(inside))
-        .map(([, inside]) => textAt(inside, ITEM)),
+      insidesOf(entry)
+        .filter(isName)
+        .map((inside) => textAt(inside, ITEM)),
     );
   }
   return isObject(said) ? [textAt(said, ITEM)] : [];
 };
+
+/** What stands inside an entry of a list, which may be an object or a list itself. */
+const insidesOf = (entry: Json): readonly Json[] =>
+  isList(entry) ? entry : membersOf(entry).map(([, inside]) => inside);
 
 /** What a step says, with the id for each name of an item. An entry of a list is never a name, but may hold some. */
 export const withIdsOf = (said: Json, idsByName: ReadonlyMap<string, string>): Json => {

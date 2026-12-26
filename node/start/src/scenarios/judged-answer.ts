@@ -8,13 +8,11 @@ import {
   SearchParameter,
   textAt,
 } from "@de-braighter/hexagon-core";
-import { type HttpStatus, textOfJson } from "@de-braighter/hexagon-flow";
+import { HttpStatus, textOfJson } from "@de-braighter/hexagon-flow";
 import { withIdsOf } from "./item-names.ts";
 import { isSameValue, type Place, valueInPlaceOf } from "./same-value.ts";
 import type { ExpectedRefusal, Step } from "./step.ts";
 import { detailOf } from "./step-request.ts";
-
-const LEAST_REFUSAL: HttpStatus = 400;
 
 /** What is wrong with the answer to a step that must be refused, or undefined. */
 export const refusalFailureOf = (
@@ -23,7 +21,7 @@ export const refusalFailureOf = (
   body: Json | undefined,
 ): string | undefined => {
   const must = `must be refused with ${expected.status}`;
-  if (status < LEAST_REFUSAL) {
+  if (status < HttpStatus.badRequest) {
     return `${must}, and was done`;
   }
   if (status !== expected.status) {

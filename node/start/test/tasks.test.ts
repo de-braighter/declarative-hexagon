@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
 import { spawnSync } from "node:child_process";
-import { join } from "node:path";
+import { writeFileSync } from "node:fs";
+import { dirname, join } from "node:path";
 import { describe, it } from "node:test";
 import { fileURLToPath } from "node:url";
 import { checkWeave } from "../src/index.ts";
@@ -47,6 +48,33 @@ describe("the command that starts nothing", () => {
       stdout: "FAILED  one: step 2 (somebody: list /tasks): must list [], and lists [a]\n",
       stderr: "",
     });
+  });
+});
+
+describe("the command line of a task", () => {
+  it("asks for one task, and takes no option of a start", () => {
+    const both = run("--weave", TASKS, "--check", "--scenarios", "scenarios.yaml");
+    assert.deepEqual([both.status, both.stdout], [2, ""]);
+    assert.match(both.stderr, /one task at a time/);
+    assert.equal(run("--weave", TASKS, "--check", "--port", "80").status, 2);
+  });
+
+  it("ends with 1 where the weave file is missing", () => {
+    const { status, stdout, stderr } = run("--weave", "/nowhere.yaml", "--check");
+    assert.deepEqual([status, stdout], [1, ""]);
+    assert.match(stderr, /\/nowhere.yaml/);
+  });
+
+  it("writes a long report to its end", () => {
+    const folder = dirname(scenarioFileWith("{ do: list, at: /tasks }"));
+    const file = join(folder, "many.yaml");
+    const names = Array.from({ length: 80 }, (_, position) => `${"a".repeat(1000)}${position}`);
+    writeFileSync(
+      file,
+      `scenarios:\n${names.map((name) => `  ${name}: [ { do: list, at: /tasks } ]\n`).join("")}`,
+    );
+    const { stdout } = run("--weave", TASKS, "--scenarios", file);
+    assert.equal(stdout, names.map((name) => `ok      ${name}\n`).join(""));
   });
 });
 
