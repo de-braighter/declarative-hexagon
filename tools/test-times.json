@@ -1,5 +1,6 @@
 {
   "AnotherPageTest": 1.4,
+  "ApartTest": 50.0,
   "ArchiveCasesTest": 1.7,
   "AspectsTest": 0.3,
   "BillingConventionalTest": 0.8,
@@ -42,6 +43,7 @@
   "JsonLogicCasesTest": 1.0,
   "JsonLogicProviderTest": 0.0,
   "JsonLogicWeaveTest": 1.3,
+  "KeptMessagesTest": 10.0,
   "LastingTest": 2.8,
   "LibraryConventionalTest": 5.6,
   "LibraryDeclarativeTest": 5.7,
