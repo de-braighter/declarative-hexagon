@@ -1,30 +1,21 @@
 import type { JsonObject, Operation } from "@de-braighter/hexagon-core";
 import type { Approval } from "./approval.ts";
-import type { Snapshot } from "./part.ts";
+import type { Page, Query } from "./page.ts";
 import type { Person } from "./person.ts";
+import type { Snapshot } from "./store.ts";
 import type { Tags } from "./tags.ts";
-
-/** The input of a list: the search parameters of the contract by name, typed as the contract declares them. */
-export interface Query {
-  readonly parameters: JsonObject;
-}
-
-/** The output of a list: one page of items, and how many items there are on all pages. */
-export interface Page {
-  readonly items: readonly JsonObject[];
-  readonly total: number;
-}
+import type { ConditionalRequest } from "./use-case-port.ts";
 
 /**
- * One call of one operation on its way through the parts of a resource and back. Every part works on this same
- * structure: it reads the input and writes the output.
+ * One call of one operation inside the use cases, which its hooks read and change: a hook sees the input, and
+ * after the work the output. It stays inside. The ports before and behind the use cases take and answer values.
  */
 export interface Call<Input, Output> {
   readonly operation: Operation;
   input: Input;
   /** Absent on the way in, and on the way back if there is nothing to answer. */
   output?: Output;
-  /** The versions of the item that the caller accepts. A store writes only if it still holds one of them. */
+  /** The versions of the item that the caller accepts. The write succeeds only if one of them is still stored. */
   expected?: Tags;
   /** The revision of the item that was read, if the store keeps one. */
   revision?: string;
@@ -53,12 +44,33 @@ export const innerCallOf = <Input, Output>(
 ): Call<Input, Output> => callForPersonOf(operation, input, outer.person);
 
 /** A new call for the person who acts, or for nobody. */
-export const callForPersonOf = <Input, Output>(
+const callForPersonOf = <Input, Output>(
   operation: Operation,
   input: Input,
   person: Person | undefined,
 ): Call<Input, Output> =>
   person === undefined ? callOf(operation, input) : { ...callOf<Input, Output>(operation, input), person };
+
+/** The call that a request of the inbound port starts. */
+export const callOfRequest = <Input, Output>(
+  operation: Operation,
+  input: Input,
+  { person, expected }: ConditionalRequest,
+): Call<Input, Output> => {
+  const call = callForPersonOf<Input, Output>(operation, input, person);
+  if (expected !== undefined) {
+    call.expected = expected;
+  }
+  return call;
+};
+
+/** What a call answers, as the hooks after its work have left it. */
+export const outputOf = <Output>(call: Call<unknown, Output>): Output => {
+  if (call.output === undefined) {
+    throw new Error(`${call.operation.name}: a hook has taken the output away`);
+  }
+  return call.output;
+};
 
 /** A call of a list. */
 export type ListCall = Call<Query, Page>;

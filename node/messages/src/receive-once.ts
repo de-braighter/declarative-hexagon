@@ -9,7 +9,7 @@ export interface Handling {
   /** The receiver among those of its part, such as `/loans create`. */
   readonly receiver: string;
   readonly check: PayloadCheck;
-  readonly call: (payload: JsonObject) => Promise<void>;
+  readonly call: (payload: JsonObject) => Promise<unknown>;
 }
 
 /**

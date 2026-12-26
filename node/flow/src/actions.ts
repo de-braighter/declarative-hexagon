@@ -12,14 +12,16 @@ import {
   textAt,
 } from "@de-braighter/hexagon-core";
 import { prepareManagedOutputs } from "./approval.ts";
-import { type IdCall, type ItemCall, innerCallOf } from "./call.ts";
+import { callOfRequest, type IdCall, type ItemCall, innerCallOf, outputOf } from "./call.ts";
 import { withExactMember, withoutMember } from "./exact-member.ts";
-import { type Hooks, NO_HOOKS } from "./hooks.ts";
-import { NO_OUT_EVENTS, type OutEvents } from "./out-events.ts";
-import type { Snapshot, Store } from "./part.ts";
+import type { HookedStore } from "./hooked-store.ts";
+import type { Hooks } from "./hooks.ts";
+import type { OutEvents } from "./out-events.ts";
 import { conflictProblemOf, notFoundProblemOf } from "./problem.ts";
 import { judgeAction } from "./rule-checks.ts";
+import type { Snapshot } from "./store.ts";
 import { pinRevision, storedOf } from "./stored.ts";
+import type { ActRequest } from "./use-case-port.ts";
 
 /**
  * The use case of every action of a resource, such as accept: it reads the item, checks its state, moves it to
@@ -27,21 +29,25 @@ import { pinRevision, storedOf } from "./stored.ts";
  * change is announced once the hooks after it have run.
  */
 export const actionUseCaseOf =
-  (resource: Resource, driven: Store, hooks: Hooks = NO_HOOKS, outEvents: OutEvents = NO_OUT_EVENTS) =>
-  async (call: IdCall): Promise<void> => {
-    await outEvents.announce(call.operation, async () => {
+  (resource: Resource, driven: HookedStore, hooks: Hooks, outEvents: OutEvents) =>
+  (request: ActRequest): Promise<JsonObject> => {
+    const call: IdCall = callOfRequest(request.operation, request.id, request);
+    if (request.input !== undefined) {
+      call.arguments = request.input;
+    }
+    return outEvents.announce(call.operation, async () => {
       await pinRevision(driven, call, call.input);
       await hooks.run(Layer.usecase, true, call);
       call.output = await movedItemOf(resource, driven, outEvents, call);
       await hooks.run(Layer.usecase, false, call);
-      return call.output;
+      return outputOf(call);
     });
   };
 
 /** Moves the item of an action to the next state, and answers it as it is stored now. */
 const movedItemOf = async (
   resource: Resource,
-  driven: Store,
+  driven: HookedStore,
   outEvents: OutEvents,
   call: IdCall,
 ): Promise<JsonObject> => {
@@ -90,7 +96,7 @@ const transitionOf = (resource: Resource, operation: Operation): { action: Actio
 /** The item with its revision where a rule gives a value of it, since a write then builds on both. */
 const snapshotForRulesOf = async (
   resource: Resource,
-  driven: Store,
+  driven: HookedStore,
   id: string,
 ): Promise<Snapshot | undefined> => {
   if (managedOutputsOf(resource).size === 0) {

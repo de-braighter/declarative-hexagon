@@ -1,8 +1,7 @@
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
 import { fileURLToPath } from "node:url";
-import { applicationOf, type JsonObject, Operations, type Resource } from "@de-braighter/hexagon-core";
-import { callOf } from "../src/call.ts";
+import { applicationOf, type JsonObject, type Resource } from "@de-braighter/hexagon-core";
 import { memoryStoreOf } from "../src/memory-store.ts";
 import type { OutEvents } from "../src/out-events.ts";
 import { useCasesOf } from "../src/use-cases.ts";
@@ -33,8 +32,8 @@ describe("the events that a use case announces", () => {
     const notes: string[] = [];
     const resource = tasksOf();
     const useCases = useCasesOf(resource, memoryStoreOf(resource), new Map(), notingEvents(notes));
-    await useCases.create(callOf(Operations.create, { id: "1", title: "First" }));
-    await useCases.delete(callOf(Operations.delete, "1"));
+    await useCases.create({ item: { id: "1", title: "First" } });
+    await useCases.delete({ id: "1" });
     assert.deepEqual(notes, [
       "check Create open",
       "announce Create open",
@@ -50,13 +49,8 @@ describe("the events that a use case announces", () => {
     });
     const store = memoryStoreOf(resource);
     const useCases = useCasesOf(resource, store, new Map(), refusing);
-    await assert.rejects(
-      useCases.create(callOf(Operations.create, { id: "1", title: "First" })),
-      /no such event/,
-    );
-    const read = callOf<string, JsonObject>(Operations.read, "1");
-    await store.read(read);
-    assert.equal(read.output, undefined);
+    await assert.rejects(useCases.create({ item: { id: "1", title: "First" } }), /no such event/);
+    assert.equal(await store.read("1"), undefined);
     assert.deepEqual(notes, ["check Create open"]);
   });
 });

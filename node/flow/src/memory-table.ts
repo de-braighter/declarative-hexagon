@@ -1,6 +1,6 @@
 import { type JsonObject, type Resource, textAt } from "@de-braighter/hexagon-core";
-import type { ItemCall } from "./call.ts";
 import { changedProblemOf, notFoundProblemOf } from "./problem.ts";
+import type { UpdateCondition } from "./store.ts";
 import { storedItemOf } from "./stored-item.ts";
 import { isAccepted, type Tags } from "./tags.ts";
 import { isUnchanged } from "./unchanged.ts";
@@ -16,7 +16,7 @@ export interface Table {
   readonly rowsById: Map<string, Row>;
   insert(item: JsonObject): void;
   /** Whether the row was written: it is there, the caller knows its revision, and nothing it built on changed. */
-  write(call: ItemCall): boolean;
+  write(item: JsonObject, condition: UpdateCondition): boolean;
   /** Whether the row was removed: it is there, and the caller knows its revision. */
   remove(id: string, expected: Tags | undefined): boolean;
   /** Nothing was written. This finds out why, and does not decide anything any more. */
@@ -39,10 +39,10 @@ export const tableOf = (resource: Resource): Table => {
       }
       rowsById.set(id, rowOf(item));
     },
-    write: (call) => {
-      const isWritable = isWritableBy(rowsById, call);
+    write: (item, condition) => {
+      const isWritable = isWritableBy(rowsById, textAt(item, "id"), condition);
       if (isWritable) {
-        rowsById.set(textAt(call.input, "id"), rowOf(call.input));
+        rowsById.set(textAt(item, "id"), rowOf(item));
       }
       return isWritable;
     },
@@ -57,14 +57,18 @@ export const tableOf = (resource: Resource): Table => {
 const isKnown = (expected: Tags | undefined, row: Row): boolean =>
   expected === undefined || isAccepted(expected, row.revision);
 
-/** Whether the call may replace its row: it is there, the caller knows its revision, and what must stay has. */
-const isWritableBy = (rowsById: ReadonlyMap<string, Row>, call: ItemCall): boolean => {
-  const row = rowsById.get(textAt(call.input, "id"));
+/** Whether an update may replace the row of its item: it is there, the caller knows its revision, and what must stay has. */
+const isWritableBy = (
+  rowsById: ReadonlyMap<string, Row>,
+  id: string,
+  { expected, revision, unchanged }: UpdateCondition,
+): boolean => {
+  const row = rowsById.get(id);
   return (
     row !== undefined &&
-    isKnown(call.expected, row) &&
-    (call.stored === undefined || call.stored.revision === row.revision) &&
-    (call.unchanged === undefined || isUnchanged(row.item, call.unchanged))
+    isKnown(expected, row) &&
+    (revision === undefined || revision === row.revision) &&
+    (unchanged === undefined || isUnchanged(row.item, unchanged))
   );
 };
 

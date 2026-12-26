@@ -23,7 +23,7 @@ export interface HookTools {
  */
 export type Hook = (call: Call<unknown, unknown>, tools: HookTools) => void | Promise<void>;
 
-/** The hooks of one resource, which each part runs before and after its work, as Java's Part.handle does. */
+/** The hooks of one resource, run before and after the work of the use case and of the store, as Java's Part.handle runs them. */
 export interface Hooks {
   readonly run: (layer: Layer, isBefore: boolean, call: Call<unknown, unknown>) => Promise<void>;
 }

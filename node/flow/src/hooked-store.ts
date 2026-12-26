@@ -1,14 +1,27 @@
-import { Layer } from "@de-braighter/hexagon-core";
-import type { Call } from "./call.ts";
+import { Layer, type Resource } from "@de-braighter/hexagon-core";
+import { checkApproval } from "./approval.ts";
+import type { Call, IdCall, ItemCall, ListCall } from "./call.ts";
 import type { Hooks } from "./hooks.ts";
-import type { Store } from "./part.ts";
+import type { Snapshot, Store } from "./store.ts";
 
 /**
- * The store with the hooks of the driven layer around each of its operations, as Java's Part.handle runs them:
- * also around the reads that a use case makes before it writes.
+ * The store as the use cases of one resource call it, with their own calls. It runs the hooks of the driven layer
+ * around each operation, also around the reads before a write, and lets only what the rules have approved through to
+ * the port. A call ends here: the store gets the values that it needs, and its answer goes back into the call.
  */
-export const hookedStoreOf = (store: Store, hooks: Hooks): Store => {
-  const runWithHooks =
+export interface HookedStore {
+  list(call: ListCall): Promise<void>;
+  create(call: ItemCall): Promise<void>;
+  /** The output is the item, or absent if there is none. */
+  read(call: IdCall): Promise<void>;
+  /** The output is the item as it was updated, or absent if there is none. */
+  update(call: ItemCall): Promise<void>;
+  delete(call: IdCall): Promise<void>;
+  snapshotOf(id: string): Promise<Snapshot | undefined>;
+}
+
+export const hookedStoreOf = (resource: Resource, store: Store, hooks: Hooks): HookedStore => {
+  const withHooks =
     <Kept extends Call<unknown, unknown>>(work: (call: Kept) => Promise<void>) =>
     async (call: Kept): Promise<void> => {
       await hooks.run(Layer.driven, true, call);
@@ -16,11 +29,38 @@ export const hookedStoreOf = (store: Store, hooks: Hooks): Store => {
       await hooks.run(Layer.driven, false, call);
     };
   return {
-    list: runWithHooks((call) => store.list(call)),
-    create: runWithHooks((call) => store.create(call)),
-    read: runWithHooks((call) => store.read(call)),
-    update: runWithHooks((call) => store.update(call)),
-    delete: runWithHooks((call) => store.delete(call)),
+    list: withHooks(async (call: ListCall) => {
+      call.output = await store.list(call.input);
+    }),
+    create: withHooks(async (call: ItemCall) => {
+      checkApproval(resource, call);
+      call.output = await store.create(call.input);
+    }),
+    read: withHooks((call: IdCall) => readInto(call, store)),
+    update: withHooks((call: ItemCall) => {
+      checkApproval(resource, call);
+      return updateFrom(call, store);
+    }),
+    delete: withHooks((call: IdCall) => store.delete(call.input, call.expected)),
     snapshotOf: (id) => store.snapshotOf(id),
   };
+};
+
+const readInto = async (call: IdCall, store: Store): Promise<void> => {
+  const found = await store.read(call.input);
+  if (found === undefined) {
+    return;
+  }
+  call.output = found.item;
+  if (found.revision !== undefined) {
+    call.revision = found.revision;
+  }
+};
+
+const updateFrom = async (call: ItemCall, store: Store): Promise<void> => {
+  const { expected, unchanged, stored } = call;
+  const updated = await store.update(call.input, { expected, unchanged, revision: stored?.revision });
+  if (updated !== undefined) {
+    call.output = updated;
+  }
 };
