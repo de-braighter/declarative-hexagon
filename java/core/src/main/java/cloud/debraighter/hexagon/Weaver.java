@@ -570,7 +570,10 @@ public final class Weaver {
   private static Application build(Read read, Function<String, Registry> registries, Map<String, String> around) {
     Map<String, String> inside = inside(read, around);
     Weaver weaver = weaver(read, registries);
-    if (weaver != null) weaver.inside = inside;
+    if (weaver != null) {
+      weaver.inside = inside;
+      if (weaver.registry.messaging != null) weaver.registry.messaging.hide(Set.copyOf(inside.values()));
+    }
     Application own = weaver == null ? new Application(Map.of(), Map.of()) : weaver.build(read.file());
     List<String> problems = new ArrayList<>(weaver == null ? read.declarations().problems() : List.of());
     Map<String, Woven> resources = new TreeMap<>(own.resources());

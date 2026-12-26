@@ -37,6 +37,8 @@ export interface ServedApplication extends ServedPlace {
   isCurrent(): boolean;
   /** Whether the application is made of others. */
   readonly isComposed: boolean;
+  /** Receives no other message from outside the process and ends once those under way are handled. */
+  stopReceiving(): Promise<void>;
   close(): Promise<void>;
 }
 
@@ -75,6 +77,13 @@ export const servedApplicationOf = async (
     code,
   };
   const served = servedOf(application, inputs, stores);
+  const stopReceiving = async (): Promise<void> => broker.stop?.();
+  const close = async (): Promise<void> => {
+    await stopReceiving();
+    await Promise.all(posts.map((post) => post.stop()));
+    await stores.close();
+  };
+  await startOrClose(broker, close);
   const hiddenCalls = description?.hidden ?? new Set<string>();
   const filesByPath = new Map([...pageFiles].map(servedFileOf));
   return {
@@ -85,11 +94,19 @@ export const servedApplicationOf = async (
     isComposed: application.parts.size > 0,
     ...(signIn === undefined ? {} : { signIn }),
     isCurrent: stores.isCurrent,
-    close: async () => {
-      await Promise.all(posts.map((post) => post.stop()));
-      await stores.close();
-    },
+    stopReceiving,
+    close,
   };
+};
+
+/** Lets a broker outside the process deliver. One that does not fit the application leaves nothing open. */
+const startOrClose = async (broker: Broker, close: () => Promise<void>): Promise<void> => {
+  try {
+    await broker.start?.();
+  } catch (error) {
+    await close();
+    throw error;
+  }
 };
 
 /** Finds the mistakes of a weave file and of the files it is made of, without a store, a port or a message. */

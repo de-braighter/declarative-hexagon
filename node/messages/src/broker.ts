@@ -41,6 +41,12 @@ export interface Broker {
   /** Ends once the broker keeps the message, or once every receiver has had it. */
   publish(delivery: Delivery): Promise<Outcome>;
   subscribe(subscription: Subscription): void;
+  /** Hears of a channel that the application sends on, so that a broker outside can miss it at the start. */
+  sendsOn?(channel: string): void;
+  /** Begins to deliver, once every receiver has subscribed and its data is ready. */
+  start?(): Promise<void>;
+  /** Delivers no other message and ends once those under way are handled. A publish still works afterwards. */
+  stop?(): Promise<void>;
 }
 
 /** What the adapters of messages of one part of an application share. */

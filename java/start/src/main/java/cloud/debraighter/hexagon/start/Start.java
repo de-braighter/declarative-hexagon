@@ -107,6 +107,7 @@ public final class Start {
       return registry;
     });
     try {
+      broker.start();
       return new Server(port, application);
     } catch (IOException | RuntimeException e) {
       application.close();

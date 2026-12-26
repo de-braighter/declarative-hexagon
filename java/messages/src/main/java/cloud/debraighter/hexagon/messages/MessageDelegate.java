@@ -16,6 +16,7 @@ import com.networknt.schema.JsonSchemaFactory;
 import com.networknt.schema.SpecVersion.VersionFlag;
 import com.networknt.schema.ValidationMessage;
 import java.util.Map;
+import java.util.Set;
 import java.util.UUID;
 import java.util.function.Consumer;
 import java.util.function.Function;
@@ -97,6 +98,11 @@ public class MessageDelegate extends Part {
   private static Aspect aspect(String part, Broker broker, Post post) {
     return registry -> registry.messages(new Messaging() {
       @Override
+      public void hide(Set<String> hidden) {
+        broker.hide(hidden);
+      }
+
+      @Override
       public void receive(Resource resource, Map<String, Channels.Channel> contract, Part useCases) {
         MessageDelegate.receive(resource, part, broker, post, contract, useCases);
         if (post != null) post.start();
@@ -113,6 +119,7 @@ public class MessageDelegate extends Part {
       @Override
       public Hook<Object, ObjectNode> send(
           Resource resource, Map<String, Channels.Channel> contract, Map<Operation<?, ?>, String> channels) {
+        channels.values().forEach(broker::sendsOn);
         return new MessageDelegate(resource, Hook.Layer.DRIVEN, broker, post, contract, null, channels)::apply;
       }
 

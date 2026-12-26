@@ -59,6 +59,7 @@ const messageByOperationOf = (
 ): ((operation: Operation) => MessageForm | undefined) => {
   const formsByOperation = new Map<string, MessageForm>();
   for (const [operation, address] of resource.send) {
+    messaging.broker.sendsOn?.(address);
     formsByOperation.set(operation, formOf(address, messaging));
   }
   // The declarations key each channel by the operation's name, as Java keys it by the operation: markDone is not markdone.

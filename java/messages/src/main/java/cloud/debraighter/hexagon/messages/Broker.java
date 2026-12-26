@@ -1,6 +1,7 @@
 package cloud.debraighter.hexagon.messages;
 
 import com.fasterxml.jackson.databind.node.ObjectNode;
+import java.util.Set;
 import java.util.UUID;
 import java.util.function.Consumer;
 
@@ -16,6 +17,18 @@ public interface Broker {
   Outcome publish(Delivery delivery);
 
   void subscribe(Subscription subscription);
+
+  /** Hears of a channel that the application sends on, so that a broker outside can miss it at the start. */
+  default void sendsOn(String channel) {}
+
+  /** Hears of the channels that the application hides, whose messages must not leave the process. */
+  default void hide(Set<String> channels) {}
+
+  /** Begins to deliver, once every receiver has subscribed and its data is ready. */
+  default void start() {}
+
+  /** Delivers no other message and returns once those under way are handled. A publish still works afterwards. */
+  default void stop() {}
 
   /** Publishes a payload as a message of its own, for code that is written by hand. */
   default void publish(String channel, ObjectNode payload) {

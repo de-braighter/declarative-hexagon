@@ -2,9 +2,13 @@ package cloud.debraighter.hexagon;
 
 import com.fasterxml.jackson.databind.node.ObjectNode;
 import java.util.Map;
+import java.util.Set;
 
 /** What the weaver needs to connect a resource to messages, whatever carries them. */
 public interface Messaging {
+  /** Hears first of the channels whose messages the application hides, by the addresses under which they travel. */
+  default void hide(Set<String> hidden) {}
+
   /** Every message on a channel under receive becomes a call of the use cases. */
   void receive(Resource resource, Map<String, Channels.Channel> contract, Part useCases);
 

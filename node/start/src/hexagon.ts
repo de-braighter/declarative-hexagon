@@ -14,7 +14,7 @@ import { servedApplicationOf } from "./weave.ts";
 export interface HexagonOptions {
   /** The weave file of the application. */
   readonly weave: string;
-  /** Where the messages go; a broker inside the process where none is given. */
+  /** Where the messages go; a broker inside the process where none is given. Whoever gives one closes it. */
   readonly broker?: Broker;
   /** The variables that name the database and the provider of a sign-in, as the start reads its environment. */
   readonly environment?: Readonly<Record<string, string | undefined>>;
@@ -45,6 +45,8 @@ export interface Hexagon {
   listen(port: number, host?: string): Promise<Server>;
   /** Whether the tables are still those of the start. If not, the application answers no more calls about its data. */
   isCurrent(): boolean;
+  /** Receives no other message from outside the process and ends once those under way are handled. */
+  stopReceiving(): Promise<void>;
   close(): Promise<void>;
 }
 
@@ -106,6 +108,7 @@ export const hexagonOf = async (options: HexagonOptions): Promise<Hexagon> => {
     ...(persons === undefined ? {} : { persons }),
     listen: (port, host) => startHttpServer(endpoint, port, authority, host),
     isCurrent: () => application.isCurrent(),
+    stopReceiving: () => application.stopReceiving(),
     close: () => application.close(),
   };
 };

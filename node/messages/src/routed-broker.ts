@@ -11,5 +11,6 @@ export const routedBrokerOf = (inside: Broker, outside: Broker, hidden: Readonly
     isInProcess: (channel) => brokerOf(channel).isInProcess(channel),
     publish: (delivery) => brokerOf(delivery.channel).publish(delivery),
     subscribe: (subscription) => brokerOf(subscription.channel).subscribe(subscription),
+    sendsOn: (channel) => brokerOf(channel).sendsOn?.(channel),
   };
 };

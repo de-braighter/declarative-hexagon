@@ -16,6 +16,7 @@
     "flow",
     "mcp",
     "messages",
+    "nats",
     "rest",
     "rules",
     "security",

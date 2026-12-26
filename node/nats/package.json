@@ -1,0 +1,16 @@
+{
+  "name": "@de-braighter/hexagon-nats",
+  "private": true,
+  "description": "A broker outside the process: NATS with JetStream, which keeps the messages between applications.",
+  "license": "Apache-2.0",
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "dependencies": {
+    "@de-braighter/hexagon-core": "*",
+    "@de-braighter/hexagon-messages": "*",
+    "@nats-io/jetstream": "3.5.0",
+    "@nats-io/transport-node": "3.5.0"
+  }
+}

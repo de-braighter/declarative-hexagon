@@ -1,4 +1,6 @@
 import type { Server } from "node:http";
+import { setTimeout as pause } from "node:timers/promises";
+import { type NatsBroker, natsAddressOf, natsBrokerOf } from "@de-braighter/hexagon-nats";
 import { addressOf, LOOPBACK } from "@de-braighter/hexagon-rest";
 import { codeOf } from "../code.ts";
 import { type Hexagon, hexagonOf } from "../hexagon.ts";
@@ -19,12 +21,16 @@ const EVERY_ADDRESS = "";
 
 const MILLISECONDS_PER_SECOND = 1000;
 
+/** The end itself takes a moment, also with nothing under way and no second to stop. */
+const CLOSING_MILLISECONDS = 3_000;
+
 /** How often a stopping server closes the connections on which nobody waits for an answer any more. */
 const IDLE_SWEEP_MILLISECONDS = 50;
 
 /** What the application is doing, as its health tells it. */
 interface State {
   hexagon?: Hexagon;
+  broker?: NatsBroker;
   isReady: boolean;
 }
 
@@ -39,24 +45,65 @@ export const runPackage = async (found: Package, settings: Settings, log: Log): 
       ? undefined
       : await startHealthServer(health, settings.healthPort, host);
   try {
-    const hexagon = await startedHexagonOf(found, settings, log);
+    const broker = await brokerOf(found, settings, log);
+    if (broker !== undefined) {
+      state.broker = broker;
+    }
+    const hexagon = await startedHexagonOf(found, settings, log, broker);
     state.hexagon = hexagon;
     const server = await hexagon.listen(settings.port, host);
     state.isReady = true;
     const stop = async (): Promise<boolean> => {
       state.isReady = false;
-      const isComplete = await endCalls(server, settings.stopSeconds * MILLISECONDS_PER_SECOND);
-      if (isComplete) {
-        await hexagon.close();
-      }
+      const end = Date.now() + settings.stopSeconds * MILLISECONDS_PER_SECOND;
+      const receiving = hexagon.stopReceiving();
+      const isComplete =
+        (await endCalls(server, end - Date.now())) &&
+        (await isInTime(
+          receiving.then(() => closeAll(state)),
+          Math.max(end - Date.now(), CLOSING_MILLISECONDS),
+        ));
       healthServer?.close();
       return isComplete;
     };
     return { address: addressOf(server), stop };
   } catch (error) {
     healthServer?.close();
-    await state.hexagon?.close();
+    await closeAll(state);
     throw error;
+  }
+};
+
+/** The application first, since it may still send, and then its connection to the broker. */
+const closeAll = async ({ hexagon, broker }: State): Promise<void> => {
+  await hexagon?.close();
+  await broker?.close();
+};
+
+/** Whether the work ends within the time. Work that does not is left to the end of the process. */
+const isInTime = async (work: Promise<void>, milliseconds: number): Promise<boolean> => {
+  const stopWaiting = new AbortController();
+  const limit = pause(milliseconds, false, { signal: stopWaiting.signal });
+  limit.catch(() => undefined);
+  try {
+    return await Promise.race([work.then(() => true), limit]);
+  } finally {
+    stopWaiting.abort();
+  }
+};
+
+/** The broker that the environment names, or undefined where the messages stay in the process. */
+const brokerOf = async (found: Package, settings: Settings, log: Log): Promise<NatsBroker | undefined> => {
+  const address = natsAddressOf(settings.start);
+  if (address === undefined) {
+    return undefined;
+  }
+  try {
+    return await natsBrokerOf(address, found.manifest.name, log.info);
+  } catch (error) {
+    throw new Error(
+      `The broker cannot be reached: ${error instanceof Error ? error.message : String(error)}`,
+    );
   }
 };
 
@@ -69,13 +116,19 @@ const checkCode = async (found: Package): Promise<void> => {
   }
 };
 
-const startedHexagonOf = (found: Package, settings: Settings, log: Log): Promise<Hexagon> =>
+const startedHexagonOf = (
+  found: Package,
+  settings: Settings,
+  log: Log,
+  broker: NatsBroker | undefined,
+): Promise<Hexagon> =>
   hexagonOf({
     weave: found.weave,
     code: found.code,
     environment: settings.start,
     mcp: found.manifest.agents,
     says: log.info,
+    ...(broker === undefined ? {} : { broker }),
     ...(found.page === undefined ? {} : { page: found.page }),
     ...(settings.publicAddress === undefined ? {} : { publicAddress: settings.publicAddress }),
   });

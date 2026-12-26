@@ -1,0 +1,11 @@
+# yaml-language-server: $schema=../../../../../schema/weave.schema.json
+# Packs a parcel for every order of another application, and tells that it is packed.
+openapi: openapi.yaml
+asyncapi: asyncapi.yaml
+
+resources:
+  /parcels:
+    receive:
+      order.placed: create
+    send:
+      create: parcel.packed

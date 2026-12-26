@@ -60,22 +60,18 @@ public final class Server implements AutoCloseable {
   }
 
   /**
-   * Answers no new call, waits for those under way and closes the application. If they take longer, they are cut
-   * off, and the application stays open since they may still work with it: the process should end then.
+   * Answers no new call and waits for those under way. If they take longer, they are cut off, and the application stays
+   * open since they may still work with it: the process should end then. Otherwise {@link #close} ends the application.
    *
    * @return whether every call got its answer
    */
-  public boolean stop(Duration patience) throws InterruptedException {
+  public boolean finish(Duration patience) throws InterruptedException {
     stopping = true;
     // The server of the JDK would wait the whole time if there is no call at all, and does not say whether it cut one off.
     long end = System.nanoTime() + patience.toNanos();
     while (underWay.get() > 0 && System.nanoTime() < end) Thread.sleep(PAUSE);
     boolean complete = underWay.get() == 0;
     http.stop(0);
-    if (complete) {
-      executor.close();
-      application.close();
-    }
     return complete;
   }
 
