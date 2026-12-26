@@ -9,18 +9,24 @@ const linesOf = (output: PassThrough): readonly string[] =>
     .split("\n")
     .filter((line) => line !== "");
 
+import { deliveryOf, subscriptionOf } from "./deliveries.ts";
+
 describe("stdioBrokerOf", () => {
   it("names each subscription, then handles a delivery and answers it", async () => {
     const input = new PassThrough();
     const output = new PassThrough();
     const broker = stdioBrokerOf(input, output);
     const heard: string[] = [];
-    broker.subscribe("a", async (payload) => {
-      heard.push(String(payload.id));
-    });
-    broker.subscribe("b", async () => {
-      throw new Error("cannot");
-    });
+    broker.subscribe(
+      subscriptionOf("a", async (payload) => {
+        heard.push(String(payload.id));
+      }),
+    );
+    broker.subscribe(
+      subscriptionOf("b", async () => {
+        throw new Error("cannot");
+      }),
+    );
     assert.deepEqual(linesOf(output), ['{"subscribe":"a"}', '{"subscribe":"b"}']);
     broker.open();
     input.write('{"deliver":1,"subscription":0,"payload":{"id":"x"}}\n');
@@ -49,7 +55,7 @@ describe("stdioBrokerOf, when lines go wrong", () => {
     const input = new PassThrough();
     const broker = stdioBrokerOf(input, new PassThrough());
     broker.open();
-    const publish = broker.publish("a", {});
+    const publish = broker.publish(deliveryOf("a", {}));
     input.end();
     await assert.rejects(publish, /has gone/);
   });
@@ -62,7 +68,7 @@ describe("stdioBrokerOf, when it publishes", () => {
     const broker = stdioBrokerOf(input, output);
     broker.open();
     let ended = false;
-    const publish = broker.publish("a", { price: 2.5 }).then(() => {
+    const publish = broker.publish(deliveryOf("a", { price: 2.5 })).then(() => {
       ended = true;
     });
     await new Promise((resolve) => setTimeout(resolve, 20));

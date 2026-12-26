@@ -1,5 +1,6 @@
 import type { ReadApplication, Resource } from "@de-braighter/hexagon-core";
 import { memoryStoreOf, type Store } from "@de-braighter/hexagon-flow";
+import type { Postbox } from "@de-braighter/hexagon-messages";
 import {
   type Database,
   DatabaseKind,
@@ -8,12 +9,15 @@ import {
   type PreparedTables,
   partAddressOf,
   prepareTables,
+  sqlPostboxOf,
   sqlStoreOf,
 } from "@de-braighter/hexagon-sql";
 
 /** The store of each resource of each file, by the name of the part, "" for the application itself. */
 export interface Stores {
   storeOf(part: string, resource: Resource): Store;
+  /** Where a part keeps its messages beside its items, or undefined where the items live in memory. */
+  postboxOf(part: string): Postbox | undefined;
   /** Whether the tables are still those of the start. */
   isCurrent(): boolean;
   close(): Promise<void>;
@@ -45,6 +49,7 @@ export const storesOf = async (
   if (database.kind === DatabaseKind.memory) {
     return {
       storeOf: (_part, resource) => memoryStoreOf(resource),
+      postboxOf: () => undefined,
       isCurrent: () => true,
       close: async () => undefined,
     };
@@ -117,6 +122,10 @@ const sqlStoresOf = (tablesByPart: ReadonlyMap<string, OwnTables>): Stores => ({
       throw new Error(`The part '${part}' has no tables, though it has resources`);
     }
     return sqlStoreOf(resource, tables.connections.query);
+  },
+  postboxOf: (part) => {
+    const tables = tablesByPart.get(part);
+    return tables === undefined ? undefined : sqlPostboxOf(tables.connections);
   },
   isCurrent: () => [...tablesByPart.values()].every((tables) => tables.isCurrent()),
   close: async () => {

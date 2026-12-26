@@ -33,6 +33,7 @@ jobs:
     env:
       # This machine comes with it. The tests of the page run only where the variable names one.
       CHROME: /usr/bin/google-chrome
+      NATS_URL: nats://localhost:4222
       POSTGRES_URL: jdbc:postgresql://localhost:5432/postgres?user=postgres&password=test
     steps:
       - uses: actions/checkout@v7
@@ -49,6 +50,8 @@ jobs:
           cache-dependency-path: node/package-lock.json
       - run: npm ci
         working-directory: node
+      # A service cannot be told to keep messages, which NATS does only with this argument.
+      - run: docker run --detach --publish 4222:4222 nats:2.12 --jetstream
       - name: mvn verify (the classes of this shard)
         run: |
           classes=$(python3 tools/test_shards.py list ${{ strategy.job-total }} ${{ matrix.shard }})

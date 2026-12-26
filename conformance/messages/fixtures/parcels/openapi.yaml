@@ -1,0 +1,41 @@
+openapi: 3.1.0
+info: { title: Parcels, version: 1.0.0 }
+
+paths:
+  /orders:
+    get:
+      responses: { "200": { description: ok, content: { application/json: { schema: { type: array, items: { $ref: "#/components/schemas/Order" } } } } } }
+    post:
+      requestBody: { required: true, content: { application/json: { schema: { $ref: "#/components/schemas/Order" } } } }
+      responses: { "201": { description: ok, content: { application/json: { schema: { $ref: "#/components/schemas/Order" } } } } }
+  /orders/{id}/confirm:
+    parameters: [ { name: id, in: path, required: true, schema: { type: string } } ]
+    post:
+      responses: { "200": { description: ok, content: { application/json: { schema: { $ref: "#/components/schemas/Order" } } } } }
+  /parcels:
+    get:
+      responses: { "200": { description: ok, content: { application/json: { schema: { type: array, items: { $ref: "#/components/schemas/Parcel" } } } } } }
+    post:
+      requestBody: { required: true, content: { application/json: { schema: { $ref: "#/components/schemas/Parcel" } } } }
+      responses: { "201": { description: ok, content: { application/json: { schema: { $ref: "#/components/schemas/Parcel" } } } } }
+  /parcels/{id}/send:
+    parameters: [ { name: id, in: path, required: true, schema: { type: string } } ]
+    post:
+      responses: { "200": { description: ok, content: { application/json: { schema: { $ref: "#/components/schemas/Parcel" } } } } }
+
+components:
+  schemas:
+    Order:
+      type: object
+      required: [id, article]
+      properties:
+        id: { type: string, readOnly: true }
+        article: { type: string }
+        status: { type: string, readOnly: true, enum: [placed, confirmed], default: placed }
+    Parcel:
+      type: object
+      required: [id, article]
+      properties:
+        id: { type: string, readOnly: true }
+        article: { type: string }
+        status: { type: string, readOnly: true, enum: [packed, sent], default: packed }

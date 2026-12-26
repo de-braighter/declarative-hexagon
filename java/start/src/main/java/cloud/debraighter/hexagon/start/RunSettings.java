@@ -1,5 +1,6 @@
 package cloud.debraighter.hexagon.start;
 
+import cloud.debraighter.hexagon.nats.NatsAddress;
 import cloud.debraighter.hexagon.security.Provider;
 import java.io.IOException;
 import java.net.URI;
@@ -10,6 +11,7 @@ import java.nio.file.Path;
 import java.util.List;
 import java.util.Map;
 import java.util.TreeMap;
+import java.util.stream.Stream;
 
 /**
  * What the environment says about a package that runs in it.
@@ -17,7 +19,8 @@ import java.util.TreeMap;
  * @param healthPort where the application says how it is, or null if the environment does not ask for it
  * @param listen local for this machine only, or all for every address of it
  * @param publicAddress where people reach the application, or null
- * @param start the variables of the database and of the sign-in, as {@link Database} and {@link Provider} read them
+ * @param start the variables of the database, of the broker and of the sign-in, as {@link Database}, {@link NatsAddress} and
+ *     {@link Provider} read them
  */
 public record RunSettings(int port, Integer healthPort, String listen, String publicAddress, int stopSeconds,
     Map<String, String> start) {
@@ -27,12 +30,14 @@ public record RunSettings(int port, Integer healthPort, String listen, String pu
   static final String LOG_FORMAT = "LOG_FORMAT";
   private static final String PUBLIC_ADDRESS = "PUBLIC_ADDRESS";
   private static final String DATABASE_URL = "DATABASE_URL";
+  private static final String BROKER_URL = "BROKER_URL";
   private static final String SIGN_IN_ADDRESS = "SIGN_IN_ADDRESS";
   private static final String SIGN_IN = "SIGN_IN_";
   /** The variables whose value may lie in a file, which the variable with the ending names. */
-  private static final List<String> SECRETS = List.of("DATABASE_PASSWORD", "SIGN_IN_SECRET");
+  private static final List<String> SECRETS = List.of("DATABASE_PASSWORD", "BROKER_PASSWORD", "SIGN_IN_SECRET");
   private static final String FILE_ENDING = "_FILE";
   private static final List<String> START_VARIABLES = List.of(DATABASE_URL, "DATABASE_USER", "DATABASE_PASSWORD",
+      BROKER_URL, "BROKER_USER", "BROKER_PASSWORD",
       "SIGN_IN_ISSUER", "SIGN_IN_CLIENT", "SIGN_IN_SECRET", "SIGN_IN_ROLES", SIGN_IN_ADDRESS);
   private static final int DEFAULT_PORT = 8080;
   private static final int HIGHEST_PORT = 65_535;
@@ -57,13 +62,17 @@ public record RunSettings(int port, Integer healthPort, String listen, String pu
     if (ALL.equals(listen)) reachedFromOutside(start, publicAddress, problems);
     refusal(() -> Provider.of(start), problems);
     refusal(() -> Database.of(start, signsIn(start)).understood(), problems);
+    refusal(() -> NatsAddress.of(start), problems);
+    if (!start.getOrDefault(BROKER_URL, "").isEmpty() && forgetful(start)) {
+      problems.add(BROKER_URL + " needs a " + DATABASE_URL + " that keeps the data, since the messages are kept beside it");
+    }
     return problems.size() > before ? null : new RunSettings(port == null ? DEFAULT_PORT : port, healthPort,
         listen == null ? LOCAL : listen, publicAddress, stopSeconds == null ? DEFAULT_STOP_SECONDS : stopSeconds, start);
   }
 
   /** The variables that look like one of the start and are none, so somebody may have misspelled them. */
   static List<String> unknown(Map<String, String> environment) {
-    return environment.keySet().stream().filter(name -> name.startsWith("DATABASE_") || name.startsWith(SIGN_IN))
+    return environment.keySet().stream().filter(name -> Stream.of("DATABASE_", "BROKER_", SIGN_IN).anyMatch(name::startsWith))
         .filter(name -> !START_VARIABLES.contains(name) && SECRETS.stream().noneMatch(secret -> name.equals(secret + FILE_ENDING)))
         .sorted().toList();
   }
@@ -131,6 +140,15 @@ public record RunSettings(int port, Integer healthPort, String listen, String pu
     if (publicAddress == null) problems.add("LISTEN=all needs " + PUBLIC_ADDRESS);
     if (start.getOrDefault(DATABASE_URL, "").isEmpty()) {
       problems.add("LISTEN=all needs " + DATABASE_URL + ". Write " + DATABASE_URL + "=memory if the data may be lost");
+    }
+  }
+
+  /** Whether the data lives in memory. An address with a mistake is a problem of its own. */
+  private static boolean forgetful(Map<String, String> start) {
+    try {
+      return !Database.of(start, false).lasts();
+    } catch (IllegalArgumentException e) {
+      return false;
     }
   }
 

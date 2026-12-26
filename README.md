@@ -136,6 +136,7 @@ Every aspect is a module of its own. It knows the core and no other aspect, so e
 | [`core`](java/core) | The call, the flow before, apply, after, the hooks, and the reading of the declarations |
 | [`rest`](java/rest) | Driving adapter: REST |
 | [`messages`](java/messages) | Driving and driven adapter: receive and send messages |
+| [`nats`](java/nats) | A broker outside the process, for [messages between applications](docs/running.md#messages-between-applications) |
 | [`crud`](java/crud) | Use cases: list, create, read, update, delete |
 | [`approval`](java/approval) | Use cases: actions that change the state of an item |
 | [`sql`](java/sql) | Driven adapter: an SQL store |

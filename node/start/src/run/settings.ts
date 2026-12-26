@@ -1,5 +1,6 @@
+import { BrokerVariable, natsAddressOf } from "@de-braighter/hexagon-nats";
 import { providerOf, SignInVariable } from "@de-braighter/hexagon-security";
-import { DatabaseVariable, databaseOf } from "@de-braighter/hexagon-sql";
+import { DatabaseKind, DatabaseVariable, databaseOf } from "@de-braighter/hexagon-sql";
 import { type Environment, startVariablesOf } from "./start-variables.ts";
 import { addressProblemOf, numberOf, wordOf } from "./values.ts";
 
@@ -19,7 +20,7 @@ export interface Settings {
   readonly listen: Listen;
   readonly publicAddress?: string;
   readonly stopSeconds: number;
-  /** The variables of the database and of the sign-in, as the start of a weave file reads them. */
+  /** The variables of the database, of the broker and of the sign-in, as the start of a weave file reads them. */
   readonly start: Environment;
 }
 
@@ -119,7 +120,26 @@ const openProblemsOf = (
 const startProblemsOf = (known: Environment): readonly string[] => [
   ...refusalOf(() => providerOf(known)),
   ...refusalOf(() => databaseOf(known, namesSignIn(known))),
+  ...refusalOf(() => natsAddressOf(known)),
+  ...forgetfulProblemsOf(known),
 ];
+
+/** A message that is kept beside no item would be lost with the process, although another application waits for it. */
+const forgetfulProblemsOf = (known: Environment): readonly string[] =>
+  (known[BrokerVariable.address] ?? "") !== "" && isForgetful(known)
+    ? [
+        `${BrokerVariable.address} needs a ${DatabaseVariable.address} that keeps the data, since the messages are kept beside it`,
+      ]
+    : [];
+
+/** Whether the data lives in memory. An address with a mistake is a problem of its own. */
+const isForgetful = (known: Environment): boolean => {
+  try {
+    return databaseOf(known).kind === DatabaseKind.memory;
+  } catch {
+    return false;
+  }
+};
 
 const refusalOf = (read: () => unknown): readonly string[] => {
   try {

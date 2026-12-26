@@ -570,7 +570,10 @@ public final class Weaver {
   private static Application build(Read read, Function<String, Registry> registries, Map<String, String> around) {
     Map<String, String> inside = inside(read, around);
     Weaver weaver = weaver(read, registries);
-    if (weaver != null) weaver.inside = inside;
+    if (weaver != null) {
+      weaver.inside = inside;
+      if (weaver.registry.messaging != null) weaver.registry.messaging.hide(Set.copyOf(inside.values()));
+    }
     Application own = weaver == null ? new Application(Map.of(), Map.of()) : weaver.build(read.file());
     List<String> problems = new ArrayList<>(weaver == null ? read.declarations().problems() : List.of());
     Map<String, Woven> resources = new TreeMap<>(own.resources());
@@ -785,6 +788,7 @@ public final class Weaver {
       Part useCases = ownUseCases || resource.actions().isEmpty() ? checked.useCase().apply(resource, store)
           : checked.useCase() != null ? new UseCases(resource, checked.useCase().apply(resource, store), actions)
           : actions;
+      if (!resource.send().isEmpty()) useCases = registry.messaging.around(resource.on(inside), useCases);
       if (!resource.receive().isEmpty()) {
         registry.messaging.receive(resource.on(inside), channels(), useCases);
       }

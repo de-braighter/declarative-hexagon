@@ -24,6 +24,11 @@
     </dependency>
     <dependency>
       <groupId>cloud.debraighter</groupId>
+      <artifactId>hexagon-nats</artifactId>
+      <version>${project.version}</version>
+    </dependency>
+    <dependency>
+      <groupId>cloud.debraighter</groupId>
       <artifactId>hexagon-crud</artifactId>
       <version>${project.version}</version>
     </dependency>

@@ -327,6 +327,138 @@
           "DATABASE_PASSWORD_FILE names a file that cannot be read"
         ]
       }
+    },
+    {
+      "name": "a broker is one server or a cluster, with a user",
+      "input": {
+        "environment": {
+          "DATABASE_URL": "jdbc:postgresql://db.example/shop",
+          "BROKER_URL": "tls://a.example:4222,tls://b.example",
+          "BROKER_USER": "shop",
+          "BROKER_PASSWORD": "s"
+        }
+      },
+      "answer": {
+        "settings": {
+          "port": 8080,
+          "listen": "local",
+          "stopSeconds": 20,
+          "start": {
+            "DATABASE_URL": "jdbc:postgresql://db.example/shop",
+            "BROKER_URL": "tls://a.example:4222,tls://b.example",
+            "BROKER_USER": "shop",
+            "BROKER_PASSWORD": "s"
+          }
+        }
+      }
+    },
+    {
+      "name": "the password of a broker may lie in a file, too",
+      "input": {
+        "environment": {
+          "DATABASE_URL": "jdbc:postgresql://db.example/shop",
+          "BROKER_URL": "nats://broker",
+          "BROKER_USER": "shop",
+          "BROKER_PASSWORD_FILE": "{folder}/password"
+        }
+      },
+      "answer": {
+        "settings": {
+          "port": 8080,
+          "listen": "local",
+          "stopSeconds": 20,
+          "start": {
+            "DATABASE_URL": "jdbc:postgresql://db.example/shop",
+            "BROKER_URL": "nats://broker",
+            "BROKER_USER": "shop",
+            "BROKER_PASSWORD": "pass word"
+          }
+        }
+      }
+    },
+    {
+      "name": "an address of a broker names no user",
+      "input": {
+        "environment": {
+          "DATABASE_URL": "jdbc:postgresql://db.example/shop",
+          "BROKER_URL": "nats://shop:s@broker"
+        }
+      },
+      "answer": {
+        "problems": [
+          "BROKER_URL must be an address such as nats://broker.example:4222, or tls:// where it is encrypted, without a user and a path"
+        ]
+      }
+    },
+    {
+      "name": "a cluster is encrypted as a whole",
+      "input": {
+        "environment": {
+          "DATABASE_URL": "jdbc:postgresql://db.example/shop",
+          "BROKER_URL": "tls://a,nats://b"
+        }
+      },
+      "answer": {
+        "problems": [
+          "BROKER_URL must be an address such as nats://broker.example:4222, or tls:// where it is encrypted, without a user and a path"
+        ]
+      }
+    },
+    {
+      "name": "a user of a broker has a password",
+      "input": {
+        "environment": {
+          "DATABASE_URL": "jdbc:postgresql://db.example/shop",
+          "BROKER_URL": "nats://broker",
+          "BROKER_USER": "shop"
+        }
+      },
+      "answer": {
+        "problems": [
+          "BROKER_USER and BROKER_PASSWORD belong together"
+        ]
+      }
+    },
+    {
+      "name": "a user without a broker is refused",
+      "input": {
+        "environment": {
+          "BROKER_USER": "shop",
+          "BROKER_PASSWORD": "s"
+        }
+      },
+      "answer": {
+        "problems": [
+          "There are settings for a broker, but BROKER_URL is missing"
+        ]
+      }
+    },
+    {
+      "name": "a broker needs data that lasts",
+      "input": {
+        "environment": {
+          "BROKER_URL": "nats://broker"
+        }
+      },
+      "answer": {
+        "problems": [
+          "BROKER_URL needs a DATABASE_URL that keeps the data, since the messages are kept beside it"
+        ]
+      }
+    },
+    {
+      "name": "a broker needs data that lasts, whatever may be lost otherwise",
+      "input": {
+        "environment": {
+          "DATABASE_URL": "memory",
+          "BROKER_URL": "nats://broker"
+        }
+      },
+      "answer": {
+        "problems": [
+          "BROKER_URL needs a DATABASE_URL that keeps the data, since the messages are kept beside it"
+        ]
+      }
     }
   ]
 }

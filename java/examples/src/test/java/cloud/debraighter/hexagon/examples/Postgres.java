@@ -24,4 +24,15 @@ final class Postgres {
     }
     return address + (address.contains("?") ? "&" : "?") + "currentSchema=" + schema;
   }
+
+  /** How many messages the receivers of the application at this address have set aside. */
+  static int setAside(String address) {
+    try (var connection = DriverManager.getConnection(address); var statement = connection.createStatement();
+        var rows = statement.executeQuery("select count(*) from \"__hexagon_set_aside\"")) {
+      rows.next();
+      return rows.getInt(1);
+    } catch (SQLException e) {
+      throw new IllegalStateException(e);
+    }
+  }
 }

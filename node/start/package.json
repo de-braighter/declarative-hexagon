@@ -17,6 +17,7 @@
     "@de-braighter/hexagon-flow": "*",
     "@de-braighter/hexagon-mcp": "*",
     "@de-braighter/hexagon-messages": "*",
+    "@de-braighter/hexagon-nats": "*",
     "@de-braighter/hexagon-rest": "*",
     "@de-braighter/hexagon-rules": "*",
     "@de-braighter/hexagon-security": "*",

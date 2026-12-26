@@ -21,6 +21,11 @@ import org.junit.jupiter.api.TestFactory;
 abstract class ContractSuite extends HttpContractSuite {
   private static final YAMLMapper YAML = new YAMLMapper();
 
+  /** How many messages the receivers have refused so far. */
+  int refused() {
+    return broker.failures().size();
+  }
+
   @TestFactory
   Stream<DynamicContainer> everyEventIsWired() throws Exception {
     JsonNode document = openapi();
@@ -59,10 +64,10 @@ abstract class ContractSuite extends HttpContractSuite {
               assertEquals(transition.to(), http.send("GET", path + "/" + id, "").body().path(machine.state).asText());
             });
             add(tests, "a message on " + channel + " that breaks the contract is rejected", () -> {
-              int before = broker.failures().size();
+              int before = refused();
               int items = ids(path).size();
               broker.publish(channel, YAML.createObjectNode().put("unknownField", 1));
-              assertEquals(before + 1, broker.failures().size());
+              assertEquals(before + 1, refused());
               assertEquals(items, ids(path).size());
             });
           });

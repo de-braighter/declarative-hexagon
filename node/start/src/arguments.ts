@@ -28,7 +28,7 @@ const HIGHEST_PORT = 65_535;
 const DIGITS = /^\d+$/;
 
 export const USAGE =
-  "Usage: hexagon-start --weave <weave.yaml> [--port <number>] [--broker memory|stdio] [--code [<part>=]<module>]... [--persons <persons.yaml>] [--mcp] [--page <folder>],\nor hexagon-start --weave <weave.yaml> --check|--scenarios <scenarios.yaml> [--code [<part>=]<module>]...";
+  "Usage: hexagon-start --weave <weave.yaml> [--port <number>] [--broker memory|stdio] [--code [<part>=]<module>]... [--persons <persons.yaml>] [--mcp] [--page <folder>],\nor hexagon-start --weave <weave.yaml> --check|--scenarios <scenarios.yaml>|--fits <weave.yaml> [--code [<part>=]<module>]...";
 
 /**
  * The arguments of the command line, or the text that tells the person what is wrong with them.

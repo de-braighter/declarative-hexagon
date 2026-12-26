@@ -17,5 +17,10 @@
       <artifactId>hexagon-core</artifactId>
       <version>${project.version}</version>
     </dependency>
+    <dependency>
+      <groupId>cloud.debraighter</groupId>
+      <artifactId>hexagon-messages</artifactId>
+      <version>${project.version}</version>
+    </dependency>
   </dependencies>
 </project>

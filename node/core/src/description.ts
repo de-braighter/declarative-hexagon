@@ -1,4 +1,5 @@
 import type { Declarations, Mount } from "./declarations.ts";
+import { type MessageShape, messageShapeOf } from "./message-shape.ts";
 import { type Operation, operationNamed, segmentOf } from "./operation.ts";
 import type { Resource } from "./resource.ts";
 import { sortedOf } from "./sorted.ts";
@@ -29,6 +30,8 @@ export interface Description {
   readonly hidden: Set<string>;
   /** What somebody has to bring before the application can run. */
   readonly open: Set<string>;
+  /** The fields of every message by its address. */
+  readonly messages: ReadonlyMap<string, MessageShape>;
 }
 
 /** A message is required exactly when no call offered does what it does, unless the weave file says otherwise. */
@@ -86,12 +89,23 @@ export interface Gathered {
   readonly sent: Sent[];
   readonly received: Need[];
   readonly open: Set<string>;
+  readonly messages: Map<string, MessageShape>;
 }
 
 export const gatheredOf = (declarations: Declarations, parts: ReadonlyMap<string, Description>): Gathered => {
-  const gathered: Gathered = { calls: new Set(), hidden: new Set(), sent: [], received: [], open: new Set() };
+  const gathered: Gathered = {
+    calls: new Set(),
+    hidden: new Set(),
+    sent: [],
+    received: [],
+    open: new Set(),
+    messages: new Map(),
+  };
   for (const resource of declarations.resources.values()) {
     gatherResource(gathered, declarations, resource);
+  }
+  for (const [address, channel] of declarations.channels) {
+    gathered.messages.set(address, messageShapeOf(channel.payload));
   }
   for (const [name, part] of parts) {
     gatherPart(gathered, declarations.parts.get(name), name, part);
@@ -137,6 +151,11 @@ const gatherPart = (gathered: Gathered, mount: Mount | undefined, name: string, 
   }
   for (const address of part.sends) {
     gathered.sent.push({ address, by: name });
+  }
+  for (const [address, shape] of part.messages) {
+    if (!gathered.messages.has(address)) {
+      gathered.messages.set(address, shape);
+    }
   }
   for (const slot of part.open) {
     gathered.open.add(slot === OpenPlace.http || slot === OpenPlace.broker ? slot : `${name}.${slot}`);

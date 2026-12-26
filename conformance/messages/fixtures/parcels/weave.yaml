@@ -1,0 +1,24 @@
+# yaml-language-server: $schema=../../../../schema/weave.schema.json
+# An order asks for a parcel, and the parcel tells the order that it is packed. So a change sends, receives, and
+# sends again inside of one application, and the cases can ask what a kept message does.
+openapi: openapi.yaml
+asyncapi: asyncapi.yaml
+
+resources:
+  /orders:
+    state: status
+    actions:
+      confirm: { from: placed, to: confirmed }
+    receive:
+      parcel.packed: confirm
+    send:
+      create: order.placed
+  /parcels:
+    state: status
+    actions:
+      send: { from: packed, to: sent }
+    receive:
+      order.placed: create
+      parcel.fetched: send
+    send:
+      create: parcel.packed

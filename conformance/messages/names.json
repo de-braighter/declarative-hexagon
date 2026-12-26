@@ -1,0 +1,72 @@
+{
+  "consumers": [
+    {
+      "application": "shop",
+      "subscription": ". /parcels create order.placed",
+      "name": "shop-parcels-create-order-placed-84eae1cdd2b5"
+    },
+    {
+      "application": "shop",
+      "subscription": "orders /orders confirm parcel.packed",
+      "name": "shop-orders-orders-confirm-parcel-packed-1c14645e4bd7"
+    },
+    {
+      "application": "a-b",
+      "subscription": "c",
+      "name": "a-b-c-d31b9556107f"
+    },
+    {
+      "application": "a",
+      "subscription": "b-c",
+      "name": "a-b-c-1bd4f321276f"
+    },
+    {
+      "application": "grösse",
+      "subscription": "/x create ü",
+      "name": "gr-sse-x-create--ad448534fb63"
+    },
+    {
+      "application": "long",
+      "subscription": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+      "name": "long-xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx-dbb70bf6633c"
+    }
+  ],
+  "addresses": [
+    {
+      "address": "order.placed",
+      "carried": true
+    },
+    {
+      "address": "order",
+      "carried": true
+    },
+    {
+      "address": "order.Placed-1",
+      "carried": true
+    },
+    {
+      "address": "order placed",
+      "carried": false
+    },
+    {
+      "address": "order.*",
+      "carried": false
+    },
+    {
+      "address": "order.>",
+      "carried": false
+    },
+    {
+      "address": "$SYS.x",
+      "carried": false
+    },
+    {
+      "address": ".order",
+      "carried": false
+    },
+    {
+      "address": "order..placed",
+      "carried": false
+    }
+  ]
+}

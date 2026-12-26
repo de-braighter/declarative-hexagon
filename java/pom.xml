@@ -14,6 +14,7 @@
     <!-- One module per aspect. None of them knows another. -->
     <module>rest</module>
     <module>messages</module>
+    <module>nats</module>
     <module>crud</module>
     <module>approval</module>
     <module>sql</module>

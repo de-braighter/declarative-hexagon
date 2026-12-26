@@ -1,0 +1,23 @@
+asyncapi: 3.0.0
+info: { title: Orders, version: 1.0.0 }
+
+channels:
+  placed:
+    address: order.placed
+    messages:
+      placed: { payload: { type: object, required: [id, article], properties: { id: { type: string }, article: { type: string } } } }
+  packed:
+    address: parcel.packed
+    messages:
+      packed: { payload: { type: object, required: [id], properties: { id: { type: string } } } }
+  # Stays in the application, so the broker needs no stream for it.
+  noted:
+    address: order.noted
+    messages:
+      noted: { payload: { type: object, required: [id, article], properties: { id: { type: string }, article: { type: string } } } }
+
+operations:
+  sendPlaced: { action: send, channel: { $ref: "#/channels/placed" } }
+  receivePacked: { action: receive, channel: { $ref: "#/channels/packed" } }
+  sendNoted: { action: send, channel: { $ref: "#/channels/noted" } }
+  receiveNoted: { action: receive, channel: { $ref: "#/channels/noted" } }

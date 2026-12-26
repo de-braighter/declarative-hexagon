@@ -5,7 +5,10 @@ import cloud.debraighter.hexagon.Registry;
 import cloud.debraighter.hexagon.Weaver;
 import cloud.debraighter.hexagon.mcp.McpDoor;
 import cloud.debraighter.hexagon.messages.Broker;
-import cloud.debraighter.hexagon.messages.InMemoryBroker;
+import cloud.debraighter.hexagon.messages.ProcessBroker;
+import cloud.debraighter.hexagon.messages.RoutedBroker;
+import cloud.debraighter.hexagon.nats.NatsAddress;
+import cloud.debraighter.hexagon.nats.NatsBroker;
 import cloud.debraighter.hexagon.rest.Server;
 import cloud.debraighter.hexagon.security.OpenIdSignIn;
 import cloud.debraighter.hexagon.security.Provider;
@@ -24,9 +27,14 @@ import java.util.function.Function;
 
 /** A package that takes calls. It says how it is from the first moment on, also while it changes its data. */
 final class RunningPackage {
+  /** The end itself takes a moment, also with nothing under way and no second to stop. */
+  private static final Duration CLOSING = Duration.ofSeconds(3);
+
   private final RunSettings settings;
   private final List<OwnTables> tables = new CopyOnWriteArrayList<>();
   private final Health health;
+  private final NatsBroker outside;
+  private final Broker broker;
   private final Server server;
   private volatile boolean ready;
 
@@ -37,12 +45,19 @@ final class RunningPackage {
     check(found, more);
     health = settings.healthPort() == null ? null : new Health(place(settings.healthPort()),
         () -> tables.stream().allMatch(OwnTables::isCurrent), () -> ready);
+    NatsBroker reached = null;
     try {
+      NatsAddress address = NatsAddress.of(settings.start());
+      reached = address == null ? null : NatsBroker.connect(address, found.manifest().name(), log::info);
+      Broker inside = new ProcessBroker(log::info);
+      broker = reached == null ? inside : new RoutedBroker(inside, reached);
       server = start(found, more, log);
     } catch (IOException | RuntimeException e) {
+      if (reached != null) reached.close();
       if (health != null) health.close();
       throw e;
     }
+    outside = reached;
     ready = true;
   }
 
@@ -50,12 +65,33 @@ final class RunningPackage {
     return server.uri();
   }
 
-  /** Ends the calls under way and then the application. Answers whether every call came to its end in time. */
+  /**
+   * Ends the calls and the messages under way and then the application. Answers whether all came to their end in time.
+   */
   boolean stop() throws InterruptedException {
     ready = false;
-    boolean complete = server.stop(Duration.ofSeconds(settings.stopSeconds()));
+    long end = System.nanoTime() + Duration.ofSeconds(settings.stopSeconds()).toNanos();
+    Thread receiving = Thread.ofVirtual().start(broker::stop);
+    // Ends the calls while the messages end, and closes the application only after both.
+    boolean complete = server.finish(left(end)) && receiving.join(toClose(end)) && closed(toClose(end));
     if (health != null) health.close();
     return complete;
+  }
+
+  /** The kept messages stop with the application, and a receiver that hangs must not keep the process. */
+  private boolean closed(Duration patience) throws InterruptedException {
+    return Thread.ofPlatform().daemon().start(() -> {
+      server.close();
+      if (outside != null) outside.close();
+    }).join(patience);
+  }
+
+  private static Duration toClose(long end) {
+    return left(end).compareTo(CLOSING) < 0 ? CLOSING : left(end);
+  }
+
+  private static Duration left(long end) {
+    return Duration.ofNanos(Math.max(0, end - System.nanoTime()));
   }
 
   /** What the application has beyond the usual. */
@@ -80,7 +116,7 @@ final class RunningPackage {
   /** Finds the mistakes of the files before anything has started. What goes wrong later, another try may cure. */
   private static void check(PackageFolder found, List<Aspect> more) throws WrongPackage {
     try {
-      Weaver.check(found.weave(), registries(Database.named("check"), new InMemoryBroker(), more, opened -> {}, said -> {}));
+      Weaver.check(found.weave(), registries(Database.named("check"), new ProcessBroker(said -> {}), more, opened -> {}, said -> {}));
     } catch (IOException | IllegalArgumentException e) {
       throw new WrongPackage(e.getMessage());
     }
@@ -90,8 +126,9 @@ final class RunningPackage {
     Database database = Database.of(settings.start(), Provider.of(settings.start()) != null);
     log.info(database.lasts() ? "The data goes to " + database : "The data lives in memory and is gone when the application ends");
     Weaver.Application application = Weaver.application(found.weave(),
-        registries(database, new InMemoryBroker(), more, tables::add, log::info));
+        registries(database, broker, more, tables::add, log::info));
     try {
+      broker.start();
       return new Server(place(settings.port()), application,
           settings.publicAddress() == null ? null : URI.create(settings.publicAddress()));
     } catch (IOException | RuntimeException e) {

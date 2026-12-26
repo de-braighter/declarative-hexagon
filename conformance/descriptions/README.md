@@ -12,6 +12,8 @@ A description reads a weave file with the files it is made of, as the Java build
 
 The examples come from `example/`, the four with rules (shop, renewal, chunks, versioned-renewal) among them, and the cases of mistakes from `fixtures/`, which borrow the files of `example/`.
 
+`agreements.json` holds the cases of two applications whose messages have to fit, as `--fits` compares them: `one` and `other` are their weave files, `shared` the addresses that go between them, and `problems` what a receiver expects and does not get. A problem names an application by its weave file from the root of the repository.
+
 ## What the cases leave out
 
 - A weave file whose form its schema refuses: the cases of the declarations hold those.
@@ -21,3 +23,4 @@ The examples come from `example/`, the four with rules (shop, renewal, chunks, v
 
 - Java: [`DescriptionCasesTest`](../../java/examples/src/test/java/cloud/debraighter/hexagon/examples/DescriptionCasesTest.java). With `-Dconformance.write=true` it writes the answers, for a person to review before they are committed.
 - Node.js: [`node/core/test/descriptions.test.ts`](../../node/core/test/descriptions.test.ts), with the rules of `node/rules` behind the port `CompileRules`.
+- The agreements: [`AgreementCasesTest`](../../java/examples/src/test/java/cloud/debraighter/hexagon/examples/AgreementCasesTest.java) and [`agreements.test.ts`](../../node/core/test/agreements.test.ts).

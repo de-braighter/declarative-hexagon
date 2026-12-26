@@ -125,9 +125,34 @@ The verbs treat a list or an object as one value, and none reaches inside. If th
 
 There is no verb for a value that has to be computed from others, or for a change of the type. Add a property with a new name, let the application fill it, and give up the old one later.
 
+## Messages beside the items
+
+An application that lasts keeps its messages with its data, in three tables of each part:
+
+| Table | What it holds |
+| :--- | :--- |
+| `__hexagon_outbox` | Messages that nobody has confirmed yet, with the number of tries and the time of the next one |
+| `__hexagon_inbox` | Who has received which message, for 30 days |
+| `__hexagon_set_aside` | Messages that a receiver could not handle, with the reason |
+
+A message goes into the outbox in the transaction of the change that sends it, so there is never one without the other. [What an application may rely on](running.md#messages-between-applications) stands with the broker.
+
+Nothing empties `__hexagon_set_aside`: a person has to look at it, and the log names each message that goes there. The receiver has noted such a message, so it does not come again by itself. Whoever wants another try, after the reason is gone, puts it back and lets the receiver forget it, in one transaction:
+
+```sql
+begin;
+delete from "__hexagon_inbox" where receiver = '/loans create' and id = '4f0c…';
+insert into "__hexagon_outbox" (id, channel, payload, attempts, due)
+  select id, channel, payload, 0, now() from "__hexagon_set_aside" where receiver = '/loans create' and id = '4f0c…';
+delete from "__hexagon_set_aside" where receiver = '/loans create' and id = '4f0c…';
+commit;
+```
+
+Every other receiver of the channel gets the message again too, and those that have handled it skip it.
+
 ## Limits
 
 - Backups are the matter of whoever runs the database.
-- The sessions of a [sign-in](sign-in.md) and the messages of the broker in `Start` stay in one process. A second instance shares the data, and not those.
+- The sessions of a [sign-in](sign-in.md) stay in one process. A second instance shares the data, and not those.
 - The [Spring starter](spring.md) uses the `DataSource` of the application, H2 or PostgreSQL. It makes tables that are missing and compares nothing, because the application may care for its tables itself. It refuses a weave file with `migrations`. The readable Spring code uses H2.
 - [Large runs in chunks](rules.md) keep their progress in H2 or PostgreSQL.

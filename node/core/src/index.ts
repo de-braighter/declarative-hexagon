@@ -1,4 +1,5 @@
 export { type Access, EVERYBODY } from "./access.ts";
+export { type Agreement, agreementOf, type Side } from "./agreement.ts";
 export { applicationOf, type ReadApplication } from "./application.ts";
 export type { Channel } from "./channels.ts";
 export type { Entry, Versioning } from "./contract-entry.ts";
@@ -35,6 +36,7 @@ export {
   textAt,
   valueAt,
 } from "./json.ts";
+export type { MessageShape } from "./message-shape.ts";
 export { modelOf } from "./model.ts";
 export { schemaOf } from "./openapi.ts";
 export { type Operation, OperationSet, Operations, operationNamed, segmentOf } from "./operation.ts";

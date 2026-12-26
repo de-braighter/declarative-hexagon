@@ -1,0 +1,19 @@
+# yaml-language-server: $schema=../../../../../schema/weave.schema.json
+# Asks another application for a parcel, and confirms the order once that one has packed it.
+openapi: openapi.yaml
+asyncapi: asyncapi.yaml
+hide: [ order.noted ]
+
+resources:
+  /orders:
+    state: status
+    actions:
+      confirm: { from: placed, to: confirmed }
+    receive:
+      parcel.packed: confirm
+    send:
+      create: order.placed
+      confirm: order.noted
+  /notes:
+    receive:
+      order.noted: create

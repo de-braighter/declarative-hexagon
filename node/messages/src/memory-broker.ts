@@ -1,6 +1,7 @@
 import type { JsonObject } from "@de-braighter/hexagon-core";
-import type { Broker, Receiver } from "./broker.ts";
+import type { Broker } from "./broker.ts";
 import { copyOf } from "./payload.ts";
+import { processBrokerOf } from "./process-broker.ts";
 
 /** A broker inside the process that remembers what it delivered and what its receivers could not handle. */
 export interface MemoryBroker extends Broker {
@@ -10,43 +11,21 @@ export interface MemoryBroker extends Broker {
   failures(): readonly string[];
 }
 
-/**
- * A broker inside the process, for examples and tests, as the Java build's `InMemoryBroker`: it delivers at once,
- * to receivers in the same process only, one after another in the order they subscribed.
- */
+/** A broker inside the process, for examples and tests, as the Java build's `InMemoryBroker`: it remembers everything. */
 export const memoryBrokerOf = (): MemoryBroker => {
-  const receiversByChannel = new Map<string, Receiver[]>();
   const publishedByChannel = new Map<string, JsonObject[]>();
   const failures: string[] = [];
-  const deliver = async (channel: string, receiver: Receiver, payload: JsonObject): Promise<void> => {
-    // A receiver that fails must not fail the sender, whose change is stored by now, nor the other receivers.
-    try {
-      await receiver(copyOf(payload));
-    } catch (problem) {
-      failures.push(`${channel}: ${problem instanceof Error ? problem.message : String(problem)}`);
-    }
-  };
+  const broker = processBrokerOf(({ channel }, problem) => {
+    failures.push(`${channel}: ${problem instanceof Error ? problem.message : String(problem)}`);
+  });
   return {
-    publish: async (channel, payload) => {
-      listOf(publishedByChannel, channel).push(copyOf(payload));
-      for (const receiver of [...listOf(receiversByChannel, channel)]) {
-        await deliver(channel, receiver, payload);
-      }
-    },
-    subscribe: (channel, receiver) => {
-      listOf(receiversByChannel, channel).push(receiver);
+    ...broker,
+    publish: (delivery) => {
+      const { channel, payload } = delivery;
+      publishedByChannel.set(channel, [...(publishedByChannel.get(channel) ?? []), copyOf(payload)]);
+      return broker.publish(delivery);
     },
     published: (channel) => [...(publishedByChannel.get(channel) ?? [])],
     failures: () => [...failures],
   };
-};
-
-const listOf = <Value>(valuesByChannel: Map<string, Value[]>, channel: string): Value[] => {
-  const known = valuesByChannel.get(channel);
-  if (known !== undefined) {
-    return known;
-  }
-  const created: Value[] = [];
-  valuesByChannel.set(channel, created);
-  return created;
 };

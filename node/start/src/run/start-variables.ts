@@ -1,4 +1,5 @@
 import { readFileSync } from "node:fs";
+import { BrokerVariable } from "@de-braighter/hexagon-nats";
 import { SignInVariable } from "@de-braighter/hexagon-security";
 import { DatabaseVariable } from "@de-braighter/hexagon-sql";
 
@@ -7,17 +8,22 @@ export type Environment = Readonly<Record<string, string | undefined>>;
 
 const START_VARIABLES: readonly string[] = [
   ...Object.values(DatabaseVariable),
+  ...Object.values(BrokerVariable),
   ...Object.values(SignInVariable),
 ];
 
 /** The variables whose value may lie in a file, which the variable with this ending names. */
-const SECRET_VARIABLES: readonly string[] = [DatabaseVariable.password, SignInVariable.secret];
+const SECRET_VARIABLES: readonly string[] = [
+  DatabaseVariable.password,
+  BrokerVariable.password,
+  SignInVariable.secret,
+];
 const FILE_ENDING = "_FILE";
 const FILE_VARIABLES: readonly string[] = SECRET_VARIABLES.map((name) => name + FILE_ENDING);
 
-const PREFIXES = ["DATABASE_", "SIGN_IN_"] as const;
+const PREFIXES = ["DATABASE_", "BROKER_", "SIGN_IN_"] as const;
 
-/** The variables of the database and of the sign-in alone, with the secrets that lie in files. */
+/** The variables of the database, of the broker and of the sign-in alone, with the secrets that lie in files. */
 export const startVariablesOf = (environment: Environment, problems: string[]): Environment => {
   const given = START_VARIABLES.flatMap((name) =>
     environment[name] === undefined ? [] : [[name, environment[name]] as const],

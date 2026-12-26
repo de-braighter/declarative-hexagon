@@ -1,0 +1,24 @@
+asyncapi: 3.0.0
+info: { title: Parcels, version: 1.0.0 }
+
+channels:
+  placed:
+    address: order.placed
+    # An article of one letter breaks the channel, although an order may have it.
+    messages:
+      placed: { payload: { type: object, required: [id, article], properties: { id: { type: string }, article: { type: string, minLength: 2 } } } }
+  packed:
+    address: parcel.packed
+    messages:
+      packed: { payload: { type: object, required: [id], properties: { id: { type: string } } } }
+  fetched:
+    address: parcel.fetched
+    messages:
+      fetched: { payload: { type: object, required: [id], properties: { id: { type: string } } } }
+
+operations:
+  sendPlaced: { action: send, channel: { $ref: "#/channels/placed" } }
+  receivePlaced: { action: receive, channel: { $ref: "#/channels/placed" } }
+  sendPacked: { action: send, channel: { $ref: "#/channels/packed" } }
+  receivePacked: { action: receive, channel: { $ref: "#/channels/packed" } }
+  receiveFetched: { action: receive, channel: { $ref: "#/channels/fetched" } }

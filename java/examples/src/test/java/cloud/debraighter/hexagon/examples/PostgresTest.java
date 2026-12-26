@@ -14,49 +14,91 @@ import org.junit.jupiter.api.condition.EnabledIfEnvironmentVariable;
 class PostgresTest {
   @Nested
   class Library extends LibraryDeclarativeTest {
+    private final String address = Postgres.schema();
+
     @Override
     String database(String name) {
-      return Postgres.schema();
+      return address;
+    }
+
+    @Override
+    int refused() {
+      return Postgres.setAside(address);
     }
   }
 
   @Nested
   class Desk extends DeskDeclarativeTest {
+    private final String address = Postgres.schema();
+
     @Override
     String database(String name) {
-      return Postgres.schema();
+      return address;
+    }
+
+    @Override
+    int refused() {
+      return Postgres.setAside(address);
     }
   }
 
   @Nested
   class Catalog extends CatalogDeclarativeTest {
+    private final String address = Postgres.schema();
+
     @Override
     String database(String name) {
-      return Postgres.schema();
+      return address;
+    }
+
+    @Override
+    int refused() {
+      return Postgres.setAside(address);
     }
   }
 
   @Nested
   class Sales extends SalesDeclarativeTest {
+    private final String address = Postgres.schema();
+
     @Override
     String database(String name) {
-      return Postgres.schema();
+      return address;
+    }
+
+    @Override
+    int refused() {
+      return Postgres.setAside(address);
     }
   }
 
   @Nested
   class Billing extends BillingDeclarativeTest {
+    private final String address = Postgres.schema();
+
     @Override
     String database(String name) {
-      return Postgres.schema();
+      return address;
+    }
+
+    @Override
+    int refused() {
+      return Postgres.setAside(address);
     }
   }
 
   @Nested
   class Warehouse extends WarehouseDeclarativeTest {
+    private final String address = Postgres.schema();
+
     @Override
     String database(String name) {
-      return Postgres.schema();
+      return address;
+    }
+
+    @Override
+    int refused() {
+      return Postgres.setAside(address);
     }
   }
 

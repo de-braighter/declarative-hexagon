@@ -1,0 +1,25 @@
+asyncapi: 3.0.0
+info: { title: Parcels with an old copy, version: 1.0.0 }
+
+channels:
+  placed:
+    address: order.placed
+    messages:
+      placed:
+        payload:
+          type: object
+          required: [id, article, weight]
+          properties:
+            id: { type: string, format: uuid }
+            article: { type: string }
+            weight: { type: number }
+            # Not required, so the sender may be without it.
+            note: { type: string }
+  packed:
+    address: parcel.packed
+    messages:
+      packed: { payload: { type: object, properties: { parcel: { type: string } } } }
+
+operations:
+  receivePlaced: { action: receive, channel: { $ref: "#/channels/placed" } }
+  sendPacked: { action: send, channel: { $ref: "#/channels/packed" } }

@@ -201,7 +201,7 @@ A small landscape, projected with the price list: one application keeps eight ki
 
 The contracts are not counted, because they are written either way: about 25 lines of OpenAPI for a simple resource. An AsyncAPI file that only points to the contract of another application is counted as declared. Tests of the contract are not counted, because a generator can produce them either way. What a generator for OpenAPI cannot know is what the weave file declares, which action is allowed in which state and which message belongs to which operation. In the library, 21 of the 53 tests come from there.
 
-The messages go through a broker inside the process. A real one, such as Kafka, would be one more adapter and is left out on both sides. The prices for messages rest on a small base, one message received and two sent, and are rougher than those for resources.
+The messages go through a broker inside the process. A real one is one more adapter, such as the one for [NATS](running.md#messages-between-applications), and is left out on both sides. The prices for messages rest on a small base, one message received and two sent, and are rougher than those for resources.
 
 ## What changes
 

@@ -51,6 +51,28 @@ describe("the command that starts nothing", () => {
   });
 });
 
+describe("the command that compares two applications", () => {
+  const APART = fileURLToPath(new URL("../../../conformance/messages/fixtures/apart", import.meta.url));
+  const ORDERS = join(APART, "orders/weave.yaml");
+  const PARCELS = join(APART, "parcels/weave.yaml");
+
+  it("names the messages they agree on", () => {
+    assert.deepEqual(run("--weave", ORDERS, "--fits", PARCELS), {
+      status: 0,
+      stdout: `${ORDERS} and ${PARCELS} agree on order.placed, parcel.packed\n`,
+      stderr: "",
+    });
+  });
+
+  it("ends with 1 where no message goes between them", () => {
+    assert.deepEqual(run("--weave", ORDERS, "--fits", TASKS), {
+      status: 1,
+      stdout: `neither ${ORDERS} nor ${TASKS} receives a message that the other sends\n`,
+      stderr: "",
+    });
+  });
+});
+
 describe("the command line of a task", () => {
   it("asks for one task, and takes no option of a start", () => {
     const both = run("--weave", TASKS, "--check", "--scenarios", "scenarios.yaml");

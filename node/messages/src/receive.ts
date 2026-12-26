@@ -9,8 +9,9 @@ import {
   textAt,
 } from "@de-braighter/hexagon-core";
 import { callOf, type IdCall, type ItemCall, type Part } from "@de-braighter/hexagon-flow";
-import type { Messaging } from "./broker.ts";
+import { DONE, type Messaging, type Receiver } from "./broker.ts";
 import { copyOf, onlyMembersOf, payloadCheckOf } from "./payload.ts";
+import { type Handling, receiveOnceOf } from "./receive-once.ts";
 
 /** The operations that a received message may call, by the word of the weave file. */
 const Received = { create: "create", update: "update", delete: "delete" } as const;
@@ -23,13 +24,25 @@ const Received = { create: "create", update: "update", delete: "delete" } as con
 export const receiveMessages = (resource: Resource, useCases: Part, messaging: Messaging): void => {
   for (const [address, operation] of resource.receive) {
     const check = payloadCheckOf(address, channelAt(messaging.channels, address), messaging.schemaCheckOf);
-    const call = callerOf(resource, useCases, operation);
-    messaging.broker.subscribe(address, async (payload) => {
-      check(payload);
-      await call(payload);
+    const receiver = `${resource.path} ${operation}`;
+    const handling = { receiver, check, call: callerOf(resource, useCases, operation) };
+    messaging.broker.subscribe({
+      name: [messaging.part, receiver, address].join(" ").trim(),
+      channel: address,
+      receive:
+        messaging.post === undefined ? receiveAtOnceOf(handling) : receiveOnceOf(handling, messaging.post),
     });
   }
 };
+
+/** A receiver whose items live in memory, and its messages with them: what it cannot handle, it throws. */
+const receiveAtOnceOf =
+  ({ check, call }: Handling): Receiver =>
+  async ({ payload }) => {
+    check(payload);
+    await call(payload);
+    return DONE;
+  };
 
 type Caller = (payload: JsonObject) => Promise<void>;
 

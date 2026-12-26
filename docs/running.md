@@ -68,14 +68,15 @@ Only variables of the environment. The command takes no argument but the folder.
 | `LISTEN` | `local` for this machine only, `all` for every address of it | `local`; `all` in the image |
 | `PUBLIC_ADDRESS` | Where people reach the application, without a path: `https://shop.example` | needed with `LISTEN=all` |
 | `DATABASE_URL`, `DATABASE_USER`, `DATABASE_PASSWORD` | The [database](store.md) | the data lives in memory; needed with `LISTEN=all` |
+| `BROKER_URL`, `BROKER_USER`, `BROKER_PASSWORD` | The [broker](#messages-between-applications) | messages stay in the application |
 | `SIGN_IN_ISSUER`, `SIGN_IN_CLIENT`, `SIGN_IN_SECRET`, `SIGN_IN_ROLES` | The provider of the [sign-in](sign-in.md) | nobody can sign in |
-| `STOP_SECONDS` | How long calls under way may take when it stops | 20 |
+| `STOP_SECONDS` | How long calls and messages under way may take when it stops | 20 |
 | `LOG_FORMAT` | `text`, or `json` for one object in each line | `text`; `json` in the image |
 
 - `PUBLIC_ADDRESS` takes the place of `SIGN_IN_ADDRESS`, which keeps working. The application answers to this name only, as it does today with a sign-in, so that no other web site can pass for it.
 - `DATABASE_URL=memory` says that the data may be lost, also with `LISTEN=all`.
-- A secret may lie in a file. `DATABASE_PASSWORD_FILE` and `SIGN_IN_SECRET_FILE` name it.
-- A variable that begins with `DATABASE_` or `SIGN_IN_` and is none of these is reported and not read. It is probably misspelled.
+- A secret may lie in a file. `DATABASE_PASSWORD_FILE`, `BROKER_PASSWORD_FILE` and `SIGN_IN_SECRET_FILE` name it.
+- A variable that begins with `DATABASE_`, `BROKER_` or `SIGN_IN_` and is none of these is reported and not read. It is probably misspelled.
 
 The application speaks http. The environment brings https, passes on the header `Host`, and limits the time and the number of connections.
 
@@ -85,15 +86,15 @@ The application speaks http. The environment brings https, passes on the header 
 | :--- | :--- |
 | Start | Checks the package and the environment, changes the data if a migration asks for it, and only then listens at `PORT` |
 | Ready | Answers calls |
-| `SIGTERM` | Says that it is no longer ready, takes no new call, ends those under way, closes the database and ends |
+| `SIGTERM` | Says that it is no longer ready, takes no new call and no new message, ends those under way, closes the database and ends |
 | `STOP_SECONDS` are over | Ends in any case. What was not finished has not been answered |
 
 | Exit code | Meaning | Does another try help? |
 | ---: | :--- | :--- |
 | 0 | It was stopped | |
-| 1 | It could not run, such as without its database, or with data that the package does not say how to change | Perhaps, and every reason stands in the log |
+| 1 | It could not run, such as without its database or its broker, or with data that the package does not say how to change | Perhaps, and every reason stands in the log |
 | 2 | The package or the variables are wrong | No, and every reason stands in the log |
-| 3 | Calls were cut off at the end of `STOP_SECONDS` | |
+| 3 | Calls or messages were cut off at the end of `STOP_SECONDS` | |
 
 ### How it is
 
@@ -114,11 +115,47 @@ Each event goes to the standard error. As `json`, it is one line with an object 
 
 | The application | Instances |
 | :--- | :--- |
-| Has PostgreSQL, and neither messages nor a sign-in | As many as you like |
-| Has messages or a sign-in | One, since the broker and the sessions live in the process |
+| Has PostgreSQL and no sign-in | As many as you like, also with [messages](#messages-between-applications) |
+| Has a sign-in | One, since the sessions live in the process |
 | Changes its data in a new version | All instances of the old version stop before the new one starts |
 
 The environment cannot see whether a new version changes the data. So it stops the old version first, unless it knows better.
+
+## Messages between applications
+
+Two applications that run apart talk through a broker, which `BROKER_URL` names. It is [NATS](https://nats.io) with JetStream, so that messages are kept: `nats://broker.example:4222`, or `tls://` where the connection is encrypted. Several servers of one cluster stand there with commas between them. Nothing changes in the files of an application: `receive` and `send` say what its messages do, wherever they come from.
+
+An application may rely on this:
+
+1. **A change and its message belong together.** The message is stored beside the item, in the same transaction, and goes to the broker from there. If the broker is away, calls still work, and the message goes out later.
+2. **A message has its effect once**, however often it arrives. The receiver notes its id in the transaction of the change, and forgets it after 30 days.
+3. **The order is kept** for the messages of one part of an application on one channel, also with several instances. Between two channels there is no order.
+4. **Another try, then aside.** A message that cannot be handled comes again after 1, 5, 15, 30 and 60 seconds and holds back the next ones of its channel. After the sixth try it is [set aside](store.md#messages-beside-the-items), and so is one that breaks its channel, at once.
+5. **Each message goes to one instance** of an application, and to every application that receives the channel.
+
+These rules hold inside of one application too, as long as its data lasts. Without a broker outside, its messages reach its own parts only. With data in memory, a message that cannot be handled is lost, and the log says so.
+
+The environment has these duties:
+
+- **It creates the streams**, since it decides how long and how often messages are kept. The start looks for a stream for each channel and ends with 1 if one is missing. `nats stream add shop --subjects "order.*,parcel.*"` is enough to try it.
+- **It allows the application** to publish on its channels, to receive from them, and to find streams and create consumers in JetStream. The name of a consumer begins with the name of the application in `package.yaml`.
+- **It keeps names apart.** Two applications of one name share their messages, as instances of one application do. So a test and a production environment have a broker or an account each.
+- **It removes the consumers** of an application or a receiver that is gone for good. Nothing tells the broker that it will not come back.
+
+A receiver that starts for the first time gets the messages from then on, and not those that the stream already holds. A message of an application that does not use this project is taken as well, if it is an object of JSON. The header `Nats-Msg-Id` should name its id.
+
+An application that receives a message often carries a copy of the sender's channel. Whether the copy still fits is a question for the build, before anything is shipped:
+
+```sh
+hexagon-start --weave orders/weave.yaml --fits parcels/weave.yaml   # Node.js
+Start --fits orders/weave.yaml parcels/weave.yaml                   # Java
+```
+
+It reads the files of both and compares every message that one sends and the other receives. What a receiver requires has to be carried, in the same type. The command ends with 1 if something does not fit, or if no message goes between the two. An application may also point to the contract of the sender instead of copying it, as the [desk](../example/desk/asyncapi.yaml) does.
+
+The address of a channel becomes a subject of NATS, so it consists of words with dots between them, without spaces, `*` and `>`. A message that a weave file [hides](../README.md) stays in the process and needs no stream.
+
+`BROKER_URL` needs a `DATABASE_URL` that keeps the data. The commands `hexagon-start` and `Start` do not read it: they are for trying one application.
 
 ## In Kubernetes
 
@@ -175,9 +212,9 @@ The cases of [`conformance/running/`](../conformance/running/README.md) hold wha
 | R9 | Writes one line for each event, as JSON when told to | yes | yes |
 | R10 | Has an image, built from the source | [yes](../java/Dockerfile) | [yes](../node/Dockerfile) |
 | R11 | Releases the image and its packages with a version | no | no |
+| R12 | Sends and receives messages through NATS | yes | yes |
 
 ## Limits
 
-- Messages between processes are not part of this page. The broker lives in the process, so an application that waits for messages of another one cannot get them yet.
 - Backups, https, and the limits for memory and processor are matters of the environment.
 - Hooks are code. An environment that runs applications of strangers has to separate them itself, since a container alone is not enough for that.

@@ -3,7 +3,7 @@ import { createInterface } from "node:readline";
 import type { Readable, Writable } from "node:stream";
 import { isObject, type Json, type JsonObject, memberOf } from "@de-braighter/hexagon-core";
 import { jsonOfText } from "@de-braighter/hexagon-flow";
-import type { Broker, Receiver } from "./broker.ts";
+import { type Broker, DONE, type Outcome, type Subscription } from "./broker.ts";
 import { lineOf, StdioWord } from "./stdio-lines.ts";
 
 /** The broker of a test that runs this build as a process: it names what the process receives, before it listens. */
@@ -30,7 +30,7 @@ export const stdioBrokerOf = (input: Readable, output: Writable): StdioBroker =>
   const write: Write = (members) => {
     output.write(`${lineOf(members)}\n`);
   };
-  const receivers: Receiver[] = [];
+  const subscriptions: Subscription[] = [];
   const publishing = publishingOf(write);
   const read = (line: string): void => {
     const message = messageOf(line);
@@ -38,7 +38,7 @@ export const stdioBrokerOf = (input: Readable, output: Writable): StdioBroker =>
     if (typeof answered === "number") {
       publishing.answer(answered);
     } else if (memberOf(message, StdioWord.deliver) !== undefined) {
-      void deliver(message, receivers, write);
+      void deliver(message, subscriptions, write);
     } else {
       process.stderr.write(
         `The broker of the test wrote a line that is no answer and no delivery: ${line}\n`,
@@ -46,10 +46,14 @@ export const stdioBrokerOf = (input: Readable, output: Writable): StdioBroker =>
     }
   };
   return {
-    publish: publishing.publish,
-    subscribe: (channel, receiver) => {
-      receivers.push(receiver);
-      write({ [StdioWord.subscribe]: channel });
+    isInProcess: () => true,
+    publish: async ({ channel, payload }): Promise<Outcome> => {
+      await publishing.publish(channel, payload);
+      return DONE;
+    },
+    subscribe: (subscription) => {
+      subscriptions.push(subscription);
+      write({ [StdioWord.subscribe]: subscription.channel });
     },
     open: () => {
       createInterface({ input }).on("line", read).on("close", publishing.close);
@@ -90,14 +94,18 @@ const publishingOf = (write: Write) => {
 };
 
 /** Hands a delivery to its receiver and answers it, with the problem the receiver met or with null. */
-const deliver = async (message: Json, receivers: readonly Receiver[], write: Write): Promise<void> => {
-  const subscription = memberOf(message, StdioWord.subscription);
+const deliver = async (
+  message: Json,
+  subscriptions: readonly Subscription[],
+  write: Write,
+): Promise<void> => {
+  const number = memberOf(message, StdioWord.subscription);
   const payload = memberOf(message, StdioWord.payload);
-  const receiver = typeof subscription === "number" ? receivers[subscription] : undefined;
+  const subscription = typeof number === "number" ? subscriptions[number] : undefined;
   const failure =
-    receiver === undefined
-      ? `This process has no subscription ${String(subscription)}`
-      : await failureOf(receiver, isObject(payload) ? payload : {});
+    subscription === undefined
+      ? `This process has no subscription ${String(number)}`
+      : await failureOf(subscription, isObject(payload) ? payload : {});
   write({
     [StdioWord.delivered]: memberOf(message, StdioWord.deliver) ?? null,
     [StdioWord.failure]: failure,
@@ -114,9 +122,9 @@ const messageOf = (line: string): Json => {
 };
 
 /** The words of the problem that the receiver met, or null if it handled the message. */
-const failureOf = async (receiver: Receiver, payload: JsonObject): Promise<string | null> => {
+const failureOf = async ({ channel, receive }: Subscription, payload: JsonObject): Promise<string | null> => {
   try {
-    await receiver(payload);
+    await receive({ id: crypto.randomUUID(), channel, payload, attempt: 1 });
     return null;
   } catch (problem) {
     return problem instanceof Error ? problem.message : String(problem);
