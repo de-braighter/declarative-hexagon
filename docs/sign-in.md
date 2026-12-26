@@ -11,7 +11,7 @@ Register the application at the provider as a confidential client for the author
 | Way back after the sign-in | `https://expenses.example/sign-in/callback` |
 | Way back after signing out | `https://expenses.example/ui/` |
 
-Then start it with these values in the environment. They belong to the place where the application runs, so none of them stands in its files. One that is missing stops the start.
+Then start it with these values in the environment. They belong to the place where the application runs, so none of them stands in its files. One that is missing stops the start, except the last, which nobody has to set.
 
 | Variable | Meaning |
 | :--- | :--- |
@@ -19,6 +19,7 @@ Then start it with these values in the environment. They belong to the place whe
 | `SIGN_IN_CLIENT`, `SIGN_IN_SECRET` | The name of the application at the provider, and what proves it |
 | `SIGN_IN_ROLES` | The claim of the ID token that holds the roles, such as `roles` or `realm_access.roles` |
 | `SIGN_IN_ADDRESS` | Where people reach the application, without a path: `https://expenses.example` |
+| `SIGN_IN_PROGRAMS` | The programs that may act [in their own name](agents.md#in-its-own-name), each with its roles: `approval-robot=LEAD`. Without it, none may |
 
 ```sh
 Start example/expenses/weave.yaml

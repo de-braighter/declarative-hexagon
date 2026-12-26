@@ -1055,6 +1055,90 @@
     "signOut" : "204 {issuer}/logout?client_id=expenses&post_logout_redirect_uri=http%3A%2F%2Flocalhost%3A{port}%2Fui%2F",
     "failure" : ""
   },
+  "id-token-header-enc" : {
+    "start" : "started",
+    "leave" : "303 {issuer}/authorize?response_type=code&client_id=expenses&redirect_uri=http%3A%2F%2Flocalhost%3A{port}%2Fsign-in%2Fcallback&scope=openid+profile&state={random}&nonce={random}&code_challenge={random}&code_challenge_method=S256",
+    "back" : "502 ",
+    "failure" : "A sign-in has failed: ParseException"
+  },
+  "id-token-header-enc-null" : {
+    "start" : "started",
+    "leave" : "303 {issuer}/authorize?response_type=code&client_id=expenses&redirect_uri=http%3A%2F%2Flocalhost%3A{port}%2Fsign-in%2Fcallback&scope=openid+profile&state={random}&nonce={random}&code_challenge={random}&code_challenge_method=S256",
+    "back" : "502 ",
+    "failure" : "A sign-in has failed: ParseException"
+  },
+  "id-token-header-jwk" : {
+    "start" : "started",
+    "leave" : "303 {issuer}/authorize?response_type=code&client_id=expenses&redirect_uri=http%3A%2F%2Flocalhost%3A{port}%2Fsign-in%2Fcallback&scope=openid+profile&state={random}&nonce={random}&code_challenge={random}&code_challenge_method=S256",
+    "back" : "502 ",
+    "failure" : "A sign-in has failed: ParseException"
+  },
+  "id-token-header-x5c" : {
+    "start" : "started",
+    "leave" : "303 {issuer}/authorize?response_type=code&client_id=expenses&redirect_uri=http%3A%2F%2Flocalhost%3A{port}%2Fsign-in%2Fcallback&scope=openid+profile&state={random}&nonce={random}&code_challenge={random}&code_challenge_method=S256",
+    "back" : "502 ",
+    "failure" : "A sign-in has failed: ParseException"
+  },
+  "id-token-header-jku" : {
+    "start" : "started",
+    "leave" : "303 {issuer}/authorize?response_type=code&client_id=expenses&redirect_uri=http%3A%2F%2Flocalhost%3A{port}%2Fsign-in%2Fcallback&scope=openid+profile&state={random}&nonce={random}&code_challenge={random}&code_challenge_method=S256",
+    "back" : "502 ",
+    "failure" : "A sign-in has failed: ParseException"
+  },
+  "id-token-header-x5u" : {
+    "start" : "started",
+    "leave" : "303 {issuer}/authorize?response_type=code&client_id=expenses&redirect_uri=http%3A%2F%2Flocalhost%3A{port}%2Fsign-in%2Fcallback&scope=openid+profile&state={random}&nonce={random}&code_challenge={random}&code_challenge_method=S256",
+    "back" : "502 ",
+    "failure" : "A sign-in has failed: ParseException"
+  },
+  "id-token-header-crit-empty" : {
+    "start" : "started",
+    "leave" : "303 {issuer}/authorize?response_type=code&client_id=expenses&redirect_uri=http%3A%2F%2Flocalhost%3A{port}%2Fsign-in%2Fcallback&scope=openid+profile&state={random}&nonce={random}&code_challenge={random}&code_challenge_method=S256",
+    "back" : "502 ",
+    "failure" : "A sign-in has failed: ParseException"
+  },
+  "id-token-header-crit-null" : {
+    "start" : "started",
+    "leave" : "303 {issuer}/authorize?response_type=code&client_id=expenses&redirect_uri=http%3A%2F%2Flocalhost%3A{port}%2Fsign-in%2Fcallback&scope=openid+profile&state={random}&nonce={random}&code_challenge={random}&code_challenge_method=S256",
+    "back" : "502 ",
+    "failure" : "A sign-in has failed: ParseException"
+  },
+  "id-token-header-b64-true" : {
+    "start" : "started",
+    "leave" : "303 {issuer}/authorize?response_type=code&client_id=expenses&redirect_uri=http%3A%2F%2Flocalhost%3A{port}%2Fsign-in%2Fcallback&scope=openid+profile&state={random}&nonce={random}&code_challenge={random}&code_challenge_method=S256",
+    "back" : "502 ",
+    "failure" : "A sign-in has failed: ParseException"
+  },
+  "id-token-spelling-standard" : {
+    "start" : "started",
+    "leave" : "303 {issuer}/authorize?response_type=code&client_id=expenses&redirect_uri=http%3A%2F%2Flocalhost%3A{port}%2Fsign-in%2Fcallback&scope=openid+profile&state={random}&nonce={random}&code_challenge={random}&code_challenge_method=S256",
+    "back" : "502 ",
+    "failure" : "A sign-in has failed: ParseException"
+  },
+  "id-token-spelling-signature-standard" : {
+    "start" : "started",
+    "leave" : "303 {issuer}/authorize?response_type=code&client_id=expenses&redirect_uri=http%3A%2F%2Flocalhost%3A{port}%2Fsign-in%2Fcallback&scope=openid+profile&state={random}&nonce={random}&code_challenge={random}&code_challenge_method=S256",
+    "back" : "502 ",
+    "failure" : "A sign-in has failed: ParseException"
+  },
+  "id-token-spelling-stray" : {
+    "start" : "started",
+    "leave" : "303 {issuer}/authorize?response_type=code&client_id=expenses&redirect_uri=http%3A%2F%2Flocalhost%3A{port}%2Fsign-in%2Fcallback&scope=openid+profile&state={random}&nonce={random}&code_challenge={random}&code_challenge_method=S256",
+    "back" : "502 ",
+    "failure" : "A sign-in has failed: ParseException"
+  },
+  "id-token-spelling-pairs" : {
+    "start" : "started",
+    "leave" : "303 {issuer}/authorize?response_type=code&client_id=expenses&redirect_uri=http%3A%2F%2Flocalhost%3A{port}%2Fsign-in%2Fcallback&scope=openid+profile&state={random}&nonce={random}&code_challenge={random}&code_challenge_method=S256",
+    "back" : "502 ",
+    "failure" : "A sign-in has failed: ParseException"
+  },
+  "id-token-audience-null-inside" : {
+    "start" : "started",
+    "leave" : "303 {issuer}/authorize?response_type=code&client_id=expenses&redirect_uri=http%3A%2F%2Flocalhost%3A{port}%2Fsign-in%2Fcallback&scope=openid+profile&state={random}&nonce={random}&code_challenge={random}&code_challenge_method=S256",
+    "back" : "502 ",
+    "failure" : "A sign-in has failed: ParseException"
+  },
   "agent-works" : {
     "start" : "started",
     "agent" : "200 - expenses_list,expenses_create,expenses_read,expenses_update,expenses_delete,policies_list,policies_read",
@@ -1380,6 +1464,116 @@
     "agent" : "200 - expenses_list,expenses_read,expenses_delete,expenses_approve,policies_list,policies_create,policies_read",
     "failure" : ""
   },
+  "agent-program-admitted" : {
+    "start" : "started",
+    "agent" : "200 - expenses_list,expenses_read,expenses_delete,expenses_approve,policies_list,policies_create,policies_read",
+    "failure" : ""
+  },
+  "agent-program-named-twice" : {
+    "start" : "started",
+    "agent" : "200 - expenses_list,expenses_read,expenses_delete,expenses_approve,policies_list,policies_create,policies_read",
+    "failure" : ""
+  },
+  "agent-program-named-null" : {
+    "start" : "started",
+    "agent" : "200 - expenses_list,expenses_read,expenses_delete,expenses_approve,policies_list,policies_create,policies_read",
+    "failure" : ""
+  },
+  "agent-program-as-auth0" : {
+    "start" : "started",
+    "agent" : "200 - expenses_list,expenses_read,expenses_delete,expenses_approve,policies_list,policies_create,policies_read",
+    "failure" : ""
+  },
+  "agent-program-as-entra" : {
+    "start" : "started",
+    "agent" : "200 - expenses_list,expenses_read,expenses_delete,expenses_approve,policies_list,policies_create,policies_read",
+    "failure" : ""
+  },
+  "agent-program-other-role-in-token" : {
+    "start" : "started",
+    "agent" : "200 - expenses_list,expenses_create,expenses_read,expenses_update,expenses_delete,policies_list,policies_read",
+    "failure" : ""
+  },
+  "agent-program-not-admitted" : {
+    "start" : "started",
+    "agent" : "401 Bearer error=\"invalid_token\", resource_metadata=\"{application}/.well-known/oauth-protected-resource/mcp\" This access token does not count here",
+    "failure" : ""
+  },
+  "agent-program-other-case" : {
+    "start" : "started",
+    "agent" : "401 Bearer error=\"invalid_token\", resource_metadata=\"{application}/.well-known/oauth-protected-resource/mcp\" This access token does not count here",
+    "failure" : ""
+  },
+  "agent-program-with-space" : {
+    "start" : "started",
+    "agent" : "401 Bearer error=\"invalid_token\", resource_metadata=\"{application}/.well-known/oauth-protected-resource/mcp\" This access token does not count here",
+    "failure" : ""
+  },
+  "agent-program-two-names" : {
+    "start" : "started",
+    "agent" : "401 Bearer error=\"invalid_token\", resource_metadata=\"{application}/.well-known/oauth-protected-resource/mcp\" This access token does not count here",
+    "failure" : ""
+  },
+  "agent-program-no-name" : {
+    "start" : "started",
+    "agent" : "401 Bearer error=\"invalid_token\", resource_metadata=\"{application}/.well-known/oauth-protected-resource/mcp\" This access token does not count here",
+    "failure" : ""
+  },
+  "agent-program-name-list" : {
+    "start" : "started",
+    "agent" : "401 Bearer error=\"invalid_token\", resource_metadata=\"{application}/.well-known/oauth-protected-resource/mcp\" This access token does not count here",
+    "failure" : ""
+  },
+  "agent-program-name-number" : {
+    "start" : "started",
+    "agent" : "401 Bearer error=\"invalid_token\", resource_metadata=\"{application}/.well-known/oauth-protected-resource/mcp\" This access token does not count here",
+    "failure" : ""
+  },
+  "agent-program-subject-is-name" : {
+    "start" : "started",
+    "agent" : "200 - expenses_list,expenses_read,expenses_delete,expenses_approve,policies_list,policies_create,policies_read",
+    "failure" : ""
+  },
+  "agent-program-account-of-another" : {
+    "start" : "started",
+    "agent" : "401 Bearer error=\"invalid_token\", resource_metadata=\"{application}/.well-known/oauth-protected-resource/mcp\" This access token does not count here",
+    "failure" : ""
+  },
+  "agent-program-without-a-sign" : {
+    "start" : "started",
+    "agent" : "200 - expenses_list,expenses_create,expenses_read,expenses_update,expenses_delete,policies_list,policies_read",
+    "failure" : ""
+  },
+  "agent-program-subject-none" : {
+    "start" : "started",
+    "agent" : "401 Bearer error=\"invalid_token\", resource_metadata=\"{application}/.well-known/oauth-protected-resource/mcp\" This access token does not count here",
+    "failure" : ""
+  },
+  "agent-program-subject-blank" : {
+    "start" : "started",
+    "agent" : "401 Bearer error=\"invalid_token\", resource_metadata=\"{application}/.well-known/oauth-protected-resource/mcp\" This access token does not count here",
+    "failure" : ""
+  },
+  "agent-program-audience-client" : {
+    "start" : "started",
+    "agent" : "401 Bearer error=\"invalid_token\", resource_metadata=\"{application}/.well-known/oauth-protected-resource/mcp\" This access token does not count here",
+    "failure" : ""
+  },
+  "agent-program-past" : {
+    "start" : "started",
+    "agent" : "401 Bearer error=\"invalid_token\", resource_metadata=\"{application}/.well-known/oauth-protected-resource/mcp\" This access token does not count here",
+    "failure" : ""
+  },
+  "agent-program-id-token" : {
+    "start" : "started",
+    "agent" : "401 Bearer error=\"invalid_token\", resource_metadata=\"{application}/.well-known/oauth-protected-resource/mcp\" This access token does not count here",
+    "failure" : ""
+  },
+  "agent-program-a-person" : {
+    "start" : "started",
+    "agent" : "200 - expenses_list,expenses_create,expenses_read,expenses_update,expenses_delete,policies_list,policies_read",
+    "failure" : ""
+  },
   "agent-key-unknown" : {
     "start" : "started",
     "agent" : "401 Bearer error=\"invalid_token\", resource_metadata=\"{application}/.well-known/oauth-protected-resource/mcp\" This access token does not count here",
@@ -1539,89 +1733,5 @@
     "start" : "started",
     "agent" : "200 - expenses_list,expenses_create,expenses_read,expenses_update,expenses_delete,policies_list,policies_read",
     "failure" : ""
-  },
-  "id-token-header-enc" : {
-    "start" : "started",
-    "leave" : "303 {issuer}/authorize?response_type=code&client_id=expenses&redirect_uri=http%3A%2F%2Flocalhost%3A{port}%2Fsign-in%2Fcallback&scope=openid+profile&state={random}&nonce={random}&code_challenge={random}&code_challenge_method=S256",
-    "back" : "502 ",
-    "failure" : "A sign-in has failed: ParseException"
-  },
-  "id-token-header-enc-null" : {
-    "start" : "started",
-    "leave" : "303 {issuer}/authorize?response_type=code&client_id=expenses&redirect_uri=http%3A%2F%2Flocalhost%3A{port}%2Fsign-in%2Fcallback&scope=openid+profile&state={random}&nonce={random}&code_challenge={random}&code_challenge_method=S256",
-    "back" : "502 ",
-    "failure" : "A sign-in has failed: ParseException"
-  },
-  "id-token-header-jwk" : {
-    "start" : "started",
-    "leave" : "303 {issuer}/authorize?response_type=code&client_id=expenses&redirect_uri=http%3A%2F%2Flocalhost%3A{port}%2Fsign-in%2Fcallback&scope=openid+profile&state={random}&nonce={random}&code_challenge={random}&code_challenge_method=S256",
-    "back" : "502 ",
-    "failure" : "A sign-in has failed: ParseException"
-  },
-  "id-token-header-x5c" : {
-    "start" : "started",
-    "leave" : "303 {issuer}/authorize?response_type=code&client_id=expenses&redirect_uri=http%3A%2F%2Flocalhost%3A{port}%2Fsign-in%2Fcallback&scope=openid+profile&state={random}&nonce={random}&code_challenge={random}&code_challenge_method=S256",
-    "back" : "502 ",
-    "failure" : "A sign-in has failed: ParseException"
-  },
-  "id-token-header-jku" : {
-    "start" : "started",
-    "leave" : "303 {issuer}/authorize?response_type=code&client_id=expenses&redirect_uri=http%3A%2F%2Flocalhost%3A{port}%2Fsign-in%2Fcallback&scope=openid+profile&state={random}&nonce={random}&code_challenge={random}&code_challenge_method=S256",
-    "back" : "502 ",
-    "failure" : "A sign-in has failed: ParseException"
-  },
-  "id-token-header-x5u" : {
-    "start" : "started",
-    "leave" : "303 {issuer}/authorize?response_type=code&client_id=expenses&redirect_uri=http%3A%2F%2Flocalhost%3A{port}%2Fsign-in%2Fcallback&scope=openid+profile&state={random}&nonce={random}&code_challenge={random}&code_challenge_method=S256",
-    "back" : "502 ",
-    "failure" : "A sign-in has failed: ParseException"
-  },
-  "id-token-header-crit-empty" : {
-    "start" : "started",
-    "leave" : "303 {issuer}/authorize?response_type=code&client_id=expenses&redirect_uri=http%3A%2F%2Flocalhost%3A{port}%2Fsign-in%2Fcallback&scope=openid+profile&state={random}&nonce={random}&code_challenge={random}&code_challenge_method=S256",
-    "back" : "502 ",
-    "failure" : "A sign-in has failed: ParseException"
-  },
-  "id-token-header-crit-null" : {
-    "start" : "started",
-    "leave" : "303 {issuer}/authorize?response_type=code&client_id=expenses&redirect_uri=http%3A%2F%2Flocalhost%3A{port}%2Fsign-in%2Fcallback&scope=openid+profile&state={random}&nonce={random}&code_challenge={random}&code_challenge_method=S256",
-    "back" : "502 ",
-    "failure" : "A sign-in has failed: ParseException"
-  },
-  "id-token-header-b64-true" : {
-    "start" : "started",
-    "leave" : "303 {issuer}/authorize?response_type=code&client_id=expenses&redirect_uri=http%3A%2F%2Flocalhost%3A{port}%2Fsign-in%2Fcallback&scope=openid+profile&state={random}&nonce={random}&code_challenge={random}&code_challenge_method=S256",
-    "back" : "502 ",
-    "failure" : "A sign-in has failed: ParseException"
-  },
-  "id-token-spelling-standard" : {
-    "start" : "started",
-    "leave" : "303 {issuer}/authorize?response_type=code&client_id=expenses&redirect_uri=http%3A%2F%2Flocalhost%3A{port}%2Fsign-in%2Fcallback&scope=openid+profile&state={random}&nonce={random}&code_challenge={random}&code_challenge_method=S256",
-    "back" : "502 ",
-    "failure" : "A sign-in has failed: ParseException"
-  },
-  "id-token-spelling-signature-standard" : {
-    "start" : "started",
-    "leave" : "303 {issuer}/authorize?response_type=code&client_id=expenses&redirect_uri=http%3A%2F%2Flocalhost%3A{port}%2Fsign-in%2Fcallback&scope=openid+profile&state={random}&nonce={random}&code_challenge={random}&code_challenge_method=S256",
-    "back" : "502 ",
-    "failure" : "A sign-in has failed: ParseException"
-  },
-  "id-token-spelling-stray" : {
-    "start" : "started",
-    "leave" : "303 {issuer}/authorize?response_type=code&client_id=expenses&redirect_uri=http%3A%2F%2Flocalhost%3A{port}%2Fsign-in%2Fcallback&scope=openid+profile&state={random}&nonce={random}&code_challenge={random}&code_challenge_method=S256",
-    "back" : "502 ",
-    "failure" : "A sign-in has failed: ParseException"
-  },
-  "id-token-spelling-pairs" : {
-    "start" : "started",
-    "leave" : "303 {issuer}/authorize?response_type=code&client_id=expenses&redirect_uri=http%3A%2F%2Flocalhost%3A{port}%2Fsign-in%2Fcallback&scope=openid+profile&state={random}&nonce={random}&code_challenge={random}&code_challenge_method=S256",
-    "back" : "502 ",
-    "failure" : "A sign-in has failed: ParseException"
-  },
-  "id-token-audience-null-inside" : {
-    "start" : "started",
-    "leave" : "303 {issuer}/authorize?response_type=code&client_id=expenses&redirect_uri=http%3A%2F%2Flocalhost%3A{port}%2Fsign-in%2Fcallback&scope=openid+profile&state={random}&nonce={random}&code_challenge={random}&code_challenge_method=S256",
-    "back" : "502 ",
-    "failure" : "A sign-in has failed: ParseException"
   }
 }

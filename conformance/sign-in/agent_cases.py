@@ -25,6 +25,14 @@ def header(name, **changes):
     return token(name, header=changes)
 
 
+def program(label, **changes):
+    """A token that a program got for itself, as Keycloak writes one, for a program that the application admits."""
+    named = changes.get('azp', 'approval-robot')
+    account = 'service-account-' + (named if isinstance(named, str) else 'approval-robot').lower()
+    return claims('program-' + label, **{**{'sub': 'a0b1', 'name': None, 'realm_access': None, 'azp': 'approval-robot',
+        'preferred_username': account}, **changes})
+
+
 def said(name, authorization):
     return {'name': 'agent-' + name, 'accessToken': {}, 'authorization': authorization}
 
@@ -61,6 +69,20 @@ def cases():
         claims('grant-underscore', gty='client_credentials'), claims('grant-list', gty=['client_credentials']),
         claims('service-account', preferred_username='service-account-robot'),
         claims('no-roles', realm_access=None), claims('lead', realm_access={'roles': ['LEAD']})]
+    made += [program('admitted'), program('named-twice', client_id='approval-robot'),
+        program('named-null', client_id=NULL), program('as-auth0', sub='approval-robot@clients',
+            gty='client-credentials', preferred_username=None),
+        program('as-entra', sub='a0b1', oid='a0b1', idtyp='app', azp=None, appid='approval-robot', preferred_username=None),
+        program('other-role-in-token', azp='importer', realm_access={'roles': ['LEAD']}),
+        program('not-admitted', azp='robot'), program('other-case', azp='Approval-Robot'),
+        program('with-space', azp='approval-robot '), program('two-names', client_id='importer'),
+        program('no-name', azp=None), program('name-list', azp=['approval-robot']),
+        program('name-number', azp=5, idtyp='app'), program('subject-is-name', sub='approval-robot', preferred_username=None),
+        program('account-of-another', preferred_username='service-account-sam', realm_access={'roles': ['STAFF']}),
+        program('without-a-sign', preferred_username=None, realm_access={'roles': ['STAFF']}),
+        program('subject-none', sub=None), program('subject-blank', sub=' '),
+        program('audience-client', aud='expenses'), program('past', exp='{now-90}'), program('id-token', nonce='x'),
+        program('a-person', name='Sam Staff', preferred_username='sam', realm_access={'roles': ['STAFF']})]
     made += [token('key-unknown', key='unknown'), token('key-short', key='short'), token('key-none', key='none'),
         token('key-ec', key='published-ec', header={'alg': 'ES256'}), token('alg-hs256', header={'alg': 'HS256'}),
         token('alg-none', header={'alg': 'none'}, key='none'), token('crit', header={'crit': ['exp']}),
