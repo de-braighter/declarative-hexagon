@@ -5,6 +5,12 @@ name: Release
 on:
   release:
     types: [published]
+  # Publishes the images of a release again, such as after a failure, with this workflow as it is on main now.
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: The tag of the release, such as v0.1.0
+        required: true
 
 permissions:
   contents: read
@@ -14,7 +20,7 @@ concurrency:
   cancel-in-progress: false
 
 env:
-  TAG: ${{ github.event.release.tag_name }}
+  TAG: ${{ inputs.tag || github.event.release.tag_name }}
 
 jobs:
   version:
@@ -25,6 +31,8 @@ jobs:
       short: ${{ steps.names.outputs.short }}
     steps:
       - uses: actions/checkout@v7
+        with:
+          ref: ${{ env.TAG }}
       - uses: actions/setup-node@v6
         with:
           node-version: 24
@@ -43,6 +51,7 @@ jobs:
       contents: read
       packages: write
     strategy:
+      fail-fast: false
       matrix:
         build: [node, java]
     env:
@@ -51,6 +60,8 @@ jobs:
       SHORT: ${{ needs.version.outputs.short }}
     steps:
       - uses: actions/checkout@v7
+        with:
+          ref: ${{ env.TAG }}
       - uses: actions/setup-node@v6
         with:
           node-version: 24
@@ -62,12 +73,12 @@ jobs:
         run: |
           docker build --file "${{ matrix.build }}/Dockerfile" \
             --label "org.opencontainers.image.source=https://github.com/${{ github.repository }}" \
-            --label "org.opencontainers.image.revision=${{ github.sha }}" \
+            --label "org.opencontainers.image.revision=$(git rev-parse HEAD)" \
             --label "org.opencontainers.image.version=$FULL" \
             --label "org.opencontainers.image.licenses=Apache-2.0" \
             --tag "$IMAGE:$FULL" --tag "$IMAGE:$SHORT" .
       - name: Run a package in the image
-        run: HEXAGON_${BUILD^^}_IMAGE="$IMAGE:$FULL" node --test start/test/run/image.test.ts
+        run: env "HEXAGON_${BUILD^^}_IMAGE=$IMAGE:$FULL" node --test start/test/run/image.test.ts
         working-directory: node
         env:
           BUILD: ${{ matrix.build }}
@@ -80,12 +91,16 @@ jobs:
           TOKEN: ${{ secrets.GITHUB_TOKEN }}
 
   # Hands the packages to npm, where a maintainer approves them with a second factor. Nobody can install them before.
+  # A run by hand is for the images, so it leaves them out.
   packages:
     needs: version
+    if: github.event_name == 'release'
     runs-on: ubuntu-latest
     timeout-minutes: 15
     steps:
       - uses: actions/checkout@v7
+        with:
+          ref: ${{ env.TAG }}
       - uses: actions/setup-node@v6
         with:
           node-version: 24
