@@ -101,7 +101,13 @@ public final class Documents {
     DefinitionCheck.check(definition, shape, theme, images);
   }
 
-  /** Judges a definition without data, as far as that goes: its keys, its theme, its page, the core and its paths in the shape. */
+  /**
+   * Judges a definition without data, as far as that goes: its keys, its theme, its page, the core and its paths in the
+   * shape. It needs no data, so a definition can be judged when it is stored or when an application starts.
+   *
+   * @param theme the parsed theme file, or null to take the definition's own `theme`
+   * @throws IllegalArgumentException with the place in the definition
+   */
   static void judge(Object definition, Object theme, Shape shape) {
     Opened opened = opened(definition, theme, shape);
     at("page", () -> page(opened.base(), opened.own()));
@@ -133,22 +139,6 @@ public final class Documents {
     base.forEach((key, value) -> { if (!LAYOUT.contains(key)) look.put(key, value); });
     Definitions.read(own, base, shape);
     return new Opened(own, base, look);
-  }
-
-  /**
-   * Refuses a definition that computes a value, or that reads a path which the shape of its data does not hold.
-   * It needs no data, so a definition can be judged when it is stored or when an application starts.
-   *
-   * @param shape what the data of the document holds, or null to judge the computation alone
-   * @throws IllegalArgumentException with the place in the definition
-   */
-  static void check(Object written, Shape shape) {
-    Values.refuseTooDeep(written, "definition");
-    Object definition = Values.ordered(written);
-    if (!(definition instanceof Map<?, ?> given)) throw new IllegalArgumentException("a document needs title and body");
-    Map<String, Object> own = Values.object(given);
-    only(own, concat(List.of("title", "theme", "data", "body"), LAYOUT), "document");
-    Definitions.read(own, own.get("theme") instanceof Map<?, ?> theme ? Values.object(theme) : Map.of(), shape);
   }
 
   private static Map<String, Object> defaultTheme() {

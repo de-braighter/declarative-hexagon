@@ -67,6 +67,7 @@ export const resourceOf = (reading: ResourceReading, rules: Rules): Resource => 
     versioning: entry.versioning,
     accesses: entry.accesses,
     words: entry.words,
+    documentTypes: entry.documentTypes,
     parts,
     table,
     columns,

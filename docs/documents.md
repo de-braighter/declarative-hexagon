@@ -1,7 +1,7 @@
 # Documents
 
 The module [`documents`](../java/documents) builds the model of a document from a definition and an item: an invoice, a confirmation, a list.
-It belongs to [documents from the contract](https://github.com/de-braighter/declarative-hexagon/issues/34). The weave file names the documents of the resources, as shown below. No file is written yet.
+It belongs to [documents from the contract](https://github.com/de-braighter/declarative-hexagon/issues/34). The weave file names the documents of the resources, as shown below. A caller of REST may read an item as a page of HTML; no file of Word, Excel or PDF is answered yet.
 
 ```java
 Map<String, Object> model = Documents.model(definition, item, theme, images);
@@ -66,8 +66,43 @@ A comparison needs a value, so `if: total > 100` is refused where the contract d
 Where the contract says nothing certain, such as an object without properties or a `oneOf`, every path below it is taken. The start then builds no document on trial, since no item that it could make stands for the real ones.
 A trial is no proof: it finds what an item of the contract's shape shows, not what every value does, such as a text under `date` that is no day.
 
-The registry needs the aspect: `new DeclaredDocuments().aspect()`. [`Start`](../java/start/src/main/java/cloud/debraighter/hexagon/start/Start.java) adds it.
+Both builds check the file alike, word for word: [`declared-cases.json`](../conformance/documents/declared-cases.json) holds the contracts and files they are judged by.
+
+In Java, the registry needs the aspect: `new DeclaredDocuments().aspect()`. [`Start`](../java/start/src/main/java/cloud/debraighter/hexagon/start/Start.java) adds it, and so does the Spring starter where the module `hexagon-documents` is on the class path.
+In Node.js, `node/start` reads the file; there is nothing to add.
 `DeclaredDocuments.model(path, item)` answers the model of an item. The example [invoices](../example/invoices) shows both, and [`DocumentsTest`](../java/examples/src/test/java/cloud/debraighter/hexagon/examples/DocumentsTest.java) runs it.
+
+## A document over REST
+
+A contract says that an item may be read as a document: it declares a second media type for the answer 200 of the operation that reads one item.
+
+```yaml
+/invoices/{id}:
+  get:
+    responses:
+      "200":
+        description: OK
+        content:
+          application/json: { schema: { $ref: "#/components/schemas/Invoice" } }
+          text/html: { schema: { type: string } }
+          application/vnd.openxmlformats-officedocument.wordprocessingml.document: {}
+          application/vnd.openxmlformats-officedocument.spreadsheetml.sheet: {}
+```
+
+```sh
+curl -H 'Accept: text/html' http://localhost:8080/invoices/1
+```
+
+- The header `Accept` chooses the form, as RFC 9110 weighs its ranges. JSON stays the answer to a caller who names nothing, who weighs both alike, or who asks for a form that is not there.
+  A browser asks for `text/html` first, so the address of an invoice shows its page.
+- It is the same operation: the same person may call it, the same hooks run, and an item that is not there is the same 404. A refusal is always answered as JSON.
+- An answer says `Vary: Accept`, so that a cache keeps both forms apart. A document has no `ETag`, since the tag names the item as JSON.
+- The page runs no script and sends no form: its `Content-Security-Policy` forbids both, and a text of the item is escaped.
+- Both builds write a page of HTML, a file of Word (`application/vnd.openxmlformats-officedocument.wordprocessingml.document`) and a file of Excel (`application/vnd.openxmlformats-officedocument.spreadsheetml.sheet`). Another media type beside a document is a mistake of the start, so a contract never promises a form that no caller gets.
+  Without an entry in the file of documents, a media type of the contract changes nothing, as before.
+- A file of Word or Excel is an attachment, named by the title of its document. Its header `Content-Disposition` holds the title as RFC 8187 encodes it, without the signs that a system refuses in a name.
+- A PDF comes from the page: a browser prints it as one, by the size and the margins of the document.
+- An item that its document cannot show, such as a text under `date` that is no day, is an error of the server.
 
 ## One form, shared
 
@@ -82,7 +117,7 @@ The cases lie there once. [`node/documents`](../node/documents) writes them and 
 ## In Node.js
 
 [`node/documents`](../node/documents) is the same builder in TypeScript, without a dependency at run time, so a page can build a model too.
-It reads no weave file yet: a host hands it the definition and the shape of the data.
+`node/start` hands it the documents of a weave file with the shape that the contract gives. Any other host hands it the definition and the shape of the data:
 
 ```ts
 import { build, check, Expressions, jsonOf, readShape } from "@de-braighter/hexagon-documents";
@@ -110,12 +145,14 @@ A value that holds one part many times, or itself, is walked once for its depth,
 The start of a Java application still judges against the contract, whose shape names no value that may be none. There the trial with the required properties alone finds a comparison of such a value, and not the reading before it.
 The builder for Node.js also knows the definitions that compute, which portloom's own runtime took. A host of this project builds with the core.
 
-[`node/documents-office`](../node/documents-office) turns the model into a file of Word or of Excel, with `renderDocx` and `renderXlsx`. No route answers such a file yet.
+[`node/documents-office`](../node/documents-office) turns the model into a file of Word or of Excel, with `renderDocx` and `renderXlsx`, by the libraries `docx` and `exceljs`. The start loads them for the first such document alone.
+The build in Java writes the same files with `WordFile.of(model)` and `ExcelFile.of(model)`, without a dependency. [`office-cases.json`](../conformance/documents/office-cases.json) holds a digest of each part that a reader sees, such as the text, the styles, the bands and the pictures, and both builds must reach it.
+The parts that no reader sees, such as the order inside the archive, may differ, so the bytes of the two builds are not equal.
 [`node/documents-html`](../node/documents-html) turns it into a static page of HTML, with `renderHtml`: one text without a script, a dependency or an address outside itself.
 The build in Java writes the same page, sign for sign, with `HtmlPage.of(model)`, for every model of the form of `schema/document-model.schema.json`, and has no dependency for it either.
 A model that has not that form is refused by both, in words of their own.
 The page of each shared case lies in `conformance/documents/html-cases.json`, and `html-model-cases.json` holds the page or the refusal of models made by hand; both builds read both files.
-No route of HTTP serves the page yet.
+Both serve it over REST, as above.
 
 ## A document computes nothing
 
@@ -127,9 +164,11 @@ An amount of the format `money` is shown with two decimals, rounded half up from
 
 ## Limits
 
-- The Spring starter registers no documents yet, so a Spring application whose weave file names documents is refused at its start.
-- No file is written yet and no route answers a document: the application holds the model, and a renderer is the next step of the issue above.
-- The standard store holds texts, numbers and truth values only, so a resource of it has no list for a table. The check reads lists of a contract all the same, for a resource that another driven adapter holds.
+- REST answers no PDF. A person prints the page as one; a program that needs a PDF has to convert a page or a file itself.
+- A header or a footer of Excel holds at most 255 signs, and a cell 32,767. Excel prints no picture in a band. An item that is longer is an error of the server for the file of Excel, and is shown by the page and the file of Word.
+- A picture higher than 225,457 pixels fits no file of Word.
+- A document has no image and no theme of its own file yet: the weave file names none.
+- Only one item has a document. A list of a resource is answered as JSON.
 - A number and a day are written from one table, [`schema/document-locales.json`](../schema/document-locales.json), which every implementation reads. No text follows the locale data of the Java or the Node.js that builds the document, so both write alike. The table was generated once from every locale that CLDR 48.0 holds, as ICU 78.3 reads it: 3,974 tags with the other names of a language and of a region, such as `iw` of `he` and `826` of `GB`.
 - A locale that the table does not hold is refused, such as `xx` and `und`. So is a text that is no tag of a language of two or three letters with parts of one to eight signs, such as `x-private`. A tag falls back to the nearest tag without its last part, so `de-AT-x-own` is written as `de-AT`. An extension such as `-u-nu-latn` is therefore ignored: it does not change the digits.
 - A day is written in the calendar of ISO 8601 also where a locale counts in another one, such as `th` or `fa`.

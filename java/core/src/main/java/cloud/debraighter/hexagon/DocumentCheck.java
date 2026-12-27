@@ -11,4 +11,12 @@ public interface DocumentCheck {
    * reported at the start.
    */
   void check(Declarations declarations, List<String> problems);
+
+  /**
+   * The forms beside JSON in which the application that was checked last offers one item of a resource, in the order
+   * of its contract. They stay those of that application, whatever is checked later.
+   */
+  default List<DocumentForm> forms(String path) {
+    return List.of();
+  }
 }

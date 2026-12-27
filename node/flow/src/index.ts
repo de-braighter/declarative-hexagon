@@ -1,4 +1,5 @@
 export type { Call } from "./call.ts";
+export type { DocumentForm, WrittenDocument } from "./document-form.ts";
 export { type Origin, withExactMember, withoutMember } from "./exact-member.ts";
 export { isOpen, mayCall } from "./gate/access.ts";
 export { type FoundOffers, type Gate, gateOf, type Offer } from "./gate/gate.ts";

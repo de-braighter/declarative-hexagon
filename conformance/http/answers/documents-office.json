@@ -1,0 +1,72 @@
+[ {
+  "status" : 201,
+  "headers" : {
+    "Content-Type" : "application/json"
+  },
+  "body" : "{\"number\":\"2026-007\",\"customer\":{\"name\":\"Ada Lovelace\",\"city\":\"Chur\"},\"day\":\"2026-12-27\",\"paid\":false,\"lines\":[{\"text\":\"Work\",\"amount\":1234.565},{\"text\":\"Travel | *late*\",\"amount\":40}],\"total\":1274.57,\"note\":\"Thank you.\\n\\nUntil **soon**\",\"id\":\"{1}\"}"
+}, {
+  "status" : 200,
+  "headers" : {
+    "Content-Type" : "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
+    "Content-Disposition" : "attachment; filename=\"document.docx\"; filename*=UTF-8''Invoice%202026-007.docx",
+    "Vary" : "Accept"
+  },
+  "body" : "a file with word/document.xml"
+}, {
+  "status" : 200,
+  "headers" : {
+    "Content-Type" : "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+    "Content-Disposition" : "attachment; filename=\"document.xlsx\"; filename*=UTF-8''Invoice%202026-007.xlsx",
+    "Vary" : "Accept"
+  },
+  "body" : "a file with xl/workbook.xml"
+}, {
+  "status" : 200,
+  "headers" : {
+    "Content-Type" : "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+    "Content-Disposition" : "attachment; filename=\"document.xlsx\"; filename*=UTF-8''Invoice%202026-007.xlsx",
+    "Vary" : "Accept"
+  },
+  "body" : "a file with xl/workbook.xml"
+}, {
+  "status" : 201,
+  "headers" : {
+    "Content-Type" : "application/json"
+  },
+  "body" : "{\"number\":\"<script>alert(1)</script>\",\"customer\":{\"name\":\"\\\"><img src=x onerror=alert(1)>\"},\"total\":0,\"note\":\"{number} & </style> ![](https://example.org/x.png)\",\"id\":\"{2}\"}"
+}, {
+  "status" : 200,
+  "headers" : {
+    "Content-Type" : "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
+    "Content-Disposition" : "attachment; filename=\"document.docx\"; filename*=UTF-8''Invoice%20%20script%20alert%281%29%20%20script.docx",
+    "Vary" : "Accept"
+  },
+  "body" : "a file with word/document.xml"
+}, {
+  "status" : 200,
+  "headers" : {
+    "Content-Type" : "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+    "Content-Disposition" : "attachment; filename=\"document.xlsx\"; filename*=UTF-8''Invoice%20%20script%20alert%281%29%20%20script.xlsx",
+    "Vary" : "Accept"
+  },
+  "body" : "a file with xl/workbook.xml"
+}, {
+  "status" : 201,
+  "headers" : {
+    "Content-Type" : "application/json"
+  },
+  "body" : "{\"name\":\"Ada\",\"id\":\"{3}\"}"
+}, {
+  "status" : 200,
+  "headers" : {
+    "Content-Type" : "application/json",
+    "Vary" : "Accept"
+  },
+  "body" : "{\"id\":\"{3}\",\"name\":\"Ada\"}"
+}, {
+  "status" : 404,
+  "headers" : {
+    "Content-Type" : "application/problem+json"
+  },
+  "body" : "{\"status\":404,\"detail\":\"No item with id none\"}"
+} ]

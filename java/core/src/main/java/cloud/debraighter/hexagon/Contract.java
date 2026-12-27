@@ -7,6 +7,7 @@ import java.util.Comparator;
 import java.util.HashMap;
 import java.util.LinkedHashMap;
 import java.util.List;
+import java.util.Locale;
 import java.util.Map;
 import java.util.Set;
 import java.util.TreeMap;
@@ -27,6 +28,7 @@ final class Contract {
       Resource.Versioning versioning,
       Map<Operation<?, ?>, Access> access,
       Map<Operation<?, ?>, String> words,
+      List<String> documentTypes,
       Map<String, Resource.Input> inputs) {
 
     /**
@@ -37,7 +39,7 @@ final class Contract {
       Set<Operation<?, ?>> reached = Contract.operations();
       reached.addAll(operations);
       received.forEach(reached::add);
-      return new Entry(name, reached, schema, properties, parameters, countsTotal, versioning, access, words, inputs);
+      return new Entry(name, reached, schema, properties, parameters, countsTotal, versioning, access, words, documentTypes, inputs);
     }
   }
 
@@ -154,7 +156,8 @@ final class Contract {
       }
       entries.put(path, new Entry(name, found, schema, properties, parameters.getOrDefault(path, Map.of()),
           list.path("headers").has("X-Total-Count"), versioning, accesses.get(path),
-          words.getOrDefault(path, Map.of()), inputs.getOrDefault(path, Map.of())));
+          words.getOrDefault(path, Map.of()),
+          found.contains(Operation.READ) ? documentTypes(readOf(path)) : List.of(), inputs.getOrDefault(path, Map.of())));
     });
     return entries;
   }
@@ -314,6 +317,13 @@ final class Contract {
   private boolean answersTag(JsonNode operation, Operation<?, ?> kind) {
     JsonNode response = resolve(operation.path("responses").path(String.valueOf(kind.status)));
     return response.path("headers").properties().stream().anyMatch(header -> header.getKey().equalsIgnoreCase("ETag"));
+  }
+
+  /** What reading one item answers beside JSON. A media type is named without its parameters, which say nothing of the form. */
+  private List<String> documentTypes(JsonNode read) {
+    JsonNode content = resolve(read.path("responses").path(String.valueOf(Operation.READ.status))).path("content");
+    return content.properties().stream().map(type -> type.getKey().split(";")[0].strip().toLowerCase(Locale.ROOT))
+        .filter(type -> !type.equals("application/json")).distinct().toList();
   }
 
   private JsonNode readOf(String collection) {

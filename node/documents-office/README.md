@@ -66,7 +66,7 @@ Beside these, the files of the 96 cases are still those of portloom, part by par
 ## What it does not do
 
 - It writes no PDF. portloom's renderer for PDF is not taken over.
-- A file is not opened in Word or Excel by any test here. The tests read the files back with `exceljs` and as XML.
+- A file is not opened in Word or Excel by any test here. The tests read the files back with `exceljs` and as XML, and [`office-cases.json`](../../conformance/documents/office-cases.json) pins what each file shows; the build in Java must reach the same.
 - It trusts the model to be one that `build` made. A model made by hand, such as a heading of level 4 or a row shorter than its columns, is drawn as well as it can be, not refused.
 - Excel prints three texts as header or footer. An image and a table there are left out, and a heading loses its look.
 - Excel takes at most 255 characters in a header or a footer, and at most 32,767 characters in a cell. A document beyond that is refused with a message, not cut.

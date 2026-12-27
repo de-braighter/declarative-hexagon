@@ -29,6 +29,7 @@ export type ParameterPlace = (typeof ParameterPlace)[keyof typeof ParameterPlace
 
 const { string, integer, number, boolean } = SchemaType;
 const QUERY_TYPES = new Set<string>([string, integer, number, boolean]);
+export const JSON_TYPE = "application/json";
 const SCHEMA_PREFIX = "#/components/schemas/";
 
 /** The properties of a schema by name, each with its reference followed. */
@@ -52,10 +53,7 @@ export const inputOf = (
   where: string,
   body: Json | undefined,
 ): Input | undefined => {
-  const found = targetOf(
-    reading,
-    memberOf(memberOf(memberOf(body, "content"), "application/json"), "schema"),
-  );
+  const found = targetOf(reading, memberOf(memberOf(memberOf(body, "content"), JSON_TYPE), "schema"));
   if (!isObject(found) || typeOf(found) !== "object" || sizeOf(memberOf(found, "properties")) === 0) {
     reading.problems.push(
       `${where}: the request body needs an application/json schema of type object with properties`,
@@ -187,7 +185,7 @@ const addName = (
   isList: boolean,
   names: string[],
 ): void => {
-  const schema = memberOf(memberOf(memberOf(message, "content"), "application/json"), "schema");
+  const schema = memberOf(memberOf(memberOf(message, "content"), JSON_TYPE), "schema");
   const reference = textAt(isList ? memberOf(schema, "items") : schema, "$ref");
   if (reference.startsWith(SCHEMA_PREFIX)) {
     names.push(reference.slice(SCHEMA_PREFIX.length));

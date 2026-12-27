@@ -150,6 +150,23 @@
                   }
                 }
               },
+              "InvoiceOrDocument" : {
+                "description" : "OK",
+                "content" : {
+                  "application/json" : {
+                    "schema" : {
+                      "$ref" : "#/components/schemas/Invoice"
+                    }
+                  },
+                  "text/html" : {
+                    "schema" : {
+                      "type" : "string"
+                    }
+                  },
+                  "application/vnd.openxmlformats-officedocument.wordprocessingml.document" : { },
+                  "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" : { }
+                }
+              },
               "Invoices" : {
                 "description" : "OK",
                 "content" : {
@@ -358,6 +375,23 @@
                       "$ref" : "#/components/schemas/Invoice"
                     }
                   }
+                }
+              },
+              "InvoiceOrDocument" : {
+                "description" : "OK",
+                "content" : {
+                  "application/json" : {
+                    "schema" : {
+                      "$ref" : "#/components/schemas/Invoice"
+                    }
+                  },
+                  "text/html" : {
+                    "schema" : {
+                      "type" : "string"
+                    }
+                  },
+                  "application/vnd.openxmlformats-officedocument.wordprocessingml.document" : { },
+                  "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" : { }
                 }
               },
               "Invoices" : {

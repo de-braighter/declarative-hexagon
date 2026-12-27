@@ -8,6 +8,7 @@ import com.fasterxml.jackson.databind.ObjectMapper;
 import com.fasterxml.jackson.databind.SerializationFeature;
 import com.fasterxml.jackson.databind.node.ArrayNode;
 import com.fasterxml.jackson.databind.node.ObjectNode;
+import java.io.ByteArrayInputStream;
 import java.io.IOException;
 import java.net.URI;
 import java.net.http.HttpClient;
@@ -22,8 +23,11 @@ import java.util.ArrayList;
 import java.util.HexFormat;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 import java.util.stream.Stream;
 import java.util.stream.StreamSupport;
+import java.util.zip.ZipEntry;
+import java.util.zip.ZipInputStream;
 import org.junit.jupiter.api.DynamicTest;
 
 /**
@@ -55,7 +59,10 @@ final class HttpCases {
   private static final HttpClient CLIENT = HttpClient.newBuilder().proxy(HttpClient.Builder.NO_PROXY).build();
   /** The headers an answer records, besides its status and its body. */
   private static final List<String> RECORDED = List.of("Content-Type", "Allow", "X-Total-Count", "Cache-Control", "WWW-Authenticate", "Location",
-      "Content-Security-Policy");
+      "Content-Security-Policy", "Content-Disposition", "Vary");
+  /** The main part of a file of Word and of Excel. Its content is compared by conformance/documents/office-cases.json. */
+  private static final Set<String> MAIN_PARTS = Set.of("word/document.xml", "xl/workbook.xml");
+  private static final String OFFICE_TYPE = "application/vnd.openxmlformats-officedocument.";
   /** A created item's id, which the build chooses, stands in the answers as {1}, {2} and so on. */
   private static final String ID = "id";
   /** The member of an answer that names the problems for which the application does not start. */
@@ -151,8 +158,8 @@ final class HttpCases {
             body.isMissingNode() ? BodyPublishers.noBody() : BodyPublishers.ofByteArray(bytesOf(request)));
     if (!body.isMissingNode() && !request.path("headers").has("Content-Type")) builder.header("Content-Type", "application/json");
     request.path("headers").properties().forEach(header -> builder.header(header.getKey(), header.getValue().asText()));
-    HttpResponse<String> response = CLIENT.send(builder.build(), BodyHandlers.ofString(StandardCharsets.UTF_8));
-    String text = response.body();
+    HttpResponse<byte[]> response = CLIENT.send(builder.build(), BodyHandlers.ofByteArray());
+    String text = textOf(response);
     if (response.statusCode() == 201) rememberId(text, ids);
     for (int number = 1; number <= ids.size(); number++) text = text.replace(ids.get(number - 1), "{" + number + "}");
     ObjectNode answer = JSON.createObjectNode().put("status", response.statusCode());
@@ -160,6 +167,17 @@ final class HttpCases {
     for (String name : RECORDED) response.headers().firstValue(name).ifPresent(value -> headers.put(name, value));
     if (!text.isEmpty()) answer.put("body", text);
     return answer;
+  }
+
+  /** The body of an answer as text; a file of Word or Excel is a zip, so its main part is named instead. */
+  private static String textOf(HttpResponse<byte[]> response) throws IOException {
+    if (!response.headers().firstValue("Content-Type").orElse("").startsWith(OFFICE_TYPE)) return new String(response.body(), StandardCharsets.UTF_8);
+    try (ZipInputStream file = new ZipInputStream(new ByteArrayInputStream(response.body()))) {
+      for (ZipEntry part = file.getNextEntry(); part != null; part = file.getNextEntry()) {
+        if (MAIN_PARTS.contains(part.getName())) return "a file with " + part.getName();
+      }
+    }
+    return "a file without a main part";
   }
 
   /** A body as the case gives it: a text sent as UTF-8, or with "hex" bytes that are no UTF-8 at all. */

@@ -20,6 +20,9 @@ const schemaValueTextOf = (value: unknown): string =>
 const additionalWordsOf: Words = (mistake) =>
   `property '${String(paramOf(mistake, "additionalProperty"))}' is not defined in the schema and the schema does not allow additional properties`;
 
+const unevaluatedWordsOf: Words = (mistake) =>
+  `property '${String(paramOf(mistake, "unevaluatedProperty"))}' is not evaluated and the schema does not allow unevaluated properties`;
+
 const typeWordsOf: Words = (mistake, value) =>
   `${foundTypeOf(value, mistake.instancePath)} found, ${expectedTypeOf(paramOf(mistake, "type"))} expected`;
 
@@ -43,6 +46,7 @@ const COMPOSITES: ReadonlySet<string> = new Set([
 export const WORDS_BY_KEYWORD: ReadonlyMap<string, Words> = new Map<string, Words>([
   ["required", (mistake) => `required property '${String(paramOf(mistake, "missingProperty"))}' not found`],
   ["additionalProperties", additionalWordsOf],
+  ["unevaluatedProperties", unevaluatedWordsOf],
   ["enum", (mistake) => `does not have a value in the enumeration ${enumerationTextOf(mistake.schema)}`],
   ["const", (mistake) => `must be the constant value '${schemaTextOf(mistake)}'`],
   ["type", typeWordsOf],

@@ -18,7 +18,7 @@ paths:
       responses: { "201": { $ref: "#/components/responses/Invoice" } }
   /invoices/{id}:
     parameters: [ { $ref: "#/components/parameters/id" } ]
-    get: { responses: { "200": { $ref: "#/components/responses/Invoice" } } }
+    get: { responses: { "200": { $ref: "#/components/responses/InvoiceOrDocument" } } }
 
 components:
   parameters:
@@ -53,6 +53,14 @@ components:
       description: OK
       content: { application/json: { schema: { type: array, items: { $ref: "#/components/schemas/Customer" } } } }
     Invoice: { description: OK, content: { application/json: { schema: { $ref: "#/components/schemas/Invoice" } } } }
+    # A caller who asks for text/html gets the document of the invoice, as documents.yaml describes it.
+    InvoiceOrDocument:
+      description: OK
+      content:
+        application/json: { schema: { $ref: "#/components/schemas/Invoice" } }
+        text/html: { schema: { type: string } }
+        application/vnd.openxmlformats-officedocument.wordprocessingml.document: {}
+        application/vnd.openxmlformats-officedocument.spreadsheetml.sheet: {}
     Invoices:
       description: OK
       content: { application/json: { schema: { type: array, items: { $ref: "#/components/schemas/Invoice" } } } }

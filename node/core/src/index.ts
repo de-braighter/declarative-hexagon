@@ -52,6 +52,7 @@ export {
   membersOf,
   sizeOf,
   textAt,
+  textOf,
   valueAt,
 } from "./json.ts";
 export { JsonTarget, jsonStringOf } from "./json-string.ts";
@@ -94,6 +95,7 @@ export {
   MESSAGES,
   MIGRATIONS,
   PERSONS,
+  type Reading,
   SCENARIOS,
   Unreadable,
   WEAVE,

@@ -1,4 +1,5 @@
 import { type Operation, type Resource, segmentOf } from "@de-braighter/hexagon-core";
+import type { DocumentForm } from "../document-form.ts";
 import { Problem } from "../problem.ts";
 import { HttpStatus } from "../status.ts";
 import type { UseCases } from "../use-case-port.ts";
@@ -7,6 +8,8 @@ import type { UseCases } from "../use-case-port.ts";
 export interface Served {
   readonly resource: Resource;
   readonly adapter: UseCases;
+  /** The forms beside JSON in which the outside may ask for one item; absent where there are none. */
+  readonly documents?: readonly DocumentForm[];
 }
 
 /**

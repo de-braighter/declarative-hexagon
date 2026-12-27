@@ -3,12 +3,14 @@ package cloud.debraighter.hexagon.documents;
 import cloud.debraighter.hexagon.Aspect;
 import cloud.debraighter.hexagon.Declarations;
 import cloud.debraighter.hexagon.DocumentCheck;
+import cloud.debraighter.hexagon.DocumentForm;
 import cloud.debraighter.hexagon.Resource;
 import cloud.debraighter.hexagon.YamlFiles;
 import com.fasterxml.jackson.core.StreamReadFeature;
 import com.fasterxml.jackson.core.type.TypeReference;
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
+import com.fasterxml.jackson.databind.node.NullNode;
 import com.fasterxml.jackson.databind.node.ObjectNode;
 import com.fasterxml.jackson.dataformat.yaml.YAMLMapper;
 import com.networknt.schema.JsonSchemaFactory;
@@ -40,8 +42,19 @@ public final class DeclaredDocuments implements DocumentCheck {
   /** What the schema says of a key that it does not know. */
   private static final List<String> UNKNOWN = List.of("is not defined in the schema", "is not evaluated and the schema does not allow");
 
-  /** A definition with the schema of the item it shows. */
-  private record Declared(Map<String, Object> definition, ItemSchema schema) {}
+  /**
+   * A definition with the schema of the item it shows.
+   *
+   * @param mediaTypes the forms of the document that the contract offers for one item
+   */
+  private record Declared(Map<String, Object> definition, ItemSchema schema, List<String> mediaTypes) {
+    Map<String, Object> model(ObjectNode item) {
+      return Documents.model(definition, schema.read(YAML.convertValue(item, OBJECT)), null, null);
+    }
+  }
+
+  /** What the schema says of a value that fits none of its forms, beside what it says of each of them. */
+  private static final String NO_FORM = "must be valid to one and only one schema";
 
   /** Replaced as a whole by a check, so a reader sees the documents of one application. */
   private volatile Map<String, Declared> byPath = Map.of();
@@ -64,7 +77,13 @@ public final class DeclaredDocuments implements DocumentCheck {
   public Map<String, Object> model(String path, ObjectNode item) {
     Declared declared = byPath.get(path);
     if (declared == null) throw new IllegalArgumentException(path + ": no document is declared for this resource");
-    return Documents.model(declared.definition(), declared.schema().read(YAML.convertValue(item, OBJECT)), null, null);
+    return declared.model(item);
+  }
+
+  @Override
+  public List<DocumentForm> forms(String path) {
+    Declared declared = byPath.get(path);
+    return declared == null ? List.of() : DocumentForms.of(declared.mediaTypes(), declared::model);
   }
 
   @Override
@@ -73,7 +92,8 @@ public final class DeclaredDocuments implements DocumentCheck {
     if (declarations.documents() == null || !problems.isEmpty()) return;
     JsonNode file;
     try {
-      file = YamlFiles.tree(YAML, declarations.documents());
+      JsonNode tree = YamlFiles.tree(YAML, declarations.documents());
+      file = tree.isMissingNode() ? NullNode.getInstance() : tree;
     } catch (IOException e) {
       problems.add("documents: " + e.getMessage());
       return;
@@ -91,10 +111,11 @@ public final class DeclaredDocuments implements DocumentCheck {
       ItemSchema schema = new ItemSchema(resource.schema(), resource.schema());
       Map<String, Object> definition = entry.getValue().isObject() ? YAML.convertValue(entry.getValue(), OBJECT) : new LinkedHashMap<>();
       standard(resource, schema).forEach(definition::putIfAbsent);
+      DocumentForms.mistakes(resource.documentTypes()).forEach(mistake -> problems.add("documents: " + entry.getKey() + ": " + mistake));
       try {
-        Documents.check(definition, schema.shape());
+        Documents.judge(definition, null, schema.shape());
         if (schema.isCertain()) tryOut(definition, schema);
-        read.put(entry.getKey(), new Declared(definition, schema));
+        read.put(entry.getKey(), new Declared(definition, schema, resource.documentTypes()));
       } catch (IllegalArgumentException e) {
         problems.add("documents: " + entry.getKey() + ": " + e.getMessage());
       }
@@ -118,7 +139,9 @@ public final class DeclaredDocuments implements DocumentCheck {
           .map(mistake -> "documents: " + mistake.getMessage()).sorted().distinct().toList();
       // An unknown key fails every form that its block may have. Only the key itself says what is wrong.
       List<String> unknown = all.stream().filter(mistake -> UNKNOWN.stream().anyMatch(mistake::contains)).toList();
-      return unknown.isEmpty() ? all : unknown;
+      if (!unknown.isEmpty()) return unknown;
+      List<String> told = all.stream().filter(mistake -> !mistake.contains(NO_FORM)).toList();
+      return told.isEmpty() ? all : told;
     } catch (IOException e) {
       throw new UncheckedIOException(e);
     }

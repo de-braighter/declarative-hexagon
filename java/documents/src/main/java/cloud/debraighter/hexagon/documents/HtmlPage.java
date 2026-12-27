@@ -21,7 +21,7 @@ public final class HtmlPage {
    * How deep the maps and lists of a model may lie in one another. A definition of the deepest rows that a build takes
    * stays below it, and the stack of no runtime ends before it.
    */
-  private static final int MOST_NESTED = 500;
+  static final int MOST_NESTED = 500;
 
   private HtmlPage() {}
 

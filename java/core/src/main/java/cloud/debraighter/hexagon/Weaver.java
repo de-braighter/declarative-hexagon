@@ -29,8 +29,14 @@ public final class Weaver {
    *
    * @param adapter the driving adapter, or null if the resource lives on messages only
    * @param useCases for a driving adapter of your own
+   * @param documents the forms beside JSON in which the outside may ask for one item
    */
-  public record Woven(Resource resource, Part adapter, Part useCases) {}
+  public record Woven(Resource resource, Part adapter, Part useCases, List<DocumentForm> documents) {
+    /** A resource that answers its items as JSON alone. */
+    public Woven(Resource resource, Part adapter, Part useCases) {
+      this(resource, adapter, useCases, List.of());
+    }
+  }
 
   /**
    * Everything a server needs.
@@ -860,7 +866,8 @@ public final class Weaver {
       if (!resource.receive().isEmpty()) {
         registry.messaging.receive(resource.on(inside), channels(), useCases);
       }
-      return new Woven(resource, checked.driving() == null ? null : checked.driving().apply(resource, useCases), useCases);
+      return new Woven(resource, checked.driving() == null ? null : checked.driving().apply(resource, useCases), useCases,
+          registry.documents == null ? List.of() : registry.documents.forms(resource.path()));
     } catch (IllegalArgumentException e) {
       problems.add(resource.path() + ": " + e.getMessage());
       return null;

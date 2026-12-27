@@ -52,6 +52,8 @@ export const Header = {
   totalCount: "X-Total-Count",
   noSniff: "X-Content-Type-Options",
   authenticate: "WWW-Authenticate",
+  accept: "accept",
+  vary: "Vary",
 } as const;
 export type Header = (typeof Header)[keyof typeof Header];
 

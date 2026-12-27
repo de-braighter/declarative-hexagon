@@ -1,0 +1,7 @@
+openapi: openapi.yaml
+documents: documents.yaml
+
+resources:
+  /invoices: {}
+  /customers: {}
+  /notes: {}

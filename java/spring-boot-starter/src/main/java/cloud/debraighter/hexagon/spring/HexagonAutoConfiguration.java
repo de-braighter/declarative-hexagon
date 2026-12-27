@@ -6,6 +6,7 @@ import cloud.debraighter.hexagon.Registry;
 import cloud.debraighter.hexagon.Weaver;
 import cloud.debraighter.hexagon.approval.ApprovalDelegate;
 import cloud.debraighter.hexagon.crud.CrudDelegate;
+import cloud.debraighter.hexagon.documents.DeclaredDocuments;
 import cloud.debraighter.hexagon.messages.Broker;
 import cloud.debraighter.hexagon.messages.InMemoryBroker;
 import cloud.debraighter.hexagon.messages.MessageDelegate;
@@ -104,6 +105,16 @@ public class HexagonAutoConfiguration {
     @Order(DEFAULTS)
     Aspect uiAspect() {
       return UiPages.aspect();
+    }
+  }
+
+  @Configuration(proxyBeanMethods = false)
+  @ConditionalOnClass(DeclaredDocuments.class)
+  static class Documents {
+    @Bean
+    @Order(DEFAULTS)
+    Aspect documentsAspect() {
+      return new DeclaredDocuments().aspect();
     }
   }
 

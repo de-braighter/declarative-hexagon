@@ -8,6 +8,26 @@ The [website](https://de-braighter.github.io/declarative-hexagon/) explains the 
 
 The idea is explained in the [concept](docs/concept.md), with the [measured comparison](docs/concept.md#the-proof-in-numbers) against the usual way of writing the same applications. It uses the three parts of ports and adapters: a **driving adapter** calls a **use case**, and the use case calls a **driven adapter**. The technology is a choice: here the driving adapters speak REST and messages, and the driven adapter keeps the data in an SQL store. It could just as well be a NoSQL store.
 
+What an application is made of stands in a few files, each with one matter:
+
+| File | What it says |
+| :--- | :--- |
+| `openapi.yaml`, `asyncapi.yaml` | The data and its limits, the calls, the messages, and who may do what. Plain OpenAPI and AsyncAPI, without extensions |
+| `weave.yaml` | Which part serves a resource, and what is special about it: hooks, actions, messages, and which rule runs where |
+| `rules.yaml` | [Business rules](#business-rules): decisions and calculations that need no code |
+| `ui.yaml`, `documents.yaml` | Only what should look different on the [page](docs/ui.md) and in the [documents](docs/documents.md) |
+
+The same files run in four ways:
+
+| Way | What it is |
+| :--- | :--- |
+| [Java](java) | The runtime reads the files at the start, checks them and serves the application |
+| [Node.js](node) | The same in TypeScript. Both builds answer the same [shared cases](conformance) |
+| [Spring Boot, slim](docs/spring.md#slim-application) | An application of your own on a starter that runs the same Java parts |
+| [Spring Boot, readable](docs/spring.md#readable-code) | A generator writes controllers, services, repositories and the rules as Java code, which no longer depends on this project |
+
+A changed file takes effect at the next start, and in readable code when it is generated again.
+
 | Where | What |
 | :--- | :--- |
 | [`docs/concept.md`](docs/concept.md), [`docs/patterns.md`](docs/patterns.md) | The idea, the numbers, and the patterns beyond CRUD |
@@ -31,13 +51,16 @@ The idea is explained in the [concept](docs/concept.md), with the [measured comp
 | [`example/tasks`](example/tasks) | Protection against changes by several people at once, without a line of code |
 | [`example/expenses`](example/expenses) | Three roles, and who may do what |
 | [`example/orders`](example/orders) | Lines, a total that follows from them, and a rejection that needs a good reason, without a line of code |
-| [`example/invoices`](example/invoices) | Documents of the items, checked against the contract at the start, without a line of code |
+| [`example/invoices`](example/invoices) | Documents of the items, checked against the contract at the start and served as pages of HTML and as files of Word and Excel, without a line of code |
 | [`java/.../conventional`](java/examples/src/main/java/cloud/debraighter/conventional) | Library, desk and master data once more, written the usual way, for the comparison |
 | [`site`](site) | The website, one page without a build step, published from `main` |
 | [`docs/documents.md`](docs/documents.md) | The model of a document from a definition and an item, in Java and in Node.js, by one form and shared cases |
 | [`docs/running.md`](docs/running.md) | How an application is packed and run, by any environment, and what it may rely on |
 | [`docs/releasing.md`](docs/releasing.md) | How the images and the npm packages are published |
 | [`schema/package.schema.json`](schema/package.schema.json) | What a packed application says of itself |
+| [`docs/rules.md`](docs/rules.md) | The language of the business rules, how they are bound, composed, versioned and checked |
+| [`docs/ui.md`](docs/ui.md), [`docs/scenarios.md`](docs/scenarios.md), [`docs/agents.md`](docs/agents.md) | The page from the contract, what people do with an application, and tools for agents |
+| [`docs/store.md`](docs/store.md), [`docs/sign-in.md`](docs/sign-in.md) | Where the data goes, and how persons sign in |
 | [`docs/spring.md`](docs/spring.md) | The same declarations as a Spring Boot application, as readable code or on top of a starter |
 | [`ContractSuite`](java/examples/src/test/java/cloud/debraighter/hexagon/examples/ContractSuite.java) | The test skeleton: derives the tests from the contracts and runs against every build |
 
@@ -55,8 +78,20 @@ mvn compile exec:java -pl examples -am
 
 ```bash
 curl localhost:8080/customers --json '{"name": "Ada"}'
-curl localhost:8080/contracts --json '{"title": "Support", "months": 61}'   # rejected by the hook
+curl localhost:8080/contracts --json '{"title": "Support", "months": 60}'
+curl localhost:8080/contracts --json '{"title": "Support", "months": 61}'   # rejected by the business rule
 ```
+
+The page of the shop is at [http://localhost:8080/ui/](http://localhost:8080/ui/).
+
+An application without handwritten code needs only Node.js 24 and no copy of the runtime:
+
+```bash
+npx @de-braighter/hexagon-start --weave example/tasks/weave.yaml --check       # says what is wrong and starts nothing
+npx @de-braighter/hexagon-start --weave example/tasks/weave.yaml --port 8080
+```
+
+The images `ghcr.io/de-braighter/hexagon-node` and `ghcr.io/de-braighter/hexagon-java` run a [packed application](docs/running.md).
 
 ## Add a resource
 
@@ -100,7 +135,19 @@ All parts and all hooks work on the same structure, the [`Call<I, O>`](java/core
 | `Update` | the item with its id | the item as updated |
 | `Delete` | the id | the item that was deleted |
 
-A named hook can refer to a business rule declared in [rules.yaml](example/shop/rules.yaml).
+A hook is either handwritten or a [business rule](#business-rules). A handwritten hook reads and changes the call, or throws a `Problem` to end it.
+
+A rejected request answers `application/problem+json`. Where single properties are the reason, the list `errors` names each one with its message, so that a form can show it at the right field. For a rule these are all properties of the proposal that it reads.
+
+Because the flow is the same everywhere, hooks also work on a part that was replaced by a class of your own. Think of it as the lifecycle of a hexagon: a call enters through the driving adapter, passes the use case and the driven adapter, reaches the store and returns the same way.
+
+The only point outside the matrix is `driven.query` for custom SQL conditions.
+
+![The hooks in the lifecycle of a hexagon: for list, read, create, update and delete, from the driving adapter through the use case and the driven adapter to the store and back](docs/lifecycle.svg)
+
+## Business rules
+
+May a contract run for 61 months? The shop says so in its [rules.yaml](example/shop/rules.yaml):
 
 ```yaml
 limitDuration:
@@ -110,25 +157,36 @@ limitDuration:
   result: months <= 60
 ```
 
-The [weave file](example/shop/weave.yaml) binds the argument to `proposed.months` and invokes the rule before both create and update.
-The runtime and code generator use the same checked rule model. The [rule documentation](docs/rules.md) describes supported expressions and input sources.
-Handwritten hooks remain available for other behaviour. They read and change the typed call, or throw a `Problem` to end it.
+The [weave file](example/shop/weave.yaml) says where the rule runs and what it reads, here before both writes:
 
-A rejected request answers `application/problem+json`. Where single properties are the reason, the list `errors` names each one with its message, so that a form can show it at the right field. For a rule these are all properties of the proposal that it reads.
+```yaml
+rules: rules.yaml
+resources:
+  /contracts:
+    hooks:
+      usecase.beforeCreate: limitDuration
+      usecase.beforeUpdate: limitDuration
+    ruleBindings:
+      limitDuration:
+        rule: limitDuration
+        inputs: {months: proposed.months}
+```
 
-The weaver checks the hooks and rule bindings it finds. Only the shop knows that [both writes](example/shop/weave.yaml) require `limitDuration`.
-The standalone and slim Spring shops check both bindings before serving requests.
-The Spring example build runs the same check before generating the readable shop.
+A contract for 60 months is taken, and one for 61 months is refused with 422. Zero months already break the [contract](example/shop/openapi.yaml) and get 400. The [shop tests](java/examples/src/test/java/cloud/debraighter/hexagon/examples/ShopSuite.java) ask this of every form of the shop.
 
-The [shop tests](java/examples/src/test/java/cloud/debraighter/hexagon/examples/ShopSuite.java) check the business outcome across all three implementations.
-Creating or updating a contract for 60 months succeeds. At 61 months the rule rejects it with 422.
-Zero months violates the [request schema](example/shop/openapi.yaml) and returns 400. Neither rejection changes stored contracts.
+The runtime and the generator use the same checked rule model, and both builds answer the same [cases](conformance/rules). Numbers are exact, without the rounding of a double. A rule can do more:
 
-Because the flow is the same everywhere, hooks also work on a part that was replaced by a class of your own. Think of it as the lifecycle of a hexagon: a call enters through the driving adapter, passes the use case and the driven adapter, reaches the store and returns the same way.
+| What | Example |
+| :--- | :--- |
+| Give a value that nobody else may set, such as a total that follows from the lines | [Orders](example/orders), [storing the result](docs/rules.md#binding-and-storing-the-result) |
+| Decide about an action, with what the caller gave and what is stored | [Orders](example/orders), [a rule before an action](docs/rules.md#a-rule-before-an-action) |
+| Be put together from other rules, each of which runs once | [Renewal](example/renewal), [composition](docs/rules.md#compose-complete-rules) |
+| Prove itself: `checks` name facts and the expected answer, and the start compares | [Binding](docs/rules.md#binding-the-rule-to-a-write) |
+| Keep the version under which something was agreed, and replay the decision later | [Versioned renewal](example/versioned-renewal), [versions](docs/rules.md#select-and-retain-a-rule-version) |
+| Read a formula in JsonLogic, with the arithmetic of that library | [Renewal](example/renewal/manual.json), [JsonLogic](docs/rules.md#explicit-jsonlogic) |
+| Work through a long list in chunks and go on after an interruption | [Chunks](example/chunks), [chunks](docs/rules.md#resume-a-chunked-calculation) |
 
-The only point outside the matrix is `driven.query` for custom SQL conditions.
-
-![The hooks in the lifecycle of a hexagon: for list, read, create, update and delete, from the driving adapter through the use case and the driven adapter to the store and back](docs/lifecycle.svg)
+The start checks the hooks and rules that a weave file names. That a write needs a certain rule, only the application knows: the shop checks in its [code](java/examples/src/main/java/cloud/debraighter/hexagon/shop/ShopBindings.java) that both writes have `limitDuration`.
 
 ## Take only what you need
 
@@ -239,6 +297,8 @@ DATABASE_URL=jdbc:h2:file:./data Start example/tasks/weave.yaml
 ## Beyond CRUD
 
 CRUD is only the first case. [Beyond CRUD](docs/patterns.md) describes the next two patterns: an action on an existing item, and events.
+
+An action can take something with it. The contract describes it as the body of the request, and the weave file says where it is stored, such as the reason of a refusal in the shop: `decline: { from: open, to: declined, set: { note: reason } }`. An item that has left the state in the meantime answers 409.
 
 The [library](example/library) uses all three: books and members, loans that are approved and returned, and events in plain AsyncAPI. Its [weave file](example/library/weave.yaml) has 18 lines, and [`Library`](java/examples/src/main/java/cloud/debraighter/hexagon/library/Library.java) holds the one business rule. The [desk](example/desk) is its counterpart: it receives what the library sends and answers it, and its AsyncAPI file points to the channels of the library instead of describing them again. [Master data](example/masterdata) travels from a catalog to three systems that keep a copy. Desk, catalog and receivers have no code of their own: [`Start`](java/start/src/main/java/cloud/debraighter/hexagon/start/Start.java) runs any weave file. With `--check` in front of the file it only says what is wrong, without opening a port or a database.
 
@@ -393,7 +453,15 @@ The generator for Spring writes one application, so each part is generated on it
 
 ## Limits
 
-The examples are meant to show the idea and are not a framework. Properties are strings, numbers or booleans. A role decides about an operation, never about a single item: "only my own" is a rule of the application. Request bodies end at 1 MiB. Protection against concurrent changes is there where the contract declares `ETag` and `If-Match`. The data lives in memory unless the environment [names a database](docs/store.md). Messages go through a broker inside the process, so two applications talk to each other only when they run in the same process, as the tests do. A receiver that fails is recorded and not retried. Mistakes in the weave file and the parts of a contract that the examples cannot serve are reported at start, as far as the examples know them.
+Before version 1, a release may change what applications rely on. Mistakes in the weave file, and the parts of a contract that this project cannot serve, are reported at the start, as far as it knows them. What to know before relying on it:
+
+- **Data:** An item holds texts, numbers, truth values, lists and objects. Nobody can [search or sort](docs/store.md#lists-and-objects-in-an-item) by a list or an object. The data lives in memory unless the environment [names a database](docs/store.md): H2 or PostgreSQL in Java, PostgreSQL in Node.js.
+- **Changes at the same time:** Protection is there where the contract declares `ETag` and `If-Match`, and always between a rule or an action and its write. Otherwise the last change wins.
+- **Persons:** A role decides about an operation, never about a single item: "only my own" is a rule of the application. Without a sign-in, whoever reaches the application may do everything that its contract leaves open.
+- **Requests:** The body ends at 1 MiB unless [`MAX_REQUEST_BYTES`](docs/running.md#what-the-environment-sets) says otherwise.
+- **Messages:** They stay in the process unless a packed application gets a [broker](docs/running.md#messages-between-applications), which is NATS. Without a lasting store, a message that cannot be handled is recorded and lost.
+- **Node.js:** It runs handwritten hooks at the use case and the store, not at the driving adapter, and no `driven.query`. A rule that keeps its decisions in an archive runs in Java only.
+- **Spring Boot, page, documents:** Each has [limits](docs/spring.md#limits) [of its](docs/ui.md#limits) [own](docs/documents.md#limits).
 
 ## Contributing
 
