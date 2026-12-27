@@ -2,6 +2,7 @@ package cloud.debraighter.hexagon.examples;
 
 import cloud.debraighter.hexagon.mcp.McpDoor;
 import java.util.List;
+import java.util.Map;
 
 import cloud.debraighter.hexagon.messages.InMemoryBroker;
 import cloud.debraighter.hexagon.rest.Server;
@@ -37,8 +38,13 @@ class SignInCasesTest {
     System.setOut(heard);
     System.setErr(heard);
     try {
-      var signIn = new OpenIdSignIn(new Provider(URI.create(issuer), SignInProvider.CLIENT, SignInProvider.SECRET,
-          "realm_access.roles", address));
+      var signIn = new OpenIdSignIn(Provider.of(Map.of(
+          "SIGN_IN_ISSUER", issuer,
+          "SIGN_IN_CLIENT", SignInProvider.CLIENT,
+          "SIGN_IN_SECRET", SignInProvider.SECRET,
+          "SIGN_IN_ROLES", "realm_access.roles",
+          "SIGN_IN_ADDRESS", address.toString(),
+          "SIGN_IN_PROGRAMS", SignInCases.PROGRAMS)));
       Server server = Start.start(SignInCases.EXPENSES, address.getPort(), UUID.randomUUID().toString(),
           new InMemoryBroker(), signIn, List.of(McpDoor.aspect()));
       return new SignInCases.Started() {

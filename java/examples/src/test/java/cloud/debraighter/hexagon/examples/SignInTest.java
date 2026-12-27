@@ -6,6 +6,7 @@ import static org.junit.jupiter.api.Assertions.assertNotEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
+import cloud.debraighter.hexagon.SignIn;
 import cloud.debraighter.hexagon.mcp.McpDoor;
 import cloud.debraighter.hexagon.messages.InMemoryBroker;
 import cloud.debraighter.hexagon.rest.Server;
@@ -49,6 +50,7 @@ import java.util.Base64;
 import java.util.Date;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 import java.util.TreeMap;
 import java.util.UUID;
 import java.util.stream.Collectors;
@@ -151,6 +153,17 @@ class SignInTest extends SignInSuite {
     assertEquals(own, tools("Authorization", "Bearer " + signed(access().claim("oid", subject).claim("scp", "openid"))), "a person whose provider writes the subject twice");
     assertEquals(3, tools("Authorization", "Bearer " + signed(access().claim("realm_access", null))).size(), "somebody without a role");
     assertEquals(401, send("GET", "/expenses", "Authorization", "Bearer " + token).statusCode(), "it counts for agents only");
+  }
+
+  @Test
+  void anAdmittedProgramActsInItsOwnName() throws Exception {
+    var signIn = new OpenIdSignIn(new Provider(URI.create(issuer), CLIENT, SECRET, "realm_access.roles", application, Map.of("an-agent", Set.of("LEAD"))));
+    String token = signed(access().subject("a0b1").claim("preferred_username", "service-account-an-agent"));
+    var program = signIn.agent(new SignIn.Request("POST", "/mcp", null, Map.of("authorization", "Bearer " + token)));
+    assertEquals("an-agent", program.name(), "and not the name in its token");
+    assertEquals("program:an-agent", program.id());
+    assertTrue(program.has("LEAD"));
+    assertFalse(program.has("STAFF"), "the roles in its token do not count");
   }
 
   enum Access { MISSING, NO_TOKEN, BASIC, IN_THE_QUERY, COOKIE, OTHER_KEY, UNKNOWN_KEY, NONE, HS256_WITH_PUBLIC_KEY, OTHER_ISSUER, OTHER_AUDIENCE,

@@ -133,7 +133,7 @@ public final class OpenIdSignIn implements SignIn {
       keysAreKnown = true;
       return read;
     }).build();
-    tokens = new AccessTokens(metadata.issuer(), SIGNATURES, keys, () -> keysAreKnown, clock);
+    tokens = new AccessTokens(metadata.issuer(), SIGNATURES, keys, () -> keysAreKnown, clock, provider.programs().keySet());
     ClientID client = new ClientID(provider.client());
     validator = new IDTokenValidator(new Issuer(metadata.issuer()), client, new StrongKeys(offered, keys), null);
     List<String> methods = metadata.methods();
@@ -168,7 +168,8 @@ public final class OpenIdSignIn implements SignIn {
   /** The token has to be made for the address that the request goes to, so it counts nowhere else. */
   @Override
   public Person agent(Request request) {
-    return known(tokens.claims(request.headers().get("authorization"), provider.address() + request.path()));
+    var bearer = tokens.bearer(request.headers().get("authorization"), provider.address() + request.path());
+    return bearer.program() == null ? known(bearer.claims()) : program(bearer.program());
   }
 
   @Override
@@ -281,6 +282,11 @@ public final class OpenIdSignIn implements SignIn {
 
   private Known known(Map<String, Object> claims) {
     return new Known(String.valueOf(claims.get("sub")), name(claims), roles(claims));
+  }
+
+  /** A program has the roles that whoever runs the application gave it, whatever its token says. */
+  private Known program(String name) {
+    return new Known("program:" + name, name, provider.programs().get(name));
   }
 
   private static String name(Map<String, Object> claims) {

@@ -1,5 +1,6 @@
 import { type ParsedUri, parsedUriOf } from "@de-braighter/hexagon-rest";
 import { isJavaBlank } from "./java-text.ts";
+import { type Programs, programsOf } from "./programs.ts";
 
 /**
  * Where persons sign in, and how this application is known there, as Java's Provider. All of it belongs to the
@@ -16,6 +17,8 @@ export interface Provider {
   readonly roles: string;
   /** Where people reach this application, such as https://expenses.example, without a path. */
   readonly address: string;
+  /** The roles of each program that may act in its own name, by its name at the provider. */
+  readonly programs: Programs;
 }
 
 /** The variables of the environment that name a provider. */
@@ -25,9 +28,12 @@ export const SignInVariable = {
   secret: "SIGN_IN_SECRET",
   roles: "SIGN_IN_ROLES",
   address: "SIGN_IN_ADDRESS",
+  programs: "SIGN_IN_PROGRAMS",
 } as const;
 export type SignInVariable = (typeof SignInVariable)[keyof typeof SignInVariable];
 
+/** Without it, no program acts in its own name. */
+const OPTIONAL: readonly SignInVariable[] = [SignInVariable.programs];
 const PREFIX = "SIGN_IN_";
 const LOCAL_HOST = /^(localhost|127\.0\.0\.1|\[::1\])$/;
 const Scheme = { http: "http", https: "https" } as const;
@@ -39,13 +45,17 @@ export const providerOf = (
   if (!Object.keys(environment).some((name) => name.startsWith(PREFIX))) {
     return undefined;
   }
-  const missing = Object.values(SignInVariable).filter((name) => isJavaBlank(environment[name] ?? ""));
+  const missing = Object.values(SignInVariable).filter(
+    (name) => !OPTIONAL.includes(name) && isJavaBlank(environment[name] ?? ""),
+  );
   if (missing.length > 0) {
     throw new Error(`The sign-in needs ${missing.join(", ")}`);
   }
   const textOf = (name: SignInVariable): string => environment[name] ?? "";
-  checkEncrypted(SignInVariable.issuer, uriOf(SignInVariable.issuer, textOf(SignInVariable.issuer)));
+  const issuer = uriOf(SignInVariable.issuer, textOf(SignInVariable.issuer));
   const address = uriOf(SignInVariable.address, textOf(SignInVariable.address));
+  const programs = programsOf(SignInVariable.programs, textOf(SignInVariable.programs));
+  checkEncrypted(SignInVariable.issuer, issuer);
   checkEncrypted(SignInVariable.address, address);
   // java.net.URI's getAuthority decodes an escape, so an authority with one is not the address as written.
   const isBare =
@@ -62,6 +72,7 @@ export const providerOf = (
     secret: textOf(SignInVariable.secret),
     roles: textOf(SignInVariable.roles),
     address: textOf(SignInVariable.address),
+    programs,
   };
 };
 
