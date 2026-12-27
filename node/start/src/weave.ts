@@ -21,7 +21,7 @@ import type { Database } from "@de-braighter/hexagon-sql";
 import { type Drawn, ownPage, type PageFile } from "@de-braighter/hexagon-ui";
 import { checkApplication, checkFiles } from "./checked-application.ts";
 import { type Code, NO_CODE } from "./code.ts";
-import { OFFERS, OFFERS_BESIDE_A_BROKER } from "./offers.ts";
+import { offersOf, type PlacesByOffer } from "./offers.ts";
 import { keepsItems } from "./own-stores.ts";
 import { type BuildInputs, servedPlaceOf } from "./served-place.ts";
 import { type Stores, storesOf } from "./stores.ts";
@@ -59,18 +59,11 @@ export const servedApplicationOf = async (
   signIn?: SignIn,
   drawn: Drawn = ownPage(),
   doors: readonly Door[] = [],
+  offers: PlacesByOffer = offersOf(broker, signIn),
 ): Promise<ServedApplication> => {
   const { application, description } = readApplicationOf(weaveFile);
   const doorPaths = doors.flatMap((door) => [...door.paths]);
-  const pageFiles = checkApplication(
-    application,
-    code,
-    signIn?.paths,
-    drawn,
-    doorPaths,
-    // Only a broker outside the process has to be let deliver.
-    broker.start === undefined ? OFFERS : OFFERS_BESIDE_A_BROKER,
-  );
+  const pageFiles = checkApplication(application, code, signIn?.paths, drawn, doorPaths, offers);
   const stores = await storesOf(weaveFile.path, application, database, says, code);
   const posts = postsOf(stores, says);
   const inputs: BuildInputs = {

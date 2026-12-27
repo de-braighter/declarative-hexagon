@@ -1,12 +1,15 @@
 import type { Declarations, Mount } from "./declarations.ts";
 import { type MessageShape, messageShapeOf } from "./message-shape.ts";
 import { type Operation, operationNamed, segmentOf } from "./operation.ts";
-import type { Resource } from "./resource.ts";
+import { closedOperationsOf, type Resource } from "./resource.ts";
 import { sortedOf } from "./sorted.ts";
 
 /** The places that somebody has to fill, by the contract each asks for. */
-export const OpenPlace = { http: "http", broker: "broker", store: "store" } as const;
+export const OpenPlace = { http: "http", broker: "broker", store: "store", signIn: "signIn" } as const;
 export type OpenPlace = (typeof OpenPlace)[keyof typeof OpenPlace];
+
+/** The places that an application has once, however many parts it is made of. */
+const SHARED_PLACES: ReadonlySet<string> = new Set([OpenPlace.http, OpenPlace.broker, OpenPlace.signIn]);
 
 /** A message the application receives from the outside. */
 export interface Need {
@@ -124,6 +127,9 @@ const gatherResource = (gathered: Gathered, declarations: Declarations, resource
     gathered.open.add(OpenPlace.broker);
   }
   gathered.open.add(OpenPlace.store);
+  if (closedOperationsOf(resource).length > 0) {
+    gathered.open.add(OpenPlace.signIn);
+  }
   for (const address of resource.send.values()) {
     gathered.sent.push({ address, by: resource.path });
   }
@@ -158,7 +164,7 @@ const gatherPart = (gathered: Gathered, mount: Mount | undefined, name: string, 
     }
   }
   for (const slot of part.open) {
-    gathered.open.add(slot === OpenPlace.http || slot === OpenPlace.broker ? slot : `${name}.${slot}`);
+    gathered.open.add(SHARED_PLACES.has(slot) ? slot : `${name}.${slot}`);
   }
   if (isOpen) {
     gathered.open.add(name);

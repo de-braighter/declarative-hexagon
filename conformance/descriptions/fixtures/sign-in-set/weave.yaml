@@ -1,0 +1,3 @@
+parts:
+  expenses: { use: ../../../../example/expenses/weave.yaml }
+set: { signIn: invented persons, expenses.store: database in memory }

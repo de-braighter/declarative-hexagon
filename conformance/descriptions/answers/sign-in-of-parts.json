@@ -1,0 +1,12 @@
+{
+  "description" : {
+    "calls" : [ "DELETE /expenses/{id}", "DELETE /shop/articles/{id}", "DELETE /shop/customers/{id}", "GET /expenses", "GET /expenses/{id}", "GET /policies", "GET /policies/{id}", "GET /shop/articles", "GET /shop/articles/{id}", "GET /shop/claims", "GET /shop/claims/{id}", "GET /shop/contracts", "GET /shop/contracts/{id}", "GET /shop/currencies", "GET /shop/currencies/{id}", "GET /shop/customers", "GET /shop/customers/{id}", "POST /expenses", "POST /expenses/{id}/approve", "POST /expenses/{id}/pay", "POST /policies", "POST /shop/articles", "POST /shop/claims", "POST /shop/claims/{id}/accept", "POST /shop/claims/{id}/decline", "POST /shop/claims/{id}/reopen", "POST /shop/contracts", "POST /shop/customers", "PUT /expenses/{id}", "PUT /shop/articles/{id}", "PUT /shop/contracts/{id}", "PUT /shop/customers/{id}" ],
+    "sends" : [ ],
+    "needs" : [ ],
+    "wired" : [ ],
+    "hidden" : [ ],
+    "open" : [ "expenses.store", "http", "shop.store", "signIn" ],
+    "required" : [ ],
+    "optional" : [ ]
+  }
+}

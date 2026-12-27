@@ -1,0 +1,3 @@
+parts:
+  shop: { use: ../../../../example/shop/weave.yaml }
+set: { signIn: invented persons }

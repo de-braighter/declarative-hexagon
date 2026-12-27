@@ -47,6 +47,7 @@ export { Raised } from "./raised.ts";
 export { rereadOf } from "./reread.ts";
 export {
   type Action,
+  closedOperationsOf,
   DefaultPart,
   lastSegmentOf,
   managedOutputsOf,

@@ -35,6 +35,24 @@ registry.signIn(new OpenIdSignIn(Provider.of(System.getenv())))
 
 An application that is [made of parts](../README.md#applications-as-parts) has one sign-in for all of them. It belongs to the registry of the whole application, and each part decides by the roles of its own contract.
 
+## Choosing the sign-in in the weave file
+
+An application whose contract asks for a person has the open place `signIn`, and `Weaver.describe` names it with the others. A weave file can fill it with `set`:
+
+```yaml
+parts:
+  expenses: { use: ../expenses/weave.yaml }
+
+set:
+  signIn: provider of OpenID Connect
+```
+
+The start offers the sign-in it has: `provider of OpenID Connect` with `SIGN_IN_ISSUER` in the environment, and `invented persons` with `--persons`. So the file above never starts with invented persons. The choice is a name only: the address and the secret stay in the environment.
+
+A Java program can offer a sign-in of its own in its [catalogue](../README.md#applications-as-parts), with `Description.SIGN_IN` as the contract. All parts share the sign-in, whichever file chooses it, and two files cannot choose different ones.
+
+Nobody has to choose. Without `signIn` under `set`, the application takes the sign-in of the place where it runs, and does not start if there is none. `--check` says nothing about that, because it does not know the place.
+
 ## What it does
 
 - The authorization code flow with PKCE, state and nonce, by the [SDK of Connect2id](https://connect2id.com/products/nimbus-oauth-openid-connect-sdk). Only signatures that the provider alone can make are accepted.

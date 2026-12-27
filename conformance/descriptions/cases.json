@@ -224,6 +224,27 @@
         "weave": "example/versioned-renewal/weave.yaml"
       },
       "answer": "answers/versioned-renewal.json"
+    },
+    {
+      "name": "sign-in-of-parts: parts share one sign-in, as they share http",
+      "input": {
+        "weave": "conformance/descriptions/fixtures/sign-in-of-parts/weave.yaml"
+      },
+      "answer": "answers/sign-in-of-parts.json"
+    },
+    {
+      "name": "sign-in-set: a sign-in that is set is open no more",
+      "input": {
+        "weave": "conformance/descriptions/fixtures/sign-in-set/weave.yaml"
+      },
+      "answer": "answers/sign-in-set.json"
+    },
+    {
+      "name": "sign-in-for-nobody: an application that asks for no person has no place for a sign-in",
+      "input": {
+        "weave": "conformance/descriptions/fixtures/sign-in-for-nobody/weave.yaml"
+      },
+      "answer": "answers/sign-in-for-nobody.json"
     }
   ]
 }

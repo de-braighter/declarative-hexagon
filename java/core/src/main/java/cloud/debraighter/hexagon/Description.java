@@ -20,8 +20,8 @@ import java.util.TreeSet;
  * @param wired who sends to whom inside, for a reader
  * @param hidden the calls that exist inside and are not offered
  * @param open what somebody has to bring before the application can run: http for the calls, broker for
- *     the messages, and a store. All parts share http and the broker, and every part keeps a store of its
- *     own, such as library.store
+ *     the messages, a store, and signIn where a call asks for a person. All parts share http, the broker and
+ *     the sign-in, and every part keeps a store of its own, such as library.store
  * @param shapes the fields of the item behind every call, and of every message by its address
  */
 public record Description(SortedSet<String> calls, SortedSet<String> sends, List<Need> needs, List<String> wired,
@@ -49,8 +49,15 @@ public record Description(SortedSet<String> calls, SortedSet<String> sends, List
   public static final String HTTP = "http";
   public static final String BROKER = "broker";
   public static final String STORE = "store";
+  /** Named as the contract names it, in security. */
+  public static final String SIGN_IN = "signIn";
   /** The contracts an open place can ask for. A place is named after its contract, with the names of the parts before it. */
-  public static final List<String> CONTRACTS = List.of(HTTP, BROKER, STORE);
+  public static final List<String> CONTRACTS = List.of(HTTP, BROKER, STORE, SIGN_IN);
+
+  /** Whether an application has the place once, however many parts it is made of. */
+  static boolean shared(String place) {
+    return place.equals(HTTP) || place.equals(BROKER) || place.equals(SIGN_IN);
+  }
 
   /** The contract an open place asks for: store for library.store. */
   public static String contract(String place) {
@@ -177,6 +184,7 @@ public record Description(SortedSet<String> calls, SortedSet<String> sends, List
         resource.operations().forEach(operation -> shapes.put(call(resource.path(), operation), Shape.of(resource.schema())));
       }
       if (resource.http()) open.add(HTTP);
+      if (resource.asksForPerson()) open.add(SIGN_IN);
       if (!resource.receive().isEmpty() || !resource.send().isEmpty()) open.add(BROKER);
       open.add(STORE);
       resource.send().values().forEach(address -> sent.add(new Sent(address, resource.path())));
@@ -194,7 +202,7 @@ public record Description(SortedSet<String> calls, SortedSet<String> sends, List
       part.shapes().forEach((key, shape) -> shapes.putIfAbsent(key.contains(" ") ? moved(key, place) : key, shape));
       part.hidden().forEach(call -> hidden.add(moved(call, place)));
       part.sends().forEach(address -> sent.add(new Sent(address, name)));
-      part.open().forEach(slot -> open.add(slot.equals(HTTP) || slot.equals(BROKER) ? slot : name + "." + slot));
+      part.open().forEach(slot -> open.add(shared(slot) ? slot : name + "." + slot));
       // A part that is only asked for is a place of its own, until a weave file sets who keeps the contract.
       if (declarations.parts().get(name).open()) open.add(name);
       // Whether a part needs a message is the part's affair, so its answer stands one level up.

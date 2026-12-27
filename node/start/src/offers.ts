@@ -1,4 +1,6 @@
 import { OpenPlace, type ReadApplication } from "@de-braighter/hexagon-core";
+import type { Broker } from "@de-braighter/hexagon-messages";
+import type { SignIn } from "@de-braighter/hexagon-rest";
 
 /**
  * What a weave file can choose with set where this start runs it, as Java's Start.offers: what the start brings
@@ -8,22 +10,39 @@ export const Offer = {
   rest: "rest",
   brokerInside: "broker in the process",
   databaseInMemory: "database in memory",
+  inventedPersons: "invented persons",
+  provider: "provider of OpenID Connect",
 } as const;
 export type Offer = (typeof Offer)[keyof typeof Offer];
 
 /** The place that each offer fills, by the name of the offer. */
 export type PlacesByOffer = ReadonlyMap<string, OpenPlace>;
 
+/** All of them, for whoever only checks the files and does not know the place where the application runs. */
 export const OFFERS: PlacesByOffer = new Map([
   [Offer.brokerInside, OpenPlace.broker],
   [Offer.databaseInMemory, OpenPlace.store],
+  [Offer.inventedPersons, OpenPlace.signIn],
+  [Offer.provider, OpenPlace.signIn],
   [Offer.rest, OpenPlace.http],
 ]);
 
-/** The offers where a broker outside carries the messages, so nobody can choose the one in the process. */
-export const OFFERS_BESIDE_A_BROKER: PlacesByOffer = new Map(
-  [...OFFERS].filter(([offer]) => offer !== Offer.brokerInside),
-);
+/**
+ * What there is to choose where the application runs. Where a broker outside carries the messages, nobody can choose
+ * the one in the process, and a file that chooses another sign-in than the one there does not start.
+ */
+export const offersOf = (broker: Broker, signIn: SignIn | undefined): PlacesByOffer => {
+  const missing = new Set<string>([Offer.inventedPersons, Offer.provider]);
+  if (signIn !== undefined) {
+    // Only a provider gives tokens, so only its sign-in names an issuer.
+    missing.delete(signIn.issuer === undefined ? Offer.inventedPersons : Offer.provider);
+  }
+  // Only a broker outside the process has to be let deliver.
+  if (broker.start !== undefined) {
+    missing.add(Offer.brokerInside);
+  }
+  return new Map([...OFFERS].filter(([offer]) => !missing.has(offer)));
+};
 
 const PLACES: ReadonlySet<string> = new Set(Object.values(OpenPlace));
 
@@ -32,12 +51,31 @@ const askedAt = (place: string): string => place.slice(place.lastIndexOf(".") + 
 
 /** What is wrong with the choices of every file, in the words of Java's Weaver. */
 export const choiceProblemsOf = (application: ReadApplication, offers: PlacesByOffer): readonly string[] => {
+  // The sign-in belongs to the whole application, whichever of its files chooses it.
+  const signIns = [...new Set(signInsSetIn(application))].sort();
+  return [
+    ...fileChoiceProblemsOf(application, offers),
+    ...(signIns.length > 1
+      ? [`set: the whole application has one signIn, and its files choose several: [${signIns.join(", ")}]`]
+      : []),
+  ];
+};
+
+const signInsSetIn = (application: ReadApplication): readonly string[] => {
+  const own = application.declarations.set.get(OpenPlace.signIn);
+  return [...(own === undefined ? [] : [own]), ...[...application.parts.values()].flatMap(signInsSetIn)];
+};
+
+const fileChoiceProblemsOf = (application: ReadApplication, offers: PlacesByOffer): readonly string[] => {
   const where = application.name === "" ? "" : `in part ${application.name}: `;
   const problems = [...application.declarations.set]
     .filter(([place]) => PLACES.has(askedAt(place)))
     .flatMap(([place, offer]) => choiceProblemOf(place, offer, offers) ?? [])
     .map((problem) => where + problem);
-  return [...problems, ...[...application.parts.values()].flatMap((part) => choiceProblemsOf(part, offers))];
+  return [
+    ...problems,
+    ...[...application.parts.values()].flatMap((part) => fileChoiceProblemsOf(part, offers)),
+  ];
 };
 
 const choiceProblemOf = (place: string, offer: string, offers: PlacesByOffer): string | undefined => {

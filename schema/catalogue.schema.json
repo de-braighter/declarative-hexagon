@@ -11,7 +11,7 @@
     "properties": {
       "offers": {
         "description": "The contract a blueprint keeps.",
-        "enum": ["http", "broker", "store"]
+        "enum": ["http", "broker", "store", "signIn"]
       },
       "slots": {
         "description": "The settings of a blueprint by name. A slot without a default is open until an entry that wraps the blueprint fills it.",

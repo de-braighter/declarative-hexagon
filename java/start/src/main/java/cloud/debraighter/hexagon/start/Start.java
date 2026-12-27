@@ -43,6 +43,8 @@ import org.h2.jdbcx.JdbcDataSource;
 public final class Start {
   private static final String DATABASE_IN_MEMORY = "database in memory";
   private static final String BROKER_INSIDE = "broker in the process";
+  private static final String INVENTED_PERSONS = "invented persons";
+  private static final String PROVIDER = "provider of OpenID Connect";
 
   private Start() {}
 
@@ -110,7 +112,7 @@ public final class Start {
 
   private static Server start(Path weaveFile, int port, Database database, Broker broker, SignIn signIn, List<Aspect> more) throws IOException {
     Function<String, Registry> registries = registries(weaveFile, database, broker, tables -> {}, System.out::println);
-    Weaver.Application application = Weaver.application(weaveFile, offers(), part -> {
+    Weaver.Application application = Weaver.application(weaveFile, offers(true, signIn), part -> {
       Registry registry = registries.apply(part);
       if (part.isEmpty()) more.forEach(registry.signIn(signIn)::with);
       return registry;
@@ -139,16 +141,32 @@ public final class Start {
   /**
    * What a weave file can choose with set where a start of this module runs it: what the start brings anyway, and a
    * database in memory for a part whose data may be lost, also where the others keep theirs. The registries of the
-   * start fill these places, so an offer adds nothing to them.
+   * start fill these places, so an offer adds nothing to them. These are all of them, for whoever only checks the
+   * files and does not know the place where the application runs.
    */
   public static Catalogue offers() {
-    return offersBeside().offer(BROKER_INSIDE, Description.BROKER, part -> registry -> {});
+    return offers(true).offer(INVENTED_PERSONS, Description.SIGN_IN, part -> registry -> {})
+        .offer(PROVIDER, Description.SIGN_IN, part -> registry -> {});
   }
 
-  /** The same where a broker outside carries the messages, so nobody can choose the one in the process. */
-  static Catalogue offersBeside() {
-    return new Catalogue().offer("rest", Description.HTTP, part -> registry -> {})
+  /**
+   * What there is to choose where the application runs.
+   *
+   * @param brokerInside whether the process carries the messages. Where a broker outside does, nobody can choose the
+   *     one in the process
+   * @param signIn who knows the persons there, or null. A file that chooses another sign-in does not start
+   */
+  public static Catalogue offers(boolean brokerInside, SignIn signIn) {
+    Catalogue offers = offers(brokerInside);
+    if (signIn instanceof InventedPersons) offers.offer(INVENTED_PERSONS, Description.SIGN_IN, part -> registry -> {});
+    if (signIn instanceof OpenIdSignIn) offers.offer(PROVIDER, Description.SIGN_IN, part -> registry -> {});
+    return offers;
+  }
+
+  private static Catalogue offers(boolean brokerInside) {
+    Catalogue offers = new Catalogue().offer("rest", Description.HTTP, part -> registry -> {})
         .offer(DATABASE_IN_MEMORY, Description.STORE, part -> registry -> {});
+    return brokerInside ? offers.offer(BROKER_INSIDE, Description.BROKER, part -> registry -> {}) : offers;
   }
 
   /** The registries for a weave file, which may choose a database in memory for a part with set. */
