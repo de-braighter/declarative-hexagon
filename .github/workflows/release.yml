@@ -1,0 +1,103 @@
+name: Release
+
+# A release of GitHub with a tag such as v0.1.0 publishes both images and the npm packages in this version.
+# See docs/releasing.md.
+on:
+  release:
+    types: [published]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: release
+  cancel-in-progress: false
+
+env:
+  TAG: ${{ github.event.release.tag_name }}
+
+jobs:
+  version:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    outputs:
+      full: ${{ steps.names.outputs.full }}
+      short: ${{ steps.names.outputs.short }}
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 24
+      - run: node node/release/check-version.ts "$TAG"
+      - id: names
+        run: |
+          full="${TAG#v}"
+          echo "full=$full" >> "$GITHUB_OUTPUT"
+          echo "short=${full%.*}" >> "$GITHUB_OUTPUT"
+
+  images:
+    needs: version
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    permissions:
+      contents: read
+      packages: write
+    strategy:
+      matrix:
+        build: [node, java]
+    env:
+      IMAGE: ghcr.io/de-braighter/hexagon-${{ matrix.build }}
+      FULL: ${{ needs.version.outputs.full }}
+      SHORT: ${{ needs.version.outputs.short }}
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: node/package-lock.json
+      - run: npm ci
+        working-directory: node
+      - name: Build the image
+        run: |
+          docker build --file "${{ matrix.build }}/Dockerfile" \
+            --label "org.opencontainers.image.source=https://github.com/${{ github.repository }}" \
+            --label "org.opencontainers.image.revision=${{ github.sha }}" \
+            --label "org.opencontainers.image.version=$FULL" \
+            --label "org.opencontainers.image.licenses=Apache-2.0" \
+            --tag "$IMAGE:$FULL" --tag "$IMAGE:$SHORT" .
+      - name: Run a package in the image
+        run: HEXAGON_${BUILD^^}_IMAGE="$IMAGE:$FULL" node --test start/test/run/image.test.ts
+        working-directory: node
+        env:
+          BUILD: ${{ matrix.build }}
+      - name: Publish the image
+        run: |
+          echo "$TOKEN" | docker login ghcr.io --username "${{ github.actor }}" --password-stdin
+          docker push "$IMAGE:$FULL"
+          docker push "$IMAGE:$SHORT"
+        env:
+          TOKEN: ${{ secrets.GITHUB_TOKEN }}
+
+  # Hands the packages to npm, where a maintainer approves them with a second factor. Nobody can install them before.
+  packages:
+    needs: version
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 24
+          registry-url: https://registry.npmjs.org
+      - run: npm ci
+        working-directory: node
+      - run: node release/pack.ts "${{ needs.version.outputs.full }}" "$RUNNER_TEMP/packages"
+        working-directory: node
+      - name: Stage every package
+        run: |
+          for package in "$RUNNER_TEMP"/packages/*/; do
+            (cd "$package" && npm stage publish --access public)
+          done
+        env:
+          NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}

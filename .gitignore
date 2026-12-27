@@ -2,3 +2,4 @@ target/
 .schemathesis/
 example/versioned-renewal/archive/
 __pycache__/
+node/.packed-*/
