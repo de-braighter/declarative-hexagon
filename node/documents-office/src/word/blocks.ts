@@ -47,6 +47,8 @@ const ALIGNMENTS = {
 const SPACE_AFTER = 160;
 const SMALL_SPACE_AFTER = 40;
 const SPACE_AFTER_ITEM = 60;
+/** Word keeps a height in EMU, 9525 to a pixel, as a whole number of 32 bits. */
+const HIGHEST_PICTURE = (2 ** 31 - 1) / 9525;
 /** Twips of the paragraph that Word asks for after blocks side by side, and in a cell without a block. */
 const THIN_GAP = 20;
 
@@ -67,7 +69,11 @@ function pictureOf(block: Picture, place: Place): Written {
   const inches = Math.min(block.mm / MILLIMETRES_PER_INCH, place.width / TWIPS_PER_INCH);
   const width = inches * PIXELS_PER_INCH;
   const { data, type } = block.image;
-  const transformation = { width, height: (width * block.image.height) / block.image.width };
+  const height = (width * block.image.height) / block.image.width;
+  if (height > HIGHEST_PICTURE) {
+    throw new Error("a picture is higher than Word can show; give it a smaller width");
+  }
+  const transformation = { width, height };
   const picture = new ImageRun({ type, data, transformation });
   return [new Paragraph({ spacing: spaceAfter(place), ...alignmentOf(block.align), children: [picture] })];
 }

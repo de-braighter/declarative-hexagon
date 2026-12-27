@@ -1,0 +1,11 @@
+[
+ {"title": "Invoice 2026-007", "extension": "docx", "disposition": "attachment; filename=\"document.docx\"; filename*=UTF-8''Invoice%202026-007.docx"},
+ {"title": "", "extension": "xlsx", "disposition": "attachment; filename=\"document.xlsx\""},
+ {"title": " \t\n", "extension": "xlsx", "disposition": "attachment; filename=\"document.xlsx\""},
+ {"title": "Zürich 🌍 – Büro", "extension": "xlsx", "disposition": "attachment; filename=\"document.xlsx\"; filename*=UTF-8''Z%C3%BCrich%20%F0%9F%8C%8D%20%E2%80%93%20B%C3%BCro.xlsx"},
+ {"title": "a\"; filename=\"x.exe\r\nSet-Cookie: a=b", "extension": "docx", "disposition": "attachment; filename=\"document.docx\"; filename*=UTF-8''a%20%20%20filename%3D%20x.exe%20%20Set-Cookie%20%20a%3Db.docx"},
+ {"title": "../../etc/passwd", "extension": "docx", "disposition": "attachment; filename=\"document.docx\"; filename*=UTF-8''..%20..%20etc%20passwd.docx"},
+ {"title": "C:\\a*b?c<d>e|f", "extension": "docx", "disposition": "attachment; filename=\"document.docx\"; filename*=UTF-8''C%20%20a%20b%20c%20d%20e%20f.docx"},
+ {"title": "\ud800x", "extension": "docx", "disposition": "attachment; filename=\"document.docx\"; filename*=UTF-8''%EF%BF%BDx.docx"},
+ {"title": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa🌍b", "extension": "docx", "disposition": "attachment; filename=\"document.docx\"; filename*=UTF-8''aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa%F0%9F%8C%8D.docx"}
+]

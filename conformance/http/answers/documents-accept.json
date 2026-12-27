@@ -1,0 +1,199 @@
+[ {
+  "status" : 201,
+  "headers" : {
+    "Content-Type" : "application/json"
+  },
+  "body" : "{\"name\":\"Ada\",\"id\":\"{1}\"}"
+}, {
+  "status" : 200,
+  "headers" : {
+    "Content-Type" : "application/json",
+    "Vary" : "Accept"
+  },
+  "body" : "{\"id\":\"{1}\",\"name\":\"Ada\"}"
+}, {
+  "status" : 200,
+  "headers" : {
+    "Content-Type" : "text/html; charset=utf-8",
+    "Content-Security-Policy" : "default-src 'none'; style-src 'unsafe-inline'; img-src data:; base-uri 'none'; form-action 'none'; frame-ancestors 'none'; sandbox",
+    "Vary" : "Accept"
+  },
+  "body" : "<!doctype html>\n<html lang=\"en\">\n<head>\n<meta charset=\"utf-8\">\n<meta name=\"viewport\" content=\"width=device-width, initial-scale=1\">\n<meta http-equiv=\"Content-Security-Policy\" content=\"default-src 'none'; style-src 'unsafe-inline'; img-src data:\">\n<title>Customer</title>\n<style>\n@page{size:A4 portrait;margin:calc(2000mm/100) calc(2000mm/100) calc(2000mm/100) calc(2000mm/100)}\nbody{box-sizing:border-box;max-width:calc(21000mm/100);margin:0 auto;padding:calc(2000mm/100) calc(2000mm/100) calc(2000mm/100) calc(2000mm/100)}\n@media print{body{max-width:none;padding:0}}\nbody{font:calc(1000pt/100)/1.3 \"Arial\",sans-serif;color:black;background:white;print-color-adjust:exact}\nh1,h2,h3,h4,h5,h6{color:#1F3A5F;margin:10pt 0 6pt;break-after:avoid;overflow-wrap:anywhere}\nh1{font-size:180%}h2{font-size:135%}h3{font-size:110%}h4{font-size:110%}h5{font-size:110%}h6{font-size:110%}\nh1,h2,h3,h4,h5,h6,p,li,th,td{white-space:pre-line}\np{margin:0 0 8pt;overflow-wrap:anywhere}li{overflow-wrap:anywhere}img{height:auto;max-width:100%}\n.is-left{text-align:left}.is-center{text-align:center}.is-right{text-align:right}\n.row{display:flex;gap:5mm}.row>div{min-width:0}.page-break{break-after:page}\n.band{font-size:8pt;color:#666666}\nheader.band{margin-bottom:12pt}footer.band{margin-top:12pt}\ntable{border-collapse:collapse;margin:2pt 0 12pt}th,td{padding:4pt;text-align:left;vertical-align:top}\n.fields th{font-weight:normal;color:#666666}\n.fields th,.fields td,.data th,.data td{overflow-wrap:anywhere}\n.data{width:100%}.data tr{border-bottom:.5pt solid #CCCCCC;break-inside:avoid}\n.data thead th{background:#1F3A5F;color:#FFFFFF;font-weight:bold}\n.data .is-numeric{text-align:right;white-space:nowrap;overflow-wrap:normal}\n.data tfoot td{font-weight:bold;border-top:1pt solid #1F3A5F}\n</style>\n</head>\n<body>\n<main>\n<table class=\"fields\">\n<tr><th scope=\"row\">Id</th><td>{1}</td></tr>\n<tr><th scope=\"row\">Name</th><td>Ada</td></tr>\n<tr><th scope=\"row\">Discount</th><td></td></tr>\n</table>\n<h2>Tags</h2>\n</main>\n<footer class=\"band\">\n<div class=\"row\">\n<div style=\"flex:5000 1 0%\">\n\n</div>\n<div style=\"flex:5000 1 0%\">\n<p class=\"is-right\">1 / 1</p>\n</div>\n</div>\n</footer>\n</body>\n</html>\n"
+}, {
+  "status" : 200,
+  "headers" : {
+    "Content-Type" : "application/json",
+    "Vary" : "Accept"
+  },
+  "body" : "{\"id\":\"{1}\",\"name\":\"Ada\"}"
+}, {
+  "status" : 200,
+  "headers" : {
+    "Content-Type" : "text/html; charset=utf-8",
+    "Content-Security-Policy" : "default-src 'none'; style-src 'unsafe-inline'; img-src data:; base-uri 'none'; form-action 'none'; frame-ancestors 'none'; sandbox",
+    "Vary" : "Accept"
+  },
+  "body" : "<!doctype html>\n<html lang=\"en\">\n<head>\n<meta charset=\"utf-8\">\n<meta name=\"viewport\" content=\"width=device-width, initial-scale=1\">\n<meta http-equiv=\"Content-Security-Policy\" content=\"default-src 'none'; style-src 'unsafe-inline'; img-src data:\">\n<title>Customer</title>\n<style>\n@page{size:A4 portrait;margin:calc(2000mm/100) calc(2000mm/100) calc(2000mm/100) calc(2000mm/100)}\nbody{box-sizing:border-box;max-width:calc(21000mm/100);margin:0 auto;padding:calc(2000mm/100) calc(2000mm/100) calc(2000mm/100) calc(2000mm/100)}\n@media print{body{max-width:none;padding:0}}\nbody{font:calc(1000pt/100)/1.3 \"Arial\",sans-serif;color:black;background:white;print-color-adjust:exact}\nh1,h2,h3,h4,h5,h6{color:#1F3A5F;margin:10pt 0 6pt;break-after:avoid;overflow-wrap:anywhere}\nh1{font-size:180%}h2{font-size:135%}h3{font-size:110%}h4{font-size:110%}h5{font-size:110%}h6{font-size:110%}\nh1,h2,h3,h4,h5,h6,p,li,th,td{white-space:pre-line}\np{margin:0 0 8pt;overflow-wrap:anywhere}li{overflow-wrap:anywhere}img{height:auto;max-width:100%}\n.is-left{text-align:left}.is-center{text-align:center}.is-right{text-align:right}\n.row{display:flex;gap:5mm}.row>div{min-width:0}.page-break{break-after:page}\n.band{font-size:8pt;color:#666666}\nheader.band{margin-bottom:12pt}footer.band{margin-top:12pt}\ntable{border-collapse:collapse;margin:2pt 0 12pt}th,td{padding:4pt;text-align:left;vertical-align:top}\n.fields th{font-weight:normal;color:#666666}\n.fields th,.fields td,.data th,.data td{overflow-wrap:anywhere}\n.data{width:100%}.data tr{border-bottom:.5pt solid #CCCCCC;break-inside:avoid}\n.data thead th{background:#1F3A5F;color:#FFFFFF;font-weight:bold}\n.data .is-numeric{text-align:right;white-space:nowrap;overflow-wrap:normal}\n.data tfoot td{font-weight:bold;border-top:1pt solid #1F3A5F}\n</style>\n</head>\n<body>\n<main>\n<table class=\"fields\">\n<tr><th scope=\"row\">Id</th><td>{1}</td></tr>\n<tr><th scope=\"row\">Name</th><td>Ada</td></tr>\n<tr><th scope=\"row\">Discount</th><td></td></tr>\n</table>\n<h2>Tags</h2>\n</main>\n<footer class=\"band\">\n<div class=\"row\">\n<div style=\"flex:5000 1 0%\">\n\n</div>\n<div style=\"flex:5000 1 0%\">\n<p class=\"is-right\">1 / 1</p>\n</div>\n</div>\n</footer>\n</body>\n</html>\n"
+}, {
+  "status" : 200,
+  "headers" : {
+    "Content-Type" : "text/html; charset=utf-8",
+    "Content-Security-Policy" : "default-src 'none'; style-src 'unsafe-inline'; img-src data:; base-uri 'none'; form-action 'none'; frame-ancestors 'none'; sandbox",
+    "Vary" : "Accept"
+  },
+  "body" : "<!doctype html>\n<html lang=\"en\">\n<head>\n<meta charset=\"utf-8\">\n<meta name=\"viewport\" content=\"width=device-width, initial-scale=1\">\n<meta http-equiv=\"Content-Security-Policy\" content=\"default-src 'none'; style-src 'unsafe-inline'; img-src data:\">\n<title>Customer</title>\n<style>\n@page{size:A4 portrait;margin:calc(2000mm/100) calc(2000mm/100) calc(2000mm/100) calc(2000mm/100)}\nbody{box-sizing:border-box;max-width:calc(21000mm/100);margin:0 auto;padding:calc(2000mm/100) calc(2000mm/100) calc(2000mm/100) calc(2000mm/100)}\n@media print{body{max-width:none;padding:0}}\nbody{font:calc(1000pt/100)/1.3 \"Arial\",sans-serif;color:black;background:white;print-color-adjust:exact}\nh1,h2,h3,h4,h5,h6{color:#1F3A5F;margin:10pt 0 6pt;break-after:avoid;overflow-wrap:anywhere}\nh1{font-size:180%}h2{font-size:135%}h3{font-size:110%}h4{font-size:110%}h5{font-size:110%}h6{font-size:110%}\nh1,h2,h3,h4,h5,h6,p,li,th,td{white-space:pre-line}\np{margin:0 0 8pt;overflow-wrap:anywhere}li{overflow-wrap:anywhere}img{height:auto;max-width:100%}\n.is-left{text-align:left}.is-center{text-align:center}.is-right{text-align:right}\n.row{display:flex;gap:5mm}.row>div{min-width:0}.page-break{break-after:page}\n.band{font-size:8pt;color:#666666}\nheader.band{margin-bottom:12pt}footer.band{margin-top:12pt}\ntable{border-collapse:collapse;margin:2pt 0 12pt}th,td{padding:4pt;text-align:left;vertical-align:top}\n.fields th{font-weight:normal;color:#666666}\n.fields th,.fields td,.data th,.data td{overflow-wrap:anywhere}\n.data{width:100%}.data tr{border-bottom:.5pt solid #CCCCCC;break-inside:avoid}\n.data thead th{background:#1F3A5F;color:#FFFFFF;font-weight:bold}\n.data .is-numeric{text-align:right;white-space:nowrap;overflow-wrap:normal}\n.data tfoot td{font-weight:bold;border-top:1pt solid #1F3A5F}\n</style>\n</head>\n<body>\n<main>\n<table class=\"fields\">\n<tr><th scope=\"row\">Id</th><td>{1}</td></tr>\n<tr><th scope=\"row\">Name</th><td>Ada</td></tr>\n<tr><th scope=\"row\">Discount</th><td></td></tr>\n</table>\n<h2>Tags</h2>\n</main>\n<footer class=\"band\">\n<div class=\"row\">\n<div style=\"flex:5000 1 0%\">\n\n</div>\n<div style=\"flex:5000 1 0%\">\n<p class=\"is-right\">1 / 1</p>\n</div>\n</div>\n</footer>\n</body>\n</html>\n"
+}, {
+  "status" : 200,
+  "headers" : {
+    "Content-Type" : "application/json",
+    "Vary" : "Accept"
+  },
+  "body" : "{\"id\":\"{1}\",\"name\":\"Ada\"}"
+}, {
+  "status" : 200,
+  "headers" : {
+    "Content-Type" : "application/json",
+    "Vary" : "Accept"
+  },
+  "body" : "{\"id\":\"{1}\",\"name\":\"Ada\"}"
+}, {
+  "status" : 200,
+  "headers" : {
+    "Content-Type" : "text/html; charset=utf-8",
+    "Content-Security-Policy" : "default-src 'none'; style-src 'unsafe-inline'; img-src data:; base-uri 'none'; form-action 'none'; frame-ancestors 'none'; sandbox",
+    "Vary" : "Accept"
+  },
+  "body" : "<!doctype html>\n<html lang=\"en\">\n<head>\n<meta charset=\"utf-8\">\n<meta name=\"viewport\" content=\"width=device-width, initial-scale=1\">\n<meta http-equiv=\"Content-Security-Policy\" content=\"default-src 'none'; style-src 'unsafe-inline'; img-src data:\">\n<title>Customer</title>\n<style>\n@page{size:A4 portrait;margin:calc(2000mm/100) calc(2000mm/100) calc(2000mm/100) calc(2000mm/100)}\nbody{box-sizing:border-box;max-width:calc(21000mm/100);margin:0 auto;padding:calc(2000mm/100) calc(2000mm/100) calc(2000mm/100) calc(2000mm/100)}\n@media print{body{max-width:none;padding:0}}\nbody{font:calc(1000pt/100)/1.3 \"Arial\",sans-serif;color:black;background:white;print-color-adjust:exact}\nh1,h2,h3,h4,h5,h6{color:#1F3A5F;margin:10pt 0 6pt;break-after:avoid;overflow-wrap:anywhere}\nh1{font-size:180%}h2{font-size:135%}h3{font-size:110%}h4{font-size:110%}h5{font-size:110%}h6{font-size:110%}\nh1,h2,h3,h4,h5,h6,p,li,th,td{white-space:pre-line}\np{margin:0 0 8pt;overflow-wrap:anywhere}li{overflow-wrap:anywhere}img{height:auto;max-width:100%}\n.is-left{text-align:left}.is-center{text-align:center}.is-right{text-align:right}\n.row{display:flex;gap:5mm}.row>div{min-width:0}.page-break{break-after:page}\n.band{font-size:8pt;color:#666666}\nheader.band{margin-bottom:12pt}footer.band{margin-top:12pt}\ntable{border-collapse:collapse;margin:2pt 0 12pt}th,td{padding:4pt;text-align:left;vertical-align:top}\n.fields th{font-weight:normal;color:#666666}\n.fields th,.fields td,.data th,.data td{overflow-wrap:anywhere}\n.data{width:100%}.data tr{border-bottom:.5pt solid #CCCCCC;break-inside:avoid}\n.data thead th{background:#1F3A5F;color:#FFFFFF;font-weight:bold}\n.data .is-numeric{text-align:right;white-space:nowrap;overflow-wrap:normal}\n.data tfoot td{font-weight:bold;border-top:1pt solid #1F3A5F}\n</style>\n</head>\n<body>\n<main>\n<table class=\"fields\">\n<tr><th scope=\"row\">Id</th><td>{1}</td></tr>\n<tr><th scope=\"row\">Name</th><td>Ada</td></tr>\n<tr><th scope=\"row\">Discount</th><td></td></tr>\n</table>\n<h2>Tags</h2>\n</main>\n<footer class=\"band\">\n<div class=\"row\">\n<div style=\"flex:5000 1 0%\">\n\n</div>\n<div style=\"flex:5000 1 0%\">\n<p class=\"is-right\">1 / 1</p>\n</div>\n</div>\n</footer>\n</body>\n</html>\n"
+}, {
+  "status" : 200,
+  "headers" : {
+    "Content-Type" : "application/json",
+    "Vary" : "Accept"
+  },
+  "body" : "{\"id\":\"{1}\",\"name\":\"Ada\"}"
+}, {
+  "status" : 200,
+  "headers" : {
+    "Content-Type" : "text/html; charset=utf-8",
+    "Content-Security-Policy" : "default-src 'none'; style-src 'unsafe-inline'; img-src data:; base-uri 'none'; form-action 'none'; frame-ancestors 'none'; sandbox",
+    "Vary" : "Accept"
+  },
+  "body" : "<!doctype html>\n<html lang=\"en\">\n<head>\n<meta charset=\"utf-8\">\n<meta name=\"viewport\" content=\"width=device-width, initial-scale=1\">\n<meta http-equiv=\"Content-Security-Policy\" content=\"default-src 'none'; style-src 'unsafe-inline'; img-src data:\">\n<title>Customer</title>\n<style>\n@page{size:A4 portrait;margin:calc(2000mm/100) calc(2000mm/100) calc(2000mm/100) calc(2000mm/100)}\nbody{box-sizing:border-box;max-width:calc(21000mm/100);margin:0 auto;padding:calc(2000mm/100) calc(2000mm/100) calc(2000mm/100) calc(2000mm/100)}\n@media print{body{max-width:none;padding:0}}\nbody{font:calc(1000pt/100)/1.3 \"Arial\",sans-serif;color:black;background:white;print-color-adjust:exact}\nh1,h2,h3,h4,h5,h6{color:#1F3A5F;margin:10pt 0 6pt;break-after:avoid;overflow-wrap:anywhere}\nh1{font-size:180%}h2{font-size:135%}h3{font-size:110%}h4{font-size:110%}h5{font-size:110%}h6{font-size:110%}\nh1,h2,h3,h4,h5,h6,p,li,th,td{white-space:pre-line}\np{margin:0 0 8pt;overflow-wrap:anywhere}li{overflow-wrap:anywhere}img{height:auto;max-width:100%}\n.is-left{text-align:left}.is-center{text-align:center}.is-right{text-align:right}\n.row{display:flex;gap:5mm}.row>div{min-width:0}.page-break{break-after:page}\n.band{font-size:8pt;color:#666666}\nheader.band{margin-bottom:12pt}footer.band{margin-top:12pt}\ntable{border-collapse:collapse;margin:2pt 0 12pt}th,td{padding:4pt;text-align:left;vertical-align:top}\n.fields th{font-weight:normal;color:#666666}\n.fields th,.fields td,.data th,.data td{overflow-wrap:anywhere}\n.data{width:100%}.data tr{border-bottom:.5pt solid #CCCCCC;break-inside:avoid}\n.data thead th{background:#1F3A5F;color:#FFFFFF;font-weight:bold}\n.data .is-numeric{text-align:right;white-space:nowrap;overflow-wrap:normal}\n.data tfoot td{font-weight:bold;border-top:1pt solid #1F3A5F}\n</style>\n</head>\n<body>\n<main>\n<table class=\"fields\">\n<tr><th scope=\"row\">Id</th><td>{1}</td></tr>\n<tr><th scope=\"row\">Name</th><td>Ada</td></tr>\n<tr><th scope=\"row\">Discount</th><td></td></tr>\n</table>\n<h2>Tags</h2>\n</main>\n<footer class=\"band\">\n<div class=\"row\">\n<div style=\"flex:5000 1 0%\">\n\n</div>\n<div style=\"flex:5000 1 0%\">\n<p class=\"is-right\">1 / 1</p>\n</div>\n</div>\n</footer>\n</body>\n</html>\n"
+}, {
+  "status" : 200,
+  "headers" : {
+    "Content-Type" : "application/json",
+    "Vary" : "Accept"
+  },
+  "body" : "{\"id\":\"{1}\",\"name\":\"Ada\"}"
+}, {
+  "status" : 200,
+  "headers" : {
+    "Content-Type" : "application/json",
+    "Vary" : "Accept"
+  },
+  "body" : "{\"id\":\"{1}\",\"name\":\"Ada\"}"
+}, {
+  "status" : 200,
+  "headers" : {
+    "Content-Type" : "text/html; charset=utf-8",
+    "Content-Security-Policy" : "default-src 'none'; style-src 'unsafe-inline'; img-src data:; base-uri 'none'; form-action 'none'; frame-ancestors 'none'; sandbox",
+    "Vary" : "Accept"
+  },
+  "body" : "<!doctype html>\n<html lang=\"en\">\n<head>\n<meta charset=\"utf-8\">\n<meta name=\"viewport\" content=\"width=device-width, initial-scale=1\">\n<meta http-equiv=\"Content-Security-Policy\" content=\"default-src 'none'; style-src 'unsafe-inline'; img-src data:\">\n<title>Customer</title>\n<style>\n@page{size:A4 portrait;margin:calc(2000mm/100) calc(2000mm/100) calc(2000mm/100) calc(2000mm/100)}\nbody{box-sizing:border-box;max-width:calc(21000mm/100);margin:0 auto;padding:calc(2000mm/100) calc(2000mm/100) calc(2000mm/100) calc(2000mm/100)}\n@media print{body{max-width:none;padding:0}}\nbody{font:calc(1000pt/100)/1.3 \"Arial\",sans-serif;color:black;background:white;print-color-adjust:exact}\nh1,h2,h3,h4,h5,h6{color:#1F3A5F;margin:10pt 0 6pt;break-after:avoid;overflow-wrap:anywhere}\nh1{font-size:180%}h2{font-size:135%}h3{font-size:110%}h4{font-size:110%}h5{font-size:110%}h6{font-size:110%}\nh1,h2,h3,h4,h5,h6,p,li,th,td{white-space:pre-line}\np{margin:0 0 8pt;overflow-wrap:anywhere}li{overflow-wrap:anywhere}img{height:auto;max-width:100%}\n.is-left{text-align:left}.is-center{text-align:center}.is-right{text-align:right}\n.row{display:flex;gap:5mm}.row>div{min-width:0}.page-break{break-after:page}\n.band{font-size:8pt;color:#666666}\nheader.band{margin-bottom:12pt}footer.band{margin-top:12pt}\ntable{border-collapse:collapse;margin:2pt 0 12pt}th,td{padding:4pt;text-align:left;vertical-align:top}\n.fields th{font-weight:normal;color:#666666}\n.fields th,.fields td,.data th,.data td{overflow-wrap:anywhere}\n.data{width:100%}.data tr{border-bottom:.5pt solid #CCCCCC;break-inside:avoid}\n.data thead th{background:#1F3A5F;color:#FFFFFF;font-weight:bold}\n.data .is-numeric{text-align:right;white-space:nowrap;overflow-wrap:normal}\n.data tfoot td{font-weight:bold;border-top:1pt solid #1F3A5F}\n</style>\n</head>\n<body>\n<main>\n<table class=\"fields\">\n<tr><th scope=\"row\">Id</th><td>{1}</td></tr>\n<tr><th scope=\"row\">Name</th><td>Ada</td></tr>\n<tr><th scope=\"row\">Discount</th><td></td></tr>\n</table>\n<h2>Tags</h2>\n</main>\n<footer class=\"band\">\n<div class=\"row\">\n<div style=\"flex:5000 1 0%\">\n\n</div>\n<div style=\"flex:5000 1 0%\">\n<p class=\"is-right\">1 / 1</p>\n</div>\n</div>\n</footer>\n</body>\n</html>\n"
+}, {
+  "status" : 200,
+  "headers" : {
+    "Content-Type" : "text/html; charset=utf-8",
+    "Content-Security-Policy" : "default-src 'none'; style-src 'unsafe-inline'; img-src data:; base-uri 'none'; form-action 'none'; frame-ancestors 'none'; sandbox",
+    "Vary" : "Accept"
+  },
+  "body" : "<!doctype html>\n<html lang=\"en\">\n<head>\n<meta charset=\"utf-8\">\n<meta name=\"viewport\" content=\"width=device-width, initial-scale=1\">\n<meta http-equiv=\"Content-Security-Policy\" content=\"default-src 'none'; style-src 'unsafe-inline'; img-src data:\">\n<title>Customer</title>\n<style>\n@page{size:A4 portrait;margin:calc(2000mm/100) calc(2000mm/100) calc(2000mm/100) calc(2000mm/100)}\nbody{box-sizing:border-box;max-width:calc(21000mm/100);margin:0 auto;padding:calc(2000mm/100) calc(2000mm/100) calc(2000mm/100) calc(2000mm/100)}\n@media print{body{max-width:none;padding:0}}\nbody{font:calc(1000pt/100)/1.3 \"Arial\",sans-serif;color:black;background:white;print-color-adjust:exact}\nh1,h2,h3,h4,h5,h6{color:#1F3A5F;margin:10pt 0 6pt;break-after:avoid;overflow-wrap:anywhere}\nh1{font-size:180%}h2{font-size:135%}h3{font-size:110%}h4{font-size:110%}h5{font-size:110%}h6{font-size:110%}\nh1,h2,h3,h4,h5,h6,p,li,th,td{white-space:pre-line}\np{margin:0 0 8pt;overflow-wrap:anywhere}li{overflow-wrap:anywhere}img{height:auto;max-width:100%}\n.is-left{text-align:left}.is-center{text-align:center}.is-right{text-align:right}\n.row{display:flex;gap:5mm}.row>div{min-width:0}.page-break{break-after:page}\n.band{font-size:8pt;color:#666666}\nheader.band{margin-bottom:12pt}footer.band{margin-top:12pt}\ntable{border-collapse:collapse;margin:2pt 0 12pt}th,td{padding:4pt;text-align:left;vertical-align:top}\n.fields th{font-weight:normal;color:#666666}\n.fields th,.fields td,.data th,.data td{overflow-wrap:anywhere}\n.data{width:100%}.data tr{border-bottom:.5pt solid #CCCCCC;break-inside:avoid}\n.data thead th{background:#1F3A5F;color:#FFFFFF;font-weight:bold}\n.data .is-numeric{text-align:right;white-space:nowrap;overflow-wrap:normal}\n.data tfoot td{font-weight:bold;border-top:1pt solid #1F3A5F}\n</style>\n</head>\n<body>\n<main>\n<table class=\"fields\">\n<tr><th scope=\"row\">Id</th><td>{1}</td></tr>\n<tr><th scope=\"row\">Name</th><td>Ada</td></tr>\n<tr><th scope=\"row\">Discount</th><td></td></tr>\n</table>\n<h2>Tags</h2>\n</main>\n<footer class=\"band\">\n<div class=\"row\">\n<div style=\"flex:5000 1 0%\">\n\n</div>\n<div style=\"flex:5000 1 0%\">\n<p class=\"is-right\">1 / 1</p>\n</div>\n</div>\n</footer>\n</body>\n</html>\n"
+}, {
+  "status" : 200,
+  "headers" : {
+    "Content-Type" : "text/html; charset=utf-8",
+    "Content-Security-Policy" : "default-src 'none'; style-src 'unsafe-inline'; img-src data:; base-uri 'none'; form-action 'none'; frame-ancestors 'none'; sandbox",
+    "Vary" : "Accept"
+  },
+  "body" : "<!doctype html>\n<html lang=\"en\">\n<head>\n<meta charset=\"utf-8\">\n<meta name=\"viewport\" content=\"width=device-width, initial-scale=1\">\n<meta http-equiv=\"Content-Security-Policy\" content=\"default-src 'none'; style-src 'unsafe-inline'; img-src data:\">\n<title>Customer</title>\n<style>\n@page{size:A4 portrait;margin:calc(2000mm/100) calc(2000mm/100) calc(2000mm/100) calc(2000mm/100)}\nbody{box-sizing:border-box;max-width:calc(21000mm/100);margin:0 auto;padding:calc(2000mm/100) calc(2000mm/100) calc(2000mm/100) calc(2000mm/100)}\n@media print{body{max-width:none;padding:0}}\nbody{font:calc(1000pt/100)/1.3 \"Arial\",sans-serif;color:black;background:white;print-color-adjust:exact}\nh1,h2,h3,h4,h5,h6{color:#1F3A5F;margin:10pt 0 6pt;break-after:avoid;overflow-wrap:anywhere}\nh1{font-size:180%}h2{font-size:135%}h3{font-size:110%}h4{font-size:110%}h5{font-size:110%}h6{font-size:110%}\nh1,h2,h3,h4,h5,h6,p,li,th,td{white-space:pre-line}\np{margin:0 0 8pt;overflow-wrap:anywhere}li{overflow-wrap:anywhere}img{height:auto;max-width:100%}\n.is-left{text-align:left}.is-center{text-align:center}.is-right{text-align:right}\n.row{display:flex;gap:5mm}.row>div{min-width:0}.page-break{break-after:page}\n.band{font-size:8pt;color:#666666}\nheader.band{margin-bottom:12pt}footer.band{margin-top:12pt}\ntable{border-collapse:collapse;margin:2pt 0 12pt}th,td{padding:4pt;text-align:left;vertical-align:top}\n.fields th{font-weight:normal;color:#666666}\n.fields th,.fields td,.data th,.data td{overflow-wrap:anywhere}\n.data{width:100%}.data tr{border-bottom:.5pt solid #CCCCCC;break-inside:avoid}\n.data thead th{background:#1F3A5F;color:#FFFFFF;font-weight:bold}\n.data .is-numeric{text-align:right;white-space:nowrap;overflow-wrap:normal}\n.data tfoot td{font-weight:bold;border-top:1pt solid #1F3A5F}\n</style>\n</head>\n<body>\n<main>\n<table class=\"fields\">\n<tr><th scope=\"row\">Id</th><td>{1}</td></tr>\n<tr><th scope=\"row\">Name</th><td>Ada</td></tr>\n<tr><th scope=\"row\">Discount</th><td></td></tr>\n</table>\n<h2>Tags</h2>\n</main>\n<footer class=\"band\">\n<div class=\"row\">\n<div style=\"flex:5000 1 0%\">\n\n</div>\n<div style=\"flex:5000 1 0%\">\n<p class=\"is-right\">1 / 1</p>\n</div>\n</div>\n</footer>\n</body>\n</html>\n"
+}, {
+  "status" : 200,
+  "headers" : {
+    "Content-Type" : "application/json",
+    "Vary" : "Accept"
+  },
+  "body" : "{\"id\":\"{1}\",\"name\":\"Ada\"}"
+}, {
+  "status" : 200,
+  "headers" : {
+    "Content-Type" : "application/json",
+    "Vary" : "Accept"
+  },
+  "body" : "{\"id\":\"{1}\",\"name\":\"Ada\"}"
+}, {
+  "status" : 200,
+  "headers" : {
+    "Content-Type" : "application/json",
+    "Vary" : "Accept"
+  },
+  "body" : "{\"id\":\"{1}\",\"name\":\"Ada\"}"
+}, {
+  "status" : 200,
+  "headers" : {
+    "Content-Type" : "application/json",
+    "Vary" : "Accept"
+  },
+  "body" : "{\"id\":\"{1}\",\"name\":\"Ada\"}"
+}, {
+  "status" : 200,
+  "headers" : {
+    "Content-Type" : "application/json",
+    "Vary" : "Accept"
+  },
+  "body" : "{\"id\":\"{1}\",\"name\":\"Ada\"}"
+}, {
+  "status" : 200,
+  "headers" : {
+    "Content-Type" : "application/json",
+    "Vary" : "Accept"
+  },
+  "body" : "{\"id\":\"{1}\",\"name\":\"Ada\"}"
+}, {
+  "status" : 200,
+  "headers" : {
+    "Content-Type" : "application/json",
+    "Vary" : "Accept"
+  },
+  "body" : "{\"id\":\"{1}\",\"name\":\"Ada\"}"
+}, {
+  "status" : 200,
+  "headers" : {
+    "Content-Type" : "text/html; charset=utf-8",
+    "Content-Security-Policy" : "default-src 'none'; style-src 'unsafe-inline'; img-src data:; base-uri 'none'; form-action 'none'; frame-ancestors 'none'; sandbox",
+    "Vary" : "Accept"
+  },
+  "body" : "<!doctype html>\n<html lang=\"en\">\n<head>\n<meta charset=\"utf-8\">\n<meta name=\"viewport\" content=\"width=device-width, initial-scale=1\">\n<meta http-equiv=\"Content-Security-Policy\" content=\"default-src 'none'; style-src 'unsafe-inline'; img-src data:\">\n<title>Customer</title>\n<style>\n@page{size:A4 portrait;margin:calc(2000mm/100) calc(2000mm/100) calc(2000mm/100) calc(2000mm/100)}\nbody{box-sizing:border-box;max-width:calc(21000mm/100);margin:0 auto;padding:calc(2000mm/100) calc(2000mm/100) calc(2000mm/100) calc(2000mm/100)}\n@media print{body{max-width:none;padding:0}}\nbody{font:calc(1000pt/100)/1.3 \"Arial\",sans-serif;color:black;background:white;print-color-adjust:exact}\nh1,h2,h3,h4,h5,h6{color:#1F3A5F;margin:10pt 0 6pt;break-after:avoid;overflow-wrap:anywhere}\nh1{font-size:180%}h2{font-size:135%}h3{font-size:110%}h4{font-size:110%}h5{font-size:110%}h6{font-size:110%}\nh1,h2,h3,h4,h5,h6,p,li,th,td{white-space:pre-line}\np{margin:0 0 8pt;overflow-wrap:anywhere}li{overflow-wrap:anywhere}img{height:auto;max-width:100%}\n.is-left{text-align:left}.is-center{text-align:center}.is-right{text-align:right}\n.row{display:flex;gap:5mm}.row>div{min-width:0}.page-break{break-after:page}\n.band{font-size:8pt;color:#666666}\nheader.band{margin-bottom:12pt}footer.band{margin-top:12pt}\ntable{border-collapse:collapse;margin:2pt 0 12pt}th,td{padding:4pt;text-align:left;vertical-align:top}\n.fields th{font-weight:normal;color:#666666}\n.fields th,.fields td,.data th,.data td{overflow-wrap:anywhere}\n.data{width:100%}.data tr{border-bottom:.5pt solid #CCCCCC;break-inside:avoid}\n.data thead th{background:#1F3A5F;color:#FFFFFF;font-weight:bold}\n.data .is-numeric{text-align:right;white-space:nowrap;overflow-wrap:normal}\n.data tfoot td{font-weight:bold;border-top:1pt solid #1F3A5F}\n</style>\n</head>\n<body>\n<main>\n<table class=\"fields\">\n<tr><th scope=\"row\">Id</th><td>{1}</td></tr>\n<tr><th scope=\"row\">Name</th><td>Ada</td></tr>\n<tr><th scope=\"row\">Discount</th><td></td></tr>\n</table>\n<h2>Tags</h2>\n</main>\n<footer class=\"band\">\n<div class=\"row\">\n<div style=\"flex:5000 1 0%\">\n\n</div>\n<div style=\"flex:5000 1 0%\">\n<p class=\"is-right\">1 / 1</p>\n</div>\n</div>\n</footer>\n</body>\n</html>\n"
+}, {
+  "status" : 200,
+  "headers" : {
+    "Content-Type" : "application/json",
+    "Vary" : "Accept"
+  },
+  "body" : "{\"id\":\"{1}\",\"name\":\"Ada\"}"
+}, {
+  "status" : 200,
+  "headers" : {
+    "Content-Type" : "application/json",
+    "Vary" : "Accept"
+  },
+  "body" : "{\"id\":\"{1}\",\"name\":\"Ada\"}"
+}, {
+  "status" : 200,
+  "headers" : {
+    "Content-Type" : "text/html; charset=utf-8",
+    "Content-Security-Policy" : "default-src 'none'; style-src 'unsafe-inline'; img-src data:; base-uri 'none'; form-action 'none'; frame-ancestors 'none'; sandbox",
+    "Vary" : "Accept"
+  },
+  "body" : "<!doctype html>\n<html lang=\"en\">\n<head>\n<meta charset=\"utf-8\">\n<meta name=\"viewport\" content=\"width=device-width, initial-scale=1\">\n<meta http-equiv=\"Content-Security-Policy\" content=\"default-src 'none'; style-src 'unsafe-inline'; img-src data:\">\n<title>Customer</title>\n<style>\n@page{size:A4 portrait;margin:calc(2000mm/100) calc(2000mm/100) calc(2000mm/100) calc(2000mm/100)}\nbody{box-sizing:border-box;max-width:calc(21000mm/100);margin:0 auto;padding:calc(2000mm/100) calc(2000mm/100) calc(2000mm/100) calc(2000mm/100)}\n@media print{body{max-width:none;padding:0}}\nbody{font:calc(1000pt/100)/1.3 \"Arial\",sans-serif;color:black;background:white;print-color-adjust:exact}\nh1,h2,h3,h4,h5,h6{color:#1F3A5F;margin:10pt 0 6pt;break-after:avoid;overflow-wrap:anywhere}\nh1{font-size:180%}h2{font-size:135%}h3{font-size:110%}h4{font-size:110%}h5{font-size:110%}h6{font-size:110%}\nh1,h2,h3,h4,h5,h6,p,li,th,td{white-space:pre-line}\np{margin:0 0 8pt;overflow-wrap:anywhere}li{overflow-wrap:anywhere}img{height:auto;max-width:100%}\n.is-left{text-align:left}.is-center{text-align:center}.is-right{text-align:right}\n.row{display:flex;gap:5mm}.row>div{min-width:0}.page-break{break-after:page}\n.band{font-size:8pt;color:#666666}\nheader.band{margin-bottom:12pt}footer.band{margin-top:12pt}\ntable{border-collapse:collapse;margin:2pt 0 12pt}th,td{padding:4pt;text-align:left;vertical-align:top}\n.fields th{font-weight:normal;color:#666666}\n.fields th,.fields td,.data th,.data td{overflow-wrap:anywhere}\n.data{width:100%}.data tr{border-bottom:.5pt solid #CCCCCC;break-inside:avoid}\n.data thead th{background:#1F3A5F;color:#FFFFFF;font-weight:bold}\n.data .is-numeric{text-align:right;white-space:nowrap;overflow-wrap:normal}\n.data tfoot td{font-weight:bold;border-top:1pt solid #1F3A5F}\n</style>\n</head>\n<body>\n<main>\n<table class=\"fields\">\n<tr><th scope=\"row\">Id</th><td>{1}</td></tr>\n<tr><th scope=\"row\">Name</th><td>Ada</td></tr>\n<tr><th scope=\"row\">Discount</th><td></td></tr>\n</table>\n<h2>Tags</h2>\n</main>\n<footer class=\"band\">\n<div class=\"row\">\n<div style=\"flex:5000 1 0%\">\n\n</div>\n<div style=\"flex:5000 1 0%\">\n<p class=\"is-right\">1 / 1</p>\n</div>\n</div>\n</footer>\n</body>\n</html>\n"
+} ]

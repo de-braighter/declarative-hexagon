@@ -8022,6 +8022,387 @@
       "weave": "conformance/http/fixtures/parts/at-the-sign-in/weave.yaml",
       "persons": "conformance/http/fixtures/sign-in/persons/good.yaml",
       "refused": true
+    },
+    {
+      "name": "documents-pages",
+      "weave": "conformance/http/fixtures/documents/weave.yaml",
+      "requests": [
+        {
+          "method": "POST",
+          "path": "/invoices",
+          "headers": {
+            "Content-Type": "application/json"
+          },
+          "body": "{\"number\": \"2026-007\", \"customer\": {\"name\": \"Ada Lovelace\", \"city\": \"Chur\"}, \"day\": \"2026-12-27\", \"paid\": false, \"lines\": [{\"text\": \"Work\", \"amount\": 1234.565}, {\"text\": \"Travel | *late*\", \"amount\": 40}], \"total\": 1274.57, \"note\": \"Thank you.\\n\\nUntil **soon**\"}"
+        },
+        {
+          "method": "GET",
+          "path": "/invoices/{1}"
+        },
+        {
+          "method": "GET",
+          "path": "/invoices/{1}",
+          "headers": {
+            "Accept": "text/html"
+          }
+        },
+        {
+          "method": "GET",
+          "path": "/invoices",
+          "headers": {
+            "Accept": "text/html"
+          }
+        },
+        {
+          "method": "POST",
+          "path": "/invoices",
+          "headers": {
+            "Content-Type": "application/json"
+          },
+          "body": "{\"number\": \"<script>alert(1)</script>\", \"customer\": {\"name\": \"\\\"><img src=x onerror=alert(1)>\"}, \"total\": 0, \"note\": \"{number} & </style> ![](https://example.org/x.png)\"}"
+        },
+        {
+          "method": "GET",
+          "path": "/invoices/{2}",
+          "headers": {
+            "Accept": "text/html"
+          }
+        },
+        {
+          "method": "POST",
+          "path": "/invoices",
+          "headers": {
+            "Content-Type": "application/json"
+          },
+          "body": "{\"number\": \"1\", \"customer\": {\"name\": \"Zoë 🌍\"}, \"total\": 9007199254740993}"
+        },
+        {
+          "method": "GET",
+          "path": "/invoices/{3}",
+          "headers": {
+            "Accept": "text/html"
+          }
+        },
+        {
+          "method": "POST",
+          "path": "/customers",
+          "headers": {
+            "Content-Type": "application/json"
+          },
+          "body": "{\"name\": \"Ada\", \"e-mail\": \"ada@example.org\", \"tags\": [\"new\", \"late\"]}"
+        },
+        {
+          "method": "GET",
+          "path": "/customers/{4}",
+          "headers": {
+            "Accept": "text/html"
+          }
+        },
+        {
+          "method": "POST",
+          "path": "/notes",
+          "headers": {
+            "Content-Type": "application/json"
+          },
+          "body": "{\"text\": \"x\"}"
+        },
+        {
+          "method": "GET",
+          "path": "/notes/{5}",
+          "headers": {
+            "Accept": "text/html"
+          }
+        },
+        {
+          "method": "GET",
+          "path": "/invoices/none",
+          "headers": {
+            "Accept": "text/html"
+          }
+        },
+        {
+          "method": "PUT",
+          "path": "/invoices/{1}",
+          "headers": {
+            "Accept": "text/html"
+          }
+        }
+      ]
+    },
+    {
+      "name": "documents-office",
+      "weave": "conformance/http/fixtures/documents/weave.yaml",
+      "requests": [
+        {
+          "method": "POST",
+          "path": "/invoices",
+          "headers": {
+            "Content-Type": "application/json"
+          },
+          "body": "{\"number\": \"2026-007\", \"customer\": {\"name\": \"Ada Lovelace\", \"city\": \"Chur\"}, \"day\": \"2026-12-27\", \"paid\": false, \"lines\": [{\"text\": \"Work\", \"amount\": 1234.565}, {\"text\": \"Travel | *late*\", \"amount\": 40}], \"total\": 1274.57, \"note\": \"Thank you.\\n\\nUntil **soon**\"}"
+        },
+        {
+          "method": "GET",
+          "path": "/invoices/{1}",
+          "headers": {
+            "Accept": "application/vnd.openxmlformats-officedocument.wordprocessingml.document"
+          }
+        },
+        {
+          "method": "GET",
+          "path": "/invoices/{1}",
+          "headers": {
+            "Accept": "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"
+          }
+        },
+        {
+          "method": "GET",
+          "path": "/invoices/{1}",
+          "headers": {
+            "Accept": "application/vnd.openxmlformats-officedocument.wordprocessingml.document;q=0.5, application/vnd.openxmlformats-officedocument.spreadsheetml.sheet;q=0.6, */*;q=0.1"
+          }
+        },
+        {
+          "method": "POST",
+          "path": "/invoices",
+          "headers": {
+            "Content-Type": "application/json"
+          },
+          "body": "{\"number\": \"<script>alert(1)</script>\", \"customer\": {\"name\": \"\\\"><img src=x onerror=alert(1)>\"}, \"total\": 0, \"note\": \"{number} & </style> ![](https://example.org/x.png)\"}"
+        },
+        {
+          "method": "GET",
+          "path": "/invoices/{2}",
+          "headers": {
+            "Accept": "application/vnd.openxmlformats-officedocument.wordprocessingml.document"
+          }
+        },
+        {
+          "method": "GET",
+          "path": "/invoices/{2}",
+          "headers": {
+            "Accept": "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"
+          }
+        },
+        {
+          "method": "POST",
+          "path": "/customers",
+          "headers": {
+            "Content-Type": "application/json"
+          },
+          "body": "{\"name\": \"Ada\"}"
+        },
+        {
+          "method": "GET",
+          "path": "/customers/{3}",
+          "headers": {
+            "Accept": "application/vnd.openxmlformats-officedocument.wordprocessingml.document"
+          }
+        },
+        {
+          "method": "GET",
+          "path": "/invoices/none",
+          "headers": {
+            "Accept": "application/vnd.openxmlformats-officedocument.wordprocessingml.document"
+          }
+        }
+      ]
+    },
+    {
+      "name": "documents-accept",
+      "weave": "conformance/http/fixtures/documents/weave.yaml",
+      "requests": [
+        {
+          "method": "POST",
+          "path": "/customers",
+          "headers": {
+            "Content-Type": "application/json"
+          },
+          "body": "{\"name\": \"Ada\"}"
+        },
+        {
+          "method": "GET",
+          "path": "/customers/{1}",
+          "headers": {
+            "Accept": "*/*"
+          }
+        },
+        {
+          "method": "GET",
+          "path": "/customers/{1}",
+          "headers": {
+            "Accept": "text/html,application/xhtml+xml,application/xml;q=0.9,image/avif,image/webp,*/*;q=0.8"
+          }
+        },
+        {
+          "method": "GET",
+          "path": "/customers/{1}",
+          "headers": {
+            "Accept": "application/json"
+          }
+        },
+        {
+          "method": "GET",
+          "path": "/customers/{1}",
+          "headers": {
+            "Accept": "TEXT/HTML"
+          }
+        },
+        {
+          "method": "GET",
+          "path": "/customers/{1}",
+          "headers": {
+            "Accept": "text/*"
+          }
+        },
+        {
+          "method": "GET",
+          "path": "/customers/{1}",
+          "headers": {
+            "Accept": "text/html, application/json"
+          }
+        },
+        {
+          "method": "GET",
+          "path": "/customers/{1}",
+          "headers": {
+            "Accept": "application/json, text/html"
+          }
+        },
+        {
+          "method": "GET",
+          "path": "/customers/{1}",
+          "headers": {
+            "Accept": "text/html;q=0.5, application/json;q=0.4"
+          }
+        },
+        {
+          "method": "GET",
+          "path": "/customers/{1}",
+          "headers": {
+            "Accept": "text/html;q=0.4, application/json;q=0.5"
+          }
+        },
+        {
+          "method": "GET",
+          "path": "/customers/{1}",
+          "headers": {
+            "Accept": "text/html;q=0.5, */*;q=0.1"
+          }
+        },
+        {
+          "method": "GET",
+          "path": "/customers/{1}",
+          "headers": {
+            "Accept": "text/html;q=0, */*"
+          }
+        },
+        {
+          "method": "GET",
+          "path": "/customers/{1}",
+          "headers": {
+            "Accept": "text/html;q=0"
+          }
+        },
+        {
+          "method": "GET",
+          "path": "/customers/{1}",
+          "headers": {
+            "Accept": "text/html;q=0.001"
+          }
+        },
+        {
+          "method": "GET",
+          "path": "/customers/{1}",
+          "headers": {
+            "Accept": "text/html ; q=0.7 , application/json ; Q=0.6"
+          }
+        },
+        {
+          "method": "GET",
+          "path": "/customers/{1}",
+          "headers": {
+            "Accept": "text/html;charset=utf-8;q=0.9, application/json;q=0.8"
+          }
+        },
+        {
+          "method": "GET",
+          "path": "/customers/{1}",
+          "headers": {
+            "Accept": "text/html;q=2"
+          }
+        },
+        {
+          "method": "GET",
+          "path": "/customers/{1}",
+          "headers": {
+            "Accept": "text/html;q=1.0000"
+          }
+        },
+        {
+          "method": "GET",
+          "path": "/customers/{1}",
+          "headers": {
+            "Accept": "text/html;q="
+          }
+        },
+        {
+          "method": "GET",
+          "path": "/customers/{1}",
+          "headers": {
+            "Accept": "image/png"
+          }
+        },
+        {
+          "method": "GET",
+          "path": "/customers/{1}",
+          "headers": {
+            "Accept": "application/pdf, */*;q=0.1"
+          }
+        },
+        {
+          "method": "GET",
+          "path": "/customers/{1}",
+          "headers": {
+            "Accept": "text"
+          }
+        },
+        {
+          "method": "GET",
+          "path": "/customers/{1}",
+          "headers": {
+            "Accept": "*/html"
+          }
+        },
+        {
+          "method": "GET",
+          "path": "/customers/{1}",
+          "headers": {
+            "Accept": ",,text/html,"
+          }
+        },
+        {
+          "method": "GET",
+          "path": "/customers/{1}",
+          "headers": {
+            "Accept": ""
+          }
+        },
+        {
+          "method": "GET",
+          "path": "/customers/{1}",
+          "headers": {
+            "Accept": "text/html;q=0.2, text/*;q=0.9, application/json;q=0.5"
+          }
+        },
+        {
+          "method": "GET",
+          "path": "/customers/{1}",
+          "headers": {
+            "Accept": "text/html;q=0.5;q=0.1, application/json;q=0.3"
+          }
+        }
+      ]
     }
   ]
 }

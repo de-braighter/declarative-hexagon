@@ -2,6 +2,7 @@ import { DefaultPart, Raised, type ReadApplication, type Resource } from "@de-br
 import { migrationStoreProblemsOf, storageProblemsOf } from "@de-braighter/hexagon-sql";
 import type { Drawn, PageFiles } from "@de-braighter/hexagon-ui";
 import { type Code, hooksOfPart } from "./code.ts";
+import { declaredDocumentsOf } from "./documents/declared-documents.ts";
 import { hookRefusalsOf } from "./hook-problems.ts";
 import { migrationsFileOf } from "./migrations-file.ts";
 import { choiceProblemsOf, OFFERS, type PlacesByOffer } from "./offers.ts";
@@ -117,11 +118,14 @@ const partNamesOf = (application: ReadApplication): readonly string[] =>
  */
 const checkFile = (application: ReadApplication, code: Code, drawn: Drawn): void => {
   const resources = [...application.declarations.resources.values()];
-  const checkProblems = [
+  const ownProblems = [
     ...application.declarations.problems,
     ...startProblemsOf(resources, hooksOfPart(code, application.name)),
     ...ownStoreProblemsOf(application, code),
   ];
+  // A document shows an item of the contract, so the declarations have to be right first.
+  const checkProblems =
+    ownProblems.length > 0 ? ownProblems : declaredDocumentsOf(application.declarations).problems;
   const migrations = migrationsFileOf(application);
   const kept = keptResourcesOf(application, code);
   const noStore = migrationStoreProblemsOf(kept, migrations);

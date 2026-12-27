@@ -44,6 +44,7 @@ export const messagesEntryOf = (
     versioning: NO_VERSIONING,
     accesses: new Map(),
     words: new Map(),
+    documentTypes: [],
     inputs: new Map(),
   };
 };

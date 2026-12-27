@@ -43,7 +43,7 @@ final class HtmlBlocks {
   }
 
   /** The bytes of a picture as the text of base64 that the model holds them in, read and written anew, so no other text passes. */
-  private static String bytes(Object data) {
+  static String bytes(Object data) {
     try {
       return Base64.getEncoder().encodeToString(Base64.getDecoder().decode((String) data));
     } catch (ClassCastException | NullPointerException | IllegalArgumentException refused) {

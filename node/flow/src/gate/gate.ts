@@ -1,4 +1,5 @@
-import { callOf, type Operation, type Resource } from "@de-braighter/hexagon-core";
+import { callOf, type Operation, Operations, type Resource } from "@de-braighter/hexagon-core";
+import type { DocumentForm } from "../document-form.ts";
 import type { Person } from "../person.ts";
 import { Problem } from "../problem.ts";
 import { HttpStatus } from "../status.ts";
@@ -11,6 +12,8 @@ export interface Offer {
   readonly path: string;
   readonly resource: Resource;
   readonly operation: Operation;
+  /** The forms beside JSON in which a caller may ask for the answer; only the reading of one item has some. */
+  readonly documents: readonly DocumentForm[];
 }
 
 /** What the outside finds at a path: the offers there, whatever the method, and the id of the item if the path names one. */
@@ -51,7 +54,12 @@ export const gateOf = (whole: ServedPlace, hiddenCalls: ReadonlySet<string> = ne
     for (const operation of served.resource.operations.values()) {
       const call = callOf(path, operation);
       if (!hiddenCalls.has(call)) {
-        const offer = { path, resource: served.resource, operation };
+        const offer = {
+          path,
+          resource: served.resource,
+          operation,
+          documents: documentsOf(served, operation),
+        };
         offersByCall.set(call, offer);
         servedByOffer.set(offer, served);
       }
@@ -74,6 +82,9 @@ export const gateOf = (whole: ServedPlace, hiddenCalls: ReadonlySet<string> = ne
     },
   };
 };
+
+const documentsOf = (served: Served, operation: Operation): readonly DocumentForm[] =>
+  operation.name === Operations.read.name ? (served.documents ?? []) : [];
 
 const placedOf = (served: ServedPlace, place: string): readonly Placed[] => [
   ...[...served.servedByPath].sort(byName).map(([path, one]) => ({ path: place + path, served: one })),

@@ -1,6 +1,7 @@
 import type { Access } from "./access.ts";
 import { type ContractReading, listText, targetOf } from "./contract-document.ts";
 import { answersTag, changesItem, type Input, propertiesOf, withComponents } from "./contract-operation.ts";
+import { documentTypesOf } from "./document-types.ts";
 import { isObject, isTrueAt, type Json, type JsonObject, memberOf, membersOf, textAt } from "./json.ts";
 import { type Operation, OperationSet, Operations, segmentOf } from "./operation.ts";
 import { SchemaType } from "./schema-type.ts";
@@ -27,6 +28,8 @@ export interface Entry {
   readonly accesses: ReadonlyMap<string, Access>;
   /** What the contract says of an operation in words, by its name, where it says anything. */
   readonly words: ReadonlyMap<string, string>;
+  /** The media types beside application/json that the contract declares for reading one item, in its order. */
+  readonly documentTypes: readonly string[];
   /** The inputs of the actions by segment, such as approve. */
   readonly inputs: ReadonlyMap<string, Input>;
 }
@@ -89,6 +92,9 @@ export const entryOf = (
     versioning: versioningOf(reading, path, found),
     accesses: found.accesses,
     words: found.words,
+    documentTypes: found.operations.has(Operations.read)
+      ? documentTypesOf(reading, readOf(reading, path))
+      : [],
     inputs: found.inputs,
   };
 };

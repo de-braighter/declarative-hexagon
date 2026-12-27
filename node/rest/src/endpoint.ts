@@ -1,4 +1,4 @@
-import { type Operation, Operations, textOfJson } from "@de-braighter/hexagon-core";
+import { isObject, type Operation, Operations, textOfJson } from "@de-braighter/hexagon-core";
 import {
   type CallInput,
   type Gate,
@@ -10,6 +10,7 @@ import {
   tagsOf,
   tagTextOf,
 } from "@de-braighter/hexagon-flow";
+import { acceptedFormOf } from "./accepted.ts";
 import { checkBody, DEFAULT_MAX_REQUEST_BYTES, objectOfBody } from "./body.ts";
 import type { Calls, Door } from "./door.ts";
 import { answerThroughDoor, doorsByPathOf } from "./door-answer.ts";
@@ -123,14 +124,40 @@ const dispatch = async (
     inputOfRequest(offer.operation, request, id, maxRequestBytes),
     person,
   );
+  const document = await documentAnswerOf(offer, outcome, request);
+  if (document !== undefined) {
+    return document;
+  }
   const body =
     outcome.answer === undefined ? {} : { contentType: ContentType.json, body: textOfJson(outcome.answer) };
   return { status: offer.operation.status, headers: headersOf(offer, outcome), ...body };
 };
 
+/** The item in the form that the caller prefers to JSON, or undefined where it prefers none. */
+const documentAnswerOf = async (
+  offer: Offer,
+  outcome: Outcome,
+  request: Request,
+): Promise<Answer | undefined> => {
+  const form = acceptedFormOf(request.headers.get(Header.accept), offer.documents);
+  if (form === undefined || !isObject(outcome.answer)) {
+    return undefined;
+  }
+  const written = await form.writtenOf(outcome.answer);
+  // The ETag names the item as JSON, so another form of it goes without one.
+  const { [Header.eTag]: _tag, ...headers } = headersOf(offer, outcome);
+  return {
+    status: offer.operation.status,
+    contentType: written.contentType,
+    headers: { ...headers, ...written.headers },
+    body: written.content,
+  };
+};
+
 const headersOf = (offer: Offer, outcome: Outcome): Readonly<Record<string, string>> => ({
   // The next person at this browser may be another one.
   ...(isOpen(offer) ? {} : { [Header.cacheControl]: "no-store" }),
+  ...(offer.documents.length === 0 ? {} : { [Header.vary]: "Accept" }),
   ...(outcome.total === undefined ? {} : { [Header.totalCount]: String(outcome.total) }),
   ...(outcome.revision === undefined ? {} : { [Header.eTag]: tagTextOf(outcome.revision) }),
 });

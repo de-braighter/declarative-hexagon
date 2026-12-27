@@ -150,6 +150,21 @@
                   }
                 }
               },
+              "InvoiceOrPage" : {
+                "description" : "OK",
+                "content" : {
+                  "application/json" : {
+                    "schema" : {
+                      "$ref" : "#/components/schemas/Invoice"
+                    }
+                  },
+                  "text/html" : {
+                    "schema" : {
+                      "type" : "string"
+                    }
+                  }
+                }
+              },
               "Invoices" : {
                 "description" : "OK",
                 "content" : {
@@ -356,6 +371,21 @@
                   "application/json" : {
                     "schema" : {
                       "$ref" : "#/components/schemas/Invoice"
+                    }
+                  }
+                }
+              },
+              "InvoiceOrPage" : {
+                "description" : "OK",
+                "content" : {
+                  "application/json" : {
+                    "schema" : {
+                      "$ref" : "#/components/schemas/Invoice"
+                    }
+                  },
+                  "text/html" : {
+                    "schema" : {
+                      "type" : "string"
                     }
                   }
                 }

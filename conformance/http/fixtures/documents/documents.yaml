@@ -1,0 +1,18 @@
+# The invoice in words of its own, the customer as the default document, and a note whose contract offers no other form.
+documents:
+  /invoices:
+    title: Invoice {number}
+    theme: { locale: de-CH, currency: CHF, color: "1F3A5F" }
+    header: "{title} | | *DRAFT*"
+    footer: "{title} | | {page} / {pages}"
+    body:
+      - "# Invoice {number}"
+      - fields: { Customer: customer.name, Day: day | date, Paid: paid }
+      - table: lines
+        columns: { Text: text, Amount: amount | money }
+        totals: { Amount: total | money }
+      - if: note
+        text: "{note}"
+  /customers: {}
+  /notes:
+    body: "{text}"

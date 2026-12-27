@@ -3,6 +3,7 @@ package cloud.debraighter.hexagon.rest;
 import cloud.debraighter.hexagon.Access;
 import cloud.debraighter.hexagon.Call;
 import cloud.debraighter.hexagon.Description;
+import cloud.debraighter.hexagon.DocumentForm;
 import cloud.debraighter.hexagon.Door;
 import cloud.debraighter.hexagon.Failures;
 import cloud.debraighter.hexagon.LongTexts;
@@ -345,8 +346,20 @@ public final class RestEndpoint {
     if (!woven.resource().access(chosen).open()) headers.put("Cache-Control", "no-store");
     if (outcome.total() != null) headers.put("X-Total-Count", String.valueOf(outcome.total()));
     if (outcome.version() != null) headers.put("ETag", Tags.of(outcome.version()));
+    if (chosen == Operation.READ && !woven.documents().isEmpty()) {
+      headers.put("Vary", "Accept");
+      DocumentForm form = Accepted.of(request.header("Accept"), woven.documents());
+      if (form != null) return document(chosen, form.written().apply(outcome.item()), headers);
+    }
     JsonNode answer = outcome.items() != null ? outcome.items() : outcome.item();
     return new Answer(chosen.status, "application/json", headers, answer == null ? null : JSON.writeValueAsBytes(answer));
+  }
+
+  /** An item in another form than JSON. The ETag names the item as JSON, so another form of it goes without one. */
+  private static Answer document(Operation<?, ?> read, DocumentForm.Written written, Map<String, String> headers) {
+    headers.remove("ETag");
+    headers.putAll(written.headers());
+    return new Answer(read.status, written.contentType(), headers, written.content());
   }
 
   private boolean isHidden(Weaver.Woven woven, Operation<?, ?> operation) {

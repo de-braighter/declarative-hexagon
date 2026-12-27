@@ -74,11 +74,27 @@ export function check(source: Source, shape: unknown, themeFile?: Source): void 
   if (!isCertain(known)) {
     return;
   }
-  // The data on trial is made of the shape, and the definition is judged against it already.
+  tryDefinition(
+    source,
+    { full: sampleOfObject(known, true), least: sampleOfObject(known, false) },
+    themeFile,
+  );
+}
+
+/** Data on trial: with every value and a row in every list, and with only what the data must hold. */
+export type Trials = { full: Entries; least: Entries };
+
+/**
+ * Builds a definition three times from data that is made for it, after it was judged: with every value, the same
+ * with every `if` left out, and with only the values that the data must hold.
+ *
+ * @throws Error with the trial and the place in the definition
+ */
+export function tryDefinition(source: Source, { full, least }: Trials, themeFile?: Source): void {
+  // The definition is judged against the shape of the data already.
   const trial: Options = { expressions: Expressions.core };
-  const full = sampleOfObject(known, true);
   build(source, full, themeFile, trial);
   const shownTheme = themeFile && unconditionalSource(themeFile);
   tryOut(SHOWN, () => build(unconditionalSource(source), full, shownTheme, trial));
-  tryOut(LEAST, () => build(source, sampleOfObject(known, false), themeFile, trial));
+  tryOut(LEAST, () => build(source, least, themeFile, trial));
 }

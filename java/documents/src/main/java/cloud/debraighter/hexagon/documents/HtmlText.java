@@ -19,9 +19,14 @@ final class HtmlText {
 
   private HtmlText() {}
 
+  static String text(Object value) {
+    if (!(value instanceof String text)) throw new IllegalArgumentException(NO_MODEL);
+    return text;
+  }
+
   /** A text as the content of an element or the value of an attribute in double quotes. */
   static String markup(Object value) {
-    if (!(value instanceof String text)) throw new IllegalArgumentException(NO_MODEL);
+    String text = text(value);
     StringBuilder markup = new StringBuilder(text.length());
     for (int index = 0; index < text.length(); index++) markup.append(markupSign(text.charAt(index)));
     return markup.toString();
@@ -45,7 +50,7 @@ final class HtmlText {
 
   /** A text as a sheet quotes it. Every other sign is written by its number, so neither a quote nor the end of the sheet's element can stand in it. */
   static String sheet(Object value) {
-    if (!(value instanceof String text)) throw new IllegalArgumentException(NO_MODEL);
+    String text = text(value);
     StringBuilder quoted = new StringBuilder("\"");
     text.codePoints().forEach(sign -> {
       if (plainInSheet(sign)) quoted.appendCodePoint(sign);

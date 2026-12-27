@@ -21,6 +21,7 @@ import java.util.Collections;
  * @param versioning whether a change needs the latest state of an item
  * @param access who may call which operation
  * @param words what the contract says about an operation in words, if it does
+ * @param documentTypes the media types beside application/json that the contract declares for reading one item, in its order
  * @param delegates the names of the three parts
  * @param columns the column of every property
  * @param state the property that holds the state of an item, or null
@@ -44,6 +45,7 @@ public record Resource(
     Versioning versioning,
     Map<Operation<?, ?>, Access> access,
     Map<Operation<?, ?>, String> words,
+    List<String> documentTypes,
     Delegates delegates,
     String table,
     Map<String, String> columns,
@@ -103,7 +105,7 @@ public record Resource(
       String state, Map<String, Transition> actions, Map<String, String> receive,
       Map<Operation<?, ?>, String> send, Map<String, String> hookNames,
       Map<Hook.Point, Hook<?, ?>> hooks, QueryHook queryHook) {
-    this(path, name, http, operations, schema, properties, parameters, countsTotal, Versioning.NONE, Map.of(), Map.of(), delegates,
+    this(path, name, http, operations, schema, properties, parameters, countsTotal, Versioning.NONE, Map.of(), Map.of(), List.of(), delegates,
         table, columns, state, actions, receive, send, hookNames, Map.of(), hooks, queryHook);
   }
 
@@ -178,12 +180,12 @@ public record Resource(
     receive.forEach((address, does) -> receives.put(addresses.getOrDefault(address, address), does));
     Map<Operation<?, ?>, String> sends = new java.util.HashMap<>();
     send.forEach((operation, address) -> sends.put(operation, addresses.getOrDefault(address, address)));
-    return new Resource(path, name, http, operations, schema, properties, parameters, countsTotal, versioning, access, words, delegates,
+    return new Resource(path, name, http, operations, schema, properties, parameters, countsTotal, versioning, access, words, documentTypes, delegates,
         table, columns, state, actions, receives, sends, hookNames, ruleBindings, hooks, queryHook);
   }
 
   Resource woven(Map<Hook.Point, Hook<?, ?>> hooks, QueryHook queryHook) {
-    return new Resource(path, name, http, operations, schema, properties, parameters, countsTotal, versioning, access, words, delegates,
+    return new Resource(path, name, http, operations, schema, properties, parameters, countsTotal, versioning, access, words, documentTypes, delegates,
         table, columns, state, actions, receive, send, hookNames, ruleBindings, hooks, queryHook);
   }
 

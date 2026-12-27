@@ -3,7 +3,7 @@
 Every build must answer the same requests to a woven resource with the same status, headers and body.
 
 `cases.json` names each case, the weave file it starts, from the root of the repository, and the requests it sends in order. `javaCommit` names the commit of the Java build the answers were taken from.
-`answers/<name>.json` holds, for each request, the status, the headers `Content-Type`, `Allow`, `X-Total-Count`, `Cache-Control`, `WWW-Authenticate`, `Location` and `Content-Security-Policy`, and the body as its raw text.
+`answers/<name>.json` holds, for each request, the status, the headers `Content-Type`, `Allow`, `X-Total-Count`, `Cache-Control`, `WWW-Authenticate`, `Location`, `Content-Security-Policy`, `Content-Disposition` and `Vary`, and the body as its raw text. The body of a file of Word or Excel is the name of its main part, since [`../documents/office-cases.json`](../documents/office-cases.json) holds what such a file must show.
 
 ## The form of a request
 

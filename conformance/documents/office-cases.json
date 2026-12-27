@@ -1,0 +1,1237 @@
+[
+ {
+  "name": "text-markdown",
+  "word": {
+   "body": "01fcfbc08548bab61a89c08ef07766d54770cac97a83beb4c91e491705ac929c",
+   "firstHeader": "61a9db85a0eae5ba68b6a9b0e9ceb8df596bff679a0af4546d72cf72f8a7eb68",
+   "otherHeader": "61a9db85a0eae5ba68b6a9b0e9ceb8df596bff679a0af4546d72cf72f8a7eb68",
+   "firstFooter": "41e9de75482bd4a18c0e0246b4bdbb3f1e72de9f969fe57b329e44fbc7c5dd1f",
+   "otherFooter": "41e9de75482bd4a18c0e0246b4bdbb3f1e72de9f969fe57b329e44fbc7c5dd1f",
+   "styles": "2918481b13929583d68323eb3412c53a6f44010f3356b8b237563a29f21226b1"
+  },
+  "excel": {
+   "names": "9bb0aacc6d51f1408ed983b84c42e941fca204de70ff5595a4d1b7cff8b22815",
+   "definedNames": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "texts": "88b0268a4b648b03ff005a72b69f9b26df7f9c09987e0e62edc4ca1bb03caf7a",
+   "formats": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "fonts": "5be695f4bef03021973d06b043cd2ba4ba0389a285b8acee569860e2216df132",
+   "fills": "210c9f743394d34090a7788c590d6ddd9be20ed7de0c0648cd666df542ea7271",
+   "borders": "eb43f6c2099783730f2d8a25c313fb40f7bcb07b405155252a3d5d9560b86dc0",
+   "looks": "c9b1be5f34984796df15f60e01592bdde5d1f82b3b9f9ed33cea772fcbe8608a",
+   "sheet1": "29b2d530ddc6fa2c429c07a87d741df041dc5919f20fe2b69c692beddfb1a22d"
+  }
+ },
+ {
+  "name": "data-is-never-markup",
+  "word": {
+   "body": "f9d659f200d3974f81acf976d50650945fcab2cfbcd55a32021cedc7f4eb67b4",
+   "firstHeader": "61a9db85a0eae5ba68b6a9b0e9ceb8df596bff679a0af4546d72cf72f8a7eb68",
+   "otherHeader": "61a9db85a0eae5ba68b6a9b0e9ceb8df596bff679a0af4546d72cf72f8a7eb68",
+   "firstFooter": "41e9de75482bd4a18c0e0246b4bdbb3f1e72de9f969fe57b329e44fbc7c5dd1f",
+   "otherFooter": "41e9de75482bd4a18c0e0246b4bdbb3f1e72de9f969fe57b329e44fbc7c5dd1f",
+   "styles": "2918481b13929583d68323eb3412c53a6f44010f3356b8b237563a29f21226b1"
+  },
+  "excel": {
+   "names": "2ceea82371973a39a715891a7371b36086eb6b2ed97cb7cd86bb4f3a7c63caa2",
+   "definedNames": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "texts": "4cfeca030367eb924792374746d19e569506d7e81bf70ea2db712ed61aedb5d8",
+   "formats": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "fonts": "5be695f4bef03021973d06b043cd2ba4ba0389a285b8acee569860e2216df132",
+   "fills": "210c9f743394d34090a7788c590d6ddd9be20ed7de0c0648cd666df542ea7271",
+   "borders": "eb43f6c2099783730f2d8a25c313fb40f7bcb07b405155252a3d5d9560b86dc0",
+   "looks": "c9b1be5f34984796df15f60e01592bdde5d1f82b3b9f9ed33cea772fcbe8608a",
+   "sheet1": "4ac58fd832dcf8afa4cbb4d1e121512cb8994753a596562503020fa2a929eae5"
+  }
+ },
+ {
+  "name": "expressions",
+  "word": {
+   "body": "3543c4268dc08e905223a4910a5dfc31da60fc0cb2df64231ad7776e5d946884",
+   "firstHeader": "61a9db85a0eae5ba68b6a9b0e9ceb8df596bff679a0af4546d72cf72f8a7eb68",
+   "otherHeader": "61a9db85a0eae5ba68b6a9b0e9ceb8df596bff679a0af4546d72cf72f8a7eb68",
+   "firstFooter": "41e9de75482bd4a18c0e0246b4bdbb3f1e72de9f969fe57b329e44fbc7c5dd1f",
+   "otherFooter": "41e9de75482bd4a18c0e0246b4bdbb3f1e72de9f969fe57b329e44fbc7c5dd1f",
+   "styles": "2918481b13929583d68323eb3412c53a6f44010f3356b8b237563a29f21226b1"
+  },
+  "excel": {
+   "names": "e632b7095b0bf32c260fa4c539e9fd7b852d0de454e9be26f24d0d6f91d069d3",
+   "definedNames": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "texts": "8290fd8d5b863574637efc6a99824c8ebbf81f0d9ea4c15dd4a3c1a51ce3b3f1",
+   "formats": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "fonts": "5be695f4bef03021973d06b043cd2ba4ba0389a285b8acee569860e2216df132",
+   "fills": "210c9f743394d34090a7788c590d6ddd9be20ed7de0c0648cd666df542ea7271",
+   "borders": "eb43f6c2099783730f2d8a25c313fb40f7bcb07b405155252a3d5d9560b86dc0",
+   "looks": "c9b1be5f34984796df15f60e01592bdde5d1f82b3b9f9ed33cea772fcbe8608a",
+   "sheet1": "4ac58fd832dcf8afa4cbb4d1e121512cb8994753a596562503020fa2a929eae5"
+  }
+ },
+ {
+  "name": "formats-en",
+  "word": {
+   "body": "0a07c5fa78922e361fac38ae71d344bacbeb0c4d3bd1b13f3d5501676b9e4bc3",
+   "firstHeader": "61a9db85a0eae5ba68b6a9b0e9ceb8df596bff679a0af4546d72cf72f8a7eb68",
+   "otherHeader": "61a9db85a0eae5ba68b6a9b0e9ceb8df596bff679a0af4546d72cf72f8a7eb68",
+   "firstFooter": "41e9de75482bd4a18c0e0246b4bdbb3f1e72de9f969fe57b329e44fbc7c5dd1f",
+   "otherFooter": "41e9de75482bd4a18c0e0246b4bdbb3f1e72de9f969fe57b329e44fbc7c5dd1f",
+   "styles": "2918481b13929583d68323eb3412c53a6f44010f3356b8b237563a29f21226b1"
+  },
+  "excel": {
+   "names": "e632b7095b0bf32c260fa4c539e9fd7b852d0de454e9be26f24d0d6f91d069d3",
+   "definedNames": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "texts": "46117654fe94207b37e514bd5713feecbfb5bc7e24a920438097958b8ab1d6e1",
+   "formats": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "fonts": "5be695f4bef03021973d06b043cd2ba4ba0389a285b8acee569860e2216df132",
+   "fills": "210c9f743394d34090a7788c590d6ddd9be20ed7de0c0648cd666df542ea7271",
+   "borders": "eb43f6c2099783730f2d8a25c313fb40f7bcb07b405155252a3d5d9560b86dc0",
+   "looks": "c9b1be5f34984796df15f60e01592bdde5d1f82b3b9f9ed33cea772fcbe8608a",
+   "sheet1": "4ac58fd832dcf8afa4cbb4d1e121512cb8994753a596562503020fa2a929eae5"
+  }
+ },
+ {
+  "name": "formats-de-ch",
+  "word": {
+   "body": "d8e3a99ee287481c4e627ab562909672004fb42d20e16b6372135cc14af295a1",
+   "firstHeader": "61a9db85a0eae5ba68b6a9b0e9ceb8df596bff679a0af4546d72cf72f8a7eb68",
+   "otherHeader": "61a9db85a0eae5ba68b6a9b0e9ceb8df596bff679a0af4546d72cf72f8a7eb68",
+   "firstFooter": "41e9de75482bd4a18c0e0246b4bdbb3f1e72de9f969fe57b329e44fbc7c5dd1f",
+   "otherFooter": "41e9de75482bd4a18c0e0246b4bdbb3f1e72de9f969fe57b329e44fbc7c5dd1f",
+   "styles": "2918481b13929583d68323eb3412c53a6f44010f3356b8b237563a29f21226b1"
+  },
+  "excel": {
+   "names": "e632b7095b0bf32c260fa4c539e9fd7b852d0de454e9be26f24d0d6f91d069d3",
+   "definedNames": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "texts": "ba84810248d713b616935f69960a8d5de0d25492d92ade3b4e4e8930afc958a7",
+   "formats": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "fonts": "5be695f4bef03021973d06b043cd2ba4ba0389a285b8acee569860e2216df132",
+   "fills": "210c9f743394d34090a7788c590d6ddd9be20ed7de0c0648cd666df542ea7271",
+   "borders": "eb43f6c2099783730f2d8a25c313fb40f7bcb07b405155252a3d5d9560b86dc0",
+   "looks": "c9b1be5f34984796df15f60e01592bdde5d1f82b3b9f9ed33cea772fcbe8608a",
+   "sheet1": "4ac58fd832dcf8afa4cbb4d1e121512cb8994753a596562503020fa2a929eae5"
+  }
+ },
+ {
+  "name": "formats-signs-of-the-theme",
+  "word": {
+   "body": "a4d06f9b5b9f0206f8ae585fb30d14e9a12ef50f3ce44efebb94ef88f3cb611c",
+   "firstHeader": "61a9db85a0eae5ba68b6a9b0e9ceb8df596bff679a0af4546d72cf72f8a7eb68",
+   "otherHeader": "61a9db85a0eae5ba68b6a9b0e9ceb8df596bff679a0af4546d72cf72f8a7eb68",
+   "firstFooter": "41e9de75482bd4a18c0e0246b4bdbb3f1e72de9f969fe57b329e44fbc7c5dd1f",
+   "otherFooter": "41e9de75482bd4a18c0e0246b4bdbb3f1e72de9f969fe57b329e44fbc7c5dd1f",
+   "styles": "2918481b13929583d68323eb3412c53a6f44010f3356b8b237563a29f21226b1"
+  },
+  "excel": {
+   "names": "e632b7095b0bf32c260fa4c539e9fd7b852d0de454e9be26f24d0d6f91d069d3",
+   "definedNames": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "texts": "8ded8c369f9cb4b11a95761a1ae25e3e985c31381129d9041f88e8b351c5173b",
+   "formats": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "fonts": "5be695f4bef03021973d06b043cd2ba4ba0389a285b8acee569860e2216df132",
+   "fills": "210c9f743394d34090a7788c590d6ddd9be20ed7de0c0648cd666df542ea7271",
+   "borders": "eb43f6c2099783730f2d8a25c313fb40f7bcb07b405155252a3d5d9560b86dc0",
+   "looks": "c9b1be5f34984796df15f60e01592bdde5d1f82b3b9f9ed33cea772fcbe8608a",
+   "sheet1": "4ac58fd832dcf8afa4cbb4d1e121512cb8994753a596562503020fa2a929eae5"
+  }
+ },
+ {
+  "name": "money-rounds-half-away-from-zero",
+  "word": {
+   "body": "f4fc172d5ea8326142259d8d990a989d63b627b866cd364a57617a016be966b5",
+   "firstHeader": "61a9db85a0eae5ba68b6a9b0e9ceb8df596bff679a0af4546d72cf72f8a7eb68",
+   "otherHeader": "61a9db85a0eae5ba68b6a9b0e9ceb8df596bff679a0af4546d72cf72f8a7eb68",
+   "firstFooter": "41e9de75482bd4a18c0e0246b4bdbb3f1e72de9f969fe57b329e44fbc7c5dd1f",
+   "otherFooter": "41e9de75482bd4a18c0e0246b4bdbb3f1e72de9f969fe57b329e44fbc7c5dd1f",
+   "styles": "2918481b13929583d68323eb3412c53a6f44010f3356b8b237563a29f21226b1"
+  },
+  "excel": {
+   "names": "e632b7095b0bf32c260fa4c539e9fd7b852d0de454e9be26f24d0d6f91d069d3",
+   "definedNames": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "texts": "fe40b5f56d05860eda698319aa041e23c14528752b4b0a202d54a0c8d4b44587",
+   "formats": "03b1c27975c2a9ca0d36187f977b081ff2341b0079add886bcd01f117e570dd7",
+   "fonts": "8a1d67cad62d4d502b9965fe3722a04ed507676cd8880dd8f1f7be9786c6662b",
+   "fills": "210c9f743394d34090a7788c590d6ddd9be20ed7de0c0648cd666df542ea7271",
+   "borders": "eb43f6c2099783730f2d8a25c313fb40f7bcb07b405155252a3d5d9560b86dc0",
+   "looks": "afc3c6f4f7b14210597967c3b5806ea149c17ae5afc33e4e28554f16f2266c7b",
+   "sheet1": "25083bd4798f70cbb975e4fdeb683fab7e64695c9573cf922fe49dcb5b6a5973"
+  }
+ },
+ {
+  "name": "table-total-adds-the-shown-amounts",
+  "word": {
+   "body": "3045d22fb24a5e4e9c89bb36507c1d5dbf90af32a82fa415a8305a9d4d561625",
+   "firstHeader": "61a9db85a0eae5ba68b6a9b0e9ceb8df596bff679a0af4546d72cf72f8a7eb68",
+   "otherHeader": "61a9db85a0eae5ba68b6a9b0e9ceb8df596bff679a0af4546d72cf72f8a7eb68",
+   "firstFooter": "41e9de75482bd4a18c0e0246b4bdbb3f1e72de9f969fe57b329e44fbc7c5dd1f",
+   "otherFooter": "41e9de75482bd4a18c0e0246b4bdbb3f1e72de9f969fe57b329e44fbc7c5dd1f",
+   "styles": "2918481b13929583d68323eb3412c53a6f44010f3356b8b237563a29f21226b1"
+  },
+  "excel": {
+   "names": "e632b7095b0bf32c260fa4c539e9fd7b852d0de454e9be26f24d0d6f91d069d3",
+   "definedNames": "9e683d1a814fd89b1b689cfa41a25d6a3e17442b899aabf2470f58f99fbb33da",
+   "texts": "92415a100a3143ca7348d8b33e8fe71317f90c7d10a795373d98232280fe6afb",
+   "formats": "03b1c27975c2a9ca0d36187f977b081ff2341b0079add886bcd01f117e570dd7",
+   "fonts": "337a87a22a4904221501a64606d7a445658b48400b71bc791bfc08314d7cf4c4",
+   "fills": "a52ac5fc6978227b01cd4a259038892dc7b821c91e44f31d951fc5c4d3f53fd0",
+   "borders": "3065aad80ef9a64b1a66ef59ef8f4fbaa81139f56b8e6a218df5bdebd1b30036",
+   "looks": "9db9c5744c37f9ae91f116e6f18b3e40248ecd54a2ac19065c63d4096a31da6d",
+   "sheet1": "365dea7510ac6945feb9b8e8aa22e8fa92504cbb3e2663575fc64ff4a54299d5"
+  }
+ },
+ {
+  "name": "table-short-columns-and-formats",
+  "word": {
+   "body": "3c27a06c878db5acd5e40ace287fd7163a14aa8bf8966dffea994bf27f76c08c",
+   "firstHeader": "61a9db85a0eae5ba68b6a9b0e9ceb8df596bff679a0af4546d72cf72f8a7eb68",
+   "otherHeader": "61a9db85a0eae5ba68b6a9b0e9ceb8df596bff679a0af4546d72cf72f8a7eb68",
+   "firstFooter": "41e9de75482bd4a18c0e0246b4bdbb3f1e72de9f969fe57b329e44fbc7c5dd1f",
+   "otherFooter": "41e9de75482bd4a18c0e0246b4bdbb3f1e72de9f969fe57b329e44fbc7c5dd1f",
+   "styles": "2918481b13929583d68323eb3412c53a6f44010f3356b8b237563a29f21226b1"
+  },
+  "excel": {
+   "names": "e632b7095b0bf32c260fa4c539e9fd7b852d0de454e9be26f24d0d6f91d069d3",
+   "definedNames": "9e683d1a814fd89b1b689cfa41a25d6a3e17442b899aabf2470f58f99fbb33da",
+   "texts": "a813b7ee22e4a4af73da4811e0affa8c279510ac7bd94235cd28d3a283574449",
+   "formats": "39f4b63ee351552c7008f0497e15e4a7a0aede24599ca844bea12ddd42bd32f5",
+   "fonts": "337a87a22a4904221501a64606d7a445658b48400b71bc791bfc08314d7cf4c4",
+   "fills": "a52ac5fc6978227b01cd4a259038892dc7b821c91e44f31d951fc5c4d3f53fd0",
+   "borders": "3065aad80ef9a64b1a66ef59ef8f4fbaa81139f56b8e6a218df5bdebd1b30036",
+   "looks": "126ceeacc1d900078573308862a363fbb239a99f355850e79ba97107d70109b4",
+   "sheet1": "3a036faafd89d749992b50ce7a799ccfdb8f44ac2c7f4d7d0604cdc79c9179be"
+  }
+ },
+ {
+  "name": "table-without-columns-and-empty-cells",
+  "word": {
+   "body": "adda1099f1d60fc06dbb1a4b87b50a90f6bc99f9b4e632ab8e529b6b901da4af",
+   "firstHeader": "61a9db85a0eae5ba68b6a9b0e9ceb8df596bff679a0af4546d72cf72f8a7eb68",
+   "otherHeader": "61a9db85a0eae5ba68b6a9b0e9ceb8df596bff679a0af4546d72cf72f8a7eb68",
+   "firstFooter": "41e9de75482bd4a18c0e0246b4bdbb3f1e72de9f969fe57b329e44fbc7c5dd1f",
+   "otherFooter": "41e9de75482bd4a18c0e0246b4bdbb3f1e72de9f969fe57b329e44fbc7c5dd1f",
+   "styles": "2918481b13929583d68323eb3412c53a6f44010f3356b8b237563a29f21226b1"
+  },
+  "excel": {
+   "names": "e632b7095b0bf32c260fa4c539e9fd7b852d0de454e9be26f24d0d6f91d069d3",
+   "definedNames": "9e683d1a814fd89b1b689cfa41a25d6a3e17442b899aabf2470f58f99fbb33da",
+   "texts": "a81e3b3ffee94bffd771424679129b12663f1a2aac5fdc1f6301d5040b6c70f5",
+   "formats": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "fonts": "337a87a22a4904221501a64606d7a445658b48400b71bc791bfc08314d7cf4c4",
+   "fills": "a52ac5fc6978227b01cd4a259038892dc7b821c91e44f31d951fc5c4d3f53fd0",
+   "borders": "3065aad80ef9a64b1a66ef59ef8f4fbaa81139f56b8e6a218df5bdebd1b30036",
+   "looks": "46d216ba11d9ab2becdb145ad9ff7fcf2d92b03f20bba0eae9eb039e07de89d8",
+   "sheet1": "ec1266c689494bc551e900f63764f172e2b5f6246707758a2edd7d5424704622"
+  }
+ },
+ {
+  "name": "table-totals-from-the-data",
+  "word": {
+   "body": "3045d22fb24a5e4e9c89bb36507c1d5dbf90af32a82fa415a8305a9d4d561625",
+   "firstHeader": "61a9db85a0eae5ba68b6a9b0e9ceb8df596bff679a0af4546d72cf72f8a7eb68",
+   "otherHeader": "61a9db85a0eae5ba68b6a9b0e9ceb8df596bff679a0af4546d72cf72f8a7eb68",
+   "firstFooter": "41e9de75482bd4a18c0e0246b4bdbb3f1e72de9f969fe57b329e44fbc7c5dd1f",
+   "otherFooter": "41e9de75482bd4a18c0e0246b4bdbb3f1e72de9f969fe57b329e44fbc7c5dd1f",
+   "styles": "2918481b13929583d68323eb3412c53a6f44010f3356b8b237563a29f21226b1"
+  },
+  "excel": {
+   "names": "e632b7095b0bf32c260fa4c539e9fd7b852d0de454e9be26f24d0d6f91d069d3",
+   "definedNames": "9e683d1a814fd89b1b689cfa41a25d6a3e17442b899aabf2470f58f99fbb33da",
+   "texts": "92415a100a3143ca7348d8b33e8fe71317f90c7d10a795373d98232280fe6afb",
+   "formats": "03b1c27975c2a9ca0d36187f977b081ff2341b0079add886bcd01f117e570dd7",
+   "fonts": "337a87a22a4904221501a64606d7a445658b48400b71bc791bfc08314d7cf4c4",
+   "fills": "a52ac5fc6978227b01cd4a259038892dc7b821c91e44f31d951fc5c4d3f53fd0",
+   "borders": "3065aad80ef9a64b1a66ef59ef8f4fbaa81139f56b8e6a218df5bdebd1b30036",
+   "looks": "9db9c5744c37f9ae91f116e6f18b3e40248ecd54a2ac19065c63d4096a31da6d",
+   "sheet1": "471955cd3acfcf2d0478da022a5648d7acadad856d58429bf605dc290b6bd310"
+  }
+ },
+ {
+  "name": "sum-skips-empty-values",
+  "word": {
+   "body": "982bc6a3749d1981b63ac918e239edfa6014d8c1798a50ee5ce371ab3c70a234",
+   "firstHeader": "61a9db85a0eae5ba68b6a9b0e9ceb8df596bff679a0af4546d72cf72f8a7eb68",
+   "otherHeader": "61a9db85a0eae5ba68b6a9b0e9ceb8df596bff679a0af4546d72cf72f8a7eb68",
+   "firstFooter": "41e9de75482bd4a18c0e0246b4bdbb3f1e72de9f969fe57b329e44fbc7c5dd1f",
+   "otherFooter": "41e9de75482bd4a18c0e0246b4bdbb3f1e72de9f969fe57b329e44fbc7c5dd1f",
+   "styles": "2918481b13929583d68323eb3412c53a6f44010f3356b8b237563a29f21226b1"
+  },
+  "excel": {
+   "names": "e632b7095b0bf32c260fa4c539e9fd7b852d0de454e9be26f24d0d6f91d069d3",
+   "definedNames": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "texts": "bf5ea9d0cd08dc28c8d5abc15b4c3e5eb4d104b3a74b9999140af0bae82c0454",
+   "formats": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "fonts": "5be695f4bef03021973d06b043cd2ba4ba0389a285b8acee569860e2216df132",
+   "fills": "210c9f743394d34090a7788c590d6ddd9be20ed7de0c0648cd666df542ea7271",
+   "borders": "eb43f6c2099783730f2d8a25c313fb40f7bcb07b405155252a3d5d9560b86dc0",
+   "looks": "c9b1be5f34984796df15f60e01592bdde5d1f82b3b9f9ed33cea772fcbe8608a",
+   "sheet1": "4ac58fd832dcf8afa4cbb4d1e121512cb8994753a596562503020fa2a929eae5"
+  }
+ },
+ {
+  "name": "fields-short-form-and-template",
+  "word": {
+   "body": "0e9b6479c49aac1898c2b09a109f7963bbb070732b8bdadcf2f36599a41d905c",
+   "firstHeader": "61a9db85a0eae5ba68b6a9b0e9ceb8df596bff679a0af4546d72cf72f8a7eb68",
+   "otherHeader": "61a9db85a0eae5ba68b6a9b0e9ceb8df596bff679a0af4546d72cf72f8a7eb68",
+   "firstFooter": "41e9de75482bd4a18c0e0246b4bdbb3f1e72de9f969fe57b329e44fbc7c5dd1f",
+   "otherFooter": "41e9de75482bd4a18c0e0246b4bdbb3f1e72de9f969fe57b329e44fbc7c5dd1f",
+   "styles": "2918481b13929583d68323eb3412c53a6f44010f3356b8b237563a29f21226b1"
+  },
+  "excel": {
+   "names": "e632b7095b0bf32c260fa4c539e9fd7b852d0de454e9be26f24d0d6f91d069d3",
+   "definedNames": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "texts": "de7a796990fcff70c10a14c202df0e7188c26824e05f88eea15718671d0e1306",
+   "formats": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "fonts": "8a1d67cad62d4d502b9965fe3722a04ed507676cd8880dd8f1f7be9786c6662b",
+   "fills": "210c9f743394d34090a7788c590d6ddd9be20ed7de0c0648cd666df542ea7271",
+   "borders": "eb43f6c2099783730f2d8a25c313fb40f7bcb07b405155252a3d5d9560b86dc0",
+   "looks": "14f918f685b83771dc73eb84bcbcea5dab9d8ec2bca272525817a4438276e59e",
+   "sheet1": "4b98b89ddd91da655a772990949c91cd98f5d58d41f4966b28806bcb75bf62df"
+  }
+ },
+ {
+  "name": "row-widths-and-nested-blocks",
+  "word": {
+   "body": "637ca7787ec7406fa10d6f91b65baf38287bf055fa044b734e99abf484f6b0f5",
+   "firstHeader": "61a9db85a0eae5ba68b6a9b0e9ceb8df596bff679a0af4546d72cf72f8a7eb68",
+   "otherHeader": "61a9db85a0eae5ba68b6a9b0e9ceb8df596bff679a0af4546d72cf72f8a7eb68",
+   "firstFooter": "41e9de75482bd4a18c0e0246b4bdbb3f1e72de9f969fe57b329e44fbc7c5dd1f",
+   "otherFooter": "41e9de75482bd4a18c0e0246b4bdbb3f1e72de9f969fe57b329e44fbc7c5dd1f",
+   "styles": "2918481b13929583d68323eb3412c53a6f44010f3356b8b237563a29f21226b1"
+  },
+  "excel": {
+   "names": "e632b7095b0bf32c260fa4c539e9fd7b852d0de454e9be26f24d0d6f91d069d3",
+   "definedNames": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "texts": "4639bcf2ad3e45f7af92e7a31935e774d5be3efa36a3a91afd8fa35194fcb517",
+   "formats": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "fonts": "8a1d67cad62d4d502b9965fe3722a04ed507676cd8880dd8f1f7be9786c6662b",
+   "fills": "210c9f743394d34090a7788c590d6ddd9be20ed7de0c0648cd666df542ea7271",
+   "borders": "eb43f6c2099783730f2d8a25c313fb40f7bcb07b405155252a3d5d9560b86dc0",
+   "looks": "1753e390b0eaac89e119f2ecf02f0da6bf5f0b9c2aac54f26038394f75f280de",
+   "sheet1": "d30fbb0c8f81fa50b46341ae37b5019f60d92fca4b0941473faaf80813f89bb1"
+  }
+ },
+ {
+  "name": "each-if-body",
+  "word": {
+   "body": "616f64803e5e1afb71abfb03d78b94f8c29d3edaa5723465dca5e44b6d7d2b40",
+   "firstHeader": "61a9db85a0eae5ba68b6a9b0e9ceb8df596bff679a0af4546d72cf72f8a7eb68",
+   "otherHeader": "61a9db85a0eae5ba68b6a9b0e9ceb8df596bff679a0af4546d72cf72f8a7eb68",
+   "firstFooter": "41e9de75482bd4a18c0e0246b4bdbb3f1e72de9f969fe57b329e44fbc7c5dd1f",
+   "otherFooter": "41e9de75482bd4a18c0e0246b4bdbb3f1e72de9f969fe57b329e44fbc7c5dd1f",
+   "styles": "2918481b13929583d68323eb3412c53a6f44010f3356b8b237563a29f21226b1"
+  },
+  "excel": {
+   "names": "e632b7095b0bf32c260fa4c539e9fd7b852d0de454e9be26f24d0d6f91d069d3",
+   "definedNames": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "texts": "830aff73e3d74f56f1d171ba10b48a9312b89a432edc7f1d4fe98b841b9f1511",
+   "formats": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "fonts": "5be695f4bef03021973d06b043cd2ba4ba0389a285b8acee569860e2216df132",
+   "fills": "210c9f743394d34090a7788c590d6ddd9be20ed7de0c0648cd666df542ea7271",
+   "borders": "eb43f6c2099783730f2d8a25c313fb40f7bcb07b405155252a3d5d9560b86dc0",
+   "looks": "c9b1be5f34984796df15f60e01592bdde5d1f82b3b9f9ed33cea772fcbe8608a",
+   "sheet1": "ddf96264c00a057dd25d90849ee0dd10af4af29cbca9ac3c6c2d6288815ee57f"
+  }
+ },
+ {
+  "name": "header-footer-bands",
+  "word": {
+   "body": "1ae7e3fbe0e435a394d2ec696a57848516c5f95a83e4e48fc9d4c92842c6d265",
+   "firstHeader": "1b6fbeba9a26c3a00a928577ce1b08dee15d48a632fa50b5620769e8b0054f7b",
+   "otherHeader": "cf6e5e80a47cb322c730888774b3833566e51666b390c66f36f844ceec154f36",
+   "firstFooter": "553d0417d23a55c2f99035941f8db2af6ed4035630f3e401a8412acdda22dca3",
+   "otherFooter": "553d0417d23a55c2f99035941f8db2af6ed4035630f3e401a8412acdda22dca3",
+   "styles": "2918481b13929583d68323eb3412c53a6f44010f3356b8b237563a29f21226b1"
+  },
+  "excel": {
+   "names": "5f47ca8e0a9165443e2ab5c512b9948f5f0c2728bb4ce0f8f7f94580cd79a5b9",
+   "definedNames": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "texts": "094cd370678f87113777a501d2f36c1f837f65fe4536ba7b5070558a8eb06204",
+   "formats": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "fonts": "5be695f4bef03021973d06b043cd2ba4ba0389a285b8acee569860e2216df132",
+   "fills": "210c9f743394d34090a7788c590d6ddd9be20ed7de0c0648cd666df542ea7271",
+   "borders": "eb43f6c2099783730f2d8a25c313fb40f7bcb07b405155252a3d5d9560b86dc0",
+   "looks": "c9b1be5f34984796df15f60e01592bdde5d1f82b3b9f9ed33cea772fcbe8608a",
+   "sheet1": "0d6007f8961449d3f3e583ed9d0565bc7b1e4b44dd867e5d3c9966f904848941"
+  }
+ },
+ {
+  "name": "theme-file-and-page",
+  "word": {
+   "body": "178d40d5d56aa69b9a379b10b89a4235b755741f497a3d5ba545b62e531f9d20",
+   "firstHeader": "3fc7ed3ade15515690160067836b28e2d4519e630af94aba0e3ddae452f868cc",
+   "otherHeader": "3fc7ed3ade15515690160067836b28e2d4519e630af94aba0e3ddae452f868cc",
+   "firstFooter": "61a9db85a0eae5ba68b6a9b0e9ceb8df596bff679a0af4546d72cf72f8a7eb68",
+   "otherFooter": "61a9db85a0eae5ba68b6a9b0e9ceb8df596bff679a0af4546d72cf72f8a7eb68",
+   "styles": "9a990dfe896882ff120831ca3449f04ea7366ce1a09b1a57a953108a5b44b846"
+  },
+  "excel": {
+   "names": "e632b7095b0bf32c260fa4c539e9fd7b852d0de454e9be26f24d0d6f91d069d3",
+   "definedNames": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "texts": "094cd370678f87113777a501d2f36c1f837f65fe4536ba7b5070558a8eb06204",
+   "formats": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "fonts": "5be695f4bef03021973d06b043cd2ba4ba0389a285b8acee569860e2216df132",
+   "fills": "210c9f743394d34090a7788c590d6ddd9be20ed7de0c0648cd666df542ea7271",
+   "borders": "eb43f6c2099783730f2d8a25c313fb40f7bcb07b405155252a3d5d9560b86dc0",
+   "looks": "c9b1be5f34984796df15f60e01592bdde5d1f82b3b9f9ed33cea772fcbe8608a",
+   "sheet1": "7907fd5069cfce3011e85489fbcc0c0d331ead16eac479d28a063fc08d1aba59"
+  }
+ },
+ {
+  "name": "data-argument-replaces-inline-data",
+  "word": {
+   "body": "268585228599ed7ec1bdf31517ce068f80d81be8e3819b28e3bc10ecce9df664",
+   "firstHeader": "61a9db85a0eae5ba68b6a9b0e9ceb8df596bff679a0af4546d72cf72f8a7eb68",
+   "otherHeader": "61a9db85a0eae5ba68b6a9b0e9ceb8df596bff679a0af4546d72cf72f8a7eb68",
+   "firstFooter": "41e9de75482bd4a18c0e0246b4bdbb3f1e72de9f969fe57b329e44fbc7c5dd1f",
+   "otherFooter": "41e9de75482bd4a18c0e0246b4bdbb3f1e72de9f969fe57b329e44fbc7c5dd1f",
+   "styles": "2918481b13929583d68323eb3412c53a6f44010f3356b8b237563a29f21226b1"
+  },
+  "excel": {
+   "names": "e632b7095b0bf32c260fa4c539e9fd7b852d0de454e9be26f24d0d6f91d069d3",
+   "definedNames": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "texts": "00dc815200d7fb6ac371590236b5d814d1859f5fca0b6b333f21679ccf455794",
+   "formats": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "fonts": "5be695f4bef03021973d06b043cd2ba4ba0389a285b8acee569860e2216df132",
+   "fills": "210c9f743394d34090a7788c590d6ddd9be20ed7de0c0648cd666df542ea7271",
+   "borders": "eb43f6c2099783730f2d8a25c313fb40f7bcb07b405155252a3d5d9560b86dc0",
+   "looks": "c9b1be5f34984796df15f60e01592bdde5d1f82b3b9f9ed33cea772fcbe8608a",
+   "sheet1": "4ac58fd832dcf8afa4cbb4d1e121512cb8994753a596562503020fa2a929eae5"
+  }
+ },
+ {
+  "name": "image",
+  "word": {
+   "body": "87ff687598e2c50ac4baf3a27a2c0e2a1eff67b002af8c006abe72a01d6b1f87",
+   "firstHeader": "61a9db85a0eae5ba68b6a9b0e9ceb8df596bff679a0af4546d72cf72f8a7eb68",
+   "otherHeader": "61a9db85a0eae5ba68b6a9b0e9ceb8df596bff679a0af4546d72cf72f8a7eb68",
+   "firstFooter": "41e9de75482bd4a18c0e0246b4bdbb3f1e72de9f969fe57b329e44fbc7c5dd1f",
+   "otherFooter": "41e9de75482bd4a18c0e0246b4bdbb3f1e72de9f969fe57b329e44fbc7c5dd1f",
+   "styles": "2918481b13929583d68323eb3412c53a6f44010f3356b8b237563a29f21226b1"
+  },
+  "excel": {
+   "names": "e632b7095b0bf32c260fa4c539e9fd7b852d0de454e9be26f24d0d6f91d069d3",
+   "definedNames": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "texts": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "formats": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "fonts": "5be695f4bef03021973d06b043cd2ba4ba0389a285b8acee569860e2216df132",
+   "fills": "210c9f743394d34090a7788c590d6ddd9be20ed7de0c0648cd666df542ea7271",
+   "borders": "eb43f6c2099783730f2d8a25c313fb40f7bcb07b405155252a3d5d9560b86dc0",
+   "looks": "73ea7be6bd3b593bfae74ccf5edd222920a1cc5f631ce21faf8a828bf457b990",
+   "sheet1": "9047040b73eb37b8426ed31972729c4e2082453d0fd1cec45cb5017b3381a556"
+  }
+ },
+ {
+  "name": "compares-a-negative-number",
+  "word": {
+   "body": "8b91fe85a2fa546661201349532c581856a919a80c11ebc9e996df326ad5aeb1",
+   "firstHeader": "61a9db85a0eae5ba68b6a9b0e9ceb8df596bff679a0af4546d72cf72f8a7eb68",
+   "otherHeader": "61a9db85a0eae5ba68b6a9b0e9ceb8df596bff679a0af4546d72cf72f8a7eb68",
+   "firstFooter": "41e9de75482bd4a18c0e0246b4bdbb3f1e72de9f969fe57b329e44fbc7c5dd1f",
+   "otherFooter": "41e9de75482bd4a18c0e0246b4bdbb3f1e72de9f969fe57b329e44fbc7c5dd1f",
+   "styles": "2918481b13929583d68323eb3412c53a6f44010f3356b8b237563a29f21226b1"
+  },
+  "excel": {
+   "names": "e632b7095b0bf32c260fa4c539e9fd7b852d0de454e9be26f24d0d6f91d069d3",
+   "definedNames": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "texts": "bf6968b7e97cfc8074357ad855680d002c48a177bd687b82df7f981baa0cf0b0",
+   "formats": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "fonts": "5be695f4bef03021973d06b043cd2ba4ba0389a285b8acee569860e2216df132",
+   "fills": "210c9f743394d34090a7788c590d6ddd9be20ed7de0c0648cd666df542ea7271",
+   "borders": "eb43f6c2099783730f2d8a25c313fb40f7bcb07b405155252a3d5d9560b86dc0",
+   "looks": "c9b1be5f34984796df15f60e01592bdde5d1f82b3b9f9ed33cea772fcbe8608a",
+   "sheet1": "4ac58fd832dcf8afa4cbb4d1e121512cb8994753a596562503020fa2a929eae5"
+  }
+ },
+ {
+  "name": "core-each-and-if",
+  "word": {
+   "body": "48962da89a5f3a097f3c2d70f34b1aac81d8cbd56261aa369f9e4705329a8045",
+   "firstHeader": "61a9db85a0eae5ba68b6a9b0e9ceb8df596bff679a0af4546d72cf72f8a7eb68",
+   "otherHeader": "61a9db85a0eae5ba68b6a9b0e9ceb8df596bff679a0af4546d72cf72f8a7eb68",
+   "firstFooter": "41e9de75482bd4a18c0e0246b4bdbb3f1e72de9f969fe57b329e44fbc7c5dd1f",
+   "otherFooter": "41e9de75482bd4a18c0e0246b4bdbb3f1e72de9f969fe57b329e44fbc7c5dd1f",
+   "styles": "2918481b13929583d68323eb3412c53a6f44010f3356b8b237563a29f21226b1"
+  },
+  "excel": {
+   "names": "e632b7095b0bf32c260fa4c539e9fd7b852d0de454e9be26f24d0d6f91d069d3",
+   "definedNames": "a386f7d27b77d5bcef64519e1000ca69d775c9bda23018ec8000c131a74edf2a",
+   "texts": "5e1494cc58d94ac36d494456375e6a970b791a4f7c46acbf1c83151a30763799",
+   "formats": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "fonts": "21ffe83280da281fb121cf3f4a4cc176b9b293f6ca450962f274e9ce48b6cc1a",
+   "fills": "a52ac5fc6978227b01cd4a259038892dc7b821c91e44f31d951fc5c4d3f53fd0",
+   "borders": "3993613b69422d6fe7789fcf44f44ea0b7d6b6d1490844c44dd392309a4c7974",
+   "looks": "5a1a2c4c5bf5a1f119ef036d38e9783a82be3e6923d6471990ba4143dccd1abb",
+   "sheet1": "0ef38fa30f8f3bf1a5b8f824a9bbbdb38effb86f631b9af769119dfbfec78539"
+  }
+ },
+ {
+  "name": "core-table-with-empty-cells",
+  "word": {
+   "body": "4419a409a565d62de4069917a2ca50b3fc13b83ac40ada2a99acf25c1c0a66c1",
+   "firstHeader": "61a9db85a0eae5ba68b6a9b0e9ceb8df596bff679a0af4546d72cf72f8a7eb68",
+   "otherHeader": "61a9db85a0eae5ba68b6a9b0e9ceb8df596bff679a0af4546d72cf72f8a7eb68",
+   "firstFooter": "41e9de75482bd4a18c0e0246b4bdbb3f1e72de9f969fe57b329e44fbc7c5dd1f",
+   "otherFooter": "41e9de75482bd4a18c0e0246b4bdbb3f1e72de9f969fe57b329e44fbc7c5dd1f",
+   "styles": "2918481b13929583d68323eb3412c53a6f44010f3356b8b237563a29f21226b1"
+  },
+  "excel": {
+   "names": "e632b7095b0bf32c260fa4c539e9fd7b852d0de454e9be26f24d0d6f91d069d3",
+   "definedNames": "9e683d1a814fd89b1b689cfa41a25d6a3e17442b899aabf2470f58f99fbb33da",
+   "texts": "42c380fab9b814e16d094ad7bdb36e3d8bd935498af6a6083889e214b6819299",
+   "formats": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "fonts": "21ffe83280da281fb121cf3f4a4cc176b9b293f6ca450962f274e9ce48b6cc1a",
+   "fills": "a52ac5fc6978227b01cd4a259038892dc7b821c91e44f31d951fc5c4d3f53fd0",
+   "borders": "3993613b69422d6fe7789fcf44f44ea0b7d6b6d1490844c44dd392309a4c7974",
+   "looks": "c32ce9d1a0ed1d9c04d1029f4173392f0d1161a38c7823bca56fa3cc85bdb81b",
+   "sheet1": "7c06016391bbec662766638ac265ad459f8c428ddd6460dc5be02b149844a9e1"
+  }
+ },
+ {
+  "name": "core-invoice",
+  "word": {
+   "body": "4ca5b90b314d0dc6565de0e5df78170ba93eb396c794099d046d9146aaa1c98e",
+   "firstHeader": "3ef220f3dde44dc98a387e7c4b85de55c46997323c14ecc3799b640f026bd805",
+   "otherHeader": "42f026b6aa310f62e50051425a01eb7db53f4d66dade6660cc15dd4cb5b2a9b5",
+   "firstFooter": "fdb500a4713a3fee87dfcee5aa453b0476bd218cf569d3493d7f1e21d369a4d1",
+   "otherFooter": "fdb500a4713a3fee87dfcee5aa453b0476bd218cf569d3493d7f1e21d369a4d1",
+   "styles": "9a990dfe896882ff120831ca3449f04ea7366ce1a09b1a57a953108a5b44b846"
+  },
+  "excel": {
+   "names": "f8ba2b137cc83fda1292ca0e2d718cb826501cf544ab91fa5196aeab3abaa404",
+   "definedNames": "07a8e3cbc790eb3376171f96141524e8a5a48a9f147fbe95d0f6adac79f43c09",
+   "texts": "baf8489e89ef93b7353510e92199189fa69baf2c5d3e40d951ac537d77c2e8d6",
+   "formats": "44d184a82d3d551f7720a3692e55cf717dea8eadea80bac4aed69c42d57ef65b",
+   "fonts": "ea05f2afe69712e43adc99cd278b6798dd38f35f689ca4b8397d7259f83ec808",
+   "fills": "062325722a423544adc1c4685860efdedbe2c91279325340171ac347c1417b49",
+   "borders": "ed127e6b2850c51578e63dc1233260f00a50ff1d31735f57f4d7b8985da46e98",
+   "looks": "2874635a1e058821e651775d4b454e3daf2e312e94c071732c661fee6a73bd7e",
+   "sheet1": "b8998a42eed75789b3f649f604e632599987305fc73e8a5d1baa0ebd38fdc680"
+  }
+ },
+ {
+  "name": "core-comparisons",
+  "word": {
+   "body": "c461ef285162da129005d70fd890557b05dc68ebf7873e12b1708fd95cc8136a",
+   "firstHeader": "61a9db85a0eae5ba68b6a9b0e9ceb8df596bff679a0af4546d72cf72f8a7eb68",
+   "otherHeader": "61a9db85a0eae5ba68b6a9b0e9ceb8df596bff679a0af4546d72cf72f8a7eb68",
+   "firstFooter": "41e9de75482bd4a18c0e0246b4bdbb3f1e72de9f969fe57b329e44fbc7c5dd1f",
+   "otherFooter": "41e9de75482bd4a18c0e0246b4bdbb3f1e72de9f969fe57b329e44fbc7c5dd1f",
+   "styles": "2918481b13929583d68323eb3412c53a6f44010f3356b8b237563a29f21226b1"
+  },
+  "excel": {
+   "names": "e632b7095b0bf32c260fa4c539e9fd7b852d0de454e9be26f24d0d6f91d069d3",
+   "definedNames": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "texts": "fb25d1466387922e385b5c61f4291ff2917fba03d8be5acdcd9057df08e84b23",
+   "formats": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "fonts": "5be695f4bef03021973d06b043cd2ba4ba0389a285b8acee569860e2216df132",
+   "fills": "210c9f743394d34090a7788c590d6ddd9be20ed7de0c0648cd666df542ea7271",
+   "borders": "eb43f6c2099783730f2d8a25c313fb40f7bcb07b405155252a3d5d9560b86dc0",
+   "looks": "c9b1be5f34984796df15f60e01592bdde5d1f82b3b9f9ed33cea772fcbe8608a",
+   "sheet1": "8adca1e4140237ed65376926a76a870725a0d8fb2854cb8dc2e1f58b5e58c402"
+  }
+ },
+ {
+  "name": "refuses-a-computation-that-the-data-does-not-reach",
+  "word": {
+   "body": "21a63a8757862f07a98c16191d255651f977052d0850e90279d9f36eef789737",
+   "firstHeader": "61a9db85a0eae5ba68b6a9b0e9ceb8df596bff679a0af4546d72cf72f8a7eb68",
+   "otherHeader": "61a9db85a0eae5ba68b6a9b0e9ceb8df596bff679a0af4546d72cf72f8a7eb68",
+   "firstFooter": "41e9de75482bd4a18c0e0246b4bdbb3f1e72de9f969fe57b329e44fbc7c5dd1f",
+   "otherFooter": "41e9de75482bd4a18c0e0246b4bdbb3f1e72de9f969fe57b329e44fbc7c5dd1f",
+   "styles": "2918481b13929583d68323eb3412c53a6f44010f3356b8b237563a29f21226b1"
+  },
+  "excel": {
+   "names": "e632b7095b0bf32c260fa4c539e9fd7b852d0de454e9be26f24d0d6f91d069d3",
+   "definedNames": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "texts": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "formats": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "fonts": "5be695f4bef03021973d06b043cd2ba4ba0389a285b8acee569860e2216df132",
+   "fills": "210c9f743394d34090a7788c590d6ddd9be20ed7de0c0648cd666df542ea7271",
+   "borders": "eb43f6c2099783730f2d8a25c313fb40f7bcb07b405155252a3d5d9560b86dc0",
+   "looks": "73ea7be6bd3b593bfae74ccf5edd222920a1cc5f631ce21faf8a828bf457b990",
+   "sheet1": "09fa1717add82f8dc91faeeb7f14ea9c12e998744954aca0f76d688878b0da95"
+  }
+ },
+ {
+  "name": "refuses-a-computation-in-a-footer",
+  "word": {
+   "body": "1ae7e3fbe0e435a394d2ec696a57848516c5f95a83e4e48fc9d4c92842c6d265",
+   "firstHeader": "61a9db85a0eae5ba68b6a9b0e9ceb8df596bff679a0af4546d72cf72f8a7eb68",
+   "otherHeader": "61a9db85a0eae5ba68b6a9b0e9ceb8df596bff679a0af4546d72cf72f8a7eb68",
+   "firstFooter": "77ead936e94df698a95584b3cbda231cab24589f543d19efd71c2cdd336c5849",
+   "otherFooter": "77ead936e94df698a95584b3cbda231cab24589f543d19efd71c2cdd336c5849",
+   "styles": "2918481b13929583d68323eb3412c53a6f44010f3356b8b237563a29f21226b1"
+  },
+  "excel": {
+   "names": "e632b7095b0bf32c260fa4c539e9fd7b852d0de454e9be26f24d0d6f91d069d3",
+   "definedNames": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "texts": "094cd370678f87113777a501d2f36c1f837f65fe4536ba7b5070558a8eb06204",
+   "formats": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "fonts": "5be695f4bef03021973d06b043cd2ba4ba0389a285b8acee569860e2216df132",
+   "fills": "210c9f743394d34090a7788c590d6ddd9be20ed7de0c0648cd666df542ea7271",
+   "borders": "eb43f6c2099783730f2d8a25c313fb40f7bcb07b405155252a3d5d9560b86dc0",
+   "looks": "c9b1be5f34984796df15f60e01592bdde5d1f82b3b9f9ed33cea772fcbe8608a",
+   "sheet1": "84af506033e158904ce2c6cffc967bb6348ef39a2b672ac03f499c1d97acecab"
+  }
+ },
+ {
+  "name": "refuses-a-computation-in-a-header-block",
+  "word": {
+   "body": "1ae7e3fbe0e435a394d2ec696a57848516c5f95a83e4e48fc9d4c92842c6d265",
+   "firstHeader": "51d44c9c5b728d198daee8a8e5e45c263cbdc152edcc4e2a90d38ec720e9c542",
+   "otherHeader": "51d44c9c5b728d198daee8a8e5e45c263cbdc152edcc4e2a90d38ec720e9c542",
+   "firstFooter": "41e9de75482bd4a18c0e0246b4bdbb3f1e72de9f969fe57b329e44fbc7c5dd1f",
+   "otherFooter": "41e9de75482bd4a18c0e0246b4bdbb3f1e72de9f969fe57b329e44fbc7c5dd1f",
+   "styles": "2918481b13929583d68323eb3412c53a6f44010f3356b8b237563a29f21226b1"
+  },
+  "excel": {
+   "names": "e632b7095b0bf32c260fa4c539e9fd7b852d0de454e9be26f24d0d6f91d069d3",
+   "definedNames": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "texts": "094cd370678f87113777a501d2f36c1f837f65fe4536ba7b5070558a8eb06204",
+   "formats": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "fonts": "5be695f4bef03021973d06b043cd2ba4ba0389a285b8acee569860e2216df132",
+   "fills": "210c9f743394d34090a7788c590d6ddd9be20ed7de0c0648cd666df542ea7271",
+   "borders": "eb43f6c2099783730f2d8a25c313fb40f7bcb07b405155252a3d5d9560b86dc0",
+   "looks": "c9b1be5f34984796df15f60e01592bdde5d1f82b3b9f9ed33cea772fcbe8608a",
+   "sheet1": "742101bc3b667e3cb7da7c92e9668fb97cd9f4bbe02d1b55d4f2ebda36c489c2"
+  }
+ },
+ {
+  "name": "core-day-with-a-time-keeps-its-day",
+  "word": {
+   "body": "e1e3c5865d88efccbb42ec3cc18eab4447bf887e3e0e0c78c1b780d359d89e16",
+   "firstHeader": "61a9db85a0eae5ba68b6a9b0e9ceb8df596bff679a0af4546d72cf72f8a7eb68",
+   "otherHeader": "61a9db85a0eae5ba68b6a9b0e9ceb8df596bff679a0af4546d72cf72f8a7eb68",
+   "firstFooter": "41e9de75482bd4a18c0e0246b4bdbb3f1e72de9f969fe57b329e44fbc7c5dd1f",
+   "otherFooter": "41e9de75482bd4a18c0e0246b4bdbb3f1e72de9f969fe57b329e44fbc7c5dd1f",
+   "styles": "2918481b13929583d68323eb3412c53a6f44010f3356b8b237563a29f21226b1"
+  },
+  "excel": {
+   "names": "e632b7095b0bf32c260fa4c539e9fd7b852d0de454e9be26f24d0d6f91d069d3",
+   "definedNames": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "texts": "d29b8cff735c825c4634dc80d13814a6e55b24796cf8f0376f4cfea0279a760b",
+   "formats": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "fonts": "8a1d67cad62d4d502b9965fe3722a04ed507676cd8880dd8f1f7be9786c6662b",
+   "fills": "210c9f743394d34090a7788c590d6ddd9be20ed7de0c0648cd666df542ea7271",
+   "borders": "eb43f6c2099783730f2d8a25c313fb40f7bcb07b405155252a3d5d9560b86dc0",
+   "looks": "7a1098ce048c83fcfb5eed8eb0dec7ada24a6faff0961e98131e0aeb8282d932",
+   "sheet1": "b17cfefbb82a6199fa82d796f2793b4c2c4a839b09869bdf5664bdc6ff72ee42"
+  }
+ },
+ {
+  "name": "core-money-near-zero-and-large",
+  "word": {
+   "body": "493448601d4c6e08ebe0c0a8da9feff8a1573016ee3cdd4264e935a0fcaf9bf2",
+   "firstHeader": "61a9db85a0eae5ba68b6a9b0e9ceb8df596bff679a0af4546d72cf72f8a7eb68",
+   "otherHeader": "61a9db85a0eae5ba68b6a9b0e9ceb8df596bff679a0af4546d72cf72f8a7eb68",
+   "firstFooter": "41e9de75482bd4a18c0e0246b4bdbb3f1e72de9f969fe57b329e44fbc7c5dd1f",
+   "otherFooter": "41e9de75482bd4a18c0e0246b4bdbb3f1e72de9f969fe57b329e44fbc7c5dd1f",
+   "styles": "2918481b13929583d68323eb3412c53a6f44010f3356b8b237563a29f21226b1"
+  },
+  "excel": {
+   "names": "e632b7095b0bf32c260fa4c539e9fd7b852d0de454e9be26f24d0d6f91d069d3",
+   "definedNames": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "texts": "393c64498190312200dab0641e2071fd6a3ead6df8ea944341bd569f690dbcf9",
+   "formats": "03b1c27975c2a9ca0d36187f977b081ff2341b0079add886bcd01f117e570dd7",
+   "fonts": "8a1d67cad62d4d502b9965fe3722a04ed507676cd8880dd8f1f7be9786c6662b",
+   "fills": "210c9f743394d34090a7788c590d6ddd9be20ed7de0c0648cd666df542ea7271",
+   "borders": "eb43f6c2099783730f2d8a25c313fb40f7bcb07b405155252a3d5d9560b86dc0",
+   "looks": "9b86933022053ddc840a15ba2d5fb74c03b9ef5b970c0593deb0ad12fd8a74e4",
+   "sheet1": "0042307c7061328192b4577412db57e38c92df43c94469c6c7792373f4c37137"
+  }
+ },
+ {
+  "name": "table-computes-from-the-shown-amounts",
+  "word": {
+   "body": "b227e4acc3cfcf868138665536ca36c33ae6d165b517dafef602e90597d922dd",
+   "firstHeader": "61a9db85a0eae5ba68b6a9b0e9ceb8df596bff679a0af4546d72cf72f8a7eb68",
+   "otherHeader": "61a9db85a0eae5ba68b6a9b0e9ceb8df596bff679a0af4546d72cf72f8a7eb68",
+   "firstFooter": "41e9de75482bd4a18c0e0246b4bdbb3f1e72de9f969fe57b329e44fbc7c5dd1f",
+   "otherFooter": "41e9de75482bd4a18c0e0246b4bdbb3f1e72de9f969fe57b329e44fbc7c5dd1f",
+   "styles": "2918481b13929583d68323eb3412c53a6f44010f3356b8b237563a29f21226b1"
+  },
+  "excel": {
+   "names": "e632b7095b0bf32c260fa4c539e9fd7b852d0de454e9be26f24d0d6f91d069d3",
+   "definedNames": "9e683d1a814fd89b1b689cfa41a25d6a3e17442b899aabf2470f58f99fbb33da",
+   "texts": "d0ab693a8d5b44940430636ab2b7fa3b79f837eac128be491631548562c6e9a0",
+   "formats": "03b1c27975c2a9ca0d36187f977b081ff2341b0079add886bcd01f117e570dd7",
+   "fonts": "337a87a22a4904221501a64606d7a445658b48400b71bc791bfc08314d7cf4c4",
+   "fills": "a52ac5fc6978227b01cd4a259038892dc7b821c91e44f31d951fc5c4d3f53fd0",
+   "borders": "3065aad80ef9a64b1a66ef59ef8f4fbaa81139f56b8e6a218df5bdebd1b30036",
+   "looks": "4426207153a8597a21b6d5271218357dae251193d13c9ecae96fc67a17191692",
+   "sheet1": "179340e830e2e291e71f5ea05492f04a004074ed3a575c44622b2bb343c3353c"
+  }
+ },
+ {
+  "name": "table-total-takes-the-format-of-the-first-filled-cell",
+  "word": {
+   "body": "dc6b5e9a7d2c21442f891fc78e1934d39338c889ad66ac7a45f38d06b749d49e",
+   "firstHeader": "61a9db85a0eae5ba68b6a9b0e9ceb8df596bff679a0af4546d72cf72f8a7eb68",
+   "otherHeader": "61a9db85a0eae5ba68b6a9b0e9ceb8df596bff679a0af4546d72cf72f8a7eb68",
+   "firstFooter": "41e9de75482bd4a18c0e0246b4bdbb3f1e72de9f969fe57b329e44fbc7c5dd1f",
+   "otherFooter": "41e9de75482bd4a18c0e0246b4bdbb3f1e72de9f969fe57b329e44fbc7c5dd1f",
+   "styles": "2918481b13929583d68323eb3412c53a6f44010f3356b8b237563a29f21226b1"
+  },
+  "excel": {
+   "names": "e632b7095b0bf32c260fa4c539e9fd7b852d0de454e9be26f24d0d6f91d069d3",
+   "definedNames": "9e683d1a814fd89b1b689cfa41a25d6a3e17442b899aabf2470f58f99fbb33da",
+   "texts": "c680ba81a01a5fd6450d444b04e5e183d7be3cfc8e3920828ff458da3a86f305",
+   "formats": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "fonts": "337a87a22a4904221501a64606d7a445658b48400b71bc791bfc08314d7cf4c4",
+   "fills": "a52ac5fc6978227b01cd4a259038892dc7b821c91e44f31d951fc5c4d3f53fd0",
+   "borders": "3065aad80ef9a64b1a66ef59ef8f4fbaa81139f56b8e6a218df5bdebd1b30036",
+   "looks": "a4168eba1a5f2ece8486efbb785a7254f73e41fed92662938f9d48063bae6d2b",
+   "sheet1": "d8d4e822d3fada7740277453af519a660aafa92503a1ccd1c4d051d590942b4b"
+  }
+ },
+ {
+  "name": "core-empty-table-without-columns-is-no-block",
+  "word": {
+   "body": "58ab7c398c8eab92f92cd3a42afae48435ab6f0711239d6b7dff7d60217118e3",
+   "firstHeader": "61a9db85a0eae5ba68b6a9b0e9ceb8df596bff679a0af4546d72cf72f8a7eb68",
+   "otherHeader": "61a9db85a0eae5ba68b6a9b0e9ceb8df596bff679a0af4546d72cf72f8a7eb68",
+   "firstFooter": "41e9de75482bd4a18c0e0246b4bdbb3f1e72de9f969fe57b329e44fbc7c5dd1f",
+   "otherFooter": "41e9de75482bd4a18c0e0246b4bdbb3f1e72de9f969fe57b329e44fbc7c5dd1f",
+   "styles": "2918481b13929583d68323eb3412c53a6f44010f3356b8b237563a29f21226b1"
+  },
+  "excel": {
+   "names": "e632b7095b0bf32c260fa4c539e9fd7b852d0de454e9be26f24d0d6f91d069d3",
+   "definedNames": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "texts": "f69468d0d8c7b4c991c43f35137a7df0fc575e0d1bba74e53f1834604ff7549c",
+   "formats": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "fonts": "5be695f4bef03021973d06b043cd2ba4ba0389a285b8acee569860e2216df132",
+   "fills": "210c9f743394d34090a7788c590d6ddd9be20ed7de0c0648cd666df542ea7271",
+   "borders": "eb43f6c2099783730f2d8a25c313fb40f7bcb07b405155252a3d5d9560b86dc0",
+   "looks": "c9b1be5f34984796df15f60e01592bdde5d1f82b3b9f9ed33cea772fcbe8608a",
+   "sheet1": "566102b8b6741f4cd53094f3e2e4b828e94ba154d8342aede19c71c808790c6a"
+  }
+ },
+ {
+  "name": "core-number-as-text",
+  "word": {
+   "body": "5f7e7d44471fbd207aacb9130307084b7afb1574cffcba9c3cc922ee4333395e",
+   "firstHeader": "61a9db85a0eae5ba68b6a9b0e9ceb8df596bff679a0af4546d72cf72f8a7eb68",
+   "otherHeader": "61a9db85a0eae5ba68b6a9b0e9ceb8df596bff679a0af4546d72cf72f8a7eb68",
+   "firstFooter": "41e9de75482bd4a18c0e0246b4bdbb3f1e72de9f969fe57b329e44fbc7c5dd1f",
+   "otherFooter": "41e9de75482bd4a18c0e0246b4bdbb3f1e72de9f969fe57b329e44fbc7c5dd1f",
+   "styles": "2918481b13929583d68323eb3412c53a6f44010f3356b8b237563a29f21226b1"
+  },
+  "excel": {
+   "names": "e632b7095b0bf32c260fa4c539e9fd7b852d0de454e9be26f24d0d6f91d069d3",
+   "definedNames": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "texts": "70b14e40fd6195c4efe8db25c2fccef01b1c86c1b46ee2f76b1cec5606d00bae",
+   "formats": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "fonts": "5be695f4bef03021973d06b043cd2ba4ba0389a285b8acee569860e2216df132",
+   "fills": "210c9f743394d34090a7788c590d6ddd9be20ed7de0c0648cd666df542ea7271",
+   "borders": "eb43f6c2099783730f2d8a25c313fb40f7bcb07b405155252a3d5d9560b86dc0",
+   "looks": "c9b1be5f34984796df15f60e01592bdde5d1f82b3b9f9ed33cea772fcbe8608a",
+   "sheet1": "4ac58fd832dcf8afa4cbb4d1e121512cb8994753a596562503020fa2a929eae5"
+  }
+ },
+ {
+  "name": "core-empty-value-keeps-its-run",
+  "word": {
+   "body": "dd3bf7993b531c4965ca33e51724c56051c02567ae27c8ad1b50cc1993a2f57d",
+   "firstHeader": "61a9db85a0eae5ba68b6a9b0e9ceb8df596bff679a0af4546d72cf72f8a7eb68",
+   "otherHeader": "61a9db85a0eae5ba68b6a9b0e9ceb8df596bff679a0af4546d72cf72f8a7eb68",
+   "firstFooter": "41e9de75482bd4a18c0e0246b4bdbb3f1e72de9f969fe57b329e44fbc7c5dd1f",
+   "otherFooter": "41e9de75482bd4a18c0e0246b4bdbb3f1e72de9f969fe57b329e44fbc7c5dd1f",
+   "styles": "2918481b13929583d68323eb3412c53a6f44010f3356b8b237563a29f21226b1"
+  },
+  "excel": {
+   "names": "e632b7095b0bf32c260fa4c539e9fd7b852d0de454e9be26f24d0d6f91d069d3",
+   "definedNames": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "texts": "79eae8779767f7cabb8e6c8af8410ba0c3056ead70b881fe1ed73b04094be96c",
+   "formats": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "fonts": "5be695f4bef03021973d06b043cd2ba4ba0389a285b8acee569860e2216df132",
+   "fills": "210c9f743394d34090a7788c590d6ddd9be20ed7de0c0648cd666df542ea7271",
+   "borders": "eb43f6c2099783730f2d8a25c313fb40f7bcb07b405155252a3d5d9560b86dc0",
+   "looks": "c9b1be5f34984796df15f60e01592bdde5d1f82b3b9f9ed33cea772fcbe8608a",
+   "sheet1": "2e4b7964b8e59bf013b319275c858fab929a523047a18fed07b28f852514a140"
+  }
+ },
+ {
+  "name": "core-signs-of-any-length",
+  "word": {
+   "body": "918ce062ffeb16c49a88d5e864d10f050ac21bfbeff1a16b1fc8a9b8fe4a647b",
+   "firstHeader": "61a9db85a0eae5ba68b6a9b0e9ceb8df596bff679a0af4546d72cf72f8a7eb68",
+   "otherHeader": "61a9db85a0eae5ba68b6a9b0e9ceb8df596bff679a0af4546d72cf72f8a7eb68",
+   "firstFooter": "41e9de75482bd4a18c0e0246b4bdbb3f1e72de9f969fe57b329e44fbc7c5dd1f",
+   "otherFooter": "41e9de75482bd4a18c0e0246b4bdbb3f1e72de9f969fe57b329e44fbc7c5dd1f",
+   "styles": "2918481b13929583d68323eb3412c53a6f44010f3356b8b237563a29f21226b1"
+  },
+  "excel": {
+   "names": "e632b7095b0bf32c260fa4c539e9fd7b852d0de454e9be26f24d0d6f91d069d3",
+   "definedNames": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "texts": "b1c2417daecc60d69f2a33ff11ca1890e19ae344a21f371686106fb682b584c1",
+   "formats": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "fonts": "5be695f4bef03021973d06b043cd2ba4ba0389a285b8acee569860e2216df132",
+   "fills": "210c9f743394d34090a7788c590d6ddd9be20ed7de0c0648cd666df542ea7271",
+   "borders": "eb43f6c2099783730f2d8a25c313fb40f7bcb07b405155252a3d5d9560b86dc0",
+   "looks": "c9b1be5f34984796df15f60e01592bdde5d1f82b3b9f9ed33cea772fcbe8608a",
+   "sheet1": "4ac58fd832dcf8afa4cbb4d1e121512cb8994753a596562503020fa2a929eae5"
+  }
+ },
+ {
+  "name": "core-row-shares",
+  "word": {
+   "body": "90d3449fe7d643a79e697cee467f1d3a183b6c06a28ad2057f4c0aa4d7e0f325",
+   "firstHeader": "61a9db85a0eae5ba68b6a9b0e9ceb8df596bff679a0af4546d72cf72f8a7eb68",
+   "otherHeader": "61a9db85a0eae5ba68b6a9b0e9ceb8df596bff679a0af4546d72cf72f8a7eb68",
+   "firstFooter": "41e9de75482bd4a18c0e0246b4bdbb3f1e72de9f969fe57b329e44fbc7c5dd1f",
+   "otherFooter": "41e9de75482bd4a18c0e0246b4bdbb3f1e72de9f969fe57b329e44fbc7c5dd1f",
+   "styles": "2918481b13929583d68323eb3412c53a6f44010f3356b8b237563a29f21226b1"
+  },
+  "excel": {
+   "names": "e632b7095b0bf32c260fa4c539e9fd7b852d0de454e9be26f24d0d6f91d069d3",
+   "definedNames": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "texts": "eb5a3c0803ad7730b1e6267fafc95d29371b6bb21974cf1ebdef435a756f7757",
+   "formats": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "fonts": "5be695f4bef03021973d06b043cd2ba4ba0389a285b8acee569860e2216df132",
+   "fills": "210c9f743394d34090a7788c590d6ddd9be20ed7de0c0648cd666df542ea7271",
+   "borders": "eb43f6c2099783730f2d8a25c313fb40f7bcb07b405155252a3d5d9560b86dc0",
+   "looks": "c9b1be5f34984796df15f60e01592bdde5d1f82b3b9f9ed33cea772fcbe8608a",
+   "sheet1": "aa8aa1bf52f079c9a2bdd2249026af3943d2b9b61e3219b15da5c1592b4be376"
+  }
+ },
+ {
+  "name": "core-long-footer-line",
+  "word": {
+   "body": "1ae7e3fbe0e435a394d2ec696a57848516c5f95a83e4e48fc9d4c92842c6d265",
+   "firstHeader": "61a9db85a0eae5ba68b6a9b0e9ceb8df596bff679a0af4546d72cf72f8a7eb68",
+   "otherHeader": "61a9db85a0eae5ba68b6a9b0e9ceb8df596bff679a0af4546d72cf72f8a7eb68",
+   "firstFooter": "3152cf7db923e860ad97ebe8f19fe81e7dd4c15a9e2b01bc3e2525cd4907858a",
+   "otherFooter": "3152cf7db923e860ad97ebe8f19fe81e7dd4c15a9e2b01bc3e2525cd4907858a",
+   "styles": "2918481b13929583d68323eb3412c53a6f44010f3356b8b237563a29f21226b1"
+  },
+  "excel": {
+   "error": "Excel allows at most 255 characters per header or footer, this one has 4011"
+  }
+ },
+ {
+  "name": "core-labels-from-paths",
+  "word": {
+   "body": "87e03a267e830cd1f86d35d5eff235d80d2e84d28a8958e71be958a45d9ac11e",
+   "firstHeader": "61a9db85a0eae5ba68b6a9b0e9ceb8df596bff679a0af4546d72cf72f8a7eb68",
+   "otherHeader": "61a9db85a0eae5ba68b6a9b0e9ceb8df596bff679a0af4546d72cf72f8a7eb68",
+   "firstFooter": "41e9de75482bd4a18c0e0246b4bdbb3f1e72de9f969fe57b329e44fbc7c5dd1f",
+   "otherFooter": "41e9de75482bd4a18c0e0246b4bdbb3f1e72de9f969fe57b329e44fbc7c5dd1f",
+   "styles": "2918481b13929583d68323eb3412c53a6f44010f3356b8b237563a29f21226b1"
+  },
+  "excel": {
+   "names": "e632b7095b0bf32c260fa4c539e9fd7b852d0de454e9be26f24d0d6f91d069d3",
+   "definedNames": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "texts": "afbcef9b250de14eb2c5e3773a9e725b9b6745bac3820cf129d3c9dda141c877",
+   "formats": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "fonts": "8a1d67cad62d4d502b9965fe3722a04ed507676cd8880dd8f1f7be9786c6662b",
+   "fills": "210c9f743394d34090a7788c590d6ddd9be20ed7de0c0648cd666df542ea7271",
+   "borders": "eb43f6c2099783730f2d8a25c313fb40f7bcb07b405155252a3d5d9560b86dc0",
+   "looks": "187bad8cac947692b704e4efbfee664e3480259da996c05ec2194703a1668304",
+   "sheet1": "277c3bb1e82531229ee88c0a259bfc5f5e81c9094645e6519c50c533813ab5a8"
+  }
+ },
+ {
+  "name": "core-labels-as-a-list-keep-their-place",
+  "word": {
+   "body": "bbd6db16c4e7f7517d08669f7ae3fbfd7c3a9a9de9548ba5dea373bab3db93ea",
+   "firstHeader": "61a9db85a0eae5ba68b6a9b0e9ceb8df596bff679a0af4546d72cf72f8a7eb68",
+   "otherHeader": "61a9db85a0eae5ba68b6a9b0e9ceb8df596bff679a0af4546d72cf72f8a7eb68",
+   "firstFooter": "41e9de75482bd4a18c0e0246b4bdbb3f1e72de9f969fe57b329e44fbc7c5dd1f",
+   "otherFooter": "41e9de75482bd4a18c0e0246b4bdbb3f1e72de9f969fe57b329e44fbc7c5dd1f",
+   "styles": "2918481b13929583d68323eb3412c53a6f44010f3356b8b237563a29f21226b1"
+  },
+  "excel": {
+   "names": "e632b7095b0bf32c260fa4c539e9fd7b852d0de454e9be26f24d0d6f91d069d3",
+   "definedNames": "9e683d1a814fd89b1b689cfa41a25d6a3e17442b899aabf2470f58f99fbb33da",
+   "texts": "38edeb29dc89cf6ca05163acea4cafb6359bef9ed195a82bf500b39f11e8e2a4",
+   "formats": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "fonts": "21ffe83280da281fb121cf3f4a4cc176b9b293f6ca450962f274e9ce48b6cc1a",
+   "fills": "a52ac5fc6978227b01cd4a259038892dc7b821c91e44f31d951fc5c4d3f53fd0",
+   "borders": "3993613b69422d6fe7789fcf44f44ea0b7d6b6d1490844c44dd392309a4c7974",
+   "looks": "2bdb695a60ee885a17d1b8f4098010683ca7dae8cc68f655e8bdd9e4d41ef9bd",
+   "sheet1": "b60991d333c580dd1d968a2bbe0f18b47b3f5ca74e640ccdf298a2716c53d924"
+  }
+ },
+ {
+  "name": "core-theme-null-is-the-default",
+  "word": {
+   "body": "1ae7e3fbe0e435a394d2ec696a57848516c5f95a83e4e48fc9d4c92842c6d265",
+   "firstHeader": "61a9db85a0eae5ba68b6a9b0e9ceb8df596bff679a0af4546d72cf72f8a7eb68",
+   "otherHeader": "61a9db85a0eae5ba68b6a9b0e9ceb8df596bff679a0af4546d72cf72f8a7eb68",
+   "firstFooter": "41e9de75482bd4a18c0e0246b4bdbb3f1e72de9f969fe57b329e44fbc7c5dd1f",
+   "otherFooter": "41e9de75482bd4a18c0e0246b4bdbb3f1e72de9f969fe57b329e44fbc7c5dd1f",
+   "styles": "2918481b13929583d68323eb3412c53a6f44010f3356b8b237563a29f21226b1"
+  },
+  "excel": {
+   "names": "e632b7095b0bf32c260fa4c539e9fd7b852d0de454e9be26f24d0d6f91d069d3",
+   "definedNames": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "texts": "094cd370678f87113777a501d2f36c1f837f65fe4536ba7b5070558a8eb06204",
+   "formats": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "fonts": "5be695f4bef03021973d06b043cd2ba4ba0389a285b8acee569860e2216df132",
+   "fills": "210c9f743394d34090a7788c590d6ddd9be20ed7de0c0648cd666df542ea7271",
+   "borders": "eb43f6c2099783730f2d8a25c313fb40f7bcb07b405155252a3d5d9560b86dc0",
+   "looks": "c9b1be5f34984796df15f60e01592bdde5d1f82b3b9f9ed33cea772fcbe8608a",
+   "sheet1": "4ac58fd832dcf8afa4cbb4d1e121512cb8994753a596562503020fa2a929eae5"
+  }
+ },
+ {
+  "name": "core-sum-of-no-column",
+  "word": {
+   "body": "0b3e202d56bb723aa618a495b35b62234df498bcfdc9db9a6002d899de425077",
+   "firstHeader": "61a9db85a0eae5ba68b6a9b0e9ceb8df596bff679a0af4546d72cf72f8a7eb68",
+   "otherHeader": "61a9db85a0eae5ba68b6a9b0e9ceb8df596bff679a0af4546d72cf72f8a7eb68",
+   "firstFooter": "41e9de75482bd4a18c0e0246b4bdbb3f1e72de9f969fe57b329e44fbc7c5dd1f",
+   "otherFooter": "41e9de75482bd4a18c0e0246b4bdbb3f1e72de9f969fe57b329e44fbc7c5dd1f",
+   "styles": "2918481b13929583d68323eb3412c53a6f44010f3356b8b237563a29f21226b1"
+  },
+  "excel": {
+   "names": "e632b7095b0bf32c260fa4c539e9fd7b852d0de454e9be26f24d0d6f91d069d3",
+   "definedNames": "9e683d1a814fd89b1b689cfa41a25d6a3e17442b899aabf2470f58f99fbb33da",
+   "texts": "c680ba81a01a5fd6450d444b04e5e183d7be3cfc8e3920828ff458da3a86f305",
+   "formats": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "fonts": "21ffe83280da281fb121cf3f4a4cc176b9b293f6ca450962f274e9ce48b6cc1a",
+   "fills": "a52ac5fc6978227b01cd4a259038892dc7b821c91e44f31d951fc5c4d3f53fd0",
+   "borders": "3993613b69422d6fe7789fcf44f44ea0b7d6b6d1490844c44dd392309a4c7974",
+   "looks": "f9c0dee5d611126882dc28e5749d3ea849baf88fb6a6633104d0ab8704f76804",
+   "sheet1": "67b096a5207193bad0a9f7c13401db1ac38a9d5e14f0bf739f8354b642e072bd"
+  }
+ },
+ {
+  "name": "core-white-space-of-unicode",
+  "word": {
+   "body": "14b51a159d6fb3c4e9d6a9b1312c2cd268cf9b65a72a715e6966263fc9fcfc96",
+   "firstHeader": "61a9db85a0eae5ba68b6a9b0e9ceb8df596bff679a0af4546d72cf72f8a7eb68",
+   "otherHeader": "61a9db85a0eae5ba68b6a9b0e9ceb8df596bff679a0af4546d72cf72f8a7eb68",
+   "firstFooter": "41e9de75482bd4a18c0e0246b4bdbb3f1e72de9f969fe57b329e44fbc7c5dd1f",
+   "otherFooter": "41e9de75482bd4a18c0e0246b4bdbb3f1e72de9f969fe57b329e44fbc7c5dd1f",
+   "styles": "2918481b13929583d68323eb3412c53a6f44010f3356b8b237563a29f21226b1"
+  },
+  "excel": {
+   "names": "75e7cf7e9bf896d878d3b49a7225fc0ef80d9b03356eb6d783bb276e67afe8fa",
+   "definedNames": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "texts": "ade71a0902c3bda91e4121d0e712afef3571938b49efcbeb45594a268307028e",
+   "formats": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "fonts": "5be695f4bef03021973d06b043cd2ba4ba0389a285b8acee569860e2216df132",
+   "fills": "210c9f743394d34090a7788c590d6ddd9be20ed7de0c0648cd666df542ea7271",
+   "borders": "eb43f6c2099783730f2d8a25c313fb40f7bcb07b405155252a3d5d9560b86dc0",
+   "looks": "c9b1be5f34984796df15f60e01592bdde5d1f82b3b9f9ed33cea772fcbe8608a",
+   "sheet1": "07c00941c060016ae16a9519d56370da5b41c109f0a7cb2743482ef71d57c2be"
+  }
+ },
+ {
+  "name": "core-header-trims-white-space",
+  "word": {
+   "body": "1ae7e3fbe0e435a394d2ec696a57848516c5f95a83e4e48fc9d4c92842c6d265",
+   "firstHeader": "98beda4734753259f64fc57fcd56de2d888c5c5cf44f3f041c620d9d7ff1a4fe",
+   "otherHeader": "98beda4734753259f64fc57fcd56de2d888c5c5cf44f3f041c620d9d7ff1a4fe",
+   "firstFooter": "41e9de75482bd4a18c0e0246b4bdbb3f1e72de9f969fe57b329e44fbc7c5dd1f",
+   "otherFooter": "41e9de75482bd4a18c0e0246b4bdbb3f1e72de9f969fe57b329e44fbc7c5dd1f",
+   "styles": "2918481b13929583d68323eb3412c53a6f44010f3356b8b237563a29f21226b1"
+  },
+  "excel": {
+   "names": "e632b7095b0bf32c260fa4c539e9fd7b852d0de454e9be26f24d0d6f91d069d3",
+   "definedNames": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "texts": "094cd370678f87113777a501d2f36c1f837f65fe4536ba7b5070558a8eb06204",
+   "formats": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "fonts": "5be695f4bef03021973d06b043cd2ba4ba0389a285b8acee569860e2216df132",
+   "fills": "210c9f743394d34090a7788c590d6ddd9be20ed7de0c0648cd666df542ea7271",
+   "borders": "eb43f6c2099783730f2d8a25c313fb40f7bcb07b405155252a3d5d9560b86dc0",
+   "looks": "c9b1be5f34984796df15f60e01592bdde5d1f82b3b9f9ed33cea772fcbe8608a",
+   "sheet1": "a35b90d7d3613d50aeafa83768d9eb6b57edcbacdcaefd9c24edcda9fde2091f"
+  }
+ },
+ {
+  "name": "core-negative-zero",
+  "word": {
+   "body": "5cddf7a164fd94bdc650fc7235ed42dc681ea84bdd0789555b5f27970761909c",
+   "firstHeader": "61a9db85a0eae5ba68b6a9b0e9ceb8df596bff679a0af4546d72cf72f8a7eb68",
+   "otherHeader": "61a9db85a0eae5ba68b6a9b0e9ceb8df596bff679a0af4546d72cf72f8a7eb68",
+   "firstFooter": "41e9de75482bd4a18c0e0246b4bdbb3f1e72de9f969fe57b329e44fbc7c5dd1f",
+   "otherFooter": "41e9de75482bd4a18c0e0246b4bdbb3f1e72de9f969fe57b329e44fbc7c5dd1f",
+   "styles": "2918481b13929583d68323eb3412c53a6f44010f3356b8b237563a29f21226b1"
+  },
+  "excel": {
+   "names": "e632b7095b0bf32c260fa4c539e9fd7b852d0de454e9be26f24d0d6f91d069d3",
+   "definedNames": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "texts": "d6a7454ded70f2f96093036687e7a02d53242073f3e318f85f87248a4b7f836a",
+   "formats": "03b1c27975c2a9ca0d36187f977b081ff2341b0079add886bcd01f117e570dd7",
+   "fonts": "8a1d67cad62d4d502b9965fe3722a04ed507676cd8880dd8f1f7be9786c6662b",
+   "fills": "210c9f743394d34090a7788c590d6ddd9be20ed7de0c0648cd666df542ea7271",
+   "borders": "eb43f6c2099783730f2d8a25c313fb40f7bcb07b405155252a3d5d9560b86dc0",
+   "looks": "d95d1a89f9260efa5f2535a626b2f60e18f90147004016456540ccb3c88679f2",
+   "sheet1": "8afb2fca32e590026ee0463ce5f0feae51d180d9c1c83bd827cb2e364a008e61"
+  }
+ },
+ {
+  "name": "core-unclosed-brace-is-text",
+  "word": {
+   "body": "5d73dac25b1e87f5f2190890e8dd221e689c2254fb4b9b26930876b1fe308f23",
+   "firstHeader": "61a9db85a0eae5ba68b6a9b0e9ceb8df596bff679a0af4546d72cf72f8a7eb68",
+   "otherHeader": "61a9db85a0eae5ba68b6a9b0e9ceb8df596bff679a0af4546d72cf72f8a7eb68",
+   "firstFooter": "41e9de75482bd4a18c0e0246b4bdbb3f1e72de9f969fe57b329e44fbc7c5dd1f",
+   "otherFooter": "41e9de75482bd4a18c0e0246b4bdbb3f1e72de9f969fe57b329e44fbc7c5dd1f",
+   "styles": "2918481b13929583d68323eb3412c53a6f44010f3356b8b237563a29f21226b1"
+  },
+  "excel": {
+   "names": "e632b7095b0bf32c260fa4c539e9fd7b852d0de454e9be26f24d0d6f91d069d3",
+   "definedNames": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "texts": "2c363a5fab0a464beaa34a46d510519aaf524d93eac4b4c8000f74fe94d62065",
+   "formats": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "fonts": "5be695f4bef03021973d06b043cd2ba4ba0389a285b8acee569860e2216df132",
+   "fills": "210c9f743394d34090a7788c590d6ddd9be20ed7de0c0648cd666df542ea7271",
+   "borders": "eb43f6c2099783730f2d8a25c313fb40f7bcb07b405155252a3d5d9560b86dc0",
+   "looks": "c9b1be5f34984796df15f60e01592bdde5d1f82b3b9f9ed33cea772fcbe8608a",
+   "sheet1": "2e4b7964b8e59bf013b319275c858fab929a523047a18fed07b28f852514a140"
+  }
+ },
+ {
+  "name": "core-negative-literal-is-no-formula",
+  "word": {
+   "body": "acfcaaf8d8f0a5cd9c9061344015eddb9cda79b906673ad6624d44bf48bda18a",
+   "firstHeader": "61a9db85a0eae5ba68b6a9b0e9ceb8df596bff679a0af4546d72cf72f8a7eb68",
+   "otherHeader": "61a9db85a0eae5ba68b6a9b0e9ceb8df596bff679a0af4546d72cf72f8a7eb68",
+   "firstFooter": "41e9de75482bd4a18c0e0246b4bdbb3f1e72de9f969fe57b329e44fbc7c5dd1f",
+   "otherFooter": "41e9de75482bd4a18c0e0246b4bdbb3f1e72de9f969fe57b329e44fbc7c5dd1f",
+   "styles": "2918481b13929583d68323eb3412c53a6f44010f3356b8b237563a29f21226b1"
+  },
+  "excel": {
+   "names": "e632b7095b0bf32c260fa4c539e9fd7b852d0de454e9be26f24d0d6f91d069d3",
+   "definedNames": "9e683d1a814fd89b1b689cfa41a25d6a3e17442b899aabf2470f58f99fbb33da",
+   "texts": "f5e7e19c3f30fa567da55d43c4da57a8942dc6b00c54f0ff93640056c926c04b",
+   "formats": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "fonts": "21ffe83280da281fb121cf3f4a4cc176b9b293f6ca450962f274e9ce48b6cc1a",
+   "fills": "a52ac5fc6978227b01cd4a259038892dc7b821c91e44f31d951fc5c4d3f53fd0",
+   "borders": "3993613b69422d6fe7789fcf44f44ea0b7d6b6d1490844c44dd392309a4c7974",
+   "looks": "f9c0dee5d611126882dc28e5749d3ea849baf88fb6a6633104d0ab8704f76804",
+   "sheet1": "66ef74a287f38ff3806bd65293160d9dc3b0af13045c727d1b7ae40018b780b5"
+  }
+ },
+ {
+  "name": "core-whole-number-as-scalar",
+  "word": {
+   "body": "a1e1c9804f716df5fc61c5cc043f6210683d7c7e02fc51320d44e83a12927e91",
+   "firstHeader": "61a9db85a0eae5ba68b6a9b0e9ceb8df596bff679a0af4546d72cf72f8a7eb68",
+   "otherHeader": "61a9db85a0eae5ba68b6a9b0e9ceb8df596bff679a0af4546d72cf72f8a7eb68",
+   "firstFooter": "41e9de75482bd4a18c0e0246b4bdbb3f1e72de9f969fe57b329e44fbc7c5dd1f",
+   "otherFooter": "41e9de75482bd4a18c0e0246b4bdbb3f1e72de9f969fe57b329e44fbc7c5dd1f",
+   "styles": "2918481b13929583d68323eb3412c53a6f44010f3356b8b237563a29f21226b1"
+  },
+  "excel": {
+   "names": "d4735e3a265e16eee03f59718b9b5d03019c07d8b6c51f90da3a666eec13ab35",
+   "definedNames": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "texts": "89e7b3d1e5e014a10820ca699071dfc740e76b9eb29e13cf32ca5987185aeb01",
+   "formats": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "fonts": "8a1d67cad62d4d502b9965fe3722a04ed507676cd8880dd8f1f7be9786c6662b",
+   "fills": "210c9f743394d34090a7788c590d6ddd9be20ed7de0c0648cd666df542ea7271",
+   "borders": "eb43f6c2099783730f2d8a25c313fb40f7bcb07b405155252a3d5d9560b86dc0",
+   "looks": "b7f4a2e9da8998856369963fe345a6931da15b9232987db5cd2df1e3440663a4",
+   "sheet1": "321f881809bfd059713e3b588b75d5cc1355994e1e92dea73c4b4306b5195344"
+  }
+ },
+ {
+  "name": "core-page-null-is-the-default",
+  "word": {
+   "body": "1ae7e3fbe0e435a394d2ec696a57848516c5f95a83e4e48fc9d4c92842c6d265",
+   "firstHeader": "61a9db85a0eae5ba68b6a9b0e9ceb8df596bff679a0af4546d72cf72f8a7eb68",
+   "otherHeader": "61a9db85a0eae5ba68b6a9b0e9ceb8df596bff679a0af4546d72cf72f8a7eb68",
+   "firstFooter": "41e9de75482bd4a18c0e0246b4bdbb3f1e72de9f969fe57b329e44fbc7c5dd1f",
+   "otherFooter": "41e9de75482bd4a18c0e0246b4bdbb3f1e72de9f969fe57b329e44fbc7c5dd1f",
+   "styles": "2918481b13929583d68323eb3412c53a6f44010f3356b8b237563a29f21226b1"
+  },
+  "excel": {
+   "names": "e632b7095b0bf32c260fa4c539e9fd7b852d0de454e9be26f24d0d6f91d069d3",
+   "definedNames": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "texts": "094cd370678f87113777a501d2f36c1f837f65fe4536ba7b5070558a8eb06204",
+   "formats": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "fonts": "5be695f4bef03021973d06b043cd2ba4ba0389a285b8acee569860e2216df132",
+   "fills": "210c9f743394d34090a7788c590d6ddd9be20ed7de0c0648cd666df542ea7271",
+   "borders": "eb43f6c2099783730f2d8a25c313fb40f7bcb07b405155252a3d5d9560b86dc0",
+   "looks": "c9b1be5f34984796df15f60e01592bdde5d1f82b3b9f9ed33cea772fcbe8608a",
+   "sheet1": "4ac58fd832dcf8afa4cbb4d1e121512cb8994753a596562503020fa2a929eae5"
+  }
+ },
+ {
+  "name": "core-nested-100-deep",
+  "word": {
+   "body": "acb0c6a22ecfc393c77ce0e9c2ed1abe2d2894fd578211216d78239cf07fde77",
+   "firstHeader": "61a9db85a0eae5ba68b6a9b0e9ceb8df596bff679a0af4546d72cf72f8a7eb68",
+   "otherHeader": "61a9db85a0eae5ba68b6a9b0e9ceb8df596bff679a0af4546d72cf72f8a7eb68",
+   "firstFooter": "41e9de75482bd4a18c0e0246b4bdbb3f1e72de9f969fe57b329e44fbc7c5dd1f",
+   "otherFooter": "41e9de75482bd4a18c0e0246b4bdbb3f1e72de9f969fe57b329e44fbc7c5dd1f",
+   "styles": "2918481b13929583d68323eb3412c53a6f44010f3356b8b237563a29f21226b1"
+  },
+  "excel": {
+   "names": "e632b7095b0bf32c260fa4c539e9fd7b852d0de454e9be26f24d0d6f91d069d3",
+   "definedNames": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "texts": "4268444d2fade89679658477acfcca25f72850964bfd8e06ce4dee9778494f53",
+   "formats": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "fonts": "5be695f4bef03021973d06b043cd2ba4ba0389a285b8acee569860e2216df132",
+   "fills": "210c9f743394d34090a7788c590d6ddd9be20ed7de0c0648cd666df542ea7271",
+   "borders": "eb43f6c2099783730f2d8a25c313fb40f7bcb07b405155252a3d5d9560b86dc0",
+   "looks": "c9b1be5f34984796df15f60e01592bdde5d1f82b3b9f9ed33cea772fcbe8608a",
+   "sheet1": "4ac58fd832dcf8afa4cbb4d1e121512cb8994753a596562503020fa2a929eae5"
+  }
+ },
+ {
+  "name": "core-data-nested-100-deep",
+  "word": {
+   "body": "1f12851db0486c7d59f11e53bc77a245da3aeccfacb83b5de72573494c134f66",
+   "firstHeader": "61a9db85a0eae5ba68b6a9b0e9ceb8df596bff679a0af4546d72cf72f8a7eb68",
+   "otherHeader": "61a9db85a0eae5ba68b6a9b0e9ceb8df596bff679a0af4546d72cf72f8a7eb68",
+   "firstFooter": "41e9de75482bd4a18c0e0246b4bdbb3f1e72de9f969fe57b329e44fbc7c5dd1f",
+   "otherFooter": "41e9de75482bd4a18c0e0246b4bdbb3f1e72de9f969fe57b329e44fbc7c5dd1f",
+   "styles": "2918481b13929583d68323eb3412c53a6f44010f3356b8b237563a29f21226b1"
+  },
+  "excel": {
+   "names": "e632b7095b0bf32c260fa4c539e9fd7b852d0de454e9be26f24d0d6f91d069d3",
+   "definedNames": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "texts": "7d236566ccebb94d0a6462e6ce62ee1e6da5879430f7b20b7da8f5fae542bd0d",
+   "formats": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "fonts": "5be695f4bef03021973d06b043cd2ba4ba0389a285b8acee569860e2216df132",
+   "fills": "210c9f743394d34090a7788c590d6ddd9be20ed7de0c0648cd666df542ea7271",
+   "borders": "eb43f6c2099783730f2d8a25c313fb40f7bcb07b405155252a3d5d9560b86dc0",
+   "looks": "c9b1be5f34984796df15f60e01592bdde5d1f82b3b9f9ed33cea772fcbe8608a",
+   "sheet1": "4ac58fd832dcf8afa4cbb4d1e121512cb8994753a596562503020fa2a929eae5"
+  }
+ },
+ {
+  "name": "core-open-brackets-after-the-last-value",
+  "word": {
+   "body": "d06afcb4c2be2c06feb7e9cd467f3bf8078d7f2b3181ccbdf4b3dbdc729f4529",
+   "firstHeader": "e7e86993ae76117b423f9491d2af320521f8ff910f0c38ae83b2f4630f259d44",
+   "otherHeader": "e7e86993ae76117b423f9491d2af320521f8ff910f0c38ae83b2f4630f259d44",
+   "firstFooter": "0d8864ce23c43284728aca771bb4141a13a13509567724e043124c8c621f6cdf",
+   "otherFooter": "0d8864ce23c43284728aca771bb4141a13a13509567724e043124c8c621f6cdf",
+   "styles": "2918481b13929583d68323eb3412c53a6f44010f3356b8b237563a29f21226b1"
+  },
+  "excel": {
+   "names": "ab8aaf3a7fbf272c6d54f55e93af8d26a819e7ef86ce508178eb2dd8ce05aec7",
+   "definedNames": "c795c36f4b9c76b64cb78fe83e4550b00538175ec8d271cda954002057888868",
+   "texts": "1fb7a5bf583b1b2e3f0117cf9ceaf718eee101444d32d622d044b61916e7bdb2",
+   "formats": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "fonts": "ea05f2afe69712e43adc99cd278b6798dd38f35f689ca4b8397d7259f83ec808",
+   "fills": "a52ac5fc6978227b01cd4a259038892dc7b821c91e44f31d951fc5c4d3f53fd0",
+   "borders": "3065aad80ef9a64b1a66ef59ef8f4fbaa81139f56b8e6a218df5bdebd1b30036",
+   "looks": "72fe6c589b3cd04c7705a75639ce27873b499c6678b47f6dc6d29958bf959e33",
+   "sheet1": "76db9a9b131768dbc00297b50969e13cf5a45e173f77d793854c1d4ecd86bc65"
+  }
+ },
+ {
+  "name": "core-open-brackets-alone",
+  "word": {
+   "body": "f5d27107a01211f0a4058d8d70160bb485b9b6376c1176650bfa85314354405b",
+   "firstHeader": "61a9db85a0eae5ba68b6a9b0e9ceb8df596bff679a0af4546d72cf72f8a7eb68",
+   "otherHeader": "61a9db85a0eae5ba68b6a9b0e9ceb8df596bff679a0af4546d72cf72f8a7eb68",
+   "firstFooter": "41e9de75482bd4a18c0e0246b4bdbb3f1e72de9f969fe57b329e44fbc7c5dd1f",
+   "otherFooter": "41e9de75482bd4a18c0e0246b4bdbb3f1e72de9f969fe57b329e44fbc7c5dd1f",
+   "styles": "2918481b13929583d68323eb3412c53a6f44010f3356b8b237563a29f21226b1"
+  },
+  "excel": {
+   "names": "9e48255104c06a48122044b9b67a941a50862e8dc2a7c1c0ab67af80a2df69b3",
+   "definedNames": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "texts": "a870ba8b607b75c0f8a7b5d74d05ffe6bc358bc1b08b0baf4683fa63a2a2fd3d",
+   "formats": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "fonts": "5be695f4bef03021973d06b043cd2ba4ba0389a285b8acee569860e2216df132",
+   "fills": "210c9f743394d34090a7788c590d6ddd9be20ed7de0c0648cd666df542ea7271",
+   "borders": "eb43f6c2099783730f2d8a25c313fb40f7bcb07b405155252a3d5d9560b86dc0",
+   "looks": "c9b1be5f34984796df15f60e01592bdde5d1f82b3b9f9ed33cea772fcbe8608a",
+   "sheet1": "566102b8b6741f4cd53094f3e2e4b828e94ba154d8342aede19c71c808790c6a"
+  }
+ },
+ {
+  "name": "example-invoice",
+  "word": {
+   "body": "fa04a9a71f6f548d16cb7d30c0a8671969ab9bca53dee53014e8921869a9362e",
+   "firstHeader": "50a68fe7096435cbef6cd781607c67962d0590f1238bf7f9926dbf537a5d67b5",
+   "otherHeader": "42f026b6aa310f62e50051425a01eb7db53f4d66dade6660cc15dd4cb5b2a9b5",
+   "firstFooter": "fdb500a4713a3fee87dfcee5aa453b0476bd218cf569d3493d7f1e21d369a4d1",
+   "otherFooter": "fdb500a4713a3fee87dfcee5aa453b0476bd218cf569d3493d7f1e21d369a4d1",
+   "styles": "9a990dfe896882ff120831ca3449f04ea7366ce1a09b1a57a953108a5b44b846"
+  },
+  "excel": {
+   "names": "f8ba2b137cc83fda1292ca0e2d718cb826501cf544ab91fa5196aeab3abaa404",
+   "definedNames": "07a8e3cbc790eb3376171f96141524e8a5a48a9f147fbe95d0f6adac79f43c09",
+   "texts": "60cd55bdab067c6f8efb5a9946839e4aa7e20793796ee2d168433c01b93478a4",
+   "formats": "44d184a82d3d551f7720a3692e55cf717dea8eadea80bac4aed69c42d57ef65b",
+   "fonts": "ea05f2afe69712e43adc99cd278b6798dd38f35f689ca4b8397d7259f83ec808",
+   "fills": "062325722a423544adc1c4685860efdedbe2c91279325340171ac347c1417b49",
+   "borders": "ed127e6b2850c51578e63dc1233260f00a50ff1d31735f57f4d7b8985da46e98",
+   "looks": "2874635a1e058821e651775d4b454e3daf2e312e94c071732c661fee6a73bd7e",
+   "sheet1": "e5bfaea241ecae10dd998dd92f0acac3119d76fb1afc8e536248535a46ca724b"
+  }
+ },
+ {
+  "name": "example-report",
+  "word": {
+   "body": "2d6156f5eff32dad2ead2321468555a3a41ee10525d447985b19acf3b9f97dc1",
+   "firstHeader": "61a9db85a0eae5ba68b6a9b0e9ceb8df596bff679a0af4546d72cf72f8a7eb68",
+   "otherHeader": "61a9db85a0eae5ba68b6a9b0e9ceb8df596bff679a0af4546d72cf72f8a7eb68",
+   "firstFooter": "1b024ca5ff5eb7073c1fdafcd990a293e9b46a8d8af4960abbebe5957e9e70f0",
+   "otherFooter": "1b024ca5ff5eb7073c1fdafcd990a293e9b46a8d8af4960abbebe5957e9e70f0",
+   "styles": "2918481b13929583d68323eb3412c53a6f44010f3356b8b237563a29f21226b1"
+  },
+  "excel": {
+   "names": "8d66fb63819db21095bb0612491b6cf9ff87910549fbb7e9e6dfaf8be236988f",
+   "definedNames": "f349f306e4b1bbbf43ddb6092675acd3c3e8ecefda14859932064300751ba743",
+   "texts": "d74e484e60d39dabbb7faed37b95d2413ca7636b842862b51b8289c60fe31fd3",
+   "formats": "03b1c27975c2a9ca0d36187f977b081ff2341b0079add886bcd01f117e570dd7",
+   "fonts": "337a87a22a4904221501a64606d7a445658b48400b71bc791bfc08314d7cf4c4",
+   "fills": "a52ac5fc6978227b01cd4a259038892dc7b821c91e44f31d951fc5c4d3f53fd0",
+   "borders": "3065aad80ef9a64b1a66ef59ef8f4fbaa81139f56b8e6a218df5bdebd1b30036",
+   "looks": "283bf7929627cb17da5f9beb450df67c98cd1d09bc8e99b97cbb9731b85bc502",
+   "sheet1": "175d38e589cffd5749f95d53edf526389b357597c60b32191897b5db6efd8a19",
+   "sheet2": "a372a3e955971deb2be4325bec45fc4c19fda0436371e3ee0f9ea0f83b90c946",
+   "sheet3": "7a01fb26d490ffc899a1a0e2b40f880912d09c840f47fb99fc4ee558806dc3fc"
+  }
+ },
+ {
+  "name": "html-hostile-texts",
+  "word": {
+   "body": "aa2d1bd23f9031c153f8c50f238b4c3a8c70eddd76f6801a4992352ee4d6e93e",
+   "firstHeader": "de6448c1241b23fa7d49fb89adb615f029e319ee877cbb7a4cd16da0cd05b550",
+   "otherHeader": "de6448c1241b23fa7d49fb89adb615f029e319ee877cbb7a4cd16da0cd05b550",
+   "firstFooter": "41e9de75482bd4a18c0e0246b4bdbb3f1e72de9f969fe57b329e44fbc7c5dd1f",
+   "otherFooter": "41e9de75482bd4a18c0e0246b4bdbb3f1e72de9f969fe57b329e44fbc7c5dd1f",
+   "styles": "ddefb441f4c0cec33c5d71f4183a1c4651ed4d45d434cee724a69352b86c6c60"
+  },
+  "excel": {
+   "names": "703fc75ac0eac97e0fdea111f367be282b1b58e1d4b79b93b257723bc9743cee",
+   "definedNames": "4b7608e5b8d1f683e4ee50d6d5031249eb61f255c2707ad438a3d48102b9e40e",
+   "texts": "0e26f211a817d8ff61209bd41023f387a5cbaba9f606664c879d6eebf33287db",
+   "formats": "03b1c27975c2a9ca0d36187f977b081ff2341b0079add886bcd01f117e570dd7",
+   "fonts": "b3426244e711158d04c0c0a030344b11f67e5088986a4b41b20543522ff646bf",
+   "fills": "a52ac5fc6978227b01cd4a259038892dc7b821c91e44f31d951fc5c4d3f53fd0",
+   "borders": "3993613b69422d6fe7789fcf44f44ea0b7d6b6d1490844c44dd392309a4c7974",
+   "looks": "f501c86accbd6080e6e582b9e8a881ee064f6b4fbf39ca2a84f9ec2dfb75277d",
+   "sheet1": "3b1db9bee6f44e07be6f5eb9b8df88da7603e6ba84b328be874f9fa0a76ecca9"
+  }
+ },
+ {
+  "name": "html-colour-is-a-name",
+  "word": {
+   "error": "the colour \"red;} body{display:none\" of the theme is not six hexadecimal digits, such as 1F3A5F"
+  },
+  "excel": {
+   "error": "the colour \"red;} body{display:none\" of the theme is not six hexadecimal digits, such as 1F3A5F"
+  }
+ },
+ {
+  "name": "html-sizes-with-fractions",
+  "word": {
+   "body": "b15ddf72a57ee6973ccb5e9939fc369da072461cf55056845f5a151e08f250e7",
+   "firstHeader": "61a9db85a0eae5ba68b6a9b0e9ceb8df596bff679a0af4546d72cf72f8a7eb68",
+   "otherHeader": "61a9db85a0eae5ba68b6a9b0e9ceb8df596bff679a0af4546d72cf72f8a7eb68",
+   "firstFooter": "62de922b0a2c6f7b24b80001b7df2451399a172fb2e839f2bc9f0dc0249301de",
+   "otherFooter": "62de922b0a2c6f7b24b80001b7df2451399a172fb2e839f2bc9f0dc0249301de",
+   "styles": "77323c0f13e8fb4907f94f93747f08a87fc37e9eb5ab5462535267761a81344d"
+  },
+  "excel": {
+   "names": "e632b7095b0bf32c260fa4c539e9fd7b852d0de454e9be26f24d0d6f91d069d3",
+   "definedNames": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "texts": "5706a17061df34191874879a4c9554f9ce6054efe62ee5f09d0dcf9e48624bfd",
+   "formats": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "fonts": "5be695f4bef03021973d06b043cd2ba4ba0389a285b8acee569860e2216df132",
+   "fills": "210c9f743394d34090a7788c590d6ddd9be20ed7de0c0648cd666df542ea7271",
+   "borders": "eb43f6c2099783730f2d8a25c313fb40f7bcb07b405155252a3d5d9560b86dc0",
+   "looks": "c9b1be5f34984796df15f60e01592bdde5d1f82b3b9f9ed33cea772fcbe8608a",
+   "sheet1": "b494d8d92bf9ac19d9532300f7e1b40ccbeadfa4c846b57e3131343cdb604302"
+  }
+ }
+]

@@ -1,0 +1,95 @@
+[ {
+  "status" : 201,
+  "headers" : {
+    "Content-Type" : "application/json"
+  },
+  "body" : "{\"number\":\"2026-007\",\"customer\":{\"name\":\"Ada Lovelace\",\"city\":\"Chur\"},\"day\":\"2026-12-27\",\"paid\":false,\"lines\":[{\"text\":\"Work\",\"amount\":1234.565},{\"text\":\"Travel | *late*\",\"amount\":40}],\"total\":1274.57,\"note\":\"Thank you.\\n\\nUntil **soon**\",\"id\":\"{1}\"}"
+}, {
+  "status" : 200,
+  "headers" : {
+    "Content-Type" : "application/json",
+    "Vary" : "Accept"
+  },
+  "body" : "{\"id\":\"{1}\",\"number\":\"2026-007\",\"customer\":{\"name\":\"Ada Lovelace\",\"city\":\"Chur\"},\"day\":\"2026-12-27\",\"paid\":false,\"lines\":[{\"text\":\"Work\",\"amount\":1234.565},{\"text\":\"Travel | *late*\",\"amount\":40}],\"total\":1274.57,\"note\":\"Thank you.\\n\\nUntil **soon**\"}"
+}, {
+  "status" : 200,
+  "headers" : {
+    "Content-Type" : "text/html; charset=utf-8",
+    "Content-Security-Policy" : "default-src 'none'; style-src 'unsafe-inline'; img-src data:; base-uri 'none'; form-action 'none'; frame-ancestors 'none'; sandbox",
+    "Vary" : "Accept"
+  },
+  "body" : "<!doctype html>\n<html lang=\"de-CH\">\n<head>\n<meta charset=\"utf-8\">\n<meta name=\"viewport\" content=\"width=device-width, initial-scale=1\">\n<meta http-equiv=\"Content-Security-Policy\" content=\"default-src 'none'; style-src 'unsafe-inline'; img-src data:\">\n<title>Invoice 2026-007</title>\n<style>\n@page{size:A4 portrait;margin:calc(2000mm/100) calc(2000mm/100) calc(2000mm/100) calc(2000mm/100)}\nbody{box-sizing:border-box;max-width:calc(21000mm/100);margin:0 auto;padding:calc(2000mm/100) calc(2000mm/100) calc(2000mm/100) calc(2000mm/100)}\n@media print{body{max-width:none;padding:0}}\nbody{font:calc(1000pt/100)/1.3 \"Arial\",sans-serif;color:black;background:white;print-color-adjust:exact}\nh1,h2,h3,h4,h5,h6{color:#1F3A5F;margin:10pt 0 6pt;break-after:avoid;overflow-wrap:anywhere}\nh1{font-size:180%}h2{font-size:135%}h3{font-size:110%}h4{font-size:110%}h5{font-size:110%}h6{font-size:110%}\nh1,h2,h3,h4,h5,h6,p,li,th,td{white-space:pre-line}\np{margin:0 0 8pt;overflow-wrap:anywhere}li{overflow-wrap:anywhere}img{height:auto;max-width:100%}\n.is-left{text-align:left}.is-center{text-align:center}.is-right{text-align:right}\n.row{display:flex;gap:5mm}.row>div{min-width:0}.page-break{break-after:page}\n.band{font-size:8pt;color:#666666}\nheader.band{margin-bottom:12pt}footer.band{margin-top:12pt}\ntable{border-collapse:collapse;margin:2pt 0 12pt}th,td{padding:4pt;text-align:left;vertical-align:top}\n.fields th{font-weight:normal;color:#666666}\n.fields th,.fields td,.data th,.data td{overflow-wrap:anywhere}\n.data{width:100%}.data tr{border-bottom:.5pt solid #CCCCCC;break-inside:avoid}\n.data thead th{background:#1F3A5F;color:#FFFFFF;font-weight:bold}\n.data .is-numeric{text-align:right;white-space:nowrap;overflow-wrap:normal}\n.data tfoot td{font-weight:bold;border-top:1pt solid #1F3A5F}\n</style>\n</head>\n<body>\n<header class=\"band\">\n<div class=\"row\">\n<div style=\"flex:3333 1 0%\">\n<p class=\"is-left\">Invoice 2026-007</p>\n</div>\n<div style=\"flex:3333 1 0%\">\n\n</div>\n<div style=\"flex:3333 1 0%\">\n<p class=\"is-right\"><i>DRAFT</i></p>\n</div>\n</div>\n</header>\n<main>\n<h1>Invoice 2026-007</h1>\n<table class=\"fields\">\n<tr><th scope=\"row\">Customer</th><td>Ada Lovelace</td></tr>\n<tr><th scope=\"row\">Day</th><td>27.12.2026</td></tr>\n<tr><th scope=\"row\">Paid</th><td>–</td></tr>\n</table>\n<table class=\"data\">\n<thead><tr><th scope=\"col\">Text</th><th scope=\"col\" class=\"is-numeric\">Amount</th></tr></thead>\n<tbody>\n<tr><td>Work</td><td class=\"is-numeric\">CHF 1&#39;234.57</td></tr>\n<tr><td>Travel | *late*</td><td class=\"is-numeric\">CHF 40.00</td></tr>\n</tbody>\n<tfoot><tr><td>Total</td><td class=\"is-numeric\">CHF 1&#39;274.57</td></tr></tfoot>\n</table>\n<p>Thank you.\n\nUntil **soon**</p>\n</main>\n<footer class=\"band\">\n<div class=\"row\">\n<div style=\"flex:3333 1 0%\">\n<p class=\"is-left\">Invoice 2026-007</p>\n</div>\n<div style=\"flex:3333 1 0%\">\n\n</div>\n<div style=\"flex:3333 1 0%\">\n<p class=\"is-right\">1 / 1</p>\n</div>\n</div>\n</footer>\n</body>\n</html>\n"
+}, {
+  "status" : 200,
+  "headers" : {
+    "Content-Type" : "application/json"
+  },
+  "body" : "[{\"id\":\"{1}\",\"number\":\"2026-007\",\"customer\":{\"name\":\"Ada Lovelace\",\"city\":\"Chur\"},\"day\":\"2026-12-27\",\"paid\":false,\"lines\":[{\"text\":\"Work\",\"amount\":1234.565},{\"text\":\"Travel | *late*\",\"amount\":40}],\"total\":1274.57,\"note\":\"Thank you.\\n\\nUntil **soon**\"}]"
+}, {
+  "status" : 201,
+  "headers" : {
+    "Content-Type" : "application/json"
+  },
+  "body" : "{\"number\":\"<script>alert(1)</script>\",\"customer\":{\"name\":\"\\\"><img src=x onerror=alert(1)>\"},\"total\":0,\"note\":\"{number} & </style> ![](https://example.org/x.png)\",\"id\":\"{2}\"}"
+}, {
+  "status" : 200,
+  "headers" : {
+    "Content-Type" : "text/html; charset=utf-8",
+    "Content-Security-Policy" : "default-src 'none'; style-src 'unsafe-inline'; img-src data:; base-uri 'none'; form-action 'none'; frame-ancestors 'none'; sandbox",
+    "Vary" : "Accept"
+  },
+  "body" : "<!doctype html>\n<html lang=\"de-CH\">\n<head>\n<meta charset=\"utf-8\">\n<meta name=\"viewport\" content=\"width=device-width, initial-scale=1\">\n<meta http-equiv=\"Content-Security-Policy\" content=\"default-src 'none'; style-src 'unsafe-inline'; img-src data:\">\n<title>Invoice &lt;script&gt;alert(1)&lt;/script&gt;</title>\n<style>\n@page{size:A4 portrait;margin:calc(2000mm/100) calc(2000mm/100) calc(2000mm/100) calc(2000mm/100)}\nbody{box-sizing:border-box;max-width:calc(21000mm/100);margin:0 auto;padding:calc(2000mm/100) calc(2000mm/100) calc(2000mm/100) calc(2000mm/100)}\n@media print{body{max-width:none;padding:0}}\nbody{font:calc(1000pt/100)/1.3 \"Arial\",sans-serif;color:black;background:white;print-color-adjust:exact}\nh1,h2,h3,h4,h5,h6{color:#1F3A5F;margin:10pt 0 6pt;break-after:avoid;overflow-wrap:anywhere}\nh1{font-size:180%}h2{font-size:135%}h3{font-size:110%}h4{font-size:110%}h5{font-size:110%}h6{font-size:110%}\nh1,h2,h3,h4,h5,h6,p,li,th,td{white-space:pre-line}\np{margin:0 0 8pt;overflow-wrap:anywhere}li{overflow-wrap:anywhere}img{height:auto;max-width:100%}\n.is-left{text-align:left}.is-center{text-align:center}.is-right{text-align:right}\n.row{display:flex;gap:5mm}.row>div{min-width:0}.page-break{break-after:page}\n.band{font-size:8pt;color:#666666}\nheader.band{margin-bottom:12pt}footer.band{margin-top:12pt}\ntable{border-collapse:collapse;margin:2pt 0 12pt}th,td{padding:4pt;text-align:left;vertical-align:top}\n.fields th{font-weight:normal;color:#666666}\n.fields th,.fields td,.data th,.data td{overflow-wrap:anywhere}\n.data{width:100%}.data tr{border-bottom:.5pt solid #CCCCCC;break-inside:avoid}\n.data thead th{background:#1F3A5F;color:#FFFFFF;font-weight:bold}\n.data .is-numeric{text-align:right;white-space:nowrap;overflow-wrap:normal}\n.data tfoot td{font-weight:bold;border-top:1pt solid #1F3A5F}\n</style>\n</head>\n<body>\n<header class=\"band\">\n<div class=\"row\">\n<div style=\"flex:3333 1 0%\">\n<p class=\"is-left\">Invoice &lt;script&gt;alert(1)&lt;/script&gt;</p>\n</div>\n<div style=\"flex:3333 1 0%\">\n\n</div>\n<div style=\"flex:3333 1 0%\">\n<p class=\"is-right\"><i>DRAFT</i></p>\n</div>\n</div>\n</header>\n<main>\n<h1>Invoice &lt;script&gt;alert(1)&lt;/script&gt;</h1>\n<table class=\"fields\">\n<tr><th scope=\"row\">Customer</th><td>&quot;&gt;&lt;img src=x onerror=alert(1)&gt;</td></tr>\n<tr><th scope=\"row\">Day</th><td></td></tr>\n<tr><th scope=\"row\">Paid</th><td></td></tr>\n</table>\n<table class=\"data\">\n<thead><tr><th scope=\"col\">Text</th><th scope=\"col\" class=\"is-numeric\">Amount</th></tr></thead>\n<tbody>\n\n</tbody>\n<tfoot><tr><td>Total</td><td class=\"is-numeric\">CHF 0.00</td></tr></tfoot>\n</table>\n<p>{number} &amp; &lt;/style&gt; ![](https://example.org/x.png)</p>\n</main>\n<footer class=\"band\">\n<div class=\"row\">\n<div style=\"flex:3333 1 0%\">\n<p class=\"is-left\">Invoice &lt;script&gt;alert(1)&lt;/script&gt;</p>\n</div>\n<div style=\"flex:3333 1 0%\">\n\n</div>\n<div style=\"flex:3333 1 0%\">\n<p class=\"is-right\">1 / 1</p>\n</div>\n</div>\n</footer>\n</body>\n</html>\n"
+}, {
+  "status" : 201,
+  "headers" : {
+    "Content-Type" : "application/json"
+  },
+  "body" : "{\"number\":\"1\",\"customer\":{\"name\":\"Zoë \\uD83C\\uDF0D\"},\"total\":9007199254740993,\"id\":\"{3}\"}"
+}, {
+  "status" : 200,
+  "headers" : {
+    "Content-Type" : "text/html; charset=utf-8",
+    "Content-Security-Policy" : "default-src 'none'; style-src 'unsafe-inline'; img-src data:; base-uri 'none'; form-action 'none'; frame-ancestors 'none'; sandbox",
+    "Vary" : "Accept"
+  },
+  "body" : "<!doctype html>\n<html lang=\"de-CH\">\n<head>\n<meta charset=\"utf-8\">\n<meta name=\"viewport\" content=\"width=device-width, initial-scale=1\">\n<meta http-equiv=\"Content-Security-Policy\" content=\"default-src 'none'; style-src 'unsafe-inline'; img-src data:\">\n<title>Invoice 1</title>\n<style>\n@page{size:A4 portrait;margin:calc(2000mm/100) calc(2000mm/100) calc(2000mm/100) calc(2000mm/100)}\nbody{box-sizing:border-box;max-width:calc(21000mm/100);margin:0 auto;padding:calc(2000mm/100) calc(2000mm/100) calc(2000mm/100) calc(2000mm/100)}\n@media print{body{max-width:none;padding:0}}\nbody{font:calc(1000pt/100)/1.3 \"Arial\",sans-serif;color:black;background:white;print-color-adjust:exact}\nh1,h2,h3,h4,h5,h6{color:#1F3A5F;margin:10pt 0 6pt;break-after:avoid;overflow-wrap:anywhere}\nh1{font-size:180%}h2{font-size:135%}h3{font-size:110%}h4{font-size:110%}h5{font-size:110%}h6{font-size:110%}\nh1,h2,h3,h4,h5,h6,p,li,th,td{white-space:pre-line}\np{margin:0 0 8pt;overflow-wrap:anywhere}li{overflow-wrap:anywhere}img{height:auto;max-width:100%}\n.is-left{text-align:left}.is-center{text-align:center}.is-right{text-align:right}\n.row{display:flex;gap:5mm}.row>div{min-width:0}.page-break{break-after:page}\n.band{font-size:8pt;color:#666666}\nheader.band{margin-bottom:12pt}footer.band{margin-top:12pt}\ntable{border-collapse:collapse;margin:2pt 0 12pt}th,td{padding:4pt;text-align:left;vertical-align:top}\n.fields th{font-weight:normal;color:#666666}\n.fields th,.fields td,.data th,.data td{overflow-wrap:anywhere}\n.data{width:100%}.data tr{border-bottom:.5pt solid #CCCCCC;break-inside:avoid}\n.data thead th{background:#1F3A5F;color:#FFFFFF;font-weight:bold}\n.data .is-numeric{text-align:right;white-space:nowrap;overflow-wrap:normal}\n.data tfoot td{font-weight:bold;border-top:1pt solid #1F3A5F}\n</style>\n</head>\n<body>\n<header class=\"band\">\n<div class=\"row\">\n<div style=\"flex:3333 1 0%\">\n<p class=\"is-left\">Invoice 1</p>\n</div>\n<div style=\"flex:3333 1 0%\">\n\n</div>\n<div style=\"flex:3333 1 0%\">\n<p class=\"is-right\"><i>DRAFT</i></p>\n</div>\n</div>\n</header>\n<main>\n<h1>Invoice 1</h1>\n<table class=\"fields\">\n<tr><th scope=\"row\">Customer</th><td>Zoë 🌍</td></tr>\n<tr><th scope=\"row\">Day</th><td></td></tr>\n<tr><th scope=\"row\">Paid</th><td></td></tr>\n</table>\n<table class=\"data\">\n<thead><tr><th scope=\"col\">Text</th><th scope=\"col\" class=\"is-numeric\">Amount</th></tr></thead>\n<tbody>\n\n</tbody>\n<tfoot><tr><td>Total</td><td class=\"is-numeric\">CHF 9&#39;007&#39;199&#39;254&#39;740&#39;992.00</td></tr></tfoot>\n</table>\n</main>\n<footer class=\"band\">\n<div class=\"row\">\n<div style=\"flex:3333 1 0%\">\n<p class=\"is-left\">Invoice 1</p>\n</div>\n<div style=\"flex:3333 1 0%\">\n\n</div>\n<div style=\"flex:3333 1 0%\">\n<p class=\"is-right\">1 / 1</p>\n</div>\n</div>\n</footer>\n</body>\n</html>\n"
+}, {
+  "status" : 201,
+  "headers" : {
+    "Content-Type" : "application/json"
+  },
+  "body" : "{\"name\":\"Ada\",\"e-mail\":\"ada@example.org\",\"tags\":[\"new\",\"late\"],\"id\":\"{4}\"}"
+}, {
+  "status" : 200,
+  "headers" : {
+    "Content-Type" : "text/html; charset=utf-8",
+    "Content-Security-Policy" : "default-src 'none'; style-src 'unsafe-inline'; img-src data:; base-uri 'none'; form-action 'none'; frame-ancestors 'none'; sandbox",
+    "Vary" : "Accept"
+  },
+  "body" : "<!doctype html>\n<html lang=\"en\">\n<head>\n<meta charset=\"utf-8\">\n<meta name=\"viewport\" content=\"width=device-width, initial-scale=1\">\n<meta http-equiv=\"Content-Security-Policy\" content=\"default-src 'none'; style-src 'unsafe-inline'; img-src data:\">\n<title>Customer</title>\n<style>\n@page{size:A4 portrait;margin:calc(2000mm/100) calc(2000mm/100) calc(2000mm/100) calc(2000mm/100)}\nbody{box-sizing:border-box;max-width:calc(21000mm/100);margin:0 auto;padding:calc(2000mm/100) calc(2000mm/100) calc(2000mm/100) calc(2000mm/100)}\n@media print{body{max-width:none;padding:0}}\nbody{font:calc(1000pt/100)/1.3 \"Arial\",sans-serif;color:black;background:white;print-color-adjust:exact}\nh1,h2,h3,h4,h5,h6{color:#1F3A5F;margin:10pt 0 6pt;break-after:avoid;overflow-wrap:anywhere}\nh1{font-size:180%}h2{font-size:135%}h3{font-size:110%}h4{font-size:110%}h5{font-size:110%}h6{font-size:110%}\nh1,h2,h3,h4,h5,h6,p,li,th,td{white-space:pre-line}\np{margin:0 0 8pt;overflow-wrap:anywhere}li{overflow-wrap:anywhere}img{height:auto;max-width:100%}\n.is-left{text-align:left}.is-center{text-align:center}.is-right{text-align:right}\n.row{display:flex;gap:5mm}.row>div{min-width:0}.page-break{break-after:page}\n.band{font-size:8pt;color:#666666}\nheader.band{margin-bottom:12pt}footer.band{margin-top:12pt}\ntable{border-collapse:collapse;margin:2pt 0 12pt}th,td{padding:4pt;text-align:left;vertical-align:top}\n.fields th{font-weight:normal;color:#666666}\n.fields th,.fields td,.data th,.data td{overflow-wrap:anywhere}\n.data{width:100%}.data tr{border-bottom:.5pt solid #CCCCCC;break-inside:avoid}\n.data thead th{background:#1F3A5F;color:#FFFFFF;font-weight:bold}\n.data .is-numeric{text-align:right;white-space:nowrap;overflow-wrap:normal}\n.data tfoot td{font-weight:bold;border-top:1pt solid #1F3A5F}\n</style>\n</head>\n<body>\n<main>\n<table class=\"fields\">\n<tr><th scope=\"row\">Id</th><td>{4}</td></tr>\n<tr><th scope=\"row\">Name</th><td>Ada</td></tr>\n<tr><th scope=\"row\">Discount</th><td></td></tr>\n</table>\n<h2>Tags</h2>\n<table class=\"data\">\n<thead><tr><th scope=\"col\">Value</th></tr></thead>\n<tbody>\n<tr><td>new</td></tr>\n<tr><td>late</td></tr>\n</tbody>\n</table>\n</main>\n<footer class=\"band\">\n<div class=\"row\">\n<div style=\"flex:5000 1 0%\">\n\n</div>\n<div style=\"flex:5000 1 0%\">\n<p class=\"is-right\">1 / 1</p>\n</div>\n</div>\n</footer>\n</body>\n</html>\n"
+}, {
+  "status" : 201,
+  "headers" : {
+    "Content-Type" : "application/json"
+  },
+  "body" : "{\"text\":\"x\",\"id\":\"{5}\"}"
+}, {
+  "status" : 200,
+  "headers" : {
+    "Content-Type" : "application/json"
+  },
+  "body" : "{\"id\":\"{5}\",\"text\":\"x\"}"
+}, {
+  "status" : 404,
+  "headers" : {
+    "Content-Type" : "application/problem+json"
+  },
+  "body" : "{\"status\":404,\"detail\":\"No item with id none\"}"
+}, {
+  "status" : 405,
+  "headers" : {
+    "Content-Type" : "application/problem+json",
+    "Allow" : "GET"
+  },
+  "body" : "{\"status\":405,\"detail\":\"The contract does not offer PUT /invoices/{1}\"}"
+} ]
