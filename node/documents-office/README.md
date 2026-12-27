@@ -65,6 +65,7 @@ Beside these, the files of the 96 cases are still those of portloom, part by par
 
 ## What it does not do
 
+- `exceljs` 4.4.0 asks for old versions of `unzipper` and `uuid`, which `npm audit` reports. This package writes files and unpacks none, and `exceljs` takes random identifiers alone from `uuid`, so neither finding is reached. This repository and its image override both; whoever installs the npm package can do so with `"overrides": { "unzipper": "0.12.5", "uuid": "11.1.1" }`.
 - It writes no PDF. portloom's renderer for PDF is not taken over.
 - A file is not opened in Word or Excel by any test here. The tests read the files back with `exceljs` and as XML, and [`office-cases.json`](../../conformance/documents/office-cases.json) pins what each file shows; the build in Java must reach the same.
 - It trusts the model to be one that `build` made. A model made by hand, such as a heading of level 4 or a row shorter than its columns, is drawn as well as it can be, not refused.

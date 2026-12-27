@@ -22,7 +22,7 @@ shop/
 # package.yaml
 name: shop            # small letters, digits and hyphens
 version: "1.5.0"      # of the application
-hexagon: "0.1"        # the version of this project it was checked with
+hexagon: "0.2"        # the version of this project it was checked with
 agents: true          # whether agents find it at /mcp; false if missing
 ```
 
@@ -40,14 +40,14 @@ An application with hooks belongs to the language of its hooks. Without hooks, b
 The image of a build holds the runtime and nothing of an application. [Each release](releasing.md) publishes both. To try a change of this repository, build them here first:
 
 ```sh
-docker build --file node/Dockerfile --tag ghcr.io/de-braighter/hexagon-node:0.1 .
-docker build --file java/Dockerfile --tag ghcr.io/de-braighter/hexagon-java:0.1 .
+docker build --file node/Dockerfile --tag ghcr.io/de-braighter/hexagon-node:0.2 .
+docker build --file java/Dockerfile --tag ghcr.io/de-braighter/hexagon-java:0.2 .
 ```
 
 Copying the folder into it makes the image of the application:
 
 ```dockerfile
-FROM ghcr.io/de-braighter/hexagon-node:0.1
+FROM ghcr.io/de-braighter/hexagon-node:0.2
 COPY . /application
 ```
 

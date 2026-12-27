@@ -56,7 +56,7 @@ class RunTest {
 
   @BeforeEach
   void pack() throws IOException {
-    write("package.yaml", "name: notes\nversion: 1.0.0\nhexagon: \"0.1\"\n");
+    write("package.yaml", "name: notes\nversion: 1.0.0\nhexagon: \"0.2\"\n");
     write("weave.yaml", "openapi: openapi.yaml\nresources:\n  /notes: {}\n");
     write("openapi.yaml", CONTRACT);
   }
