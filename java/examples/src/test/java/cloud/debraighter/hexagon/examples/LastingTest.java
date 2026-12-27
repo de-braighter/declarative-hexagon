@@ -199,4 +199,28 @@ class LastingTest {
     for (Thread start : starts) start.join();
     assertEquals(List.of(), failures);
   }
+
+  /** A weave file may choose with set that the data of one part may be lost, whatever the others keep. */
+  @ParameterizedTest
+  @MethodSource("databases")
+  void aPartInMemoryIsLostBesideTheOthers(String kind) throws Exception {
+    Files.writeString(directory.resolve("openapi.yaml"), CONTRACT);
+    Files.writeString(directory.resolve("things.yaml"), "openapi: openapi.yaml\nresources: { /things: {} }\n");
+    Path weave = Files.writeString(directory.resolve("weave.yaml"), """
+        parts:
+          kept: { use: things.yaml, at: /kept }
+          lost: { use: things.yaml, at: /lost }
+        set: { lost.store: database in memory }
+        """);
+    String address = address(kind);
+    try (Server first = Start.start(weave, 0, address, new InMemoryBroker())) {
+      for (String part : List.of("kept", "lost")) {
+        assertEquals(201, new Http(first.uri()).send("POST", "/" + part + "/things", "{\"name\":\"shovel\"}").status());
+      }
+    }
+    try (Server second = Start.start(weave, 0, address, new InMemoryBroker())) {
+      assertEquals(1, new Http(second.uri()).send("GET", "/kept/things", "").body().size());
+      assertEquals(0, new Http(second.uri()).send("GET", "/lost/things", "").body().size());
+    }
+  }
 }

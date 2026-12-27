@@ -214,10 +214,10 @@ final class SignInProvider implements AutoCloseable {
     return token(testCase.path("idToken"), NODES.objectNode().put("alg", "RS256").put("kid", "published"), claims);
   }
 
-  /** The access token of the case, which an agent brings to the door: made for it, as a provider makes one. */
+  /** The access token of the case, made for the door of agents, or for the application where the case calls a resource. */
   String accessToken() throws IOException, GeneralSecurityException {
     ObjectNode header = NODES.objectNode().put("alg", "RS256").put("kid", "published").put("typ", "at+jwt");
-    return token(testCase.path("accessToken"), header, personClaims().put("aud", "{application}/mcp"));
+    return token(testCase.path("accessToken"), header, personClaims().put("aud", testCase.has("call") ? "{application}" : "{application}/mcp"));
   }
 
   private static ObjectNode personClaims() {

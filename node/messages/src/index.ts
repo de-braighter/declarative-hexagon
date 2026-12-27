@@ -15,5 +15,5 @@ export type { Postbox } from "./postbox.ts";
 export { type Lost, lostTo, processBrokerOf } from "./process-broker.ts";
 export { receiveMessages } from "./receive.ts";
 export { routedBrokerOf } from "./routed-broker.ts";
-export { sendingOf } from "./send.ts";
+export { outEventsOf } from "./send.ts";
 export { type StdioBroker, stdioBrokerOf } from "./stdio-broker.ts";

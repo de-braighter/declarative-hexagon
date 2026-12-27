@@ -1,11 +1,11 @@
 import { type Operation, type Resource, segmentOf } from "@de-braighter/hexagon-core";
-import type { Part } from "@de-braighter/hexagon-flow";
+import type { UseCases } from "@de-braighter/hexagon-flow";
 import { HttpStatus, Problem } from "@de-braighter/hexagon-flow";
 
 /** A resource as the endpoint serves it: what the contract says, and the driving adapter that takes its calls. */
 export interface Served {
   readonly resource: Resource;
-  readonly adapter: Part;
+  readonly adapter: UseCases;
 }
 
 /**

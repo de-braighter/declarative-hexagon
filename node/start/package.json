@@ -14,6 +14,7 @@
   },
   "dependencies": {
     "@de-braighter/hexagon-core": "*",
+    "@de-braighter/hexagon-files": "*",
     "@de-braighter/hexagon-flow": "*",
     "@de-braighter/hexagon-mcp": "*",
     "@de-braighter/hexagon-messages": "*",

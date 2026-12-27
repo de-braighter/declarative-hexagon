@@ -1,14 +1,11 @@
-import {
-  DefaultPart,
-  OpenPlace,
-  Raised,
-  type ReadApplication,
-  type Resource,
-} from "@de-braighter/hexagon-core";
+import { DefaultPart, Raised, type ReadApplication, type Resource } from "@de-braighter/hexagon-core";
 import { migrationStoreProblemsOf, storageProblemsOf } from "@de-braighter/hexagon-sql";
 import type { Drawn, PageFiles } from "@de-braighter/hexagon-ui";
 import { type Code, hooksOfPart } from "./code.ts";
 import { hookRefusalsOf } from "./hook-problems.ts";
+import { migrationsFileOf } from "./migrations-file.ts";
+import { choiceProblemsOf, OFFERS, type PlacesByOffer } from "./offers.ts";
+import { keptResourcesOf, ownStoreProblemsOf } from "./own-stores.ts";
 import { pageProblemsOf, pagesOfWhole } from "./page-problems.ts";
 import { pathProblemsOf, personProblemsOf } from "./sign-in-problems.ts";
 import { formatRefusalsOf, startProblemsOf } from "./start-problems.ts";
@@ -19,6 +16,7 @@ import { formatRefusalsOf, startProblemsOf } from "./start-problems.ts";
  * started, as in the Java build.
  * @param signInPaths the paths of the application's sign-in, or undefined where it has none
  * @param doorPaths the paths of the other doors of the application, such as the one for agents
+ * @param offers what the weave files can choose with set
  */
 export const checkApplication = (
   application: ReadApplication,
@@ -26,8 +24,9 @@ export const checkApplication = (
   signInPaths: ReadonlySet<string> | undefined,
   drawn: Drawn,
   doorPaths: readonly string[] = [],
+  offers: PlacesByOffer = OFFERS,
 ): PageFiles["files"] => {
-  const files = checkedPagesOf(application, code, drawn);
+  const files = checkedPagesOf(application, code, drawn, offers);
   raise(application.file, [
     ...personProblemsOf(application, signInPaths !== undefined),
     ...pathProblemsOf(application, signInPaths, [...files.keys()], doorPaths),
@@ -42,7 +41,7 @@ export const checkApplication = (
  * to the place where the application runs, so nothing is said of it, as in Java's check.
  */
 export const checkFiles = (application: ReadApplication, code: Code, drawn: Drawn): void => {
-  checkedPagesOf(application, code, drawn);
+  checkedPagesOf(application, code, drawn, OFFERS);
   checkServed(application, code);
 };
 
@@ -50,8 +49,13 @@ export const checkFiles = (application: ReadApplication, code: Code, drawn: Draw
  * Raises the problems of every file of the application, each with its own file.
  * @returns the files of the pages of the whole application
  */
-const checkedPagesOf = (application: ReadApplication, code: Code, drawn: Drawn): PageFiles["files"] => {
-  raise(application.file, choiceProblemsOf(application));
+const checkedPagesOf = (
+  application: ReadApplication,
+  code: Code,
+  drawn: Drawn,
+  offers: PlacesByOffer,
+): PageFiles["files"] => {
+  raise(application.file, choiceProblemsOf(application, offers));
   checkRunnable(application);
   checkFile(application, code, drawn);
   const { files, problems } = pagesOfWhole(application, drawn);
@@ -78,34 +82,13 @@ export const raise = (file: string, problems: readonly string[]): void => {
 
 const checkCodeOfParts = (application: ReadApplication, code: Code): void => {
   const names = new Set(partNamesOf(application));
-  const namesWithoutPart = [...code.hooksByPart.keys()].filter((name) => !names.has(name));
+  const named = new Set([...code.hooksByPart.keys(), ...(code.storesByPart?.keys() ?? [])]);
+  const namesWithoutPart = [...named].filter((name) => name !== "" && !names.has(name));
   raise(
     application.file,
     namesWithoutPart.map((name) => `the code names the part ${name}, which the application does not have`),
   );
 };
-
-/**
- * What set chooses for an open place needs a catalogue of applications, which this start does not have, as the
- * start of the Java build does not.
- */
-const choiceProblemsOf = (application: ReadApplication): readonly string[] => {
-  const where = application.name === "" ? "" : `in part ${application.name}: `;
-  const choosesAnApplication = [...application.declarations.set.keys()].some(isPlaceOfAContract);
-  return [
-    ...(choosesAnApplication
-      ? [
-          `${where}set needs a catalogue to choose from, so start with application(weaveFile, catalogue, registries)`,
-        ]
-      : []),
-    ...[...application.parts.values()].flatMap(choiceProblemsOf),
-  ];
-};
-
-const CONTRACT_PLACES: ReadonlySet<string> = new Set(Object.values(OpenPlace));
-
-const isPlaceOfAContract = (place: string): boolean =>
-  CONTRACT_PLACES.has(place.slice(place.lastIndexOf(".") + 1));
 
 /** Raises for the first file that nobody can run: a part still to be chosen, or a contract without an inside. */
 const checkRunnable = (application: ReadApplication): void => {
@@ -137,13 +120,15 @@ const checkFile = (application: ReadApplication, code: Code, drawn: Drawn): void
   const checkProblems = [
     ...application.declarations.problems,
     ...startProblemsOf(resources, hooksOfPart(code, application.name)),
+    ...ownStoreProblemsOf(application, code),
   ];
-  const { migrations } = application.declarations;
-  const noStore = migrationStoreProblemsOf(resources, migrations);
+  const migrations = migrationsFileOf(application);
+  const kept = keptResourcesOf(application, code);
+  const noStore = migrationStoreProblemsOf(kept, migrations);
   const problems =
     checkProblems.length > 0 || noStore.length > 0
       ? [...checkProblems, ...noStore]
-      : storageProblemsOf(resources, migrations);
+      : storageProblemsOf(kept, migrations);
   raise(application.file, problems);
   raise(application.file, pageProblemsOf(application, drawn));
   for (const part of application.parts.values()) {

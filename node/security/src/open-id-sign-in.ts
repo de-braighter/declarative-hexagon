@@ -2,6 +2,7 @@ import { createHash, randomBytes } from "node:crypto";
 import { HttpStatus, type Person } from "@de-braighter/hexagon-flow";
 import {
   backOf,
+  bringsToken,
   cookieOf,
   type Request,
   type SignIn,
@@ -9,7 +10,7 @@ import {
   SignInPath,
   START_PAGE,
 } from "@de-braighter/hexagon-rest";
-import { agentOf } from "./agent.ts";
+import { agentOf, bearerOf } from "./agent.ts";
 import { Charset, Digest } from "./charset.ts";
 import { cookieTextOf } from "./cookie-text.ts";
 import { finishOf, type Started } from "./finish.ts";
@@ -47,7 +48,10 @@ export const openIdSignInOf = async (provider: Provider, now: () => number = Dat
     address: provider.address,
     paths: new Set([SignInPath.in, CALLBACK, SignInPath.out]),
     issuer: metadata.issuer,
-    personOf: (request) => state.sessions.find(cookieOf(request, state.sessionCookie)),
+    personOf: (request) =>
+      bringsToken(request)
+        ? bearerOf(state, request)
+        : state.sessions.find(cookieOf(request, state.sessionCookie)),
     agentOf: (request) => agentOf(state, request),
     answerOf: (request) => answerOf(state, request),
   };

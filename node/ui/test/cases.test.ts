@@ -3,6 +3,7 @@ import { existsSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import { describe, it } from "node:test";
 import { declarationsOf } from "@de-braighter/hexagon-core";
+import { diskFileOf } from "@de-braighter/hexagon-files";
 import { compileRules } from "@de-braighter/hexagon-rules";
 import { ownPage, type PageFile, pageFilesOf, START, VIEW } from "../src/index.ts";
 import { ROOT, type UiCase, weaveOf } from "./case-weave.ts";
@@ -23,7 +24,7 @@ const DRAWN = ownPage();
 describe("every build draws the view alike", () => {
   for (const testCase of casesOf()) {
     it(testCase.name, () => {
-      const declarations = declarationsOf(weaveOf(testCase.input), compileRules);
+      const declarations = declarationsOf(diskFileOf(weaveOf(testCase.input)), compileRules);
       deepStrictEqual(declarations.problems, [], "a case is about the page, so its files must read");
       const { files, problems } = pageFilesOf([{ name: "", place: "", declarations }], DRAWN);
       const own = ownOf(files);

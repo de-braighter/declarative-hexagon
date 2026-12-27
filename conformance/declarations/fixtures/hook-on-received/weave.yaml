@@ -1,0 +1,14 @@
+# Hooks of operations that only messages reach, since the contract of billing offers reading alone.
+asyncapi: ../../../../example/masterdata/billing/asyncapi.yaml
+openapi: ../../../../example/masterdata/billing/openapi.yaml
+
+resources:
+  /products:
+    receive:
+      product.created: create
+      product.updated: update
+      product.deleted: delete
+    hooks:
+      usecase.beforeCreate: check
+      usecase.afterUpdate: note
+      usecase.beforeDelete: check

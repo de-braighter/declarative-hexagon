@@ -4,6 +4,7 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { describe, it } from "node:test";
 import { fileURLToPath } from "node:url";
+import { diskFileOf } from "@de-braighter/hexagon-files";
 import { startArgumentsOf } from "../src/arguments.ts";
 import { drawnOf } from "../src/page.ts";
 
@@ -34,7 +35,7 @@ describe("the page of the start", () => {
     const working = process.cwd();
     process.chdir(folder);
     try {
-      assert.throws(() => drawnOf(""), { message: ": notes.weird is no file of a page" });
+      assert.throws(() => drawnOf(diskFileOf("")), { message: ": notes.weird is no file of a page" });
     } finally {
       process.chdir(working);
     }
@@ -47,12 +48,12 @@ describe("the page of the start", () => {
   it("serves the files of another page in place of the own ones", () => {
     const folder = mkdtempSync(join(tmpdir(), "page-"));
     writeFileSync(join(folder, "index.html"), "<!doctype html>");
-    assert.deepEqual([...drawnOf(folder).keys()], [""]);
+    assert.deepEqual([...drawnOf(diskFileOf(folder)).keys()], [""]);
   });
 
   it("refuses a folder that is none, in the words of the page", () => {
     assert.throws(
-      () => drawnOf(join(tmpdir(), "no-such-page-folder")),
+      () => drawnOf(diskFileOf(join(tmpdir(), "no-such-page-folder"))),
       /is no folder|does not exist|no page/,
     );
   });

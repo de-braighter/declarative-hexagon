@@ -36,6 +36,7 @@ The idea is explained in the [concept](docs/concept.md), with the [measured comp
 | [`site`](site) | The website, one page without a build step, published from `main` |
 | [`docs/documents.md`](docs/documents.md) | The model of a document from a definition and an item, in Java and in Node.js, by one form and shared cases |
 | [`docs/running.md`](docs/running.md) | How an application is packed and run, by any environment, and what it may rely on |
+| [`docs/releasing.md`](docs/releasing.md) | How the images and the npm packages are published |
 | [`schema/package.schema.json`](schema/package.schema.json) | What a packed application says of itself |
 | [`docs/spring.md`](docs/spring.md) | The same declarations as a Spring Boot application, as readable code or on top of a starter |
 | [`ContractSuite`](java/examples/src/test/java/cloud/debraighter/hexagon/examples/ContractSuite.java) | The test skeleton: derives the tests from the contracts and runs against every build |
@@ -86,6 +87,8 @@ For special queries, every part has a hook before the search: `driving.beforeLis
 ## Hooks
 
 Every part handles every call in the same way: **before, apply, after**. `apply` is the work of the part, and `before` and `after` are hooks that do nothing by default. With three parts (`driving`, `usecase`, `driven`) and five operations, that makes a full matrix of 30 points. The name always follows the same pattern, such as `usecase.beforeCreate` or `driving.afterList`.
+
+A rule of the domain belongs into the use case. There a hook runs whoever calls: a request, an agent, or a [message](#beyond-crud) that `receive` turns into a create, an update or a delete, also where the contract offers no such call. The hooks at the store, `driven.before…` and `driven.after…`, are deprecated, because a store only keeps items. They still run, and the start names them.
 
 All parts and all hooks work on the same structure, the [`Call<I, O>`](java/core/src/main/java/cloud/debraighter/hexagon/Call.java). It carries the input through the hexagon and the output back. Generics give every operation its types:
 
@@ -154,6 +157,13 @@ new Registry(RestDelegate.aspect(), CrudDelegate.aspect())    // REST and CRUD o
 ```
 
 An application that only receives messages needs no OpenAPI contract: its items have the form of the messages. What the weave file uses but nobody has registered is reported at start. [`AspectsTest`](java/examples/src/test/java/cloud/debraighter/hexagon/examples/AspectsTest.java) runs every aspect without the others.
+
+Wherever the code names a weave file, its files may also lie elsewhere than on the disk, such as in an archive or a database. They then stand behind the port `ApplicationFiles`: in Java it gives a `Path` for the weave file, and in Node.js [`hexagonOf`](node/README.md#embedding) takes it as `files`:
+
+```java
+ApplicationFiles files = ApplicationFiles.inMemory(contentsByName);
+Weaver.application(files.path("weave.yaml"), registry);
+```
 
 ## A page from the contract
 
@@ -289,6 +299,8 @@ Catalogue catalogue = new Catalogue()
     .offer("database in memory", Description.STORE, part -> SqlStoreDelegate.aspect(database(part)));
 Weaver.application(weaveFile, catalogue, part -> code(part));
 ```
+
+An application that is started from its files needs no catalogue. The start itself, as a command or in a [package](docs/running.md), offers what it brings anyway: `rest`, `broker in the process` and `database in memory`. So `example/lending-local/weave.yaml` starts as it is, in Java and in Node.js. A part that chooses `database in memory` loses its data at the end, also where `DATABASE_URL` keeps that of the others. With `BROKER_URL` nobody can choose `broker in the process`. The start reads no file of a catalogue; that takes a Java program, as here.
 
 The catalogue can be a file as well. A blueprint says which settings it has, and every entry around it fills some of them. So an enterprise decides what holds for everybody, and a project and the place where it runs fill the rest:
 

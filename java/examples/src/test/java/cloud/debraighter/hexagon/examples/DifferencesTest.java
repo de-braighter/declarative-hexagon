@@ -369,6 +369,26 @@ class DifferencesTest {
   }
 
   @Test
+  void hooksOfTheUseCaseRunForWhatOnlyMessagesBring() throws Exception {
+    Path weave = Path.of("../../conformance/declarations/fixtures/hook-on-received/weave.yaml");
+    List<String> operations = new java.util.ArrayList<>();
+    InMemoryBroker broker = new InMemoryBroker();
+    Registry registry = Shop.registry("received-hooks").with(MessageDelegate.aspect(broker))
+        .hook("check", Object.class, Object.class, call -> operations.add(call.operation().toString()))
+        .hook("note", Object.class, Object.class, call -> operations.add(call.operation().toString()));
+    Weaver.weave(weave, registry);
+    var lamp = new com.fasterxml.jackson.databind.ObjectMapper().createObjectNode().put("id", "p1").put("name", "Lamp");
+    for (String channel : List.of("product.created", "product.updated", "product.deleted")) broker.publish(channel, lamp);
+    assertEquals(List.of("Create", "Update", "Delete"), operations);
+  }
+
+  @Test
+  void hooksAtTheStoreAreNamedAsDeprecated() throws Exception {
+    assertEquals(List.of("/contracts: hook driven.beforeCreate is deprecated, because a store only keeps items. Use a hook of the use case"),
+        Weaver.deprecations(weaveFile("usecase.beforeCreate: limitDuration", "driven.beforeCreate: mark")));
+  }
+
+  @Test
   void aReceiverThatFailsDoesNotFailTheSender() throws Exception {
     InMemoryBroker broker = new InMemoryBroker();
     broker.subscribe("product.created", message -> {

@@ -81,7 +81,7 @@ const answerOf = async (
     if (signIn?.paths.has(request.path)) {
       return await signInAnswerOf(signIn, request);
     }
-    const file = fileAnswerOf(outside.filesByPath, request, {
+    const file = await fileAnswerOf(outside.filesByPath, request, {
       served,
       signIn,
       hiddenCalls: outside.hiddenCalls,
@@ -92,7 +92,7 @@ const answerOf = async (
     return await answerAt(served, "", outside, request, signIn);
   } catch (error) {
     if (error instanceof Problem) {
-      return answerOfProblem(error);
+      return answerOfProblem(error, request);
     }
     // The details are for the operator, not for the caller.
     console.error(error);
@@ -154,7 +154,7 @@ const dispatch = async (
     );
   }
   // First who, then what: nobody hears anything about an item or a body that is not theirs to change.
-  const person = signIn?.personOf(request);
+  const person = await signIn?.personOf(request);
   allow(accessOf(route, operation), person);
   checkBody(request.body, request.headers.get(Header.contentType));
   const outcome = await invoke(route, operation, inputOfRequest(operation, request), person);

@@ -40,7 +40,7 @@ The provider has to know two things about it:
 - The client of the agent, with the authorization code flow. Whether a client may register itself is a setting of the provider.
 - That the token is for this application. Its audience must be the address of the tools, such as `https://expenses.example/mcp`. In Keycloak, that is a mapper of type *Audience* with this address as *Included Custom Audience* and *Add to access token*.
 
-The roles come from the same claim as at the [sign-in](sign-in.md), so it has to be in the access token too. A token for another application, an ID token, an old one, or one that shows that it belongs to a program and not to a person, are refused, unless the program is [admitted](#in-its-own-name). The token counts at `/mcp` only, and the session of a browser does not count there.
+The roles come from the same claim as at the [sign-in](sign-in.md), so it has to be in the access token too. A token for another application, an ID token, an old one, or one that shows that it belongs to a program and not to a person, are refused, unless the program is [admitted](#in-its-own-name). The token counts at `/mcp` only, and neither the session of a browser nor a token for the [resources](sign-in.md#programs) counts there.
 
 ## In its own name
 
@@ -50,7 +50,7 @@ Some work has no person who asks for it: a program that approves small amounts a
 SIGN_IN_PROGRAMS="approval-robot=LEAD;importer=STAFF,LEAD"
 ```
 
-Each program stands there by its name at the provider, with the roles of the contract that it has. It gets a token by the client credentials grant, with this application as the audience, and brings it as an agent does. Then:
+Each program stands there by its name at the provider, with the roles of the contract that it has. It gets a token by the client credentials grant, with this application as the audience, and brings it as an agent does. It may also call the [resources](sign-in.md#programs) directly, with a token for them. Then:
 
 - Its roles are the ones named here. What its token says about roles does not count.
 - It is named by the name it has at the provider, wherever the application names who acts. Handwritten code gets it as it gets a person.

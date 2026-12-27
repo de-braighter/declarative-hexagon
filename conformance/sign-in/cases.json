@@ -1393,248 +1393,6 @@
       }
     },
     {
-      "name": "id-token-header-enc",
-      "idToken": {
-        "header": {
-          "enc": "A128GCM"
-        }
-      }
-    },
-    {
-      "name": "id-token-header-enc-null",
-      "idToken": {
-        "header": {
-          "enc": "{null}"
-        }
-      }
-    },
-    {
-      "name": "id-token-header-jwk",
-      "idToken": {
-        "header": {
-          "jwk": {}
-        }
-      }
-    },
-    {
-      "name": "id-token-header-x5c",
-      "idToken": {
-        "header": {
-          "x5c": [
-            5
-          ]
-        }
-      }
-    },
-    {
-      "name": "id-token-header-jku",
-      "idToken": {
-        "header": {
-          "jku": "http://a b"
-        }
-      }
-    },
-    {
-      "name": "id-token-header-x5u",
-      "idToken": {
-        "header": {
-          "x5u": "https://example.org/x"
-        }
-      }
-    },
-    {
-      "name": "id-token-header-crit-empty",
-      "idToken": {
-        "header": {
-          "crit": []
-        }
-      }
-    },
-    {
-      "name": "id-token-header-crit-null",
-      "idToken": {
-        "header": {
-          "crit": "{null}"
-        }
-      }
-    },
-    {
-      "name": "id-token-header-b64-true",
-      "idToken": {
-        "header": {
-          "b64": true
-        }
-      }
-    },
-    {
-      "name": "id-token-spelling-standard",
-      "idToken": {
-        "spelling": "standard",
-        "claims": {
-          "x": "???>>>"
-        }
-      }
-    },
-    {
-      "name": "id-token-spelling-signature-standard",
-      "idToken": {
-        "spelling": "signature-standard",
-        "claims": {
-          "x": "???>>>"
-        }
-      }
-    },
-    {
-      "name": "id-token-spelling-stray",
-      "idToken": {
-        "spelling": "stray",
-        "claims": {
-          "x": "???>>>"
-        }
-      }
-    },
-    {
-      "name": "id-token-spelling-pairs",
-      "idToken": {
-        "spelling": "pairs",
-        "claims": {
-          "x": "???>>>"
-        }
-      }
-    },
-    {
-      "name": "id-token-audience-null-inside",
-      "idToken": {
-        "claims": {
-          "aud": [
-            "expenses",
-            "{null}"
-          ]
-        }
-      }
-    },
-    {
-      "name": "id-token-header-enc",
-      "idToken": {
-        "header": {
-          "enc": "A128GCM"
-        }
-      }
-    },
-    {
-      "name": "id-token-header-enc-null",
-      "idToken": {
-        "header": {
-          "enc": "{null}"
-        }
-      }
-    },
-    {
-      "name": "id-token-header-jwk",
-      "idToken": {
-        "header": {
-          "jwk": {}
-        }
-      }
-    },
-    {
-      "name": "id-token-header-x5c",
-      "idToken": {
-        "header": {
-          "x5c": [
-            5
-          ]
-        }
-      }
-    },
-    {
-      "name": "id-token-header-jku",
-      "idToken": {
-        "header": {
-          "jku": "http://a b"
-        }
-      }
-    },
-    {
-      "name": "id-token-header-x5u",
-      "idToken": {
-        "header": {
-          "x5u": "https://example.org/x"
-        }
-      }
-    },
-    {
-      "name": "id-token-header-crit-empty",
-      "idToken": {
-        "header": {
-          "crit": []
-        }
-      }
-    },
-    {
-      "name": "id-token-header-crit-null",
-      "idToken": {
-        "header": {
-          "crit": "{null}"
-        }
-      }
-    },
-    {
-      "name": "id-token-header-b64-true",
-      "idToken": {
-        "header": {
-          "b64": true
-        }
-      }
-    },
-    {
-      "name": "id-token-spelling-standard",
-      "idToken": {
-        "spelling": "standard",
-        "claims": {
-          "x": "???>>>"
-        }
-      }
-    },
-    {
-      "name": "id-token-spelling-signature-standard",
-      "idToken": {
-        "spelling": "signature-standard",
-        "claims": {
-          "x": "???>>>"
-        }
-      }
-    },
-    {
-      "name": "id-token-spelling-stray",
-      "idToken": {
-        "spelling": "stray",
-        "claims": {
-          "x": "???>>>"
-        }
-      }
-    },
-    {
-      "name": "id-token-spelling-pairs",
-      "idToken": {
-        "spelling": "pairs",
-        "claims": {
-          "x": "???>>>"
-        }
-      }
-    },
-    {
-      "name": "id-token-audience-null-inside",
-      "idToken": {
-        "claims": {
-          "aud": [
-            "expenses",
-            "{null}"
-          ]
-        }
-      }
-    },
-    {
       "name": "agent-works",
       "accessToken": {}
     },
@@ -2815,6 +2573,246 @@
           ]
         }
       }
+    },
+    {
+      "name": "program-for-a-person",
+      "call": "GET /ui/person.json",
+      "accessToken": {}
+    },
+    {
+      "name": "program-itself",
+      "call": "GET /ui/person.json",
+      "accessToken": {
+        "claims": {
+          "sub": "a0b1",
+          "azp": "approval-robot",
+          "name": null,
+          "realm_access": null,
+          "preferred_username": "service-account-approval-robot"
+        }
+      }
+    },
+    {
+      "name": "program-itself-not-admitted",
+      "call": "GET /ui/person.json",
+      "accessToken": {
+        "claims": {
+          "sub": "a0b1",
+          "azp": "robot",
+          "name": null,
+          "realm_access": null,
+          "preferred_username": "service-account-robot"
+        }
+      }
+    },
+    {
+      "name": "program-itself-by-grant",
+      "call": "GET /ui/person.json",
+      "accessToken": {
+        "claims": {
+          "gty": "client-credentials"
+        }
+      }
+    },
+    {
+      "name": "program-without-token",
+      "call": "GET /ui/person.json",
+      "accessToken": {},
+      "authorization": ""
+    },
+    {
+      "name": "program-basic",
+      "call": "GET /ui/person.json",
+      "accessToken": {},
+      "authorization": "Basic {token}"
+    },
+    {
+      "name": "program-lower-case",
+      "call": "GET /ui/person.json",
+      "accessToken": {},
+      "authorization": "bearer {token}"
+    },
+    {
+      "name": "program-no-token-after-bearer",
+      "call": "GET /ui/person.json",
+      "accessToken": {},
+      "authorization": "Bearer x"
+    },
+    {
+      "name": "program-beside-a-cookie",
+      "call": "GET /ui/person.json",
+      "accessToken": {},
+      "cookie": "session=other"
+    },
+    {
+      "name": "program-wrong-beside-a-cookie",
+      "call": "GET /ui/person.json",
+      "accessToken": {},
+      "cookie": "session=other",
+      "authorization": "Bearer x"
+    },
+    {
+      "name": "program-audience-door",
+      "call": "GET /ui/person.json",
+      "accessToken": {
+        "claims": {
+          "aud": "{application}/mcp"
+        }
+      }
+    },
+    {
+      "name": "program-audience-slash",
+      "call": "GET /ui/person.json",
+      "accessToken": {
+        "claims": {
+          "aud": "{application}/"
+        }
+      }
+    },
+    {
+      "name": "program-audience-client",
+      "call": "GET /ui/person.json",
+      "accessToken": {
+        "claims": {
+          "aud": "expenses"
+        }
+      }
+    },
+    {
+      "name": "program-audience-among",
+      "call": "GET /ui/person.json",
+      "accessToken": {
+        "claims": {
+          "aud": [
+            "x",
+            "{application}"
+          ]
+        }
+      }
+    },
+    {
+      "name": "program-audience-path",
+      "call": "GET /ui/person.json",
+      "accessToken": {
+        "claims": {
+          "aud": "{application}/expenses"
+        }
+      }
+    },
+    {
+      "name": "program-id-token",
+      "call": "GET /ui/person.json",
+      "accessToken": {
+        "claims": {
+          "nonce": "x"
+        }
+      }
+    },
+    {
+      "name": "program-expired",
+      "call": "GET /ui/person.json",
+      "accessToken": {
+        "claims": {
+          "exp": "{now-90}"
+        }
+      }
+    },
+    {
+      "name": "program-no-subject",
+      "call": "GET /ui/person.json",
+      "accessToken": {
+        "claims": {
+          "sub": null
+        }
+      }
+    },
+    {
+      "name": "program-blank-subject",
+      "call": "GET /ui/person.json",
+      "accessToken": {
+        "claims": {
+          "sub": " "
+        }
+      }
+    },
+    {
+      "name": "program-other-issuer",
+      "call": "GET /ui/person.json",
+      "accessToken": {
+        "claims": {
+          "iss": "{elsewhere}"
+        }
+      }
+    },
+    {
+      "name": "program-unknown-key",
+      "call": "GET /ui/person.json",
+      "accessToken": {
+        "key": "unknown"
+      }
+    },
+    {
+      "name": "program-keys-status-500",
+      "call": "GET /ui/person.json",
+      "accessToken": {},
+      "keys": {
+        "status": 500,
+        "text": "{}"
+      }
+    },
+    {
+      "name": "program-lists",
+      "call": "GET /expenses",
+      "accessToken": {}
+    },
+    {
+      "name": "program-itself-lists",
+      "call": "GET /expenses",
+      "accessToken": {
+        "claims": {
+          "sub": "a0b1",
+          "azp": "approval-robot",
+          "name": null,
+          "realm_access": null,
+          "preferred_username": "service-account-approval-robot"
+        }
+      }
+    },
+    {
+      "name": "program-without-roles-lists",
+      "call": "GET /expenses",
+      "accessToken": {
+        "claims": {
+          "realm_access": null
+        }
+      }
+    },
+    {
+      "name": "program-without-token-lists",
+      "call": "GET /expenses",
+      "accessToken": {},
+      "authorization": ""
+    },
+    {
+      "name": "program-wrong-lists",
+      "call": "GET /expenses",
+      "accessToken": {},
+      "authorization": "Bearer x"
+    },
+    {
+      "name": "program-changes",
+      "call": "POST /expenses",
+      "accessToken": {},
+      "body": {
+        "title": "Train",
+        "amount": 12.5
+      }
+    },
+    {
+      "name": "program-at-the-door",
+      "call": "POST /mcp",
+      "accessToken": {},
+      "body": {}
     }
   ]
 }

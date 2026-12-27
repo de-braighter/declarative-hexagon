@@ -1,5 +1,5 @@
 import { type Json, type JsonObject, membersOf, REVISION_COLUMN, textAt } from "@de-braighter/hexagon-core";
-import { conflictProblemOf, type IdCall, type ItemCall, type Tags } from "@de-braighter/hexagon-flow";
+import { conflictProblemOf, type Tags, type UpdateCondition } from "@de-braighter/hexagon-flow";
 import { quotedOf } from "./dialect.ts";
 import { foundOf, refuse } from "./reads.ts";
 import { type Bound, boundOf } from "./statement.ts";
@@ -8,10 +8,10 @@ import { sqlValueAt } from "./values.ts";
 
 const REVISION = quotedOf(REVISION_COLUMN);
 
-export const create = async (table: Table, call: ItemCall): Promise<void> => {
+export const create = async (table: Table, item: JsonObject): Promise<JsonObject> => {
   const bound = boundOf();
   const names = [...table.columnsByProperty.values()].map((column) => column.name);
-  const markOf = (property: string): string => bound.mark(sqlValueAt(call.input, property));
+  const markOf = (property: string): string => bound.mark(sqlValueAt(item, property));
   const marks = [...table.columnsByProperty.keys()].map(markOf);
   if (table.keepsRevision) {
     names.push(REVISION);
@@ -21,40 +21,44 @@ export const create = async (table: Table, call: ItemCall): Promise<void> => {
     `insert into ${table.name} (${names.join(", ")}) values (${marks.join(", ")})`,
     bound.values,
   );
-  call.output = call.input;
+  return item;
 };
 
-export const update = async (table: Table, call: ItemCall): Promise<void> => {
-  const id = textAt(call.input, "id");
+export const update = async (
+  table: Table,
+  item: JsonObject,
+  condition: UpdateCondition,
+): Promise<JsonObject | undefined> => {
+  const id = textAt(item, "id");
   const bound = boundOf();
-  if ((await table.query(updateOf(table, call, bound), bound.values)).length > 0) {
-    call.output = call.input;
-    return;
+  if ((await table.query(updateOf(table, item, condition, bound), bound.values)).length > 0) {
+    return item;
   }
-  await refuse(table, call.expected, id);
+  await refuse(table, condition.expected, id);
   if ((await foundOf(table, id)) !== undefined) {
     throw conflictProblemOf("The stored item changed before the write");
   }
+  return undefined;
 };
 
-export const remove = async (table: Table, call: IdCall): Promise<void> => {
-  const bound = boundOf([call.input]);
-  const sql = `delete from ${table.name} where ${table.idColumn} = $1${revisionIn(call.expected, bound)} returning 1`;
+export const remove = async (table: Table, id: string, expected: Tags | undefined): Promise<void> => {
+  const bound = boundOf([id]);
+  const sql = `delete from ${table.name} where ${table.idColumn} = $1${revisionIn(expected, bound)} returning 1`;
   if ((await table.query(sql, bound.values)).length === 0) {
-    await refuse(table, call.expected, call.input);
+    await refuse(table, expected, id);
   }
 };
 
 /** The update of a row, which writes only while the caller knows its revision and nothing it built on changed. */
-const updateOf = (table: Table, call: ItemCall, bound: Bound): string => {
+const updateOf = (table: Table, item: JsonObject, condition: UpdateCondition, bound: Bound): string => {
   const assignments = [...table.columnsByProperty].map(
-    ([property, column]) => `${column.name} = ${bound.mark(sqlValueAt(call.input, property))}`,
+    ([property, column]) => `${column.name} = ${bound.mark(sqlValueAt(item, property))}`,
   );
   if (table.keepsRevision) {
     assignments.push(`${REVISION} = ${bound.mark(crypto.randomUUID())}`);
   }
-  const where = `${table.idColumn} = ${bound.mark(textAt(call.input, "id"))}`;
-  const conditions = `${revisionIn(call.expected, bound)}${storedIn(call, bound)}${unchangedIn(table, call.unchanged, bound)}`;
+  const where = `${table.idColumn} = ${bound.mark(textAt(item, "id"))}`;
+  const conditions = `${revisionIn(condition.expected, bound)}${builtOnIn(condition.revision, bound)}${unchangedIn(table, condition.unchanged, bound)}`;
   return `update ${table.name} set ${assignments.join(", ")} where ${where}${conditions} returning 1`;
 };
 
@@ -70,10 +74,8 @@ const revisionIn = (expected: Tags | undefined, bound: Bound): string => {
 };
 
 /** The condition that the row still is the one that the rules have read; a row of an older table may have no revision. */
-const storedIn = (call: ItemCall, bound: Bound): string =>
-  call.stored === undefined
-    ? ""
-    : ` and ${REVISION} is not distinct from ${bound.mark(call.stored.revision)}`;
+const builtOnIn = (revision: string | undefined, bound: Bound): string =>
+  revision === undefined ? "" : ` and ${REVISION} is not distinct from ${bound.mark(revision)}`;
 
 /** The condition that what a use case built on is still stored; null where it had no value. */
 const unchangedIn = (table: Table, unchanged: JsonObject | undefined, bound: Bound): string => {

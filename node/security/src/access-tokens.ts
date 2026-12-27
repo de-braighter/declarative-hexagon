@@ -26,7 +26,7 @@ const OF_THE_TOKEN: ReadonlySet<string> = new Set([
 ]);
 
 /** What a token is checked by: the keys of the provider, the signatures it may use, and what the claims must say. */
-export interface Checking extends Omit<Asked, "audience"> {
+export interface Checking extends Asked {
   readonly keys: KeySet;
   readonly signatures: readonly string[];
 }
@@ -35,13 +35,12 @@ export interface Checking extends Omit<Asked, "audience"> {
 class Unaccepted extends Error {}
 
 /**
- * The claims of the access token that the header Authorization brings, made by the provider for the address that
- * the request goes to, as Java's AccessTokens checks it with Nimbus's DefaultJWTProcessor. Whatever is wrong with
+ * The claims of the access token that the header Authorization brings, made by the provider for the audience
+ * that is asked for, as Java's AccessTokens checks it with Nimbus's DefaultJWTProcessor. Whatever is wrong with
  * it is a Problem: 401, or 503 where the keys of the provider cannot be read.
  */
 export const claimsOfAccessToken = async (
   authorization: string | undefined,
-  audience: string,
   checking: Checking,
 ): Promise<NimbusObject> => {
   if (authorization === undefined) {
@@ -52,7 +51,7 @@ export const claimsOfAccessToken = async (
   }
   try {
     const claims = await checkedClaimsOf(javaStrippedOf(authorization.slice(BEARER.length)), checking);
-    if (!isAccepted(claims, { ...checking, audience })) {
+    if (!isAccepted(claims, checking)) {
       throw refused();
     }
     return claims;

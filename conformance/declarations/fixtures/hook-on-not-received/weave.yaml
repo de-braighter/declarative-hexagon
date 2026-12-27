@@ -1,0 +1,12 @@
+# Only the create is received, so nothing reaches the update and the delete.
+asyncapi: ../../../../example/masterdata/billing/asyncapi.yaml
+openapi: ../../../../example/masterdata/billing/openapi.yaml
+
+resources:
+  /products:
+    receive:
+      product.created: create
+    hooks:
+      usecase.beforeCreate: check
+      usecase.beforeUpdate: check
+      usecase.afterDelete: note

@@ -1,9 +1,9 @@
-import { basename, dirname, resolve } from "node:path";
 import { type Declarations, isList, type Json } from "@de-braighter/hexagon-core";
 import { differencesOf } from "./differences.ts";
 import type { Drawing, ViewObject } from "./drawing.ts";
 import { memberAt } from "./node-text.ts";
 import type { OwnFile } from "./own-files.ts";
+import { uiFileOf } from "./ui-file.ts";
 import { httpPathsOf, partViewOf, viewOf } from "./view.ts";
 import { wordsOf } from "./words.ts";
 
@@ -45,7 +45,7 @@ interface Drawn {
  */
 export const wholeViewOf = (first: PlacedFile, others: readonly PlacedFile[]): WholeView => {
   const addresses = new Set([first, ...others].flatMap(addressesOf));
-  const { differences, problems } = differencesOf(first.declarations.ui);
+  const { differences, problems } = differencesOf(uiFileOf(first.declarations));
   const words = memberAt(differences, "words");
   const drawing = drawingOf(first, differences, words, `${OWN}/`, problems);
   const view = viewOf(drawing, differences, first.declarations.title ?? folderTitleOf(first));
@@ -60,7 +60,7 @@ const addressesOf = ({ declarations, place }: PlacedFile): readonly string[] =>
 
 /** Draws a part into the view of the whole, and says what is wrong with it. */
 const problemsOfPart = (drawn: Drawn, placed: PlacedFile, words: Json | undefined): readonly string[] => {
-  const { differences, problems } = differencesOf(placed.declarations.ui);
+  const { differences, problems } = differencesOf(uiFileOf(placed.declarations));
   // Two parts may bring files of the same name, so each has a folder of its own.
   const drawing = drawingOf(placed, differences, words, `${OWN}-${placed.name}/`, problems);
   const part = partViewOf(drawing, differences);
@@ -94,10 +94,11 @@ const drawingOf = (
 };
 
 /** The name of the folder, for a file that is only made of parts and so has no contract with a title. */
-const folderTitleOf = ({ weaveFile }: PlacedFile): string | undefined => {
+const folderTitleOf = ({ weaveFile, declarations }: PlacedFile): string | undefined => {
   if (weaveFile === undefined) {
     return undefined;
   }
+  const { basename, dirname, resolve } = declarations.files.paths;
   const folder = basename(dirname(resolve(weaveFile)));
   return folder === "" ? UNTITLED : wordsOf(folder);
 };

@@ -1,5 +1,7 @@
 import type { ValidateFunction } from "ajv";
 import { Ajv2020 } from "ajv/dist/2020.js";
+import weaveSchema from "../../../schema/weave.schema.json" with { type: "json" };
+import type { ApplicationFile } from "./files.ts";
 import {
   elementTextsOf,
   isList,
@@ -11,7 +13,6 @@ import {
   textAt,
   textOf,
 } from "./json.ts";
-import { schemaOf } from "./openapi.ts";
 import { WEAVE, yamlOf } from "./yaml-file.ts";
 
 /** A weave file whose form its schema refuses. Nothing of it is read. */
@@ -93,21 +94,20 @@ let validator: ValidateFunction | undefined;
 
 /** The form of the weave file is defined once, in a JSON Schema that every language can use. */
 const validatorOf = (): ValidateFunction => {
-  const known =
-    validator ?? new Ajv2020({ allErrors: true, strict: false }).compile(schemaOf("weave.schema.json"));
+  const known = validator ?? new Ajv2020({ allErrors: true, strict: false }).compile(weaveSchema);
   validator = known;
   return known;
 };
 
 /** Reads a weave file, or throws Refused or Unreadable. */
-export const weaveFileOf = (file: string): WeaveFile => {
+export const weaveFileOf = (file: ApplicationFile): WeaveFile => {
   const tree = yamlOf(file, WEAVE);
   const validate = validatorOf();
   if (!validate(tree)) {
     const mistakes = (validate.errors ?? [])
       .map((error) => `${error.instancePath} ${error.message ?? ""}`)
       .sort();
-    throw new Refused(`${file}:\n- ${mistakes.join("\n- ")}`);
+    throw new Refused(`${file.path}:\n- ${mistakes.join("\n- ")}`);
   }
   const files: Partial<Record<FileKey, string>> = {};
   for (const key of Object.values(FileKey)) {

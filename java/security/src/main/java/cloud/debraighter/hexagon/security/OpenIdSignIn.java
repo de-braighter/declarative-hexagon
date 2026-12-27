@@ -160,16 +160,21 @@ public final class OpenIdSignIn implements SignIn {
     return Set.of(IN, CALLBACK, OUT);
   }
 
+  /**
+   * The person of the session, or whoever acts by the access token that a program brings: a person, or the program itself
+   * where it is admitted.
+   * The token has to be made for the address of the application, so one for the door of agents does not count here.
+   */
   @Override
   public Person person(Request request) {
+    if (request.bringsToken()) return bearer(request, provider.address().toString());
     return sessions.find(request.cookie(sessionCookie));
   }
 
   /** The token has to be made for the address that the request goes to, so it counts nowhere else. */
   @Override
   public Person agent(Request request) {
-    var bearer = tokens.bearer(request.headers().get("authorization"), provider.address() + request.path());
-    return bearer.program() == null ? known(bearer.claims()) : program(bearer.program());
+    return bearer(request, provider.address() + request.path());
   }
 
   @Override
@@ -282,6 +287,12 @@ public final class OpenIdSignIn implements SignIn {
 
   private Known known(Map<String, Object> claims) {
     return new Known(String.valueOf(claims.get("sub")), name(claims), roles(claims));
+  }
+
+  /** Who brings the token that the provider has made for this address: a person, or an admitted program in its own name. */
+  private Known bearer(Request request, String audience) {
+    var bearer = tokens.bearer(request.headers().get("authorization"), audience);
+    return bearer.program() == null ? known(bearer.claims()) : program(bearer.program());
   }
 
   /** A program has the roles that whoever runs the application gave it, whatever its token says. */

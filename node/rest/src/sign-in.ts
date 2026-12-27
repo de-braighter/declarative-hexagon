@@ -23,8 +23,11 @@ export interface SignIn {
   readonly paths: ReadonlySet<string>;
   /** The provider that gives a program the token of a person, as it calls itself, where there is one. */
   readonly issuer?: string;
-  /** The person who sends the request, or undefined if nobody is signed in. */
-  readonly personOf: (request: Request) => Person | undefined;
+  /**
+   * The person who sends the request, or undefined if nobody is signed in. A program that brings a token acts for the
+   * person of the token, or as itself; a wrong token is thrown as a Problem of 401.
+   */
+  readonly personOf: (request: Request) => Person | undefined | Promise<Person | undefined>;
   /**
    * The person in whose name a program sends the request, by the header Authorization alone and never a cookie, or
    * undefined. What stands there and is wrong is thrown as a Problem of 401, as is nothing where there is an issuer.

@@ -95,6 +95,7 @@ public final class InventedPersons implements SignIn {
 
   @Override
   public Person person(Request request) {
+    if (request.bringsToken()) return agent(request);
     refuseProxies(request);
     return person(chosen(request));
   }

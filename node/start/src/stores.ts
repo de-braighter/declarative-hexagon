@@ -12,6 +12,10 @@ import {
   sqlPostboxOf,
   sqlStoreOf,
 } from "@de-braighter/hexagon-sql";
+import type { Code } from "./code.ts";
+import { migrationsFileOf } from "./migrations-file.ts";
+import { partsInMemoryOf } from "./offers.ts";
+import { keptResourcesOf, ownStoreOf } from "./own-stores.ts";
 
 /** The store of each resource of each file, by the name of the part, "" for the application itself. */
 export interface Stores {
@@ -31,6 +35,9 @@ interface PreparedPart {
 
 /** What the preparation of every file has found so far. */
 interface Preparation {
+  /** The parts that a weave file keeps in memory, which need no tables. */
+  readonly inMemory: ReadonlySet<string>;
+  readonly code: Code;
   readonly prepared: PreparedPart[];
   readonly problems: string[];
 }
@@ -45,16 +52,18 @@ export const storesOf = async (
   application: ReadApplication,
   database: Database,
   says: (line: string) => void,
+  code: Code,
 ): Promise<Stores> => {
   if (database.kind === DatabaseKind.memory) {
     return {
-      storeOf: (_part, resource) => memoryStoreOf(resource),
+      storeOf: (part, resource) => ownStoreOf(code, part, resource) ?? memoryStoreOf(resource),
       postboxOf: () => undefined,
       isCurrent: () => true,
       close: async () => undefined,
     };
   }
-  const preparation: Preparation = { prepared: [], problems: [] };
+  const inMemory = partsInMemoryOf(application);
+  const preparation: Preparation = { inMemory, code, prepared: [], problems: [] };
   try {
     await prepareFile(application, database.address, says, preparation);
   } catch (error) {
@@ -66,7 +75,7 @@ export const storesOf = async (
     // The files may be right and the data in the way, so this is no Raised of the files.
     throw new Error(`${weaveFile}:\n${preparation.problems.map((one) => `- ${one}`).join("\n")}`);
   }
-  return sqlStoresOf(await keptOf(preparation.prepared));
+  return sqlStoresOf(await keptOf(preparation.prepared), inMemory, code);
 };
 
 /** The file first, then its parts by their names, always in the same order, so that two starts do not wait for each other. */
@@ -76,11 +85,11 @@ const prepareFile = async (
   says: (line: string) => void,
   preparation: Preparation,
 ): Promise<void> => {
-  const resources = [...application.declarations.resources.values()];
-  if (resources.length > 0) {
+  const resources = keptResourcesOf(application, preparation.code);
+  if (resources.length > 0 && !preparation.inMemory.has(application.name)) {
     const part = application.name;
     const own = part === "" ? address : await partAddressOf(address, part, says);
-    const tablesOrProblems = await prepareTables(own, resources, application.declarations.migrations, says);
+    const tablesOrProblems = await prepareTables(own, resources, migrationsFileOf(application), says);
     if ("commit" in tablesOrProblems) {
       preparation.prepared.push({ part, tables: tablesOrProblems });
     } else {
@@ -115,8 +124,19 @@ const abandonAll = async (prepared: readonly PreparedPart[]): Promise<void> => {
   await Promise.all(prepared.map(({ tables }) => tables.abandon()));
 };
 
-const sqlStoresOf = (tablesByPart: ReadonlyMap<string, OwnTables>): Stores => ({
+const sqlStoresOf = (
+  tablesByPart: ReadonlyMap<string, OwnTables>,
+  inMemory: ReadonlySet<string>,
+  code: Code,
+): Stores => ({
   storeOf: (part, resource) => {
+    const own = ownStoreOf(code, part, resource);
+    if (own !== undefined) {
+      return own;
+    }
+    if (inMemory.has(part)) {
+      return memoryStoreOf(resource);
+    }
     const tables = tablesByPart.get(part);
     if (tables === undefined) {
       throw new Error(`The part '${part}' has no tables, though it has resources`);

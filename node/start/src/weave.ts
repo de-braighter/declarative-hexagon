@@ -1,6 +1,8 @@
 import {
+  type ApplicationFile,
   applicationOf,
   type Description,
+  deprecationsOf,
   describeApplication,
   type ReadApplication,
   raiseClaims,
@@ -19,6 +21,8 @@ import type { Database } from "@de-braighter/hexagon-sql";
 import { type Drawn, ownPage, type PageFile } from "@de-braighter/hexagon-ui";
 import { checkApplication, checkFiles } from "./checked-application.ts";
 import { type Code, NO_CODE } from "./code.ts";
+import { OFFERS, OFFERS_BESIDE_A_BROKER } from "./offers.ts";
+import { keepsItems } from "./own-stores.ts";
 import { type BuildInputs, servedPlaceOf } from "./served-place.ts";
 import { type Stores, storesOf } from "./stores.ts";
 
@@ -47,7 +51,7 @@ export interface ServedApplication extends ServedPlace {
  * with their hooks, and a store. Raises the problems of the files, and refuses what this build cannot serve yet.
  */
 export const servedApplicationOf = async (
-  weaveFile: string,
+  weaveFile: ApplicationFile,
   broker: Broker,
   database: Database,
   says: (line: string) => void,
@@ -58,29 +62,30 @@ export const servedApplicationOf = async (
 ): Promise<ServedApplication> => {
   const { application, description } = readApplicationOf(weaveFile);
   const doorPaths = doors.flatMap((door) => [...door.paths]);
-  const pageFiles = checkApplication(application, code, signIn?.paths, drawn, doorPaths);
-  const stores = await storesOf(weaveFile, application, database, says);
-  const posts: Post[] = [];
+  const pageFiles = checkApplication(
+    application,
+    code,
+    signIn?.paths,
+    drawn,
+    doorPaths,
+    // Only a broker outside the process has to be let deliver.
+    broker.start === undefined ? OFFERS : OFFERS_BESIDE_A_BROKER,
+  );
+  const stores = await storesOf(weaveFile.path, application, database, says, code);
+  const posts = postsOf(stores, says);
   const inputs: BuildInputs = {
     broker,
     insideBroker: processBrokerOf(lostTo(says)),
     storeOf: stores.storeOf,
-    postOf: (part, partBroker) => {
-      const postbox = stores.postboxOf(part);
-      if (postbox === undefined) {
-        return undefined;
-      }
-      const post = postOf(postbox, partBroker, says);
-      posts.push(post);
-      return post;
-    },
+    postOf: posts.postOf,
     code,
   };
   const served = servedOf(application, inputs, stores);
+  deprecationsOf(application).forEach(says);
   const stopReceiving = async (): Promise<void> => broker.stop?.();
   const close = async (): Promise<void> => {
     await stopReceiving();
-    await Promise.all(posts.map((post) => post.stop()));
+    await posts.stop();
     await stores.close();
   };
   await startOrClose(broker, close);
@@ -99,6 +104,30 @@ export const servedApplicationOf = async (
   };
 };
 
+/** What sends the kept messages of every part, and what ends that. */
+interface Posts {
+  readonly postOf: BuildInputs["postOf"];
+  stop(): Promise<void>;
+}
+
+const postsOf = (stores: Stores, says: (line: string) => void): Posts => {
+  const posts: Post[] = [];
+  return {
+    postOf: (part, broker) => {
+      const postbox = stores.postboxOf(part);
+      if (postbox === undefined) {
+        return undefined;
+      }
+      const post = postOf(postbox, broker, says);
+      posts.push(post);
+      return post;
+    },
+    stop: async () => {
+      await Promise.all(posts.map((post) => post.stop()));
+    },
+  };
+};
+
 /** Lets a broker outside the process deliver. One that does not fit the application leaves nothing open. */
 const startOrClose = async (broker: Broker, close: () => Promise<void>): Promise<void> => {
   try {
@@ -109,8 +138,12 @@ const startOrClose = async (broker: Broker, close: () => Promise<void>): Promise
   }
 };
 
+/** Whether the start keeps items of the application, so that it has to know where. */
+export const keepsItemsOf = (weaveFile: ApplicationFile, code: Code): boolean =>
+  keepsItems(readApplicationOf(weaveFile).application, code);
+
 /** Finds the mistakes of a weave file and of the files it is made of, without a store, a port or a message. */
-export const checkWeaveFile = (weaveFile: string, code: Code = NO_CODE): void => {
+export const checkWeaveFile = (weaveFile: ApplicationFile, code: Code = NO_CODE): void => {
   checkFiles(readApplicationOf(weaveFile).application, code, ownPage());
 };
 
@@ -119,12 +152,12 @@ interface DescribedApplication {
   readonly description?: Description;
 }
 
-const readApplicationOf = (weaveFile: string): DescribedApplication => {
+const readApplicationOf = (weaveFile: ApplicationFile): DescribedApplication => {
   const application = applicationOf(weaveFile, "", [], compileRules);
-  raiseClaims(application, weaveFile);
+  raiseClaims(application, weaveFile.path);
   // As in Java, the description judges the files only once each of them reads without a problem of its own.
   return isSound(application)
-    ? { application, description: describeApplication(application, weaveFile, compileRules) }
+    ? { application, description: describeApplication(application, weaveFile.path, compileRules) }
     : { application };
 };
 

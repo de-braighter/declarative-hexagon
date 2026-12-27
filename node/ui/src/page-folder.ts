@@ -1,5 +1,4 @@
-import { lstatSync, readdirSync, readFileSync, realpathSync, statSync } from "node:fs";
-import { join } from "node:path";
+import { type ApplicationFile, type ApplicationFiles, FileKind } from "@de-braighter/hexagon-core";
 import type { Drawn, DrawnFile } from "./page-files.ts";
 
 /** What a browser has to be told about a file, by its ending in small letters, as Java's UiPages names it. */
@@ -37,24 +36,24 @@ type Judged = { readonly folder: true } | { readonly type: string } | { readonly
  *
  * @param given the folder as the start names it; every problem repeats it as Java's Path writes it
  */
-export const pageOfFolder = (given: string): FolderPage => {
+export const pageOfFolder = ({ files, path: given }: ApplicationFile): FolderPage => {
   const folder = javaPathTextOf(given);
   // Java's Path.of("") is the working folder, so an empty text names it too.
   const place = given === "" ? "." : given;
-  if (!isFolder(place)) {
+  if (files.kindOf(place) !== FileKind.folder) {
     return { problem: `${folder} is no folder` };
   }
-  const root = realpathSync(place);
+  const root = files.paths.resolve(place);
   const drawn = new Map<string, DrawnFile>();
-  for (const name of namesBelow(root, "").sort()) {
-    const judged = judgedOf(folder, root, name);
+  for (const name of namesBelow(files, root, "").sort()) {
+    const judged = judgedOf(files, root, name);
     if ("problem" in judged) {
-      return judged;
+      return { problem: `${folder}: ${judged.problem}` };
     }
     if ("type" in judged) {
       drawn.set(name === INDEX ? "" : name, {
         contentType: judged.type,
-        content: readFileSync(join(root, name)),
+        content: files.bytesOf(files.paths.resolve(root, name)),
       });
     }
   }
@@ -64,33 +63,33 @@ export const pageOfFolder = (given: string): FolderPage => {
 /** A path as Java's Path.of writes it on Unix: without a repeated slash, and without one at the end but for the root. */
 const javaPathTextOf = (given: string): string => given.replace(/\/{2,}/g, "/").replace(/(.)\/$/, "$1");
 
-/** Whether the path leads to a folder, also through a link, as Files.isDirectory asks it. */
-const isFolder = (given: string): boolean =>
-  statSync(given, { throwIfNoEntry: false })?.isDirectory() ?? false;
-
 /** Every entry below a folder by its name from the root, with folders but without following a link. */
-const namesBelow = (root: string, within: string): string[] => {
-  const nameOf = (entry: string): string => (within === "" ? entry : `${within}/${entry}`);
-  return readdirSync(join(root, within)).flatMap((entry) => namesOf(root, nameOf(entry)));
+const namesBelow = (files: ApplicationFiles, root: string, within: string): string[] =>
+  files
+    .namesIn(files.paths.resolve(root, within))
+    .map((entry) => (within === "" ? entry : `${within}/${entry}`))
+    .flatMap((name) => (isOwnFolder(files, root, name) ? [name, ...namesBelow(files, root, name)] : [name]));
+
+/** Whether an entry is a folder itself, and no link to one. */
+const isOwnFolder = (files: ApplicationFiles, root: string, name: string): boolean => {
+  const path = files.paths.resolve(root, name);
+  return !files.isLink(path) && files.kindOf(path) === FileKind.folder;
 };
 
-const namesOf = (root: string, name: string): string[] =>
-  lstatSync(join(root, name)).isDirectory() ? [name, ...namesBelow(root, name)] : [name];
-
 /** How an entry of the folder is judged, in Java's order of its checks. */
-const judgedOf = (folder: string, root: string, name: string): Judged => {
-  const entry = lstatSync(join(root, name));
-  if (entry.isDirectory()) {
+const judgedOf = (files: ApplicationFiles, root: string, name: string): Judged => {
+  if (isOwnFolder(files, root, name)) {
     return { folder: true };
   }
-  if (entry.isSymbolicLink()) {
-    return { problem: `${folder}: ${name} is a link, and a page has files only` };
+  const path = files.paths.resolve(root, name);
+  if (files.isLink(path)) {
+    return { problem: `${name} is a link, and a page has files only` };
   }
   const type = typeOf(name);
-  if (type === undefined || `/${name}`.includes("/.") || !entry.isFile()) {
-    return { problem: `${folder}: ${name} is no file of a page` };
+  if (type === undefined || `/${name}`.includes("/.") || files.kindOf(path) !== FileKind.file) {
+    return { problem: `${name} is no file of a page` };
   }
-  return OWN_NAMES.has(name) ? { problem: `${folder}: ${name} comes from the application` } : { type };
+  return OWN_NAMES.has(name) ? { problem: `${name} comes from the application` } : { type };
 };
 
 /** The type of a file by its ending, or none for a name without a dot or with another ending. */

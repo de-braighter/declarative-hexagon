@@ -2,6 +2,13 @@ import { invalidProblemOf } from "@de-braighter/hexagon-flow";
 import { Header, type Request } from "./request.ts";
 import { textOfEscapes } from "./url-decoding.ts";
 
+/** The scheme of a token in the header Authorization, with the space after it, compared without case. */
+const BEARER = "bearer ";
+
+/** Whether a program brings a token in the header Authorization, as Java's SignIn.Request. It counts before any cookie. */
+export const bringsToken = (request: Request): boolean =>
+  request.headers.get(Header.authorization)?.slice(0, BEARER.length).toLowerCase() === BEARER;
+
 /** Printable ASCII, no second slash and no backslash, since browsers take those for a host; as Java's SignIn. */
 const PATH_OF_THIS_APPLICATION = /^\/([!-.0-[\]-~][!-[\]-~]{0,1000})?$/;
 

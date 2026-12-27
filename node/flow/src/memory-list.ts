@@ -7,8 +7,8 @@ import {
   sortPropertyOf,
   textAt,
 } from "@de-braighter/hexagon-core";
-import type { Page } from "./call.ts";
 import { type ColumnValue, columnOrderOf, columnValueAt, isEqualInColumn } from "./column-order.ts";
+import type { Page } from "./page.ts";
 import { invalidProblemOf } from "./problem.ts";
 
 /** The parameters that say how many items and which ones, not which items match. */

@@ -1,0 +1,13 @@
+{
+  "name": "@de-braighter/hexagon-files",
+  "private": true,
+  "description": "Driven adapter: the files of an application in a folder of the disk.",
+  "license": "Apache-2.0",
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "dependencies": {
+    "@de-braighter/hexagon-core": "*"
+  }
+}

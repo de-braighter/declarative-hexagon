@@ -1,9 +1,9 @@
-import { dirname, resolve as resolvePath } from "node:path";
+import { type ApplicationFile, fileBesideOf } from "./files.ts";
 import { isList, type Json, memberOf, membersOf, textAt, valueAt } from "./json.ts";
 import { selfContainedOf } from "./references.ts";
 import { MESSAGES, yamlOf } from "./yaml-file.ts";
 
-const messagesOf = (file: string): Json => yamlOf(file, MESSAGES);
+const messagesOf = (file: ApplicationFile): Json => yamlOf(file, MESSAGES);
 
 /** A channel of the AsyncAPI contract. */
 export interface Channel {
@@ -23,7 +23,7 @@ const ACTIONS: readonly string[] = Object.values(ChannelAction);
 
 /** A place in a file, so that a reference found there can be followed. */
 interface Place {
-  readonly file: string;
+  readonly file: ApplicationFile;
   readonly node: Json | undefined;
 }
 
@@ -34,16 +34,14 @@ const resolvedPlace = (start: Place): Place => {
     const reference = textAt(place.node, "$ref");
     const hash = reference.indexOf("#");
     const target =
-      hash === 0
-        ? place.file
-        : resolvePath(dirname(place.file), hash < 0 ? reference : reference.slice(0, hash));
+      hash === 0 ? place.file : fileBesideOf(place.file, hash < 0 ? reference : reference.slice(0, hash));
     place = { file: target, node: valueAt(messagesOf(target), hash < 0 ? "" : reference.slice(hash + 1)) };
   }
   return place;
 };
 
 /** The channels of a plain AsyncAPI 3 document by address. No extensions are needed or used. */
-export const channelsOf = (file: string, problems: string[]): ReadonlyMap<string, Channel> => {
+export const channelsOf = (file: ApplicationFile, problems: string[]): ReadonlyMap<string, Channel> => {
   const channels = new Map<string, Channel>();
   for (const [name, operation] of membersOf(memberOf(messagesOf(file), "operations"))) {
     readOperation(file, name, operation, channels, problems);
@@ -52,7 +50,7 @@ export const channelsOf = (file: string, problems: string[]): ReadonlyMap<string
 };
 
 const readOperation = (
-  file: string,
+  file: ApplicationFile,
   name: string,
   operation: Json,
   channels: Map<string, Channel>,

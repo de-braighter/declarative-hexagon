@@ -139,7 +139,7 @@ public final class Scenarios {
   private Weaver.Application application(Path weaveFile, Function<String, Function<String, Registry>> registries, Way way)
       throws IOException {
     Function<String, Registry> parts = registries.apply("scenario-" + UUID.randomUUID());
-    return Weaver.application(weaveFile, part -> {
+    return Weaver.application(weaveFile, Start.offers(), part -> {
       Registry registry = parts.apply(part);
       return part.isEmpty() && persons != null ? registry.signIn(way.signIn(persons)) : registry;
     });

@@ -4,6 +4,7 @@ import {
   Layer,
   managedOutputsOf,
   memberOf,
+  type Operation,
   Operations,
   objectOfMembers,
   type Resource,
@@ -11,64 +12,98 @@ import {
   textAt,
 } from "@de-braighter/hexagon-core";
 import { prepareManagedOutputs } from "./approval.ts";
-import { checkBeforeWrite, type IdCall, type ItemCall, innerCallOf } from "./call.ts";
+import { callOfRequest, type IdCall, type ItemCall, innerCallOf, outputOf } from "./call.ts";
 import { withExactMember, withoutMember } from "./exact-member.ts";
-import { type Hooks, NO_HOOKS } from "./hooks.ts";
-import type { Snapshot, Store } from "./part.ts";
+import type { HookedStore } from "./hooked-store.ts";
+import type { Hooks } from "./hooks.ts";
+import type { OutEvents } from "./out-events.ts";
 import { conflictProblemOf, notFoundProblemOf } from "./problem.ts";
 import { judgeAction } from "./rule-checks.ts";
+import type { Snapshot } from "./store.ts";
 import { pinRevision, storedOf } from "./stored.ts";
+import type { ActRequest } from "./use-case-port.ts";
+
+/** What the actions of a resource work with. */
+interface Actions {
+  readonly resource: Resource;
+  readonly driven: HookedStore;
+  readonly outEvents: OutEvents;
+  /** Whether the store is one of the program, whose answer counts since it may add values of its own. */
+  readonly isOwnStore: boolean;
+}
 
 /**
  * The use case of every action of a resource, such as accept: it reads the item, checks its state, moves it to
- * the next state, takes over what the caller gives, and writes it only if nobody has changed it in between.
+ * the next state, takes over what the caller gives, and writes it only if nobody has changed it in between. The
+ * change is announced once the hooks after it have run.
  */
 export const actionUseCaseOf =
-  (resource: Resource, driven: Store, hooks: Hooks = NO_HOOKS) =>
-  async (call: IdCall): Promise<void> => {
-    const name = segmentOf(call.operation);
-    const action = resource.actions.get(name);
-    // The contract offers only the actions of the weave file, so each action has its entry.
-    if (action === undefined || resource.state === undefined) {
-      throw new Error(`${resource.path}: the action '${name}' has no entry under actions`);
+  (actions: Actions, hooks: Hooks) =>
+  (request: ActRequest): Promise<JsonObject> => {
+    const call: IdCall = callOfRequest(request.operation, request.id, request);
+    if (request.input !== undefined) {
+      call.arguments = request.input;
     }
-    await pinRevision(driven, call, call.input);
-    await hooks.run(Layer.usecase, true, call);
-    const stored = await snapshotForRulesOf(resource, driven, call.input);
-    const item = stored?.item ?? (await storedOf(driven, call.input, call));
-    const state = textAt(item, resource.state);
-    if (!action.from.includes(state)) {
-      throw conflictProblemOf(`'${name}' is not allowed in state '${state}'`);
-    }
-    const basis = basisOf(resource, item);
-    judgeAction(resource, call, basis);
-    const update: ItemCall = innerCallOf(
-      Operations.update,
-      nextItemOf(item, resource.state, action, call.arguments),
-      call,
-    );
-    update.unchanged = basis;
-    if (call.expected !== undefined) {
-      update.expected = call.expected;
-    }
-    if (stored !== undefined) {
-      update.stored = stored;
-      prepareManagedOutputs(resource, update);
-    }
-    checkBeforeWrite(call, update.input);
-    await driven.update(update);
-    if (update.output === undefined) {
-      throw notFoundProblemOf(call.input);
-    }
-    // With the values of a rule, the store's answer counts, as in Java: a hook after the store may have changed it.
-    call.output = stored === undefined ? update.input : update.output;
-    await hooks.run(Layer.usecase, false, call);
+    return actions.outEvents.announce(call.operation, async () => {
+      await pinRevision(actions.driven, call, call.input);
+      await hooks.run(Layer.usecase, true, call);
+      call.output = await movedItemOf(actions, call);
+      await hooks.run(Layer.usecase, false, call);
+      return outputOf(call);
+    });
   };
+
+/** Moves the item of an action to the next state, and answers it as it is stored now. */
+const movedItemOf = async (
+  { resource, driven, outEvents, isOwnStore }: Actions,
+  call: IdCall,
+): Promise<JsonObject> => {
+  const { action, state } = transitionOf(resource, call.operation);
+  const stored = await snapshotForRulesOf(resource, driven, call.input);
+  const item = stored?.item ?? (await storedOf(driven, call.input, call));
+  const stateNow = textAt(item, state);
+  if (!action.from.includes(stateNow)) {
+    throw conflictProblemOf(`'${segmentOf(call.operation)}' is not allowed in state '${stateNow}'`);
+  }
+  const basis = basisOf(resource, item);
+  judgeAction(resource, call, basis);
+  const update: ItemCall = innerCallOf(
+    Operations.update,
+    nextItemOf(item, state, action, call.arguments),
+    call,
+  );
+  update.unchanged = basis;
+  if (call.expected !== undefined) {
+    update.expected = call.expected;
+  }
+  if (stored !== undefined) {
+    update.stored = stored;
+    prepareManagedOutputs(resource, update);
+  }
+  outEvents.check(call.operation, update.input);
+  await driven.update(update);
+  if (update.output === undefined) {
+    throw notFoundProblemOf(call.input);
+  }
+  // With the values of a rule, the store's answer counts, as in Java: a hook after the store may have changed it.
+  return stored === undefined && !isOwnStore ? update.input : update.output;
+};
+
+/** The entry of an action under actions, and the property that holds the state. */
+const transitionOf = (resource: Resource, operation: Operation): { action: Action; state: string } => {
+  const name = segmentOf(operation);
+  const action = resource.actions.get(name);
+  // The contract offers only the actions of the weave file, so each action has its entry.
+  if (action === undefined || resource.state === undefined) {
+    throw new Error(`${resource.path}: the action '${name}' has no entry under actions`);
+  }
+  return { action, state: resource.state };
+};
 
 /** The item with its revision where a rule gives a value of it, since a write then builds on both. */
 const snapshotForRulesOf = async (
   resource: Resource,
-  driven: Store,
+  driven: HookedStore,
   id: string,
 ): Promise<Snapshot | undefined> => {
   if (managedOutputsOf(resource).size === 0) {

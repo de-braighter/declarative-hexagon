@@ -11,7 +11,14 @@ import {
   type RuleBinding,
   snakeCaseOf,
 } from "./resource.ts";
-import { checkActions, checkHooks, checkReceive, type ResourceReading, sendOf } from "./resource-checks.ts";
+import {
+  checkActions,
+  checkHooks,
+  checkReceive,
+  type ResourceReading,
+  reachedEntryOf,
+  sendOf,
+} from "./resource-checks.ts";
 import type { Rules } from "./rules-port.ts";
 import { searchProblemOf } from "./search-parameters.ts";
 import type { Delegates, Special } from "./weave-file.ts";
@@ -131,7 +138,7 @@ const ruleBindingsOf = (
 ): ReadonlyMap<string, RuleBinding> => {
   const { special } = reading;
   const bound = rules.bind(
-    reading.entry,
+    reachedEntryOf(reading),
     reading.parts,
     special.hooks,
     special.ruleBindings,

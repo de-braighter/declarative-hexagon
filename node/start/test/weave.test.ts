@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
 import { fileURLToPath } from "node:url";
+import { diskFileOf } from "@de-braighter/hexagon-files";
 import { memoryBrokerOf } from "@de-braighter/hexagon-messages";
 import { bodyTextOf, endpointOf, type Request } from "@de-braighter/hexagon-rest";
 import { DatabaseKind } from "@de-braighter/hexagon-sql";
@@ -8,7 +9,7 @@ import { servedApplicationOf } from "../src/weave.ts";
 
 const MEMORY = { kind: DatabaseKind.memory } as const;
 const servedOf = (weave: string, broker = memoryBrokerOf()) =>
-  servedApplicationOf(weave, broker, MEMORY, () => undefined);
+  servedApplicationOf(diskFileOf(weave), broker, MEMORY, () => undefined);
 
 const CATALOG = fileURLToPath(new URL("../../../example/masterdata/catalog/weave.yaml", import.meta.url));
 const FORMATS = fileURLToPath(new URL("fixtures/formats/weave.yaml", import.meta.url));

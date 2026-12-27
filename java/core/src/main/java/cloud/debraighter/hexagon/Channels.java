@@ -61,7 +61,7 @@ public final class Channels {
   private static JsonNode load(Path file) {
     try {
       YamlVersions.check(file);
-      return YAML.readTree(file.toFile());
+      return YamlFiles.tree(YAML, file);
     } catch (IOException e) {
       throw new UncheckedIOException(e);
     }

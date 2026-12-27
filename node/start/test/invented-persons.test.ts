@@ -31,10 +31,11 @@ describe("inventedPersonsOf", () => {
     assert.ok(
       (await signIn.answerOf(asked)).html?.includes("<button>&lt;b>&quot;Zoë&quot; &amp; Co</button>"),
     );
-    assert.equal(signIn.personOf(asked), undefined);
+    assert.equal(await signIn.personOf(asked), undefined);
     const query = `${keyOf(start)}&person=${encodeURIComponent(NAME)}`;
     const chosen = cookieOfAnswer((await signIn.answerOf(requestOf("POST", "/sign-in", query))).headers);
-    assert.equal(signIn.personOf(requestOf("GET", "/", undefined, chosen))?.name, NAME);
+    const person = await signIn.personOf(requestOf("GET", "/", undefined, chosen));
+    assert.equal(person?.name, NAME);
   });
 
   it("refuses a cookie that is not encoded as a URL", async () => {

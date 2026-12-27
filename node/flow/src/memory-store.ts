@@ -1,52 +1,41 @@
 import { type JsonObject, type Resource, textAt, tracksRevision } from "@de-braighter/hexagon-core";
-import type { IdCall, ItemCall, ListCall } from "./call.ts";
 import { listedPageOf } from "./memory-list.ts";
 import { type Row, tableOf } from "./memory-table.ts";
-import type { Snapshot, Store } from "./part.ts";
 import { conflictProblemOf } from "./problem.ts";
+import type { Snapshot, Store } from "./store.ts";
 
 /**
- * The driven part that keeps the items of one resource in memory, as the SQL store keeps them in a table of an H2
+ * The store that keeps the items of one resource in memory, as the SQL store keeps them in a table of an H2
  * database in memory: one column per property, the id as the key, and a revision per row when the resource needs one.
  */
 export const memoryStoreOf = (resource: Resource): Store => {
   const table = tableOf(resource);
   const keepsRevision = tracksRevision(resource);
   return {
-    list: async (call: ListCall) => {
-      call.output = listedPageOf(
-        resource,
-        [...table.rowsById.values()].map(itemOfRow),
-        call.input.parameters,
-      );
+    list: async ({ parameters }) =>
+      listedPageOf(resource, [...table.rowsById.values()].map(itemOfRow), parameters),
+    create: async (item) => {
+      table.insert(item);
+      return item;
     },
-    create: async (call: ItemCall) => {
-      table.insert(call.input);
-      call.output = call.input;
+    read: async (id) => {
+      const row = table.rowsById.get(id);
+      return row === undefined || keepsRevision ? row : { item: row.item };
     },
-    read: async (call: IdCall) => {
-      const row = table.rowsById.get(call.input);
-      if (row !== undefined) {
-        call.output = row.item;
+    update: async (item, condition) => {
+      if (table.write(item, condition)) {
+        return item;
       }
-      if (row !== undefined && keepsRevision) {
-        call.revision = row.revision;
-      }
-    },
-    update: async (call: ItemCall) => {
-      const id = textAt(call.input, "id");
-      if (table.write(call)) {
-        call.output = call.input;
-        return;
-      }
-      table.refuse(call.expected, id);
+      const id = textAt(item, "id");
+      table.refuse(condition.expected, id);
       if (table.rowsById.has(id)) {
         throw conflictProblemOf("The stored item changed before the write");
       }
+      return undefined;
     },
-    delete: async (call: IdCall) => {
-      if (!table.remove(call.input, call.expected)) {
-        table.refuse(call.expected, call.input);
+    delete: async (id, expected) => {
+      if (!table.remove(id, expected)) {
+        table.refuse(expected, id);
       }
     },
     snapshotOf: async (id: string): Promise<Snapshot | undefined> => {

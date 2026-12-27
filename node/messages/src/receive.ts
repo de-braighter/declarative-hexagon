@@ -2,13 +2,11 @@ import {
   type Channel,
   isTrueAt,
   type JsonObject,
-  type Operation,
-  Operations,
   operationNamed,
   type Resource,
   textAt,
 } from "@de-braighter/hexagon-core";
-import { callOf, type IdCall, type ItemCall, type Part } from "@de-braighter/hexagon-flow";
+import type { ActRequest, UseCases } from "@de-braighter/hexagon-flow";
 import { DONE, type Messaging, type Receiver } from "./broker.ts";
 import { copyOf, onlyMembersOf, payloadCheckOf } from "./payload.ts";
 import { type Handling, receiveOnceOf } from "./receive-once.ts";
@@ -21,7 +19,7 @@ const Received = { create: "create", update: "update", delete: "delete" } as con
  * cases, once its payload keeps to the channel's schema. For create and update the payload is the item, as far as
  * the resource knows its properties; for delete and for an action the payload names the item by its id.
  */
-export const receiveMessages = (resource: Resource, useCases: Part, messaging: Messaging): void => {
+export const receiveMessages = (resource: Resource, useCases: UseCases, messaging: Messaging): void => {
   for (const [address, operation] of resource.receive) {
     const check = payloadCheckOf(address, channelAt(messaging.channels, address), messaging.schemaCheckOf);
     const receiver = `${resource.path} ${operation}`;
@@ -44,23 +42,24 @@ const receiveAtOnceOf =
     return DONE;
   };
 
-type Caller = (payload: JsonObject) => Promise<void>;
+type Caller = (payload: JsonObject) => Promise<unknown>;
 
-const callerOf = (resource: Resource, useCases: Part, operation: string): Caller => {
+const callerOf = (resource: Resource, useCases: UseCases, operation: string): Caller => {
   if (operation === Received.create) {
-    return (payload) => useCases.create(itemCallOf(Operations.create, knownOf(resource, payload)));
+    return (payload) => useCases.create({ item: knownOf(resource, payload) });
   }
   if (operation === Received.update) {
-    return (payload) => useCases.update(itemCallOf(Operations.update, knownOf(resource, payload)));
+    return (payload) => useCases.update({ item: knownOf(resource, payload) });
   }
   if (operation === Received.delete) {
-    return (payload) => useCases.delete(idCallOf(textAt(payload, "id")));
+    return (payload) => useCases.delete({ id: textAt(payload, "id") });
   }
-  return (payload) => actOf(resource, useCases)(callOf(operationNamed(operation), textAt(payload, "id")));
+  const act = actOf(resource, useCases);
+  return (payload) => act({ operation: operationNamed(operation), id: textAt(payload, "id") });
 };
 
 /** An action, which names the item by its id, as for a delete. */
-const actOf = (resource: Resource, useCases: Part): ((call: IdCall) => Promise<void>) => {
+const actOf = (resource: Resource, useCases: UseCases): ((request: ActRequest) => Promise<unknown>) => {
   const act = useCases.act;
   // The declarations let a message name only an operation that the resource has.
   if (act === undefined) {
@@ -68,10 +67,6 @@ const actOf = (resource: Resource, useCases: Part): ((call: IdCall) => Promise<v
   }
   return act;
 };
-
-const itemCallOf = (operation: Operation, item: JsonObject): ItemCall => callOf(operation, item);
-
-const idCallOf = (id: string): IdCall => callOf(Operations.delete, id);
 
 /** What the resource knows of a payload: its own properties, and of the read-only ones only the id. */
 const knownOf = (resource: Resource, payload: JsonObject): JsonObject =>

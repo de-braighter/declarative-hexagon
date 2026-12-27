@@ -1,6 +1,6 @@
 import type { Channel } from "./channels.ts";
 import { listText } from "./contract-document.ts";
-import type { Entry } from "./contract-entry.ts";
+import { type Entry, withOperations } from "./contract-entry.ts";
 import { hookPointOf, Layer, QUERY_HOOK } from "./hook-point.ts";
 import { elementTextsOf, memberOf, sizeOf, textAt } from "./json.ts";
 import { Operations, operationNamed, segmentOf } from "./operation.ts";
@@ -23,8 +23,19 @@ export const Change = { create: "create", update: "update", delete: "delete" } a
 export type Change = (typeof Change)[keyof typeof Change];
 export const CHANGES: readonly string[] = Object.values(Change);
 
+/**
+ * The entry with every operation that a caller reaches, whether by the contract or by a message: receive creates,
+ * updates and deletes through the same use cases, also where the contract does not offer the operation.
+ */
+export const reachedEntryOf = ({ entry, special }: ResourceReading): Entry =>
+  withOperations(
+    entry,
+    [...special.receive.values()].filter((name) => CHANGES.includes(name)).map(operationNamed),
+  );
+
 export const checkHooks = (reading: ResourceReading): void => {
-  const { path, entry, parts, problems } = reading;
+  const { path, parts, problems } = reading;
+  const { operations } = reachedEntryOf(reading);
   for (const key of reading.special.hooks.keys()) {
     const point = hookPointOf(key);
     if (key === QUERY_HOOK) {
@@ -34,7 +45,7 @@ export const checkHooks = (reading: ResourceReading): void => {
     } else if (point === undefined) {
       problems.push(`${path}: there is no hook point '${key}'`);
     } else if (
-      !entry.operations.has(point.operation) &&
+      !operations.has(point.operation) &&
       (point.layer !== Layer.driven || point.operation.isAction)
     ) {
       // The driven adapter is different: it also reads before an update or a delete.

@@ -4,6 +4,7 @@ import { tmpdir } from "node:os";
 import { dirname, join, resolve } from "node:path";
 import { describe, it } from "node:test";
 import { fileURLToPath } from "node:url";
+import { diskFileOf } from "@de-braighter/hexagon-files";
 import { compileRules } from "@de-braighter/hexagon-rules";
 import { declarationsOf, modelOf, Refused, Unreadable } from "../src/index.ts";
 
@@ -27,7 +28,7 @@ const casesOf = (): readonly DeclarationsCase[] => {
 /** The model and the sorted problems, or that the weave file is refused for its form. */
 const answerOf = (weave: string): unknown => {
   try {
-    const declarations = declarationsOf(weave, compileRules);
+    const declarations = declarationsOf(diskFileOf(weave), compileRules);
     const problems = declarations.problems.map((problem) => problem.replaceAll(`${ROOT}/`, "")).sort();
     return { model: modelOf(declarations, dirname(weave)), problems };
   } catch (error) {
@@ -71,7 +72,7 @@ it("a rule on an action has the right form, and without the package of the rules
   const list = "        lines: { type: array, items: { type: object } }\n";
   writeFileSync(join(folder, "openapi.yaml"), contract.replace(amount, amount + list));
   writeFileSync(join(folder, "weave.yaml"), WEAVE_WITH_A_RULE);
-  deepStrictEqual(declarationsOf(join(folder, "weave.yaml")).problems, [
+  deepStrictEqual(declarationsOf(diskFileOf(join(folder, "weave.yaml"))).problems, [
     "/expenses: rule binding 'small' needs the package of the rules",
   ]);
 });

@@ -7,17 +7,17 @@ import { tableOf } from "./table.ts";
 import { create, remove, update } from "./writes.ts";
 
 /**
- * The driven part that keeps the items of one resource in its table, as the Java build's SqlStoreDelegate does:
+ * The store that keeps the items of one resource in its table, as the Java build's SqlStoreDelegate does:
  * one column per property, the id as the key, and a revision per row when the resource needs one.
  */
 export const sqlStoreOf = (resource: Resource, query: Query): Store => {
   const table = tableOf(resource, query);
   return {
-    list: (call) => list(table, call),
-    create: (call) => create(table, call),
-    read: (call) => read(table, call),
-    update: (call) => update(table, call),
-    delete: (call) => remove(table, call),
+    list: (asked) => list(table, asked),
+    create: (item) => create(table, item),
+    read: (id) => read(table, id),
+    update: (item, condition) => update(table, item, condition),
+    delete: (id, expected) => remove(table, id, expected),
     snapshotOf: (id) => snapshotOf(table, id),
   };
 };

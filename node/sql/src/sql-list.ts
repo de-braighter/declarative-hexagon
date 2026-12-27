@@ -7,7 +7,7 @@ import {
   sortPropertyOf,
   textAt,
 } from "@de-braighter/hexagon-core";
-import { invalidProblemOf, type ListCall } from "@de-braighter/hexagon-flow";
+import { invalidProblemOf, type Page, type Query } from "@de-braighter/hexagon-flow";
 import { lowerOf, sortedOf } from "./dialect.ts";
 import { longAt } from "./long-value.ts";
 import { type Bound, boundOf } from "./statement.ts";
@@ -25,8 +25,7 @@ const PAGING: ReadonlySet<string> = new Set([
  * A page of the items, as the Java build's store asks for it: every parameter other than paging is a condition, the
  * sort property orders, the id has the last word so that pages never overlap, and a second statement counts them all.
  */
-export const list = async (table: Table, call: ListCall): Promise<void> => {
-  const { parameters } = call.input;
+export const list = async (table: Table, { parameters }: Query): Promise<Page> => {
   const limit = longAt(parameters, SearchParameter.limit);
   const offset = longAt(parameters, SearchParameter.offset);
   if ((limit !== undefined && limit < 0) || (offset !== undefined && offset < 0)) {
@@ -42,7 +41,7 @@ export const list = async (table: Table, call: ListCall): Promise<void> => {
   const sql = `select *${from}${orderOf(table, parameters)}${page}`;
   const items = table.itemsOf(await table.query(sql, bound.values));
   const [count] = await table.query(`select count(*) as total${from}`, counted);
-  call.output = { items, total: Number(count?.total) };
+  return { items, total: Number(count?.total) };
 };
 
 const conditionOf = (table: Table, parameters: JsonObject, name: string, bound: Bound): string => {

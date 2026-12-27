@@ -3,6 +3,7 @@ import { readFileSync } from "node:fs";
 import { dirname, join, relative, resolve } from "node:path";
 import { describe as group, it } from "node:test";
 import { fileURLToPath } from "node:url";
+import { diskFileOf } from "@de-braighter/hexagon-files";
 import { compileRules } from "@de-braighter/hexagon-rules";
 import { type Description, describe, optionalOf, Raised, requiredOf } from "../src/index.ts";
 
@@ -46,7 +47,7 @@ const modelOf = (description: Description): unknown => ({
 /** The description, or the file whose problems were raised first and its sorted problems. */
 const answerOf = (weave: string): unknown => {
   try {
-    return { description: modelOf(describe(weave, compileRules)) };
+    return { description: modelOf(describe(diskFileOf(weave), compileRules)) };
   } catch (error) {
     if (error instanceof Raised) {
       const problems = error.problems.map((problem) => problem.replaceAll(`${ROOT}/`, ""));

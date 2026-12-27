@@ -1,7 +1,7 @@
 import { existsSync } from "node:fs";
 import { resolve } from "node:path";
 import { pathToFileURL } from "node:url";
-import { type Hook, NO_HOOKS_BY_NAME } from "@de-braighter/hexagon-flow";
+import { type Hook, NO_HOOKS_BY_NAME, type Store } from "@de-braighter/hexagon-flow";
 
 /**
  * The handwritten code of an application that the start loads: the hooks of the outermost file by the names its
@@ -11,6 +11,8 @@ import { type Hook, NO_HOOKS_BY_NAME } from "@de-braighter/hexagon-flow";
 export interface Code {
   readonly hooksByName: ReadonlyMap<string, Hook>;
   readonly hooksByPart: ReadonlyMap<string, ReadonlyMap<string, Hook>>;
+  /** The stores that a program gives in place of those of the start, by part and path, with "" for the outermost file. */
+  readonly storesByPart?: ReadonlyMap<string, ReadonlyMap<string, Store>>;
 }
 
 /** The code of an application without handwritten code. */

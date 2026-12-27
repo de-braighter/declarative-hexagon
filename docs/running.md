@@ -76,6 +76,7 @@ Only variables of the environment. The command takes no argument but the folder.
 
 - `PUBLIC_ADDRESS` takes the place of `SIGN_IN_ADDRESS`, which keeps working. The application answers to this name only, as it does today with a sign-in, so that no other web site can pass for it.
 - `DATABASE_URL=memory` says that the data may be lost, also with `LISTEN=all`.
+- The weave file may choose with [`set`](../README.md#applications-as-parts) that a part keeps its data in memory. That holds beside a `DATABASE_URL`, which then keeps the data of the other parts only.
 - A secret may lie in a file. `DATABASE_PASSWORD_FILE`, `BROKER_PASSWORD_FILE` and `SIGN_IN_SECRET_FILE` name it.
 - A variable that begins with `DATABASE_`, `BROKER_` or `SIGN_IN_` and is none of these is reported and not read. It is probably misspelled.
 

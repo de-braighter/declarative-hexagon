@@ -11,12 +11,11 @@ import {
   textAt,
 } from "@de-braighter/hexagon-core";
 import {
+  type ActRequest,
+  type ConditionalRequest,
   HttpStatus,
-  type IdCall,
-  type ItemCall,
-  type ListCall,
-  type Part,
   Problem,
+  type UseCases,
   withExactMember,
   withoutMember,
 } from "@de-braighter/hexagon-flow";
@@ -27,8 +26,11 @@ import { parametersOf } from "./parameters.ts";
 import { parameterSchemaOf, requestSchemaOf } from "./request-schema.ts";
 import { checkOf } from "./schema-check.ts";
 
-/** The driving adapter of a resource, speaking REST: it checks each call against the contract and hands it on. */
-export const restDelegateOf = (resource: Resource, useCase: Part): Part => {
+/**
+ * The use cases of a resource as HTTP and the doors ask them: each request is checked against the contract first, and
+ * what clients may not set is left out.
+ */
+export const restDelegateOf = (resource: Resource, useCases: UseCases): UseCases => {
   const itemOf = itemReaderOf(resource);
   const checkCondition = conditionCheckOf(resource);
   const declaredParameters = declaredParametersOf(resource);
@@ -39,33 +41,30 @@ export const restDelegateOf = (resource: Resource, useCase: Part): Part => {
     (parameters) => (isObject(parameters) ? boundMistakesOf(parameters, parameterBounds) : []),
   );
   const checkInput = inputCheckOf(resource);
+  // Each is asynchronous, so that a refusal always is an answer of the promise.
   return {
-    list: (call: ListCall) => {
-      call.input = {
-        parameters: parametersOf(resource, call.input.parameters, checkParameters, declaredParameters),
-      };
-      return useCase.list(call);
-    },
-    create: (call: ItemCall) => {
-      call.input = itemOf(call.input);
-      return useCase.create(call);
-    },
-    read: (call: IdCall) => useCase.read(call),
-    update: (call: ItemCall) => {
+    list: async (request) =>
+      useCases.list({
+        ...request,
+        parameters: parametersOf(resource, request.parameters, checkParameters, declaredParameters),
+      }),
+    create: async (request) => useCases.create({ ...request, item: itemOf(request.item) }),
+    read: async (request) => useCases.read(request),
+    update: async (request) => {
       // The id comes from the path, so it survives although clients may not set it.
-      const id = textAt(call.input, "id");
-      call.input = withExactMember(itemOf(call.input), "id", id);
-      checkCondition(call);
-      return useCase.update(call);
+      const id = textAt(request.item, "id");
+      const item = withExactMember(itemOf(request.item), "id", id);
+      checkCondition(request);
+      return useCases.update({ ...request, item });
     },
-    delete: (call: IdCall) => {
-      checkCondition(call);
-      return useCase.delete(call);
+    delete: async (request) => {
+      checkCondition(request);
+      return useCases.delete(request);
     },
-    act: (call: IdCall) => {
-      checkInput(call);
-      checkCondition(call);
-      return actOn(useCase, call);
+    act: async (request) => {
+      checkInput(request);
+      checkCondition(request);
+      return actOn(useCases, request);
     },
   };
 };
@@ -99,33 +98,33 @@ const bodyCheckOf = (
 };
 
 /** What an action takes, once the contract accepts it: each action checks its input as a body. */
-const inputCheckOf = (resource: Resource): ((call: IdCall) => void) => {
+const inputCheckOf = (resource: Resource): ((request: ActRequest) => void) => {
   const checksByAction = new Map(
     [...resource.actions]
       .filter((entry): entry is [string, Action & { input: Input }] => entry[1].input !== undefined)
       .map(([name, action]) => [name, bodyCheckOf(action.input.schema, action.input.properties)]),
   );
-  return (call) => {
-    const check = checksByAction.get(segmentOf(call.operation));
-    if (check !== undefined && call.arguments !== undefined) {
-      check(call.arguments);
+  return ({ operation, input }) => {
+    const check = checksByAction.get(segmentOf(operation));
+    if (check !== undefined && input !== undefined) {
+      check(input);
     }
   };
 };
 
 /** The action of the use cases; a resource whose use cases carry out no action has none in its contract. */
-export const actOn = (useCase: Part, call: IdCall): Promise<void> => {
-  if (useCase.act === undefined) {
+export const actOn = (useCases: UseCases, request: ActRequest): Promise<JsonObject> => {
+  if (useCases.act === undefined) {
     throw new Problem(HttpStatus.notImplemented, "The Node.js build does not carry out actions here");
   }
-  return useCase.act(call);
+  return useCases.act(request);
 };
 
 /** Without the header If-Match, the caller could overwrite a change without having seen it. */
 const conditionCheckOf =
   (resource: Resource) =>
-  (call: ItemCall | IdCall): void => {
-    if (call.expected === undefined && resource.versioning.expected) {
+  ({ expected }: ConditionalRequest): void => {
+    if (expected === undefined && resource.versioning.expected) {
       throw new Problem(
         HttpStatus.preconditionRequired,
         "Read the item first, and send its ETag in the header If-Match",

@@ -256,14 +256,34 @@ public final class Weaver {
         }
       }
     }
-    read.parts().forEach((name, part) -> {
-      Map<String, String> inside = new HashMap<>();
-      here.forEach((place, offer) -> {
-        if (place.equals(Description.HTTP) || place.equals(Description.BROKER)) inside.put(place, offer);
-        else if (place.startsWith(name + ".")) inside.put(place.substring(name.length() + 1), offer);
-      });
-      choose(part, inside, catalogue, chosen, problems);
+    read.parts().forEach((name, part) -> choose(part, inside(name, here), catalogue, chosen, problems));
+  }
+
+  /** What a file sets for the places of one of its parts, by the place as the part names it. */
+  private static Map<String, String> inside(String part, Map<String, String> set) {
+    Map<String, String> inside = new HashMap<>();
+    set.forEach((place, offer) -> {
+      if (place.equals(Description.HTTP) || place.equals(Description.BROKER)) inside.put(place, offer);
+      else if (place.startsWith(part + ".")) inside.put(place.substring(part.length() + 1), offer);
     });
+    return inside;
+  }
+
+  /**
+   * The names of the parts whose store the weave files set to the offer of this name, with "" for the file itself. So
+   * whoever brings the registries knows which part needs no other store. Throws if a file cannot be read.
+   */
+  public static Set<String> storesSetTo(String offer, Path weaveFile) throws IOException {
+    Set<String> parts = new TreeSet<>();
+    storesSetTo(offer, tree(weaveFile), Map.of(), parts);
+    return parts;
+  }
+
+  private static void storesSetTo(String offer, Read read, Map<String, String> around, Set<String> parts) {
+    Map<String, String> here = new HashMap<>(around);
+    here.putAll(read.declarations().set());
+    if (offer.equals(here.get(Description.STORE))) parts.add(read.name());
+    read.parts().forEach((name, part) -> storesSetTo(offer, part, inside(name, here), parts));
   }
 
   /** The weave file and those of its parts, by the name of the part, or "" for the file itself. Throws if one cannot be read. */
@@ -276,6 +296,25 @@ public final class Weaver {
   private static void weaveFiles(Read read, Map<String, Path> files) {
     files.put(read.name(), read.file());
     read.parts().values().forEach(part -> weaveFiles(part, files));
+  }
+
+  /**
+   * What works today and goes away: the hooks at the store, by the file and its parts. A store only keeps items, so a
+   * rule of the domain belongs into the use case. Throws if a file cannot be read.
+   */
+  public static List<String> deprecations(Path weaveFile) throws IOException {
+    List<String> found = new ArrayList<>();
+    deprecations(tree(weaveFile), found);
+    return found;
+  }
+
+  private static void deprecations(Read read, List<String> found) {
+    String where = read.name().isEmpty() ? "" : "in part " + read.name() + ": ";
+    read.declarations().resources().values().forEach(resource -> resource.hookNames().keySet().stream().sorted()
+        .filter(key -> Hook.Point.parse(key).filter(point -> point.layer() == Hook.Layer.DRIVEN).isPresent())
+        .forEach(key -> found.add(where + resource.path() + ": hook " + key
+            + " is deprecated, because a store only keeps items. Use a hook of the use case")));
+    read.parts().values().forEach(part -> deprecations(part, found));
   }
 
   /**

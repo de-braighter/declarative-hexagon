@@ -4,7 +4,6 @@ import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.fasterxml.jackson.databind.node.ArrayNode;
 import com.fasterxml.jackson.databind.node.ObjectNode;
-import com.fasterxml.jackson.dataformat.yaml.YAMLFactory;
 import com.fasterxml.jackson.dataformat.yaml.YAMLParser;
 import com.networknt.schema.JsonSchemaFactory;
 import com.networknt.schema.SpecVersion.VersionFlag;
@@ -103,14 +102,14 @@ final class OpenApi {
    */
   private static JsonNode read(Path file, ObjectMapper yaml) throws IOException {
     YamlVersions.check(file);
-    if (!hasAlias(file)) return yaml.readTree(file.toFile());
+    if (!hasAlias(file, yaml)) return YamlFiles.tree(yaml, file);
     try (Reader reader = Files.newBufferedReader(file)) {
       return expand(new Yaml().compose(reader), yaml, Collections.newSetFromMap(new IdentityHashMap<>()));
     }
   }
 
-  private static boolean hasAlias(Path file) throws IOException {
-    try (YAMLParser parser = new YAMLFactory().createParser(file.toFile())) {
+  private static boolean hasAlias(Path file, ObjectMapper yaml) throws IOException {
+    try (YAMLParser parser = (YAMLParser) YamlFiles.parser(yaml, file)) {
       while (parser.nextToken() != null) if (parser.isCurrentAlias()) return true;
       return false;
     }

@@ -1,8 +1,8 @@
-import { readFileSync } from "node:fs";
-import { dirname, resolve } from "node:path";
 import {
   type Action,
+  type ApplicationFile,
   type Entry,
+  fileBesideOf,
   type Json,
   type JsonObject,
   membersOf,
@@ -41,7 +41,7 @@ export interface Source {
 export interface Surroundings {
   readonly entry: Entry;
   readonly context: JsonObject;
-  readonly weave: string;
+  readonly weave: ApplicationFile;
   /** The actions that the rule stands before, or none. */
   readonly actions: readonly Operation[];
   /** The actions that may have come before, since one may have set what the rule reads. */
@@ -79,9 +79,10 @@ export function sourceOf(around: Surroundings, specification: Json, expected: Ty
   return { kind: SourceKind.jsonLogic, property: location, provider, arguments: sortedOf(argumentsByName) };
 }
 
-function documentAt(weave: string, location: string): string {
+function documentAt(weave: ApplicationFile, location: string): string {
   try {
-    return UTF8.decode(readFileSync(resolve(dirname(weave), location)));
+    const { files, path } = fileBesideOf(weave, location);
+    return UTF8.decode(files.bytesOf(path));
   } catch {
     throw new InvalidRule(`Cannot read JsonLogic document '${location}'`);
   }

@@ -1,8 +1,7 @@
-import { dirname, relative, resolve } from "node:path";
 import { applicationOf, claimsOf, type ReadApplication } from "./application.ts";
 import { breaksOf, type Description } from "./description.ts";
 import { descriptionOf } from "./description-of.ts";
-import { isFile } from "./files.ts";
+import { type ApplicationFile, isFile } from "./files.ts";
 import { raise } from "./raised.ts";
 import type { CompileRules } from "./rules-port.ts";
 import { Unreadable } from "./yaml-file.ts";
@@ -11,8 +10,8 @@ import { Unreadable } from "./yaml-file.ts";
  * What the application says about itself to the outside: the calls and messages it offers and the messages it
  * needs. It takes no registry, because the files say it all. Raises the problems of the first file that has any.
  */
-export const describe = (weaveFile: string, compileRules?: CompileRules): Description =>
-  describeApplication(applicationOf(weaveFile, "", [], compileRules), weaveFile, compileRules);
+export const describe = (weaveFile: ApplicationFile, compileRules?: CompileRules): Description =>
+  describeApplication(applicationOf(weaveFile, "", [], compileRules), weaveFile.path, compileRules);
 
 /** The same for an application whose files are read already, so that a start reads each file once. */
 export const describeApplication = (
@@ -50,7 +49,12 @@ const describeRead = (
   const description = descriptionOf(application.declarations, parts, problems);
   for (const contract of application.declarations.implements) {
     const chain = [...implementing, application.file];
-    problems.push(...breaksOfContract(application, description, resolve(contract), { compileRules, chain }));
+    problems.push(
+      ...breaksOfContract(application, description, application.files.paths.resolve(contract), {
+        compileRules,
+        chain,
+      }),
+    );
   }
   raise(application.file, problems);
   return description;
@@ -63,16 +67,17 @@ const breaksOfContract = (
   target: string,
   { compileRules, chain }: { compileRules: CompileRules | undefined; chain: readonly string[] },
 ): string[] => {
-  if (!isFile(target)) {
+  const { files } = application;
+  if (!isFile({ files, path: target })) {
     return [`implements: there is no weave file at ${target}`];
   }
-  const name = relative(dirname(application.file), target);
+  const name = files.paths.relative(files.paths.dirname(application.file), target);
   if (chain.includes(target)) {
     return [`implements ${name}: leads back to itself`];
   }
   try {
     const contract = describeRead(
-      applicationOf(target, "", [application.file], compileRules),
+      applicationOf({ files, path: target }, "", [application.file], compileRules),
       compileRules,
       chain,
     );

@@ -1,10 +1,10 @@
 import { type JsonObject, REVISION_COLUMN } from "@de-braighter/hexagon-core";
 import {
   changedProblemOf,
-  type IdCall,
   isAccepted,
   notFoundProblemOf,
   type Snapshot,
+  type StoredItem,
   type Tags,
 } from "@de-braighter/hexagon-flow";
 import type { Table } from "./table.ts";
@@ -23,19 +23,12 @@ export const snapshotOf = async (table: Table, id: string): Promise<Snapshot | u
     : { item: itemOfRow(table.resource, row), revision: String(row[REVISION_COLUMN]) };
 };
 
-export const read = async (table: Table, call: IdCall): Promise<void> => {
-  if (!table.keepsRevision) {
-    const found = await foundOf(table, call.input);
-    if (found !== undefined) {
-      call.output = found;
-    }
-    return;
+export const read = async (table: Table, id: string): Promise<StoredItem | undefined> => {
+  if (table.keepsRevision) {
+    return snapshotOf(table, id);
   }
-  const found = await snapshotOf(table, call.input);
-  if (found !== undefined) {
-    call.output = found.item;
-    call.revision = found.revision;
-  }
+  const item = await foundOf(table, id);
+  return item === undefined ? undefined : { item };
 };
 
 /** Nothing was written. This finds out why, and does not decide anything any more. */

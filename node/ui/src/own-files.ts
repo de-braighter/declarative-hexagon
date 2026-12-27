@@ -2,6 +2,7 @@ import { isObject, type Json, membersOf } from "@de-braighter/hexagon-core";
 import { BESIDE_NAME, besideFileOf, isUnread } from "./beside-file.ts";
 import type { Drawing, ViewObject } from "./drawing.ts";
 import { memberAt } from "./node-text.ts";
+import { uiFileOf } from "./ui-file.ts";
 
 /** The largest file of one's own, in bytes. */
 const MAX_BYTES = 1_048_576;
@@ -84,7 +85,7 @@ const addressOf = (
   name: Json | undefined,
   endings: readonly string[],
 ): string | undefined => {
-  const { ui } = drawing.declarations;
+  const ui = uiFileOf(drawing.declarations);
   if (typeof name !== "string" || !BESIDE_NAME.test(name) || ui === undefined) {
     return undefined;
   }

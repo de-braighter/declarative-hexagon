@@ -1,4 +1,3 @@
-import { basename, dirname } from "node:path";
 import type { ReadApplication } from "./application.ts";
 import type { Channel } from "./channels.ts";
 import type { Resource } from "./resource.ts";
@@ -15,6 +14,7 @@ export const insideAddressesOf = (
   application: ReadApplication,
   aroundAddressesByAddress: ReadonlyMap<string, string>,
 ): ReadonlyMap<string, string> => {
+  const { basename, dirname } = application.files.paths;
   const folder = basename(dirname(application.file));
   const scope = folder === "" ? NO_FOLDER : folder;
   const insideAddressesByAddress = new Map(aroundAddressesByAddress);

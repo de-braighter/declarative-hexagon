@@ -64,6 +64,16 @@ abstract class InventedPersonsSuite extends ExpensesSuite {
     assertEquals(401, http.page("GET", "/expenses", "Cookie", cookie("Eve")).status());
   }
 
+  /** The key and the name take the place of the token that a provider would give to a program. */
+  @Test
+  void aProgramActsForAPersonWithTheKey() throws Exception {
+    assertEquals(200, http.page("GET", "/expenses", "Authorization", "Bearer " + key + ".Sam").status());
+    var refused = http.page("GET", "/expenses", "Authorization", "Bearer guess.Sam", "Cookie", cookie("Sam"));
+    assertEquals(401, refused.status());
+    assertEquals("Bearer", refused.headers().firstValue("WWW-Authenticate").orElseThrow());
+    assertEquals(403, http.page("GET", "/expenses", "Authorization", "Bearer " + key + ".Sam", "Via", "x").status());
+  }
+
   /** A proxy need not show itself, so the header alone would not be enough. */
   @Test
   void withoutTheKeyNobodyIsInvented() throws Exception {

@@ -5,6 +5,7 @@ import { join } from "node:path";
 import { describe, it } from "node:test";
 import { fileURLToPath } from "node:url";
 import type { JsonObject } from "@de-braighter/hexagon-core";
+import { diskFileOf } from "@de-braighter/hexagon-files";
 import { type Hook, HttpStatus } from "@de-braighter/hexagon-flow";
 import { memoryBrokerOf } from "@de-braighter/hexagon-messages";
 import { bodyTextOf, type Endpoint, endpointOf } from "@de-braighter/hexagon-rest";
@@ -28,7 +29,7 @@ const endpointWith = async (meddle: Hook, afterUpdate: Hook = doNothing): Promis
   writeFileSync(join(folder, "weave.yaml"), weave.replace(RULES_OF_NOTES, RULES_OF_NOTES + hooks));
   const code = { hooksByName: new Map(Object.entries({ meddle, afterUpdate })), hooksByPart: new Map() };
   const served = await servedApplicationOf(
-    join(folder, "weave.yaml"),
+    diskFileOf(join(folder, "weave.yaml")),
     memoryBrokerOf(),
     { kind: DatabaseKind.memory },
     () => undefined,

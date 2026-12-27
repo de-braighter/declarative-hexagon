@@ -1,6 +1,7 @@
 import { existsSync, readFileSync, realpathSync, statSync } from "node:fs";
 import { dirname, join, sep } from "node:path";
 import { applicationOf, type ReadApplication } from "@de-braighter/hexagon-core";
+import { diskFileOf } from "@de-braighter/hexagon-files";
 import { compileRules } from "@de-braighter/hexagon-rules";
 import { pageOfFolder } from "@de-braighter/hexagon-ui";
 import { type Manifest, manifestOfText } from "./package-manifest.ts";
@@ -44,7 +45,7 @@ export const packageOf = (folder: string, ownVersion: string): Package => {
   if (!existsSync(weave)) {
     throw new WrongPackage(folder, [`${Place.weave} is missing`]);
   }
-  const application = applicationOf(weave, "", [], compileRules);
+  const application = applicationOf(diskFileOf(weave), "", [], compileRules);
   raiseOf(folder, outsideProblemsOf(application, realpathSync(folder)));
   const page = pageOf(folder);
   const code = hookModulesOf(application);
@@ -57,7 +58,7 @@ const pageOf = (folder: string): string | undefined => {
   if (!existsSync(page)) {
     return undefined;
   }
-  const judged = pageOfFolder(page);
+  const judged = pageOfFolder(diskFileOf(page));
   if ("problem" in judged) {
     throw new WrongPackage(folder, [judged.problem]);
   }

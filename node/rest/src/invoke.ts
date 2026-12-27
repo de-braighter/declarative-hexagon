@@ -5,17 +5,7 @@ import {
   Operations,
   segmentOf,
 } from "@de-braighter/hexagon-core";
-import {
-  type Call,
-  callForPersonOf,
-  type IdCall,
-  type ItemCall,
-  type ListCall,
-  type Person,
-  type Tags,
-  tagsOf,
-  withExactMember,
-} from "@de-braighter/hexagon-flow";
+import { type Person, type Tags, tagsOf, withExactMember } from "@de-braighter/hexagon-flow";
 import { objectOfBody } from "./body.ts";
 import { queryOf } from "./query-string.ts";
 import { Header, type Request } from "./request.ts";
@@ -46,7 +36,7 @@ export const inputOfRequest = (operation: Operation, request: Request): CallInpu
   expectedTags: () => tagsOf(request.headers.get(Header.ifMatch)),
 });
 
-/** Sends a call through the parts of the resource and gives back what it answers, whoever comes in, by HTTP or a door. */
+/** Asks the use cases of the resource and gives back what it answers, whoever comes in, by HTTP or a door. */
 export const invoke = async (
   route: Route,
   operation: Operation,
@@ -54,69 +44,47 @@ export const invoke = async (
   person: Person | undefined,
 ): Promise<Outcome> => {
   const { resource, adapter } = route.served;
-  // Every call goes out for the person who sends the request, so each part and hook knows who acts.
-  const callFor = <Input, Output>(called: Operation, input: Input): Call<Input, Output> =>
-    callForPersonOf(called, input, person);
   const id = route.id ?? "";
   // The versions are read only where the contract protects the item, as only there they mean anything.
   const expectedTagsOf = (): Tags | undefined =>
     resource.versioning.expected ? input.expectedTags() : undefined;
   switch (operation.name) {
     case Operations.list.name: {
-      const call: ListCall = callFor(operation, { parameters: input.read() });
-      await adapter.list(call);
-      const page = call.output ?? { items: [], total: 0 };
+      const page = await adapter.list({ person, parameters: input.read() });
       return { answer: page.items, ...(resource.countsTotal ? { total: page.total } : {}) };
     }
     case Operations.read.name: {
-      const call: IdCall = callFor(operation, id);
-      await adapter.read(call);
-      const revision = resource.versioning.answered ? call.revision : undefined;
-      return { ...answerOf(call.output), ...(revision === undefined ? {} : { revision }) };
+      const { item, revision } = await adapter.read({ person, id });
+      return {
+        answer: item,
+        ...(revision === undefined || !resource.versioning.answered ? {} : { revision }),
+      };
     }
-    case Operations.create.name: {
-      const call: ItemCall = callFor(operation, input.read());
-      await adapter.create(call);
-      return answerOf(call.output);
-    }
+    case Operations.create.name:
+      return { answer: await adapter.create({ person, item: input.read() }) };
     case Operations.update.name: {
       // The answer has no ETag: RFC 9110 does not allow one here, as the application may have changed the item.
-      const call: ItemCall = withExpected(
-        callFor(operation, withExactMember(input.read(), "id", id)),
-        expectedTagsOf(),
-      );
-      await adapter.update(call);
-      return answerOf(call.output);
+      const item = withExactMember(input.read(), "id", id);
+      return { answer: await adapter.update({ person, item, expected: expectedTagsOf() }) };
     }
-    case Operations.delete.name: {
-      const call: IdCall = withExpected(callFor(operation, id), expectedTagsOf());
-      await adapter.delete(call);
+    case Operations.delete.name:
+      await adapter.delete({ person, id, expected: expectedTagsOf() });
       return {};
+    default: {
+      const request = {
+        operation,
+        person,
+        id,
+        expected: expectedTagsOf(),
+        input: givenTo(route, operation, input),
+      };
+      return { answer: await actOn(adapter, request) };
     }
-    default:
-      return act(route, withExpected(callFor(operation, id), expectedTagsOf()), input);
   }
 };
 
-/** Carries out an action, with what the caller gives where the contract lets it give anything. */
-const act = async (route: Route, call: IdCall, input: CallInput): Promise<Outcome> => {
-  const { resource, adapter } = route.served;
-  const asked = resource.actions.get(segmentOf(call.operation))?.input;
-  if (asked !== undefined && (asked.isRequired || input.isGiven)) {
-    call.arguments = input.read();
-  }
-  await actOn(adapter, call);
-  return answerOf(call.output);
-};
-
-const answerOf = (output: Json | undefined): Outcome => (output === undefined ? {} : { answer: output });
-
-const withExpected = <Input, Output>(
-  call: Call<Input, Output>,
-  expected: Tags | undefined,
-): Call<Input, Output> => {
-  if (expected !== undefined) {
-    call.expected = expected;
-  }
-  return call;
+/** What the caller gives to an action, where the contract lets it give anything. */
+const givenTo = (route: Route, operation: Operation, input: CallInput): JsonObject | undefined => {
+  const asked = route.served.resource.actions.get(segmentOf(operation))?.input;
+  return asked !== undefined && (asked.isRequired || input.isGiven) ? input.read() : undefined;
 };

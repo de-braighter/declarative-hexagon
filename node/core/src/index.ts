@@ -6,6 +6,7 @@ export type { Entry, Versioning } from "./contract-entry.ts";
 export type { Input } from "./contract-operation.ts";
 export { bigDecimalTextOf } from "./decimal-text.ts";
 export { type Declarations, declarationsOf, type Mount } from "./declarations.ts";
+export { deprecationsOf } from "./deprecations.ts";
 export { describe, describeApplication, raiseClaims } from "./describe.ts";
 export {
   breaksOf,
@@ -17,6 +18,7 @@ export {
   optionalOf,
   requiredOf,
 } from "./description.ts";
+export { type ApplicationFile, type ApplicationFiles, FileKind, fileBesideOf, isFile } from "./files.ts";
 export { type HookPoint, hookPointOf, Layer, QUERY_HOOK } from "./hook-point.ts";
 export { channelsInsideOf, insideAddressesOf, resourceInsideOf } from "./inside.ts";
 export { carryIntegerTexts, integerTextAt, noteIntegerText } from "./integer-texts.ts";
@@ -36,10 +38,11 @@ export {
   textAt,
   valueAt,
 } from "./json.ts";
+export { memoryFilesOf } from "./memory-files.ts";
 export type { MessageShape } from "./message-shape.ts";
 export { modelOf } from "./model.ts";
-export { schemaOf } from "./openapi.ts";
 export { type Operation, OperationSet, Operations, operationNamed, segmentOf } from "./operation.ts";
+export { type Paths, plainPaths } from "./paths.ts";
 export { Raised } from "./raised.ts";
 export { rereadOf } from "./reread.ts";
 export {
