@@ -11,6 +11,7 @@ const readText = (path: string): string => readFileSync(new URL(path, import.met
 const wanted = (process.argv[2] ?? "").replace(/^v/, "");
 const versionsByFile = {
   "node/start/package.json": /"version": "([^"]+)"/.exec(readText("../start/package.json"))?.[1],
+  "node/mcp/src/results.ts": /\["version", "([^"]+)"\]/.exec(readText("../mcp/src/results.ts"))?.[1],
   "java/pom.xml": /<version>([^<]+?)(-SNAPSHOT)?<\/version>/.exec(readText("../../java/pom.xml"))?.[1],
 };
 const wrong = Object.entries(versionsByFile).filter(([, version]) => version !== wanted);

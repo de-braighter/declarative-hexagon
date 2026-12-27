@@ -25,7 +25,7 @@ components: { schemas: { Note: ${NOTE} } }
 
 /** A package of notes whose hook waits as many milliseconds as the text of the note says. */
 export const NOTES: Files = {
-  "package.yaml": 'name: notes\nversion: 1.0.0\nhexagon: "0.1"\n',
+  "package.yaml": 'name: notes\nversion: 1.0.0\nhexagon: "0.2"\n',
   "weave.yaml": "openapi: openapi.yaml\nresources:\n  /notes: { hooks: { usecase.beforeCreate: wait } }\n",
   "openapi.yaml": NOTES_CONTRACT,
   "hooks.js":
@@ -44,7 +44,7 @@ export const folderOf = (files: Files): string => {
 
 /** The same package without a hook, which every build runs. */
 export const NOTES_WITHOUT_HOOK: Files = {
-  "package.yaml": 'name: notes\nversion: 1.0.0\nhexagon: "0.1"\n',
+  "package.yaml": 'name: notes\nversion: 1.0.0\nhexagon: "0.2"\n',
   "weave.yaml": "openapi: openapi.yaml\nresources:\n  /notes: {}\n",
   "openapi.yaml": NOTES_CONTRACT,
 };
