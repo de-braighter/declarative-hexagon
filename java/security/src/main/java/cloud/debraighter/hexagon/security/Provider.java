@@ -5,6 +5,7 @@ import java.net.URISyntaxException;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 
 /**
  * Where persons sign in, and how this application is known there. All of it belongs to the place where
@@ -15,8 +16,9 @@ import java.util.Map;
  * @param secret what proves that a request comes from this application
  * @param roles the claim of the ID token that holds the roles, for example {@code realm_access.roles}
  * @param address where people reach this application, for example {@code https://expenses.example}
+ * @param programs the roles of each program that may act in its own name, by its name at the provider
  */
-public record Provider(URI issuer, String client, String secret, String roles, URI address) {
+public record Provider(URI issuer, String client, String secret, String roles, URI address, Map<String, Set<String>> programs) {
   private static final String ISSUER = "SIGN_IN_ISSUER";
   private static final String ADDRESS = "SIGN_IN_ADDRESS";
 
@@ -26,6 +28,12 @@ public record Provider(URI issuer, String client, String secret, String roles, U
     if (!address.toString().equals(address.getScheme() + "://" + address.getAuthority()) || address.getUserInfo() != null) {
       throw new IllegalArgumentException(ADDRESS + " must be an address without a path, such as https://expenses.example");
     }
+    programs = Map.copyOf(programs);
+  }
+
+  /** A provider at which persons alone sign in. */
+  public Provider(URI issuer, String client, String secret, String roles, URI address) {
+    this(issuer, client, secret, roles, address, Map.of());
   }
 
   /** Null if the environment names no provider. An incomplete one is a mistake. */
@@ -37,7 +45,8 @@ public record Provider(URI issuer, String client, String secret, String roles, U
     }
     if (!missing.isEmpty()) throw new IllegalArgumentException("The sign-in needs " + String.join(", ", missing));
     return new Provider(uri(ISSUER, environment.get(ISSUER)), environment.get("SIGN_IN_CLIENT"),
-        environment.get("SIGN_IN_SECRET"), environment.get("SIGN_IN_ROLES"), uri(ADDRESS, environment.get(ADDRESS)));
+        environment.get("SIGN_IN_SECRET"), environment.get("SIGN_IN_ROLES"), uri(ADDRESS, environment.get(ADDRESS)),
+        Programs.of(environment.getOrDefault(Programs.VARIABLE, "")));
   }
 
   /** The words of java.net.URI's refusal name an index that the Node.js build would have to count alike. */

@@ -216,6 +216,182 @@
       }
     },
     {
+      "name": "the sign-in may admit programs with their roles",
+      "input": {
+        "environment": {
+          "SIGN_IN_ISSUER": "https://id.example",
+          "SIGN_IN_CLIENT": "shop",
+          "SIGN_IN_SECRET": "s",
+          "SIGN_IN_ROLES": "roles",
+          "SIGN_IN_ADDRESS": "https://shop.example",
+          "DATABASE_URL": "jdbc:postgresql://db.example/shop",
+          "SIGN_IN_PROGRAMS": " approval-robot = LEAD ;\n importer=STAFF,Team Lead"
+        }
+      },
+      "answer": {
+        "settings": {
+          "port": 8080,
+          "listen": "local",
+          "stopSeconds": 20,
+          "start": {
+            "SIGN_IN_ISSUER": "https://id.example",
+            "SIGN_IN_CLIENT": "shop",
+            "SIGN_IN_SECRET": "s",
+            "SIGN_IN_ROLES": "roles",
+            "SIGN_IN_ADDRESS": "https://shop.example",
+            "DATABASE_URL": "jdbc:postgresql://db.example/shop",
+            "SIGN_IN_PROGRAMS": " approval-robot = LEAD ;\n importer=STAFF,Team Lead"
+          },
+          "publicAddress": "https://shop.example"
+        }
+      }
+    },
+    {
+      "name": "nothing written admits no program",
+      "input": {
+        "environment": {
+          "SIGN_IN_ISSUER": "https://id.example",
+          "SIGN_IN_CLIENT": "shop",
+          "SIGN_IN_SECRET": "s",
+          "SIGN_IN_ROLES": "roles",
+          "SIGN_IN_ADDRESS": "https://shop.example",
+          "DATABASE_URL": "jdbc:postgresql://db.example/shop",
+          "SIGN_IN_PROGRAMS": " "
+        }
+      },
+      "answer": {
+        "settings": {
+          "port": 8080,
+          "listen": "local",
+          "stopSeconds": 20,
+          "start": {
+            "SIGN_IN_ISSUER": "https://id.example",
+            "SIGN_IN_CLIENT": "shop",
+            "SIGN_IN_SECRET": "s",
+            "SIGN_IN_ROLES": "roles",
+            "SIGN_IN_ADDRESS": "https://shop.example",
+            "DATABASE_URL": "jdbc:postgresql://db.example/shop",
+            "SIGN_IN_PROGRAMS": " "
+          },
+          "publicAddress": "https://shop.example"
+        }
+      }
+    },
+    {
+      "name": "a program without a role is refused",
+      "input": {
+        "environment": {
+          "SIGN_IN_ISSUER": "https://id.example",
+          "SIGN_IN_CLIENT": "shop",
+          "SIGN_IN_SECRET": "s",
+          "SIGN_IN_ROLES": "roles",
+          "SIGN_IN_ADDRESS": "https://shop.example",
+          "DATABASE_URL": "jdbc:postgresql://db.example/shop",
+          "SIGN_IN_PROGRAMS": "approval-robot"
+        }
+      },
+      "answer": {
+        "problems": [
+          "SIGN_IN_PROGRAMS must name each program once, with its roles, such as approval-robot=LEAD;importer=STAFF,LEAD"
+        ]
+      }
+    },
+    {
+      "name": "a program with an empty role is refused",
+      "input": {
+        "environment": {
+          "SIGN_IN_ISSUER": "https://id.example",
+          "SIGN_IN_CLIENT": "shop",
+          "SIGN_IN_SECRET": "s",
+          "SIGN_IN_ROLES": "roles",
+          "SIGN_IN_ADDRESS": "https://shop.example",
+          "DATABASE_URL": "jdbc:postgresql://db.example/shop",
+          "SIGN_IN_PROGRAMS": "approval-robot=LEAD,"
+        }
+      },
+      "answer": {
+        "problems": [
+          "SIGN_IN_PROGRAMS must name each program once, with its roles, such as approval-robot=LEAD;importer=STAFF,LEAD"
+        ]
+      }
+    },
+    {
+      "name": "a role without a program is refused",
+      "input": {
+        "environment": {
+          "SIGN_IN_ISSUER": "https://id.example",
+          "SIGN_IN_CLIENT": "shop",
+          "SIGN_IN_SECRET": "s",
+          "SIGN_IN_ROLES": "roles",
+          "SIGN_IN_ADDRESS": "https://shop.example",
+          "DATABASE_URL": "jdbc:postgresql://db.example/shop",
+          "SIGN_IN_PROGRAMS": "=LEAD"
+        }
+      },
+      "answer": {
+        "problems": [
+          "SIGN_IN_PROGRAMS must name each program once, with its roles, such as approval-robot=LEAD;importer=STAFF,LEAD"
+        ]
+      }
+    },
+    {
+      "name": "a program named twice is refused",
+      "input": {
+        "environment": {
+          "SIGN_IN_ISSUER": "https://id.example",
+          "SIGN_IN_CLIENT": "shop",
+          "SIGN_IN_SECRET": "s",
+          "SIGN_IN_ROLES": "roles",
+          "SIGN_IN_ADDRESS": "https://shop.example",
+          "DATABASE_URL": "jdbc:postgresql://db.example/shop",
+          "SIGN_IN_PROGRAMS": "robot=LEAD;robot=STAFF"
+        }
+      },
+      "answer": {
+        "problems": [
+          "SIGN_IN_PROGRAMS must name each program once, with its roles, such as approval-robot=LEAD;importer=STAFF,LEAD"
+        ]
+      }
+    },
+    {
+      "name": "a list of programs with an empty end is refused",
+      "input": {
+        "environment": {
+          "SIGN_IN_ISSUER": "https://id.example",
+          "SIGN_IN_CLIENT": "shop",
+          "SIGN_IN_SECRET": "s",
+          "SIGN_IN_ROLES": "roles",
+          "SIGN_IN_ADDRESS": "https://shop.example",
+          "DATABASE_URL": "jdbc:postgresql://db.example/shop",
+          "SIGN_IN_PROGRAMS": "robot=LEAD;"
+        }
+      },
+      "answer": {
+        "problems": [
+          "SIGN_IN_PROGRAMS must name each program once, with its roles, such as approval-robot=LEAD;importer=STAFF,LEAD"
+        ]
+      }
+    },
+    {
+      "name": "two signs of equality are refused",
+      "input": {
+        "environment": {
+          "SIGN_IN_ISSUER": "https://id.example",
+          "SIGN_IN_CLIENT": "shop",
+          "SIGN_IN_SECRET": "s",
+          "SIGN_IN_ROLES": "roles",
+          "SIGN_IN_ADDRESS": "https://shop.example",
+          "DATABASE_URL": "jdbc:postgresql://db.example/shop",
+          "SIGN_IN_PROGRAMS": "robot=LEAD=STAFF"
+        }
+      },
+      "answer": {
+        "problems": [
+          "SIGN_IN_PROGRAMS must name each program once, with its roles, such as approval-robot=LEAD;importer=STAFF,LEAD"
+        ]
+      }
+    },
+    {
       "name": "two different addresses are refused",
       "input": {
         "environment": {

@@ -96,6 +96,10 @@ jobs:
         working-directory: node
       - name: Stage every package
         run: |
+          if [ -z "$NODE_AUTH_TOKEN" ]; then
+            echo "::error::The secret NPM_TOKEN is missing. Set it, then run this failed job again. See docs/releasing.md"
+            exit 1
+          fi
           for package in "$RUNNER_TEMP"/packages/*/; do
             (cd "$package" && npm stage publish --access public)
           done

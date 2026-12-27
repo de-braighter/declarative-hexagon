@@ -133,7 +133,7 @@ public final class OpenIdSignIn implements SignIn {
       keysAreKnown = true;
       return read;
     }).build();
-    tokens = new AccessTokens(metadata.issuer(), SIGNATURES, keys, () -> keysAreKnown, clock);
+    tokens = new AccessTokens(metadata.issuer(), SIGNATURES, keys, () -> keysAreKnown, clock, provider.programs().keySet());
     ClientID client = new ClientID(provider.client());
     validator = new IDTokenValidator(new Issuer(metadata.issuer()), client, new StrongKeys(offered, keys), null);
     List<String> methods = metadata.methods();
@@ -161,19 +161,20 @@ public final class OpenIdSignIn implements SignIn {
   }
 
   /**
-   * The person of the session, or whoever the access token says that a program brings: a person, or the program itself.
+   * The person of the session, or whoever acts by the access token that a program brings: a person, or the program itself
+   * where it is admitted.
    * The token has to be made for the address of the application, so one for the door of agents does not count here.
    */
   @Override
   public Person person(Request request) {
-    if (request.bringsToken()) return known(tokens.claims(request.headers().get("authorization"), provider.address().toString(), true));
+    if (request.bringsToken()) return bearer(request, provider.address().toString());
     return sessions.find(request.cookie(sessionCookie));
   }
 
   /** The token has to be made for the address that the request goes to, so it counts nowhere else. */
   @Override
   public Person agent(Request request) {
-    return known(tokens.claims(request.headers().get("authorization"), provider.address() + request.path(), false));
+    return bearer(request, provider.address() + request.path());
   }
 
   @Override
@@ -286,6 +287,17 @@ public final class OpenIdSignIn implements SignIn {
 
   private Known known(Map<String, Object> claims) {
     return new Known(String.valueOf(claims.get("sub")), name(claims), roles(claims));
+  }
+
+  /** Who brings the token that the provider has made for this address: a person, or an admitted program in its own name. */
+  private Known bearer(Request request, String audience) {
+    var bearer = tokens.bearer(request.headers().get("authorization"), audience);
+    return bearer.program() == null ? known(bearer.claims()) : program(bearer.program());
+  }
+
+  /** A program has the roles that whoever runs the application gave it, whatever its token says. */
+  private Known program(String name) {
+    return new Known("program:" + name, name, provider.programs().get(name));
   }
 
   private static String name(Map<String, Object> claims) {

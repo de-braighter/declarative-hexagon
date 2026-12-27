@@ -1393,248 +1393,6 @@
       }
     },
     {
-      "name": "id-token-header-enc",
-      "idToken": {
-        "header": {
-          "enc": "A128GCM"
-        }
-      }
-    },
-    {
-      "name": "id-token-header-enc-null",
-      "idToken": {
-        "header": {
-          "enc": "{null}"
-        }
-      }
-    },
-    {
-      "name": "id-token-header-jwk",
-      "idToken": {
-        "header": {
-          "jwk": {}
-        }
-      }
-    },
-    {
-      "name": "id-token-header-x5c",
-      "idToken": {
-        "header": {
-          "x5c": [
-            5
-          ]
-        }
-      }
-    },
-    {
-      "name": "id-token-header-jku",
-      "idToken": {
-        "header": {
-          "jku": "http://a b"
-        }
-      }
-    },
-    {
-      "name": "id-token-header-x5u",
-      "idToken": {
-        "header": {
-          "x5u": "https://example.org/x"
-        }
-      }
-    },
-    {
-      "name": "id-token-header-crit-empty",
-      "idToken": {
-        "header": {
-          "crit": []
-        }
-      }
-    },
-    {
-      "name": "id-token-header-crit-null",
-      "idToken": {
-        "header": {
-          "crit": "{null}"
-        }
-      }
-    },
-    {
-      "name": "id-token-header-b64-true",
-      "idToken": {
-        "header": {
-          "b64": true
-        }
-      }
-    },
-    {
-      "name": "id-token-spelling-standard",
-      "idToken": {
-        "spelling": "standard",
-        "claims": {
-          "x": "???>>>"
-        }
-      }
-    },
-    {
-      "name": "id-token-spelling-signature-standard",
-      "idToken": {
-        "spelling": "signature-standard",
-        "claims": {
-          "x": "???>>>"
-        }
-      }
-    },
-    {
-      "name": "id-token-spelling-stray",
-      "idToken": {
-        "spelling": "stray",
-        "claims": {
-          "x": "???>>>"
-        }
-      }
-    },
-    {
-      "name": "id-token-spelling-pairs",
-      "idToken": {
-        "spelling": "pairs",
-        "claims": {
-          "x": "???>>>"
-        }
-      }
-    },
-    {
-      "name": "id-token-audience-null-inside",
-      "idToken": {
-        "claims": {
-          "aud": [
-            "expenses",
-            "{null}"
-          ]
-        }
-      }
-    },
-    {
-      "name": "id-token-header-enc",
-      "idToken": {
-        "header": {
-          "enc": "A128GCM"
-        }
-      }
-    },
-    {
-      "name": "id-token-header-enc-null",
-      "idToken": {
-        "header": {
-          "enc": "{null}"
-        }
-      }
-    },
-    {
-      "name": "id-token-header-jwk",
-      "idToken": {
-        "header": {
-          "jwk": {}
-        }
-      }
-    },
-    {
-      "name": "id-token-header-x5c",
-      "idToken": {
-        "header": {
-          "x5c": [
-            5
-          ]
-        }
-      }
-    },
-    {
-      "name": "id-token-header-jku",
-      "idToken": {
-        "header": {
-          "jku": "http://a b"
-        }
-      }
-    },
-    {
-      "name": "id-token-header-x5u",
-      "idToken": {
-        "header": {
-          "x5u": "https://example.org/x"
-        }
-      }
-    },
-    {
-      "name": "id-token-header-crit-empty",
-      "idToken": {
-        "header": {
-          "crit": []
-        }
-      }
-    },
-    {
-      "name": "id-token-header-crit-null",
-      "idToken": {
-        "header": {
-          "crit": "{null}"
-        }
-      }
-    },
-    {
-      "name": "id-token-header-b64-true",
-      "idToken": {
-        "header": {
-          "b64": true
-        }
-      }
-    },
-    {
-      "name": "id-token-spelling-standard",
-      "idToken": {
-        "spelling": "standard",
-        "claims": {
-          "x": "???>>>"
-        }
-      }
-    },
-    {
-      "name": "id-token-spelling-signature-standard",
-      "idToken": {
-        "spelling": "signature-standard",
-        "claims": {
-          "x": "???>>>"
-        }
-      }
-    },
-    {
-      "name": "id-token-spelling-stray",
-      "idToken": {
-        "spelling": "stray",
-        "claims": {
-          "x": "???>>>"
-        }
-      }
-    },
-    {
-      "name": "id-token-spelling-pairs",
-      "idToken": {
-        "spelling": "pairs",
-        "claims": {
-          "x": "???>>>"
-        }
-      }
-    },
-    {
-      "name": "id-token-audience-null-inside",
-      "idToken": {
-        "claims": {
-          "aud": [
-            "expenses",
-            "{null}"
-          ]
-        }
-      }
-    },
-    {
       "name": "agent-works",
       "accessToken": {}
     },
@@ -2142,6 +1900,299 @@
       }
     },
     {
+      "name": "agent-program-admitted",
+      "accessToken": {
+        "claims": {
+          "sub": "a0b1",
+          "name": null,
+          "realm_access": null,
+          "azp": "approval-robot",
+          "preferred_username": "service-account-approval-robot"
+        }
+      }
+    },
+    {
+      "name": "agent-program-named-twice",
+      "accessToken": {
+        "claims": {
+          "sub": "a0b1",
+          "name": null,
+          "realm_access": null,
+          "azp": "approval-robot",
+          "preferred_username": "service-account-approval-robot",
+          "client_id": "approval-robot"
+        }
+      }
+    },
+    {
+      "name": "agent-program-named-null",
+      "accessToken": {
+        "claims": {
+          "sub": "a0b1",
+          "name": null,
+          "realm_access": null,
+          "azp": "approval-robot",
+          "preferred_username": "service-account-approval-robot",
+          "client_id": "{null}"
+        }
+      }
+    },
+    {
+      "name": "agent-program-as-auth0",
+      "accessToken": {
+        "claims": {
+          "sub": "approval-robot@clients",
+          "name": null,
+          "realm_access": null,
+          "azp": "approval-robot",
+          "preferred_username": null,
+          "gty": "client-credentials"
+        }
+      }
+    },
+    {
+      "name": "agent-program-as-entra",
+      "accessToken": {
+        "claims": {
+          "sub": "a0b1",
+          "name": null,
+          "realm_access": null,
+          "azp": null,
+          "preferred_username": null,
+          "oid": "a0b1",
+          "idtyp": "app",
+          "appid": "approval-robot"
+        }
+      }
+    },
+    {
+      "name": "agent-program-other-role-in-token",
+      "accessToken": {
+        "claims": {
+          "sub": "a0b1",
+          "name": null,
+          "realm_access": {
+            "roles": [
+              "LEAD"
+            ]
+          },
+          "azp": "importer",
+          "preferred_username": "service-account-importer"
+        }
+      }
+    },
+    {
+      "name": "agent-program-not-admitted",
+      "accessToken": {
+        "claims": {
+          "sub": "a0b1",
+          "name": null,
+          "realm_access": null,
+          "azp": "robot",
+          "preferred_username": "service-account-robot"
+        }
+      }
+    },
+    {
+      "name": "agent-program-other-case",
+      "accessToken": {
+        "claims": {
+          "sub": "a0b1",
+          "name": null,
+          "realm_access": null,
+          "azp": "Approval-Robot",
+          "preferred_username": "service-account-approval-robot"
+        }
+      }
+    },
+    {
+      "name": "agent-program-with-space",
+      "accessToken": {
+        "claims": {
+          "sub": "a0b1",
+          "name": null,
+          "realm_access": null,
+          "azp": "approval-robot ",
+          "preferred_username": "service-account-approval-robot "
+        }
+      }
+    },
+    {
+      "name": "agent-program-two-names",
+      "accessToken": {
+        "claims": {
+          "sub": "a0b1",
+          "name": null,
+          "realm_access": null,
+          "azp": "approval-robot",
+          "preferred_username": "service-account-approval-robot",
+          "client_id": "importer"
+        }
+      }
+    },
+    {
+      "name": "agent-program-no-name",
+      "accessToken": {
+        "claims": {
+          "sub": "a0b1",
+          "name": null,
+          "realm_access": null,
+          "azp": null,
+          "preferred_username": "service-account-approval-robot"
+        }
+      }
+    },
+    {
+      "name": "agent-program-name-list",
+      "accessToken": {
+        "claims": {
+          "sub": "a0b1",
+          "name": null,
+          "realm_access": null,
+          "azp": [
+            "approval-robot"
+          ],
+          "preferred_username": "service-account-approval-robot"
+        }
+      }
+    },
+    {
+      "name": "agent-program-name-number",
+      "accessToken": {
+        "claims": {
+          "sub": "a0b1",
+          "name": null,
+          "realm_access": null,
+          "azp": 5,
+          "preferred_username": "service-account-approval-robot",
+          "idtyp": "app"
+        }
+      }
+    },
+    {
+      "name": "agent-program-subject-is-name",
+      "accessToken": {
+        "claims": {
+          "sub": "approval-robot",
+          "name": null,
+          "realm_access": null,
+          "azp": "approval-robot",
+          "preferred_username": null
+        }
+      }
+    },
+    {
+      "name": "agent-program-account-of-another",
+      "accessToken": {
+        "claims": {
+          "sub": "a0b1",
+          "name": null,
+          "realm_access": {
+            "roles": [
+              "STAFF"
+            ]
+          },
+          "azp": "approval-robot",
+          "preferred_username": "service-account-sam"
+        }
+      }
+    },
+    {
+      "name": "agent-program-without-a-sign",
+      "accessToken": {
+        "claims": {
+          "sub": "a0b1",
+          "name": null,
+          "realm_access": {
+            "roles": [
+              "STAFF"
+            ]
+          },
+          "azp": "approval-robot",
+          "preferred_username": null
+        }
+      }
+    },
+    {
+      "name": "agent-program-subject-none",
+      "accessToken": {
+        "claims": {
+          "sub": null,
+          "name": null,
+          "realm_access": null,
+          "azp": "approval-robot",
+          "preferred_username": "service-account-approval-robot"
+        }
+      }
+    },
+    {
+      "name": "agent-program-subject-blank",
+      "accessToken": {
+        "claims": {
+          "sub": " ",
+          "name": null,
+          "realm_access": null,
+          "azp": "approval-robot",
+          "preferred_username": "service-account-approval-robot"
+        }
+      }
+    },
+    {
+      "name": "agent-program-audience-client",
+      "accessToken": {
+        "claims": {
+          "sub": "a0b1",
+          "name": null,
+          "realm_access": null,
+          "azp": "approval-robot",
+          "preferred_username": "service-account-approval-robot",
+          "aud": "expenses"
+        }
+      }
+    },
+    {
+      "name": "agent-program-past",
+      "accessToken": {
+        "claims": {
+          "sub": "a0b1",
+          "name": null,
+          "realm_access": null,
+          "azp": "approval-robot",
+          "preferred_username": "service-account-approval-robot",
+          "exp": "{now-90}"
+        }
+      }
+    },
+    {
+      "name": "agent-program-id-token",
+      "accessToken": {
+        "claims": {
+          "sub": "a0b1",
+          "name": null,
+          "realm_access": null,
+          "azp": "approval-robot",
+          "preferred_username": "service-account-approval-robot",
+          "nonce": "x"
+        }
+      }
+    },
+    {
+      "name": "agent-program-a-person",
+      "accessToken": {
+        "claims": {
+          "sub": "a0b1",
+          "name": "Sam Staff",
+          "realm_access": {
+            "roles": [
+              "STAFF"
+            ]
+          },
+          "azp": "approval-robot",
+          "preferred_username": "sam"
+        }
+      }
+    },
+    {
       "name": "agent-key-unknown",
       "accessToken": {
         "key": "unknown"
@@ -2533,9 +2584,23 @@
       "call": "GET /ui/person.json",
       "accessToken": {
         "claims": {
-          "sub": "robot",
+          "sub": "a0b1",
+          "azp": "approval-robot",
+          "name": null,
+          "realm_access": null,
+          "preferred_username": "service-account-approval-robot"
+        }
+      }
+    },
+    {
+      "name": "program-itself-not-admitted",
+      "call": "GET /ui/person.json",
+      "accessToken": {
+        "claims": {
+          "sub": "a0b1",
           "azp": "robot",
           "name": null,
+          "realm_access": null,
           "preferred_username": "service-account-robot"
         }
       }
@@ -2705,10 +2770,11 @@
       "call": "GET /expenses",
       "accessToken": {
         "claims": {
-          "sub": "robot",
-          "azp": "robot",
+          "sub": "a0b1",
+          "azp": "approval-robot",
           "name": null,
-          "preferred_username": "service-account-robot"
+          "realm_access": null,
+          "preferred_username": "service-account-approval-robot"
         }
       }
     },

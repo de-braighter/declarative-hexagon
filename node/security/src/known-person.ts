@@ -1,6 +1,7 @@
 import type { Person } from "@de-braighter/hexagon-flow";
 import { isJavaBlank, javaTextOf } from "./java-text.ts";
 import type { NimbusJson, NimbusObject } from "./nimbus-json.ts";
+import type { Programs } from "./programs.ts";
 
 const NAME_CLAIMS: readonly string[] = ["name", "preferred_username"];
 
@@ -9,6 +10,13 @@ export const knownPersonOf = (claims: NimbusObject, rolesClaim: string): Person 
   const roles = rolesOf(claims, rolesClaim);
   return { id: javaTextOf(claims.get("sub")), name: nameOf(claims), has: (role: string) => roles.has(role) };
 };
+
+/** A program has the roles that whoever runs the application gave it, whatever its token says. */
+export const knownProgramOf = (name: string, programs: Programs): Person => ({
+  id: `program:${name}`,
+  name,
+  has: (role: string) => programs.get(name)?.has(role) ?? false,
+});
 
 const isName = (value: NimbusJson | undefined): value is string =>
   typeof value === "string" && !isJavaBlank(value);

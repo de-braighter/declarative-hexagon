@@ -38,7 +38,8 @@ public record RunSettings(int port, Integer healthPort, String listen, String pu
   private static final String FILE_ENDING = "_FILE";
   private static final List<String> START_VARIABLES = List.of(DATABASE_URL, "DATABASE_USER", "DATABASE_PASSWORD",
       BROKER_URL, "BROKER_USER", "BROKER_PASSWORD",
-      "SIGN_IN_ISSUER", "SIGN_IN_CLIENT", "SIGN_IN_SECRET", "SIGN_IN_ROLES", SIGN_IN_ADDRESS);
+      "SIGN_IN_ISSUER", "SIGN_IN_CLIENT", "SIGN_IN_SECRET", "SIGN_IN_ROLES", SIGN_IN_ADDRESS,
+      "SIGN_IN_PROGRAMS");
   private static final int DEFAULT_PORT = 8080;
   private static final int HIGHEST_PORT = 65_535;
   private static final int DEFAULT_STOP_SECONDS = 20;

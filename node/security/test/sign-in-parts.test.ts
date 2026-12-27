@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
-import { knownPersonOf } from "../src/known-person.ts";
+import { knownPersonOf, knownProgramOf } from "../src/known-person.ts";
 import { type NimbusObject, nimbusObjectOf } from "../src/nimbus-json.ts";
 import { providerOf } from "../src/provider.ts";
 import { UnreadableWayBack, wayBackOf } from "../src/way-back.ts";
@@ -14,10 +14,26 @@ const SETTINGS = {
   SIGN_IN_ADDRESS: "https://expenses.example",
 };
 
+describe("knownProgramOf", () => {
+  it("names the program, tells it from a person of the same name, and gives it the roles of the environment", () => {
+    const robot = knownProgramOf("robot", new Map([["robot", new Set(["LEAD"])]]));
+    assert.equal(robot.name, "robot");
+    assert.equal(robot.id, "program:robot");
+    assert.deepEqual([robot.has("LEAD"), robot.has("STAFF")], [true, false]);
+  });
+});
+
 describe("providerOf", () => {
   it("reads a provider where the environment names one, as Java's Provider", () => {
     assert.equal(providerOf({}), undefined);
     assert.equal(providerOf(SETTINGS)?.address, "https://expenses.example");
+    assert.deepEqual(
+      providerOf({ ...SETTINGS, SIGN_IN_PROGRAMS: " robot = LEAD ; importer=STAFF,Team Lead\n" })?.programs,
+      new Map([
+        ["robot", new Set(["LEAD"])],
+        ["importer", new Set(["STAFF", "Team Lead"])],
+      ]),
+    );
     assert.throws(() => providerOf({ SIGN_IN_CLIENT: "expenses" }), /needs SIGN_IN_ISSUER, SIGN_IN_SECRET/);
     assert.throws(
       () => providerOf({ ...SETTINGS, SIGN_IN_ADDRESS: "https://expenses.example/ui" }),

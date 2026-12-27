@@ -35,6 +35,8 @@ import org.junit.jupiter.api.DynamicTest;
 final class SignInCases {
   static final Path ROOT = Path.of("../..").toAbsolutePath().normalize();
   private static final Path CASES = ROOT.resolve("conformance/sign-in");
+  /** The programs that the application of every case admits, so each case shows who is taken for one of them. */
+  static final String PROGRAMS = "approval-robot=LEAD;importer=STAFF";
   static final Path EXPENSES = ROOT.resolve("example/expenses/weave.yaml");
   private static final ObjectMapper JSON = new ObjectMapper().enable(SerializationFeature.INDENT_OUTPUT);
   private static final HttpClient BROWSER = HttpClient.newBuilder().proxy(HttpClient.Builder.NO_PROXY).build();

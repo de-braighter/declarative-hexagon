@@ -11,7 +11,7 @@ Register the application at the provider as a confidential client for the author
 | Way back after the sign-in | `https://expenses.example/sign-in/callback` |
 | Way back after signing out | `https://expenses.example/ui/` |
 
-Then start it with these values in the environment. They belong to the place where the application runs, so none of them stands in its files. One that is missing stops the start.
+Then start it with these values in the environment. They belong to the place where the application runs, so none of them stands in its files. One that is missing stops the start, except the last, which nobody has to set.
 
 | Variable | Meaning |
 | :--- | :--- |
@@ -19,6 +19,7 @@ Then start it with these values in the environment. They belong to the place whe
 | `SIGN_IN_CLIENT`, `SIGN_IN_SECRET` | The name of the application at the provider, and what proves it |
 | `SIGN_IN_ROLES` | The claim of the ID token that holds the roles, such as `roles` or `realm_access.roles` |
 | `SIGN_IN_ADDRESS` | Where people reach the application, without a path: `https://expenses.example` |
+| `SIGN_IN_PROGRAMS` | The programs that may act [in their own name](agents.md#in-its-own-name), at the resources and at `/mcp`, each with its roles: `approval-robot=LEAD`. Without it, none may |
 
 ```sh
 Start example/expenses/weave.yaml
@@ -50,11 +51,11 @@ A program calls the application without a page and without a session. It brings 
 curl https://expenses.example/expenses --header "Authorization: Bearer $TOKEN"
 ```
 
-- **For a person or as itself.** A token that a person has allowed acts for this person. One that a program got for itself, with the grant *client credentials*, acts as the program: its `sub` is who it is, so a rule that asks for two different persons takes it for one of them.
+- **For a person or as itself.** A token that a person has allowed acts for this person. One that a program got for itself, with the grant *client credentials*, counts only where `SIGN_IN_PROGRAMS` [admits the program](agents.md#in-its-own-name).
 - **The token is for this application.** Its audience must be the address in `SIGN_IN_ADDRESS`, such as `https://expenses.example`, without a slash at the end. In Keycloak, that is a mapper of type *Audience* with this address as *Included Custom Audience* and *Add to access token*.
-- **The roles** come from the claim in `SIGN_IN_ROLES`, so it has to be in the access token too. Without a role, a program may do what everybody may who is signed in. So let the provider make tokens for this address only for the programs that you mean.
+- **The roles** of a person come from the claim in `SIGN_IN_ROLES`, so it has to be in the access token too. Those of an admitted program stand in `SIGN_IN_PROGRAMS`, and its token cannot change them.
 - **The token counts before a session.** A wrong one answers 401 with `WWW-Authenticate: Bearer`, also where a session would have been enough, and 503 says that the keys of the provider cannot be read.
-- **The door of agents stays apart.** A token for the application does not count at `/mcp`, and one for `/mcp` counts nowhere else. A program cannot act as itself there, see [agents](agents.md#in-the-name-of-a-person).
+- **The door of agents stays apart.** A token for the application does not count at `/mcp`, and one for `/mcp` counts nowhere else. See [agents](agents.md#in-the-name-of-a-person).
 
 With the invented persons of a start, `Bearer`, the key, a dot and the name of a person take the place of the token.
 

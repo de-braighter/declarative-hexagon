@@ -70,6 +70,7 @@ Only variables of the environment. The command takes no argument but the folder.
 | `DATABASE_URL`, `DATABASE_USER`, `DATABASE_PASSWORD` | The [database](store.md) | the data lives in memory; needed with `LISTEN=all` |
 | `BROKER_URL`, `BROKER_USER`, `BROKER_PASSWORD` | The [broker](#messages-between-applications) | messages stay in the application |
 | `SIGN_IN_ISSUER`, `SIGN_IN_CLIENT`, `SIGN_IN_SECRET`, `SIGN_IN_ROLES` | The provider of the [sign-in](sign-in.md) | nobody can sign in |
+| `SIGN_IN_PROGRAMS` | The programs that may act [in their own name](agents.md#in-its-own-name), with their roles | no program may |
 | `STOP_SECONDS` | How long calls and messages under way may take when it stops | 20 |
 | `LOG_FORMAT` | `text`, or `json` for one object in each line | `text`; `json` in the image |
 

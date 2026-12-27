@@ -40,6 +40,7 @@ class SignInCasesNodeTest {
         "SIGN_IN_SECRET", SignInProvider.SECRET,
         "SIGN_IN_ROLES", "realm_access.roles",
         "SIGN_IN_ADDRESS", address.toString(),
+        "SIGN_IN_PROGRAMS", SignInCases.PROGRAMS,
         "DATABASE_URL", "memory",
         "HEXAGON_WITNESS", "http://127.0.0.1:" + witness.getAddress().getPort() + "/seen");
     NodeProcess node;
