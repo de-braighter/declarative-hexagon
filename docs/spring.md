@@ -84,7 +84,7 @@ class LoanRules implements Aspect {
 }
 ```
 
-It adds hooks and parts, and it replaces a default when it uses the same name, such as `sql`. A bean of type `Broker` connects the messages to a real broker. A bean of type `WovenResources` is there to call the use cases from your own code. Such a call passes no check of roles.
+It adds hooks and parts, and it replaces a default when it uses the same name, such as `sql`. A bean of type `Broker` connects the messages to a real broker. A bean of type `WovenResources` is there to call the use cases from your own code. Such a call passes no check of roles. The property `hexagon.max-request-bytes` says how large a request may be, 1 MiB where nothing is set.
 
 ### Who may do what
 

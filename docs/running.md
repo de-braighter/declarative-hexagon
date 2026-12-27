@@ -71,6 +71,7 @@ Only variables of the environment. The command takes no argument but the folder.
 | `BROKER_URL`, `BROKER_USER`, `BROKER_PASSWORD` | The [broker](#messages-between-applications) | messages stay in the application |
 | `SIGN_IN_ISSUER`, `SIGN_IN_CLIENT`, `SIGN_IN_SECRET`, `SIGN_IN_ROLES` | The provider of the [sign-in](sign-in.md) | nobody can sign in |
 | `SIGN_IN_PROGRAMS` | The programs that may act [in their own name](agents.md#in-its-own-name), with their roles | no program may |
+| `MAX_REQUEST_BYTES` | How many bytes the body of a request may hold, up to 268435456, which is 256 MiB | 1048576, which is 1 MiB |
 | `STOP_SECONDS` | How long calls and messages under way may take when it stops | 20 |
 | `LOG_FORMAT` | `text`, or `json` for one object in each line | `text`; `json` in the image |
 
@@ -79,6 +80,8 @@ Only variables of the environment. The command takes no argument but the folder.
 - The weave file may choose with [`set`](../README.md#applications-as-parts) that a part keeps its data in memory. That holds beside a `DATABASE_URL`, which then keeps the data of the other parts only.
 - A secret may lie in a file. `DATABASE_PASSWORD_FILE`, `BROKER_PASSWORD_FILE` and `SIGN_IN_SECRET_FILE` name it.
 - A variable that begins with `DATABASE_`, `BROKER_` or `SIGN_IN_` and is none of these is reported and not read. It is probably misspelled.
+
+- A request larger than `MAX_REQUEST_BYTES` gets 413, also at `/mcp`. A request lies in memory as a whole, and several times while it is worked on, so the memory of the machine sets the limit. Whatever stands before the application has a limit of its own, and so has a broker for a message, which NATS sets to 1 MiB.
 
 The application speaks http. The environment brings https, passes on the header `Host`, and limits the time and the number of connections.
 
@@ -125,7 +128,7 @@ The environment cannot see whether a new version changes the data. So it stops t
 
 ## Messages between applications
 
-Two applications that run apart talk through a broker, which `BROKER_URL` names. It is [NATS](https://nats.io) with JetStream, so that messages are kept: `nats://broker.example:4222`, or `tls://` where the connection is encrypted. Several servers of one cluster stand there with commas between them. Nothing changes in the files of an application: `receive` and `send` say what its messages do, wherever they come from.
+Two applications that run apart talk through a broker, which `BROKER_URL` names. It is [NATS](https://nats.io) with JetStream, so that messages are kept: `nats://broker.example:4222`, or `tls://` where the connection is encrypted. Several servers of one cluster stand there with commas between them. A certificate of an authority of your own has to be [trusted](#a-broker-with-a-certificate-of-your-own). Nothing changes in the files of an application: `receive` and `send` say what its messages do, wherever they come from.
 
 An application may rely on this:
 
@@ -158,6 +161,17 @@ It reads the files of both and compares every message that one sends and the oth
 The address of a channel becomes a subject of NATS, so it consists of words with dots between them, without spaces, `*` and `>`. A message that a weave file [hides](../README.md) stays in the process and needs no stream.
 
 `BROKER_URL` needs a `DATABASE_URL` that keeps the data. The commands `hexagon-start` and `Start` do not read it: they are for trying one application.
+
+### A broker with a certificate of your own
+
+With `tls://`, an application accepts a broker only if a known authority has issued its certificate for the name in `BROKER_URL`. Nothing switches that off. The runtime of each build is told about an authority of your own:
+
+| Build | Variable |
+| :--- | :--- |
+| Node.js | `NODE_EXTRA_CA_CERTS=/secrets/authority.pem`, beside the authorities that Node.js knows |
+| Java | `JAVA_TOOL_OPTIONS=-Djavax.net.ssl.trustStore=/secrets/authority.p12 -Djavax.net.ssl.trustStorePassword=…`, in place of those that Java knows |
+
+A provider of a sign-in is trusted in the same way, so the store for Java then needs the authority of that one too. A broker that is not trusted, or that refuses the password, ends the start with 1, and the log names the reason.
 
 ## In Kubernetes
 

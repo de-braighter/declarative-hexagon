@@ -190,6 +190,23 @@ class RunTest {
   }
 
   @Test
+  void takesARequestOfTheSizeThatTheEnvironmentSays() throws Exception {
+    // More than Jackson reads as one text by default.
+    String largest = "{\"text\":\"" + "x".repeat(25_000_000) + "\"}";
+    environment.put("MAX_REQUEST_BYTES", String.valueOf(largest.length()));
+    URI notes = start().resolve("/notes");
+    HttpResponse<String> created = create(notes, largest);
+    assertEquals(201, created.statusCode(), () -> created.body() + log);
+    assertTrue(created.body().length() > largest.length());
+    assertEquals(413, create(notes, largest + " ").statusCode());
+  }
+
+  private HttpResponse<String> create(URI notes, String body) throws IOException, InterruptedException {
+    return client.send(HttpRequest.newBuilder(notes).header("Content-Type", "application/json")
+        .POST(HttpRequest.BodyPublishers.ofString(body)).build(), HttpResponse.BodyHandlers.ofString());
+  }
+
+  @Test
   void drawsThePageOfThePackage() throws Exception {
     write("page/index.html", "<!doctype html><title>Mine</title>");
     URI address = start();

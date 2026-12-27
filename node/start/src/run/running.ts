@@ -129,6 +129,7 @@ const startedHexagonOf = (
     mcp: found.manifest.agents,
     says: log.info,
     ...(broker === undefined ? {} : { broker }),
+    ...(settings.maxRequestBytes === undefined ? {} : { maxRequestBytes: settings.maxRequestBytes }),
     ...(found.page === undefined ? {} : { page: found.page }),
     ...(settings.publicAddress === undefined ? {} : { publicAddress: settings.publicAddress }),
   });

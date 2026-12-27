@@ -1,5 +1,6 @@
 package cloud.debraighter.hexagon.nats;
 
+import cloud.debraighter.hexagon.LongTexts;
 import cloud.debraighter.hexagon.messages.Delivery;
 import cloud.debraighter.hexagon.messages.Outcome;
 import cloud.debraighter.hexagon.messages.Subscription;
@@ -35,7 +36,7 @@ final class NatsReceiver {
   private static final Duration ANSWER = Duration.ofSeconds(5);
   /** The header with the id of a message. NATS names it, and knows a message that comes twice by it. */
   private static final String ID = "Nats-Msg-Id";
-  private static final ObjectMapper JSON = new ObjectMapper()
+  private static final ObjectMapper JSON = new ObjectMapper(LongTexts.factory())
       .enable(DeserializationFeature.USE_BIG_DECIMAL_FOR_FLOATS, DeserializationFeature.FAIL_ON_TRAILING_TOKENS);
 
   private final Connection connection;

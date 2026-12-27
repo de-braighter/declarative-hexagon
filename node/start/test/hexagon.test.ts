@@ -38,6 +38,14 @@ describe("hexagonOf", () => {
     }
   });
 
+  it("takes as many bytes in a request as its host says", async () => {
+    const body = '{"name":"Lamp"}';
+    const hexagon = await hexagonOf({ weave: CATALOG, maxRequestBytes: body.length });
+    assert.equal((await hexagon.endpoint(requestOf("POST", "/products", body))).status, 201);
+    assert.equal((await hexagon.endpoint(requestOf("POST", "/products", `${body} `))).status, 413);
+    await hexagon.close();
+  });
+
   it("tells where the data lives, as the command does", async () => {
     const lines: string[] = [];
     const hexagon = await hexagonOf({ weave: CATALOG, says: (line) => lines.push(line) });

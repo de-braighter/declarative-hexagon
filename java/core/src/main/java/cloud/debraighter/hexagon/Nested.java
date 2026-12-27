@@ -12,7 +12,7 @@ import java.util.Set;
 
 /** The lists and objects inside an item. */
 public final class Nested {
-  private static final ObjectMapper JSON = JsonMapper.builder().enable(DeserializationFeature.USE_BIG_DECIMAL_FOR_FLOATS)
+  private static final ObjectMapper JSON = JsonMapper.builder(LongTexts.factory()).enable(DeserializationFeature.USE_BIG_DECIMAL_FOR_FLOATS)
       .enable(DeserializationFeature.FAIL_ON_TRAILING_TOKENS).enable(StreamWriteFeature.WRITE_BIGDECIMAL_AS_PLAIN).build();
 
   private Nested() {}

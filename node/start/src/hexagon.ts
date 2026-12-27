@@ -41,6 +41,8 @@ export interface HexagonOptions {
   readonly page?: string;
   /** Where people reach the application, such as https://shop.example, where no sign-in names it already. */
   readonly publicAddress?: string;
+  /** How many bytes a request may hold, 1 MiB where nothing is said. A server of the own has to read as many. */
+  readonly maxRequestBytes?: number;
   /** Whether agents may use the application at /mcp. */
   readonly mcp?: boolean;
   /** Hears what is worth knowing about the start, such as where the data lives. */
@@ -132,12 +134,13 @@ export const hexagonOf = async (options: HexagonOptions): Promise<Hexagon> => {
   );
   const address = signIn?.address ?? options.publicAddress;
   const authority = address === undefined ? undefined : authorityOf(address);
-  const endpoint = endpointOf(application.gate, application);
+  const { maxRequestBytes } = options;
+  const endpoint = endpointOf(application.gate, { ...application, maxRequestBytes });
   return {
     endpoint,
     ...(signIn === undefined ? {} : { signIn }),
     ...(persons === undefined ? {} : { persons }),
-    listen: (port, host) => startHttpServer(endpoint, port, authority, host),
+    listen: (port, host) => startHttpServer(endpoint, port, { publicHost: authority, host, maxRequestBytes }),
     isCurrent: () => application.isCurrent(),
     stopReceiving: () => application.stopReceiving(),
     close: () => application.close(),

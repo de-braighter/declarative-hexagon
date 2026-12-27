@@ -10,7 +10,7 @@ import {
   tagsOf,
   tagTextOf,
 } from "@de-braighter/hexagon-flow";
-import { checkBody, objectOfBody } from "./body.ts";
+import { checkBody, DEFAULT_MAX_REQUEST_BYTES, objectOfBody } from "./body.ts";
 import type { Calls, Door } from "./door.ts";
 import { answerThroughDoor, doorsByPathOf } from "./door-answer.ts";
 import { callsOf } from "./door-calls.ts";
@@ -31,6 +31,7 @@ interface Outside {
   /** The other ways into the whole application, by the paths they stand at, and what they can do there. */
   readonly doorsByPath: ReadonlyMap<string, Door>;
   readonly calls: Calls;
+  readonly maxRequestBytes: number;
 }
 
 /** The type of a page that a sign-in answers, as Java's endpoint names it. */
@@ -44,6 +45,8 @@ export interface Beside {
   readonly filesByPath?: ReadonlyMap<string, ServedFile>;
   /** The other ways into the application, such as the one of agents; only the whole has some. */
   readonly doors?: readonly Door[];
+  /** How many bytes a request may hold, 1 MiB where nothing is said. */
+  readonly maxRequestBytes?: number | undefined;
 }
 
 /** The endpoint of the application behind the gate. Every answer says that its type is meant. */
@@ -52,6 +55,7 @@ export const endpointOf = (gate: Gate, beside: Beside = {}): Endpoint => {
     filesByPath: beside.filesByPath ?? new Map(),
     doorsByPath: doorsByPathOf(beside.doors ?? []),
     calls: callsOf(gate, beside.signIn),
+    maxRequestBytes: beside.maxRequestBytes ?? DEFAULT_MAX_REQUEST_BYTES,
   };
   return async (request) => {
     const answer = await answerOf(gate, outside, request, beside.signIn);
@@ -68,7 +72,7 @@ const answerOf = async (
   try {
     const door = outside.doorsByPath.get(request.path);
     if (door !== undefined) {
-      return await answerThroughDoor(door, outside.calls, request, signIn);
+      return await answerThroughDoor(door, outside.calls, request, signIn, outside.maxRequestBytes);
     }
     checkOrigin(request, signIn);
     if (signIn?.paths.has(request.path)) {
@@ -78,7 +82,7 @@ const answerOf = async (
     if (file !== undefined) {
       return file;
     }
-    return await dispatch(gate, request, signIn);
+    return await dispatch(gate, request, signIn, outside.maxRequestBytes);
   } catch (error) {
     if (error instanceof Problem) {
       return answerOfProblem(error, request);
@@ -96,7 +100,12 @@ const signInAnswerOf = async (signIn: SignIn, request: Request): Promise<Answer>
 };
 
 /** Turns the request into a call, sends it through the gate and answers with the result. */
-const dispatch = async (gate: Gate, request: Request, signIn: SignIn | undefined): Promise<Answer> => {
+const dispatch = async (
+  gate: Gate,
+  request: Request,
+  signIn: SignIn | undefined,
+  maxRequestBytes: number,
+): Promise<Answer> => {
   const { offers, id } = gate.offersAt(request.path);
   const offer = offers.find((one) => one.operation.method === request.method.toLowerCase());
   if (offer === undefined) {
@@ -109,7 +118,11 @@ const dispatch = async (gate: Gate, request: Request, signIn: SignIn | undefined
     );
   }
   const person = await signIn?.personOf(request);
-  const outcome = await gate.call(offer, inputOfRequest(offer.operation, request, id), person);
+  const outcome = await gate.call(
+    offer,
+    inputOfRequest(offer.operation, request, id, maxRequestBytes),
+    person,
+  );
   const body =
     outcome.answer === undefined ? {} : { contentType: ContentType.json, body: textOfJson(outcome.answer) };
   return { status: offer.operation.status, headers: headersOf(offer, outcome), ...body };
@@ -123,9 +136,14 @@ const headersOf = (offer: Offer, outcome: Outcome): Readonly<Record<string, stri
 });
 
 /** What a request over HTTP sends: its query for a list, else its body, and the header If-Match. */
-const inputOfRequest = (operation: Operation, request: Request, id: string | undefined): CallInput => ({
+const inputOfRequest = (
+  operation: Operation,
+  request: Request,
+  id: string | undefined,
+  maxRequestBytes: number,
+): CallInput => ({
   ...(id === undefined ? {} : { id }),
-  check: () => checkBody(request.body, request.headers.get(Header.contentType)),
+  check: () => checkBody(request.body, request.headers.get(Header.contentType), maxRequestBytes),
   isGiven: request.body.length > 0,
   read: () => (operation.name === Operations.list.name ? queryOf(request.query) : objectOfBody(request.body)),
   expectedTags: () => tagsOf(request.headers.get(Header.ifMatch)),

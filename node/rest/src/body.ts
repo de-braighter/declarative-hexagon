@@ -5,18 +5,18 @@ import { ContentType } from "./request.ts";
 /** The character set of every body that the contract takes. */
 const Charset = { utf8: "utf-8" } as const;
 
-/** More than an item of simple values ever needs. */
-export const MAX_BODY = 1 << 20;
+/** How many bytes a request may hold unless the environment says otherwise: more than an item of simple values needs. */
+export const DEFAULT_MAX_REQUEST_BYTES = 1 << 20;
 
 /** The mark of the byte order that may open a text of UTF-8, which Jackson skips. */
 const BYTE_ORDER_MARK = "\uFEFF";
 
 /** @param body as far as a server reads it, so one byte too many is enough */
-export const checkBody = (body: Uint8Array, type: string | undefined): void => {
+export const checkBody = (body: Uint8Array, type: string | undefined, maxBytes: number): void => {
   if (body.length === 0) {
     return;
   }
-  if (body.length > MAX_BODY) {
+  if (body.length > maxBytes) {
     throw new Problem(HttpStatus.contentTooLarge, "The request body is too large");
   }
   if (type === undefined || type.split(";")[0]?.trim().toLowerCase() !== ContentType.json) {

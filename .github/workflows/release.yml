@@ -43,9 +43,10 @@ jobs:
           echo "full=$full" >> "$GITHUB_OUTPUT"
           echo "short=${full%.*}" >> "$GITHUB_OUTPUT"
 
-  images:
+  # Builds and tries each image on a machine of the kind that it is for, and uploads it without a tag.
+  machines:
     needs: version
-    runs-on: ubuntu-latest
+    runs-on: ${{ matrix.machine.runner }}
     timeout-minutes: 30
     permissions:
       contents: read
@@ -54,10 +55,13 @@ jobs:
       fail-fast: false
       matrix:
         build: [node, java]
+        machine:
+          - { kind: amd64, runner: ubuntu-latest }
+          - { kind: arm64, runner: ubuntu-24.04-arm }
     env:
+      BUILD: ${{ matrix.build }}
       IMAGE: ghcr.io/de-braighter/hexagon-${{ matrix.build }}
       FULL: ${{ needs.version.outputs.full }}
-      SHORT: ${{ needs.version.outputs.short }}
     steps:
       - uses: actions/checkout@v7
         with:
@@ -69,24 +73,65 @@ jobs:
           cache-dependency-path: node/package-lock.json
       - run: npm ci
         working-directory: node
+      # A builder of its own can upload an image without a tag. It is not the usual one, which finds the images here.
+      - run: docker buildx create --name release --driver docker-container
       - name: Build the image
         run: |
-          docker build --file "${{ matrix.build }}/Dockerfile" \
-            --label "org.opencontainers.image.source=https://github.com/${{ github.repository }}" \
+          cat > "$RUNNER_TEMP/build.sh" <<'SCRIPT'
+          docker buildx build --builder release --file "$BUILD/Dockerfile" \
+            --label "org.opencontainers.image.source=https://github.com/$GITHUB_REPOSITORY" \
             --label "org.opencontainers.image.revision=$(git rev-parse HEAD)" \
             --label "org.opencontainers.image.version=$FULL" \
             --label "org.opencontainers.image.licenses=Apache-2.0" \
-            --tag "$IMAGE:$FULL" --tag "$IMAGE:$SHORT" .
+            "$@" .
+          SCRIPT
+          bash -e "$RUNNER_TEMP/build.sh" --load --tag "$IMAGE:$FULL"
       - name: Run a package in the image
         run: env "HEXAGON_${BUILD^^}_IMAGE=$IMAGE:$FULL" node --test start/test/run/image.test.ts
         working-directory: node
-        env:
-          BUILD: ${{ matrix.build }}
-      - name: Publish the image
+      # The builder still holds every layer, so this uploads what was tried.
+      - name: Upload the image without a tag
         run: |
           echo "$TOKEN" | docker login ghcr.io --username "${{ github.actor }}" --password-stdin
-          docker push "$IMAGE:$FULL"
-          docker push "$IMAGE:$SHORT"
+          bash -e "$RUNNER_TEMP/build.sh" --metadata-file "$RUNNER_TEMP/image.json" \
+            --output "type=image,name=$IMAGE,push-by-digest=true,name-canonical=true,push=true"
+          mkdir "$RUNNER_TEMP/digests"
+          jq --raw-output '."containerimage.digest"' "$RUNNER_TEMP/image.json" > "$RUNNER_TEMP/digests/${{ matrix.machine.kind }}"
+        env:
+          TOKEN: ${{ secrets.GITHUB_TOKEN }}
+      - uses: actions/upload-artifact@v6
+        with:
+          name: digest-${{ matrix.build }}-${{ matrix.machine.kind }}
+          path: ${{ runner.temp }}/digests/*
+          if-no-files-found: error
+          retention-days: 1
+
+  # Gives the tags to the images of both kinds together, so no tag ever names half an image.
+  images:
+    needs: [version, machines]
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: read
+      packages: write
+    env:
+      FULL: ${{ needs.version.outputs.full }}
+      SHORT: ${{ needs.version.outputs.short }}
+    steps:
+      - uses: actions/download-artifact@v7
+        with:
+          pattern: digest-*
+          path: ${{ runner.temp }}/digests
+      - name: Publish the images
+        run: |
+          echo "$TOKEN" | docker login ghcr.io --username "${{ github.actor }}" --password-stdin
+          for build in node java; do
+            image="ghcr.io/de-braighter/hexagon-$build"
+            amd64=$(cat "$RUNNER_TEMP/digests/digest-$build-amd64/amd64")
+            arm64=$(cat "$RUNNER_TEMP/digests/digest-$build-arm64/arm64")
+            docker buildx imagetools create --tag "$image:$FULL" --tag "$image:$SHORT" "$image@$amd64" "$image@$arm64"
+            docker buildx imagetools inspect "$image:$FULL"
+          done
         env:
           TOKEN: ${{ secrets.GITHUB_TOKEN }}
 

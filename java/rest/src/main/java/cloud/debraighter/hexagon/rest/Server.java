@@ -21,6 +21,7 @@ public final class Server implements AutoCloseable {
 
   private final Weaver.Application application;
   private final RestEndpoint endpoint;
+  private final int maxRequestBytes;
   /** The host at which people reach the application, or null if only this machine does. */
   private final String host;
   private final HttpServer http;
@@ -46,8 +47,14 @@ public final class Server implements AutoCloseable {
    * @param address where people reach the application, or null if only this machine does
    */
   public Server(InetSocketAddress place, Weaver.Application application, URI address) throws IOException {
+    this(place, application, address, RestEndpoint.DEFAULT_MAX_REQUEST_BYTES);
+  }
+
+  /** @param maxRequestBytes how many bytes a request may hold */
+  public Server(InetSocketAddress place, Weaver.Application application, URI address, int maxRequestBytes) throws IOException {
     this.application = application;
-    endpoint = new RestEndpoint(application);
+    this.maxRequestBytes = maxRequestBytes;
+    endpoint = new RestEndpoint(application, maxRequestBytes);
     host = address == null ? null : address.getAuthority();
     http = HttpServer.create(place, 0);
     http.setExecutor(executor);
@@ -107,7 +114,7 @@ public final class Server implements AutoCloseable {
         return;
       }
       RestEndpoint.Answer answer = endpoint.handle(new RestEndpoint.Request(
-          exchange.getRequestMethod(), uri.getPath(), uri.getRawQuery(), headers, exchange.getRequestBody().readNBytes(RestEndpoint.MAX_BODY + 1)));
+          exchange.getRequestMethod(), uri.getPath(), uri.getRawQuery(), headers, exchange.getRequestBody().readNBytes(maxRequestBytes + 1)));
       answer.headers().forEach(exchange.getResponseHeaders()::set);
       if (answer.body() == null || exchange.getRequestMethod().equals("HEAD")) {
         exchange.sendResponseHeaders(answer.status(), -1);

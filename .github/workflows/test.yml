@@ -34,6 +34,7 @@ jobs:
       # This machine comes with it. The tests of the page run only where the variable names one.
       CHROME: /usr/bin/google-chrome
       NATS_URL: nats://localhost:4222
+      NATS_SECURED: /tmp/secured
       POSTGRES_URL: jdbc:postgresql://localhost:5432/postgres?user=postgres&password=test
     steps:
       - uses: actions/checkout@v7
@@ -52,6 +53,10 @@ jobs:
         working-directory: node
       # A service cannot be told to keep messages, which NATS does only with this argument.
       - run: docker run --detach --publish 4222:4222 nats:2.12 --jetstream
+      # The same with a password and with encryption, by an authority that nobody knows.
+      - run: |
+          conformance/messages/secured/make.sh "$NATS_SECURED"
+          docker run --detach --publish 4223:4223 --volume "$NATS_SECURED:/secured" --workdir /secured nats:2.12 --config nats.conf
       - name: mvn verify (the classes of this shard)
         run: |
           classes=$(python3 tools/test_shards.py list ${{ strategy.job-total }} ${{ matrix.shard }})
@@ -106,9 +111,13 @@ jobs:
       - run: npm run check
       - run: npm test
 
-  # Builds both images as a release would, and runs a package in each.
-  images:
-    runs-on: ubuntu-latest
+  # Builds both images as a release would, and runs a package in each, on a machine of either kind.
+  machines:
+    strategy:
+      fail-fast: false
+      matrix:
+        machine: [ubuntu-latest, ubuntu-24.04-arm]
+    runs-on: ${{ matrix.machine }}
     timeout-minutes: 10
     steps:
       - uses: actions/checkout@v7
@@ -126,3 +135,12 @@ jobs:
         env:
           HEXAGON_NODE_IMAGE: hexagon-node
           HEXAGON_JAVA_IMAGE: hexagon-java
+
+  # The images of both kinds of machine under the name of one check.
+  images:
+    needs: machines
+    if: always()
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - run: test "${{ needs.machines.result }}" = success
