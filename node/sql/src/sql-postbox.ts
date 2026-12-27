@@ -1,5 +1,4 @@
-import { isObject } from "@de-braighter/hexagon-core";
-import { jsonOfText, textOfJson } from "@de-braighter/hexagon-flow";
+import { isObject, jsonOfText, textOfJson } from "@de-braighter/hexagon-core";
 import type { Delivery, Message, Outcome, Postbox } from "@de-braighter/hexagon-messages";
 import type { Connections, Query } from "./connections.ts";
 import { MessageTable } from "./message-tables.ts";

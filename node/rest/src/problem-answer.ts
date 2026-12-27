@@ -1,4 +1,5 @@
-import { HttpStatus, type Problem, type PropertyError, textOfJson } from "@de-braighter/hexagon-flow";
+import { textOfJson } from "@de-braighter/hexagon-core";
+import { HttpStatus, type Problem, type PropertyError } from "@de-braighter/hexagon-flow";
 import { type Answer, ContentType, Header, type Request } from "./request.ts";
 import { bringsToken } from "./sign-in-request.ts";
 

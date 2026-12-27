@@ -1,6 +1,6 @@
 import { type Json, type Resource, SchemaType, textAt, typeOf } from "@de-braighter/hexagon-core";
 import type { Hook } from "@de-braighter/hexagon-flow";
-import { UNCHECKED_FORMATS } from "@de-braighter/hexagon-rest";
+import { UNCHECKED_FORMATS } from "@de-braighter/hexagon-schemas";
 import { hookProblemsOf } from "./hook-problems.ts";
 
 /** The types of a property that a store of rows can keep, as the Java build's store of SQL names them. */

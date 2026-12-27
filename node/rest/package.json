@@ -10,6 +10,7 @@
   "dependencies": {
     "@de-braighter/hexagon-core": "*",
     "@de-braighter/hexagon-flow": "*",
+    "@de-braighter/hexagon-schemas": "*",
     "ajv": "8.20.0"
   }
 }

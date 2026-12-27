@@ -2,11 +2,11 @@ import {
   isObject,
   type Json,
   type JsonObject,
+  jsonOfText,
   memberOf,
   textAt,
   writtenOf,
 } from "@de-braighter/hexagon-core";
-import { jsonOfText } from "@de-braighter/hexagon-flow";
 import { followJackson } from "./json-structure.ts";
 import { ErrorCode, Refused } from "./refused.ts";
 

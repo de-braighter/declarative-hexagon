@@ -3,10 +3,12 @@ import {
   isObject,
   type Json,
   type JsonObject,
+  jsonOfText,
   memberOf,
   membersOf,
+  textOfJson,
 } from "@de-braighter/hexagon-core";
-import { invalidProblemOf, jsonOfText, Problem, textOfJson, withoutMember } from "@de-braighter/hexagon-flow";
+import { invalidProblemOf, Problem, withoutMember } from "@de-braighter/hexagon-flow";
 
 /** A check of a payload against the schema of its channel. */
 export type PayloadCheck = (payload: JsonObject) => void;

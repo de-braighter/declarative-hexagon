@@ -5,13 +5,13 @@ import {
   isObject,
   type Json,
   type JsonObject,
+  jsonOfText,
   MIGRATIONS,
   membersOf,
   Unreadable,
   yamlOf,
 } from "@de-braighter/hexagon-core";
-import { jsonOfText } from "@de-braighter/hexagon-flow";
-import { judgeOfSchema, PathStyle } from "@de-braighter/hexagon-rest";
+import { judgeOfSchema, PathStyle } from "@de-braighter/hexagon-schemas";
 import { nodeTextOf, sha256Of } from "./fingerprint.ts";
 import { type Place, placeOf } from "./migration-place.ts";
 import { asTextOf, type Fill, fillOf } from "./migration-values.ts";

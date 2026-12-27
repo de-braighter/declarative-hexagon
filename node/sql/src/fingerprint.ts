@@ -4,13 +4,13 @@ import {
   isObject,
   type Json,
   membersOf,
+  numberTextAt,
   REVISION_COLUMN,
   type Resource,
   SchemaType,
   tracksRevision,
   typeOf,
 } from "@de-braighter/hexagon-core";
-import { numberTextAt } from "@de-braighter/hexagon-flow";
 
 /** The columns of each table that the contract asks for, with the type of each, in the order of the resources. */
 export const wantedOf = (

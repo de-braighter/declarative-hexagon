@@ -21,6 +21,7 @@
     "@de-braighter/hexagon-nats": "*",
     "@de-braighter/hexagon-rest": "*",
     "@de-braighter/hexagon-rules": "*",
+    "@de-braighter/hexagon-schemas": "*",
     "@de-braighter/hexagon-security": "*",
     "@de-braighter/hexagon-sql": "*",
     "@de-braighter/hexagon-ui": "*"

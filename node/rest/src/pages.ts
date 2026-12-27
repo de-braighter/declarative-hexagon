@@ -1,5 +1,5 @@
-import { callOf, EVERYBODY, type Operation, segmentOf } from "@de-braighter/hexagon-core";
-import { HttpStatus, type Person, textOfJson } from "@de-braighter/hexagon-flow";
+import { callOf, EVERYBODY, type Operation, segmentOf, textOfJson } from "@de-braighter/hexagon-core";
+import { HttpStatus, type Person } from "@de-braighter/hexagon-flow";
 import { isAllowed } from "./access.ts";
 import { problemAnswerOf } from "./problem-answer.ts";
 import { type Answer, ContentType, Header, type Request, RequestMethod } from "./request.ts";

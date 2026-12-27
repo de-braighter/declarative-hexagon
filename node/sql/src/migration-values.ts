@@ -4,9 +4,9 @@ import {
   isObject,
   type Json,
   type JsonObject,
+  numberTextAt,
   SchemaType,
 } from "@de-braighter/hexagon-core";
-import { numberTextAt } from "@de-braighter/hexagon-flow";
 import type { Place } from "./migration-place.ts";
 import { nestedTextOf, type SqlValue } from "./values.ts";
 

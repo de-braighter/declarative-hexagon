@@ -1,5 +1,4 @@
-import { isDecimalAt, isList, isObject, type Json, valueAt } from "@de-braighter/hexagon-core";
-import { textOfJson } from "@de-braighter/hexagon-flow";
+import { isDecimalAt, isList, isObject, type Json, textOfJson, valueAt } from "@de-braighter/hexagon-core";
 import type { ErrorObject } from "ajv";
 import { formatWordsOf } from "./format-words.ts";
 

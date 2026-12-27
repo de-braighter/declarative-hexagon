@@ -9,7 +9,7 @@ import {
   yamlOf,
 } from "@de-braighter/hexagon-core";
 import { diskFileOf } from "@de-braighter/hexagon-files";
-import { judgeOfSchema, PathStyle } from "@de-braighter/hexagon-rest";
+import { judgeOfSchema, PathStyle } from "@de-braighter/hexagon-schemas";
 import scenariosSchema from "../../../../schema/scenarios.schema.json" with { type: "json" };
 import { raise } from "../checked-application.ts";
 import { type RolesByName, rolesByNameOf } from "../persons-file.ts";

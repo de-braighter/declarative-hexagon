@@ -37,7 +37,7 @@ An application with hooks belongs to the language of its hooks. Without hooks, b
 
 ## The image
 
-The image of a build holds the runtime and nothing of an application. None is released yet, so one builds it here first:
+The image of a build holds the runtime and nothing of an application. [Each release](releasing.md) publishes both. To try a change of this repository, build them here first:
 
 ```sh
 docker build --file node/Dockerfile --tag ghcr.io/de-braighter/hexagon-node:0.1 .

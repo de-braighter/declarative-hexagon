@@ -20,6 +20,7 @@
     "nats",
     "rest",
     "rules",
+    "schemas",
     "security",
     "sql",
     "start",

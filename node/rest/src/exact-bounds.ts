@@ -1,21 +1,19 @@
 import {
+  decimalOrderOf,
   elementTextsOf,
+  isMultipleText,
   isObject,
+  isWholeText,
   type Json,
   type JsonObject,
   memberOf,
   membersOf,
+  numberTextAt,
   objectOfMembers,
   SchemaType,
+  truncatedTextOf,
   typeOf,
 } from "@de-braighter/hexagon-core";
-import {
-  decimalOrderOf,
-  isMultipleText,
-  isWholeText,
-  numberTextAt,
-  truncatedTextOf,
-} from "@de-braighter/hexagon-flow";
 import type { Mistake } from "./mistake.ts";
 import { pointerOf } from "./pointer.ts";
 

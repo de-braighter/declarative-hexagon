@@ -1,5 +1,4 @@
-import type { JsonObject } from "@de-braighter/hexagon-core";
-import { textOfJson } from "@de-braighter/hexagon-flow";
+import { type JsonObject, textOfJson } from "@de-braighter/hexagon-core";
 
 /**
  * The members of the lines between this build and a test's broker. The process writes subscribe before it listens,

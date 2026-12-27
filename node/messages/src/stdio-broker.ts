@@ -1,8 +1,7 @@
 import process from "node:process";
 import { createInterface } from "node:readline";
 import type { Readable, Writable } from "node:stream";
-import { isObject, type Json, type JsonObject, memberOf } from "@de-braighter/hexagon-core";
-import { jsonOfText } from "@de-braighter/hexagon-flow";
+import { isObject, type Json, type JsonObject, jsonOfText, memberOf } from "@de-braighter/hexagon-core";
 import { type Broker, DONE, type Outcome, type Subscription } from "./broker.ts";
 import { lineOf, StdioWord } from "./stdio-lines.ts";
 

@@ -1,4 +1,4 @@
-import { type ParsedUri, parsedUriOf } from "@de-braighter/hexagon-rest";
+import { type ParsedUri, parsedUriOf } from "@de-braighter/hexagon-schemas";
 import { isJavaBlank } from "./java-text.ts";
 import { type Programs, programsOf } from "./programs.ts";
 

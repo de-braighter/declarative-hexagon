@@ -1,4 +1,4 @@
-import { parsedUriOf } from "@de-braighter/hexagon-rest";
+import { parsedUriOf } from "@de-braighter/hexagon-schemas";
 import { fail, JavaException } from "./java-exception.ts";
 import { isJavaBlank, JavaNumber } from "./java-text.ts";
 import type { NimbusJson, NimbusObject } from "./nimbus-json.ts";

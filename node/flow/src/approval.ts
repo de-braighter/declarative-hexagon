@@ -7,9 +7,9 @@ import {
   objectOfMembers,
   type Resource,
   type RuleBinding,
+  textOfJson,
 } from "@de-braighter/hexagon-core";
 import type { ItemCall } from "./call.ts";
-import { textOfJson } from "./exact-json.ts";
 import { withExactMember, withoutMember } from "./exact-member.ts";
 import { conflictProblemOf } from "./problem.ts";
 

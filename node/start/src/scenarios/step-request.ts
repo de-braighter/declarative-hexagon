@@ -11,8 +11,9 @@ import {
   type Resource,
   segmentOf,
   textAt,
+  textOfJson,
 } from "@de-braighter/hexagon-core";
-import { textOfJson, withExactMember, withoutMember } from "@de-braighter/hexagon-flow";
+import { withExactMember, withoutMember } from "@de-braighter/hexagon-flow";
 import { ContentType, formEncodedOf, Header, type Request } from "@de-braighter/hexagon-rest";
 import { itemNamesOf, withIdsOf } from "./item-names.ts";
 import type { Step } from "./step.ts";

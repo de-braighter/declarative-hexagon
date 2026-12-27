@@ -1,7 +1,6 @@
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
-import { isObject } from "@de-braighter/hexagon-core";
-import { jsonOfText, textOfJson } from "@de-braighter/hexagon-flow";
+import { isObject, jsonOfText, textOfJson } from "@de-braighter/hexagon-core";
 import { memoryBrokerOf } from "../src/memory-broker.ts";
 
 import { deliveryOf, subscriptionOf } from "./deliveries.ts";

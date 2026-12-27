@@ -1,4 +1,5 @@
-import { parsedUriOf, textOfEscapes } from "@de-braighter/hexagon-rest";
+import { textOfEscapes } from "@de-braighter/hexagon-rest";
+import { parsedUriOf } from "@de-braighter/hexagon-schemas";
 import { checkAccessToken, isBlank, javaTrimmedOf } from "./access-token.ts";
 import { JavaException, JavaFailure } from "./java-exception.ts";
 import { claimsOfSigned, JwtKind, jwtOf } from "./jwt-syntax.ts";

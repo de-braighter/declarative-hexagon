@@ -1,4 +1,5 @@
-import { parsedUriOf, textOfEscapes } from "@de-braighter/hexagon-rest";
+import { textOfEscapes } from "@de-braighter/hexagon-rest";
+import { parsedUriOf } from "@de-braighter/hexagon-schemas";
 import { formOf } from "./token-exchange.ts";
 
 /**

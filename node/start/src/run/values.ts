@@ -1,4 +1,4 @@
-import { parsedUriOf } from "@de-braighter/hexagon-rest";
+import { parsedUriOf } from "@de-braighter/hexagon-schemas";
 import type { Environment } from "./start-variables.ts";
 
 // Number alone would take "", "1e3" and "0x50" for numbers, so only digits pass.

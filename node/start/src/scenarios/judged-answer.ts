@@ -7,8 +7,9 @@ import {
   objectOfMembers,
   SearchParameter,
   textAt,
+  textOfJson,
 } from "@de-braighter/hexagon-core";
-import { HttpStatus, textOfJson } from "@de-braighter/hexagon-flow";
+import { HttpStatus } from "@de-braighter/hexagon-flow";
 import { withIdsOf } from "./item-names.ts";
 import { isSameValue, type Place, valueInPlaceOf } from "./same-value.ts";
 import type { ExpectedRefusal, Step } from "./step.ts";
