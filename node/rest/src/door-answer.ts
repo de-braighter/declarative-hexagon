@@ -14,8 +14,9 @@ export const answerThroughDoor = (
   calls: Calls,
   request: Request,
   signIn: SignIn | undefined,
+  maxRequestBytes: number,
 ): Promise<Answer> => {
   checkProgram(request, signIn);
-  checkBody(request.body, request.headers.get(Header.contentType));
+  checkBody(request.body, request.headers.get(Header.contentType), maxRequestBytes);
   return door.answerOf(request, calls);
 };

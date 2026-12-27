@@ -5,6 +5,7 @@ import cloud.debraighter.hexagon.Call;
 import cloud.debraighter.hexagon.Description;
 import cloud.debraighter.hexagon.Door;
 import cloud.debraighter.hexagon.Failures;
+import cloud.debraighter.hexagon.LongTexts;
 import cloud.debraighter.hexagon.Operation;
 import cloud.debraighter.hexagon.Page;
 import cloud.debraighter.hexagon.Pages;
@@ -25,8 +26,8 @@ import com.fasterxml.jackson.databind.node.ArrayNode;
 import com.fasterxml.jackson.databind.node.ObjectNode;
 import java.io.IOException;
 import java.io.UncheckedIOException;
-import java.net.URLDecoder;
 import java.net.URI;
+import java.net.URLDecoder;
 import java.nio.ByteBuffer;
 import java.nio.charset.CharacterCodingException;
 import java.nio.charset.StandardCharsets;
@@ -56,8 +57,8 @@ public final class RestEndpoint {
     }
   }
 
-  /** More than an item of simple values ever needs. */
-  public static final int MAX_BODY = 1 << 20;
+  /** How many bytes a request may hold unless the environment says otherwise: more than an item of simple values needs. */
+  public static final int DEFAULT_MAX_REQUEST_BYTES = 1 << 20;
 
   /** The page may load and reach nothing but its own application, and no other page may frame it. */
   private static final Map<String, String> FILE_HEADERS = Map.of(
@@ -65,7 +66,7 @@ public final class RestEndpoint {
           + "connect-src 'self'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'",
       "Cache-Control", "no-cache");
 
-  private static final ObjectMapper JSON = new ObjectMapper()
+  private static final ObjectMapper JSON = new ObjectMapper(LongTexts.factory())
       .enable(DeserializationFeature.FAIL_ON_TRAILING_TOKENS)
       .enable(DeserializationFeature.USE_BIG_DECIMAL_FOR_FLOATS)
       .enable(JsonGenerator.Feature.WRITE_BIGDECIMAL_AS_PLAIN);
@@ -73,6 +74,7 @@ public final class RestEndpoint {
   private final Map<String, Weaver.Woven> resources;
   private final Map<String, Pages.File> files;
   private final SignIn signIn;
+  private final int maxRequestBytes;
   /** The path under which this application is reached as a part of another one. Empty if it is none. */
   private final String place;
   /** The applications this one is made of, by the path under which each of them is reached. */
@@ -88,14 +90,20 @@ public final class RestEndpoint {
   }
 
   public RestEndpoint(Weaver.Application application) {
-    this(application, "", application.hidden(), application.signIn());
+    this(application, DEFAULT_MAX_REQUEST_BYTES);
+  }
+
+  /** @param maxRequestBytes how many bytes a request may hold */
+  public RestEndpoint(Weaver.Application application, int maxRequestBytes) {
+    this(application, "", application.hidden(), application.signIn(), maxRequestBytes);
   }
 
   /** @param signIn who knows the persons of the whole application. Its parts hear from it who asks */
-  private RestEndpoint(Weaver.Application application, String place, Set<String> hidden, SignIn signIn) {
+  private RestEndpoint(Weaver.Application application, String place, Set<String> hidden, SignIn signIn, int maxRequestBytes) {
+    this.maxRequestBytes = maxRequestBytes;
     this.place = place;
     this.hidden = hidden;
-    application.parts().forEach((at, part) -> parts.put(at, new RestEndpoint(part, place + at, hidden, signIn)));
+    application.parts().forEach((at, part) -> parts.put(at, new RestEndpoint(part, place + at, hidden, signIn, maxRequestBytes)));
     this.resources = new HashMap<>(application.resources());
     this.files = application.files();
     this.signIn = signIn;
@@ -223,9 +231,9 @@ public final class RestEndpoint {
   }
 
   /** @param body as far as a server reads it, so one byte too many is enough */
-  private static void checkBody(byte[] body, String type) {
+  private void checkBody(byte[] body, String type) {
     if (body.length == 0) return;
-    if (body.length > MAX_BODY) throw new Problem(413, "The request body is too large");
+    if (body.length > maxRequestBytes) throw new Problem(413, "The request body is too large");
     if (type == null || !type.split(";")[0].strip().equalsIgnoreCase("application/json")) {
       throw new Problem(415, "The contract takes application/json");
     }

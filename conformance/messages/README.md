@@ -32,6 +32,8 @@ The cases hold what a received create keeps (the id of the message, no unknown a
 
 `fixtures/apart/` holds two packages, `orders` and `parcels`, that do the same as two applications, through NATS. `orders` also hides a channel, which stays in its process. [`ApartTest`](../../java/examples/src/test/java/cloud/debraighter/hexagon/examples/ApartTest.java) runs them in all four pairs of the builds, on a PostgreSQL in `POSTGRES_URL` and a NATS with JetStream in `NATS_URL`.
 
+`secured/make.sh` fills a folder for a NATS that asks for a password and speaks TLS with a certificate of an authority of its own. [`SecuredBrokerTest`](../../java/examples/src/test/java/cloud/debraighter/hexagon/examples/SecuredBrokerTest.java) runs the same packages there, if the broker runs in the folder that `NATS_SECURED` names, and shows that a wrong password and a certificate that is not trusted end the start.
+
 `names.json` holds the names under which NATS remembers a receiver, and the addresses that it can carry.
 
 ## Answers that the cases settled

@@ -3,6 +3,7 @@ package cloud.debraighter.hexagon.mcp;
 import cloud.debraighter.hexagon.Aspect;
 import cloud.debraighter.hexagon.Door;
 import cloud.debraighter.hexagon.Failures;
+import cloud.debraighter.hexagon.LongTexts;
 import cloud.debraighter.hexagon.Person;
 import cloud.debraighter.hexagon.Problem;
 import com.fasterxml.jackson.core.JsonGenerator;
@@ -55,7 +56,7 @@ public final class McpDoor implements Door {
   private static final int HEADER_MISMATCH = -32020;
   private static final int UNSUPPORTED_VERSION = -32022;
 
-  private static final ObjectMapper JSON = JsonMapper.builder()
+  private static final ObjectMapper JSON = JsonMapper.builder(LongTexts.factory())
       .enable(StreamReadFeature.STRICT_DUPLICATE_DETECTION)
       .enable(DeserializationFeature.FAIL_ON_TRAILING_TOKENS)
       .enable(DeserializationFeature.USE_BIG_DECIMAL_FOR_FLOATS)

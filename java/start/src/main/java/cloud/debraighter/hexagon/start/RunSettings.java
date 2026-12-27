@@ -19,11 +19,12 @@ import java.util.stream.Stream;
  * @param healthPort where the application says how it is, or null if the environment does not ask for it
  * @param listen local for this machine only, or all for every address of it
  * @param publicAddress where people reach the application, or null
+ * @param maxRequestBytes how many bytes a request may hold, or null if the environment does not say it
  * @param start the variables of the database, of the broker and of the sign-in, as {@link Database}, {@link NatsAddress} and
  *     {@link Provider} read them
  */
 public record RunSettings(int port, Integer healthPort, String listen, String publicAddress, int stopSeconds,
-    Map<String, String> start) {
+    Integer maxRequestBytes, Map<String, String> start) {
   static final String ALL = "all";
   private static final String LOCAL = "local";
   static final String JSON = "json";
@@ -44,6 +45,8 @@ public record RunSettings(int port, Integer healthPort, String listen, String pu
   private static final int HIGHEST_PORT = 65_535;
   private static final int DEFAULT_STOP_SECONDS = 20;
   private static final int MOST_STOP_SECONDS = 3600;
+  /** 256 MiB. A request lies in memory as a whole, and neither build holds a text of any length. */
+  private static final int MOST_REQUEST_BYTES = 268_435_456;
 
   /**
    * @param problems gets everything that is wrong with the variables
@@ -55,6 +58,7 @@ public record RunSettings(int port, Integer healthPort, String listen, String pu
     Integer healthPort = number(environment, "HEALTH_PORT", HIGHEST_PORT, problems);
     String listen = word(environment, "LISTEN", List.of(LOCAL, ALL), problems);
     Integer stopSeconds = number(environment, "STOP_SECONDS", MOST_STOP_SECONDS, problems);
+    Integer maxRequestBytes = number(environment, "MAX_REQUEST_BYTES", MOST_REQUEST_BYTES, problems);
     word(environment, LOG_FORMAT, List.of("text", JSON), problems);
     Map<String, String> start = startVariables(environment, problems);
     String publicAddress = publicAddress(environment, start, problems);
@@ -68,7 +72,8 @@ public record RunSettings(int port, Integer healthPort, String listen, String pu
       problems.add(BROKER_URL + " needs a " + DATABASE_URL + " that keeps the data, since the messages are kept beside it");
     }
     return problems.size() > before ? null : new RunSettings(port == null ? DEFAULT_PORT : port, healthPort,
-        listen == null ? LOCAL : listen, publicAddress, stopSeconds == null ? DEFAULT_STOP_SECONDS : stopSeconds, start);
+        listen == null ? LOCAL : listen, publicAddress, stopSeconds == null ? DEFAULT_STOP_SECONDS : stopSeconds,
+        maxRequestBytes, start);
   }
 
   /** The variables that look like one of the start and are none, so somebody may have misspelled them. */

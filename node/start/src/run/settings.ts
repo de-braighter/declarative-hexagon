@@ -20,6 +20,8 @@ export interface Settings {
   readonly listen: Listen;
   readonly publicAddress?: string;
   readonly stopSeconds: number;
+  /** How many bytes a request may hold, where the environment says it. */
+  readonly maxRequestBytes?: number;
   /** The variables of the database, of the broker and of the sign-in, as the start of a weave file reads them. */
   readonly start: Environment;
 }
@@ -31,6 +33,7 @@ export const RunVariable = {
   listen: "LISTEN",
   publicAddress: "PUBLIC_ADDRESS",
   stopSeconds: "STOP_SECONDS",
+  maxRequestBytes: "MAX_REQUEST_BYTES",
   logFormat: "LOG_FORMAT",
 } as const;
 
@@ -38,6 +41,8 @@ const DEFAULT_PORT = 8080;
 const HIGHEST_PORT = 65_535;
 const DEFAULT_STOP_SECONDS = 20;
 const MOST_STOP_SECONDS = 3600;
+/** 256 MiB. A request lies in memory as a whole, and neither build holds a text of any length. */
+const MOST_REQUEST_BYTES = 268_435_456;
 
 /** The settings of an environment, or every problem in it. */
 export const settingsOf = (
@@ -49,6 +54,7 @@ export const settingsOf = (
   const listen = wordOf(environment, RunVariable.listen, Object.values(Listen), problems) ?? Listen.local;
   const stopSeconds =
     numberOf(environment, RunVariable.stopSeconds, MOST_STOP_SECONDS, problems) ?? DEFAULT_STOP_SECONDS;
+  const maxRequestBytes = numberOf(environment, RunVariable.maxRequestBytes, MOST_REQUEST_BYTES, problems);
   wordOf(environment, RunVariable.logFormat, Object.values(LogFormat), problems);
   const known = startVariablesOf(environment, problems);
   const publicAddress = publicAddressOf(environment, known, problems);
@@ -64,6 +70,7 @@ export const settingsOf = (
       stopSeconds,
       start: own,
       ...(healthPort === undefined ? {} : { healthPort }),
+      ...(maxRequestBytes === undefined ? {} : { maxRequestBytes }),
       ...(publicAddress === undefined ? {} : { publicAddress }),
     },
   };

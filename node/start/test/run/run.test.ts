@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import { request } from "node:http";
 import { describe, it } from "node:test";
 import { setTimeout as pause } from "node:timers/promises";
-import { folderOf, NOTES } from "./packages.ts";
+import { folderOf, NOTES, NOTES_WITHOUT_HOOK } from "./packages.ts";
 import { freePortOf, runOf } from "./process.ts";
 
 const createNote = (address: string, text: string): Promise<Response> =>
@@ -75,6 +75,24 @@ describe("hexagon-run for everybody", () => {
     const address = await run.address;
     assert.equal(await statusForHost(address, "notes.example"), 200);
     assert.equal(await statusForHost(address, "other.example"), 421);
+    run.process.kill("SIGTERM");
+    await run.ended;
+  });
+});
+
+/** More than a build may read as one text by default, in the signs of a note. */
+const LONG_TEXT = "x".repeat(25_000_000);
+const EMPTY_NOTE_BYTES = JSON.stringify({ text: "" }).length;
+
+describe("hexagon-run with MAX_REQUEST_BYTES", () => {
+  it("takes a request of that size, and refuses one that is a byte larger", async () => {
+    const largest = EMPTY_NOTE_BYTES + LONG_TEXT.length;
+    const run = runOf(folderOf(NOTES_WITHOUT_HOOK), { MAX_REQUEST_BYTES: String(largest) });
+    const address = await run.address;
+    const created = await createNote(address, LONG_TEXT);
+    assert.equal(created.status, 201);
+    assert.equal(((await created.json()) as { text: string }).text.length, LONG_TEXT.length);
+    assert.equal((await createNote(address, `${LONG_TEXT}x`)).status, 413);
     run.process.kill("SIGTERM");
     await run.ended;
   });

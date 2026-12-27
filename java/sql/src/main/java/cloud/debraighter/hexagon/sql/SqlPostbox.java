@@ -1,5 +1,6 @@
 package cloud.debraighter.hexagon.sql;
 
+import cloud.debraighter.hexagon.LongTexts;
 import cloud.debraighter.hexagon.messages.Delivery;
 import cloud.debraighter.hexagon.messages.Message;
 import cloud.debraighter.hexagon.messages.Outcome;
@@ -22,7 +23,7 @@ public final class SqlPostbox implements Postbox {
   private static final String NEXT = "select position, id, channel, payload, attempts from " + MessageTables.OUTBOX + " waiting"
       + " where due <= now() and not exists (select 1 from " + MessageTables.OUTBOX + " earlier"
       + " where earlier.channel = waiting.channel and earlier.position < waiting.position) order by position limit 1";
-  private static final ObjectMapper JSON = new ObjectMapper()
+  private static final ObjectMapper JSON = new ObjectMapper(LongTexts.factory())
       .enable(DeserializationFeature.USE_BIG_DECIMAL_FOR_FLOATS)
       .enable(JsonGenerator.Feature.WRITE_BIGDECIMAL_AS_PLAIN);
 

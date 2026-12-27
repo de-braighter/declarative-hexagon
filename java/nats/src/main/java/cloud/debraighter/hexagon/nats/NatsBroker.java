@@ -22,6 +22,8 @@ import java.util.Set;
 import java.util.TreeSet;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.CopyOnWriteArrayList;
+import java.util.concurrent.atomic.AtomicBoolean;
+import java.util.concurrent.atomic.AtomicReference;
 import java.util.function.Consumer;
 
 /**
@@ -49,23 +51,38 @@ public final class NatsBroker implements Broker, AutoCloseable {
    * @param says hears when the broker goes away and comes back
    */
   public static NatsBroker connect(NatsAddress address, String application, Consumer<String> says) throws IOException {
+    AtomicReference<Exception> reason = new AtomicReference<>();
+    AtomicBoolean reached = new AtomicBoolean();
     Options.Builder options = new Options.Builder().servers(address.servers().toArray(String[]::new)).connectionName(application)
         // A broker that is away for a while must not end the application, whose messages wait beside its items.
         .maxReconnects(FOREVER)
-        .errorListener(new ErrorListener() {}) // its own would write into the log what the calls report anyway
+        .errorListener(new ErrorListener() { // its own would write into the log what the calls report anyway
+          @Override
+          public void exceptionOccurred(Connection connection, Exception problem) {
+            reason.set(problem);
+          }
+        })
         .connectionListener((connection, event) -> {
-          if (event == Events.DISCONNECTED) says.accept("The broker is away. Messages wait until it is back");
+          if (event == Events.DISCONNECTED && reached.get()) says.accept("The broker is away. Messages wait until it is back");
           if (event == Events.RECONNECTED) says.accept("The broker is back");
         });
     if (address.user() != null) options.userInfo(address.user(), address.password());
     try {
-      return new NatsBroker(Nats.connect(options.build()), application, says);
+      Connection connection = Nats.connect(options.build());
+      reached.set(true);
+      return new NatsBroker(connection, application, says);
     } catch (IOException e) {
-      throw new IOException("The broker cannot be reached: " + e.getMessage(), e);
+      // The client says only that it could not connect. Why, such as a certificate that nobody trusts, it tells its listener.
+      String why = reason.get() == null ? "" : ": " + rootOf(reason.get()).getMessage();
+      throw new IOException("The broker cannot be reached: " + e.getMessage() + why, e);
     } catch (InterruptedException e) {
       Thread.currentThread().interrupt();
       throw new IOException("The broker cannot be reached", e);
     }
+  }
+
+  private static Throwable rootOf(Throwable problem) {
+    return problem.getCause() == null ? problem : rootOf(problem.getCause());
   }
 
   @Override

@@ -10,7 +10,7 @@ The Java build has no packages on Maven Central yet.
 ## Making one
 
 1. Set the version in `node/start/package.json` and in `java/pom.xml` (there with `-SNAPSHOT`), and merge that to `main`.
-2. Publish a release on GitHub with the tag `v0.1.0` on `main`. The workflow [`release.yml`](../.github/workflows/release.yml) compares the tag with the versions, builds both images, runs a package in each, and publishes them.
+2. Publish a release on GitHub with the tag `v0.1.0` on `main`. The workflow [`release.yml`](../.github/workflows/release.yml) compares the tag with the versions, builds both images for `linux/amd64` and `linux/arm64`, runs a package in each on a machine of that kind, and publishes them. A tag moves only when all of them work.
 3. The same workflow hands the packages to npm with `npm stage publish`. Nobody can install them yet. A maintainer looks at them under "Staged Packages" on npmjs.com and approves them with a second factor.
 
 If an image fails, run the workflow by hand on `main` with the tag of the release. That publishes the images again and leaves the packages out. If only the packages fail, run the failed job of the release again.

@@ -66,7 +66,7 @@ class RunCasesTest {
     RunSettings settings = RunSettings.of(environment, problems);
     if (settings == null) return answer("settings", null, problems);
     ObjectNode found = JSON.valueToTree(settings);
-    List.of("healthPort", "publicAddress").stream().filter(name -> found.path(name).isNull()).forEach(found::remove);
+    List.of("healthPort", "publicAddress", "maxRequestBytes").stream().filter(name -> found.path(name).isNull()).forEach(found::remove);
     return answer("settings", found, problems);
   }
 

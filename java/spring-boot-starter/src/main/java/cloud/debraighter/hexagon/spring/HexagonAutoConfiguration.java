@@ -165,9 +165,10 @@ public class HexagonAutoConfiguration {
 
     /** Controllers of the application come first. */
     @Bean
-    SimpleUrlHandlerMapping wovenMapping(WovenResources resources) {
-      RestEndpoint endpoint = new RestEndpoint(new Weaver.Application(resources.byPath(), resources.files(), resources.signIn(), Map.of(), resources.hidden(), List.of()));
-      HttpRequestHandler handler = (request, response) -> answer(endpoint, request, response);
+    SimpleUrlHandlerMapping wovenMapping(WovenResources resources,
+        @Value("${hexagon.max-request-bytes:" + RestEndpoint.DEFAULT_MAX_REQUEST_BYTES + "}") int maxRequestBytes) {
+      RestEndpoint endpoint = new RestEndpoint(new Weaver.Application(resources.byPath(), resources.files(), resources.signIn(), Map.of(), resources.hidden(), List.of()), maxRequestBytes);
+      HttpRequestHandler handler = (request, response) -> answer(endpoint, maxRequestBytes, request, response);
       Map<String, Object> mappings = new HashMap<>();
       resources.byPath().forEach((path, woven) -> {
         if (woven.adapter() == null) return;
@@ -180,14 +181,14 @@ public class HexagonAutoConfiguration {
       return new SimpleUrlHandlerMapping(mappings, 10);
     }
 
-    private static void answer(RestEndpoint endpoint, HttpServletRequest request, HttpServletResponse response)
+    private static void answer(RestEndpoint endpoint, int maxRequestBytes, HttpServletRequest request, HttpServletResponse response)
         throws IOException {
       String path = UriUtils.decode(
           request.getRequestURI().substring(request.getContextPath().length()), StandardCharsets.UTF_8);
       Map<String, String> headers = new HashMap<>();
       request.getHeaderNames().asIterator().forEachRemaining(name -> headers.put(name.toLowerCase(), request.getHeader(name)));
       RestEndpoint.Answer answer = endpoint.handle(new RestEndpoint.Request(
-          request.getMethod(), path, request.getQueryString(), headers, request.getInputStream().readNBytes(RestEndpoint.MAX_BODY + 1)));
+          request.getMethod(), path, request.getQueryString(), headers, request.getInputStream().readNBytes(maxRequestBytes + 1)));
       response.setStatus(answer.status());
       answer.headers().forEach(response::setHeader);
       if (answer.body() != null) {

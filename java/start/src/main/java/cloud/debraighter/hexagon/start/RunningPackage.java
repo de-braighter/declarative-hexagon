@@ -10,6 +10,7 @@ import cloud.debraighter.hexagon.messages.ProcessBroker;
 import cloud.debraighter.hexagon.messages.RoutedBroker;
 import cloud.debraighter.hexagon.nats.NatsAddress;
 import cloud.debraighter.hexagon.nats.NatsBroker;
+import cloud.debraighter.hexagon.rest.RestEndpoint;
 import cloud.debraighter.hexagon.rest.Server;
 import cloud.debraighter.hexagon.security.OpenIdSignIn;
 import cloud.debraighter.hexagon.security.Provider;
@@ -132,7 +133,8 @@ final class RunningPackage {
       Weaver.deprecations(found.weave()).forEach(log::info);
       broker.start();
       return new Server(place(settings.port()), application,
-          settings.publicAddress() == null ? null : URI.create(settings.publicAddress()));
+          settings.publicAddress() == null ? null : URI.create(settings.publicAddress()),
+          settings.maxRequestBytes() == null ? RestEndpoint.DEFAULT_MAX_REQUEST_BYTES : settings.maxRequestBytes());
     } catch (IOException | RuntimeException e) {
       application.close();
       throw e;
