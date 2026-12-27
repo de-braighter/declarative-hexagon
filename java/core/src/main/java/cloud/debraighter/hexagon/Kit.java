@@ -35,7 +35,7 @@ public final class Kit {
     List<String> questions = new ArrayList<>();
     for (String open : description.open()) {
       String contract = Description.contract(open);
-      boolean shared = open.equals(Description.HTTP) || open.equals(Description.BROKER);
+      boolean shared = Description.shared(open);
       String place = shared ? open : name + "." + open;
       if (!Description.CONTRACTS.contains(contract)) {
         questions.add(place + ": the application asks for a part here. Choose an application that keeps its contract");

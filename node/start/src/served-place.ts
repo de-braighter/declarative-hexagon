@@ -5,7 +5,7 @@ import {
   type Resource,
   resourceInsideOf,
 } from "@de-braighter/hexagon-core";
-import { type Store, useCasesOf } from "@de-braighter/hexagon-flow";
+import { type Served, type ServedPlace, type Store, useCasesOf } from "@de-braighter/hexagon-flow";
 import {
   type Broker,
   type Messaging,
@@ -14,7 +14,7 @@ import {
   receiveMessages,
   routedBrokerOf,
 } from "@de-braighter/hexagon-messages";
-import { checkOf, Judged, restDelegateOf, type Served, type ServedPlace } from "@de-braighter/hexagon-rest";
+import { checkOf, Judged, restDelegateOf } from "@de-braighter/hexagon-rest";
 import { type Code, hooksOfPart } from "./code.ts";
 import { ownStoreOf } from "./own-stores.ts";
 

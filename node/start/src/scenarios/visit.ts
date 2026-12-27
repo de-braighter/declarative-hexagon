@@ -4,14 +4,16 @@ import {
   isObject,
   type Json,
   type JsonObject,
+  jsonOfText,
   memberOf,
   Operations,
   type Resource,
   SearchParameter,
   segmentOf,
   textAt,
+  textOfJson,
 } from "@de-braighter/hexagon-core";
-import { HttpStatus, jsonOfText, textOfJson } from "@de-braighter/hexagon-flow";
+import { HttpStatus } from "@de-braighter/hexagon-flow";
 import { type Answer, bodyTextOf, type Endpoint, Header } from "@de-braighter/hexagon-rest";
 import { itemFailureOf, listFailureOf, refusalFailureOf } from "./judged-answer.ts";
 import { nameOfStep, type Step } from "./step.ts";

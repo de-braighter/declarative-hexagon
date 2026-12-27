@@ -5,12 +5,13 @@ import {
   Operations,
   segmentOf,
 } from "@de-braighter/hexagon-core";
-import { type Person, type Tags, tagsOf, withExactMember } from "@de-braighter/hexagon-flow";
-import { objectOfBody } from "./body.ts";
-import { queryOf } from "./query-string.ts";
-import { Header, type Request } from "./request.ts";
-import { actOn } from "./rest-delegate.ts";
-import type { Route } from "./route.ts";
+import { withExactMember } from "../exact-member.ts";
+import type { Person } from "../person.ts";
+import { Problem } from "../problem.ts";
+import { HttpStatus } from "../status.ts";
+import type { Tags } from "../tags.ts";
+import type { ActRequest, UseCases } from "../use-case-port.ts";
+import type { Served } from "./route.ts";
 
 /** What a call answers: an item or a list of items, the count of all items, and the revision for the ETag. */
 export interface Outcome {
@@ -21,30 +22,26 @@ export interface Outcome {
 
 /**
  * What a caller sends with a call, read only once it is clear that this person may do it: the parameters of a list,
- * the item to create or store, or the input of an action, and the versions of the item the caller has seen.
+ * the item to create or store, or the input of an action, the id of the item, and the versions of the item the caller has seen.
  */
 export interface CallInput {
+  readonly id?: string;
+  /** Throws the Problem of an input that this protocol does not take, before anything of it is read. */
+  readonly check: () => void;
   readonly isGiven: boolean;
   readonly read: () => JsonObject;
   readonly expectedTags: () => Tags | undefined;
 }
 
-/** What a request over HTTP sends: its query for a list, else its body, and the header If-Match. */
-export const inputOfRequest = (operation: Operation, request: Request): CallInput => ({
-  isGiven: request.body.length > 0,
-  read: () => (operation.name === Operations.list.name ? queryOf(request.query) : objectOfBody(request.body)),
-  expectedTags: () => tagsOf(request.headers.get(Header.ifMatch)),
-});
-
 /** Asks the use cases of the resource and gives back what it answers, whoever comes in, by HTTP or a door. */
 export const invoke = async (
-  route: Route,
+  served: Served,
   operation: Operation,
   input: CallInput,
   person: Person | undefined,
 ): Promise<Outcome> => {
-  const { resource, adapter } = route.served;
-  const id = route.id ?? "";
+  const { resource, adapter } = served;
+  const id = input.id ?? "";
   // The versions are read only where the contract protects the item, as only there they mean anything.
   const expectedTagsOf = (): Tags | undefined =>
     resource.versioning.expected ? input.expectedTags() : undefined;
@@ -76,7 +73,7 @@ export const invoke = async (
         person,
         id,
         expected: expectedTagsOf(),
-        input: givenTo(route, operation, input),
+        input: givenTo(served, operation, input),
       };
       return { answer: await actOn(adapter, request) };
     }
@@ -84,7 +81,15 @@ export const invoke = async (
 };
 
 /** What the caller gives to an action, where the contract lets it give anything. */
-const givenTo = (route: Route, operation: Operation, input: CallInput): JsonObject | undefined => {
-  const asked = route.served.resource.actions.get(segmentOf(operation))?.input;
+const givenTo = (served: Served, operation: Operation, input: CallInput): JsonObject | undefined => {
+  const asked = served.resource.actions.get(segmentOf(operation))?.input;
   return asked !== undefined && (asked.isRequired || input.isGiven) ? input.read() : undefined;
+};
+
+/** The action of the use cases; a resource whose use cases carry out no action has none in its contract. */
+export const actOn = (useCases: UseCases, request: ActRequest): Promise<JsonObject> => {
+  if (useCases.act === undefined) {
+    throw new Problem(HttpStatus.notImplemented, "The Node.js build does not carry out actions here");
+  }
+  return useCases.act(request);
 };

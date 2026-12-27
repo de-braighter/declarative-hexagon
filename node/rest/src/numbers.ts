@@ -1,24 +1,20 @@
 import {
   isList,
   isObject,
+  isWholeText,
   type Json,
   type JsonObject,
   membersOf,
   noteIntegerText,
   noteWritten,
+  numberTextAt,
+  placesOf,
+  plainTextOf,
   SchemaType,
   typeOf,
   writtenOf,
 } from "@de-braighter/hexagon-core";
-import {
-  invalidPlaceProblemOf,
-  invalidPropertyProblemOf,
-  isWholeText,
-  numberTextAt,
-  type Problem,
-  placesOf,
-  plainTextOf,
-} from "@de-braighter/hexagon-flow";
+import { invalidPlaceProblemOf, invalidPropertyProblemOf, type Problem } from "@de-braighter/hexagon-flow";
 import { Judged } from "./mistake.ts";
 import { pointerOf } from "./pointer.ts";
 

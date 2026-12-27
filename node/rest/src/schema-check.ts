@@ -1,8 +1,8 @@
 import type { Json, JsonObject } from "@de-braighter/hexagon-core";
 import { HttpStatus, Problem, type PropertyError } from "@de-braighter/hexagon-flow";
+import { formatsByName } from "@de-braighter/hexagon-schemas";
 import type { ErrorObject, ValidateFunction } from "ajv";
 import { Ajv2020 } from "ajv/dist/2020.js";
-import { formatsByName } from "./formats.ts";
 import { Judged, type Mistake } from "./mistake.ts";
 import { pointerOf } from "./pointer.ts";
 

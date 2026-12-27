@@ -3,11 +3,14 @@ import {
   isObject,
   type Json,
   type JsonObject,
+  jsonOfText,
+  jsonStringOf,
+  numberTextAt,
   type Resource,
   SchemaType,
+  textOfJson,
   typeOf,
 } from "@de-braighter/hexagon-core";
-import { jsonOfText, jsonStringOf, numberTextAt, textOfJson } from "@de-braighter/hexagon-flow";
 
 /** What a statement binds for a value: a text, which PostgreSQL reads as the type of its column, or a boolean. */
 export type SqlValue = string | boolean | null;

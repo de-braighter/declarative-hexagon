@@ -1,31 +1,31 @@
-import { callOf, type Operation } from "@de-braighter/hexagon-core";
-import { HttpStatus, Problem, tagTextOf, textOfJson } from "@de-braighter/hexagon-flow";
-import { accessOf, allow } from "./access.ts";
-import { checkBody } from "./body.ts";
+import { type Operation, Operations, textOfJson } from "@de-braighter/hexagon-core";
+import {
+  type CallInput,
+  type Gate,
+  HttpStatus,
+  isOpen,
+  type Offer,
+  type Outcome,
+  Problem,
+  tagsOf,
+  tagTextOf,
+} from "@de-braighter/hexagon-flow";
+import { checkBody, objectOfBody } from "./body.ts";
 import type { Calls, Door } from "./door.ts";
 import { answerThroughDoor, doorsByPathOf } from "./door-answer.ts";
 import { callsOf } from "./door-calls.ts";
-import { inputOfRequest, invoke } from "./invoke.ts";
 import { checkOrigin } from "./origin.ts";
 import { fileAnswerOf, type ServedFile } from "./pages.ts";
 import { answerOfProblem, problemAnswerOf } from "./problem-answer.ts";
+import { queryOf } from "./query-string.ts";
 import { type Answer, ContentType, Header, type Request } from "./request.ts";
-import {
-  isAtOrBelow,
-  operationsOfRoute,
-  type Route,
-  routeOf,
-  type Served,
-  type ServedPlace,
-} from "./route.ts";
 import type { SignIn } from "./sign-in.ts";
 
 /** Speaks HTTP for the woven resources, whatever server receives the requests. */
 export type Endpoint = (request: Request) => Promise<Answer>;
 
-/** What every answer of one endpoint shares: the calls that exist inside and are not offered to the outside. */
+/** What every answer of one endpoint shares. */
 interface Outside {
-  readonly hiddenCalls: ReadonlySet<string>;
   /** The files of the pages of the whole application, by their path. */
   readonly filesByPath: ReadonlyMap<string, ServedFile>;
   /** The other ways into the whole application, by the paths they stand at, and what they can do there. */
@@ -36,12 +36,8 @@ interface Outside {
 /** The type of a page that a sign-in answers, as Java's endpoint names it. */
 const SIGN_IN_PAGE = "text/html; charset=utf-8";
 
-/** What an application is made of beside its own resources. */
-export interface Inside {
-  /** The applications it is made of, by the place they stand at. */
-  readonly partsByPlace?: ReadonlyMap<string, ServedPlace>;
-  /** The calls, such as GET /library/members, that answer as a path nobody has. */
-  readonly hiddenCalls?: ReadonlySet<string>;
+/** What stands beside the gate of an application. */
+export interface Beside {
   /** Who knows the person behind a request, for the parts too; absent where the application knows nobody. */
   readonly signIn?: SignIn;
   /** The files of the pages, by their path; only the whole has some. */
@@ -50,24 +46,21 @@ export interface Inside {
   readonly doors?: readonly Door[];
 }
 
-/** The endpoint of an application whose resources are these, by path. Every answer says that its type is meant. */
-export const endpointOf = (servedByPath: ReadonlyMap<string, Served>, inside: Inside = {}): Endpoint => {
-  const served = { servedByPath, partsByPlace: inside.partsByPlace ?? new Map() };
-  const hiddenCalls = inside.hiddenCalls ?? new Set<string>();
+/** The endpoint of the application behind the gate. Every answer says that its type is meant. */
+export const endpointOf = (gate: Gate, beside: Beside = {}): Endpoint => {
   const outside = {
-    hiddenCalls,
-    filesByPath: inside.filesByPath ?? new Map(),
-    doorsByPath: doorsByPathOf(inside.doors ?? []),
-    calls: callsOf(served, hiddenCalls, inside.signIn),
+    filesByPath: beside.filesByPath ?? new Map(),
+    doorsByPath: doorsByPathOf(beside.doors ?? []),
+    calls: callsOf(gate, beside.signIn),
   };
   return async (request) => {
-    const answer = await answerOf(served, outside, request, inside.signIn);
+    const answer = await answerOf(gate, outside, request, beside.signIn);
     return { ...answer, headers: { ...answer.headers, [Header.noSniff]: "nosniff" } };
   };
 };
 
 const answerOf = async (
-  served: ServedPlace,
+  gate: Gate,
   outside: Outside,
   request: Request,
   signIn: SignIn | undefined,
@@ -81,15 +74,11 @@ const answerOf = async (
     if (signIn?.paths.has(request.path)) {
       return await signInAnswerOf(signIn, request);
     }
-    const file = await fileAnswerOf(outside.filesByPath, request, {
-      served,
-      signIn,
-      hiddenCalls: outside.hiddenCalls,
-    });
+    const file = await fileAnswerOf(outside.filesByPath, request, { gate, signIn });
     if (file !== undefined) {
       return file;
     }
-    return await answerAt(served, "", outside, request, signIn);
+    return await dispatch(gate, request, signIn);
   } catch (error) {
     if (error instanceof Problem) {
       return answerOfProblem(error, request);
@@ -106,81 +95,38 @@ const signInAnswerOf = async (signIn: SignIn, request: Request): Promise<Answer>
   return { status: answer.status, contentType: SIGN_IN_PAGE, headers: answer.headers, ...page };
 };
 
-/**
- * The answer of the part whose place the path lies in, or else of the resources of this place. The sign-in is the one
- * of the whole application, and every part hears from it who asks, as in Java.
- */
-const answerAt = (
-  served: ServedPlace,
-  place: string,
-  outside: Outside,
-  request: Request,
-  signIn: SignIn | undefined,
-): Promise<Answer> => {
-  for (const [at, part] of served.partsByPlace) {
-    if (isAtOrBelow(request.path, at)) {
-      const inside = request.path.length === at.length ? "/" : request.path.slice(at.length);
-      return answerAt(part, place + at, outside, { ...request, path: inside }, signIn);
-    }
-  }
-  return dispatch(served.servedByPath, place, outside, request, signIn);
-};
-
-/** Turns the request into a call, sends it through the hexagon and answers with the result. */
-const dispatch = async (
-  servedByPath: ReadonlyMap<string, Served>,
-  place: string,
-  outside: Outside,
-  request: Request,
-  signIn: SignIn | undefined,
-): Promise<Answer> => {
-  const route = routeOf(servedByPath, request.path, place);
-  const available = operationsOfRoute(route);
-  const offered = offeredOf(route, available, place, outside);
-  if (offered.length === 0 && available.length > 0) {
-    // A hidden call is not there for the outside, so it answers like a path nobody has.
-    throw new Problem(HttpStatus.notFound, `No resource at ${place}${request.path}`);
-  }
-  const operation = offered.find((one) => one.method === request.method.toLowerCase());
-  if (operation === undefined) {
-    const allowed = offered.map((one) => one.method.toUpperCase()).join(", ");
+/** Turns the request into a call, sends it through the gate and answers with the result. */
+const dispatch = async (gate: Gate, request: Request, signIn: SignIn | undefined): Promise<Answer> => {
+  const { offers, id } = gate.offersAt(request.path);
+  const offer = offers.find((one) => one.operation.method === request.method.toLowerCase());
+  if (offer === undefined) {
+    const allowed = offers.map((one) => one.operation.method.toUpperCase()).join(", ");
     return problemAnswerOf(
       HttpStatus.methodNotAllowed,
-      `The contract does not offer ${request.method} ${place}${request.path}`,
+      `The contract does not offer ${request.method} ${request.path}`,
       [],
-      {
-        [Header.allow]: allowed,
-      },
+      { [Header.allow]: allowed },
     );
   }
-  // First who, then what: nobody hears anything about an item or a body that is not theirs to change.
   const person = await signIn?.personOf(request);
-  allow(accessOf(route, operation), person);
-  checkBody(request.body, request.headers.get(Header.contentType));
-  const outcome = await invoke(route, operation, inputOfRequest(operation, request), person);
-  const headers: Record<string, string> = {};
-  if (!accessOf(route, operation).isOpen) {
-    // The next person at this browser may be another one.
-    headers[Header.cacheControl] = "no-store";
-  }
-  if (outcome.total !== undefined) {
-    headers[Header.totalCount] = String(outcome.total);
-  }
-  if (outcome.revision !== undefined) {
-    headers[Header.eTag] = tagTextOf(outcome.revision);
-  }
+  const outcome = await gate.call(offer, inputOfRequest(offer.operation, request, id), person);
   const body =
     outcome.answer === undefined ? {} : { contentType: ContentType.json, body: textOfJson(outcome.answer) };
-  return { status: operation.status, headers, ...body };
+  return { status: offer.operation.status, headers: headersOf(offer, outcome), ...body };
 };
 
-/** The operations of the route that the outside may call. */
-const offeredOf = (
-  route: Route,
-  available: readonly Operation[],
-  place: string,
-  outside: Outside,
-): readonly Operation[] => {
-  const path = place + route.served.resource.path;
-  return available.filter((operation) => !outside.hiddenCalls.has(callOf(path, operation)));
-};
+const headersOf = (offer: Offer, outcome: Outcome): Readonly<Record<string, string>> => ({
+  // The next person at this browser may be another one.
+  ...(isOpen(offer) ? {} : { [Header.cacheControl]: "no-store" }),
+  ...(outcome.total === undefined ? {} : { [Header.totalCount]: String(outcome.total) }),
+  ...(outcome.revision === undefined ? {} : { [Header.eTag]: tagTextOf(outcome.revision) }),
+});
+
+/** What a request over HTTP sends: its query for a list, else its body, and the header If-Match. */
+const inputOfRequest = (operation: Operation, request: Request, id: string | undefined): CallInput => ({
+  ...(id === undefined ? {} : { id }),
+  check: () => checkBody(request.body, request.headers.get(Header.contentType)),
+  isGiven: request.body.length > 0,
+  read: () => (operation.name === Operations.list.name ? queryOf(request.query) : objectOfBody(request.body)),
+  expectedTags: () => tagsOf(request.headers.get(Header.ifMatch)),
+});

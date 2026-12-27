@@ -2,6 +2,7 @@ package cloud.debraighter.hexagon.start;
 
 import cloud.debraighter.hexagon.Aspect;
 import cloud.debraighter.hexagon.Registry;
+import cloud.debraighter.hexagon.SignIn;
 import cloud.debraighter.hexagon.Weaver;
 import cloud.debraighter.hexagon.mcp.McpDoor;
 import cloud.debraighter.hexagon.messages.Broker;
@@ -34,6 +35,7 @@ final class RunningPackage {
   private final RunSettings settings;
   private final List<OwnTables> tables = new CopyOnWriteArrayList<>();
   private final Health health;
+  private final SignIn signIn;
   private final NatsBroker outside;
   private final Broker broker;
   private final Server server;
@@ -42,7 +44,9 @@ final class RunningPackage {
   /** Listens for calls once the data is ready. */
   RunningPackage(PackageFolder found, RunSettings settings, RunLog log) throws IOException, WrongPackage {
     this.settings = settings;
-    List<Aspect> more = aspects(found, settings);
+    Provider provider = Provider.of(settings.start());
+    signIn = provider == null ? null : new OpenIdSignIn(provider);
+    List<Aspect> more = aspects(found, signIn);
     check(found, more);
     health = settings.healthPort() == null ? null : new Health(place(settings.healthPort()),
         () -> tables.stream().allMatch(OwnTables::isCurrent), () -> ready);
@@ -96,13 +100,9 @@ final class RunningPackage {
   }
 
   /** What the application has beyond the usual. */
-  private static List<Aspect> aspects(PackageFolder found, RunSettings settings) throws IOException, WrongPackage {
+  private static List<Aspect> aspects(PackageFolder found, SignIn signIn) throws IOException, WrongPackage {
     List<Aspect> more = new ArrayList<>();
-    Provider provider = Provider.of(settings.start());
-    if (provider != null) {
-      OpenIdSignIn signIn = new OpenIdSignIn(provider);
-      more.add(registry -> registry.signIn(signIn));
-    }
+    if (signIn != null) more.add(registry -> registry.signIn(signIn));
     if (found.manifest().agents()) more.add(McpDoor.aspect());
     if (found.page() != null) {
       try {
@@ -124,9 +124,9 @@ final class RunningPackage {
   }
 
   private Server start(PackageFolder found, List<Aspect> more, RunLog log) throws IOException {
-    Database database = Database.of(settings.start(), Provider.of(settings.start()) != null);
+    Database database = Database.of(settings.start(), signIn != null);
     log.info(database.lasts() ? "The data goes to " + database : "The data lives in memory and is gone when the application ends");
-    Weaver.Application application = Weaver.application(found.weave(), broker instanceof RoutedBroker ? Start.offersBeside() : Start.offers(),
+    Weaver.Application application = Weaver.application(found.weave(), Start.offers(!(broker instanceof RoutedBroker), signIn),
         registries(found.weave(), database, broker, more, tables::add, log::info));
     try {
       Weaver.deprecations(found.weave()).forEach(log::info);

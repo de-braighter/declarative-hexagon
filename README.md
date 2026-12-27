@@ -278,9 +278,9 @@ An application says what it offers and what it needs. `Weaver.describe(weaveFile
 - the calls it answers and the messages it sends,
 - the messages somebody outside must send, and those it only listens to. A received message is required exactly when what it does cannot be done by a call the application offers. The desk needs `loan.approved`, because a pickup comes into being in no other way. The library can do without `desk.book-returned`, because a loan can be returned with a call as well. `required: { loan.approved: false }` on the resource says otherwise.
 - A message that one part sends and another receives is connected inside, so nobody outside has to bring it.
-- what somebody has to bring before it can run: `http` for the calls, `broker` for the messages and a `store`. All parts share `http` and the broker, and every part keeps a store of its own, so the lending example is open for `broker`, `http`, `library.store` and `desk.store`. The registry still fills these places in code. If the start fails, it names the places nobody has filled, such as `Still open: broker, desk.store`, and `Weaver.open(weaveFile, registries)` gives them at any time.
+- what somebody has to bring before it can run: `http` for the calls, `broker` for the messages, a `store`, and `signIn` where a call asks for a person. All parts share `http`, the broker and the sign-in, and every part keeps a store of its own, so the lending example is open for `broker`, `http`, `library.store` and `desk.store`. The registry still fills these places in code. If the start fails, it names the places nobody has filled, such as `Still open: broker, desk.store`, and `Weaver.open(weaveFile, registries)` gives them at any time.
 
-The weave file fills an open place with `set`. A place asks for a contract (`http`, `broker` or `store`), the catalogue names what keeps it, and the weave file chooses. No class is named:
+The weave file fills an open place with `set`. A place asks for a contract (`http`, `broker`, `store` or `signIn`), the catalogue names what keeps it, and the weave file chooses. No class is named:
 
 ```yaml
 # example/lending-local/weave.yaml: the lending application on a developer's machine
@@ -300,7 +300,7 @@ Catalogue catalogue = new Catalogue()
 Weaver.application(weaveFile, catalogue, part -> code(part));
 ```
 
-An application that is started from its files needs no catalogue. The start itself, as a command or in a [package](docs/running.md), offers what it brings anyway: `rest`, `broker in the process` and `database in memory`. So `example/lending-local/weave.yaml` starts as it is, in Java and in Node.js. A part that chooses `database in memory` loses its data at the end, also where `DATABASE_URL` keeps that of the others. With `BROKER_URL` nobody can choose `broker in the process`. The start reads no file of a catalogue; that takes a Java program, as here.
+An application that is started from its files needs no catalogue. The start itself, as a command or in a [package](docs/running.md), offers what it brings anyway: `rest`, `broker in the process`, `database in memory`, and [the sign-in it has](docs/sign-in.md#choosing-the-sign-in-in-the-weave-file). So `example/lending-local/weave.yaml` starts as it is, in Java and in Node.js. A part that chooses `database in memory` loses its data at the end, also where `DATABASE_URL` keeps that of the others. With `BROKER_URL` nobody can choose `broker in the process`. The start reads no file of a catalogue; that takes a Java program, as here.
 
 The catalogue can be a file as well. A blueprint says which settings it has, and every entry around it fills some of them. So an enterprise decides what holds for everybody, and a project and the place where it runs fill the rest:
 

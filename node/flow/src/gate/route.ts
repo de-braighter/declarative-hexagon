@@ -1,8 +1,9 @@
 import { type Operation, type Resource, segmentOf } from "@de-braighter/hexagon-core";
-import type { UseCases } from "@de-braighter/hexagon-flow";
-import { HttpStatus, Problem } from "@de-braighter/hexagon-flow";
+import { Problem } from "../problem.ts";
+import { HttpStatus } from "../status.ts";
+import type { UseCases } from "../use-case-port.ts";
 
-/** A resource as the endpoint serves it: what the contract says, and the driving adapter that takes its calls. */
+/** A resource as the gate serves it: what the contract says, and the driving adapter that takes its calls. */
 export interface Served {
   readonly resource: Resource;
   readonly adapter: UseCases;

@@ -5,6 +5,7 @@ import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import cloud.debraighter.hexagon.Catalogue;
+import cloud.debraighter.hexagon.Description;
 import cloud.debraighter.hexagon.Registry;
 import cloud.debraighter.hexagon.Weaver;
 import cloud.debraighter.hexagon.library.Library;
@@ -146,5 +147,58 @@ class SetTest {
       assertEquals(201, http.send("POST", "/a/b/tasks", "{\"title\":\"Plants\"}").status());
       assertEquals(0, http.send("GET", "/ab/tasks", "").body().size());
     }
+  }
+
+  private static final String EXPENSES = "{ use: " + EXAMPLES.resolve("expenses/weave.yaml") + " }\n";
+  private static final InventedPersons SAM = new InventedPersons(Map.of("Sam", Set.of("STAFF")));
+
+  @Test
+  void aSignInIsAnOpenPlaceOfTheWhole() throws Exception {
+    Path weave = weave("parts:\n  expenses: " + EXPENSES);
+    assertEquals(Set.of("http", "signIn", "expenses.store"), Weaver.describe(weave).open());
+    assertEquals(Set.of("signIn"), Weaver.open(weave, part -> Start.registry(UUID.randomUUID().toString(), broker)));
+    assertEquals(Set.of(), Weaver.open(weave, part -> Start.registry(UUID.randomUUID().toString(), broker).signIn(SAM)));
+  }
+
+  /** The whole application brings no code of its own here, and still has the sign-in, also where a part chooses it. */
+  @Test
+  void theCatalogueGivesTheWholeItsSignIn() throws Exception {
+    catalogue.offer("sam", Description.SIGN_IN, part -> registry -> registry.signIn(SAM));
+    Files.writeString(directory.resolve("inner.yaml"), "parts:\n  expenses: " + EXPENSES + "set: { signIn: sam }\n");
+    for (String content : new String[] {
+        "parts:\n  expenses: " + EXPENSES + "set: { signIn: sam, http: rest, expenses.store: database in memory }\n",
+        "parts:\n  inner: { use: inner.yaml }\nset: { http: rest, inner.expenses.store: database in memory }\n"}) {
+      try (Server server = new Server(0, Weaver.application(weave(content), catalogue, SetTest::code))) {
+        Http http = new Http(server.uri());
+        assertEquals(401, http.send("GET", "/expenses", "").status());
+        assertEquals(200, http.send("GET", "/expenses", "", "Authorization", SAM.bearer("Sam")).status());
+      }
+    }
+  }
+
+  @Test
+  void theFilesOfAnApplicationChooseOneSignIn() throws IOException {
+    catalogue.offer("sam", Description.SIGN_IN, part -> registry -> registry.signIn(SAM));
+    catalogue.offer("tom", Description.SIGN_IN, part -> registry -> registry.signIn(SAM));
+    Files.writeString(directory.resolve("one.yaml"), "parts:\n  expenses: " + EXPENSES + "set: { signIn: sam }\n");
+    Files.writeString(directory.resolve("two.yaml"), "parts:\n  expenses: " + EXPENSES + "set: { signIn: tom }\n");
+    String problem = problem(weave("parts:\n  one: { use: one.yaml, at: /one }\n  two: { use: two.yaml, at: /two }\n"));
+    assertTrue(problem.contains("set: the whole application has one signIn, and its files choose several: [sam, tom]"), problem);
+    String wrong = problem(weave("parts:\n  expenses: " + EXPENSES + "set: { signIn: rest }\n"));
+    assertTrue(wrong.contains("set: signIn takes a signIn, and 'rest' is a http"), wrong);
+  }
+
+  /** The files say who may know the persons, so an application of a company never starts with invented ones. */
+  @Test
+  void aStartOffersTheSignInItHas() throws Exception {
+    Path invented = weave("parts:\n  expenses: " + EXPENSES + "set: { signIn: invented persons }\n");
+    Start.start(invented, 0, UUID.randomUUID().toString(), broker, SAM).close();
+    Weaver.check(invented, Start.offers(), Start.registries("check", broker));
+    Path provider = weave("parts:\n  expenses: " + EXPENSES + "set: { signIn: provider of OpenID Connect }\n");
+    Weaver.check(provider, Start.offers(), Start.registries("check", broker));
+    String problem = assertThrows(IllegalArgumentException.class,
+        () -> Start.start(provider, 0, UUID.randomUUID().toString(), broker, SAM)).getMessage();
+    assertTrue(problem.contains("set: the catalogue has no 'provider of OpenID Connect' for signIn, known are "
+        + "[broker in the process, database in memory, invented persons, rest]"), problem);
   }
 }

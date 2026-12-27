@@ -1,5 +1,5 @@
 import { isList, isObject, type JsonObject, type Resource, withMember } from "@de-braighter/hexagon-core";
-import { judgeOfSchema, type SchemaMistake } from "@de-braighter/hexagon-rest";
+import { judgeOfSchema, type SchemaMistake } from "@de-braighter/hexagon-schemas";
 import { type ChangeState, rowsTextOf } from "./change-state.ts";
 import type { Query } from "./connections.ts";
 import { quotedOf } from "./dialect.ts";

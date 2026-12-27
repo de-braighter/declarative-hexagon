@@ -5,7 +5,7 @@ import {
   type Resource,
   tracksRevision,
 } from "@de-braighter/hexagon-core";
-import { judgeOfSchema } from "@de-braighter/hexagon-rest";
+import { judgeOfSchema } from "@de-braighter/hexagon-schemas";
 import { isSameRan, ranOf } from "./change-entries.ts";
 import { type ChangeState, idColumnOf } from "./change-state.ts";
 import { type Place, placeTextOf } from "./migration-place.ts";

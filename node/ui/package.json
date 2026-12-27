@@ -8,8 +8,7 @@
     ".": "./src/index.ts"
   },
   "dependencies": {
-    "@de-braighter/hexagon-core": "*",
-    "@de-braighter/hexagon-flow": "*"
+    "@de-braighter/hexagon-core": "*"
   },
   "devDependencies": {
     "@de-braighter/hexagon-rules": "*"

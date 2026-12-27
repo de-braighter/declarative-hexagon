@@ -6,6 +6,7 @@ import { DatabaseKind } from "@de-braighter/hexagon-sql";
 import { raise } from "../checked-application.ts";
 import { codeOf } from "../code.ts";
 import { personNamed } from "../invented-persons.ts";
+import { OFFERS } from "../offers.ts";
 import type { RolesByName } from "../persons-file.ts";
 import { type ServedApplication, servedApplicationOf } from "../weave.ts";
 import { scenariosOf } from "./checked-scenarios.ts";
@@ -47,6 +48,10 @@ export const playedScenariosOf = async (options: ScenarioOptions): Promise<reado
       sayNothing,
       code,
       file.persons === undefined ? undefined : signInOf(file.persons),
+      undefined,
+      undefined,
+      // A scenario brings persons of its own, whichever sign-in the application has where it runs.
+      OFFERS,
     );
   const scenarios = await startAndUse(start, async (application) => {
     if (application.isComposed) {
@@ -57,7 +62,7 @@ export const playedScenariosOf = async (options: ScenarioOptions): Promise<reado
   const results: ScenarioResult[] = [];
   for (const { name, steps } of scenarios) {
     const failure = await startAndUse(start, (application) =>
-      new Visit(endpointOf(application.servedByPath, application)).failureOf(steps),
+      new Visit(endpointOf(application.gate, application)).failureOf(steps),
     );
     results.push(failure === undefined ? { scenario: name } : { scenario: name, failure });
   }

@@ -1,23 +1,10 @@
 export type { Call } from "./call.ts";
-export {
-  decimalOrderOf,
-  isMultipleText,
-  isWholeText,
-  placesOf,
-  plainTextOf,
-  truncatedTextOf,
-} from "./decimal.ts";
-export {
-  jsonOfText,
-  NumberForm,
-  numberTextAt,
-  stringOfJson,
-  textOfJson,
-  textOfJsonIn,
-} from "./exact-json.ts";
 export { type Origin, withExactMember, withoutMember } from "./exact-member.ts";
+export { isOpen, mayCall } from "./gate/access.ts";
+export { type FoundOffers, type Gate, gateOf, type Offer } from "./gate/gate.ts";
+export { actOn, type CallInput, type Outcome } from "./gate/invoke.ts";
+export { isAtOrBelow, lastOf, type Served, type ServedPlace } from "./gate/route.ts";
 export { type Hook, type HookTools, NO_HOOKS_BY_NAME } from "./hooks.ts";
-export { JsonTarget, jsonStringOf } from "./json-string.ts";
 export { memoryStoreOf } from "./memory-store.ts";
 export { NO_OUT_EVENTS, type OutEvents } from "./out-events.ts";
 export type { Page, Query } from "./page.ts";

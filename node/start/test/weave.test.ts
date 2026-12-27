@@ -31,7 +31,7 @@ const requestOf = (method: string, path: string, body = ""): Request => ({
 
 describe("servedApplicationOf", () => {
   it("serves the catalog: what was created can be read", async () => {
-    const endpoint = endpointOf((await servedOf(CATALOG)).servedByPath);
+    const endpoint = endpointOf((await servedOf(CATALOG)).gate);
     const created = await endpoint(requestOf("POST", "/products", '{"name":"Lamp"}'));
     assert.equal(created.status, 201);
     const id = JSON.parse(bodyTextOf(created) || "{}").id;
@@ -41,7 +41,7 @@ describe("servedApplicationOf", () => {
 
   it("sends what the catalog created on its channel, once it is stored", async () => {
     const broker = memoryBrokerOf();
-    const endpoint = endpointOf((await servedOf(CATALOG, broker)).servedByPath);
+    const endpoint = endpointOf((await servedOf(CATALOG, broker)).gate);
     const created = await endpoint(requestOf("POST", "/products", '{"name":"Lamp"}'));
     assert.deepEqual(broker.published("product.created"), [JSON.parse(bodyTextOf(created) || "{}")]);
   });
@@ -60,7 +60,7 @@ describe("servedApplicationOf", () => {
     await assert.rejects(servedOf(FORMATS), /the format idn-email of 'mail'/);
   });
   it("keeps a list and an object, as the Java build does", async () => {
-    const endpoint = endpointOf((await servedOf(NESTED)).servedByPath);
+    const endpoint = endpointOf((await servedOf(NESTED)).gate);
     const box = { tags: ["red", "big"], note: { text: "fragile" }, address: { city: "Bern" } };
     const created = await endpoint(requestOf("POST", "/boxes", JSON.stringify(box)));
     assert.equal(created.status, 201);

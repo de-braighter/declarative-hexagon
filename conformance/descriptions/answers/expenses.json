@@ -5,7 +5,7 @@
     "needs" : [ ],
     "wired" : [ ],
     "hidden" : [ ],
-    "open" : [ "http", "store" ],
+    "open" : [ "http", "signIn", "store" ],
     "required" : [ ],
     "optional" : [ ]
   }

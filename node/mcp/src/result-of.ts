@@ -4,9 +4,10 @@ import {
   type JsonObject,
   memberOf,
   objectOfMembers,
+  stringOfJson,
   textAt,
 } from "@de-braighter/hexagon-core";
-import { HttpStatus, type Person, Problem, stringOfJson } from "@de-braighter/hexagon-flow";
+import { HttpStatus, type Person, Problem } from "@de-braighter/hexagon-flow";
 import type { Calls, DoorOutcome } from "@de-braighter/hexagon-rest";
 import type { Kept } from "./door.ts";
 import { ErrorCode, Refused } from "./refused.ts";

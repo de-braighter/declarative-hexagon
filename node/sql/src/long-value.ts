@@ -1,5 +1,4 @@
-import type { JsonObject } from "@de-braighter/hexagon-core";
-import { numberTextAt } from "@de-braighter/hexagon-flow";
+import { type JsonObject, numberTextAt } from "@de-braighter/hexagon-core";
 
 /**
  * The whole number at a key with all its digits, as the Java build reads limit and offset by asLong. The contract

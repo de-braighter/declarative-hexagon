@@ -12,6 +12,7 @@ import {
 } from "@de-braighter/hexagon-core";
 import {
   type ActRequest,
+  actOn,
   type ConditionalRequest,
   HttpStatus,
   Problem,
@@ -110,14 +111,6 @@ const inputCheckOf = (resource: Resource): ((request: ActRequest) => void) => {
       check(input);
     }
   };
-};
-
-/** The action of the use cases; a resource whose use cases carry out no action has none in its contract. */
-export const actOn = (useCases: UseCases, request: ActRequest): Promise<JsonObject> => {
-  if (useCases.act === undefined) {
-    throw new Problem(HttpStatus.notImplemented, "The Node.js build does not carry out actions here");
-  }
-  return useCases.act(request);
 };
 
 /** Without the header If-Match, the caller could overwrite a change without having seen it. */

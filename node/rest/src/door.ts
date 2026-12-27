@@ -1,13 +1,6 @@
-import type { Json, JsonObject, Operation, Resource } from "@de-braighter/hexagon-core";
-import type { Person } from "@de-braighter/hexagon-flow";
+import type { Json, JsonObject } from "@de-braighter/hexagon-core";
+import type { Offer, Person } from "@de-braighter/hexagon-flow";
 import type { Answer, Request } from "./request.ts";
-
-/** One operation that the application offers to the outside, at the path the outside knows, a part's place included. */
-export interface Offer {
-  readonly path: string;
-  readonly resource: Resource;
-  readonly operation: Operation;
-}
 
 /** What comes of a call through a door: an item, or a page of a list with its count, and the version of a read item. */
 export interface DoorOutcome {

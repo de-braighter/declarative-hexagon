@@ -1,0 +1,14 @@
+{
+  "name": "@de-braighter/hexagon-schemas",
+  "private": true,
+  "description": "Judges a value against a schema of a contract, with the formats and the words of the Java build's validator.",
+  "license": "Apache-2.0",
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "dependencies": {
+    "@de-braighter/hexagon-core": "*",
+    "ajv": "8.20.0"
+  }
+}

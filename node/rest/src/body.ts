@@ -1,5 +1,5 @@
-import { isObject, type Json, type JsonObject } from "@de-braighter/hexagon-core";
-import { HttpStatus, invalidProblemOf, jsonOfText, Problem } from "@de-braighter/hexagon-flow";
+import { isObject, type Json, type JsonObject, jsonOfText } from "@de-braighter/hexagon-core";
+import { HttpStatus, invalidProblemOf, Problem } from "@de-braighter/hexagon-flow";
 import { ContentType } from "./request.ts";
 
 /** The character set of every body that the contract takes. */

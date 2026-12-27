@@ -1,6 +1,6 @@
 import { createHash } from "node:crypto";
 import { callOf, segmentOf } from "@de-braighter/hexagon-core";
-import type { Offer } from "@de-braighter/hexagon-rest";
+import type { Offer } from "@de-braighter/hexagon-flow";
 
 /** What the clients of today accept, and no more. */
 const LONGEST = 64;

@@ -1,17 +1,9 @@
-import {
-  bigDecimalTextOf,
-  integerTextAt,
-  isList,
-  isObject,
-  type Json,
-  type JsonObject,
-  membersOf,
-  noteIntegerText,
-  noteWritten,
-  writtenOf,
-} from "@de-braighter/hexagon-core";
 import { plainTextOf } from "./decimal.ts";
+import { bigDecimalTextOf } from "./decimal-text.ts";
+import { integerTextAt, noteIntegerText } from "./integer-texts.ts";
+import { isList, isObject, type Json, type JsonObject, membersOf } from "./json.ts";
 import { JsonTarget, jsonStringOf } from "./json-string.ts";
+import { noteWritten, writtenOf } from "./written.ts";
 
 /** A literal that Jackson reads as a decimal, since USE_BIG_DECIMAL_FOR_FLOATS holds: it has a point or an exponent. */
 const DECIMAL_LITERAL = /[.eE]/;

@@ -1,5 +1,4 @@
-import { type Json, type JsonObject, objectOfMembers } from "@de-braighter/hexagon-core";
-import { textOfJson } from "@de-braighter/hexagon-flow";
+import { type Json, type JsonObject, objectOfMembers, textOfJson } from "@de-braighter/hexagon-core";
 import { type Answer, ContentType, Header } from "@de-braighter/hexagon-rest";
 import type { Refused } from "./refused.ts";
 

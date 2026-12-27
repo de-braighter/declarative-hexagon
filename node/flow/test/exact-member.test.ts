@@ -1,7 +1,6 @@
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
-import { isObject } from "@de-braighter/hexagon-core";
-import { jsonOfText, textOfJson } from "../src/exact-json.ts";
+import { isObject, jsonOfText, textOfJson } from "@de-braighter/hexagon-core";
 import { withExactMember } from "../src/exact-member.ts";
 
 describe("withExactMember", () => {

@@ -149,6 +149,11 @@ public record Resource(
     return access.getOrDefault(operation, Access.EVERYBODY);
   }
 
+  /** Whether an operation is not for everybody, so somebody has to know the persons. */
+  boolean asksForPerson() {
+    return operations().stream().anyMatch(operation -> !access(operation).open());
+  }
+
   /** Whether the store has to keep a revision of every item, for its rules or for the ETag. */
   public boolean tracksRevision() {
     return requiresRevision() || versioning.answered();

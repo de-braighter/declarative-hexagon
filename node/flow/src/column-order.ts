@@ -1,6 +1,4 @@
-import type { Json, JsonObject } from "@de-braighter/hexagon-core";
-import { decimalOrderOf } from "./decimal.ts";
-import { numberTextAt } from "./exact-json.ts";
+import { decimalOrderOf, type Json, type JsonObject, numberTextAt } from "@de-braighter/hexagon-core";
 
 /** A value of a column with the object that holds it, so that a decimal keeps all its digits. */
 export interface ColumnValue {

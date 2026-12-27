@@ -104,8 +104,10 @@ public final class Catalogue {
   /**
    * Offers something under a name.
    *
-   * @param contract the contract it keeps: {@link Description#HTTP}, {@link Description#BROKER} or {@link Description#STORE}
-   * @param aspect gives the aspect for one part. A store is asked once for every part, so each can keep its own
+   * @param contract the contract it keeps: {@link Description#HTTP}, {@link Description#BROKER}, {@link Description#STORE}
+   *     or {@link Description#SIGN_IN}
+   * @param aspect gives the aspect for one part. A store is asked once for every part, so each can keep its own.
+   *     A sign-in is asked once for the whole application, with ""
    */
   public Catalogue offer(String name, String contract, Function<String, Aspect> aspect) {
     if (!Description.CONTRACTS.contains(contract)) {

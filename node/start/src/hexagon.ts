@@ -132,7 +132,7 @@ export const hexagonOf = async (options: HexagonOptions): Promise<Hexagon> => {
   );
   const address = signIn?.address ?? options.publicAddress;
   const authority = address === undefined ? undefined : authorityOf(address);
-  const endpoint = endpointOf(application.servedByPath, application);
+  const endpoint = endpointOf(application.gate, application);
   return {
     endpoint,
     ...(signIn === undefined ? {} : { signIn }),

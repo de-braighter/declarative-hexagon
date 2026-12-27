@@ -1,8 +1,8 @@
-import type { Access } from "./access.ts";
+import { type Access, EVERYBODY } from "./access.ts";
 import type { Versioning } from "./contract-entry.ts";
 import type { Input } from "./contract-operation.ts";
 import type { Json, JsonObject } from "./json.ts";
-import { type OperationSet, withCapitalOf } from "./operation.ts";
+import { type Operation, type OperationSet, withCapitalOf } from "./operation.ts";
 import type { Transition } from "./weave-file.ts";
 
 /** The parts that every resource takes, unless the weave file names others. */
@@ -102,6 +102,12 @@ export interface Resource {
   readonly hookNames: ReadonlyMap<string, string>;
   readonly ruleBindings: ReadonlyMap<string, RuleBinding>;
 }
+
+/** The operations that are not for everybody, so somebody has to know the persons. */
+export const closedOperationsOf = (resource: Resource): readonly Operation[] =>
+  [...resource.operations.values()].filter(
+    (operation) => !(resource.accesses.get(operation.name) ?? EVERYBODY).isOpen,
+  );
 
 /** As in the Java build, only a rule at this point asks for the revision that its stored item had. */
 const BEFORE_UPDATE = "usecase.beforeUpdate";

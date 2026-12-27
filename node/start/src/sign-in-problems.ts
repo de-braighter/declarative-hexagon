@@ -1,5 +1,5 @@
-import { EVERYBODY, type ReadApplication, type Resource } from "@de-braighter/hexagon-core";
-import { isAtOrBelow } from "@de-braighter/hexagon-rest";
+import { closedOperationsOf, type ReadApplication, type Resource } from "@de-braighter/hexagon-core";
+import { isAtOrBelow } from "@de-braighter/hexagon-flow";
 import { httpPathsOf, pathsBesideOf, placesOf } from "./paths.ts";
 
 /** An operation for a person in a file of an application that knows nobody, in Java's words. */
@@ -39,10 +39,7 @@ export const pathProblemsOf = (
 };
 
 const nobodyProblemsOf = (resource: Resource): readonly string[] => {
-  const closed = resource.operations
-    .values()
-    .filter((operation) => !(resource.accesses.get(operation.name) ?? EVERYBODY).isOpen)
-    .map((operation) => operation.name);
+  const closed = closedOperationsOf(resource).map((operation) => operation.name);
   return closed.length === 0
     ? []
     : [

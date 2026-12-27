@@ -1,6 +1,6 @@
 import { readFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
-import { NumberForm, textOfJsonIn } from "@de-braighter/hexagon-flow";
+import { NumberForm, textOfJsonIn } from "@de-braighter/hexagon-core";
 import { httpPathsOf } from "./view.ts";
 import { type PlacedFile, wholeViewOf } from "./whole-view.ts";
 

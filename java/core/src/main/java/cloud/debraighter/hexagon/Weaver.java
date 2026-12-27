@@ -210,6 +210,7 @@ public final class Weaver {
     Map<String, List<Aspect>> chosen = new HashMap<>();
     List<String> problems = new ArrayList<>();
     choose(read, Map.of(), catalogue, chosen, problems);
+    chooseSignIn(read, catalogue, chosen, problems);
     raise(read.file(), problems);
     Map<String, Registry> asked = new HashMap<>();
     return part -> asked.computeIfAbsent(part, name -> {
@@ -250,6 +251,7 @@ public final class Weaver {
     here.putAll(set);
     if (!read.declarations().resources().isEmpty()) {
       for (String contract : Description.CONTRACTS) {
+        if (contract.equals(Description.SIGN_IN)) continue;
         Catalogue.Offer offer = here.containsKey(contract) ? catalogue.find(here.get(contract), new ArrayList<>()) : null;
         if (offer != null && offer.aspect() != null && contract.equals(offer.contract())) {
           chosen.computeIfAbsent(read.name(), name -> new ArrayList<>()).add(offer.aspect().apply(read.name()));
@@ -259,11 +261,31 @@ public final class Weaver {
     read.parts().forEach((name, part) -> choose(part, inside(name, here), catalogue, chosen, problems));
   }
 
+  /** The sign-in belongs to the whole application, whichever of its files chooses it, so all files have to choose the same. */
+  private static void chooseSignIn(Read read, Catalogue catalogue, Map<String, List<Aspect>> chosen, List<String> problems) {
+    Set<String> names = new TreeSet<>();
+    signInsSet(read, names);
+    if (names.size() > 1) {
+      problems.add("set: the whole application has one signIn, and its files choose several: " + names);
+    } else if (names.size() == 1 && catalogue != null) {
+      Catalogue.Offer offer = catalogue.find(names.iterator().next(), new ArrayList<>());
+      if (offer != null && offer.aspect() != null && Description.SIGN_IN.equals(offer.contract())) {
+        chosen.computeIfAbsent("", name -> new ArrayList<>()).add(offer.aspect().apply(""));
+      }
+    }
+  }
+
+  private static void signInsSet(Read read, Set<String> names) {
+    String name = read.declarations().set().get(Description.SIGN_IN);
+    if (name != null) names.add(name);
+    read.parts().values().forEach(part -> signInsSet(part, names));
+  }
+
   /** What a file sets for the places of one of its parts, by the place as the part names it. */
   private static Map<String, String> inside(String part, Map<String, String> set) {
     Map<String, String> inside = new HashMap<>();
     set.forEach((place, offer) -> {
-      if (place.equals(Description.HTTP) || place.equals(Description.BROKER)) inside.put(place, offer);
+      if (Description.shared(place)) inside.put(place, offer);
       else if (place.startsWith(part + ".")) inside.put(place.substring(part.length() + 1), offer);
     });
     return inside;
@@ -392,7 +414,8 @@ public final class Weaver {
   }
 
   /**
-   * Checks every file, and says with a mistake which places nobody has filled.
+   * Checks every file, and says with a mistake which places nobody has filled. Of a sign-in it says nothing, because
+   * a check does not know the place where the application runs. Its start says that, see {@link #checkPersons}.
    *
    * @return the files of the pages of the whole application
    */
@@ -412,13 +435,19 @@ public final class Weaver {
 
   /**
    * The places of {@link Description#open()} that the registries do not fill: no registry for the part, no
-   * adapter of the name the weave file asks for, or nobody who carries messages.
+   * adapter of the name the weave file asks for, nobody who carries messages, or nobody who knows the persons.
    */
   public static Set<String> open(Path weaveFile, Function<String, Registry> registries) throws IOException {
     Read read = tree(weaveFile);
     Set<String> open = new TreeSet<>();
     open(read, registries, open);
+    if (asksForPerson(read) && signIn(registries) == null) open.add(Description.SIGN_IN);
     return open;
+  }
+
+  private static boolean asksForPerson(Read read) {
+    return read.declarations().resources().values().stream().anyMatch(Resource::asksForPerson)
+        || read.parts().values().stream().anyMatch(Weaver::asksForPerson);
   }
 
   private static void open(Read read, Function<String, Registry> registries, Set<String> open) {

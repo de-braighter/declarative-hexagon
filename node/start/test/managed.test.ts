@@ -35,7 +35,7 @@ const endpointWith = async (meddle: Hook, afterUpdate: Hook = doNothing): Promis
     () => undefined,
     code,
   );
-  return endpointOf(served.servedByPath);
+  return endpointOf(served.gate);
 };
 
 const send = async (endpoint: Endpoint, method: string, path: string, body = "") => {

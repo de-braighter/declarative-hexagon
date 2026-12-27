@@ -4,12 +4,12 @@ import {
   type Json,
   type JsonObject,
   membersOf,
+  numberTextAt,
   type Resource,
   SchemaType,
   typeOf,
   valueAt,
 } from "@de-braighter/hexagon-core";
-import { numberTextAt } from "@de-braighter/hexagon-flow";
 import { sha256Of, writerStringOf } from "./fingerprint.ts";
 
 /**

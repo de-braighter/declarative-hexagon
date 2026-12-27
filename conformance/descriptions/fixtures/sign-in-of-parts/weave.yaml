@@ -1,0 +1,3 @@
+parts:
+  expenses: { use: ../../../../example/expenses/weave.yaml }
+  shop: { use: ../../../../example/shop/weave.yaml, at: /shop }

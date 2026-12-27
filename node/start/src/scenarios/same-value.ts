@@ -1,5 +1,13 @@
-import { isList, isObject, type Json, memberOf, membersOf, sizeOf, textAt } from "@de-braighter/hexagon-core";
-import { decimalOrderOf } from "@de-braighter/hexagon-flow";
+import {
+  decimalOrderOf,
+  isList,
+  isObject,
+  type Json,
+  memberOf,
+  membersOf,
+  sizeOf,
+  textAt,
+} from "@de-braighter/hexagon-core";
 
 /** A member of an object, or an element of a list by its position; the holder knows every digit of a number. */
 export interface Place {

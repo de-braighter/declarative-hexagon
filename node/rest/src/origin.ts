@@ -1,5 +1,5 @@
 import { HttpStatus, Problem } from "@de-braighter/hexagon-flow";
-import { parsedUriOf } from "./formats/uri-parser.ts";
+import { parsedUriOf } from "@de-braighter/hexagon-schemas";
 import { FetchSite, Header, type Request, RequestMethod } from "./request.ts";
 import type { SignIn } from "./sign-in.ts";
 

@@ -36,7 +36,7 @@ class PartsTest extends PartsSuite {
 
   @Override
   Running start(Path weave, List<String> libraryParts) throws Exception {
-    Server server = new Server(0, Weaver.application(weave, Start.offers(), registries(libraryParts)));
+    Server server = new Server(0, Weaver.application(weave, Start.offers(true, null), registries(libraryParts)));
     return new Running() {
       @Override
       public URI uri() {
@@ -53,12 +53,12 @@ class PartsTest extends PartsSuite {
   @Override
   String problem(Path weave) {
     return assertThrows(IllegalArgumentException.class,
-        () -> Weaver.application(weave, Start.offers(), registries(List.of("library")))).getMessage();
+        () -> Weaver.application(weave, Start.offers(true, null), registries(List.of("library")))).getMessage();
   }
 
   @Override
   String problemWithoutCode(Path weave) {
-    return assertThrows(IllegalArgumentException.class, () -> Weaver.application(weave, Start.offers(), registries(List.of()))).getMessage();
+    return assertThrows(IllegalArgumentException.class, () -> Weaver.application(weave, Start.offers(true, null), registries(List.of()))).getMessage();
   }
 
   @Test
