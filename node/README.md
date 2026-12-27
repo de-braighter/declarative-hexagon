@@ -90,6 +90,7 @@ Each Java module gets one package of the same name, such as `node/documents`. An
 
 - `core` holds what every package needs, such as the JSON that keeps each digit, and nothing of Node.js. `schemas` judges a value against a schema of a contract, in the words of the Java build's validator. It reads its tables from the disk, so it stands beside `core`.
 - `flow` holds the ports of the use cases and of the store, which `rest`, `messages` and `sql` use or fill.
+- `flow` also holds the gate, the one entrance from outside. It alone decides what is hidden, where a part stands and who may call what. REST, the page and the door of agents only translate their protocol for it.
 - `rest` holds the ports of a sign-in and of another door, which `security` and `mcp` fill.
 
 So `sql` knows nothing of HTTP. Only `start` knows them all.

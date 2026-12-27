@@ -37,7 +37,7 @@ describe("servedApplicationOf with parts", () => {
   it("serves every part at its place, and the messages a file hides travel inside", async () => {
     const code = await codeOf([`library=${LIBRARY_CODE}`]);
     const served = await servedApplicationOf(LENDING, memoryBrokerOf(), MEMORY, () => undefined, code);
-    const endpoint = endpointOf(served.servedByPath, served);
+    const endpoint = endpointOf(served.gate, served);
     const loan = JSON.stringify({ bookId: "book-1", memberId: "member-1", days: 14 });
     const created = await endpoint(requestOf("POST", "/library/loans", loan));
     const id = String(JSON.parse(bodyTextOf(created) || "{}").id);
@@ -70,7 +70,7 @@ describe("the sign-in of an application with parts", () => {
         personOf: () => ({ id: "Sam", name: "Sam", has: (role) => role === "STAFF" }),
       },
     );
-    const endpoint = endpointOf(served.servedByPath, served);
+    const endpoint = endpointOf(served.gate, served);
     const expense = JSON.stringify({ title: "Train", amount: 1 });
     assert.equal((await endpoint(requestOf("GET", "/office/expenses"))).status, 200);
     const post = requestOf("POST", "/office/policies", expense);

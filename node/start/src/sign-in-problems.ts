@@ -1,5 +1,5 @@
 import { closedOperationsOf, type ReadApplication, type Resource } from "@de-braighter/hexagon-core";
-import { isAtOrBelow } from "@de-braighter/hexagon-rest";
+import { isAtOrBelow } from "@de-braighter/hexagon-flow";
 import { httpPathsOf, pathsBesideOf, placesOf } from "./paths.ts";
 
 /** An operation for a person in a file of an application that knows nobody, in Java's words. */

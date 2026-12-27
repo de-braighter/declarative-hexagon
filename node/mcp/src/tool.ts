@@ -1,5 +1,5 @@
 import { type JsonObject, type Operation, objectOfMembers } from "@de-braighter/hexagon-core";
-import type { Offer } from "@de-braighter/hexagon-rest";
+import type { Offer } from "@de-braighter/hexagon-flow";
 import { type Named, namesOf } from "./tool-names.ts";
 import { inputSchemaOf } from "./tool-schema.ts";
 import { annotationsOf, descriptionOf } from "./tool-words.ts";

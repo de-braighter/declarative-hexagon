@@ -1,5 +1,9 @@
 export type { Call } from "./call.ts";
 export { type Origin, withExactMember, withoutMember } from "./exact-member.ts";
+export { isOpen, mayCall } from "./gate/access.ts";
+export { type FoundOffers, type Gate, gateOf, type Offer } from "./gate/gate.ts";
+export { actOn, type CallInput, type Outcome } from "./gate/invoke.ts";
+export { isAtOrBelow, lastOf, type Served, type ServedPlace } from "./gate/route.ts";
 export { type Hook, type HookTools, NO_HOOKS_BY_NAME } from "./hooks.ts";
 export { memoryStoreOf } from "./memory-store.ts";
 export { NO_OUT_EVENTS, type OutEvents } from "./out-events.ts";

@@ -80,7 +80,7 @@ describe("the hooks of handwritten code", () => {
       throw new Problem(HttpStatus.unprocessableContent, "Not today");
     };
     const hooksByName = new Map(TRACING.map((name) => [name, name === "useBefore" ? refusing : nothing]));
-    const endpoint = endpointOf((await servedOf(HOOKS, hooksByName)).servedByPath);
+    const endpoint = endpointOf((await servedOf(HOOKS, hooksByName)).gate);
     const created = await endpoint(requestOf("POST", "/tasks", '{"title":"First"}'));
     assert.equal(created.status, HttpStatus.unprocessableContent);
     assert.match(bodyTextOf(created), /Not today/);
@@ -115,7 +115,7 @@ describe("the hooks at the store", () => {
     const counting: Hook = () => {
       writes += 1;
     };
-    const { servedByPath } = await servedApplicationOf(
+    const { gate } = await servedApplicationOf(
       diskFileOf(tasksWith("hooks: { usecase.beforeCreate: count, driven.beforeCreate: count }")),
       memoryBrokerOf(),
       MEMORY,
@@ -125,7 +125,7 @@ describe("the hooks at the store", () => {
     assert.deepEqual(lines, [
       "/tasks: hook driven.beforeCreate is deprecated, because a store only keeps items. Use a hook of the use case",
     ]);
-    await endpointOf(servedByPath)(requestOf("POST", "/tasks", '{"title":"First"}'));
+    await endpointOf(gate)(requestOf("POST", "/tasks", '{"title":"First"}'));
     assert.equal(writes, 2);
   });
 });

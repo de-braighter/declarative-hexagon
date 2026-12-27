@@ -14,8 +14,8 @@ import {
   textAt,
   withMember,
 } from "@de-braighter/hexagon-core";
+import type { Offer } from "@de-braighter/hexagon-flow";
 import { withExactMember, withoutMember } from "@de-braighter/hexagon-flow";
-import type { Offer } from "@de-braighter/hexagon-rest";
 import { bundledOf } from "./schema-bundle.ts";
 
 /** The arguments of a tool of its own, apart from the properties of an item, so a property may be called id. */

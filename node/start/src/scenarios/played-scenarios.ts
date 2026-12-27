@@ -62,7 +62,7 @@ export const playedScenariosOf = async (options: ScenarioOptions): Promise<reado
   const results: ScenarioResult[] = [];
   for (const { name, steps } of scenarios) {
     const failure = await startAndUse(start, (application) =>
-      new Visit(endpointOf(application.servedByPath, application)).failureOf(steps),
+      new Visit(endpointOf(application.gate, application)).failureOf(steps),
     );
     results.push(failure === undefined ? { scenario: name } : { scenario: name, failure });
   }

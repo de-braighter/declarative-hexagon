@@ -1,5 +1,4 @@
 import {
-  EVERYBODY,
   isObject,
   type Json,
   type JsonObject,
@@ -7,8 +6,8 @@ import {
   membersOf,
   Operations,
 } from "@de-braighter/hexagon-core";
-import { HttpStatus, type Person, Problem, type PropertyError } from "@de-braighter/hexagon-flow";
-import { type Calls, type DoorOutcome, isAllowed } from "@de-braighter/hexagon-rest";
+import { HttpStatus, mayCall, type Person, Problem, type PropertyError } from "@de-braighter/hexagon-flow";
+import type { Calls, DoorOutcome } from "@de-braighter/hexagon-rest";
 import type { Tool } from "./tool.ts";
 import { Argument } from "./tool-schema.ts";
 
@@ -42,8 +41,7 @@ export const outcomeOfTool = (
 };
 
 /** Whether the person may do what the tool does, so that the list offers it. */
-export const isOffered = (tool: Tool, person: Person | undefined): boolean =>
-  isAllowed(tool.offer.resource.accesses.get(tool.offer.operation.name) ?? EVERYBODY, person);
+export const isOffered = (tool: Tool, person: Person | undefined): boolean => mayCall(tool.offer, person);
 
 const checkArguments = (tool: Tool, given: JsonObject): void => {
   const schema = memberOf(tool.shown, "inputSchema");

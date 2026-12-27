@@ -1,5 +1,5 @@
 import type { ReadApplication } from "@de-braighter/hexagon-core";
-import { isAtOrBelow } from "@de-braighter/hexagon-rest";
+import { isAtOrBelow } from "@de-braighter/hexagon-flow";
 import { type Drawn, type PageFiles, type PlacedFile, pageFilesOf } from "@de-braighter/hexagon-ui";
 import { httpPathsOf, pathsBesideOf } from "./paths.ts";
 

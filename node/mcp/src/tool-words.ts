@@ -6,7 +6,7 @@ import {
   objectOfMembers,
   segmentOf,
 } from "@de-braighter/hexagon-core";
-import type { Offer } from "@de-braighter/hexagon-rest";
+import type { Offer } from "@de-braighter/hexagon-flow";
 
 /** A text that ends a sentence already, so no point follows it. */
 const ENDS_A_SENTENCE = /[.!?]$/;
