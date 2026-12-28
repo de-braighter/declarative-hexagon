@@ -19,7 +19,7 @@ const PRIVATE = "private";
 export const serverOf = (): JsonObject =>
   objectOfMembers([
     ["name", "declarative-hexagon"],
-    ["version", "0.2.0"],
+    ["version", "0.2.1"],
   ]);
 
 const capabilities = (): Json => objectOfMembers([["tools", {}]]);
