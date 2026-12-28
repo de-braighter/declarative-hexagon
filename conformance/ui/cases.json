@@ -723,6 +723,20 @@
         "weave": "conformance/ui/fixtures/orders/weave.yaml",
         "ui": "pages:\n  /orders: { parts: [order-way] }\n"
       }
+    },
+    {
+      "name": "shop-menu-and-confirm",
+      "input": {
+        "weave": "example/shop/weave.yaml",
+        "ui": "pages:\n  /customers: { menu: false }\n  /articles: { menu: true }\n  /claims:\n    actions:\n      decline: { confirm: \"Turn this claim down?\" }\n      reopen: { label: Open again, confirm: \"Open it again?\" }\n"
+      }
+    },
+    {
+      "name": "shop-menu-and-confirm-wrong-forms",
+      "input": {
+        "weave": "example/shop/weave.yaml",
+        "ui": "pages:\n  /customers: { menu: \"false\" }\n  /articles: { menu: 0 }\n  /currencies: { menu: null }\n  /claims:\n    menu: [false]\n    actions:\n      decline: { confirm: true }\n      reopen: { confirm: \"\" }\n"
+      }
     }
   ]
 }

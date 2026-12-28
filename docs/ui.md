@@ -13,8 +13,11 @@ mvn compile exec:java -pl examples -am   # in java/, then open http://localhost:
 | `GET`, `PUT`, `DELETE /things/{id}` | One item, a form to change it, a button to delete it |
 | `POST /things/{id}/approve` | A button, as long as the state allows it. A request body becomes a form |
 | Only `POST` and `GET /things/{id}` | The form for a new item, and a field to open one by its id |
+| Only `POST /things` | The form for a new item at once, and again after it is saved |
 
 A list of objects, such as the lines of an order, has a group of fields for each entry, with buttons to add and to remove one. The keyboard is enough: a new entry has the focus at its first field, and a refusal leads to the field in the entry that it is about.
+
+After a new item is saved, the page opens it. If the answer to the `POST` holds a `readOnly` value that the item does not have when it is read again, such as a code that is told once, the page shows that value first and stays until the person goes on. Where the person cannot read the item, it shows every `readOnly` value of the answer but the id.
 
 The page checks nothing itself. What the application refuses stands at the field it is about, whether the contract or a rule has refused it.
 
@@ -53,8 +56,8 @@ pages:
       status: { tones: { OPEN: info, REJECTED: danger } }
       express: { when: { delivery: [FAST] } }
     actions:
-      reject: { label: Turn down }
-  /customers: {}
+      reject: { label: Turn down, confirm: "Turn this order down?" }
+  /customers: { menu: false }
 ```
 
 | Entry | Meaning |
@@ -70,6 +73,8 @@ pages:
 | `texts` | Pages of text by their path, after the pages of the resources. Each reads a Markdown file beside `ui.yaml`, of at most 64 KiB of UTF-8: headings with `#`, points with `-`, and paragraphs. Nothing else of Markdown, and no HTML |
 | `list` | The properties that the list shows, in this order |
 | `label` | The words for a field, an input or an action |
+| `confirm` | The question that the page asks before an action. Without it, an action without inputs runs at the first click |
+| `menu` | `false` leaves the page out of the menu. Its address stays valid, and a field with `from` still leads there, so this protects nothing: [roles](../README.md#who-may-do-what) decide who may do what |
 | `entry` | The words for one entry of a list of objects. Default: the name of its schema |
 | `fields` below a field | The differences of the values in an entry, by name |
 | `from`, `show` | The property holds the id of an item of another resource. A person chooses it by the property `show` |

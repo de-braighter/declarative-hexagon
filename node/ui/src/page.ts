@@ -37,6 +37,9 @@ export const pageOf = (drawing: Drawing, resource: Resource, own: Json | undefin
       .map(segmentOf),
     versioned: resource.versioning.expected,
   };
+  if (memberAt(own, "menu") === false) {
+    page.menu = false;
+  }
   page.fields = fieldsOf(drawing, {
     where,
     properties: resource.properties,
