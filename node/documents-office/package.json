@@ -14,9 +14,9 @@
   "dependencies": {
     "@de-braighter/hexagon-documents": "0.2.0",
     "docx": "9.19.0",
-    "exceljs": "4.4.0"
+    "jszip": "3.10.2"
   },
   "devDependencies": {
-    "jszip": "3.10.2"
+    "exceljs": "4.4.0"
   }
 }

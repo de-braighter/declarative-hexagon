@@ -10,8 +10,9 @@ import {
 import { LABEL_COLOR, plainTextOf, RULE_COLOR, WHITE } from "../measures.ts";
 import { putCell, putText } from "./cells.ts";
 import type { Span } from "./columns.ts";
+import { cellOf, lettersOf, mergeCells } from "./file/content.ts";
 import { piecesOf } from "./pieces.ts";
-import { type Drawing, heightOfText, opaqueColorOf, raiseRow } from "./sheet.ts";
+import { type Drawing, fontOf, heightOfText, raiseRow } from "./sheet.ts";
 
 const textCell = (value: string | undefined): Cell => ({ value, format: Format.text });
 
@@ -28,13 +29,15 @@ function drawField(drawing: Drawing, field: Fields["rows"][number], span: Span):
   const { size } = drawing.theme;
   const label: Span = { from: span.from, to: span.from };
   const value: Span = { from: span.from + 1, to: span.to };
-  putCell(drawing, label.from, textCell(field.label), { color: opaqueColorOf(LABEL_COLOR) });
+  putCell(drawing, label.from, textCell(field.label), { font: fontOf(drawing, { color: LABEL_COLOR }) });
   if (value.to > value.from) {
-    drawing.sheet.mergeCells(drawing.row, value.from, drawing.row, value.to);
+    mergeCells(drawing.sheet, drawing.row, value.from, value.to);
   }
   const [first = "", ...others] = piecesOfValue(drawing, field.cell, value);
   const shown = others.length > 0 ? { ...field.cell, value: first } : field.cell;
-  putCell(drawing, value.from, shown).alignment = { horizontal: Align.left, vertical: "top", wrapText: true };
+  putCell(drawing, value.from, shown, {
+    alignment: { horizontal: Align.left, isAtTop: true, wraps: true },
+  });
   raiseRow(
     drawing,
     Math.max(heightOfText(drawing, field.label, label, size), heightOfText(drawing, first, value, size)),
@@ -54,17 +57,16 @@ export function drawFields(drawing: Drawing, fields: Fields, span: Span): void {
 
 function drawHead(drawing: Drawing, table: Table, span: Span): void {
   table.columns.forEach((column, index) => {
-    const cell = putCell(drawing, span.from + index, textCell(column.label), {
-      bold: true,
-      color: opaqueColorOf(WHITE),
+    putCell(drawing, span.from + index, textCell(column.label), {
+      font: fontOf(drawing, { bold: true, color: WHITE }),
+      fill: drawing.theme.color,
+      alignment: { horizontal: column.numeric ? Align.right : Align.left, isAtTop: false, wraps: false },
     });
-    cell.fill = { type: "pattern", pattern: "solid", fgColor: opaqueColorOf(drawing.theme.color) };
-    cell.alignment = { horizontal: column.numeric ? Align.right : Align.left };
   });
   // Excel repeats one range of rows on each page, so only the one table of a sheet gets its head
   // repeated, and not a table beside another block, whose head would stand above the wrong rows.
   if (drawing.tables === 1 && drawing.depth === 0) {
-    drawing.sheet.pageSetup.printTitlesRow = `${drawing.row}:${drawing.row}`;
+    drawing.sheet.repeatedRow = drawing.row;
   }
   drawing.row += 1;
 }
@@ -74,7 +76,7 @@ function drawHead(drawing: Drawing, table: Table, span: Span): void {
  * height. Only then does a text that wraps set it, or Excel would cut the text off.
  */
 function raiseRowForTexts(drawing: Drawing, row: readonly Cell[], span: Span): void {
-  if (drawing.sheet.getRow(drawing.row).height === undefined) {
+  if (drawing.sheet.rows.get(drawing.row)?.height === undefined) {
     return;
   }
   const { size } = drawing.theme;
@@ -87,10 +89,9 @@ function raiseRowForTexts(drawing: Drawing, row: readonly Cell[], span: Span): v
 }
 
 function drawRows(drawing: Drawing, table: Table, span: Span): void {
-  const rule = { bottom: { style: "thin", color: opaqueColorOf(RULE_COLOR) } } as const;
   for (const row of table.rows) {
     row.forEach((cell, index) => {
-      putCell(drawing, span.from + index, cell, {}, span.from).border = rule;
+      putCell(drawing, span.from + index, cell, { lineBelow: RULE_COLOR }, span.from);
     });
     raiseRowForTexts(drawing, row, span);
     drawing.row += 1;
@@ -99,18 +100,16 @@ function drawRows(drawing: Drawing, table: Table, span: Span): void {
 
 /** `firstRow` is the first row of the body, which a sum of a column starts at. */
 function drawTotals(drawing: Drawing, table: Table, span: Span, firstRow: number): void {
-  const line = { top: { style: "medium", color: opaqueColorOf(drawing.theme.color) } } as const;
-  const bold = { bold: true };
+  const look = { font: fontOf(drawing, { bold: true }), lineAbove: drawing.theme.color };
   table.totals?.forEach((total, index) => {
     const column = span.from + index;
     const label = textCell(index === 0 ? table.totalLabel : undefined);
-    const cell = putCell(drawing, column, total ?? label, bold, span.from);
+    putCell(drawing, column, total ?? label, look, span.from);
     if (total?.sum && table.rows.length > 0) {
-      const { letter } = drawing.sheet.getColumn(column);
-      const formula = `SUM(${letter}${firstRow}:${letter}${drawing.row - 1})`;
-      cell.value = total.value === undefined ? { formula } : { formula, result: total.value };
+      const letters = lettersOf(column);
+      const formula = `SUM(${letters}${firstRow}:${letters}${drawing.row - 1})`;
+      cellOf(drawing.sheet, drawing.row, column).content = { formula, value: total.value };
     }
-    cell.border = line;
   });
   drawing.row += 1;
 }

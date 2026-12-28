@@ -8,9 +8,10 @@ import {
   shownTextOf,
   type Theme,
 } from "@de-braighter/hexagon-documents";
-import type ExcelJS from "exceljs";
 import { plainTextOf } from "../measures.ts";
 import type { Span } from "./columns.ts";
+import { addressOf, type CellContent, cellOf, mergeCells } from "./file/content.ts";
+import type { CellLook, Font } from "./file/styles.ts";
 import { storedText } from "./limits.ts";
 import { piecesOf } from "./pieces.ts";
 import { type Drawing, type FontLook, fontOf, heightOfText, raiseRow } from "./sheet.ts";
@@ -44,47 +45,53 @@ const isEarlyDay = (cell: Cell): boolean =>
 /** `first` is the column that the table of the cell starts in, which a formula counts from. */
 function formulaOf(drawing: Drawing, cell: Cell, first: number): string | undefined {
   const partOf = (part: string | { col: number }): string =>
-    typeof part === "string" ? part : `${drawing.sheet.getColumn(first + part.col).letter}${drawing.row}`;
+    typeof part === "string" ? part : addressOf(first + part.col, drawing.row);
   return cell.formula?.map(partOf).join("");
 }
 
-function storedValueOf(drawing: Drawing, cell: Cell, first: number): ExcelJS.CellValue {
+function contentOf(drawing: Drawing, cell: Cell, first: number): CellContent {
+  const { value } = cell;
   const formula = formulaOf(drawing, cell, first);
   if (formula !== undefined) {
-    return cell.value === undefined ? { formula } : { formula, result: cell.value };
+    return { formula, value };
   }
-  if (typeof cell.value === "boolean") {
-    return shownTextOf(cell, drawing.theme);
+  if (typeof value === "boolean") {
+    return { text: shownTextOf(cell, drawing.theme) };
   }
-  return typeof cell.value === "string" ? storedText(cell.value) : (cell.value ?? null);
+  return typeof value === "string" ? { text: storedText(value) } : { value };
 }
 
-/** Writes a cell into a column of the current row. A day that Excel cannot count is written as text. */
+/**
+ * Writes a cell into a column of the current row, with parts of its look changed. A day that Excel cannot count is
+ * written as text.
+ */
 export function putCell(
   drawing: Drawing,
   column: number,
   given: Cell,
-  look: FontLook = {},
+  look: Partial<CellLook> = {},
   first = 1,
-): ExcelJS.Cell {
+): void {
   const cell: Cell = isEarlyDay(given)
     ? { value: shownTextOf(given, drawing.theme), format: Format.text }
     : given;
-  const target = drawing.sheet.getCell(drawing.row, column);
-  target.value = storedValueOf(drawing, cell, first);
-  target.numFmt = numberFormatOf(cell.format, drawing.theme);
-  target.font = fontOf(drawing, look);
-  target.alignment = {
-    vertical: "top",
-    wrapText: cell.format === Format.text,
-    horizontal: isNumeric(cell) ? Align.right : Align.left,
+  const target = cellOf(drawing.sheet, drawing.row, column);
+  target.content = contentOf(drawing, cell, first);
+  target.look = {
+    format: numberFormatOf(cell.format, drawing.theme),
+    font: fontOf(drawing),
+    alignment: {
+      horizontal: isNumeric(cell) ? Align.right : Align.left,
+      isAtTop: true,
+      wraps: cell.format === Format.text,
+    },
+    ...look,
   };
-  return target;
 }
 
 export type TextLook = { font?: FontLook; align?: Align };
 
-function fontOfRun(drawing: Drawing, run: Run, look: FontLook): FontLook {
+function fontOfRun(drawing: Drawing, run: Run, look: FontLook): Font {
   const bold = run.bold ?? look.bold;
   return fontOf(drawing, {
     ...look,
@@ -109,13 +116,13 @@ function putPiece(drawing: Drawing, runs: Run[], span: Span, look: TextLook): vo
   const font = look.font ?? {};
   const size = font.size ?? drawing.theme.size;
   if (span.to > span.from) {
-    drawing.sheet.mergeCells(drawing.row, span.from, drawing.row, span.to);
+    mergeCells(drawing.sheet, drawing.row, span.from, span.to);
   }
-  const target = drawing.sheet.getCell(drawing.row, span.from);
-  target.value = {
-    richText: runs.map((run) => ({ text: storedText(run.text), font: fontOfRun(drawing, run, font) })),
+  const target = cellOf(drawing.sheet, drawing.row, span.from);
+  target.content = {
+    text: runs.map((run) => ({ text: storedText(run.text), font: fontOfRun(drawing, run, font) })),
   };
-  target.alignment = { wrapText: true, vertical: "top", horizontal: look.align ?? Align.left };
+  target.look.alignment = { horizontal: look.align ?? Align.left, isAtTop: true, wraps: true };
   raiseRow(drawing, heightOfText(drawing, plainTextOf(runs), span, size));
   drawing.row += 1;
 }

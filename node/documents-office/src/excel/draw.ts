@@ -13,7 +13,7 @@ import { putText } from "./cells.ts";
 import { type Span, spansOf } from "./columns.ts";
 import { drawPicture } from "./draw-picture.ts";
 import { drawFields, drawTable } from "./draw-table.ts";
-import { type Drawing, opaqueColorOf } from "./sheet.ts";
+import type { Drawing } from "./sheet.ts";
 
 const POINT_MARK = "• ";
 
@@ -21,7 +21,7 @@ function drawHeading(drawing: Drawing, heading: Heading, span: Span): void {
   const { color, size } = drawing.theme;
   const font = {
     bold: true,
-    color: opaqueColorOf(color),
+    color: color,
     size: Math.round(size * headingScaleOf(heading.level)),
   };
   putText(drawing, heading.runs, span, heading.align ? { font, align: heading.align } : { font });
@@ -75,9 +75,8 @@ function drawRow(drawing: Drawing, row: Row, span: Span): void {
 /** A page ends after a row once only: Excel takes no second break at one row. */
 function breakPage(drawing: Drawing): void {
   const last = drawing.row - 1;
-  if (last >= 1 && !drawing.breaks.has(last)) {
-    drawing.breaks.add(last);
-    drawing.sheet.getRow(last).addPageBreak();
+  if (last >= 1) {
+    drawing.sheet.breaks.add(last);
   }
 }
 

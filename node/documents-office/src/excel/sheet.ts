@@ -1,27 +1,27 @@
 // The sheet that the blocks of a document are drawn on, and where the next one goes.
 import type { Theme } from "@de-braighter/hexagon-documents";
-import type ExcelJS from "exceljs";
 import { sumOf } from "../measures.ts";
 import type { Span } from "./columns.ts";
+import { rowOf, type Sheet } from "./file/content.ts";
+import type { Font } from "./file/styles.ts";
 import { HIGHEST_ROW, HIGHEST_ROW_OF_EXCEL } from "./limits.ts";
 
 /**
  * `row` is the row that the next block starts in, counted from 1; drawing a block moves it on.
  * `tables` counts the tables of the sheet that stand in no row of blocks, and `depth` the rows of
- * blocks around the block that is drawn. `breaks` holds the rows that a page ends after.
+ * blocks around the block that is drawn.
  */
 export type Drawing = {
-  book: ExcelJS.Workbook;
-  sheet: ExcelJS.Worksheet;
+  sheet: Sheet;
   theme: Theme;
   widths: readonly number[];
   tables: number;
   depth: number;
-  breaks: Set<number>;
   row: number;
 };
 
-export type FontLook = Partial<ExcelJS.Font>;
+/** What a text changes of the font of the theme. */
+export type FontLook = Partial<Font>;
 
 /** Excel counts the width of a column in characters of a font of 10 points. */
 const POINTS_PER_CHARACTER = 10;
@@ -30,10 +30,7 @@ const FILLED_SHARE = 0.9;
 /** The height of a line, as a multiple of the size of its font. */
 const LINE_HEIGHT = 1.4;
 
-/** Excel names a colour with its opacity in front. */
-export const opaqueColorOf = (color: string) => ({ argb: `FF${color}` });
-
-export const fontOf = (drawing: Drawing, look: FontLook = {}): FontLook => ({
+export const fontOf = (drawing: Drawing, look: FontLook = {}): Font => ({
   name: drawing.theme.font,
   size: drawing.theme.size,
   ...look,
@@ -44,7 +41,7 @@ export const widthOfSpan = (drawing: Drawing, span: Span): number =>
 
 /** Makes the current row at least this high, in points, and no higher than Excel shows a row. */
 export function raiseRow(drawing: Drawing, height: number): void {
-  const row = drawing.sheet.getRow(drawing.row);
+  const row = rowOf(drawing.sheet, drawing.row);
   row.height = Math.min(HIGHEST_ROW_OF_EXCEL, Math.max(row.height ?? 0, height));
 }
 

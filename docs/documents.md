@@ -145,7 +145,7 @@ A value that holds one part many times, or itself, is walked once for its depth,
 The start of a Java application still judges against the contract, whose shape names no value that may be none. There the trial with the required properties alone finds a comparison of such a value, and not the reading before it.
 The builder for Node.js also knows the definitions that compute, which portloom's own runtime took. A host of this project builds with the core.
 
-[`node/documents-office`](../node/documents-office) turns the model into a file of Word or of Excel, with `renderDocx` and `renderXlsx`, by the libraries `docx` and `exceljs`. The start loads them for the first such document alone.
+[`node/documents-office`](../node/documents-office) turns the model into a file of Word or of Excel, with `renderDocx` and `renderXlsx`, by the library `docx` for Word and without one for Excel. The start loads them for the first such document alone.
 The build in Java writes the same files with `WordFile.of(model)` and `ExcelFile.of(model)`, without a dependency. [`office-cases.json`](../conformance/documents/office-cases.json) holds a digest of each part that a reader sees, such as the text, the styles, the bands and the pictures, and both builds must reach it.
 The parts that no reader sees, such as the order inside the archive, may differ, so the bytes of the two builds are not equal.
 [`node/documents-html`](../node/documents-html) turns it into a static page of HTML, with `renderHtml`: one text without a script, a dependency or an address outside itself.
