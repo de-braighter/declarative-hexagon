@@ -225,7 +225,7 @@ public final class McpDoor implements Door {
   }
 
   private static ObjectNode server() {
-    return JSON.createObjectNode().put("name", "declarative-hexagon").put("version", "0.2.0");
+    return JSON.createObjectNode().put("name", "declarative-hexagon").put("version", "0.2.1");
   }
 
   private static ObjectNode capable(ObjectNode result) {
