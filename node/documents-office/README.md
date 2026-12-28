@@ -31,14 +31,19 @@ npm test
 | `src/word/document.ts` | The file of Word: styles, page, header and footer |
 | `src/word/blocks.ts`, `src/word/text.ts` | The blocks of a document as paragraphs and tables |
 | `src/word/tables.ts`, `src/word/grid.ts`, `src/word/column-widths.ts` | Fields and tables, and the widths of their columns |
-| `src/excel/workbook.ts`, `src/excel/sheet-names.ts`, `src/excel/print-bands.ts` | The file of Excel: its sheets, their names, what they print as header and footer |
+| `src/excel/workbook.ts`, `src/excel/sheet-names.ts`, `src/excel/print.ts`, `src/excel/print-bands.ts` | The file of Excel: its sheets, their names, what they print as header and footer |
 | `src/excel/columns.ts`, `src/excel/sheet.ts` | The columns of a sheet and the row that the next block starts in |
 | `src/excel/draw.ts`, `src/excel/draw-table.ts`, `src/excel/draw-picture.ts` | The blocks of a document on a sheet |
 | `src/excel/cells.ts`, `src/excel/pieces.ts`, `src/excel/limits.ts` | One cell, a text across columns, and what Excel cannot hold |
+| `src/excel/file/content.ts` | What a sheet holds before it is written: rows of cells, pictures, page breaks |
+| `src/excel/file/styles.ts`, `src/excel/file/sheet-xml.ts`, `src/excel/file/drawing-xml.ts`, `src/excel/file/xml.ts` | The looks, the sheets and the pictures as XML |
+| `src/excel/file/workbook-file.ts`, `src/excel/file/archive.ts` | The parts of the file, and the archive that holds them |
 
 ## Dependencies
 
-`docx` and `exceljs` at run time, pinned to one version each. The workspace overrides `unzipper` and `uuid`, which `exceljs` asks for in versions with known faults.
+`docx` and `jszip` at run time, pinned to one version each. `docx` writes the file of Word. The file of Excel is written here, as in the build in Java, and `jszip` packs it, which `docx` brings along anyway.
+
+The tests read a file of Excel back with `exceljs`, which the renderer does not share. It asks for `unzipper` and `uuid` in versions with known faults, so the workspace overrides both. Whoever installs the npm package gets none of the three.
 
 ## Where it comes from
 
@@ -61,11 +66,13 @@ An independent review then found faults that portloom's renderers had too. They 
 | Word: fields without an entry, and a header that wrote nothing, gave a file that Word calls damaged | No table, and a paragraph in the header |
 | Word: blocks side by side without room failed with a message of the library | A refusal that names the count of blocks |
 
+`exceljs` wrote the file of Excel until version 0.2.0. For the shared cases and 400 random models, the renderer here writes what it wrote, part by part.
+The one difference, in 4 of the 400, is the first column of the range that a sheet names as used, where its first row holds a picture alone.
+
 Beside these, the files of the 96 cases are still those of portloom, part by part. The name that a file of Word carries as its creator changed.
 
 ## What it does not do
 
-- `exceljs` 4.4.0 asks for old versions of `unzipper` and `uuid`, which `npm audit` reports. This package writes files and unpacks none, and `exceljs` takes random identifiers alone from `uuid`, so neither finding is reached. This repository and its image override both; whoever installs the npm package can do so with `"overrides": { "unzipper": "0.12.5", "uuid": "11.1.1" }`.
 - It writes no PDF. portloom's renderer for PDF is not taken over.
 - A file is not opened in Word or Excel by any test here. The tests read the files back with `exceljs` and as XML, and [`office-cases.json`](../../conformance/documents/office-cases.json) pins what each file shows; the build in Java must reach the same.
 - It trusts the model to be one that `build` made. A model made by hand, such as a heading of level 4 or a row shorter than its columns, is drawn as well as it can be, not refused.
@@ -73,5 +80,5 @@ Beside these, the files of the 96 cases are still those of portloom, part by par
 - Excel takes at most 255 characters in a header or a footer, and at most 32,767 characters in a cell. A document beyond that is refused with a message, not cut.
 - Excel shows no row higher than 409 points. A text of a table that needs more, in a row whose height a block beside it set, is cut off there.
 - A table of very many columns gets columns in Word that are narrower than their padding.
-- No test shows that `docx` and `exceljs` themselves run in a page; the sources of this package use no global of Node.js.
+- No test shows that `docx` and `jszip` themselves run in a page; the sources of this package use no global of Node.js.
 - It is not published as a package.

@@ -1,6 +1,5 @@
 // A picture on a sheet.
-import { Align, ImageType, type Picture } from "@de-braighter/hexagon-documents";
-import type ExcelJS from "exceljs";
+import { Align, type Picture } from "@de-braighter/hexagon-documents";
 import { MILLIMETRES_PER_INCH, PIXELS_PER_INCH } from "../measures.ts";
 import type { Span } from "./columns.ts";
 import { HIGHEST_ROW } from "./limits.ts";
@@ -12,7 +11,6 @@ const PIXELS_PER_CHARACTER = 7;
 const POINTS_PER_PIXEL = 0.75;
 /** Points between a picture and the row below it. */
 const ROOM_BELOW = 4;
-const EXTENSIONS = { [ImageType.png]: "png", [ImageType.jpg]: "jpeg" } as const;
 
 /** The pixels that an aligned picture stands in from the left edge of its span. */
 function offsetOf(align: Align | undefined, room: number, width: number): number {
@@ -44,16 +42,8 @@ export function drawPicture(drawing: Drawing, picture: Picture, span: Span): voi
   const room = widthOfSpan(drawing, span) * PIXELS_PER_CHARACTER;
   const width = Math.min(room, (picture.mm / MILLIMETRES_PER_INCH) * PIXELS_PER_INCH);
   const height = (width * image.height) / image.width;
-  const id = drawing.book.addImage({
-    // exceljs types the bytes as a Buffer of Node.js and takes any array of bytes, so a page can render too.
-    buffer: image.data as unknown as ExcelJS.Buffer,
-    extension: EXTENSIONS[image.type],
-  });
-  drawing.sheet.addImage(id, {
-    tl: { col: leftEdgeOf(drawing, span, offsetOf(picture.align, room, width)), row: drawing.row - 1 },
-    ext: { width, height },
-    editAs: "oneCell",
-  });
+  const edge = leftEdgeOf(drawing, span, offsetOf(picture.align, room, width));
+  drawing.sheet.pictures.push({ image, edge, row: drawing.row, width, height });
   makeRoom(drawing, height * POINTS_PER_PIXEL + ROOM_BELOW);
 }
 
