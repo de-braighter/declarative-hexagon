@@ -111,6 +111,7 @@ final class View {
     resource.operations().stream().filter(operation -> !operation.action).forEach(o -> operations.add(o.segment()));
 
     page.put("versioned", resource.versioning().expected());
+    if (own.path("menu").isBoolean() && !own.path("menu").asBoolean()) page.put("menu", false);
 
     Map<String, ObjectNode> properties = resource.properties();
     page.set("fields", fields(where, properties, resource.schema(), own.path("fields"), properties));
@@ -145,6 +146,7 @@ final class View {
       JsonNode mine = own.path("actions").path(name);
       ObjectNode action = actions.addObject().put("name", name).put("label", mine.path("label").asText(words(name)));
       transition.from().forEach(action.putArray("from")::add);
+      if (mine.path("confirm").isTextual()) action.set("confirm", mine.path("confirm"));
       String place = where + ": actions: " + name;
       if (transition.input() == null) {
         named(place + ": fields", mine.path("fields"), Set.of(), "input");

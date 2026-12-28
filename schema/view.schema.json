@@ -89,6 +89,7 @@
           "description": "Whether a change needs the version that the person has seen: the ETag of the item, sent as If-Match.",
           "type": "boolean"
         },
+        "menu": { "description": "False if the menu leaves the page out. Its address stays valid. Missing otherwise.", "const": false },
         "fields": { "description": "The properties of an item without its id.", "type": "array", "items": { "$ref": "#/$defs/field" } },
         "list": { "description": "The properties that the list shows, in this order. The id is not among the fields.", "type": "array", "items": { "type": "string" } },
         "search": { "description": "The parameters of the list, without those that turn the pages.", "type": "array", "items": { "$ref": "#/$defs/field" } },
@@ -179,6 +180,7 @@
         "name": { "type": "string" },
         "label": { "type": "string" },
         "from": { "description": "The states in which it is allowed.", "type": "array", "items": { "type": "string" } },
+        "confirm": { "description": "The question to ask the person before the action. Missing if the application names none.", "type": "string" },
         "fields": { "description": "What the action needs from the person. Missing if it needs nothing.", "type": "array", "items": { "$ref": "#/$defs/field" } }
       }
     },

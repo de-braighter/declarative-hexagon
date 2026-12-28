@@ -27,6 +27,10 @@ const actionShownOf = (
   mine: Json | undefined,
 ): Json => {
   const shown: ViewObject = { name, label: textOr(mine, "label", wordsOf(name)), from: [...action.from] };
+  const confirm = memberAt(mine, "confirm");
+  if (typeof confirm === "string") {
+    shown.confirm = confirm;
+  }
   const place = `${where}: actions: ${name}`;
   if (action.input === undefined) {
     reportUnknown(drawing, `${place}: fields`, memberAt(mine, "fields"), new Set(), "input");

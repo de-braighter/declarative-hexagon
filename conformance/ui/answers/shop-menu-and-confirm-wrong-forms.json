@@ -1,0 +1,4 @@
+{
+  "files" : [ "/ui/", "/ui/app.json", "/ui/fields.js", "/ui/layout.js", "/ui/lists.js", "/ui/own.js", "/ui/person.json", "/ui/start.js", "/ui/ui.css", "/ui/ui.js", "/ui/words.js" ],
+  "problems" : [ "ui: $.pages./articles.menu: integer found, boolean expected", "ui: $.pages./claims.actions.decline.confirm: boolean found, string expected", "ui: $.pages./claims.actions.reopen.confirm: must be at least 1 characters long", "ui: $.pages./claims.menu: array found, boolean expected", "ui: $.pages./currencies.menu: null found, boolean expected", "ui: $.pages./customers.menu: string found, boolean expected" ]
+}

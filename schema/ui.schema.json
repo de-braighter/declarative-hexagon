@@ -56,6 +56,7 @@
         "The application cannot be reached": { "$ref": "#/$defs/text" },
         "There is nothing here for {name}": { "$ref": "#/$defs/text" },
         "This browser would round the long numbers here. Please update it to save.": { "$ref": "#/$defs/text" },
+        "This may not be shown again. Keep what you need.": { "$ref": "#/$defs/text" },
         "Yes": { "$ref": "#/$defs/text" },
         "is not complete": { "$ref": "#/$defs/text" },
         "is required": { "$ref": "#/$defs/text" },
@@ -149,6 +150,10 @@
         "item": {
           "description": "The words for one item. Default: the name of the resource in words.",
           "$ref": "#/$defs/text"
+        },
+        "menu": {
+          "description": "Whether the menu names the page. Default: true. A page without its entry keeps its address, and roles alone decide who may use the resource.",
+          "type": "boolean"
         },
         "list": {
           "description": "The properties that the list shows, in this order. Default: all but the id.",
@@ -249,6 +254,10 @@
       "properties": {
         "label": {
           "description": "Default: the name in words.",
+          "$ref": "#/$defs/text"
+        },
+        "confirm": {
+          "description": "The question that the page asks before the action, such as: Stop all machines? Default: it asks only for the inputs.",
           "$ref": "#/$defs/text"
         },
         "fields": {

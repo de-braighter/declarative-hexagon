@@ -30,6 +30,8 @@ for (const page of app.pages) {
   page.actions = page.actions.filter(({ name }) => may.actions.includes(name));
 }
 const shownPages = app.pages.filter((page) => ["list", "create", "read"].some((operation) => has(page, operation)));
+const inMenu = shownPages.filter((page) => page.menu !== false);
+const onlyCreates = (page) => has(page, "create") && !has(page, "list") && !has(page, "read");
 const [title, menu, person, main, notice] = ["title", "pages", "person", "page", "notice"].map((id) =>
   document.getElementById(id),
 );
@@ -120,6 +122,45 @@ const drawEntrance = async (page) => [
     })),
 ];
 
+const factsOf = (facts) =>
+  element("dl", {}, facts.map(([label, value]) => [element("dt", {}, label), element("dd", {}, value)]).flat());
+
+/** The item as anybody reads it later, or nothing where this person cannot read it. */
+const readAgain = async (page, id) => {
+  if (!has(page, "read")) return {};
+  try {
+    return await call("GET", `${page.path}/${encodeURIComponent(id)}`);
+  } catch (error) {
+    if (!(error instanceof Refused)) throw error;
+    return {};
+  }
+};
+
+/** What the application has said about a new item and does not say again, such as a code that it tells once. */
+const drawMade = async (page, made, fields) => {
+  const text = textsOf(app);
+  const next = has(page, "read")
+    ? element("a", { class: "button main", href: addressOf(page, made.id) }, wordOf("Open"))
+    : element("a", { class: "button", href: addressOf(page) }, wordOf("Back"));
+  return [
+    top(page.item),
+    element("p", {}, wordOf("This may not be shown again. Keep what you need.")),
+    factsOf(await Promise.all(fields.map(async (field) => [field.label, await text(field, made[field.name])]))),
+    element("div", { class: "tools" }, next),
+  ];
+};
+
+const showSaved = async (page, made) => {
+  const answered = page.fields.filter((field) => field.readOnly && made[field.name] != null);
+  const again = answered.length > 0 ? await readAgain(page, made.id) : {};
+  const once = answered.filter((field) => again[field.name] == null);
+  say(wordOf("Saved"));
+  if (once.length === 0) return go(addressOf(page, has(page, "read") ? made.id : undefined));
+  // The answer has no address of its own, so the way on from here is always another one.
+  history.replaceState(null, "", addressOf(page, NEW));
+  show(await drawMade(page, made, once));
+};
+
 const drawNew = async (page) => [
   top(wordOf("New: {item}", { item: page.item })),
   await formOf({
@@ -127,12 +168,8 @@ const drawNew = async (page) => [
     fields: page.fields.filter((field) => !field.readOnly),
     sections: page.sections,
     verb: wordOf("Save"),
-    tools: [element("a", { href: addressOf(page) }, wordOf("Cancel"))],
-    submit: async (values) => {
-      const made = await call("POST", page.path, values);
-      say(wordOf("Saved"));
-      go(addressOf(page, has(page, "read") ? made.id : undefined));
-    },
+    tools: onlyCreates(page) ? [] : [element("a", { href: addressOf(page) }, wordOf("Cancel"))],
+    submit: async (values) => showSaved(page, await call("POST", page.path, values)),
   }),
 ];
 
@@ -177,7 +214,10 @@ const drawItem = async (page, id) => {
   };
   const start = async (action) => {
     problem.textContent = "";
-    if (action.fields) return ask(action.label, action.fields, action.label, (values) => act(action, values));
+    if (action.fields || action.confirm) {
+      const submit = (values) => act(action, action.fields && values);
+      return ask(action.confirm ?? action.label, action.fields ?? [], action.label, submit);
+    }
     try {
       await act(action);
       return await draw();
@@ -206,13 +246,11 @@ const drawItem = async (page, id) => {
     const isTable = field.fields && value?.length > 0;
     return [field.label, isTable ? await tableOf(field, value, text) : await text(field, value)];
   };
-  const listOfFacts = (facts) =>
-    element("dl", {}, facts.map(([label, value]) => [element("dt", {}, label), element("dd", {}, value)]).flat());
   const shownFixed = fixed.filter((field) => isShown(field, (name) => item[name]));
   // With a form, what cannot be changed stands in the form's sections, beside what can.
   const inForm = editable.length > 0 && page.sections !== undefined;
   const beside = inForm
-    ? await Promise.all(shownFixed.map(async (field) => ({ field, shown: listOfFacts([await factOf(field)]) })))
+    ? await Promise.all(shownFixed.map(async (field) => ({ field, shown: factsOf([await factOf(field)]) })))
     : [];
   const groups = await Promise.all(
     groupsOf(page.sections, inForm ? [] : shownFixed).map(async ({ title, fields }) => [
@@ -221,9 +259,9 @@ const drawItem = async (page, id) => {
     ]),
   );
   const facts = [
-    ...(has(page, "list") ? [] : [listOfFacts([[wordOf("Id"), id]])]),
+    ...(has(page, "list") ? [] : [factsOf([[wordOf("Id"), id]])]),
     ...groups.map(([title, shown]) =>
-      title === undefined ? listOfFacts(shown) : element("section", {}, element("h2", {}, title), listOfFacts(shown)),
+      title === undefined ? factsOf(shown) : element("section", {}, element("h2", {}, title), factsOf(shown)),
     ),
   ];
   return [
@@ -291,7 +329,7 @@ const isStart = (address) => app.start !== undefined && (address === "" || addre
 /** The start page first, then the pages of the resources, then the pages of text. */
 const menuOf = (address, page) => [
   app.start && element("a", { href: "#/", "aria-current": isStart(address) && "page" }, app.start.title),
-  ...shownPages.map((one) => element("a", { href: addressOf(one), "aria-current": one === page && "page" }, one.title)),
+  ...inMenu.map((one) => element("a", { href: addressOf(one), "aria-current": one === page && "page" }, one.title)),
   ...(app.texts ?? []).map((text) =>
     element("a", { href: `#${text.path}`, "aria-current": text.path === address && "page" }, text.title),
   ),
@@ -303,14 +341,23 @@ const drawnOf = ({ text, address, page, rest, query }) => {
   if (isStart(address)) return drawStart({ app, shownPages, addressOf });
   if (rest === NEW) return drawNew(page);
   if (rest) return drawItem(page, decodeURIComponent(rest));
+  if (onlyCreates(page)) return drawNew(page);
   return has(page, "list") ? drawList(page, query) : drawEntrance(page);
 };
 
 let drawing = 0;
+/** Puts something on the page. Whatever was being drawn before comes too late. */
+function show(drawn) {
+  drawing += 1;
+  main.replaceChildren(...drawn.filter(Boolean));
+  document.title = `${main.querySelector("h1").textContent} · ${app.title}`;
+  main.querySelector("h1").focus();
+}
+
 async function draw() {
   const mine = (drawing += 1),
     [address, query] = location.hash.slice(1).split("?");
-  const page = pageAt(address) ?? shownPages[0] ?? app.pages[0],
+  const page = pageAt(address) ?? inMenu[0] ?? shownPages[0] ?? app.pages[0],
     rest = address.slice(page.path.length + 1);
   const text = textAt(address),
     isOwn = text !== undefined || isStart(address);
@@ -328,9 +375,7 @@ async function draw() {
     ];
   }
   if (mine !== drawing) return; // the person has gone on in the meantime
-  main.replaceChildren(...drawn.filter(Boolean));
-  document.title = `${main.querySelector("h1").textContent} · ${app.title}`;
-  main.querySelector("h1").focus();
+  show(drawn);
 }
 
 title.textContent = app.title;
