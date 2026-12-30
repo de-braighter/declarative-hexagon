@@ -6,7 +6,7 @@
   <parent>
     <groupId>cloud.debraighter</groupId>
     <artifactId>declarative-hexagon</artifactId>
-    <version>0.2.2-SNAPSHOT</version>
+    <version>0.2.3-SNAPSHOT</version>
   </parent>
   <artifactId>hexagon-spring-generator</artifactId>
   <description>Turns the declarations into a Spring Boot application, as readable code or on top of the starter.</description>

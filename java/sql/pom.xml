@@ -6,7 +6,7 @@
   <parent>
     <groupId>cloud.debraighter</groupId>
     <artifactId>declarative-hexagon</artifactId>
-    <version>0.2.2-SNAPSHOT</version>
+    <version>0.2.3-SNAPSHOT</version>
   </parent>
   <artifactId>hexagon-sql</artifactId>
   <description>Driven adapter: an SQL store.</description>
