@@ -31,7 +31,7 @@ export const pinRevision = async (
   if (call.expected === undefined) {
     return;
   }
-  const snapshot = await driven.snapshotOf(id);
+  const snapshot = await driven.snapshotOf(id, call.person);
   if (snapshot === undefined) {
     throw notFoundProblemOf(id);
   }

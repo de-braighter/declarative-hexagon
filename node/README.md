@@ -68,6 +68,7 @@ const hexagon = await hexagonOf({ weave: "weave.yaml", stores: new Map([["/deplo
 
 - The name is the path of the resource in the weave file, or `part=/path` for a resource of a part, such as `library=/books`. A path or a part that is not there is refused at the start.
 - The answer of the store counts, also after an action, so it may add values such as an address that comes into being only then.
+- Each function gets the person who acts as its last argument, with `id`, `name` and `has(role)`, or `undefined` if nobody is signed in. So a store in front of another system can act there for this person. The application has judged the roles of the contract before.
 - It throws a `Problem`, such as `conflictProblemOf("...")`, where a request is fine but cannot be carried out.
 - The start makes no table for such a resource, and asks for no database where every resource has a store of the program. `close()` leaves the store to the program.
 - Such a resource cannot send or receive messages, since the start keeps a message in the transaction of its change, and a store of the program has no part in that.

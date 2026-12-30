@@ -59,7 +59,7 @@ const movedItemOf = async (
   call: IdCall,
 ): Promise<JsonObject> => {
   const { action, state } = transitionOf(resource, call.operation);
-  const stored = await snapshotForRulesOf(resource, driven, call.input);
+  const stored = await snapshotForRulesOf(resource, driven, call);
   const item = stored?.item ?? (await storedOf(driven, call.input, call));
   const stateNow = textAt(item, state);
   if (!action.from.includes(stateNow)) {
@@ -104,14 +104,14 @@ const transitionOf = (resource: Resource, operation: Operation): { action: Actio
 const snapshotForRulesOf = async (
   resource: Resource,
   driven: HookedStore,
-  id: string,
+  call: IdCall,
 ): Promise<Snapshot | undefined> => {
   if (managedOutputsOf(resource).size === 0) {
     return undefined;
   }
-  const stored = await driven.snapshotOf(id);
+  const stored = await driven.snapshotOf(call.input, call.person);
   if (stored === undefined) {
-    throw notFoundProblemOf(id);
+    throw notFoundProblemOf(call.input);
   }
   return stored;
 };
