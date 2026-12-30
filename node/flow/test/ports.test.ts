@@ -4,6 +4,7 @@ import { fileURLToPath } from "node:url";
 import { applicationOf, type JsonObject, type Resource } from "@de-braighter/hexagon-core";
 import { diskFileOf } from "@de-braighter/hexagon-files";
 import { memoryStoreOf } from "../src/memory-store.ts";
+import type { Person } from "../src/person.ts";
 import type { Store, UpdateCondition } from "../src/store.ts";
 import { useCasesOf } from "../src/use-cases.ts";
 
@@ -42,6 +43,71 @@ describe("the ports of a use case", () => {
     const [condition] = conditions;
     assert.equal(condition?.unchanged?.status, "open");
     assert.equal(condition !== undefined && "person" in condition, false);
+  });
+});
+
+/** The memory store, which notes the name of each function that it is asked for, with the person's id. */
+const notingStoreOf = (resource: Resource, asked: string[]): Store => {
+  const memory = memoryStoreOf(resource);
+  const note = (name: string, person: Person | undefined) => asked.push(`${name} for ${person?.id}`);
+  return {
+    list: (query, person) => {
+      note("list", person);
+      return memory.list(query);
+    },
+    create: (item, person) => {
+      note("create", person);
+      return memory.create(item);
+    },
+    read: (id, person) => {
+      note("read", person);
+      return memory.read(id);
+    },
+    update: (item, condition, person) => {
+      note("update", person);
+      return memory.update(item, condition);
+    },
+    delete: (id, expected, person) => {
+      note("delete", person);
+      return memory.delete(id, expected);
+    },
+    snapshotOf: async (id, person) => {
+      note("snapshotOf", person);
+      const found = await memory.read(id);
+      return found === undefined ? undefined : { item: found.item, revision: "1" };
+    },
+  };
+};
+
+describe("the person at a store", () => {
+  it("comes with each function, also in the reads and writes that a call makes inside", async () => {
+    const resource = tasksOf();
+    const asked: string[] = [];
+    const useCases = useCasesOf(resource, notingStoreOf(resource, asked));
+    const person: Person = { id: "ann", name: "Ann", has: () => false };
+    const [finish] = [...resource.operations.values()].filter((operation) => operation.isAction);
+    assert.ok(finish);
+    assert.ok(useCases.act);
+    const expected = { revisions: ["1"], isAny: false };
+    await useCases.create({ item: { id: "1", title: "First" }, person });
+    await useCases.read({ id: "1", person });
+    await useCases.act({ operation: finish, id: "1", person });
+    await useCases.list({ parameters: {}, person });
+    await assert.rejects(useCases.delete({ id: "1", person, expected }), /changed since it was read/);
+    assert.deepEqual([...new Set(asked)].sort(), [
+      "create for ann",
+      "delete for ann",
+      "list for ann",
+      "read for ann",
+      "snapshotOf for ann",
+      "update for ann",
+    ]);
+  });
+  it("is undefined if nobody is signed in", async () => {
+    const resource = tasksOf();
+    const asked: string[] = [];
+    await useCasesOf(resource, notingStoreOf(resource, asked)).list({ parameters: {} });
+    assert.deepEqual(asked, ["list for undefined"]);
   });
 });
 

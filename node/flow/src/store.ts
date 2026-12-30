@@ -1,5 +1,6 @@
 import type { JsonObject } from "@de-braighter/hexagon-core";
 import type { Page, Query } from "./page.ts";
+import type { Person } from "./person.ts";
 import type { Tags } from "./tags.ts";
 
 /** An item as a store reads it, with its revision where the store keeps one. */
@@ -24,19 +25,23 @@ export interface UpdateCondition {
   readonly unchanged?: JsonObject | undefined;
 }
 
-/** The driven port that keeps the items of one resource. It knows neither persons, nor actions, nor hooks. */
+/**
+ * The driven port that keeps the items of one resource. It knows neither actions nor hooks. Each function gets last
+ * the person who acts, or undefined if nobody is signed in: a store in front of another system can act there for this
+ * person. The use cases have judged the roles before, so a store that keeps the items itself needs no person.
+ */
 export interface Store {
-  list(query: Query): Promise<Page>;
+  list(query: Query, person?: Person): Promise<Page>;
   /** Answers the item as it is stored. */
-  create(item: JsonObject): Promise<JsonObject>;
-  read(id: string): Promise<StoredItem | undefined>;
+  create(item: JsonObject, person?: Person): Promise<JsonObject>;
+  read(id: string, person?: Person): Promise<StoredItem | undefined>;
   /**
    * Replaces the item of the same id and answers it as it is stored, or nothing if there is none. It ends with a
    * problem if the item is not as the condition says.
    */
-  update(item: JsonObject, condition: UpdateCondition): Promise<JsonObject | undefined>;
+  update(item: JsonObject, condition: UpdateCondition, person?: Person): Promise<JsonObject | undefined>;
   /** Removes the item, and ends with a problem if it is at none of the expected versions. */
-  delete(id: string, expected?: Tags): Promise<void>;
+  delete(id: string, expected?: Tags, person?: Person): Promise<void>;
   /** The item with its revision, which an ETag and a conditional write need. Only a store that keeps revisions has it. */
-  snapshotOf(id: string): Promise<Snapshot | undefined>;
+  snapshotOf(id: string, person?: Person): Promise<Snapshot | undefined>;
 }

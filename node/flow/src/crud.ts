@@ -101,7 +101,7 @@ const attachStored = async (resource: Resource, driven: HookedStore, call: ItemC
     return;
   }
   const id = textAt(call.input, "id");
-  const stored = await driven.snapshotOf(id);
+  const stored = await driven.snapshotOf(id, call.person);
   if (stored === undefined) {
     throw notFoundProblemOf(id);
   }

@@ -2,6 +2,7 @@ import { Layer, type Resource } from "@de-braighter/hexagon-core";
 import { checkApproval } from "./approval.ts";
 import type { Call, IdCall, ItemCall, ListCall } from "./call.ts";
 import type { Hooks } from "./hooks.ts";
+import type { Person } from "./person.ts";
 import type { Snapshot, Store } from "./store.ts";
 
 /**
@@ -17,7 +18,8 @@ export interface HookedStore {
   /** The output is the item as it was updated, or absent if there is none. */
   update(call: ItemCall): Promise<void>;
   delete(call: IdCall): Promise<void>;
-  snapshotOf(id: string): Promise<Snapshot | undefined>;
+  /** The snapshot for the person of the call that asks for it. */
+  snapshotOf(id: string, person: Person | undefined): Promise<Snapshot | undefined>;
 }
 
 export const hookedStoreOf = (resource: Resource, store: Store, hooks: Hooks): HookedStore => {
@@ -30,24 +32,24 @@ export const hookedStoreOf = (resource: Resource, store: Store, hooks: Hooks): H
     };
   return {
     list: withHooks(async (call: ListCall) => {
-      call.output = await store.list(call.input);
+      call.output = await store.list(call.input, call.person);
     }),
     create: withHooks(async (call: ItemCall) => {
       checkApproval(resource, call);
-      call.output = await store.create(call.input);
+      call.output = await store.create(call.input, call.person);
     }),
     read: withHooks((call: IdCall) => readInto(call, store)),
     update: withHooks((call: ItemCall) => {
       checkApproval(resource, call);
       return updateFrom(call, store);
     }),
-    delete: withHooks((call: IdCall) => store.delete(call.input, call.expected)),
-    snapshotOf: (id) => store.snapshotOf(id),
+    delete: withHooks((call: IdCall) => store.delete(call.input, call.expected, call.person)),
+    snapshotOf: (id, person) => store.snapshotOf(id, person),
   };
 };
 
 const readInto = async (call: IdCall, store: Store): Promise<void> => {
-  const found = await store.read(call.input);
+  const found = await store.read(call.input, call.person);
   if (found === undefined) {
     return;
   }
@@ -58,8 +60,9 @@ const readInto = async (call: IdCall, store: Store): Promise<void> => {
 };
 
 const updateFrom = async (call: ItemCall, store: Store): Promise<void> => {
-  const { expected, unchanged, stored } = call;
-  const updated = await store.update(call.input, { expected, unchanged, revision: stored?.revision });
+  const { expected, unchanged, stored, person } = call;
+  const condition = { expected, unchanged, revision: stored?.revision };
+  const updated = await store.update(call.input, condition, person);
   if (updated !== undefined) {
     call.output = updated;
   }

@@ -5,6 +5,7 @@ export {
   invalidProblemOf,
   isAccepted,
   type Page,
+  type Person,
   Problem,
   type PropertyError,
   type Query,
