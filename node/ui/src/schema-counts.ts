@@ -34,6 +34,24 @@ const judgeMaxProperties: Count = (mistakes, schema, value, path) => {
   }
 };
 
+/** networknt compares a number with the bound of an integer by its whole part; the type names a fraction. */
+const wholePartFor = (schema: JsonObject, value: number): number =>
+  memberOf(schema, "type") === "integer" ? Math.trunc(value) : value;
+
+const judgeMinimum: Count = (mistakes, schema, value, path) => {
+  const least = Number(memberOf(schema, "minimum"));
+  if (typeof value === "number" && wholePartFor(schema, value) < least) {
+    mistakes.push(`${path}: must have a minimum value of ${least}`);
+  }
+};
+
+const judgeMaximum: Count = (mistakes, schema, value, path) => {
+  const most = Number(memberOf(schema, "maximum"));
+  if (typeof value === "number" && wholePartFor(schema, value) > most) {
+    mistakes.push(`${path}: must have a maximum value of ${most}`);
+  }
+};
+
 /** networknt lists the values as JSON, each text in quotes, apart by a comma and a space. */
 const judgeEnum: Count = (mistakes, schema, value, path) => {
   const values = memberOf(schema, "enum");
@@ -48,5 +66,7 @@ export const COUNTS: readonly (readonly [string, Count])[] = [
   ["required", judgeRequired],
   ["minProperties", judgeMinProperties],
   ["maxProperties", judgeMaxProperties],
+  ["minimum", judgeMinimum],
+  ["maximum", judgeMaximum],
   ["enum", judgeEnum],
 ];

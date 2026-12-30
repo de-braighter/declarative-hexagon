@@ -131,6 +131,7 @@ final class View {
       // A parameter named like a property looks like it.
       JsonNode mine = properties.containsKey(name) ? own.path("fields").path(name) : null;
       ObjectNode shown = field(where, name, (ObjectNode) parameter.path("schema"), mine);
+      layout.valuesOfSearch(parameter.path("schema"), mine, shown);
       if (name.equals(SearchParameters.TEXT)) shown.put("label", words.of("Search"));
       if (name.equals(SearchParameters.SORT)) shown.put("label", words.of("Sort by"));
       search.add(shown.put("required", parameter.path("required").asBoolean()));
@@ -184,6 +185,8 @@ final class View {
       String place = where + ": fields: " + name;
       entries(place, property, schema, own.path(name), field);
       layout.tones(place, property, own.path(name), field);
+      layout.values(place, property, own.path(name), field);
+      layout.decimals(place, property, own.path(name), field);
       layout.when(place, name, own.path(name), item, field);
       fields.add(field);
     });

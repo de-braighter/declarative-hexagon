@@ -16,6 +16,7 @@ import { addSections } from "./layout.ts";
 import { memberAt, textOr, valueInPlace, visitedValuesOf } from "./node-text.ts";
 import { addParts } from "./own-parts.ts";
 import { ownWordOf } from "./own-words.ts";
+import { addValuesOfSearch } from "./shown-values.ts";
 import { wordsOf } from "./words.ts";
 
 /** The items on one page, if the contract allows as many. */
@@ -95,6 +96,7 @@ const searchFieldOf = (
   if (name === SearchParameter.sort) {
     shown.label = ownWordOf(drawing, "Sort by");
   }
+  addValuesOfSearch(schema, value, shown);
   shown.required = isTrueAt(parameter, "required");
   return shown;
 };

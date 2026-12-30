@@ -449,7 +449,8 @@ final class PageVisit implements Scenarios.Way {
     private String wordOf(JsonNode field, JsonNode value) {
       if (value.isBoolean()) return value.asBoolean() ? word("Yes") : word("No");
       JsonNode item = entered.get(names.get(value.asText()));
-      return field.has("from") && item != null ? item.path(field.path("show").asText()).asText(value.asText()) : value.asText();
+      return field.has("from") && item != null ? item.path(field.path("show").asText()).asText(value.asText())
+          : field.path("values").path(value.asText()).asText(value.asText());
     }
 
     private static Tab.Thing control(Tab tab, JsonNode field) {
@@ -641,10 +642,20 @@ final class PageVisit implements Scenarios.Way {
       }
       if (expected.isBoolean()) return List.of(expected.asText(), expected.asBoolean() ? word("Yes") : word("No")).contains(shown);
       try {
-        return expected.isNumber() ? new BigDecimal(shown).compareTo(expected.decimalValue()) == 0 : shown.equals(expected.asText());
+        if (!expected.isNumber()) return shown.equals(wordOf(field, expected));
+        return field.has("decimals") && sameInLanguage(expected.decimalValue(), shown, field.get("decimals").asInt())
+            || new BigDecimal(shown).compareTo(expected.decimalValue()) == 0;
       } catch (NumberFormatException e) {
         return false;
       }
+    }
+
+    /** Whether the digits are those of the number with at least so many decimal places, whatever stands between them. */
+    private static boolean sameInLanguage(BigDecimal expected, String shown, int decimals) {
+      BigDecimal plain = expected.stripTrailingZeros();
+      String digits = plain.setScale(Math.max(decimals, plain.scale())).unscaledValue().abs().toString();
+      String found = shown.replaceAll("\\D", "").replaceFirst("^0+(?=\\d)", "");
+      return found.equals(digits) && shown.matches("[-−].*") == expected.signum() < 0;
     }
   }
 }

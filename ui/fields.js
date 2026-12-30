@@ -1,6 +1,6 @@
 // Values, forms and requests. Knows the view of the application, but no page.
-import { followWhen, groupsOf, tonedOf } from "./layout.js";
-import { inSentenceOf, wordOf } from "./words.js";
+import { followWhen, groupsOf, tonedOf, wordsOfValue } from "./layout.js";
+import { inSentenceOf, numberOf, wordOf } from "./words.js";
 
 /** Text goes into the page as text only, so nothing that somebody has typed can become markup. */
 export const element = (tag, attributes = {}, ...children) => {
@@ -134,7 +134,8 @@ export const textsOf = (app) => {
     if (value === undefined || value === null) return "–";
     if (typeof value === "boolean") return value ? wordOf("Yes") : wordOf("No");
     if (field.fields && Array.isArray(value)) return String(value.length);
-    if (field.tones) return tonedOf(field, value, written(value));
+    if (field.decimals !== undefined && isNumber(field)) return numberOf(written(value), field.decimals);
+    if (field.tones || field.values) return tonedOf(field, value, field.values ? wordsOfValue(field, value) : written(value));
     if (!field.from || typeof value === "object") return written(value);
     const key = `${field.from}/${value}`;
     if (!names.has(key)) names.set(key, nameOf(app, field, value));
@@ -222,7 +223,7 @@ const controlOf = async (app, field, attributes, value, open, within) => {
   )
     return chooser(app, field, attributes, value, open, within);
   const choices =
-    schema.enum?.filter((one) => one !== null).map((one) => [one, String(one)]) ??
+    schema.enum?.filter((one) => one !== null).map((one) => [one, wordsOfValue(field, one)]) ??
     (schema.type === "boolean" && open
       ? [
           [true, wordOf("Yes")],

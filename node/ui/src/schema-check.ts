@@ -66,8 +66,10 @@ const judgeReference: Keyword = (judging, schema, { value, isDecimal }, path) =>
 const judgeType: Keyword = (judging, schema, { value, isDecimal }, path) => {
   const expected = String(memberOf(schema, "type"));
   const found = typeNameOf(value, isDecimal);
-  // An integer is a number too.
-  if (found !== expected && !(found === "integer" && expected === "number")) {
+  // An integer is a number too, and a number without a fraction, such as 2.0, an integer.
+  const isKept =
+    found === "integer" ? expected === "number" : expected === "integer" && Number.isInteger(value);
+  if (found !== expected && !isKept) {
     judging.mistakes.push(`${path}: ${found} found, ${expected} expected`);
   }
 };

@@ -1,5 +1,6 @@
 package cloud.debraighter.hexagon.ui;
 
+import cloud.debraighter.hexagon.Resource;
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.node.ArrayNode;
 import com.fasterxml.jackson.databind.node.ObjectNode;
@@ -10,12 +11,17 @@ import java.util.Set;
 
 /**
  * How a page arranges what the contract gives: sections of the fields of an item, a tone for each value of a choice,
- * and a field that shows only while another holds one of some values. It decides nothing that the application decides.
+ * words for these values, the decimal places of a number, and a field that shows only while another holds one of some
+ * values. It decides nothing that the application decides.
  * A member of the wrong form is left out here, since the schema of ui.yaml names it already.
  */
 final class Layout {
   /** The tones that a page knows, as the schema of ui.yaml lists them. */
   static final Set<String> TONES = Set.of("neutral", "info", "success", "warning", "danger");
+
+  /** The most decimal places that ui.yaml may ask for, as its schema says. */
+  private static final int MOST_DECIMALS = 18;
+  private static final Set<String> NUMBERS = Set.of("integer", "number");
 
   private final List<String> problems;
 
@@ -54,6 +60,39 @@ final class Layout {
       if (!isValue(property, entry.getKey())) problems.add(where + ": tones: the contract has no value '" + entry.getKey() + "'");
       if (entry.getValue().isTextual() && TONES.contains(entry.getValue().asText())) tones.set(entry.getKey(), entry.getValue());
     });
+  }
+
+  /** Words for the values of a choice. Only a value that the contract names may have them. */
+  void values(String where, ObjectNode property, JsonNode own, ObjectNode field) {
+    if (!own.path("values").isObject()) return;
+    if (!property.path("enum").isArray()) {
+      problems.add(where + ": values: only a choice has words for its values");
+      return;
+    }
+    own.path("values").fieldNames().forEachRemaining(value -> {
+      if (!isValue(property, value)) problems.add(where + ": values: the contract has no value '" + value + "'");
+    });
+    putValues(property, own, field);
+  }
+
+  /** The words of a property for the values that its search takes too. The field of the property names the mistakes. */
+  void valuesOfSearch(JsonNode schema, JsonNode own, ObjectNode shown) {
+    if (own != null && own.path("values").isObject() && schema.path("enum").isArray()) putValues(schema, own, shown);
+  }
+
+  private static void putValues(JsonNode choice, JsonNode own, ObjectNode field) {
+    ObjectNode values = field.putObject("values");
+    own.path("values").properties().stream()
+        .filter(entry -> entry.getValue().isTextual() && !entry.getValue().asText().isEmpty() && isValue(choice, entry.getKey()))
+        .forEach(entry -> values.set(entry.getKey(), entry.getValue()));
+  }
+
+  /** The least number of decimal places that the page shows for a number. */
+  void decimals(String where, ObjectNode property, JsonNode own, ObjectNode field) {
+    JsonNode given = own.path("decimals");
+    if (!given.isNumber() || !given.canConvertToExactIntegral() || !given.canConvertToInt() || given.asInt() < 0 || given.asInt() > MOST_DECIMALS) return;
+    if (NUMBERS.contains(Resource.type(property))) field.put("decimals", given.asInt());
+    else problems.add(where + ": decimals: only a number has decimal places");
   }
 
   /**
