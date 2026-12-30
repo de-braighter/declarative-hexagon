@@ -16,7 +16,8 @@ node start/src/main.ts --weave ../example/masterdata/catalog/weave.yaml --port 8
 # --persons ../example/expenses/persons.yaml invents persons; open the address after the word listening, plus
 # the path that follows it, to choose one
 # --code shop.ts loads the handwritten hooks that the module exports as `hooks`, by the names the weave file uses;
-# a hook gets the call and tools, whose problemOf(status, detail) ends the call with that status
+# a hook gets the call and tools, whose problemOf(status, detail) ends the call with that status; the module may
+# export `stores` too, by the paths of their resources, see Embedding
 
 # start nothing, say what is wrong with the files, play the scenarios, or compare two applications; a mistake or a failure ends with 1
 node start/src/main.ts --weave ../example/orders/weave.yaml --check
@@ -70,6 +71,14 @@ const hexagon = await hexagonOf({ weave: "weave.yaml", stores: new Map([["/deplo
 - It throws a `Problem`, such as `conflictProblemOf("...")`, where a request is fine but cannot be carried out.
 - The start makes no table for such a resource, and asks for no database where every resource has a store of the program. `close()` leaves the store to the program.
 - Such a resource cannot send or receive messages, since the start keeps a message in the transaction of its change, and a store of the program has no part in that.
+
+A module of handwritten code can bring such stores as well, for an application that is started by a command or as a package. It exports them beside its hooks, by the paths of its own resources:
+
+```ts
+export const stores = { "/deployments": deployments };
+```
+
+The same rules hold for them. Where the program gives a store for the same resource, that one counts. [Scenarios](../docs/scenarios.md) use neither: each begins with an empty application in memory.
 
 A program without Node.js, such as a page in a browser, reads and checks the files with `applicationOf` of `core` alone.
 

@@ -39,7 +39,9 @@ const COMPOSED = "an application made of others has no scenarios yet. Those of i
  */
 export const playedScenariosOf = async (options: ScenarioOptions): Promise<readonly ScenarioResult[]> => {
   const file = scenarioFileOf(options.scenarios);
-  const code = await codeOf(options.code ?? []);
+  // A store of a module may keep real items, and each scenario promises an empty application in memory.
+  const { hooksByName, hooksByPart } = await codeOf(options.code ?? []);
+  const code = { hooksByName, hooksByPart };
   const start = (): Promise<ServedApplication> =>
     servedApplicationOf(
       diskFileOf(options.weave),

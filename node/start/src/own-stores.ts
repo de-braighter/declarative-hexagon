@@ -18,7 +18,20 @@ export const storesByPartOf = (
   return storesByPart;
 };
 
-/** The store that the program gives for a resource, or undefined where the start keeps its items. */
+/** The stores of the modules together with those of the program, whose store counts where both give one. */
+export const withStores = (
+  code: Code,
+  given: ReadonlyMap<string, ReadonlyMap<string, Store>>,
+): Code & { readonly storesByPart: ReadonlyMap<string, ReadonlyMap<string, Store>> } => {
+  const exported: ReadonlyMap<string, ReadonlyMap<string, Store>> = code.storesByPart ?? new Map();
+  const parts = new Set([...exported.keys(), ...given.keys()]);
+  const storesByPart = new Map(
+    [...parts].map((part) => [part, new Map([...(exported.get(part) ?? []), ...(given.get(part) ?? [])])]),
+  );
+  return { ...code, storesByPart };
+};
+
+/** The store that a module or the program gives for a resource, or undefined where the start keeps its items. */
 export const ownStoreOf = (code: Code, part: string, resource: Resource): Store | undefined =>
   code.storesByPart?.get(part)?.get(resource.path);
 
