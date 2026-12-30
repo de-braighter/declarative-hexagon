@@ -6,7 +6,7 @@
   <parent>
     <groupId>cloud.debraighter</groupId>
     <artifactId>declarative-hexagon</artifactId>
-    <version>0.2.2-SNAPSHOT</version>
+    <version>0.2.3-SNAPSHOT</version>
   </parent>
   <artifactId>hexagon-spring-boot-starter</artifactId>
   <description>Weaves a Spring Boot application. Sets up every aspect that is on the classpath.</description>
