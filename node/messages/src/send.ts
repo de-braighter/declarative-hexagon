@@ -74,11 +74,13 @@ const FIRST_ATTEMPT = 1;
 const sendAfter = async (
   change: () => Promise<JsonObject>,
   form: MessageForm,
-  { broker, post }: Messaging,
+  { broker, post, witness }: Messaging,
 ): Promise<JsonObject> => {
   if (post === undefined) {
     const item = await change();
-    await broker.publish({ ...messageOf(form, item), attempt: FIRST_ATTEMPT });
+    const sent = messageOf(form, item);
+    witness?.sent(sent);
+    await broker.publish({ ...sent, attempt: FIRST_ATTEMPT });
     return item;
   }
   const { postbox } = post;
@@ -90,9 +92,13 @@ const sendAfter = async (
   });
   // A change inside another one waits for nothing: its message goes out once the outermost change is stored.
   if (postbox.isInTransaction()) {
-    postbox.afterCommit(() => void post.send(message));
+    postbox.afterCommit(() => {
+      witness?.sent(message);
+      void post.send(message);
+    });
     return item;
   }
+  witness?.sent(message);
   const tried = post.send(message);
   if (broker.isInProcess(message.channel)) {
     await tried;

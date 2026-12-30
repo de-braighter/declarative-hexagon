@@ -4,6 +4,8 @@ import type { PayloadCheck } from "./payload.ts";
 import type { Post } from "./post.ts";
 import { MOST_ATTEMPTS, pauseAfter } from "./retries.ts";
 
+const SET_ASIDE: Outcome = { ...DONE, isSetAside: true };
+
 /** What a receiver does with the messages of a channel: the check of a payload, and the call that it stands for. */
 export interface Handling {
   /** The receiver among those of its part, such as `/loans create`. */
@@ -34,7 +36,7 @@ export const receiveOnceOf = ({ receiver, check, call }: Handling, post: Post): 
     says(
       `${receiver}: message ${delivery.id} on ${delivery.channel} was set aside, since it cannot be handled`,
     );
-    return DONE;
+    return SET_ASIDE;
   };
   const again = (delivery: Delivery): Outcome => {
     const againAfterMilliseconds = pauseAfter(delivery.attempt);

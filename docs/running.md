@@ -74,6 +74,7 @@ Only variables of the environment. The command takes no argument but the folder.
 | `MAX_REQUEST_BYTES` | How many bytes the body of a request may hold, up to 268435456, which is 256 MiB | 1048576, which is 1 MiB |
 | `STOP_SECONDS` | How long calls and messages under way may take when it stops | 20 |
 | `LOG_FORMAT` | `text`, or `json` for one object in each line | `text`; `json` in the image |
+| `LOG_CALLS` | `on` to write [every call and every message](#every-call-and-every-message) too. Node.js only | `off` |
 
 - `PUBLIC_ADDRESS` takes the place of `SIGN_IN_ADDRESS`, which keeps working. The application answers to this name only, as it does today with a sign-in, so that no other web site can pass for it.
 - `DATABASE_URL=memory` says that the data may be lost, also with `LISTEN=all`.
@@ -115,6 +116,24 @@ The answer has no details. They stand in the log.
 ### What it writes
 
 Each event goes to the standard error. As `json`, it is one line with an object that has `time`, `level` and `message`, and with `error` where there is one. Neither secrets nor the content of items are written. The standard output holds the line `listening` with the address and nothing else, for the program that started it.
+
+#### Every call and every message
+
+With `LOG_CALLS=on`, the log also holds what the application does. In JSON such a line has these members beside `time`, `level` and `message`:
+
+| `event` | When | Members |
+| :--- | :--- | :--- |
+| `call` | A request is answered | `callId`, `method`, `path`, `status`, `milliseconds`, and `operation` for an agent |
+| `sent` | A change is stored, and its message with it | `callId`, `messageId`, `channel`, `part` |
+| `received` | A receiver has had a message | `callId`, `messageId`, `channel`, `part`, `receiver`, `reception`, `milliseconds` |
+
+- **Follow a call:** everything that a call causes carries its id in `callId`, also an error. A message has an id in `messageId`. Its receiver works on it as a call of its own, so `messageId` leads from one call to the next, also into another application. In `text`, the lines have no id of a call.
+- **What is not there:** no person, no content of a request, an item or a message, and nothing that follows a question mark. `path` is the one of the contract, such as `/loans/{id}`. Only a path that no contract has stands there as it was called.
+- **An agent** comes by `/mcp`. `operation` then names what it has called, and `status` is the one of that operation. Where the tool itself has refused the arguments, no operation was reached and none is named.
+- **`reception`** is `done`, `again` for a message that comes again after a pause, `set aside`, or `lost` where nobody keeps it.
+- **The files of a page** below `/ui` are left out, unless one is refused, and so is the health.
+
+A program that embeds the application hears the same by the option `hears` of `hexagonOf`.
 
 ## Several instances
 

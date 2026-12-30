@@ -17,6 +17,8 @@ export interface Delivery extends Message {
 /** What came of a delivery: nothing where it is done, or the pause after which it has to come again. */
 export interface Outcome {
   readonly againAfterMilliseconds?: number;
+  /** Whether the receiver has given up and set the message aside. A broker treats it as done. */
+  readonly isSetAside?: boolean;
 }
 
 export const DONE: Outcome = {};
@@ -49,6 +51,14 @@ export interface Broker {
   stop?(): Promise<void>;
 }
 
+/** Hears of the messages of one part, for whoever runs the application. */
+export interface MessageWitness {
+  /** A message that its change has sent, once that change is stored. */
+  sent(message: Message): void;
+  /** The receiver, such as `/loans create`, which tells what it does. */
+  receiverOf(receiver: string, receive: Receiver): Receiver;
+}
+
 /** What the adapters of messages of one part of an application share. */
 export interface Messaging {
   /** The name of the part, "" for the application itself. */
@@ -58,4 +68,5 @@ export interface Messaging {
   readonly schemaCheckOf: SchemaCheckOf;
   /** Keeps the messages beside the items, where the items outlive the process. */
   readonly post?: Post;
+  readonly witness?: MessageWitness;
 }

@@ -3,6 +3,7 @@ export {
   type Delivery,
   DONE,
   type Message,
+  type MessageWitness,
   type Messaging,
   type Outcome,
   type Receiver,
