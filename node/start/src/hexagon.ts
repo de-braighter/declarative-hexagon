@@ -9,7 +9,7 @@ import { authorityOf, openIdSignInOf, providerOf } from "@de-braighter/hexagon-s
 import { type Database, DatabaseKind, databaseOf } from "@de-braighter/hexagon-sql";
 import { codeOf } from "./code.ts";
 import { type InventedPersons, inventedPersonsOf } from "./invented-persons.ts";
-import { storesByPartOf } from "./own-stores.ts";
+import { storesByPartOf, withStores } from "./own-stores.ts";
 import { drawnOf } from "./page.ts";
 import { rolesByNameOf } from "./persons-file.ts";
 import { keepsItemsOf, servedApplicationOf } from "./weave.ts";
@@ -31,7 +31,7 @@ export interface HexagonOptions {
   readonly code?: readonly string[];
   /**
    * The stores of the program itself, by the path of their resource, such as /deployments, or part=path for a resource
-   * of a part. The start keeps nothing of such a resource, and needs no database where every resource has one. Whoever
+   * of a part; they count before those that a module of `code` exports. The start keeps nothing of such a resource, and needs no database where every resource has one. Whoever
    * gives a store closes it.
    */
   readonly stores?: ReadonlyMap<string, Store>;
@@ -118,7 +118,7 @@ export const hexagonOf = async (options: HexagonOptions): Promise<Hexagon> => {
   const signIn = persons?.signIn ?? ownSignIn;
   const drawn = drawnOf(options.page === undefined ? undefined : { files, path: options.page });
   const doors = options.mcp === true ? [mcpDoorOf()] : [];
-  const code = { ...(await codeOf(options.code ?? [])), storesByPart: storesByPartOf(options.stores) };
+  const code = withStores(await codeOf(options.code ?? []), storesByPartOf(options.stores));
   const weaveFile = { files, path: options.weave };
   const isEveryStoreOwn = code.storesByPart.size > 0 && !keepsItemsOf(weaveFile, code);
   const database = isEveryStoreOwn ? NO_DATABASE : saidDatabaseOf(environment, provider !== undefined, says);

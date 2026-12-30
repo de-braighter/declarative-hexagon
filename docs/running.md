@@ -26,7 +26,7 @@ hexagon: "0.2"        # the version of this project it was checked with
 agents: true          # whether agents find it at /mcp; false if missing
 ```
 
-1. **Everything has its place.** The start finds `weave.yaml`, the hooks and the page by their names, so nobody has to repeat them as arguments. `hooks.ts` or `hooks.js` lies beside the weave file whose hooks it exports as `hooks`. Two parts that use the same weave file share its hooks.
+1. **Everything has its place.** The start finds `weave.yaml`, the hooks and the page by their names, so nobody has to repeat them as arguments. `hooks.ts` or `hooks.js` lies beside the weave file whose hooks it exports as `hooks`. In Node.js it may also export [`stores`](../node/README.md#embedding), for items that another system keeps. Two parts that use the same weave file share its hooks.
 2. **Everything is inside.** No part lies outside the folder, and nothing is installed at the start. Whoever uses npm packages installs them with `npm ci --omit=dev --ignore-scripts` before packing.
 3. **Nothing of an environment is inside.** No address, no password and no invented persons. What is missing is an open place, which the start names.
 4. **A version never changes.** Another content is another version. Each version ends its `migrations.yaml` with an entry, so that the [way back](store.md#back-to-an-older-version) stays open.
