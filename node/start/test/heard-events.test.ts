@@ -68,10 +68,10 @@ describe("a hexagon that somebody hears", () => {
     const received = events.find((event) => event.event === "received");
     const call = events.find((event) => event.event === "call");
     assert.ok(sent?.event === "sent" && received?.event === "received" && call?.event === "call");
-    assert.equal(sent.call, call.call);
+    assert.equal(sent.callId, call.callId);
     assert.equal(sent.part, "library");
-    assert.equal(received.message, sent.message);
-    assert.notEqual(received.call, call.call);
+    assert.equal(received.messageId, sent.messageId);
+    assert.notEqual(received.callId, call.callId);
     assert.deepEqual(
       [received.part, received.receiver, received.reception],
       ["desk", "/pickups create", "done"],

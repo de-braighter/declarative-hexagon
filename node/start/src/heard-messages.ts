@@ -5,11 +5,11 @@ import { EventKind, type Hears, Reception } from "./events.ts";
 /** Tells of each message that a part sends or receives. */
 export const heardMessagesOf = (part: string, hears: Hears): MessageWitness => ({
   sent: ({ id, channel }) => {
-    const call = callUnderWay()?.id;
+    const callId = callUnderWay()?.id;
     hears({
       event: EventKind.sent,
-      ...(call === undefined ? {} : { call }),
-      message: id,
+      ...(callId === undefined ? {} : { callId }),
+      messageId: id,
       channel,
       part,
     });
@@ -20,8 +20,8 @@ export const heardMessagesOf = (part: string, hears: Hears): MessageWitness => (
       const tell = (reception: Reception): void =>
         hears({
           event: EventKind.received,
-          call: id,
-          message: delivery.id,
+          callId: id,
+          messageId: delivery.id,
           channel: delivery.channel,
           part,
           receiver,

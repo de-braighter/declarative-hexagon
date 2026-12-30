@@ -18,7 +18,7 @@ export type Reception = (typeof Reception)[keyof typeof Reception];
 export interface CallEvent {
   readonly event: typeof EventKind.call;
   /** The id of the call, which everything that it caused names too. */
-  readonly call: string;
+  readonly callId: string;
   readonly method: string;
   /** The path as the contract writes it, such as /loans/{id}, or as it was called where the contract has none. */
   readonly path: string;
@@ -32,9 +32,9 @@ export interface CallEvent {
 /** A message that was stored with its change, or handed over where the items live in memory. */
 export interface SentEvent {
   readonly event: typeof EventKind.sent;
-  readonly call?: string;
+  readonly callId?: string;
   /** The id of the message, by which its receivers name it too, also those of another application. */
-  readonly message: string;
+  readonly messageId: string;
   readonly channel: string;
   /** The part that has sent it, "" for the application itself. */
   readonly part: string;
@@ -43,8 +43,8 @@ export interface SentEvent {
 /** A message that one receiver has had, which is a call of its own. */
 export interface ReceivedEvent {
   readonly event: typeof EventKind.received;
-  readonly call: string;
-  readonly message: string;
+  readonly callId: string;
+  readonly messageId: string;
   readonly channel: string;
   readonly part: string;
   /** What it was to do, such as /loans return. */

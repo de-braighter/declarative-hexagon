@@ -39,7 +39,7 @@ const jsonLineOf = (level: Level, message: string, members: object): string =>
 /** The id of the call that went wrong, so that its other events can be found. */
 const callOfLine = (): object => {
   const call = callUnderWay();
-  return call === undefined ? {} : { call: call.id };
+  return call === undefined ? {} : { callId: call.id };
 };
 
 const errorOfLine = (error: unknown): object => (error === undefined ? {} : { error: detailsOf(error) });
@@ -53,9 +53,9 @@ const wordsOf = (event: ApplicationEvent): string => {
     case EventKind.call:
       return `${event.method} ${event.path}${event.operation === undefined ? "" : ` for ${event.operation}`}: ${event.status} in ${event.milliseconds} ms`;
     case EventKind.sent:
-      return `Message ${event.message} on ${event.channel} is sent`;
+      return `Message ${event.messageId} on ${event.channel} is sent`;
     case EventKind.received:
-      return `${event.receiver}: message ${event.message} on ${event.channel} is received: ${event.reception}`;
+      return `${event.receiver}: message ${event.messageId} on ${event.channel} is received: ${event.reception}`;
   }
 };
 

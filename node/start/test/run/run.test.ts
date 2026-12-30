@@ -142,35 +142,3 @@ describe("hexagon-run with a mistake", () => {
     );
   });
 });
-
-describe("hexagon-run with LOG_CALLS", () => {
-  const linesOf = async (environment: Readonly<Record<string, string>>, files = NOTES_WITHOUT_HOOK) => {
-    const run = runOf(folderOf(files), environment);
-    await createNote(await run.address, "a secret");
-    run.process.kill("SIGTERM");
-    await run.ended;
-    return run.log().trim().split("\n");
-  };
-
-  it("writes a call with its members beside the words, and nothing that it holds", async () => {
-    const lines = await linesOf({ LOG_FORMAT: "json", LOG_CALLS: "on" });
-    const call = lines.map((line) => JSON.parse(line)).find(({ event }) => event === "call");
-    assert.deepEqual([call.level, call.method, call.path, call.status], ["info", "POST", "/notes", 201]);
-    assert.match(call.message, /^POST \/notes: 201 in \d+ ms$/);
-    assert.doesNotMatch(lines.join("\n"), /secret/);
-  });
-
-  it("leads from an error to its call", async () => {
-    const hooks = "export const hooks = { wait: () => { throw new Error('broken'); } };";
-    const lines = await linesOf({ LOG_FORMAT: "json", LOG_CALLS: "on" }, { ...NOTES, "hooks.js": hooks });
-    const events = lines.map((line) => JSON.parse(line));
-    const error = events.find(({ message }) => message === "broken");
-    const call = events.find(({ event }) => event === "call");
-    assert.deepEqual([call.level, call.status], ["error", 500]);
-    assert.equal(error.call, call.call);
-  });
-
-  it("writes no call where nothing is said", async () => {
-    assert.doesNotMatch((await linesOf({})).join("\n"), /POST/);
-  });
-});

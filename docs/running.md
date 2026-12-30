@@ -123,11 +123,11 @@ With `LOG_CALLS=on`, the log also holds what the application does. In JSON such 
 
 | `event` | When | Members |
 | :--- | :--- | :--- |
-| `call` | A request is answered | `call`, `method`, `path`, `status`, `milliseconds`, and `operation` for an agent |
-| `sent` | A change is stored, and its message with it | `call`, `message`, `channel`, `part` |
-| `received` | A receiver has had a message | `call`, `message`, `channel`, `part`, `receiver`, `reception`, `milliseconds` |
+| `call` | A request is answered | `callId`, `method`, `path`, `status`, `milliseconds`, and `operation` for an agent |
+| `sent` | A change is stored, and its message with it | `callId`, `messageId`, `channel`, `part` |
+| `received` | A receiver has had a message | `callId`, `messageId`, `channel`, `part`, `receiver`, `reception`, `milliseconds` |
 
-- **Follow a call:** everything that a call causes carries its id in `call`, also an error. A message has an id in `message`. Its receiver works on it as a call of its own, so `message` leads from one call to the next, also into another application. In `text`, the lines have no id of a call.
+- **Follow a call:** everything that a call causes carries its id in `callId`, also an error. A message has an id in `messageId`. Its receiver works on it as a call of its own, so `messageId` leads from one call to the next, also into another application. In `text`, the lines have no id of a call.
 - **What is not there:** no person, no content of a request, an item or a message, and nothing that follows a question mark. `path` is the one of the contract, such as `/loans/{id}`. Only a path that no contract has stands there as it was called.
 - **An agent** comes by `/mcp`. `operation` then names what it has called, and `status` is the one of that operation. Where the tool itself has refused the arguments, no operation was reached and none is named.
 - **`reception`** is `done`, `again` for a message that comes again after a pause, `set aside`, or `lost` where nobody keeps it.
