@@ -159,6 +159,12 @@
           "type": "object",
           "additionalProperties": { "enum": ["neutral", "info", "success", "warning", "danger"] }
         },
+        "values": {
+          "description": "Of a choice: the words that show a value, by the value. A value without words shows as it is; what is sent stays the value.",
+          "type": "object",
+          "additionalProperties": { "type": "string" }
+        },
+        "decimals": { "description": "Of a number: the least number of decimal places to show, with grouped digits as the language writes them. Nothing is rounded.", "type": "integer", "minimum": 0, "maximum": 18 },
         "when": {
           "description": "Of a field of an item: it shows only while the named field holds one of these values. The application decides all the same.",
           "type": "object",

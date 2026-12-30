@@ -4,16 +4,43 @@
 let given = {};
 /** Whether the page speaks English, which writes a name inside a sentence in small letters. */
 let isEnglish = true;
+/** The language that numbers are written in. */
+let spoken = "en";
+
+/** Whether the browser takes the tag; one such as de-1 has the form that ui.yaml allows and is still none. */
+const isKnown = (language) => {
+  try {
+    return Intl.getCanonicalLocales(language).length > 0;
+  } catch {
+    return false;
+  }
+};
 
 /** Takes the words and the language of the view, once it is there. */
 export const takeWords = (words, language) => {
   given = words ?? {};
+  spoken = isKnown(language) ? language : "en";
   isEnglish = language === undefined || language === "en" || language.startsWith("en-");
 };
 
 /** The words for a key, with each {name} replaced by its value. */
 export const wordOf = (key, values = {}) =>
   (given[key] ?? key).replace(/\{([a-z]+)\}/g, (whole, name) => (name in values ? String(values[name]) : whole));
+
+/** The most decimal places that a browser writes. */
+const MOST_PLACES = 100;
+
+/**
+ * A number as the language writes it, with grouped digits and at least so many decimal places.
+ * @param text the number as the application wrote it, so that no digit of a long one is lost
+ */
+export const numberOf = (text, decimals) => {
+  const [whole, places = ""] = /^-?\d+(?:\.(\d+))?$/.exec(text) ?? [];
+  // A number with a power of ten, such as 1e21, stays as it was written.
+  if (whole === undefined || places.length > MOST_PLACES) return text;
+  const shown = Math.max(decimals, places.length);
+  return new Intl.NumberFormat(spoken, { minimumFractionDigits: shown, maximumFractionDigits: shown }).format(text);
+};
 
 /** A name as it stands inside a sentence: in small letters in English, as it is in other languages. */
 export const inSentenceOf = (name) => (isEnglish ? name.toLowerCase() : name);

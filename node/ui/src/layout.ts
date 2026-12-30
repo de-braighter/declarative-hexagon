@@ -59,7 +59,7 @@ export const addTones = (
   if (!isObject(given)) {
     return;
   }
-  if (!isList(memberAt(property, "enum"))) {
+  if (!hasChoices(property)) {
     drawing.problems.push(`${where}: tones: only a choice has tones`);
     return;
   }
@@ -108,7 +108,7 @@ const whenValuesOf = (
   values: readonly Json[],
 ): Json[] => {
   const where = `${source.where}: when`;
-  const isChoice = choice !== undefined && isList(memberAt(choice, "enum"));
+  const isChoice = hasChoices(choice);
   if (other === source.name) {
     drawing.problems.push(`${where}: a field cannot hang on itself`);
   } else if (choice === undefined) {
@@ -125,8 +125,11 @@ const whenValuesOf = (
   return texts;
 };
 
+/** Whether the contract gives the values that a property may hold. */
+export const hasChoices = (property: Json | undefined): boolean => isList(memberAt(property, "enum"));
+
 /** Whether the contract names the text among the values of a choice. */
-const isValueOf = (property: Json | undefined, text: string): boolean => {
+export const isValueOf = (property: Json | undefined, text: string): boolean => {
   const values = memberAt(property, "enum");
   return isList(values) && values.some((value) => value === text);
 };

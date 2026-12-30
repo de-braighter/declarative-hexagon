@@ -65,12 +65,12 @@ pages:
       - { title: Angaben, fields: [customer, deliveryType, feeConfirmed, currency, total, status, rejectionReason] }
     fields:
       customer: { label: Kunde }
-      deliveryType: { label: Lieferung }
+      deliveryType: { label: Lieferung, values: { STANDARD: Standard, EXPRESS: Express } }
       feeConfirmed: { label: Expresszuschlag bestätigt, when: { deliveryType: [EXPRESS] } }
       currency: { label: Währung }
-      lines: { label: Positionen, entry: Position, fields: { sku: { label: Artikel }, quantity: { label: Menge }, unitPrice: { label: Stückpreis } } }
-      total: { label: Summe }
-      status: { tones: { SUBMITTED: info, REJECTED: danger } }
+      lines: { label: Positionen, entry: Position, fields: { sku: { label: Artikel }, quantity: { label: Menge }, unitPrice: { label: Stückpreis, decimals: 2 } } }
+      total: { label: Summe, decimals: 2 }
+      status: { values: { SUBMITTED: Eingereicht, REJECTED: Abgelehnt }, tones: { SUBMITTED: info, REJECTED: danger } }
       rejectionReason: { label: Ablehnungsgrund }
     actions:
       reject: { label: Ablehnen, fields: { reason: { label: Grund } } }

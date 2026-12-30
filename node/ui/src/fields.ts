@@ -5,6 +5,7 @@ import { addTones, addWhen } from "./layout.ts";
 import { reportUnknown } from "./named.ts";
 import { hasMember, memberAt, namesOf, placeAt, textOfPlace, textOr, visitedTextsOf } from "./node-text.ts";
 import { resolvedOf } from "./resolved.ts";
+import { addDecimals, addValues } from "./shown-values.ts";
 import { wordsOf } from "./words.ts";
 
 /** The types of a value that a page has a single field for. */
@@ -55,6 +56,8 @@ const propertyFieldOf = (
   const where = `${source.where}: fields: ${name}`;
   addEntries(drawing, { where, property, root: source.schema, own }, field);
   addTones(drawing, where, property, own, field);
+  addValues(drawing, where, property, own, field);
+  addDecimals(drawing, where, property, own, field);
   addWhen(drawing, { where, name, own, item: source.item }, field);
   return field;
 };

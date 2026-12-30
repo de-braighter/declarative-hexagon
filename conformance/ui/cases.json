@@ -737,6 +737,41 @@
         "weave": "example/shop/weave.yaml",
         "ui": "pages:\n  /customers: { menu: \"false\" }\n  /articles: { menu: 0 }\n  /currencies: { menu: null }\n  /claims:\n    menu: [false]\n    actions:\n      decline: { confirm: true }\n      reopen: { confirm: \"\" }\n"
       }
+    },
+    {
+      "name": "orders-values-and-decimals",
+      "input": {
+        "weave": "conformance/ui/fixtures/orders/weave.yaml",
+        "ui": "language: de-CH\npages:\n  /orders:\n    fields:\n      status: { values: { SUBMITTED: Eingereicht }, tones: { REJECTED: danger } }\n      deliveryType: { values: { STANDARD: \"Ganz normal\", EXPRESS: Express } }\n      total: { decimals: 2 }\n      lines: { fields: { unitPrice: { decimals: 18 }, quantity: { decimals: 3.0 } } }\n"
+      }
+    },
+    {
+      "name": "orders-values-and-decimals-wrong",
+      "input": {
+        "weave": "conformance/ui/fixtures/orders/weave.yaml",
+        "ui": "pages:\n  /orders:\n    fields:\n      customer: { values: { A: Ada }, decimals: 2 }\n      status: { values: { SUBMITTED: In, OPEN: Offen, submitted: x }, decimals: 1 }\n      total: { values: { \"1\": One } }\n      lines: { values: { X: x }, decimals: 0, fields: { sku: { values: { X: x }, decimals: 3 } } }\n"
+      }
+    },
+    {
+      "name": "orders-values-and-decimals-wrong-forms",
+      "input": {
+        "weave": "conformance/ui/fixtures/orders/weave.yaml",
+        "ui": "pages:\n  /orders:\n    fields:\n      status: { values: { SUBMITTED: 1, REJECTED: \"\" } }\n      deliveryType: { values: {} }\n      currency: { values: [CHF] }\n      total: { decimals: 19 }\n      lines: { fields: { unitPrice: { decimals: -1 }, quantity: { decimals: -0.5 } } }\n"
+      }
+    },
+    {
+      "name": "orders-decimals-of-other-types",
+      "input": {
+        "weave": "conformance/ui/fixtures/orders/weave.yaml",
+        "ui": "pages:\n  /orders:\n    fields:\n      total: { decimals: \"2\" }\n      lines: { fields: { unitPrice: { decimals: 18.5 }, quantity: { decimals: 99999999999999999999 } } }\n"
+      }
+    },
+    {
+      "name": "shop-values-and-decimals",
+      "input": {
+        "weave": "example/shop/weave.yaml",
+        "ui": "pages:\n  /claims:\n    fields:\n      status: { values: { open: Waiting, declined: Turned down } }\n  /articles:\n    fields:\n      price: { decimals: 2 }\n"
+      }
     }
   ]
 }

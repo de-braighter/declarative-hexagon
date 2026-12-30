@@ -229,6 +229,18 @@
           "minProperties": 1,
           "additionalProperties": { "enum": ["neutral", "info", "success", "warning", "danger"] }
         },
+        "values": {
+          "description": "Words for the values of a choice, by the value, such as SUBMITTED: Submitted. The page shows them and still sends the value. Default: the value itself.",
+          "type": "object",
+          "minProperties": 1,
+          "additionalProperties": { "$ref": "#/$defs/text" }
+        },
+        "decimals": {
+          "description": "The least number of decimal places that the page shows for a number. It then groups the digits and writes the point as the language does, and never rounds. Default: the number as the application answers it.",
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 18
+        },
         "when": {
           "description": "The field of an item shows only while another choice of the item holds one of these values. It changes only what the page shows; the application decides all the same.",
           "type": "object",

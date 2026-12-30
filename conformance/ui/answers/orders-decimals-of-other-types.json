@@ -1,0 +1,4 @@
+{
+  "files" : [ "/ui/", "/ui/app.json", "/ui/fields.js", "/ui/layout.js", "/ui/lists.js", "/ui/own.js", "/ui/person.json", "/ui/start.js", "/ui/ui.css", "/ui/ui.js", "/ui/words.js" ],
+  "problems" : [ "ui: $.pages./orders.fields.lines.fields.quantity.decimals: must have a maximum value of 18", "ui: $.pages./orders.fields.lines.fields.unitPrice.decimals: number found, integer expected", "ui: $.pages./orders.fields.total.decimals: string found, integer expected" ]
+}

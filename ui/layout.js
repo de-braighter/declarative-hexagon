@@ -1,5 +1,9 @@
 // How the view arranges an item: sections of fields, badges with a tone, and fields that show only for some values.
-// It changes only what is shown; the application decides all the same.
+// Also the words of a choice's values. It changes only what is shown; the application decides all the same.
+
+/** The words that the view gives a value of a choice, or its own text. */
+export const wordsOfValue = (field, value) =>
+  field.values && Object.hasOwn(field.values, value) ? field.values[value] : String(value);
 
 /** The value as a badge, if its field gives the value a tone. */
 export const tonedOf = (field, value, text) => {

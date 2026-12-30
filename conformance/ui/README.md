@@ -52,6 +52,8 @@ Each of these was decided once; both builds now answer it alike, and a case hold
 - A section, a tone or a condition of display whose form the schema refuses is left out of the view and judged no further; the schema's words name it.
 - A field stands in one section only. The id has no field, so a section that names it is refused like an unknown name.
 - Only a property whose schema holds `enum` has tones or is the other field of `when`, and only a text among its values counts. A `when` stands only at a field of an item, not in an entry of a list or an input of an action.
+- `values` follows the rules of `tones`: only a choice has them, and only a text among its values counts. Words for a value that the contract does not know, or that are no text, are left out of the view. A search that is named like the property gets the words of the values that it takes too; a mistake is named once, at the property.
+- `decimals` counts only as a whole number from 0 to 18, also written as `2.0`, at a property of type `integer` or `number`; at any other type it is a problem. A search gets none.
 - A word names only the `{name}` that its English words put in, as `[a-z]+` writes a name; any other is a problem, and the word goes into the view all the same. A word whose form the schema refuses is left out.
 - The labels of a search, `Search` and `Sort by`, are words of the page, which the application puts into the view in the words of `ui.yaml`.
 
