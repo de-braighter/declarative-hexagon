@@ -8,11 +8,14 @@ import { type Endpoint, endpointOf, type SignIn, startHttpServer } from "@de-bra
 import { authorityOf, openIdSignInOf, providerOf } from "@de-braighter/hexagon-security";
 import { type Database, DatabaseKind, databaseOf } from "@de-braighter/hexagon-sql";
 import { codeOf } from "./code.ts";
+import type { Hears } from "./events.ts";
+import { heardEndpointOf, notingGateOf } from "./heard-calls.ts";
+import { heardMessagesOf } from "./heard-messages.ts";
 import { type InventedPersons, inventedPersonsOf } from "./invented-persons.ts";
 import { storesByPartOf, withStores } from "./own-stores.ts";
 import { drawnOf } from "./page.ts";
 import { rolesByNameOf } from "./persons-file.ts";
-import { keepsItemsOf, servedApplicationOf } from "./weave.ts";
+import { keepsItemsOf, type ServedApplication, servedApplicationOf } from "./weave.ts";
 
 /** What an application is started from: what the command line and the environment give the start. */
 export interface HexagonOptions {
@@ -47,6 +50,8 @@ export interface HexagonOptions {
   readonly mcp?: boolean;
   /** Hears what is worth knowing about the start, such as where the data lives. */
   readonly says?: (line: string) => void;
+  /** Hears of every call that is answered, and of every message that is sent or received. */
+  readonly hears?: Hears;
 }
 
 /** A started application, which a process serves itself or hands its requests to. */
@@ -104,6 +109,22 @@ const saidDatabaseOf = (
   return database;
 };
 
+const witnessOf = (hears: Hears | undefined) =>
+  hears === undefined ? undefined : (part: string) => heardMessagesOf(part, hears);
+
+const servedEndpointOf = (
+  application: ServedApplication,
+  maxRequestBytes: number | undefined,
+  hears: Hears | undefined,
+): Endpoint => {
+  const beside = { ...application, maxRequestBytes };
+  if (hears === undefined) {
+    return endpointOf(application.gate, beside);
+  }
+  const doorPaths = new Set(application.doors.flatMap(({ paths }) => [...paths]));
+  return heardEndpointOf(endpointOf(notingGateOf(application.gate), beside), doorPaths, hears);
+};
+
 /**
  * Starts the application of a weave file inside this process, as the command hexagon-start does, so that another
  * program can embed it. Throws what is wrong with the files or the environment, in the words of the start.
@@ -131,11 +152,13 @@ export const hexagonOf = async (options: HexagonOptions): Promise<Hexagon> => {
     signIn,
     drawn,
     doors,
+    undefined,
+    witnessOf(options.hears),
   );
   const address = signIn?.address ?? options.publicAddress;
   const authority = address === undefined ? undefined : authorityOf(address);
   const { maxRequestBytes } = options;
-  const endpoint = endpointOf(application.gate, { ...application, maxRequestBytes });
+  const endpoint = servedEndpointOf(application, maxRequestBytes, options.hears);
   return {
     endpoint,
     ...(signIn === undefined ? {} : { signIn }),

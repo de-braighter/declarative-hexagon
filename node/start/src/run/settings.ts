@@ -12,6 +12,9 @@ export type Listen = (typeof Listen)[keyof typeof Listen];
 export const LogFormat = { text: "text", json: "json" } as const;
 export type LogFormat = (typeof LogFormat)[keyof typeof LogFormat];
 
+/** The words of a variable that turns something on. */
+const Switch = { on: "on", off: "off" } as const;
+
 /** What the environment says about a package that runs in it. */
 export interface Settings {
   readonly port: number;
@@ -22,6 +25,8 @@ export interface Settings {
   readonly stopSeconds: number;
   /** How many bytes a request may hold, where the environment says it. */
   readonly maxRequestBytes?: number;
+  /** Whether the log holds every call and every message, where the environment says it. */
+  readonly logsCalls?: boolean;
   /** The variables of the database, of the broker and of the sign-in, as the start of a weave file reads them. */
   readonly start: Environment;
 }
@@ -35,6 +40,7 @@ export const RunVariable = {
   stopSeconds: "STOP_SECONDS",
   maxRequestBytes: "MAX_REQUEST_BYTES",
   logFormat: "LOG_FORMAT",
+  logCalls: "LOG_CALLS",
 } as const;
 
 const DEFAULT_PORT = 8080;
@@ -56,6 +62,7 @@ export const settingsOf = (
     numberOf(environment, RunVariable.stopSeconds, MOST_STOP_SECONDS, problems) ?? DEFAULT_STOP_SECONDS;
   const maxRequestBytes = numberOf(environment, RunVariable.maxRequestBytes, MOST_REQUEST_BYTES, problems);
   wordOf(environment, RunVariable.logFormat, Object.values(LogFormat), problems);
+  const logCalls = wordOf(environment, RunVariable.logCalls, Object.values(Switch), problems);
   const known = startVariablesOf(environment, problems);
   const publicAddress = publicAddressOf(environment, known, problems);
   const own = withSignInAddress(known, publicAddress);
@@ -71,6 +78,7 @@ export const settingsOf = (
       start: own,
       ...(healthPort === undefined ? {} : { healthPort }),
       ...(maxRequestBytes === undefined ? {} : { maxRequestBytes }),
+      ...(logCalls === undefined ? {} : { logsCalls: logCalls === Switch.on }),
       ...(publicAddress === undefined ? {} : { publicAddress }),
     },
   };

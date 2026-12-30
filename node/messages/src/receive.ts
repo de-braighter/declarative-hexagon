@@ -24,11 +24,12 @@ export const receiveMessages = (resource: Resource, useCases: UseCases, messagin
     const check = payloadCheckOf(address, channelAt(messaging.channels, address), messaging.schemaCheckOf);
     const receiver = `${resource.path} ${operation}`;
     const handling = { receiver, check, call: callerOf(resource, useCases, operation) };
+    const receive =
+      messaging.post === undefined ? receiveAtOnceOf(handling) : receiveOnceOf(handling, messaging.post);
     messaging.broker.subscribe({
       name: [messaging.part, receiver, address].join(" ").trim(),
       channel: address,
-      receive:
-        messaging.post === undefined ? receiveAtOnceOf(handling) : receiveOnceOf(handling, messaging.post),
+      receive: messaging.witness?.receiverOf(receiver, receive) ?? receive,
     });
   }
 };

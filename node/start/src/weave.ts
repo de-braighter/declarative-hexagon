@@ -54,6 +54,7 @@ export const servedApplicationOf = async (
   drawn: Drawn = ownPage(),
   doors: readonly Door[] = [],
   offers: PlacesByOffer = offersOf(broker, signIn),
+  witnessOf?: BuildInputs["witnessOf"],
 ): Promise<ServedApplication> => {
   const { application, description } = readApplicationOf(weaveFile);
   const doorPaths = doors.flatMap((door) => [...door.paths]);
@@ -66,6 +67,7 @@ export const servedApplicationOf = async (
     storeOf: stores.storeOf,
     postOf: posts.postOf,
     code,
+    witnessOf,
   };
   const served = servedOf(application, inputs, stores);
   deprecationsOf(application).forEach(says);

@@ -17,6 +17,15 @@ export {
   type UpdateCondition,
 } from "@de-braighter/hexagon-flow";
 export { type CheckOptions, checkWeave } from "./checked-weave.ts";
+export {
+  type ApplicationEvent,
+  type CallEvent,
+  EventKind,
+  type Hears,
+  type ReceivedEvent,
+  Reception,
+  type SentEvent,
+} from "./events.ts";
 export { type Hexagon, type HexagonOptions, hexagonOf } from "./hexagon.ts";
 export type { InventedPersons } from "./invented-persons.ts";
 export {

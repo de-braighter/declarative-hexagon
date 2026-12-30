@@ -128,6 +128,7 @@ const startedHexagonOf = (
     environment: settings.start,
     mcp: found.manifest.agents,
     says: log.info,
+    ...(settings.logsCalls === true ? { hears: log.event } : {}),
     ...(broker === undefined ? {} : { broker }),
     ...(settings.maxRequestBytes === undefined ? {} : { maxRequestBytes: settings.maxRequestBytes }),
     ...(found.page === undefined ? {} : { page: found.page }),

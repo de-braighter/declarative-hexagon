@@ -8,6 +8,7 @@ import {
 import { type Served, type ServedPlace, type Store, useCasesOf } from "@de-braighter/hexagon-flow";
 import {
   type Broker,
+  type MessageWitness,
   type Messaging,
   outEventsOf,
   type Post,
@@ -29,6 +30,8 @@ export interface BuildInputs {
   /** The store of a resource of the file of a part, by the part's name, "" for the application itself. */
   readonly storeOf: (part: string, resource: Resource) => Store;
   readonly code: Code;
+  /** Who hears of the messages of a part, where anybody does. */
+  readonly witnessOf?: ((part: string) => MessageWitness) | undefined;
 }
 
 /**
@@ -70,11 +73,13 @@ const ownServedOf = (
   const hidden = new Set(insideAddressesByAddress.values());
   const broker = routedBrokerOf(inputs.insideBroker, inputs.broker, hidden);
   const post = inputs.postOf(application.name, broker);
+  const witness = inputs.witnessOf?.(application.name);
   const messaging: Messaging = {
     part: application.name,
     channels: channelsInsideOf(application.declarations.channels, insideAddressesByAddress),
     broker,
     ...(post === undefined ? {} : { post }),
+    ...(witness === undefined ? {} : { witness }),
     // A message is judged as the body of a request is.
     schemaCheckOf: (schema) => checkOf(schema, Judged.body),
   };
