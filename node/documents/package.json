@@ -1,6 +1,6 @@
 {
   "name": "@de-braighter/hexagon-documents",
-  "version": "0.2.4",
+  "version": "0.2.5",
   "private": true,
   "description": "The model of a document from a definition and an item, and the check of a definition before any item is there. No dependency at run time.",
   "license": "Apache-2.0",
