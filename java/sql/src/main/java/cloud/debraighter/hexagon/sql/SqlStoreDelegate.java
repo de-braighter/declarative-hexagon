@@ -48,12 +48,15 @@ public class SqlStoreDelegate extends Part implements StoredSnapshot.Reader {
   private final Dialect dialect;
   private final String table;
   private final boolean tracksRevision;
+  private final ItemReferences references;
   private final Map<String, Column> columns = new LinkedHashMap<>();
 
   public SqlStoreDelegate(Resource resource, DataSource dataSource) {
     super(resource, Hook.Layer.DRIVEN);
-    this.dataSource = dataSource;
+    Transactions connections = transactions(dataSource);
+    this.dataSource = connections;
     this.dialect = Dialect.of(dataSource);
+    this.references = new ItemReferences(resource, connections, dialect);
     this.table = quote(resource.table());
     this.tracksRevision = resource.tracksRevision();
     resource.properties().forEach((property, schema) ->
@@ -68,9 +71,15 @@ public class SqlStoreDelegate extends Part implements StoredSnapshot.Reader {
 
   /** @param storage what makes the tables that the stores expect */
   public static Aspect aspect(DataSource dataSource, Storage storage) {
+    // One for all resources, since the writes of related ones wait for each other.
+    Transactions connections = transactions(dataSource);
     return registry -> registry
-        .driven(Registry.SQL, resource -> new SqlStoreDelegate(resource, dataSource), SqlStoreDelegate::check)
+        .driven(Registry.SQL, resource -> new SqlStoreDelegate(resource, connections), SqlStoreDelegate::check)
         .storage(Registry.SQL, storage);
+  }
+
+  private static Transactions transactions(DataSource dataSource) {
+    return dataSource instanceof Transactions known ? known : new Transactions(dataSource);
   }
 
   /** What this store cannot keep, found without a connection. */
@@ -115,7 +124,11 @@ public class SqlStoreDelegate extends Part implements StoredSnapshot.Reader {
   @Override
   protected void create(Call<ObjectNode, ObjectNode> call) {
     call.checkApproval(resource.managedOutputs());
-    insert(call.input());
+    references.alone(() -> {
+      references.requireNamed(call.input(), null);
+      insert(call.input());
+      return null;
+    });
     call.output(call.input());
   }
 
@@ -134,16 +147,32 @@ public class SqlStoreDelegate extends Part implements StoredSnapshot.Reader {
   @Override
   protected void update(Call<ObjectNode, ObjectNode> call) {
     call.checkApproval(resource.managedOutputs());
+    call.output(references.alone(() -> updated(call)));
+  }
+
+  /** The item as it is stored now, or null if there is none. */
+  private ObjectNode updated(Call<ObjectNode, ObjectNode> call) {
+    if (references.refers()) {
+      find(call.input().path("id").asText()).ifPresent(before -> references.requireNamed(call.input(), before));
+    }
     boolean updated = write(call);
     if (!updated) refuse(call.expected(), call.input().path("id").asText());
     if (!updated && find(call.input().path("id").asText()).isPresent()) {
       throw Problem.conflict("The stored item changed before the write");
     }
-    call.output(updated ? call.input() : null);
+    return updated ? call.input() : null;
   }
 
   @Override
   protected void delete(Call<String, ObjectNode> call) {
+    references.alone(() -> {
+      references.requireUnnamed(call.input());
+      remove(call);
+      return null;
+    });
+  }
+
+  private void remove(Call<String, ObjectNode> call) {
     List<Object> values = new ArrayList<>(List.of(call.input()));
     String sql = "delete from " + table + " where " + column("id") + " = ?" + revisionIn(call.expected(), values);
     if (execute(sql, values) == 0) refuse(call.expected(), call.input());

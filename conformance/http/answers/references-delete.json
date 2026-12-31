@@ -1,0 +1,64 @@
+[ {
+  "status" : 201,
+  "headers" : {
+    "Content-Type" : "application/json"
+  },
+  "body" : "{\"name\":\"Ada\",\"id\":\"{1}\"}"
+}, {
+  "status" : 201,
+  "headers" : {
+    "Content-Type" : "application/json"
+  },
+  "body" : "{\"name\":\"Bea\",\"id\":\"{2}\"}"
+}, {
+  "status" : 201,
+  "headers" : {
+    "Content-Type" : "application/json"
+  },
+  "body" : "{\"customer\":\"{1}\",\"contact\":\"{2}\",\"kilos\":1,\"id\":\"{3}\",\"status\":\"open\"}"
+}, {
+  "status" : 409,
+  "headers" : {
+    "Content-Type" : "application/problem+json"
+  },
+  "body" : "{\"status\":409,\"detail\":\"An item of /deliveries still names this one\"}"
+}, {
+  "status" : 409,
+  "headers" : {
+    "Content-Type" : "application/problem+json"
+  },
+  "body" : "{\"status\":409,\"detail\":\"An item of /deliveries still names this one\"}"
+}, {
+  "status" : 200,
+  "headers" : {
+    "Content-Type" : "application/json"
+  },
+  "body" : "{\"customer\":\"{1}\",\"kilos\":1,\"id\":\"{3}\",\"status\":\"open\"}"
+}, {
+  "status" : 204,
+  "headers" : { }
+}, {
+  "status" : 409,
+  "headers" : {
+    "Content-Type" : "application/problem+json"
+  },
+  "body" : "{\"status\":409,\"detail\":\"An item of /deliveries still names this one\"}"
+}, {
+  "status" : 204,
+  "headers" : { }
+}, {
+  "status" : 204,
+  "headers" : { }
+}, {
+  "status" : 404,
+  "headers" : {
+    "Content-Type" : "application/problem+json"
+  },
+  "body" : "{\"status\":404,\"detail\":\"No item with id {1}\"}"
+}, {
+  "status" : 200,
+  "headers" : {
+    "Content-Type" : "application/json"
+  },
+  "body" : "[]"
+} ]

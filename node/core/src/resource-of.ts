@@ -71,6 +71,7 @@ export const resourceOf = (reading: ResourceReading, rules: Rules): Resource => 
     parts,
     table,
     columns,
+    references: special.references,
     ...(special.state === undefined ? {} : { state: special.state }),
     actions,
     receive: special.receive,

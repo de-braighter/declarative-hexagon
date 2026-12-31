@@ -74,6 +74,9 @@ final class ReadableCode {
           problems.add(resource.path() + ": the readable code can replace the driven adapter only, not '" + part + "'. Use hooks or the slim application");
         }
       }
+      if (!resource.references().isEmpty()) {
+        problems.add(resource.path() + ": the readable code knows no references between resources. Use the slim application");
+      }
       ResourceCode code = new ResourceCode(resource, declarations.channels(), http, problems, project);
       Map<String, String> types = code.write();
       String folder = resource.path().substring(resource.path().lastIndexOf('/') + 1).toLowerCase().replaceAll("[^a-z0-9]", "");

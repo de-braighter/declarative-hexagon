@@ -85,6 +85,7 @@ public record Declarations(Map<String, Resource> resources, Map<String, Channels
       String driven,
       String table,
       Map<String, String> columns,
+      Map<String, String> references,
       String state,
       Map<String, Resource.Transition> actions,
       Map<String, String> receive,
@@ -95,6 +96,7 @@ public record Declarations(Map<String, Resource> resources, Map<String, Channels
 
     Special {
       columns = columns == null ? Map.of() : columns;
+      references = references == null ? Map.of() : references;
       actions = actions == null ? Map.of() : actions;
       receive = receive == null ? Map.of() : receive;
       send = send == null ? Map.of() : send;
@@ -104,7 +106,7 @@ public record Declarations(Map<String, Resource> resources, Map<String, Channels
     }
   }
 
-  private static final Special NOTHING = new Special(null, null, null, null, null, null, null, null, null, null, null, null);
+  private static final Special NOTHING = new Special(null, null, null, null, null, null, null, null, null, null, null, null, null);
   private static final List<String> CHANGES = List.of("create", "update", "delete");
   private static final ObjectMapper YAML =
       YAMLMapper.builder().enable(DeserializationFeature.ACCEPT_SINGLE_VALUE_AS_ARRAY)
@@ -180,7 +182,40 @@ public record Declarations(Map<String, Resource> resources, Map<String, Channels
       }
     }
     declarations.checkStoredRuleTables();
+    declarations.relate();
     return declarations;
+  }
+
+  /** Checks the references once all resources are read, and tells each resource of those that concern it. */
+  private void relate() {
+    List<ItemReference> references = new ArrayList<>();
+    resources.values().forEach(resource -> resource.references().forEach((property, to) -> {
+      String problem = referenceProblem(resource, property, to);
+      if (problem != null) {
+        problems.add(resource.path() + ": references: " + problem);
+        return;
+      }
+      Resource named = resources.get(to);
+      references.add(new ItemReference(resource.path(), property, to, held(resource, property), held(named, "id")));
+    }));
+    if (references.isEmpty()) return;
+    resources.replaceAll((path, resource) -> resource.relatedBy(
+        references.stream().filter(one -> one.from().equals(path) || one.to().equals(path)).toList()));
+  }
+
+  private static ItemReference.Held held(Resource resource, String property) {
+    return new ItemReference.Held(resource.table(), resource.columns().get("id"), resource.columns().get(property));
+  }
+
+  private String referenceProblem(Resource resource, String property, String to) {
+    ObjectNode schema = resource.properties().get(property);
+    if (schema == null) return "the contract has no property '" + property + "'";
+    if (property.equals("id")) return "'id' names the item itself";
+    if (!Resource.type(schema).equals("string")) return "'" + property + "' is no text, so it cannot hold an id";
+    Resource named = resources.get(to);
+    if (named == null) return "'" + property + "' names " + to + ", which is no resource of this file";
+    return Stream.of(resource, named).filter(one -> !one.delegates().driven().equals(Registry.SQL)).findFirst()
+        .map(one -> "'" + property + "' needs the driven adapter '" + Registry.SQL + "' at " + one.path()).orElse(null);
   }
 
   /** Every writer sharing a revision-protected table needs the same storage protocol. */
@@ -284,7 +319,8 @@ public record Declarations(Map<String, Resource> resources, Map<String, Channels
     }
     return new Resource(
         path, entry.name(), http, entry.operations(), entry.schema(), entry.properties(), entry.parameters(),
-        entry.countsTotal(), entry.versioning(), entry.access(), entry.words(), entry.documentTypes(), delegates, table, columns, special.state(), actions, special.receive(),
+        entry.countsTotal(), entry.versioning(), entry.access(), entry.words(), entry.documentTypes(), delegates, table, columns,
+        special.references(), List.of(), special.state(), actions, special.receive(),
         send(path, entry, special), special.hooks(), ruleBindings, Map.of(), null);
   }
 

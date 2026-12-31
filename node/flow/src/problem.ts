@@ -1,3 +1,4 @@
+import type { ItemReference } from "@de-braighter/hexagon-core";
 import { HttpStatus } from "./status.ts";
 
 /** What is wrong with one property of the request, or with one query parameter. */
@@ -34,6 +35,13 @@ export const invalidPlaceProblemOf = (property: string, at: string, message: str
 
 export const notFoundProblemOf = (id: string): Problem =>
   new Problem(HttpStatus.notFound, `No item with id ${id}`);
+
+/** The item names others that are not there. */
+export const missingItemsProblemOf = (missing: readonly ItemReference[]): Problem => {
+  const errors = missing.map(({ property, to }) => ({ property, message: `names no item of ${to}` }));
+  const detail = errors.map(({ property, message }) => `'${property}' ${message}`).join(", ");
+  return new Problem(HttpStatus.unprocessableContent, detail, errors);
+};
 
 /** The request is fine, but not in the state the item is in. */
 export const conflictProblemOf = (detail: string): Problem => new Problem(HttpStatus.conflict, detail);

@@ -1,0 +1,10 @@
+openapi: openapi.yaml
+resources:
+  /persons:
+    driven: own
+    references: { manager: /persons, id: /persons, boss: /persons }
+  /deliveries:
+    references: { customer: /people, contact: /persons, kilos: /deliveries, receiver: /deliveries }
+    state: status
+    actions:
+      hand: { from: open, to: handed, set: { receiver: person } }

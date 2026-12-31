@@ -1,0 +1,11 @@
+# A person names a manager, and a delivery names a customer, a contact, and by an action its receiver.
+openapi: openapi.yaml
+resources:
+  /persons:
+    references: { manager: /persons }
+  /deliveries:
+    references: { customer: /persons, contact: /persons, receiver: /persons }
+    columns: { customer: customer_id }
+    state: status
+    actions:
+      hand: { from: open, to: handed, set: { receiver: person } }

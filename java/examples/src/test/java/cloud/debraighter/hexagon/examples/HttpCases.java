@@ -149,13 +149,17 @@ final class HttpCases {
     return sentAnswerOf(base, request, ids);
   }
 
+  private static String withIds(String text, List<String> ids) {
+    for (int number = ids.size(); number > 0; number--) text = text.replace("{" + number + "}", ids.get(number - 1));
+    return text;
+  }
+
   private static ObjectNode sentAnswerOf(URI base, JsonNode request, List<String> ids) throws IOException, InterruptedException {
-    String path = request.path("path").asText();
-    for (int number = ids.size(); number > 0; number--) path = path.replace("{" + number + "}", ids.get(number - 1));
+    String path = withIds(request.path("path").asText(), ids);
     JsonNode body = request.path("body");
     var builder = HttpRequest.newBuilder(URI.create(base.toString().replaceAll("/$", "") + path))
         .method(request.path("method").asText(),
-            body.isMissingNode() ? BodyPublishers.noBody() : BodyPublishers.ofByteArray(bytesOf(request)));
+            body.isMissingNode() ? BodyPublishers.noBody() : BodyPublishers.ofByteArray(bytesOf(request, ids)));
     if (!body.isMissingNode() && !request.path("headers").has("Content-Type")) builder.header("Content-Type", "application/json");
     request.path("headers").properties().forEach(header -> builder.header(header.getKey(), header.getValue().asText()));
     HttpResponse<byte[]> response = CLIENT.send(builder.build(), BodyHandlers.ofByteArray());
@@ -181,10 +185,10 @@ final class HttpCases {
   }
 
   /** A body as the case gives it: a text sent as UTF-8, or with "hex" bytes that are no UTF-8 at all. */
-  private static byte[] bytesOf(JsonNode request) {
+  private static byte[] bytesOf(JsonNode request, List<String> ids) {
     return request.path("hex").asBoolean(false)
         ? HexFormat.of().parseHex(request.path("body").asText())
-        : request.path("body").asText().getBytes(StandardCharsets.UTF_8);
+        : withIds(request.path("body").asText(), ids).getBytes(StandardCharsets.UTF_8);
   }
 
   private static void rememberId(String text, List<String> ids) throws IOException {

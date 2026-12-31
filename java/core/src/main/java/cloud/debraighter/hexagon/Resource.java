@@ -24,6 +24,8 @@ import java.util.Collections;
  * @param documentTypes the media types beside application/json that the contract declares for reading one item, in its order
  * @param delegates the names of the three parts
  * @param columns the column of every property
+ * @param references the path of the resource that a property refers to by the id of an item, by property
+ * @param related every reference between this resource and others of the same file, or itself, once all are read
  * @param state the property that holds the state of an item, or null
  * @param actions the transitions of the actions by name
  * @param receive the operation to call by channel
@@ -49,6 +51,8 @@ public record Resource(
     Delegates delegates,
     String table,
     Map<String, String> columns,
+    Map<String, String> references,
+    List<ItemReference> related,
     String state,
     Map<String, Transition> actions,
     Map<String, String> receive,
@@ -106,7 +110,7 @@ public record Resource(
       Map<Operation<?, ?>, String> send, Map<String, String> hookNames,
       Map<Hook.Point, Hook<?, ?>> hooks, QueryHook queryHook) {
     this(path, name, http, operations, schema, properties, parameters, countsTotal, Versioning.NONE, Map.of(), Map.of(), List.of(), delegates,
-        table, columns, state, actions, receive, send, hookNames, Map.of(), hooks, queryHook);
+        table, columns, Map.of(), List.of(), state, actions, receive, send, hookNames, Map.of(), hooks, queryHook);
   }
 
   /** The type of a property. A nullable type like [string, "null"] counts as string. */
@@ -181,12 +185,17 @@ public record Resource(
     Map<Operation<?, ?>, String> sends = new java.util.HashMap<>();
     send.forEach((operation, address) -> sends.put(operation, addresses.getOrDefault(address, address)));
     return new Resource(path, name, http, operations, schema, properties, parameters, countsTotal, versioning, access, words, documentTypes, delegates,
-        table, columns, state, actions, receives, sends, hookNames, ruleBindings, hooks, queryHook);
+        table, columns, references, related, state, actions, receives, sends, hookNames, ruleBindings, hooks, queryHook);
+  }
+
+  Resource relatedBy(List<ItemReference> related) {
+    return new Resource(path, name, http, operations, schema, properties, parameters, countsTotal, versioning, access, words, documentTypes, delegates,
+        table, columns, references, related, state, actions, receive, send, hookNames, ruleBindings, hooks, queryHook);
   }
 
   Resource woven(Map<Hook.Point, Hook<?, ?>> hooks, QueryHook queryHook) {
     return new Resource(path, name, http, operations, schema, properties, parameters, countsTotal, versioning, access, words, documentTypes, delegates,
-        table, columns, state, actions, receive, send, hookNames, ruleBindings, hooks, queryHook);
+        table, columns, references, related, state, actions, receive, send, hookNames, ruleBindings, hooks, queryHook);
   }
 
   /** The weaver has checked that the types of the hook fit the operation. */

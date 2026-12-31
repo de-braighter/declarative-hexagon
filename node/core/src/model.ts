@@ -67,6 +67,7 @@ const resourceOf = (resource: Resource): JsonObject => ({
   },
   table: resource.table,
   columns: sortedObjectOf(resource.columns),
+  ...(resource.references.size === 0 ? {} : { references: sortedObjectOf(resource.references) }),
   state: resource.state ?? null,
   actions: sortedObjectOf(new Map([...resource.actions].map(([name, action]) => [name, actionOf(action)]))),
   receive: sortedObjectOf(resource.receive),

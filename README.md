@@ -288,7 +288,7 @@ An expense needs a lead:
 
 ## Data that lasts
 
-An application keeps its data in memory until the place where it runs names a [database](docs/store.md): a file, or PostgreSQL. Nothing changes in the application. When the contract changes, the tables follow, and [what only you can know](docs/store.md#when-the-contract-changes) stands in a file beside it.
+An application keeps its data in memory until the place where it runs names a [database](docs/store.md): a file, or PostgreSQL. Nothing changes in the application. When the contract changes, the tables follow, and [what only you can know](docs/store.md#when-the-contract-changes) stands in a file beside it. An item can [refer to items of other resources](docs/store.md#references-between-resources): the application checks that they are there, and keeps them as long as they are named.
 
 ```sh
 DATABASE_URL=jdbc:h2:file:./data Start example/tasks/weave.yaml

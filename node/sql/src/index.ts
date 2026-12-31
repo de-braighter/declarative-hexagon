@@ -8,6 +8,7 @@ export { type OwnTables, type PreparedTables, prepareTables } from "./own-tables
 export { partAddressOf } from "./part-schema.ts";
 export { sqlPostboxOf } from "./sql-postbox.ts";
 export { sqlStoreOf } from "./sql-store.ts";
+export { sqlStoresOf } from "./sql-stores.ts";
 export { columnTypeProblemsOf, migrationStoreProblemsOf, storageProblemsOf } from "./storage-check.ts";
 export {
   type ChunkSession,

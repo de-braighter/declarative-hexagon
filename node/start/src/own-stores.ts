@@ -1,4 +1,4 @@
-import type { ReadApplication, Resource } from "@de-braighter/hexagon-core";
+import { itemReferencesOf, type ReadApplication, type Resource } from "@de-braighter/hexagon-core";
 import type { Store } from "@de-braighter/hexagon-flow";
 import type { Code } from "./code.ts";
 
@@ -58,8 +58,14 @@ export const ownStoreProblemsOf = (application: ReadApplication, code: Code): re
     if (resource === undefined) {
       return [`stores: there is no resource ${path}, known are [${known}]`];
     }
+    if (isRelated(resource, resources)) {
+      return [`${path}: a resource with a store of the program cannot refer to others, nor they to it`];
+    }
     return resource.send.size + resource.receive.size > 0
       ? [`${path}: a resource with a store of the program cannot send or receive messages`]
       : [];
   });
 };
+
+const isRelated = (resource: Resource, resources: ReadonlyMap<string, Resource>): boolean =>
+  itemReferencesOf(resources).some(({ from, to }) => [from, to].includes(resource.path));

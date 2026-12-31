@@ -2,6 +2,7 @@ import { type Channel, channelsOf } from "./channels.ts";
 import { entriesOf } from "./contract.ts";
 import type { Entry } from "./contract-entry.ts";
 import { type ApplicationFile, type ApplicationFiles, fileBesideOf } from "./files.ts";
+import { referenceProblemsOf } from "./item-references.ts";
 import { memberOf, textAt } from "./json.ts";
 import { messagesEntryOf } from "./messages-entry.ts";
 import { contractOf, mistakesOf } from "./openapi.ts";
@@ -75,6 +76,7 @@ export const declarationsOf = (
   const rules = compileRules(ruleFilesOf(weaveFile, file, fileOf));
   const resources = resourcesOf({ file, contract, channels, rules, problems });
   checkStoredRuleTables(resources, problems);
+  problems.push(...referenceProblemsOf(resources));
   const info = openapi === undefined ? undefined : memberOf(openapi, "info");
   const titleValue = memberOf(info, "title");
   // As Jackson's asText(null): a missing title or null is none, any other value its text, 100.0 as 1E+2.
@@ -144,6 +146,7 @@ interface Weaving {
 
 const NOTHING = {
   columns: new Map(),
+  references: new Map(),
   actions: new Map(),
   receive: new Map(),
   send: new Map(),
