@@ -8838,6 +8838,193 @@
           "body": "{\"material\":\"{1}\",\"kilos\":99.5}"
         }
       ]
+    },
+    {
+      "name": "totals-sum",
+      "weave": "conformance/http/fixtures/totals/weave.yaml",
+      "requests": [
+        {
+          "method": "POST",
+          "path": "/customers",
+          "body": "{\"name\":\"Beta\",\"since\":\"2026-02\",\"open\":99,\"invoices\":7}"
+        },
+        {
+          "method": "POST",
+          "path": "/customers",
+          "body": "{\"name\":\"Alpha\",\"since\":\"2026-01\"}"
+        },
+        {
+          "method": "GET",
+          "path": "/customers/{1}"
+        },
+        {
+          "method": "POST",
+          "path": "/invoices",
+          "body": "{\"customer\":\"{1}\",\"amount\":100.10,\"date\":\"2026-01\"}"
+        },
+        {
+          "method": "POST",
+          "path": "/invoices",
+          "body": "{\"customer\":\"{1}\",\"amount\":0.2,\"date\":\"2026-03\"}"
+        },
+        {
+          "method": "POST",
+          "path": "/invoices",
+          "body": "{\"customer\":\"{2}\",\"amount\":12345678901234567.89,\"date\":\"2026-03\"}"
+        },
+        {
+          "method": "GET",
+          "path": "/customers/{1}"
+        },
+        {
+          "method": "GET",
+          "path": "/customers/{2}"
+        },
+        {
+          "method": "GET",
+          "path": "/customers?sort=name"
+        },
+        {
+          "method": "GET",
+          "path": "/customers?sort=-name&limit=1"
+        },
+        {
+          "method": "GET",
+          "path": "/customers?q=alp"
+        },
+        {
+          "method": "POST",
+          "path": "/invoices/{3}/pay"
+        },
+        {
+          "method": "GET",
+          "path": "/customers/{1}"
+        },
+        {
+          "method": "PUT",
+          "path": "/customers/{1}",
+          "body": "{\"name\":\"Beta\",\"since\":\"2026-04\",\"open\":5}"
+        },
+        {
+          "method": "GET",
+          "path": "/customers/{1}"
+        },
+        {
+          "method": "DELETE",
+          "path": "/invoices/{4}"
+        },
+        {
+          "method": "GET",
+          "path": "/customers/{1}"
+        }
+      ]
+    },
+    {
+      "name": "totals-action",
+      "weave": "conformance/http/fixtures/totals/weave.yaml",
+      "requests": [
+        {
+          "method": "POST",
+          "path": "/customers",
+          "body": "{\"name\":\"Beta\",\"since\":\"2026-01\"}"
+        },
+        {
+          "method": "POST",
+          "path": "/invoices",
+          "body": "{\"customer\":\"{1}\",\"amount\":1,\"date\":\"2026-01\"}"
+        },
+        {
+          "method": "POST",
+          "path": "/invoices",
+          "body": "{\"customer\":\"{1}\",\"amount\":2,\"date\":\"2026-02\"}"
+        },
+        {
+          "method": "POST",
+          "path": "/customers/{1}/review",
+          "body": "{\"since\":\"2026-02\"}"
+        },
+        {
+          "method": "POST",
+          "path": "/customers/{1}/review",
+          "body": "{\"since\":\"2026-03\"}"
+        },
+        {
+          "method": "GET",
+          "path": "/customers/{1}"
+        }
+      ]
+    },
+    {
+      "name": "totals-revision",
+      "weave": "conformance/http/fixtures/totals/weave.yaml",
+      "requests": [
+        {
+          "method": "POST",
+          "path": "/projects",
+          "body": "{\"name\":\"a\",\"rate\":1.5}"
+        },
+        {
+          "method": "GET",
+          "path": "/projects/{1}"
+        },
+        {
+          "method": "POST",
+          "path": "/projects",
+          "body": "{\"name\":\"a\",\"rate\":2}"
+        },
+        {
+          "method": "GET",
+          "path": "/projects/{1}"
+        },
+        {
+          "method": "POST",
+          "path": "/hours",
+          "body": "{\"project\":\"{1}\",\"hours\":3}"
+        },
+        {
+          "method": "POST",
+          "path": "/hours",
+          "body": "{\"project\":\"{1}\"}"
+        },
+        {
+          "method": "POST",
+          "path": "/hours",
+          "body": "{\"project\":\"{1}\",\"hours\":4}"
+        },
+        {
+          "method": "PUT",
+          "path": "/projects/{1}",
+          "headers": {
+            "Content-Type": "application/json",
+            "If-Match": "*"
+          },
+          "body": "{\"name\":\"b\",\"rate\":3,\"hours\":1,\"namesakes\":1}"
+        },
+        {
+          "method": "GET",
+          "path": "/projects/{1}"
+        },
+        {
+          "method": "GET",
+          "path": "/projects/{2}"
+        },
+        {
+          "method": "DELETE",
+          "path": "/projects/{1}",
+          "headers": {
+            "Content-Type": "application/json",
+            "If-Match": "*"
+          }
+        },
+        {
+          "method": "GET",
+          "path": "/projects/{1}"
+        },
+        {
+          "method": "GET",
+          "path": "/projects/{2}"
+        }
+      ]
     }
   ]
 }

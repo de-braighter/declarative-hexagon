@@ -1,0 +1,319 @@
+{
+  "model" : {
+    "title" : "Totals",
+    "ui" : null,
+    "documents" : null,
+    "parts" : { },
+    "hide" : [ ],
+    "required" : { },
+    "channels" : { },
+    "resources" : {
+      "/customers" : {
+        "name" : "Customer",
+        "http" : true,
+        "operations" : [ "Block", "Create", "List" ],
+        "schema" : {
+          "type" : "object",
+          "required" : [ "id", "open", "name", "limit", "secret", "status" ],
+          "properties" : {
+            "id" : {
+              "type" : "string",
+              "readOnly" : true
+            },
+            "open" : {
+              "type" : "number",
+              "readOnly" : true
+            },
+            "invoices" : {
+              "type" : "integer",
+              "readOnly" : true
+            },
+            "name" : {
+              "type" : "string"
+            },
+            "limit" : {
+              "type" : "number"
+            },
+            "note" : {
+              "type" : "string"
+            },
+            "secret" : {
+              "type" : "string",
+              "writeOnly" : true
+            },
+            "label" : {
+              "type" : "string",
+              "readOnly" : true
+            },
+            "status" : {
+              "type" : "string",
+              "readOnly" : true,
+              "enum" : [ "new", "blocked" ],
+              "default" : "new"
+            }
+          },
+          "components" : {
+            "schemas" : {
+              "Customer" : {
+                "type" : "object",
+                "required" : [ "id", "open", "name", "limit", "secret", "status" ],
+                "properties" : {
+                  "id" : {
+                    "type" : "string",
+                    "readOnly" : true
+                  },
+                  "open" : {
+                    "type" : "number",
+                    "readOnly" : true
+                  },
+                  "invoices" : {
+                    "type" : "integer",
+                    "readOnly" : true
+                  },
+                  "name" : {
+                    "type" : "string"
+                  },
+                  "limit" : {
+                    "type" : "number"
+                  },
+                  "note" : {
+                    "type" : "string"
+                  },
+                  "secret" : {
+                    "type" : "string",
+                    "writeOnly" : true
+                  },
+                  "label" : {
+                    "type" : "string",
+                    "readOnly" : true
+                  },
+                  "status" : {
+                    "type" : "string",
+                    "readOnly" : true,
+                    "enum" : [ "new", "blocked" ],
+                    "default" : "new"
+                  }
+                }
+              },
+              "Invoice" : {
+                "type" : "object",
+                "required" : [ "id", "customer", "amount", "lines", "paid" ],
+                "properties" : {
+                  "id" : {
+                    "type" : "string",
+                    "readOnly" : true
+                  },
+                  "customer" : {
+                    "type" : "string"
+                  },
+                  "amount" : {
+                    "type" : "number"
+                  },
+                  "lines" : {
+                    "type" : "integer"
+                  },
+                  "paid" : {
+                    "type" : "boolean"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "properties" : [ "id", "invoices", "label", "limit", "name", "note", "open", "secret", "status" ],
+        "parameters" : {
+          "sort" : {
+            "name" : "sort",
+            "in" : "query",
+            "schema" : {
+              "type" : "string",
+              "enum" : [ "open", "-open" ]
+            }
+          }
+        },
+        "countsTotal" : false,
+        "versioning" : {
+          "answered" : false,
+          "expected" : false
+        },
+        "access" : {
+          "Block" : {
+            "open" : true,
+            "alternatives" : [ ]
+          },
+          "Create" : {
+            "open" : true,
+            "alternatives" : [ ]
+          },
+          "List" : {
+            "open" : true,
+            "alternatives" : [ ]
+          }
+        },
+        "delegates" : {
+          "driving" : "rest",
+          "usecase" : "crud",
+          "driven" : "sql"
+        },
+        "table" : "customers",
+        "columns" : {
+          "id" : "id",
+          "invoices" : "invoices",
+          "label" : "label",
+          "limit" : "limit",
+          "name" : "name",
+          "note" : "note",
+          "secret" : "secret",
+          "status" : "status"
+        },
+        "totals" : {
+          "open" : "sum amount of /invoices where customer is stored.id"
+        },
+        "state" : "status",
+        "actions" : {
+          "block" : {
+            "from" : [ "new" ],
+            "to" : "blocked",
+            "set" : { },
+            "input" : null
+          }
+        },
+        "receive" : { },
+        "send" : { },
+        "hooks" : { },
+        "ruleBindings" : { }
+      },
+      "/invoices" : {
+        "name" : "Invoice",
+        "http" : true,
+        "operations" : [ "Create", "List" ],
+        "schema" : {
+          "type" : "object",
+          "required" : [ "id", "customer", "amount", "lines", "paid" ],
+          "properties" : {
+            "id" : {
+              "type" : "string",
+              "readOnly" : true
+            },
+            "customer" : {
+              "type" : "string"
+            },
+            "amount" : {
+              "type" : "number"
+            },
+            "lines" : {
+              "type" : "integer"
+            },
+            "paid" : {
+              "type" : "boolean"
+            }
+          },
+          "components" : {
+            "schemas" : {
+              "Customer" : {
+                "type" : "object",
+                "required" : [ "id", "open", "name", "limit", "secret", "status" ],
+                "properties" : {
+                  "id" : {
+                    "type" : "string",
+                    "readOnly" : true
+                  },
+                  "open" : {
+                    "type" : "number",
+                    "readOnly" : true
+                  },
+                  "invoices" : {
+                    "type" : "integer",
+                    "readOnly" : true
+                  },
+                  "name" : {
+                    "type" : "string"
+                  },
+                  "limit" : {
+                    "type" : "number"
+                  },
+                  "note" : {
+                    "type" : "string"
+                  },
+                  "secret" : {
+                    "type" : "string",
+                    "writeOnly" : true
+                  },
+                  "label" : {
+                    "type" : "string",
+                    "readOnly" : true
+                  },
+                  "status" : {
+                    "type" : "string",
+                    "readOnly" : true,
+                    "enum" : [ "new", "blocked" ],
+                    "default" : "new"
+                  }
+                }
+              },
+              "Invoice" : {
+                "type" : "object",
+                "required" : [ "id", "customer", "amount", "lines", "paid" ],
+                "properties" : {
+                  "id" : {
+                    "type" : "string",
+                    "readOnly" : true
+                  },
+                  "customer" : {
+                    "type" : "string"
+                  },
+                  "amount" : {
+                    "type" : "number"
+                  },
+                  "lines" : {
+                    "type" : "integer"
+                  },
+                  "paid" : {
+                    "type" : "boolean"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "properties" : [ "amount", "customer", "id", "lines", "paid" ],
+        "parameters" : { },
+        "countsTotal" : false,
+        "versioning" : {
+          "answered" : false,
+          "expected" : false
+        },
+        "access" : {
+          "Create" : {
+            "open" : true,
+            "alternatives" : [ ]
+          },
+          "List" : {
+            "open" : true,
+            "alternatives" : [ ]
+          }
+        },
+        "delegates" : {
+          "driving" : "rest",
+          "usecase" : "crud",
+          "driven" : "sql"
+        },
+        "table" : "invoices",
+        "columns" : {
+          "amount" : "amount",
+          "customer" : "customer",
+          "id" : "id",
+          "lines" : "lines",
+          "paid" : "paid"
+        },
+        "state" : null,
+        "actions" : { },
+        "receive" : { },
+        "send" : { },
+        "hooks" : { },
+        "ruleBindings" : { }
+      }
+    }
+  },
+  "problems" : [ "/customers: parameter 'sort' allows 'open', which is not a property" ]
+}

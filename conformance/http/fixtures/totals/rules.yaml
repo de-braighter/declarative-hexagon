@@ -1,0 +1,4 @@
+priced:
+  inputs: { rate: number }
+  returns: openapi#/components/schemas/Priced
+  result: { cost: rate * 2 }

@@ -81,18 +81,21 @@ export {
   type RuleFacts,
   RuleRejection,
   requiresRevision,
+  type Total,
   tracksRevision,
 } from "./resource.ts";
 export {
   type Bound,
   type CompileRules,
   compileNoRules,
+  type FoundTotal,
   type Others,
   type RuleFiles,
   type Rules,
 } from "./rules-port.ts";
 export { SchemaType, typeOf } from "./schema-type.ts";
 export { SearchParameter, searchableOf, sortPropertyOf } from "./search-parameters.ts";
+export { storedResourceOf, totalledPathsOf } from "./totals.ts";
 export { Refused, type Special, type Transition, type WeaveFile } from "./weave-file.ts";
 export {
   listOfElements,

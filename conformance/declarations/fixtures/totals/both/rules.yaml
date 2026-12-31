@@ -1,0 +1,1 @@
+below: { inputs: { asked: number }, returns: boolean, result: asked < 10 }

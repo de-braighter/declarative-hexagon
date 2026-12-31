@@ -1,9 +1,16 @@
-import { itemReferencesOf, type Resource, relatedPathsOf, textAt } from "@de-braighter/hexagon-core";
+import {
+  itemReferencesOf,
+  type Resource,
+  relatedPathsOf,
+  storedResourceOf,
+  textAt,
+} from "@de-braighter/hexagon-core";
 import { answerIn } from "./memory-answers.ts";
 import { memoryStoreOf } from "./memory-store.ts";
 import { type Table, tableOf } from "./memory-table.ts";
 import { type Neighbours, relatedStoreOf } from "./related-store.ts";
 import type { Store } from "./store.ts";
+import { totalledStoreOf } from "./totalled-store.ts";
 
 /** The stores of the resources of one file in memory, which know each other's items where the file relates them. */
 export const memoryStoresOf = (resources: ReadonlyMap<string, Resource>): ((resource: Resource) => Store) => {
@@ -12,15 +19,13 @@ export const memoryStoresOf = (resources: ReadonlyMap<string, Resource>): ((reso
   const tablesByPath = new Map<string, Table>();
   const neighbours = neighboursIn(tablesByPath);
   return (resource) => {
-    const table = tableOf(resource);
+    const stored = storedResourceOf(resource);
+    const table = tableOf(stored);
     tablesByPath.set(resource.path, table);
-    return relatedStoreOf(
-      resource,
-      memoryStoreOf(resource, table),
-      references,
-      neighbours,
-      relatedPaths.has(resource.path),
-    );
+    const store = memoryStoreOf(stored, table);
+    const isRelated = relatedPaths.has(resource.path);
+    const related = relatedStoreOf(resource, store, references, neighbours, isRelated);
+    return totalledStoreOf(resource, related, neighbours.ask);
   };
 };
 

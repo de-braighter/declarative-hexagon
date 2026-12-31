@@ -61,7 +61,7 @@ public class SqlStoreDelegate extends Part implements StoredSnapshot.Reader, Que
     this.references = new ItemReferences(resource, connections, dialect);
     this.table = quote(resource.table());
     this.tracksRevision = resource.tracksRevision();
-    resource.properties().forEach((property, schema) ->
+    resource.stored().properties().forEach((property, schema) ->
         columns.put(property, new Column(
             quote(resource.columns().get(property)), Resource.type(schema))));
   }
@@ -132,25 +132,26 @@ public class SqlStoreDelegate extends Part implements StoredSnapshot.Reader, Que
       insert(call.input());
       return null;
     });
-    call.output(call.input());
+    call.output(totalled(call.input()));
   }
 
   @Override
   protected void read(Call<String, ObjectNode> call) {
     if (!tracksRevision) {
-      call.output(find(call.input()).orElse(null));
+      call.output(find(call.input()).map(this::totalled).orElse(null));
       return;
     }
-    StoredSnapshot found = snapshot(call.input());
+    StoredSnapshot found = stored(call.input());
     if (found == null) return;
-    call.output(found.item());
+    call.output(totalled(found.item()));
     call.revision(found.revision());
   }
 
   @Override
   protected void update(Call<ObjectNode, ObjectNode> call) {
     call.checkApproval(resource.managedOutputs());
-    call.output(references.alone(() -> updated(call)));
+    ObjectNode updated = references.alone(() -> updated(call));
+    call.output(updated == null ? null : totalled(updated));
   }
 
   /** Ends the write if a rule would be told something else now, so that nothing is stored on what is no longer true. */
@@ -162,7 +163,18 @@ public class SqlStoreDelegate extends Part implements StoredSnapshot.Reader, Que
 
   @Override
   public JsonNode answer(Question question) {
-    ItemTable asked = resource.askable().get(question.of());
+    return answer(question, resource.askable().get(question.of()));
+  }
+
+  /** Puts the totals into an item as they are now, after what is stored of it. */
+  private ObjectNode totalled(ObjectNode item) {
+    Map<String, Question> questions = resource.questions(item);
+    item.remove(questions.keySet());
+    questions.forEach((property, question) -> item.set(property, answer(question, resource.totalled().get(question.of()))));
+    return item;
+  }
+
+  private JsonNode answer(Question question, ItemTable asked) {
     List<Object> values = new ArrayList<>();
     List<String> conditions = new ArrayList<>();
     for (Question.Condition condition : question.conditions()) {
@@ -170,7 +182,7 @@ public class SqlStoreDelegate extends Part implements StoredSnapshot.Reader, Que
       String column = quote(asked.columns().get(condition.property()));
       boolean equal = condition.comparison() == Question.Comparison.IS;
       conditions.add((equal ? column : dialect.ordered(column, type)) + " " + condition.comparison().sql + " ?");
-      values.add(sqlValue(condition.value()));
+      values.add(condition.value().isNull() ? null : sqlValue(condition.value()));
     }
     if (question.except() != null) {
       conditions.add(quote(asked.columns().get("id")) + " <> ?");
@@ -237,7 +249,7 @@ public class SqlStoreDelegate extends Part implements StoredSnapshot.Reader, Que
   /** Nothing was written. This finds out why, and does not decide anything any more. */
   private void refuse(Tags expected, String id) {
     if (expected == null) return;
-    StoredSnapshot now = snapshot(id);
+    StoredSnapshot now = stored(id);
     if (now == null) throw Problem.notFound(id);
     if (!expected.accept(now.revision())) throw Problem.changed();
   }
@@ -282,6 +294,7 @@ public class SqlStoreDelegate extends Part implements StoredSnapshot.Reader, Que
     }
     List<ObjectNode> items = query("select *" + from + order + page, pageValues, this::item);
     long total = query("select count(*)" + from, values, row -> row.getLong(1)).getFirst();
+    items.forEach(this::totalled);
     call.output(new Page(items, total));
   }
 
@@ -305,6 +318,11 @@ public class SqlStoreDelegate extends Part implements StoredSnapshot.Reader, Que
 
   @Override
   public StoredSnapshot snapshot(String id) {
+    StoredSnapshot found = stored(id);
+    return found == null ? null : new StoredSnapshot(totalled(found.item()), found.revision());
+  }
+
+  private StoredSnapshot stored(String id) {
     if (!tracksRevision) throw new IllegalStateException("This store does not track revisions");
     String sql = "select * from " + table + " where " + column("id") + " = ?";
     return query(sql, List.of(id), row ->
@@ -340,6 +358,7 @@ public class SqlStoreDelegate extends Part implements StoredSnapshot.Reader, Que
     }
     if (call.unchanged() != null) {
       for (var property : call.unchanged().properties()) {
+        if (!columns.containsKey(property.getKey())) continue; // A total may have changed. That is no reason to refuse the write.
         boolean empty = property.getValue().isNull();
         sql += " and " + column(property.getKey()) + (empty ? " is null" : " = ?");
         if (!empty) values.add(sqlValue(property.getValue()));

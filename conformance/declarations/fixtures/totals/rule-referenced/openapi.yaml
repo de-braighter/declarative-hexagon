@@ -1,0 +1,36 @@
+openapi: 3.1.0
+info: { title: Totals, version: 1.0.0 }
+paths:
+  /customers:
+    get: { responses: { "200": { description: OK, content: { application/json: { schema: { type: array, items: { $ref: "#/components/schemas/Customer" } } } } } } }
+    post: { requestBody: { required: true, content: { application/json: { schema: { $ref: "#/components/schemas/Customer" } } } }, responses: { "201": { description: Made, content: { application/json: { schema: { $ref: "#/components/schemas/Customer" } } } } } }
+  /customers/{id}/block:
+    parameters: [ { name: id, in: path, required: true, schema: { type: string } } ]
+    post: { responses: { "200": { description: OK, content: { application/json: { schema: { $ref: "#/components/schemas/Customer" } } } } } }
+  /invoices:
+    get: { responses: { "200": { description: OK, content: { application/json: { schema: { type: array, items: { $ref: "#/components/schemas/Invoice" } } } } } } }
+    post: { requestBody: { required: true, content: { application/json: { schema: { $ref: "#/components/schemas/Invoice" } } } }, responses: { "201": { description: Made, content: { application/json: { schema: { $ref: "#/components/schemas/Invoice" } } } } } }
+components:
+  schemas:
+    Customer:
+      type: object
+      required: [id, open, name, limit, secret, status]
+      properties:
+        id: { type: string, readOnly: true }
+        open: { type: number, readOnly: true }
+        invoices: { type: integer, readOnly: true }
+        name: { type: string }
+        limit: { type: number }
+        note: { type: string }
+        secret: { type: string, writeOnly: true }
+        label: { type: string, readOnly: true }
+        status: { type: string, readOnly: true, enum: [new, blocked], default: new }
+    Invoice:
+      type: object
+      required: [id, customer, amount, lines, paid]
+      properties:
+        id: { type: string, readOnly: true }
+        customer: { type: string }
+        amount: { type: number }
+        lines: { type: integer }
+        paid: { type: boolean }

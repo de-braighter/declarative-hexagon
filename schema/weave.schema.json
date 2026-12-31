@@ -168,6 +168,27 @@
         ]
       }
     },
+    "sum": {
+      "description": "sql only: the sum of a property of the items that fit, 0 if there are none. The item of the call itself never counts.",
+      "type": "object",
+      "required": ["sum", "of"],
+      "additionalProperties": false,
+      "properties": {
+        "sum": { "type": "string", "minLength": 1 },
+        "of": { "type": "string", "pattern": "^/" },
+        "where": { "$ref": "#/$defs/where" }
+      }
+    },
+    "count": {
+      "description": "sql only: how many items fit. The item of the call itself never counts.",
+      "type": "object",
+      "required": ["count"],
+      "additionalProperties": false,
+      "properties": {
+        "count": { "type": "string", "pattern": "^/" },
+        "where": { "$ref": "#/$defs/where" }
+      }
+    },
     "delegates": {
       "type": "object",
       "additionalProperties": false,
@@ -224,6 +245,11 @@
             "type": "string",
             "pattern": "^/"
           }
+        },
+        "totals": {
+          "description": "sql only: a read-only number of the contract that no item stores. Each read asks for the sum or the count of the items that fit. The values of a condition come from stored or context.",
+          "type": "object",
+          "additionalProperties": { "oneOf": [{ "$ref": "#/$defs/sum" }, { "$ref": "#/$defs/count" }] }
         },
         "state": {
           "description": "The property that holds the state of an item. Needed for actions.",
@@ -329,27 +355,8 @@
                   "oneOf": [
                     { "type": "string", "pattern": "^(proposed|stored|input|context)\\.[^.]+$" },
                     { "type": "string", "pattern": "^referenced\\.[^.]+\\.[^.]+$" },
-                    {
-                      "description": "sql only: the sum of a property of the items that fit, 0 if there are none. The item of the call itself never counts.",
-                      "type": "object",
-                      "required": ["sum", "of"],
-                      "additionalProperties": false,
-                      "properties": {
-                        "sum": { "type": "string", "minLength": 1 },
-                        "of": { "type": "string", "pattern": "^/" },
-                        "where": { "$ref": "#/$defs/where" }
-                      }
-                    },
-                    {
-                      "description": "sql only: how many items fit. The item of the call itself never counts.",
-                      "type": "object",
-                      "required": ["count"],
-                      "additionalProperties": false,
-                      "properties": {
-                        "count": { "type": "string", "pattern": "^/" },
-                        "where": { "$ref": "#/$defs/where" }
-                      }
-                    },
+                    { "$ref": "#/$defs/sum" },
+                    { "$ref": "#/$defs/count" },
                     {
                       "type": "object",
                       "required": ["jsonLogic", "inputs"],

@@ -69,6 +69,7 @@ final class DeclarationsModel {
     node.put("table", resource.table());
     node.set("columns", JSON.objectNode().setAll(texts(resource.columns())));
     if (!resource.references().isEmpty()) node.set("references", JSON.objectNode().setAll(texts(resource.references())));
+    if (!resource.totals().isEmpty()) node.set("totals", JSON.objectNode().setAll(texts(resource.totalDescriptions())));
     node.put("state", resource.state());
     node.set("actions", actions(resource.actions()));
     node.set("receive", JSON.objectNode().setAll(texts(resource.receive())));

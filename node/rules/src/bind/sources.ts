@@ -11,12 +11,11 @@ import {
   segmentOf,
 } from "@de-braighter/hexagon-core";
 import { InvalidRule, require } from "../invalid.ts";
-import { type JsonLogicProvider, jsonLogicProviderOf } from "../jsonlogic/provider.ts";
+import { jsonLogicProviderOf } from "../jsonlogic/provider.ts";
 import { bindingsOfInputs } from "../run.ts";
 import { Kind, scalarType, type Type } from "../type.ts";
-import type { Value } from "../value.ts";
 import { isBooleanAt, isRequiredIn, jsonAt, kindAt, scalarAt, textAt } from "./json-values.ts";
-import { type Asked, referencedOf, totalOf } from "./questions.ts";
+import { referencedOf, totalOf } from "./questions.ts";
 import { misfitOf } from "./rule-fit.ts";
 import { type Source, SourceKind } from "./source.ts";
 import { sortedOf } from "./source-reads.ts";
@@ -112,7 +111,7 @@ function providerInputTypeOf(around: Surroundings, source: string): Type {
   return scalarType(kind);
 }
 
-function namedSourceOf(around: Surroundings, source: string, expected: Type): Source {
+export function namedSourceOf(around: Surroundings, source: string, expected: Type): Source {
   require(SOURCE.test(source), `invalid rule input source '${source}'`);
   const property = propertyOf(source);
   if (source.startsWith("context.")) {

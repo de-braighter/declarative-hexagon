@@ -40,6 +40,8 @@ export interface Special extends Delegates {
   readonly columns: ReadonlyMap<string, string>;
   /** The resource that a property refers to by the id of an item, by property. */
   readonly references: ReadonlyMap<string, string>;
+  /** The properties that sum or count items at each read, as the rules read what they ask. */
+  readonly totals: ReadonlyMap<string, Json>;
   readonly state?: string;
   readonly actions: ReadonlyMap<string, Transition>;
   readonly receive: ReadonlyMap<string, string>;
@@ -164,6 +166,7 @@ const specialOf = (value: Json): Special => ({
   ...optionalText(value, "state"),
   columns: textsOf(memberOf(value, "columns")),
   references: textsOf(memberOf(value, "references")),
+  totals: new Map(membersOf(memberOf(value, "totals"))),
   actions: new Map(
     membersOf(memberOf(value, "actions")).map(([name, action]) => [name, transitionOf(action)]),
   ),

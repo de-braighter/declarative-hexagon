@@ -12,6 +12,7 @@ import { schemaTypesOf } from "../schemas.ts";
 import { loadVersioned, type VersionedRules } from "../versioned-rules.ts";
 import { bindingsOf } from "./bind.ts";
 import type { CompiledRules } from "./binding-of.ts";
+import { foundTotalOf } from "./totals.ts";
 
 const SCHEMA_PREFIX = "schema:";
 /** Java reads every file of the rules as UTF-8 and refuses one that is not. */
@@ -82,5 +83,7 @@ export const compileRules: CompileRules = (files: RuleFiles): Rules => {
   return {
     bind: (entry, parts, hooks, bindings, state, transitions, others) =>
       bindingsOf(rules, { entry, parts, hooks, state, transitions, others }, bindings),
+    total: (entry, specification, type, transitions, others) =>
+      foundTotalOf(rules, { entry, transitions, others }, specification, type),
   };
 };

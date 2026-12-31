@@ -1,5 +1,6 @@
 package cloud.debraighter.hexagon;
 
+import cloud.debraighter.hexagon.rules.Kernel.Kind;
 import com.fasterxml.jackson.core.StreamReadFeature;
 import com.fasterxml.jackson.databind.DeserializationFeature;
 import com.fasterxml.jackson.databind.JsonNode;
@@ -86,6 +87,7 @@ public record Declarations(Map<String, Resource> resources, Map<String, Channels
       String table,
       Map<String, String> columns,
       Map<String, String> references,
+      Map<String, JsonNode> totals,
       String state,
       Map<String, Resource.Transition> actions,
       Map<String, String> receive,
@@ -97,6 +99,7 @@ public record Declarations(Map<String, Resource> resources, Map<String, Channels
     Special {
       columns = columns == null ? Map.of() : columns;
       references = references == null ? Map.of() : references;
+      totals = totals == null ? Map.of() : totals;
       actions = actions == null ? Map.of() : actions;
       receive = receive == null ? Map.of() : receive;
       send = send == null ? Map.of() : send;
@@ -106,7 +109,7 @@ public record Declarations(Map<String, Resource> resources, Map<String, Channels
     }
   }
 
-  private static final Special NOTHING = new Special(null, null, null, null, null, null, null, null, null, null, null, null, null);
+  private static final Special NOTHING = new Special(null, null, null, null, null, null, null, null, null, null, null, null, null, null);
   private static final List<String> CHANGES = List.of("create", "update", "delete");
   private static final ObjectMapper YAML =
       YAMLMapper.builder().enable(DeserializationFeature.ACCEPT_SINGLE_VALUE_AS_ARRAY)
@@ -172,6 +175,7 @@ public record Declarations(Map<String, Resource> resources, Map<String, Channels
     paths.addAll(file.resources().keySet());
     Map<String, Contract.Entry> kept = new TreeMap<>(contract);
     kept.keySet().removeIf(path -> !declarations.isKept(file, path));
+    kept.replaceAll((path, entry) -> file.resources().get(path) == null ? entry : entry.without(file.resources().get(path).totals().keySet()));
     for (String path : paths) {
       Special special = file.resources().get(path) == null ? NOTHING : file.resources().get(path);
       Contract.Entry entry = file.openapi() == null ? declarations.fromMessages(path, special) : contract.get(path);
@@ -208,19 +212,26 @@ public record Declarations(Map<String, Resource> resources, Map<String, Channels
       references.add(new ItemReference(resource.path(), property, to, held(resource, property), held(named, "id")));
     }));
     Set<String> asked = resources.values().stream().flatMap(resource -> asks(resource).stream()).collect(Collectors.toSet());
-    if (references.isEmpty() && asked.isEmpty()) return;
+    Set<String> totalled = resources.values().stream().flatMap(resource -> totals(resource).stream()).collect(Collectors.toSet());
+    if (references.isEmpty() && asked.isEmpty() && totalled.isEmpty()) return;
     Map<String, ItemTable> tables = new TreeMap<>();
-    asked.forEach(path -> tables.put(path, table(resources.get(path))));
+    Stream.concat(asked.stream(), totalled.stream()).forEach(path -> tables.put(path, table(resources.get(path).stored())));
     resources.replaceAll((path, resource) -> {
       Map<String, ItemTable> askable = new TreeMap<>(tables);
-      askable.keySet().removeIf(one -> !one.equals(path) && !asks(resource).contains(one));
+      askable.keySet().removeIf(one -> !asks(resource).contains(one) && !(one.equals(path) && asked.contains(one)));
+      Map<String, ItemTable> asksForTotals = new TreeMap<>(tables);
+      asksForTotals.keySet().retainAll(totals(resource));
       return resource.relatedBy(
-          references.stream().filter(one -> one.from().equals(path) || one.to().equals(path)).toList(), askable);
+          references.stream().filter(one -> one.from().equals(path) || one.to().equals(path)).toList(), askable, asksForTotals);
     });
   }
 
   private static Set<String> asks(Resource resource) {
     return resource.ruleBindings().values().stream().flatMap(binding -> binding.asks().stream()).collect(Collectors.toSet());
+  }
+
+  private static Set<String> totals(Resource resource) {
+    return resource.totals().values().stream().map(RuleQuestion::of).collect(Collectors.toSet());
   }
 
   private static ItemTable table(Resource resource) {
@@ -289,10 +300,11 @@ public record Declarations(Map<String, Resource> resources, Map<String, Channels
 
   private Resource resource(
       String path, boolean http, Contract.Entry entry, Resource.Delegates defaults, Special special, Rules rules,
-      Map<String, Contract.Entry> kept) {
+      Map<String, Contract.Entry> entries) {
     Resource.Delegates delegates = delegates(defaults, special);
     boolean sql = delegates.driven().equals(Registry.SQL);
 
+    Contract.Entry kept = entry.without(special.totals().keySet());
     for (String property : special.columns().keySet()) {
       if (!entry.properties().containsKey(property)) {
         problems.add(path + ": columns: the contract has no property '" + property + "'");
@@ -304,12 +316,12 @@ public record Declarations(Map<String, Resource> resources, Map<String, Channels
     Contract.Entry reached = entry.reachedBy(
         special.receive().values().stream().filter(CHANGES::contains).map(Declarations::operation));
     checkHooks(path, reached, special, delegates);
-    // Without handwritten code in between, the default has to understand every parameter.
+    // Without handwritten code in between, the default has to understand every parameter. It finds and sorts by what is stored.
     boolean allDefault = sql && delegates.driving().equals(Registry.REST) && delegates.usecase().equals(Registry.CRUD);
     if (allDefault && special.hooks().keySet().stream().noneMatch(
         key -> key.equals(Hook.Point.QUERY) || key.endsWith("beforeList"))) {
       entry.parameters().forEach((name, parameter) -> {
-        String problem = SearchParameters.problem(name, (ObjectNode) parameter.path("schema"), entry.properties());
+        String problem = SearchParameters.problem(name, (ObjectNode) parameter.path("schema"), kept.properties());
         if (problem != null) problems.add(path + ": parameter '" + name + "' " + problem);
       });
     }
@@ -327,10 +339,11 @@ public record Declarations(Map<String, Resource> resources, Map<String, Channels
           input == null ? Map.of() : input.properties(), key -> Hook.Point.parse(key).filter(point -> point.operation() == operation(action)).isPresent());
     });
 
+    RuleQuestion.Others others = new RuleQuestion.Others(path, special.references(), entries);
     Map<String, RuleBinding> ruleBindings = Map.of();
     try {
-      ruleBindings = rules.bind(reached, delegates, special.hooks(), special.ruleBindings(), special.state(), actions,
-          new RuleQuestion.Others(path, special.references(), kept));
+      ruleBindings = rules.bind(reached.without(special.totals().keySet()), delegates, special.hooks(), special.ruleBindings(), special.state(), actions,
+          others);
     } catch (IllegalArgumentException error) {
       problems.add(path + ": " + error.getMessage());
     }
@@ -340,8 +353,18 @@ public record Declarations(Map<String, Resource> resources, Map<String, Channels
               + "' already gets its value from the rule '" + binding.name() + "'")));
     }
 
+    Map<String, RuleQuestion> totals = new LinkedHashMap<>();
+    special.totals().forEach((property, specification) -> {
+      try {
+        Kind kind = totalKind(entry, delegates, special, property);
+        totals.put(property, rules.total(kept, specification, kind, actions, others));
+      } catch (IllegalArgumentException error) {
+        problems.add(path + ": total '" + property + "': " + error.getMessage());
+      }
+    });
+
     Map<String, String> columns = new LinkedHashMap<>();
-    entry.properties().keySet().forEach(property ->
+    kept.properties().keySet().forEach(property ->
         columns.put(property, special.columns().getOrDefault(property, snakeCase(property))));
     String table = first(special.table(), snakeCase(path.substring(path.lastIndexOf('/') + 1)));
     if (sql) checkNames(path, table, columns);
@@ -352,8 +375,26 @@ public record Declarations(Map<String, Resource> resources, Map<String, Channels
     return new Resource(
         path, entry.name(), http, entry.operations(), entry.schema(), entry.properties(), entry.parameters(),
         entry.countsTotal(), entry.versioning(), entry.access(), entry.words(), entry.documentTypes(), delegates, table, columns,
-        special.references(), List.of(), Map.of(), special.state(), actions, special.receive(),
+        special.references(), List.of(), Map.of(), totals, Map.of(), special.state(), actions, special.receive(),
         send(path, entry, special), special.hooks(), ruleBindings, Map.of(), null);
+  }
+
+  /** Whether a total is a whole or any number, once it can be one. */
+  private static Kind totalKind(Contract.Entry entry, Resource.Delegates delegates, Special special, String property) {
+    ObjectNode schema = entry.properties().get(property);
+    requireTotal(schema != null, "the contract has no such property");
+    requireTotal(schema.path("readOnly").asBoolean(), "the property has to be read-only, since nobody writes a total");
+    String type = Resource.type(schema);
+    requireTotal(type.equals("integer") || type.equals("number"), "the property is no number");
+    requireTotal(delegates.driven().equals(Registry.SQL), "it needs the driven adapter '" + Registry.SQL + "'");
+    requireTotal(!special.columns().containsKey(property), "a total is not stored, so it has no column");
+    special.actions().forEach((action, transition) ->
+        requireTotal(!transition.set().containsKey(property), "the action '" + action + "' sets it, but nobody writes a total"));
+    return type.equals("integer") ? Kind.INTEGER : Kind.NUMBER;
+  }
+
+  private static void requireTotal(boolean condition, String message) {
+    if (!condition) throw new IllegalArgumentException(message);
   }
 
   /** Names cannot be bound as parameters of a statement, so only plain identifiers are accepted. */
