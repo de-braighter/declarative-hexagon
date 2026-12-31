@@ -22,6 +22,10 @@ export const notingGateOf = (gate: Gate): Gate => ({
     return found;
   },
   call: async (offer, input, person) => {
+    const under = callUnderWay();
+    if (under !== undefined) {
+      under.operation = callOf(offer.path, offer.operation);
+    }
     const note = (status: number): void => {
       const call = callUnderWay();
       if (call !== undefined) {

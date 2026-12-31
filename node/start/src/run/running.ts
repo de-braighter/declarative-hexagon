@@ -4,6 +4,7 @@ import { type NatsBroker, natsAddressOf, natsBrokerOf } from "@de-braighter/hexa
 import { addressOf, LOOPBACK } from "@de-braighter/hexagon-rest";
 import { codeOf } from "../code.ts";
 import { type Hexagon, hexagonOf } from "../hexagon.ts";
+import { BESIDE_THE_ITEMS } from "../watching.ts";
 import { startHealthServer } from "./health.ts";
 import type { Log } from "./log.ts";
 import { type Package, WrongPackage } from "./package-folder.ts";
@@ -129,6 +130,8 @@ const startedHexagonOf = (
     mcp: found.manifest.agents,
     says: log.info,
     ...(settings.logsCalls === true ? { hears: log.event } : {}),
+    ...(settings.keepsAudit === true ? { audit: BESIDE_THE_ITEMS } : {}),
+    ...(settings.recordsCalls === true ? { recordsCalls: true } : {}),
     ...(broker === undefined ? {} : { broker }),
     ...(settings.maxRequestBytes === undefined ? {} : { maxRequestBytes: settings.maxRequestBytes }),
     ...(found.page === undefined ? {} : { page: found.page }),

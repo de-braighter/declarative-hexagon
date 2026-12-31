@@ -1,7 +1,7 @@
 import type { Server } from "node:http";
 import type { ApplicationFiles } from "@de-braighter/hexagon-core";
 import { diskFiles } from "@de-braighter/hexagon-files";
-import type { Store } from "@de-braighter/hexagon-flow";
+import type { Audit, Store } from "@de-braighter/hexagon-flow";
 import { mcpDoorOf } from "@de-braighter/hexagon-mcp";
 import { type Broker, lostTo, processBrokerOf } from "@de-braighter/hexagon-messages";
 import { type Endpoint, endpointOf, type SignIn, startHttpServer } from "@de-braighter/hexagon-rest";
@@ -15,6 +15,7 @@ import { type InventedPersons, inventedPersonsOf } from "./invented-persons.ts";
 import { storesByPartOf, withStores } from "./own-stores.ts";
 import { drawnOf } from "./page.ts";
 import { rolesByNameOf } from "./persons-file.ts";
+import type { BESIDE_THE_ITEMS } from "./watching.ts";
 import { keepsItemsOf, type ServedApplication, servedApplicationOf } from "./weave.ts";
 
 /** What an application is started from: what the command line and the environment give the start. */
@@ -52,6 +53,13 @@ export interface HexagonOptions {
   readonly says?: (line: string) => void;
   /** Hears of every call that is answered, and of every message that is sent or received. */
   readonly hears?: Hears;
+  /**
+   * Where an entry goes of each change of an item: who made it, and which properties it changed. BESIDE_THE_ITEMS keeps
+   * them in the database of the application, in the transaction of the change.
+   */
+  readonly audit?: Audit | typeof BESIDE_THE_ITEMS;
+  /** Whether the database keeps the last calls with all that they held, which is for a test and not for real persons. */
+  readonly recordsCalls?: boolean;
 }
 
 /** A started application, which a process serves itself or hands its requests to. */
@@ -109,6 +117,12 @@ const saidDatabaseOf = (
   return database;
 };
 
+const hearNothing: Hears = () => undefined;
+
+/** What hears of the calls and the messages, which also names them to an audit. */
+const hearsOf = ({ hears, audit, recordsCalls }: HexagonOptions): Hears | undefined =>
+  hears ?? (audit === undefined && recordsCalls !== true ? undefined : hearNothing);
+
 const witnessOf = (hears: Hears | undefined) =>
   hears === undefined ? undefined : (part: string) => heardMessagesOf(part, hears);
 
@@ -131,6 +145,7 @@ const servedEndpointOf = (
  */
 export const hexagonOf = async (options: HexagonOptions): Promise<Hexagon> => {
   const says = options.says ?? sayNothing;
+  const hears = hearsOf(options);
   const files = options.files ?? diskFiles;
   const environment = options.environment ?? {};
   const provider = providerOf(environment);
@@ -153,12 +168,12 @@ export const hexagonOf = async (options: HexagonOptions): Promise<Hexagon> => {
     drawn,
     doors,
     undefined,
-    witnessOf(options.hears),
+    { witnessOf: witnessOf(hears), audit: options.audit, recordsCalls: options.recordsCalls },
   );
   const address = signIn?.address ?? options.publicAddress;
   const authority = address === undefined ? undefined : authorityOf(address);
   const { maxRequestBytes } = options;
-  const endpoint = servedEndpointOf(application, maxRequestBytes, options.hears);
+  const endpoint = servedEndpointOf(application, maxRequestBytes, hears);
   return {
     endpoint,
     ...(signIn === undefined ? {} : { signIn }),

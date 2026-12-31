@@ -27,6 +27,10 @@ export interface Settings {
   readonly maxRequestBytes?: number;
   /** Whether the log holds every call and every message, where the environment says it. */
   readonly logsCalls?: boolean;
+  /** Whether the database keeps who changed what, where the environment says it. */
+  readonly keepsAudit?: boolean;
+  /** Whether the database keeps the last calls with all that they held, where the environment says it. */
+  readonly recordsCalls?: boolean;
   /** The variables of the database, of the broker and of the sign-in, as the start of a weave file reads them. */
   readonly start: Environment;
 }
@@ -41,6 +45,8 @@ export const RunVariable = {
   maxRequestBytes: "MAX_REQUEST_BYTES",
   logFormat: "LOG_FORMAT",
   logCalls: "LOG_CALLS",
+  audit: "AUDIT",
+  recordCalls: "RECORD_CALLS",
 } as const;
 
 const DEFAULT_PORT = 8080;
@@ -63,6 +69,8 @@ export const settingsOf = (
   const maxRequestBytes = numberOf(environment, RunVariable.maxRequestBytes, MOST_REQUEST_BYTES, problems);
   wordOf(environment, RunVariable.logFormat, Object.values(LogFormat), problems);
   const logCalls = wordOf(environment, RunVariable.logCalls, Object.values(Switch), problems);
+  const audit = wordOf(environment, RunVariable.audit, Object.values(Switch), problems);
+  const recordCalls = wordOf(environment, RunVariable.recordCalls, Object.values(Switch), problems);
   const known = startVariablesOf(environment, problems);
   const publicAddress = publicAddressOf(environment, known, problems);
   const own = withSignInAddress(known, publicAddress);
@@ -79,6 +87,8 @@ export const settingsOf = (
       ...(healthPort === undefined ? {} : { healthPort }),
       ...(maxRequestBytes === undefined ? {} : { maxRequestBytes }),
       ...(logCalls === undefined ? {} : { logsCalls: logCalls === Switch.on }),
+      ...(audit === undefined ? {} : { keepsAudit: audit === Switch.on }),
+      ...(recordCalls === undefined ? {} : { recordsCalls: recordCalls === Switch.on }),
       ...(publicAddress === undefined ? {} : { publicAddress }),
     },
   };

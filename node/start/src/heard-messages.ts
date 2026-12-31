@@ -36,7 +36,7 @@ export const heardMessagesOf = (part: string, hears: Hears): MessageWitness => (
         tell(Reception.lost);
         throw problem;
       }
-    }),
+    }, receiver),
 });
 
 const receptionOf = ({ againAfterMilliseconds, isSetAside }: Outcome): Reception => {

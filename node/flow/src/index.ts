@@ -1,3 +1,4 @@
+export { type Audit, type AuditEntry, ChangeKind } from "./audit.ts";
 export type { Call } from "./call.ts";
 export type { DocumentForm, WrittenDocument } from "./document-form.ts";
 export { type Origin, withExactMember, withoutMember } from "./exact-member.ts";
@@ -24,6 +25,7 @@ export { isRuleCheck } from "./rule-checks.ts";
 export { HttpStatus } from "./status.ts";
 export type { Snapshot, Store, StoredItem, UpdateCondition } from "./store.ts";
 export { isAccepted, onlyTagsOf, type Tags, tagsOf, tagTextOf } from "./tags.ts";
+export { changedPropertiesOf } from "./unchanged.ts";
 export type {
   ActRequest,
   ConditionalRequest,
