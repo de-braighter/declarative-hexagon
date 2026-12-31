@@ -4,9 +4,11 @@ import java.io.PrintWriter;
 import java.lang.reflect.InvocationTargetException;
 import java.lang.reflect.Proxy;
 import java.sql.Connection;
+import java.sql.PreparedStatement;
 import java.sql.SQLException;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.concurrent.locks.ReentrantLock;
 import java.util.function.Supplier;
 import java.util.logging.Logger;
 import javax.sql.DataSource;
@@ -17,7 +19,23 @@ import javax.sql.DataSource;
  * belongs to its thread.
  */
 public final class Transactions implements DataSource {
-  private record UnderWay(Connection connection, List<Runnable> afterCommit) {}
+  /** The lock of every write of related resources in PostgreSQL, as the Node.js build takes it, beside the two of a start. */
+  private static final String RELATED = "select pg_advisory_xact_lock(1751480425, hashtext(current_schema()))";
+
+  /** A transaction. It holds the lock of the related resources from their first write until its end. */
+  private static final class UnderWay {
+    private final Connection connection;
+    private final List<Runnable> afterCommit;
+    private boolean alone;
+
+    UnderWay(Connection connection, List<Runnable> afterCommit) {
+      this.connection = connection;
+      this.afterCommit = afterCommit;
+    }
+  }
+
+  /** H2 serves this one process, so its lock lies here. */
+  private final ReentrantLock related = new ReentrantLock();
 
   private final DataSource connections;
   private final ThreadLocal<UnderWay> underWay = new ThreadLocal<>();
@@ -46,7 +64,8 @@ public final class Transactions implements DataSource {
 
   private <T> T begun(Connection connection, List<Runnable> afterCommit, Supplier<T> work) throws SQLException {
     connection.setAutoCommit(false);
-    underWay.set(new UnderWay(lent(connection), afterCommit));
+    UnderWay begun = new UnderWay(lent(connection), afterCommit);
+    underWay.set(begun);
     boolean stored = false;
     try {
       T answer = work.get();
@@ -56,7 +75,32 @@ public final class Transactions implements DataSource {
     } finally {
       underWay.remove();
       if (!stored) rollBack(connection);
+      if (begun.alone && related.isHeldByCurrentThread()) related.unlock();
       connection.setAutoCommit(true);
+    }
+  }
+
+  /**
+   * Runs the work in a transaction while no other work that asks for this is under way, in any instance of the
+   * application. The next one starts once the transaction has ended, so it sees what this one has stored.
+   */
+  <T> T alone(Dialect dialect, Supplier<T> work) {
+    return transact(() -> {
+      UnderWay now = underWay.get();
+      if (!now.alone) {
+        if (dialect == Dialect.H2) related.lock();
+        else lockInDatabase(now.connection);
+        now.alone = true;
+      }
+      return work.get();
+    });
+  }
+
+  private static void lockInDatabase(Connection connection) {
+    try (PreparedStatement lock = connection.prepareStatement(RELATED)) {
+      lock.execute();
+    } catch (SQLException e) {
+      throw new IllegalStateException("The related items could not be locked: " + e.getMessage(), e);
     }
   }
 
@@ -71,7 +115,7 @@ public final class Transactions implements DataSource {
 
   /** Does the work once the transaction under way is stored, and never if it is not. */
   public void afterCommit(Runnable work) {
-    if (isUnderWay()) underWay.get().afterCommit().add(work);
+    if (isUnderWay()) underWay.get().afterCommit.add(work);
     else work.run();
   }
 
@@ -88,7 +132,7 @@ public final class Transactions implements DataSource {
 
   @Override
   public Connection getConnection() throws SQLException {
-    return isUnderWay() ? underWay.get().connection() : connections.getConnection();
+    return isUnderWay() ? underWay.get().connection : connections.getConnection();
   }
 
   /** The connection as a statement gets it: whoever closes it only gives it back to the transaction. */

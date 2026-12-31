@@ -2282,6 +2282,13 @@
         "weave": "conformance/declarations/fixtures/action-named-crud/weave.yaml"
       },
       "answer": "answers/action-named-crud.json"
+    },
+    {
+      "name": "references",
+      "input": {
+        "weave": "conformance/declarations/fixtures/references/weave.yaml"
+      },
+      "answer": "answers/references.json"
     }
   ]
 }

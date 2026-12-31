@@ -38,6 +38,7 @@ export { type ApplicationFile, type ApplicationFiles, FileKind, fileBesideOf, is
 export { type HookPoint, hookPointOf, Layer, QUERY_HOOK } from "./hook-point.ts";
 export { channelsInsideOf, insideAddressesOf, resourceInsideOf } from "./inside.ts";
 export { carryIntegerTexts, integerTextAt, noteIntegerText } from "./integer-texts.ts";
+export { type ItemReference, itemReferencesOf } from "./item-references.ts";
 export {
   elementsOf,
   elementTextsOf,

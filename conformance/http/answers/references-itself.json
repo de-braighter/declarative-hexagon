@@ -1,0 +1,37 @@
+[ {
+  "status" : 201,
+  "headers" : {
+    "Content-Type" : "application/json"
+  },
+  "body" : "{\"name\":\"Ada\",\"manager\":null,\"id\":\"{1}\"}"
+}, {
+  "status" : 200,
+  "headers" : {
+    "Content-Type" : "application/json"
+  },
+  "body" : "{\"name\":\"Ada\",\"manager\":\"{1}\",\"id\":\"{1}\"}"
+}, {
+  "status" : 201,
+  "headers" : {
+    "Content-Type" : "application/json"
+  },
+  "body" : "{\"name\":\"Bea\",\"manager\":\"{1}\",\"id\":\"{2}\"}"
+}, {
+  "status" : 409,
+  "headers" : {
+    "Content-Type" : "application/problem+json"
+  },
+  "body" : "{\"status\":409,\"detail\":\"An item of /persons still names this one\"}"
+}, {
+  "status" : 204,
+  "headers" : { }
+}, {
+  "status" : 204,
+  "headers" : { }
+}, {
+  "status" : 200,
+  "headers" : {
+    "Content-Type" : "application/json"
+  },
+  "body" : "[]"
+} ]

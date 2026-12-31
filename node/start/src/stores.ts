@@ -1,5 +1,5 @@
 import type { ReadApplication, Resource } from "@de-braighter/hexagon-core";
-import { memoryStoreOf, type Store } from "@de-braighter/hexagon-flow";
+import type { Store } from "@de-braighter/hexagon-flow";
 import type { Postbox } from "@de-braighter/hexagon-messages";
 import {
   type Connections,
@@ -11,12 +11,12 @@ import {
   partAddressOf,
   prepareTables,
   sqlPostboxOf,
-  sqlStoreOf,
 } from "@de-braighter/hexagon-sql";
 import type { Code } from "./code.ts";
 import { migrationsFileOf } from "./migrations-file.ts";
 import { partsInMemoryOf } from "./offers.ts";
 import { keptResourcesOf, ownStoreOf } from "./own-stores.ts";
+import { partStoresOf } from "./part-stores.ts";
 
 /** The store of each resource of each file, by the name of the part, "" for the application itself. */
 export interface Stores {
@@ -58,8 +58,9 @@ export const storesOf = async (
   code: Code,
 ): Promise<Stores> => {
   if (database.kind === DatabaseKind.memory) {
+    const storeOf = partStoresOf(application);
     return {
-      storeOf: (part, resource) => ownStoreOf(code, part, resource) ?? memoryStoreOf(resource),
+      storeOf: (part, resource) => ownStoreOf(code, part, resource) ?? storeOf(part, resource),
       postboxOf: () => undefined,
       connectionsOf: () => undefined,
       isCurrent: () => true,
@@ -79,7 +80,9 @@ export const storesOf = async (
     // The files may be right and the data in the way, so this is no Raised of the files.
     throw new Error(`${weaveFile}:\n${preparation.problems.map((one) => `- ${one}`).join("\n")}`);
   }
-  return sqlStoresOf(await keptOf(preparation.prepared), inMemory, code);
+  const tablesByPart = await keptOf(preparation.prepared);
+  const storeOf = partStoresOf(application, tablesByPart);
+  return keptStoresOf(tablesByPart, { inMemory, code, storeOf });
 };
 
 /** The file first, then its parts by their names, always in the same order, so that two starts do not wait for each other. */
@@ -128,24 +131,26 @@ const abandonAll = async (prepared: readonly PreparedPart[]): Promise<void> => {
   await Promise.all(prepared.map(({ tables }) => tables.abandon()));
 };
 
-const sqlStoresOf = (
+/** What tells which store a resource has where the application has a database. */
+interface StoreChoice {
+  readonly inMemory: ReadonlySet<string>;
+  readonly code: Code;
+  readonly storeOf: Stores["storeOf"];
+}
+
+const keptStoresOf = (
   tablesByPart: ReadonlyMap<string, OwnTables>,
-  inMemory: ReadonlySet<string>,
-  code: Code,
+  { inMemory, code, storeOf }: StoreChoice,
 ): Stores => ({
   storeOf: (part, resource) => {
     const own = ownStoreOf(code, part, resource);
     if (own !== undefined) {
       return own;
     }
-    if (inMemory.has(part)) {
-      return memoryStoreOf(resource);
-    }
-    const tables = tablesByPart.get(part);
-    if (tables === undefined) {
+    if (!inMemory.has(part) && !tablesByPart.has(part)) {
       throw new Error(`The part '${part}' has no tables, though it has resources`);
     }
-    return sqlStoreOf(resource, tables.connections.query);
+    return storeOf(part, resource);
   },
   postboxOf: (part) => {
     const tables = tablesByPart.get(part);

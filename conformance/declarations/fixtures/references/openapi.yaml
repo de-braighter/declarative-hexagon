@@ -1,0 +1,57 @@
+openapi: 3.1.0
+info: { title: References, version: 1.0.0 }
+paths:
+  /persons:
+    get: { responses: { "200": { description: OK, content: { application/json: { schema: { type: array, items: { $ref: "#/components/schemas/Person" } } } } } } }
+    post:
+      requestBody: { required: true, content: { application/json: { schema: { $ref: "#/components/schemas/Person" } } } }
+      responses: { "201": { description: Made, content: { application/json: { schema: { $ref: "#/components/schemas/Person" } } } } }
+  /persons/{id}:
+    parameters: [ { $ref: "#/components/parameters/id" } ]
+    get: { responses: { "200": { description: OK, content: { application/json: { schema: { $ref: "#/components/schemas/Person" } } } } } }
+    put:
+      requestBody: { required: true, content: { application/json: { schema: { $ref: "#/components/schemas/Person" } } } }
+      responses: { "200": { description: OK, content: { application/json: { schema: { $ref: "#/components/schemas/Person" } } } } }
+    delete: { responses: { "204": { description: Gone } } }
+  /deliveries:
+    get: { responses: { "200": { description: OK, content: { application/json: { schema: { type: array, items: { $ref: "#/components/schemas/Delivery" } } } } } } }
+    post:
+      requestBody: { required: true, content: { application/json: { schema: { $ref: "#/components/schemas/Delivery" } } } }
+      responses: { "201": { description: Made, content: { application/json: { schema: { $ref: "#/components/schemas/Delivery" } } } } }
+  /deliveries/{id}:
+    parameters: [ { $ref: "#/components/parameters/id" } ]
+    get: { responses: { "200": { description: OK, content: { application/json: { schema: { $ref: "#/components/schemas/Delivery" } } } } } }
+    put:
+      requestBody: { required: true, content: { application/json: { schema: { $ref: "#/components/schemas/Delivery" } } } }
+      responses: { "200": { description: OK, content: { application/json: { schema: { $ref: "#/components/schemas/Delivery" } } } } }
+    delete: { responses: { "204": { description: Gone } } }
+  /deliveries/{id}/hand:
+    parameters: [ { $ref: "#/components/parameters/id" } ]
+    post:
+      requestBody: { required: true, content: { application/json: { schema: { $ref: "#/components/schemas/Handing" } } } }
+      responses: { "200": { description: OK, content: { application/json: { schema: { $ref: "#/components/schemas/Delivery" } } } } }
+components:
+  parameters:
+    id: { name: id, in: path, required: true, schema: { type: string } }
+  schemas:
+    Person:
+      type: object
+      required: [id, name]
+      properties:
+        id: { type: string, readOnly: true }
+        name: { type: string }
+        manager: { type: [string, "null"] }
+    Delivery:
+      type: object
+      required: [id, customer, kilos, status]
+      properties:
+        id: { type: string, readOnly: true }
+        customer: { type: string }
+        contact: { type: string }
+        kilos: { type: integer }
+        status: { type: string, readOnly: true, enum: [open, handed], default: open }
+        receiver: { type: string, readOnly: true }
+    Handing:
+      type: object
+      properties:
+        person: { type: string }

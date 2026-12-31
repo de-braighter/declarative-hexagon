@@ -8403,6 +8403,205 @@
           }
         }
       ]
+    },
+    {
+      "name": "references-write",
+      "weave": "conformance/http/fixtures/references/weave.yaml",
+      "requests": [
+        {
+          "method": "POST",
+          "path": "/persons",
+          "body": "{\"name\":\"Ada\"}"
+        },
+        {
+          "method": "POST",
+          "path": "/deliveries",
+          "body": "{\"customer\":\"nobody\",\"kilos\":1}"
+        },
+        {
+          "method": "POST",
+          "path": "/deliveries",
+          "body": "{\"customer\":\"nobody\",\"contact\":\"none\",\"kilos\":1}"
+        },
+        {
+          "method": "POST",
+          "path": "/deliveries",
+          "body": "{\"customer\":\"{1}\",\"contact\":\"none\",\"kilos\":1}"
+        },
+        {
+          "method": "POST",
+          "path": "/deliveries",
+          "body": "{\"customer\":\"{1}\",\"kilos\":1}"
+        },
+        {
+          "method": "PUT",
+          "path": "/deliveries/{2}",
+          "body": "{\"customer\":\"{1}\",\"contact\":\"none\",\"kilos\":2}"
+        },
+        {
+          "method": "PUT",
+          "path": "/deliveries/{2}",
+          "body": "{\"customer\":\"nobody\",\"kilos\":2}"
+        },
+        {
+          "method": "PUT",
+          "path": "/deliveries/{2}",
+          "body": "{\"customer\":\"{1}\",\"contact\":\"{1}\",\"kilos\":2}"
+        },
+        {
+          "method": "PUT",
+          "path": "/deliveries/none",
+          "body": "{\"customer\":\"nobody\",\"kilos\":2}"
+        },
+        {
+          "method": "GET",
+          "path": "/deliveries"
+        }
+      ]
+    },
+    {
+      "name": "references-delete",
+      "weave": "conformance/http/fixtures/references/weave.yaml",
+      "requests": [
+        {
+          "method": "POST",
+          "path": "/persons",
+          "body": "{\"name\":\"Ada\"}"
+        },
+        {
+          "method": "POST",
+          "path": "/persons",
+          "body": "{\"name\":\"Bea\"}"
+        },
+        {
+          "method": "POST",
+          "path": "/deliveries",
+          "body": "{\"customer\":\"{1}\",\"contact\":\"{2}\",\"kilos\":1}"
+        },
+        {
+          "method": "DELETE",
+          "path": "/persons/{1}"
+        },
+        {
+          "method": "DELETE",
+          "path": "/persons/{2}"
+        },
+        {
+          "method": "PUT",
+          "path": "/deliveries/{3}",
+          "body": "{\"customer\":\"{1}\",\"kilos\":1}"
+        },
+        {
+          "method": "DELETE",
+          "path": "/persons/{2}"
+        },
+        {
+          "method": "DELETE",
+          "path": "/persons/{1}"
+        },
+        {
+          "method": "DELETE",
+          "path": "/deliveries/{3}"
+        },
+        {
+          "method": "DELETE",
+          "path": "/persons/{1}"
+        },
+        {
+          "method": "DELETE",
+          "path": "/persons/{1}"
+        },
+        {
+          "method": "GET",
+          "path": "/persons"
+        }
+      ]
+    },
+    {
+      "name": "references-action",
+      "weave": "conformance/http/fixtures/references/weave.yaml",
+      "requests": [
+        {
+          "method": "POST",
+          "path": "/persons",
+          "body": "{\"name\":\"Ada\"}"
+        },
+        {
+          "method": "POST",
+          "path": "/deliveries",
+          "body": "{\"customer\":\"{1}\",\"kilos\":1}"
+        },
+        {
+          "method": "POST",
+          "path": "/deliveries/{2}/hand",
+          "body": "{\"person\":\"nobody\"}"
+        },
+        {
+          "method": "GET",
+          "path": "/deliveries/{2}"
+        },
+        {
+          "method": "POST",
+          "path": "/persons",
+          "body": "{\"name\":\"Bea\"}"
+        },
+        {
+          "method": "POST",
+          "path": "/deliveries/{2}/hand",
+          "body": "{\"person\":\"{3}\"}"
+        },
+        {
+          "method": "DELETE",
+          "path": "/persons/{3}"
+        },
+        {
+          "method": "POST",
+          "path": "/deliveries",
+          "body": "{\"customer\":\"{1}\",\"kilos\":1}"
+        },
+        {
+          "method": "POST",
+          "path": "/deliveries/{4}/hand",
+          "body": "{}"
+        }
+      ]
+    },
+    {
+      "name": "references-itself",
+      "weave": "conformance/http/fixtures/references/weave.yaml",
+      "requests": [
+        {
+          "method": "POST",
+          "path": "/persons",
+          "body": "{\"name\":\"Ada\",\"manager\":null}"
+        },
+        {
+          "method": "PUT",
+          "path": "/persons/{1}",
+          "body": "{\"name\":\"Ada\",\"manager\":\"{1}\"}"
+        },
+        {
+          "method": "POST",
+          "path": "/persons",
+          "body": "{\"name\":\"Bea\",\"manager\":\"{1}\"}"
+        },
+        {
+          "method": "DELETE",
+          "path": "/persons/{1}"
+        },
+        {
+          "method": "DELETE",
+          "path": "/persons/{2}"
+        },
+        {
+          "method": "DELETE",
+          "path": "/persons/{1}"
+        },
+        {
+          "method": "GET",
+          "path": "/persons"
+        }
+      ]
     }
   ]
 }

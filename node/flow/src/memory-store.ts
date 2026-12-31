@@ -1,6 +1,6 @@
 import { type JsonObject, type Resource, textAt, tracksRevision } from "@de-braighter/hexagon-core";
 import { listedPageOf } from "./memory-list.ts";
-import { type Row, tableOf } from "./memory-table.ts";
+import { type Row, type Table, tableOf } from "./memory-table.ts";
 import { conflictProblemOf } from "./problem.ts";
 import type { Snapshot, Store } from "./store.ts";
 
@@ -8,8 +8,7 @@ import type { Snapshot, Store } from "./store.ts";
  * The store that keeps the items of one resource in memory, as the SQL store keeps them in a table of an H2
  * database in memory: one column per property, the id as the key, and a revision per row when the resource needs one.
  */
-export const memoryStoreOf = (resource: Resource): Store => {
-  const table = tableOf(resource);
+export const memoryStoreOf = (resource: Resource, table: Table = tableOf(resource)): Store => {
   const keepsRevision = tracksRevision(resource);
   return {
     list: async ({ parameters }) =>

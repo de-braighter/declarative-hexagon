@@ -195,6 +195,14 @@
             "type": "string"
           }
         },
+        "references": {
+          "description": "sql only: a property that holds the id of an item of another resource of this file, by the path of that resource. The item has to be there, and stays as long as it is named.",
+          "type": "object",
+          "additionalProperties": {
+            "type": "string",
+            "pattern": "^/"
+          }
+        },
         "state": {
           "description": "The property that holds the state of an item. Needed for actions.",
           "type": "string"

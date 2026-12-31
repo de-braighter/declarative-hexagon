@@ -1,0 +1,18 @@
+[ {
+  "started" : true
+}, {
+  "status" : 201,
+  "body" : "{\"name\":\"Ada\",\"id\":\"{0}\"}"
+}, {
+  "status" : 201,
+  "body" : "{\"customer\":\"{0}\",\"kilos\":1,\"id\":\"{1}\",\"status\":\"open\"}"
+}, {
+  "status" : 200,
+  "body" : "{\"customer\":\"gone\",\"kilos\":2,\"id\":\"{1}\",\"status\":\"open\"}"
+}, {
+  "status" : 422,
+  "body" : "{\"status\":422,\"detail\":\"'customer' names no item of /persons\",\"errors\":[{\"property\":\"customer\",\"message\":\"names no item of /persons\"}]}"
+}, {
+  "status" : 200,
+  "body" : "[{\"id\":\"{1}\",\"customer\":\"gone\",\"kilos\":2,\"status\":\"open\"}]"
+} ]

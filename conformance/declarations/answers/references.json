@@ -1,0 +1,399 @@
+{
+  "model" : {
+    "title" : "References",
+    "ui" : null,
+    "documents" : null,
+    "parts" : { },
+    "hide" : [ ],
+    "required" : { },
+    "channels" : { },
+    "resources" : {
+      "/deliveries" : {
+        "name" : "Delivery",
+        "http" : true,
+        "operations" : [ "Create", "Delete", "Hand", "List", "Read", "Update" ],
+        "schema" : {
+          "type" : "object",
+          "required" : [ "id", "customer", "kilos", "status" ],
+          "properties" : {
+            "id" : {
+              "type" : "string",
+              "readOnly" : true
+            },
+            "customer" : {
+              "type" : "string"
+            },
+            "contact" : {
+              "type" : "string"
+            },
+            "kilos" : {
+              "type" : "integer"
+            },
+            "status" : {
+              "type" : "string",
+              "readOnly" : true,
+              "enum" : [ "open", "handed" ],
+              "default" : "open"
+            },
+            "receiver" : {
+              "type" : "string",
+              "readOnly" : true
+            }
+          },
+          "components" : {
+            "parameters" : {
+              "id" : {
+                "name" : "id",
+                "in" : "path",
+                "required" : true,
+                "schema" : {
+                  "type" : "string"
+                }
+              }
+            },
+            "schemas" : {
+              "Person" : {
+                "type" : "object",
+                "required" : [ "id", "name" ],
+                "properties" : {
+                  "id" : {
+                    "type" : "string",
+                    "readOnly" : true
+                  },
+                  "name" : {
+                    "type" : "string"
+                  },
+                  "manager" : {
+                    "type" : [ "string", "null" ]
+                  }
+                }
+              },
+              "Delivery" : {
+                "type" : "object",
+                "required" : [ "id", "customer", "kilos", "status" ],
+                "properties" : {
+                  "id" : {
+                    "type" : "string",
+                    "readOnly" : true
+                  },
+                  "customer" : {
+                    "type" : "string"
+                  },
+                  "contact" : {
+                    "type" : "string"
+                  },
+                  "kilos" : {
+                    "type" : "integer"
+                  },
+                  "status" : {
+                    "type" : "string",
+                    "readOnly" : true,
+                    "enum" : [ "open", "handed" ],
+                    "default" : "open"
+                  },
+                  "receiver" : {
+                    "type" : "string",
+                    "readOnly" : true
+                  }
+                }
+              },
+              "Handing" : {
+                "type" : "object",
+                "properties" : {
+                  "person" : {
+                    "type" : "string"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "properties" : [ "contact", "customer", "id", "kilos", "receiver", "status" ],
+        "parameters" : { },
+        "countsTotal" : false,
+        "versioning" : {
+          "answered" : false,
+          "expected" : false
+        },
+        "access" : {
+          "Create" : {
+            "open" : true,
+            "alternatives" : [ ]
+          },
+          "Delete" : {
+            "open" : true,
+            "alternatives" : [ ]
+          },
+          "Hand" : {
+            "open" : true,
+            "alternatives" : [ ]
+          },
+          "List" : {
+            "open" : true,
+            "alternatives" : [ ]
+          },
+          "Read" : {
+            "open" : true,
+            "alternatives" : [ ]
+          },
+          "Update" : {
+            "open" : true,
+            "alternatives" : [ ]
+          }
+        },
+        "delegates" : {
+          "driving" : "rest",
+          "usecase" : "crud",
+          "driven" : "sql"
+        },
+        "table" : "deliveries",
+        "columns" : {
+          "contact" : "contact",
+          "customer" : "customer",
+          "id" : "id",
+          "kilos" : "kilos",
+          "receiver" : "receiver",
+          "status" : "status"
+        },
+        "references" : {
+          "contact" : "/persons",
+          "customer" : "/people",
+          "kilos" : "/deliveries",
+          "receiver" : "/deliveries"
+        },
+        "state" : "status",
+        "actions" : {
+          "hand" : {
+            "from" : [ "open" ],
+            "to" : "handed",
+            "set" : {
+              "receiver" : "person"
+            },
+            "input" : {
+              "required" : true,
+              "schema" : {
+                "type" : "object",
+                "properties" : {
+                  "person" : {
+                    "type" : "string"
+                  }
+                },
+                "components" : {
+                  "parameters" : {
+                    "id" : {
+                      "name" : "id",
+                      "in" : "path",
+                      "required" : true,
+                      "schema" : {
+                        "type" : "string"
+                      }
+                    }
+                  },
+                  "schemas" : {
+                    "Person" : {
+                      "type" : "object",
+                      "required" : [ "id", "name" ],
+                      "properties" : {
+                        "id" : {
+                          "type" : "string",
+                          "readOnly" : true
+                        },
+                        "name" : {
+                          "type" : "string"
+                        },
+                        "manager" : {
+                          "type" : [ "string", "null" ]
+                        }
+                      }
+                    },
+                    "Delivery" : {
+                      "type" : "object",
+                      "required" : [ "id", "customer", "kilos", "status" ],
+                      "properties" : {
+                        "id" : {
+                          "type" : "string",
+                          "readOnly" : true
+                        },
+                        "customer" : {
+                          "type" : "string"
+                        },
+                        "contact" : {
+                          "type" : "string"
+                        },
+                        "kilos" : {
+                          "type" : "integer"
+                        },
+                        "status" : {
+                          "type" : "string",
+                          "readOnly" : true,
+                          "enum" : [ "open", "handed" ],
+                          "default" : "open"
+                        },
+                        "receiver" : {
+                          "type" : "string",
+                          "readOnly" : true
+                        }
+                      }
+                    },
+                    "Handing" : {
+                      "type" : "object",
+                      "properties" : {
+                        "person" : {
+                          "type" : "string"
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "receive" : { },
+        "send" : { },
+        "hooks" : { },
+        "ruleBindings" : { }
+      },
+      "/persons" : {
+        "name" : "Person",
+        "http" : true,
+        "operations" : [ "Create", "Delete", "List", "Read", "Update" ],
+        "schema" : {
+          "type" : "object",
+          "required" : [ "id", "name" ],
+          "properties" : {
+            "id" : {
+              "type" : "string",
+              "readOnly" : true
+            },
+            "name" : {
+              "type" : "string"
+            },
+            "manager" : {
+              "type" : [ "string", "null" ]
+            }
+          },
+          "components" : {
+            "parameters" : {
+              "id" : {
+                "name" : "id",
+                "in" : "path",
+                "required" : true,
+                "schema" : {
+                  "type" : "string"
+                }
+              }
+            },
+            "schemas" : {
+              "Person" : {
+                "type" : "object",
+                "required" : [ "id", "name" ],
+                "properties" : {
+                  "id" : {
+                    "type" : "string",
+                    "readOnly" : true
+                  },
+                  "name" : {
+                    "type" : "string"
+                  },
+                  "manager" : {
+                    "type" : [ "string", "null" ]
+                  }
+                }
+              },
+              "Delivery" : {
+                "type" : "object",
+                "required" : [ "id", "customer", "kilos", "status" ],
+                "properties" : {
+                  "id" : {
+                    "type" : "string",
+                    "readOnly" : true
+                  },
+                  "customer" : {
+                    "type" : "string"
+                  },
+                  "contact" : {
+                    "type" : "string"
+                  },
+                  "kilos" : {
+                    "type" : "integer"
+                  },
+                  "status" : {
+                    "type" : "string",
+                    "readOnly" : true,
+                    "enum" : [ "open", "handed" ],
+                    "default" : "open"
+                  },
+                  "receiver" : {
+                    "type" : "string",
+                    "readOnly" : true
+                  }
+                }
+              },
+              "Handing" : {
+                "type" : "object",
+                "properties" : {
+                  "person" : {
+                    "type" : "string"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "properties" : [ "id", "manager", "name" ],
+        "parameters" : { },
+        "countsTotal" : false,
+        "versioning" : {
+          "answered" : false,
+          "expected" : false
+        },
+        "access" : {
+          "Create" : {
+            "open" : true,
+            "alternatives" : [ ]
+          },
+          "Delete" : {
+            "open" : true,
+            "alternatives" : [ ]
+          },
+          "List" : {
+            "open" : true,
+            "alternatives" : [ ]
+          },
+          "Read" : {
+            "open" : true,
+            "alternatives" : [ ]
+          },
+          "Update" : {
+            "open" : true,
+            "alternatives" : [ ]
+          }
+        },
+        "delegates" : {
+          "driving" : "rest",
+          "usecase" : "crud",
+          "driven" : "own"
+        },
+        "table" : "persons",
+        "columns" : {
+          "id" : "id",
+          "manager" : "manager",
+          "name" : "name"
+        },
+        "references" : {
+          "boss" : "/persons",
+          "id" : "/persons",
+          "manager" : "/persons"
+        },
+        "state" : null,
+        "actions" : { },
+        "receive" : { },
+        "send" : { },
+        "hooks" : { },
+        "ruleBindings" : { }
+      }
+    }
+  },
+  "problems" : [ "/deliveries: references: 'contact' needs the driven adapter 'sql' at /persons", "/deliveries: references: 'customer' names /people, which is no resource of this file", "/deliveries: references: 'kilos' is no text, so it cannot hold an id", "/persons: references: 'id' names the item itself", "/persons: references: 'manager' needs the driven adapter 'sql' at /persons", "/persons: references: the contract has no property 'boss'" ]
+}

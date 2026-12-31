@@ -1,0 +1,61 @@
+[ {
+  "status" : 201,
+  "headers" : {
+    "Content-Type" : "application/json"
+  },
+  "body" : "{\"name\":\"Ada\",\"id\":\"{1}\"}"
+}, {
+  "status" : 422,
+  "headers" : {
+    "Content-Type" : "application/problem+json"
+  },
+  "body" : "{\"status\":422,\"detail\":\"'customer' names no item of /persons\",\"errors\":[{\"property\":\"customer\",\"message\":\"names no item of /persons\"}]}"
+}, {
+  "status" : 422,
+  "headers" : {
+    "Content-Type" : "application/problem+json"
+  },
+  "body" : "{\"status\":422,\"detail\":\"'customer' names no item of /persons, 'contact' names no item of /persons\",\"errors\":[{\"property\":\"customer\",\"message\":\"names no item of /persons\"},{\"property\":\"contact\",\"message\":\"names no item of /persons\"}]}"
+}, {
+  "status" : 422,
+  "headers" : {
+    "Content-Type" : "application/problem+json"
+  },
+  "body" : "{\"status\":422,\"detail\":\"'contact' names no item of /persons\",\"errors\":[{\"property\":\"contact\",\"message\":\"names no item of /persons\"}]}"
+}, {
+  "status" : 201,
+  "headers" : {
+    "Content-Type" : "application/json"
+  },
+  "body" : "{\"customer\":\"{1}\",\"kilos\":1,\"id\":\"{2}\",\"status\":\"open\"}"
+}, {
+  "status" : 422,
+  "headers" : {
+    "Content-Type" : "application/problem+json"
+  },
+  "body" : "{\"status\":422,\"detail\":\"'contact' names no item of /persons\",\"errors\":[{\"property\":\"contact\",\"message\":\"names no item of /persons\"}]}"
+}, {
+  "status" : 422,
+  "headers" : {
+    "Content-Type" : "application/problem+json"
+  },
+  "body" : "{\"status\":422,\"detail\":\"'customer' names no item of /persons\",\"errors\":[{\"property\":\"customer\",\"message\":\"names no item of /persons\"}]}"
+}, {
+  "status" : 200,
+  "headers" : {
+    "Content-Type" : "application/json"
+  },
+  "body" : "{\"customer\":\"{1}\",\"contact\":\"{1}\",\"kilos\":2,\"id\":\"{2}\",\"status\":\"open\"}"
+}, {
+  "status" : 404,
+  "headers" : {
+    "Content-Type" : "application/problem+json"
+  },
+  "body" : "{\"status\":404,\"detail\":\"No item with id none\"}"
+}, {
+  "status" : 200,
+  "headers" : {
+    "Content-Type" : "application/json"
+  },
+  "body" : "[{\"id\":\"{2}\",\"customer\":\"{1}\",\"contact\":\"{1}\",\"kilos\":2,\"status\":\"open\"}]"
+} ]
