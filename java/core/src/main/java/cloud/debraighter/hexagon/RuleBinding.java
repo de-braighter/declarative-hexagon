@@ -24,7 +24,7 @@ import java.util.TreeSet;
 /** Checked inputs, verdict and managed outputs shared by the weaver and code generator. */
 public record RuleBinding(String name, Map<String, Source> inputs, Plan plan, RuleComposition composition,
     VersionedPlan versioned, String allow, Map<String, RuleOutput> outputs, Path archive, Refusal refusal) {
-  public enum Kind { PROPOSED, STORED, INPUT, CONTEXT, JSON_LOGIC }
+  public enum Kind { PROPOSED, STORED, INPUT, CONTEXT, JSON_LOGIC, ASKED }
 
   /**
    * What a person hears when the rule says no.
@@ -39,28 +39,51 @@ public record RuleBinding(String name, Map<String, Source> inputs, Plan plan, Ru
    * @param proposal the item as it should become, or null before an action
    * @param stored the item as it is, or null
    * @param input what the caller gives to an action, or null
+   * @param others what other items have answered, by the input that asks them
    */
-  record Facts(ObjectNode proposal, ObjectNode stored, ObjectNode input) {}
+  record Facts(ObjectNode proposal, ObjectNode stored, ObjectNode input, ObjectNode others) {
+    Facts(ObjectNode proposal, ObjectNode stored, ObjectNode input) {
+      this(proposal, stored, input, null);
+    }
+  }
 
-  /** A property of the proposal or stored item, which may be a list, or a fixed scalar fact from the weave file. */
-  public record Source(Kind kind, String property, Object value, JsonLogicProvider provider, Map<String, Source> arguments) {
+  /** What a rule has decided: the values for the write, and what it was told of other items on the way. */
+  record Decision(ObjectNode outputs, List<Question.Answered> asked) {}
+
+  /**
+   * A property of the proposal or stored item, which may be a list, or a fixed scalar fact from the weave file.
+   *
+   * @param question what the source asks of other items, or null. Its arguments are the values that it compares with
+   */
+  public record Source(Kind kind, String property, Object value, JsonLogicProvider provider, Map<String, Source> arguments,
+      RuleQuestion question) {
     public Source {
       arguments = Collections.unmodifiableMap(new TreeMap<>(arguments));
     }
 
     public Source(Kind kind, String property, Object value) {
-      this(kind, property, value, null, Map.of());
+      this(kind, property, value, null, Map.of(), null);
     }
 
-    Object read(Facts facts) {
+    Source(RuleQuestion question) {
+      this(Kind.ASKED, question.description(), null, null, question.arguments(), question);
+    }
+
+    /** The value of a scalar source as JSON. */
+    JsonNode node(Facts facts) {
+      return outputNode(read(null, facts));
+    }
+
+    Object read(String argument, Facts facts) {
       return switch (kind) {
         case PROPOSED -> fact(facts.proposal() == null ? null : facts.proposal().path(property));
         case STORED -> fact(facts.stored() == null ? null : facts.stored().path(property));
         case INPUT -> fact(facts.input() == null ? null : facts.input().path(property));
+        case ASKED -> fact(facts.others() == null ? null : facts.others().path(argument));
         case CONTEXT -> value;
         case JSON_LOGIC -> {
           Map<String, Object> values = new LinkedHashMap<>();
-          arguments.forEach((name, source) -> values.put(name, source.read(facts)));
+          arguments.forEach((name, source) -> values.put(name, source.read(name, facts)));
           yield provider.run(values);
         }
       };
@@ -76,6 +99,7 @@ public record RuleBinding(String name, Map<String, Source> inputs, Plan plan, Ru
     }
 
     String description() {
+      if (kind == Kind.ASKED) return property;
       if (kind != Kind.JSON_LOGIC) return kind.name().toLowerCase(java.util.Locale.ROOT) + "." + property;
       return "jsonLogic:" + provider.document() + " inputs:" + descriptions(arguments);
     }
@@ -123,6 +147,13 @@ public record RuleBinding(String name, Map<String, Source> inputs, Plan plan, Ru
 
   public boolean usesStored() {
     return inputs.values().stream().anyMatch(Source::usesStored);
+  }
+
+  /** The paths of the resources whose items the rule asks. */
+  public Set<String> asks() {
+    Set<String> asked = new TreeSet<>();
+    inputs.values().stream().filter(source -> source.question() != null).forEach(source -> asked.add(source.question().of()));
+    return Collections.unmodifiableSet(asked);
   }
 
   public boolean usesJsonLogic() {
@@ -178,19 +209,30 @@ public record RuleBinding(String name, Map<String, Source> inputs, Plan plan, Ru
     return !outputs.isEmpty();
   }
 
-  /** A false predicate rejects the proposal. An evaluation failure stops the call. */
-  ObjectNode apply(ObjectNode proposal) {
-    return apply(proposal, null);
-  }
-
   /** Evaluate the rule, check its verdict and project detached values for the write. */
-  ObjectNode apply(ObjectNode proposal, ObjectNode stored) {
-    return apply(new Facts(proposal, stored, null), true);
+  Decision apply(ObjectNode proposal, ObjectNode stored, Question.Answers answers) {
+    return decide(new Facts(proposal, stored, null), answers);
   }
 
   /** Ends the call if the rule does not allow the action. */
-  void judge(ObjectNode stored, ObjectNode input) {
-    apply(new Facts(null, stored, input), true);
+  List<Question.Answered> judge(ObjectNode stored, ObjectNode input, Question.Answers answers) {
+    return decide(new Facts(null, stored, input), answers).asked();
+  }
+
+  private Decision decide(Facts given, Question.Answers answers) {
+    ObjectNode others = JsonNodeFactory.instance.objectNode();
+    List<Question.Answered> asked = new ArrayList<>();
+    inputs.forEach((argument, source) -> {
+      if (source.question() == null) return;
+      if (answers == null) throw new IllegalStateException("Rule '" + name + "' asks other items, which this use case does not support");
+      Question question = source.question().with(given);
+      JsonNode answer = answers.answer(question);
+      // Only a question by a reference has no answer. A sum and a count always have one.
+      if (answer == null) throw Problem.unknownItems(List.of(new Problem.Error(question.reference(), "names no item of " + question.of())));
+      others.set(argument, answer);
+      asked.add(new Question.Answered(question, answer));
+    });
+    return new Decision(apply(new Facts(given.proposal(), given.stored(), given.input(), others), true), List.copyOf(asked));
   }
 
   /** Startup examples execute the same binding without recording an operational decision. */
@@ -219,7 +261,7 @@ public record RuleBinding(String name, Map<String, Source> inputs, Plan plan, Ru
   private ObjectNode apply(Facts given, boolean record) {
     Map<String, Object> facts = new LinkedHashMap<>();
     try {
-      inputs.forEach((argument, source) -> facts.put(argument, source.read(given)));
+      inputs.forEach((argument, source) -> facts.put(argument, source.read(argument, given)));
       Object result = evaluate(facts);
       if (archive != null) {
         String evidence = record

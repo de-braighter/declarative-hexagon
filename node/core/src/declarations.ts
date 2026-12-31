@@ -6,9 +6,10 @@ import { referenceProblemsOf } from "./item-references.ts";
 import { memberOf, textAt } from "./json.ts";
 import { messagesEntryOf } from "./messages-entry.ts";
 import { contractOf, mistakesOf } from "./openapi.ts";
-import { DefaultPart, type Resource, tracksRevision } from "./resource.ts";
+import { DefaultPart, type Resource } from "./resource.ts";
 import type { ResourceReading } from "./resource-checks.ts";
 import { partsOf, resourceOf } from "./resource-of.ts";
+import { checkStoredRuleTables } from "./rule-tables.ts";
 import { type CompileRules, compileNoRules, type Rules } from "./rules-port.ts";
 import { FileKey, type WeaveFile, weaveFileOf } from "./weave-file.ts";
 
@@ -159,6 +160,7 @@ const resourcesOf = (weaving: Weaving): ReadonlyMap<string, Resource> => {
   const { file, contract, problems } = weaving;
   const http = file.files.openapi !== undefined;
   const paths = [...new Set([...contract.keys(), ...file.resources.keys()])].sort();
+  const keptEntries = new Map([...contract].filter(([path]) => isKept(file, path)));
   const resources = new Map<string, Resource>();
   for (const path of paths) {
     const special = file.resources.get(path) ?? NOTHING;
@@ -178,6 +180,7 @@ const resourcesOf = (weaving: Weaving): ReadonlyMap<string, Resource> => {
         special,
         parts,
         channels: weaving.channels,
+        keptEntries,
         problems,
       };
       resources.set(path, resourceOf(reading, weaving.rules));
@@ -186,16 +189,8 @@ const resourcesOf = (weaving: Weaving): ReadonlyMap<string, Resource> => {
   return resources;
 };
 
-/** Every writer sharing a revision-protected table needs the same storage protocol. */
-const checkStoredRuleTables = (resources: ReadonlyMap<string, Resource>, problems: string[]): void => {
-  const all = [...resources.values()];
-  const tables = new Set(all.filter(tracksRevision).map((resource) => resource.table));
-  for (const table of tables) {
-    const paths = all
-      .filter((resource) => resource.parts.driven === DefaultPart.driven && resource.table === table)
-      .map((resource) => resource.path);
-    if (paths.length > 1) {
-      problems.push(`Revision-protected table '${table}' is woven by [${paths.join(", ")}]`);
-    }
-  }
+/** Whether the items of a path lie in tables, or in memory in their place. */
+const isKept = (file: WeaveFile, path: string): boolean => {
+  const special = file.resources.get(path);
+  return special !== undefined && partsOf(special, file.delegates).driven === DefaultPart.driven;
 };

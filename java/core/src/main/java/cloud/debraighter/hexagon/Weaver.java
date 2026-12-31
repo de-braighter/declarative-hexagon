@@ -888,8 +888,9 @@ public final class Weaver {
             if (rule.usesStored() && call.stored() == null) {
               throw new IllegalStateException("The stored facts needed by rule '" + rule.name() + "' were not supplied");
             }
-            ObjectNode result = rule.apply(call.input(), call.stored() == null ? null : call.stored().item());
-            if (rule.usesStored() || !resource.managedOutputs().isEmpty()) call.approve(rule, result);
+            RuleBinding.Decision decision = rule.apply(call.input(), call.stored() == null ? null : call.stored().item(), call.answers());
+            call.asked(decision.asked());
+            if (rule.usesStored() || !decision.asked().isEmpty() || !resource.managedOutputs().isEmpty()) call.approve(rule, decision.outputs());
           };
           hooks.put(point, check);
         }

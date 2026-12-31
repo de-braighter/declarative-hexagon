@@ -3,6 +3,7 @@ package cloud.debraighter.hexagon;
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.node.ObjectNode;
 import java.util.LinkedHashMap;
+import java.util.List;
 import java.util.Map;
 import java.util.Objects;
 import java.util.Set;
@@ -27,6 +28,8 @@ public final class Call<I, O> {
   private String revision;
   private final Map<String, JsonNode> approved = new LinkedHashMap<>();
   private ObjectNode managedResult;
+  private Question.Answers answers;
+  private List<Question.Answered> asked = List.of();
   private Consumer<ObjectNode> beforeWrite;
 
   private Call(Operation<I, O> operation, I input) {
@@ -128,6 +131,25 @@ public final class Call<I, O> {
   public void stored(StoredSnapshot snapshot) {
     if (stored != null) throw new IllegalStateException("Stored facts are already attached to this call");
     stored = Objects.requireNonNull(snapshot, "stored snapshot");
+  }
+
+  /** Who answers the questions of a rule about other items, or null. */
+  Question.Answers answers() {
+    return answers;
+  }
+
+  public void answers(Question.Answers answers) {
+    this.answers = answers;
+  }
+
+  /** What rules were told of other items. A store writes only if it would tell them the same again. */
+  public List<Question.Answered> asked() {
+    return asked;
+  }
+
+  public Call<I, O> asked(List<Question.Answered> asked) {
+    this.asked = List.copyOf(asked);
+    return this;
   }
 
   void approve(RuleBinding binding, ObjectNode result) {

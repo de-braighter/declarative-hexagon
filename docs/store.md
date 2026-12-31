@@ -62,7 +62,7 @@ resources:
 
 - **Writing:** The named item has to be there. Otherwise a new or changed item is refused with 422, and the answer names each such property in `errors`. The same holds for a value that an action sets. A property without a value names nothing.
 - **Deleting:** An item stays as long as another one names it: the answer is 409. An item that names only itself can go.
-- **At the same time:** Writes of resources that refer to each other wait for one another, so that no item is deleted while another one begins to name it. In PostgreSQL this holds across all instances of the application. Resources without references do not wait.
+- **At the same time:** Writes of resources that refer to each other wait for one another, so that no item is deleted while another one begins to name it. In PostgreSQL this holds across all instances of the application. Resources without references do not wait, unless [a rule asks for other items](rules.md#a-rule-that-asks-other-items).
 - **Older items:** A reference may come to a contract whose items are already stored. An item that names nothing real stays, and can still be changed, as long as the reference itself does not change. So nothing is reported at the start.
 
 The property is a text and not `id`, and both resources stand in the same file and use the driven adapter `sql`. Otherwise the application does not start. A reference cannot stand inside a list or an object, and cannot name an item of another [part](../README.md#applications-as-parts). The tables get no foreign keys, so whoever writes to them without the application is not checked. The readable Spring code refuses references; the slim application knows them.

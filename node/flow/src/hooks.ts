@@ -6,6 +6,7 @@ import {
   type Resource,
   rereadOf,
 } from "@de-braighter/hexagon-core";
+import type { Ask } from "./asked.ts";
 import type { Call } from "./call.ts";
 import { Problem, type PropertyError } from "./problem.ts";
 import { isRuleCheck, isRuleOfAction, ruleCheckOf } from "./rule-checks.ts";
@@ -45,9 +46,9 @@ interface PlacedHook {
  * The hooks that the weave file names for a resource: a rule that this build asks as a hook, or the handwritten
  * code of that name. The start has refused every other name before, so meeting one here is a broken invariant.
  */
-export const hooksOf = (resource: Resource, hooksByName: ReadonlyMap<string, Hook>): Hooks => {
+export const hooksOf = (resource: Resource, hooksByName: ReadonlyMap<string, Hook>, ask?: Ask): Hooks => {
   const placedHooks = [...resource.hookNames].flatMap(([key, name]) =>
-    placedHooksOf(resource, key, name, hooksByName),
+    placedHooksOf(resource, key, name, hooksByName, ask),
   );
   if (placedHooks.length === 0) {
     return NO_HOOKS;
@@ -69,6 +70,7 @@ const placedHooksOf = (
   key: string,
   name: string,
   hooksByName: ReadonlyMap<string, Hook>,
+  ask: Ask | undefined,
 ): readonly PlacedHook[] => {
   const point = hookPointOf(key);
   if (point === undefined) {
@@ -78,19 +80,19 @@ const placedHooksOf = (
     // The use case of the action asks its rule itself, once the state allows the action.
     return [];
   }
-  const hook = resource.ruleBindings.has(name) ? ruleHookOf(resource, key, name) : hooksByName.get(name);
+  const hook = resource.ruleBindings.has(name) ? ruleHookOf(resource, key, name, ask) : hooksByName.get(name);
   if (hook === undefined) {
     throw new Error(`${resource.path}: hook '${name}' is not registered`);
   }
   return [{ point, hook }];
 };
 
-const ruleHookOf = (resource: Resource, key: string, name: string): Hook => {
+const ruleHookOf = (resource: Resource, key: string, name: string, ask: Ask | undefined): Hook => {
   const binding = resource.ruleBindings.get(name);
   if (binding === undefined || !isRuleCheck(resource, key, name)) {
     throw new Error(`${resource.path}: the rule '${name}' at ${key} is not asked as a hook in this build`);
   }
-  return ruleCheckOf(resource, binding);
+  return ruleCheckOf(resource, binding, ask);
 };
 
 const isAt = (point: HookPoint, layer: Layer, isBefore: boolean, call: Call<unknown, unknown>): boolean =>

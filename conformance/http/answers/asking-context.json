@@ -1,0 +1,43 @@
+[ {
+  "status" : 201,
+  "headers" : {
+    "Content-Type" : "application/json"
+  },
+  "body" : "{\"price\":1,\"id\":\"{1}\"}"
+}, {
+  "status" : 201,
+  "headers" : {
+    "Content-Type" : "application/json"
+  },
+  "body" : "{\"material\":\"{1}\",\"kilos\":100,\"id\":\"{2}\"}"
+}, {
+  "status" : 201,
+  "headers" : {
+    "Content-Type" : "application/json"
+  },
+  "body" : "{\"material\":\"{1}\",\"kilos\":99,\"id\":\"{3}\"}"
+}, {
+  "status" : 201,
+  "headers" : {
+    "Content-Type" : "application/json"
+  },
+  "body" : "{\"material\":\"{1}\",\"kilos\":300,\"id\":\"{4}\"}"
+}, {
+  "status" : 201,
+  "headers" : {
+    "Content-Type" : "application/json"
+  },
+  "body" : "{\"material\":\"{1}\",\"kilos\":200,\"id\":\"{5}\"}"
+}, {
+  "status" : 422,
+  "headers" : {
+    "Content-Type" : "application/problem+json"
+  },
+  "body" : "{\"status\":422,\"detail\":\"Rule 'fewLarge' rejected the proposal\",\"errors\":[{\"property\":\"kilos\",\"message\":\"Rule 'fewLarge' rejected the proposal\"}]}"
+}, {
+  "status" : 201,
+  "headers" : {
+    "Content-Type" : "application/json"
+  },
+  "body" : "{\"material\":\"{1}\",\"kilos\":99.5,\"id\":\"{6}\"}"
+} ]

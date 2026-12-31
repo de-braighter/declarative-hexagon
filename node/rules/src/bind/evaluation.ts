@@ -9,7 +9,7 @@ import type { BoundRule } from "./binding-of.ts";
 import { inputDescriptionsOf, outputPathsOf } from "./descriptions.ts";
 import { factAt } from "./json-values.ts";
 import { convertedOf, selectedOf } from "./outputs.ts";
-import { type Source, SourceKind } from "./sources.ts";
+import { type Source, SourceKind } from "./source.ts";
 import type { Facts } from "./specification.ts";
 
 /** The rule said no: the proposal is rejected, as Java's Problem of status 422 says. */
@@ -18,7 +18,7 @@ export class Rejection extends Error {}
 /** The rule could not be evaluated on the proposal, as Java's IllegalStateException of a binding says. */
 export class EvaluationFailure extends Error {}
 
-function factOf(source: Source, given: Facts): Value {
+function factOf(argument: string, source: Source, given: Facts): Value {
   switch (source.kind) {
     case SourceKind.proposed:
       return factAt(given.proposed, source.property);
@@ -26,6 +26,8 @@ function factOf(source: Source, given: Facts): Value {
       return factAt(given.stored, source.property);
     case SourceKind.input:
       return factAt(given.input, source.property);
+    case SourceKind.asked:
+      return factAt(given.others, argument);
     case SourceKind.context:
       return source.value ?? null;
     default: {
@@ -37,7 +39,7 @@ function factOf(source: Source, given: Facts): Value {
 }
 
 const factsOf = (sources: ReadonlyMap<string, Source>, given: Facts): Map<string, Value> =>
-  new Map([...sources].map(([argument, source]) => [argument, factOf(source, given)]));
+  new Map([...sources].map(([argument, source]) => [argument, factOf(argument, source, given)]));
 
 function resultOf(binding: BoundRule, facts: ReadonlyMap<string, Value>): Value {
   if (binding.versioned !== undefined) {

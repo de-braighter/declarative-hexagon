@@ -20,7 +20,7 @@ export const useCasesOf = (
   outEvents: OutEvents = NO_OUT_EVENTS,
   isOwnStore = false,
 ): UseCases => {
-  const hooks = hooksOf(resource, hooksByName);
+  const hooks = hooksOf(resource, hooksByName, driven.ask);
   const store = hookedStoreOf(resource, driven, hooks);
   const crud = crudOf(resource, store, hooks, outEvents);
   return resource.actions.size === 0

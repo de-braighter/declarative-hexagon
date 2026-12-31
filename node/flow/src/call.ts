@@ -1,5 +1,6 @@
 import type { JsonObject, Operation } from "@de-braighter/hexagon-core";
 import type { Approval } from "./approval.ts";
+import type { Asked } from "./asked.ts";
 import type { Page, Query } from "./page.ts";
 import type { Person } from "./person.ts";
 import type { Snapshot } from "./store.ts";
@@ -29,6 +30,8 @@ export interface Call<Input, Output> {
   stored?: Snapshot;
   /** What the rules have approved of this write; absent until a use case or a rule has looked at it. */
   approval?: Approval;
+  /** What the rules were told of other items. The write takes place only if they would be told the same again. */
+  asked?: readonly Asked[];
 }
 
 export const callOf = <Input, Output>(operation: Operation, input: Input): Call<Input, Output> => ({

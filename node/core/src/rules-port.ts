@@ -22,6 +22,15 @@ export interface RuleFiles {
 /** What binding the rules of one resource found: the bindings, or why they do not fit. */
 export type Bound = { readonly bindings: ReadonlyMap<string, RuleBinding> } | { readonly problem: string };
 
+/** What the rules of a resource may ask of others. */
+export interface Others {
+  /** The resource that a property of this one refers to, by the property. */
+  readonly references: ReadonlyMap<string, string>;
+  /** Every resource of the weave file with what the contract says of it, if the start keeps its items in tables. */
+  readonly entries: ReadonlyMap<string, Entry>;
+  readonly path: string;
+}
+
 /** The rules of one weave file, compiled. */
 export interface Rules {
   bind(
@@ -31,6 +40,7 @@ export interface Rules {
     bindings: ReadonlyMap<string, Json>,
     state: string | undefined,
     actions: ReadonlyMap<string, Action>,
+    others: Others,
   ): Bound;
 }
 

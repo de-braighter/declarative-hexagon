@@ -170,6 +170,8 @@ public record Declarations(Map<String, Resource> resources, Map<String, Channels
 
     Set<String> paths = new TreeSet<>(contract.keySet());
     paths.addAll(file.resources().keySet());
+    Map<String, Contract.Entry> kept = new TreeMap<>(contract);
+    kept.keySet().removeIf(path -> !declarations.isKept(file, path));
     for (String path : paths) {
       Special special = file.resources().get(path) == null ? NOTHING : file.resources().get(path);
       Contract.Entry entry = file.openapi() == null ? declarations.fromMessages(path, special) : contract.get(path);
@@ -178,12 +180,19 @@ public record Declarations(Map<String, Resource> resources, Map<String, Channels
       } else if (!file.resources().containsKey(path)) {
         problems.add(path + ": in the contract, but not woven");
       } else {
-        declarations.resources().put(path, declarations.resource(path, file.openapi() != null, entry, file.delegates(), special, rules));
+        declarations.resources().put(path, declarations.resource(path, file.openapi() != null, entry, file.delegates(), special, rules, kept));
       }
     }
     declarations.checkStoredRuleTables();
     declarations.relate();
     return declarations;
+  }
+
+  /** Whether the items of a path lie in tables. */
+  private boolean isKept(WeaveFile file, String path) {
+    if (!file.resources().containsKey(path)) return false;
+    Special special = file.resources().get(path) == null ? NOTHING : file.resources().get(path);
+    return delegates(file.delegates(), special).driven().equals(Registry.SQL);
   }
 
   /** Checks the references once all resources are read, and tells each resource of those that concern it. */
@@ -198,9 +207,26 @@ public record Declarations(Map<String, Resource> resources, Map<String, Channels
       Resource named = resources.get(to);
       references.add(new ItemReference(resource.path(), property, to, held(resource, property), held(named, "id")));
     }));
-    if (references.isEmpty()) return;
-    resources.replaceAll((path, resource) -> resource.relatedBy(
-        references.stream().filter(one -> one.from().equals(path) || one.to().equals(path)).toList()));
+    Set<String> asked = resources.values().stream().flatMap(resource -> asks(resource).stream()).collect(Collectors.toSet());
+    if (references.isEmpty() && asked.isEmpty()) return;
+    Map<String, ItemTable> tables = new TreeMap<>();
+    asked.forEach(path -> tables.put(path, table(resources.get(path))));
+    resources.replaceAll((path, resource) -> {
+      Map<String, ItemTable> askable = new TreeMap<>(tables);
+      askable.keySet().removeIf(one -> !one.equals(path) && !asks(resource).contains(one));
+      return resource.relatedBy(
+          references.stream().filter(one -> one.from().equals(path) || one.to().equals(path)).toList(), askable);
+    });
+  }
+
+  private static Set<String> asks(Resource resource) {
+    return resource.ruleBindings().values().stream().flatMap(binding -> binding.asks().stream()).collect(Collectors.toSet());
+  }
+
+  private static ItemTable table(Resource resource) {
+    Map<String, String> types = new LinkedHashMap<>();
+    resource.properties().forEach((property, schema) -> types.put(property, Resource.type(schema)));
+    return new ItemTable(resource.table(), resource.columns(), types);
   }
 
   private static ItemReference.Held held(Resource resource, String property) {
@@ -251,15 +277,20 @@ public record Declarations(Map<String, Resource> resources, Map<String, Channels
     return new Contract.Entry(Operation.capitalized(name), operations, schema, properties, Map.of(), false, Resource.Versioning.NONE, Map.of(), Map.of(), List.of(), Map.of());
   }
 
-  private Resource resource(
-      String path, boolean http, Contract.Entry entry, Resource.Delegates defaults, Special special, Rules rules) {
-    Resource.Delegates delegates = defaults == null
+  private static Resource.Delegates delegates(Resource.Delegates defaults, Special special) {
+    return defaults == null
         ? new Resource.Delegates(
             first(special.driving(), Registry.REST), first(special.usecase(), Registry.CRUD), first(special.driven(), Registry.SQL))
         : new Resource.Delegates(
             first(special.driving(), defaults.driving(), Registry.REST),
             first(special.usecase(), defaults.usecase(), Registry.CRUD),
             first(special.driven(), defaults.driven(), Registry.SQL));
+  }
+
+  private Resource resource(
+      String path, boolean http, Contract.Entry entry, Resource.Delegates defaults, Special special, Rules rules,
+      Map<String, Contract.Entry> kept) {
+    Resource.Delegates delegates = delegates(defaults, special);
     boolean sql = delegates.driven().equals(Registry.SQL);
 
     for (String property : special.columns().keySet()) {
@@ -298,7 +329,8 @@ public record Declarations(Map<String, Resource> resources, Map<String, Channels
 
     Map<String, RuleBinding> ruleBindings = Map.of();
     try {
-      ruleBindings = rules.bind(reached, delegates, special.hooks(), special.ruleBindings(), special.state(), actions);
+      ruleBindings = rules.bind(reached, delegates, special.hooks(), special.ruleBindings(), special.state(), actions,
+          new RuleQuestion.Others(path, special.references(), kept));
     } catch (IllegalArgumentException error) {
       problems.add(path + ": " + error.getMessage());
     }
@@ -320,7 +352,7 @@ public record Declarations(Map<String, Resource> resources, Map<String, Channels
     return new Resource(
         path, entry.name(), http, entry.operations(), entry.schema(), entry.properties(), entry.parameters(),
         entry.countsTotal(), entry.versioning(), entry.access(), entry.words(), entry.documentTypes(), delegates, table, columns,
-        special.references(), List.of(), special.state(), actions, special.receive(),
+        special.references(), List.of(), Map.of(), special.state(), actions, special.receive(),
         send(path, entry, special), special.hooks(), ruleBindings, Map.of(), null);
   }
 
@@ -413,9 +445,16 @@ public record Declarations(Map<String, Resource> resources, Map<String, Channels
         .map(Map.Entry::getValue).collect(Collectors.partitioningBy(special.ruleBindings()::containsKey));
     boolean handwritten = !delegates.usecase().equals(Registry.CRUD) || !hooks.get(false).isEmpty();
     Predicate<String> read = name -> hooks.get(true).stream()
-        .anyMatch(rule -> special.ruleBindings().get(rule).inputs().containsValue(TextNode.valueOf("input." + name)));
+        .anyMatch(rule -> special.ruleBindings().get(rule).inputs().values().stream().anyMatch(source -> reads(source, "input." + name)));
     inputs.keySet().stream().filter(name -> !handwritten && !transition.set().containsValue(name) && !read.test(name)).forEach(name ->
         problems.add(where + ": nothing uses the input '" + name + "', neither set nor a hook"));
+  }
+
+  /** Whether an input of a rule is this source, or a question to other items compares with it. */
+  private static boolean reads(JsonNode input, String source) {
+    return input.isTextual() ? input.asText().equals(source)
+        : Stream.concat(input.path("where").valueStream(), input.path("where").valueStream().flatMap(JsonNode::valueStream))
+            .anyMatch(value -> value.isTextual() && value.asText().equals(source));
   }
 
   /** Which operation sends to which channel. */

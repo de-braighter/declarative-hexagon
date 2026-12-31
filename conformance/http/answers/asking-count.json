@@ -1,0 +1,88 @@
+[ {
+  "status" : 201,
+  "headers" : {
+    "Content-Type" : "application/json"
+  },
+  "body" : "{\"seats\":4,\"open\":true,\"id\":\"{1}\"}"
+}, {
+  "status" : 201,
+  "headers" : {
+    "Content-Type" : "application/json"
+  },
+  "body" : "{\"seats\":2,\"open\":false,\"id\":\"{2}\"}"
+}, {
+  "status" : 201,
+  "headers" : {
+    "Content-Type" : "application/json"
+  },
+  "body" : "{\"room\":\"{1}\",\"from\":\"08:00\",\"to\":\"10:00\",\"persons\":4,\"id\":\"{3}\"}"
+}, {
+  "status" : 422,
+  "headers" : {
+    "Content-Type" : "application/problem+json"
+  },
+  "body" : "{\"status\":422,\"detail\":\"The room is closed, too small or taken\"}"
+}, {
+  "status" : 201,
+  "headers" : {
+    "Content-Type" : "application/json"
+  },
+  "body" : "{\"room\":\"{1}\",\"from\":\"10:00\",\"to\":\"11:00\",\"persons\":1,\"id\":\"{4}\"}"
+}, {
+  "status" : 422,
+  "headers" : {
+    "Content-Type" : "application/problem+json"
+  },
+  "body" : "{\"status\":422,\"detail\":\"The room is closed, too small or taken\"}"
+}, {
+  "status" : 422,
+  "headers" : {
+    "Content-Type" : "application/problem+json"
+  },
+  "body" : "{\"status\":422,\"detail\":\"The room is closed, too small or taken\"}"
+}, {
+  "status" : 422,
+  "headers" : {
+    "Content-Type" : "application/problem+json"
+  },
+  "body" : "{\"status\":422,\"detail\":\"'room' names no item of /rooms\",\"errors\":[{\"property\":\"room\",\"message\":\"names no item of /rooms\"}]}"
+}, {
+  "status" : 200,
+  "headers" : {
+    "Content-Type" : "application/json"
+  },
+  "body" : "{\"room\":\"{1}\",\"from\":\"08:30\",\"to\":\"10:00\",\"persons\":3,\"id\":\"{3}\"}"
+}, {
+  "status" : 422,
+  "headers" : {
+    "Content-Type" : "application/problem+json"
+  },
+  "body" : "{\"status\":422,\"detail\":\"The room is closed, too small or taken\"}"
+}, {
+  "status" : 204,
+  "headers" : { }
+}, {
+  "status" : 200,
+  "headers" : {
+    "Content-Type" : "application/json"
+  },
+  "body" : "{\"room\":\"{1}\",\"from\":\"08:30\",\"to\":\"10:01\",\"persons\":3,\"id\":\"{3}\"}"
+}, {
+  "status" : 409,
+  "headers" : {
+    "Content-Type" : "application/problem+json"
+  },
+  "body" : "{\"status\":409,\"detail\":\"An item of /bookings still names this one\"}"
+}, {
+  "status" : 404,
+  "headers" : {
+    "Content-Type" : "application/problem+json"
+  },
+  "body" : "{\"status\":404,\"detail\":\"No item with id none\"}"
+}, {
+  "status" : 200,
+  "headers" : {
+    "Content-Type" : "application/json"
+  },
+  "body" : "[{\"id\":\"{3}\",\"room\":\"{1}\",\"from\":\"08:30\",\"to\":\"10:01\",\"persons\":3}]"
+} ]

@@ -42,10 +42,14 @@ export const checkInput = (
 /** The inputs of an action that a rule binding names as sources. */
 const actionInputsOf = (binding: Json | undefined): readonly string[] =>
   membersOf(memberOf(binding, "inputs"))
-    .map(([, source]) => source)
+    .flatMap(([, source]) => [source, ...comparedSourcesOf(memberOf(source, "where"))])
     .filter((source) => typeof source === "string")
     .filter((source) => source.startsWith(ACTION_INPUT))
     .map((source) => source.slice(ACTION_INPUT.length));
+
+/** The sources that the conditions of a question to other items compare with. */
+const comparedSourcesOf = (where: Json | undefined): readonly Json[] =>
+  membersOf(where).flatMap(([, wanted]) => [wanted, ...membersOf(wanted).map(([, source]) => source)]);
 
 const ACTION_INPUT = "input.";
 

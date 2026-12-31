@@ -1,0 +1,16 @@
+fits:
+  inputs: { seats: integer, open: boolean, persons: integer, others: integer }
+  returns: boolean
+  result: open and persons <= seats and others == 0
+inStock:
+  inputs: { kilos: number, price: number, received: number, withdrawn: number }
+  returns: openapi#/components/schemas/Priced
+  result: { allowed: kilos + withdrawn <= received, amount: kilos * price }
+pickable:
+  inputs: { kilos: number, received: number, price: number }
+  returns: boolean
+  result: kilos <= received and price > 0
+fewLarge:
+  inputs: { large: integer }
+  returns: boolean
+  result: large < 2

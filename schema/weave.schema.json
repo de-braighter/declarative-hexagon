@@ -146,6 +146,28 @@
     }
   },
   "$defs": {
+    "comparedSource": { "type": "string", "pattern": "^(proposed|stored|input|context)\\.[^.]+$" },
+    "where": {
+      "description": "Conditions on the items by their property: the source of the value that it has, or comparisons with sources.",
+      "type": "object",
+      "additionalProperties": {
+        "oneOf": [
+          { "$ref": "#/$defs/comparedSource" },
+          {
+            "type": "object",
+            "minProperties": 1,
+            "additionalProperties": false,
+            "properties": {
+              "is": { "$ref": "#/$defs/comparedSource" },
+              "below": { "$ref": "#/$defs/comparedSource" },
+              "above": { "$ref": "#/$defs/comparedSource" },
+              "atMost": { "$ref": "#/$defs/comparedSource" },
+              "atLeast": { "$ref": "#/$defs/comparedSource" }
+            }
+          }
+        ]
+      }
+    },
     "delegates": {
       "type": "object",
       "additionalProperties": false,
@@ -301,11 +323,33 @@
                 "minLength": 1
               },
               "inputs": {
-                "description": "Rule input to a proposed property, stored property, input of an action, fixed context fact or explicit JsonLogic calculation.",
+                "description": "Rule input to a proposed property, stored property, input of an action, fixed context fact, property of an item that a reference names, sum or count of other items, or explicit JsonLogic calculation.",
                 "type": "object",
                 "additionalProperties": {
                   "oneOf": [
                     { "type": "string", "pattern": "^(proposed|stored|input|context)\\.[^.]+$" },
+                    { "type": "string", "pattern": "^referenced\\.[^.]+\\.[^.]+$" },
+                    {
+                      "description": "sql only: the sum of a property of the items that fit, 0 if there are none. The item of the call itself never counts.",
+                      "type": "object",
+                      "required": ["sum", "of"],
+                      "additionalProperties": false,
+                      "properties": {
+                        "sum": { "type": "string", "minLength": 1 },
+                        "of": { "type": "string", "pattern": "^/" },
+                        "where": { "$ref": "#/$defs/where" }
+                      }
+                    },
+                    {
+                      "description": "sql only: how many items fit. The item of the call itself never counts.",
+                      "type": "object",
+                      "required": ["count"],
+                      "additionalProperties": false,
+                      "properties": {
+                        "count": { "type": "string", "pattern": "^/" },
+                        "where": { "$ref": "#/$defs/where" }
+                      }
+                    },
                     {
                       "type": "object",
                       "required": ["jsonLogic", "inputs"],
@@ -364,6 +408,7 @@
                     "proposed": {"type": "object"},
                     "input": { "description": "Of an action, which proposes no item.", "type": "object" },
                     "stored": {"type": "object"},
+                    "others": { "description": "What the rule hears of other items, by the name of its input.", "type": "object" },
                     "allowed": {"type": "boolean"},
                     "outputs": {"type": "object"}
                   }

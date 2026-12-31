@@ -2,7 +2,7 @@ import { type JsonObject, type RuleFacts, RuleRejection } from "@de-braighter/he
 import type { BoundRule } from "./binding-of.ts";
 import { outputsOf, Rejection } from "./evaluation.ts";
 import { jsonOfOutputs } from "./output-values.ts";
-import { type Source, SourceKind } from "./sources.ts";
+import { type Source, SourceKind } from "./source.ts";
 
 /**
  * Runs a bound rule on the facts and answers the values of its outputs, or ends with a RuleRejection when it says no, as Java's RuleBinding.apply ends

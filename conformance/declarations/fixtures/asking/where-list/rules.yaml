@@ -1,0 +1,4 @@
+whole: { inputs: { asked: integer }, returns: boolean, result: asked < 10 }
+decimal: { inputs: { asked: number }, returns: boolean, result: asked < 10 }
+text: { inputs: { asked: string }, returns: boolean, result: asked != 'x' }
+truth: { inputs: { asked: boolean }, returns: boolean, result: asked }

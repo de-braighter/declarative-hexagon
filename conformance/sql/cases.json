@@ -4922,6 +4922,153 @@
           }
         }
       ]
+    },
+    {
+      "name": "asking: a rule counts the items of a table, and texts stand in the order of their codes",
+      "weave": "conformance/http/fixtures/asking/weave.yaml",
+      "steps": [
+        {
+          "request": {
+            "method": "POST",
+            "path": "/rooms",
+            "body": "{\"seats\":4,\"open\":true}"
+          }
+        },
+        {
+          "request": {
+            "method": "POST",
+            "path": "/bookings",
+            "body": "{\"room\":\"{0}\",\"from\":\"B\",\"to\":\"a\",\"persons\":1}"
+          }
+        },
+        {
+          "request": {
+            "method": "POST",
+            "path": "/bookings",
+            "body": "{\"room\":\"{0}\",\"from\":\"Z\",\"to\":\"b\",\"persons\":1}"
+          }
+        },
+        {
+          "request": {
+            "method": "POST",
+            "path": "/bookings",
+            "body": "{\"room\":\"{0}\",\"from\":\"A\",\"to\":\"B\",\"persons\":1}"
+          }
+        },
+        {
+          "request": {
+            "method": "POST",
+            "path": "/bookings",
+            "body": "{\"room\":\"{0}\",\"from\":\"b\",\"to\":\"ä\",\"persons\":1}"
+          }
+        },
+        {
+          "restart": true
+        },
+        {
+          "request": {
+            "method": "POST",
+            "path": "/bookings",
+            "body": "{\"room\":\"{0}\",\"from\":\"z\",\"to\":\"é\",\"persons\":1}"
+          }
+        },
+        {
+          "request": {
+            "method": "PUT",
+            "path": "/bookings/{1}",
+            "body": "{\"room\":\"{0}\",\"from\":\"B\",\"to\":\"b\",\"persons\":1}"
+          }
+        },
+        {
+          "request": {
+            "method": "PUT",
+            "path": "/bookings/{1}",
+            "body": "{\"room\":\"{0}\",\"from\":\"B\",\"to\":\"c\",\"persons\":1}"
+          }
+        },
+        {
+          "request": {
+            "method": "GET",
+            "path": "/bookings/{1}"
+          }
+        },
+        {
+          "tables": true
+        }
+      ]
+    },
+    {
+      "name": "asking: a rule adds up what a table holds, and leaves out what is empty",
+      "weave": "conformance/http/fixtures/asking/weave.yaml",
+      "steps": [
+        {
+          "request": {
+            "method": "POST",
+            "path": "/materials",
+            "body": "{\"price\":2.50}"
+          }
+        },
+        {
+          "request": {
+            "method": "POST",
+            "path": "/receipts",
+            "body": "{\"material\":\"{0}\",\"kilos\":0.1}"
+          }
+        },
+        {
+          "request": {
+            "method": "POST",
+            "path": "/receipts",
+            "body": "{\"material\":\"{0}\",\"kilos\":0.2}"
+          }
+        },
+        {
+          "request": {
+            "method": "POST",
+            "path": "/withdrawals",
+            "body": "{\"material\":\"{0}\",\"kilos\":0.3}"
+          }
+        },
+        {
+          "request": {
+            "method": "POST",
+            "path": "/withdrawals",
+            "body": "{\"material\":\"{0}\",\"kilos\":0.1}"
+          }
+        },
+        {
+          "sql": "update receipts set kilos = null where kilos = 0.2"
+        },
+        {
+          "request": {
+            "method": "PUT",
+            "path": "/withdrawals/{3}",
+            "body": "{\"material\":\"{0}\",\"kilos\":0.2}"
+          }
+        },
+        {
+          "request": {
+            "method": "PUT",
+            "path": "/withdrawals/{3}",
+            "body": "{\"material\":\"{0}\",\"kilos\":0.1}"
+          }
+        },
+        {
+          "sql": "update withdrawals set material = 'gone'"
+        },
+        {
+          "request": {
+            "method": "POST",
+            "path": "/withdrawals/{3}/pick"
+          }
+        },
+        {
+          "request": {
+            "method": "GET",
+            "path": "/withdrawals"
+          }
+        }
+      ]
     }
   ]
 }

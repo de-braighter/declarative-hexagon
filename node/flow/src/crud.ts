@@ -1,4 +1,5 @@
 import {
+  asksOthers,
   type Json,
   type JsonObject,
   Layer,
@@ -87,9 +88,9 @@ const createItem = async (
   await driven.create(call);
 };
 
-/** A rule that gives a value approves one item, so a new one gets its id before any rule or hook sees it. */
+/** A rule that gives a value or asks others approves one item, so a new one gets its id before any rule or hook sees it. */
 const identifyNew = (resource: Resource, call: ItemCall): void => {
-  if (managedOutputsOf(resource).size > 0) {
+  if (managedOutputsOf(resource).size > 0 || asksOthers(resource)) {
     call.input = withId(call.input);
     rememberIdentity(call);
   }

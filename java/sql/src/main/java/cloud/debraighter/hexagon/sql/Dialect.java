@@ -59,9 +59,14 @@ enum Dialect {
     };
   }
 
+  /** A column in the order of its values, a text by the codes of its letters. */
+  String ordered(String column, String type) {
+    return column + (type.equals("string") ? byCode : "");
+  }
+
   /** Items without a value come first upwards and last downwards. */
   String sorted(String column, String type, boolean descending) {
-    return column + (type.equals("string") ? byCode : "") + (descending ? " desc nulls last" : " nulls first");
+    return ordered(column, type) + (descending ? " desc nulls last" : " nulls first");
   }
 
   String lower(String text) {

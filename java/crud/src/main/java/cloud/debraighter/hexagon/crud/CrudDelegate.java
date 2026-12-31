@@ -8,6 +8,7 @@ import cloud.debraighter.hexagon.Page;
 import cloud.debraighter.hexagon.Part;
 import cloud.debraighter.hexagon.Problem;
 import cloud.debraighter.hexagon.Query;
+import cloud.debraighter.hexagon.Question;
 import cloud.debraighter.hexagon.Registry;
 import cloud.debraighter.hexagon.Resource;
 import cloud.debraighter.hexagon.StoredSnapshot;
@@ -23,6 +24,9 @@ public class CrudDelegate extends Part {
     this.driven = driven;
     if (resource.requiresRevision() && !(driven instanceof StoredSnapshot.Reader)) {
       throw new IllegalArgumentException(resource.path() + ": stored rules and managed values need a store that supports conditional updates");
+    }
+    if (resource.asksOthers() && !(driven instanceof Question.Answers)) {
+      throw new IllegalArgumentException(resource.path() + ": rules that ask other items need a store that answers them");
     }
   }
 
@@ -40,7 +44,10 @@ public class CrudDelegate extends Part {
       if (snapshot == null) throw Problem.notFound(id);
       call.stored(snapshot);
     }
-    if (call.operation() == Operation.CREATE && !resource.managedOutputs().isEmpty()) {
+    boolean asks = resource.asksOthers();
+    if (asks) call.answers((Question.Answers) driven);
+    // A rule that gives a value or asks others approves one item, so a new one gets its id before any rule or hook sees it.
+    if (call.operation() == Operation.CREATE && (asks || !resource.managedOutputs().isEmpty())) {
       assignId((ObjectNode) call.input());
       call.rememberIdentity();
     }

@@ -66,13 +66,14 @@ const movedItemOf = async (
     throw conflictProblemOf(`'${segmentOf(call.operation)}' is not allowed in state '${stateNow}'`);
   }
   const basis = basisOf(resource, item);
-  judgeAction(resource, call, basis);
+  const asked = await judgeAction(resource, call, basis, driven.ask);
   const update: ItemCall = innerCallOf(
     Operations.update,
     nextItemOf(item, state, action, call.arguments),
     call,
   );
   update.unchanged = basis;
+  update.asked = asked;
   if (call.expected !== undefined) {
     update.expected = call.expected;
   }

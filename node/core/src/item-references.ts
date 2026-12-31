@@ -18,6 +18,18 @@ export const itemReferencesOf = (resources: ResourcesByPath): readonly ItemRefer
     [...references].map(([property, to]) => ({ from: path, property, to })),
   );
 
+/**
+ * The paths of the resources whose writes wait for each other: those that name items of one another, and those whose
+ * rules ask the items of others, with the ones they ask.
+ */
+export const relatedPathsOf = (resources: ResourcesByPath): ReadonlySet<string> =>
+  new Set([
+    ...itemReferencesOf(resources).flatMap(({ from, to }) => [from, to]),
+    ...[...resources.values()].flatMap(({ path, ruleBindings }) =>
+      [...ruleBindings.values()].flatMap(({ asks }) => (asks.size === 0 ? [] : [path, ...asks])),
+    ),
+  ]);
+
 /** What is wrong with the references of a file, once all its resources are read. */
 export const referenceProblemsOf = (resources: ResourcesByPath): readonly string[] =>
   itemReferencesOf(resources).flatMap((reference) => {

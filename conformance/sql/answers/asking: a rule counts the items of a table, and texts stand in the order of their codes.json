@@ -1,0 +1,36 @@
+[ {
+  "started" : true
+}, {
+  "status" : 201,
+  "body" : "{\"seats\":4,\"open\":true,\"id\":\"{0}\"}"
+}, {
+  "status" : 201,
+  "body" : "{\"room\":\"{0}\",\"from\":\"B\",\"to\":\"a\",\"persons\":1,\"id\":\"{1}\"}"
+}, {
+  "status" : 422,
+  "body" : "{\"status\":422,\"detail\":\"The room is closed, too small or taken\"}"
+}, {
+  "status" : 201,
+  "body" : "{\"room\":\"{0}\",\"from\":\"A\",\"to\":\"B\",\"persons\":1,\"id\":\"{2}\"}"
+}, {
+  "status" : 201,
+  "body" : "{\"room\":\"{0}\",\"from\":\"b\",\"to\":\"ä\",\"persons\":1,\"id\":\"{3}\"}"
+}, {
+  "started" : true
+}, {
+  "status" : 422,
+  "body" : "{\"status\":422,\"detail\":\"The room is closed, too small or taken\"}"
+}, {
+  "status" : 200,
+  "body" : "{\"room\":\"{0}\",\"from\":\"B\",\"to\":\"b\",\"persons\":1,\"id\":\"{1}\"}"
+}, {
+  "status" : 422,
+  "body" : "{\"status\":422,\"detail\":\"The room is closed, too small or taken\"}"
+}, {
+  "status" : 200,
+  "body" : "{\"id\":\"{1}\",\"room\":\"{0}\",\"from\":\"B\",\"to\":\"b\",\"persons\":1}"
+}, {
+  "columns" : [ "__hexagon_columns table_name character varying null", "__hexagon_columns column_name character varying null", "__hexagon_columns type character varying null", "__hexagon_columns served boolean null", "__hexagon_inbox receiver character varying null", "__hexagon_inbox id character varying null", "__hexagon_inbox received timestamp with time zone null", "__hexagon_migrations position integer null", "__hexagon_migrations name character varying null", "__hexagon_migrations fingerprint character varying null", "__hexagon_outbox position bigint null", "__hexagon_outbox id character varying null", "__hexagon_outbox channel character varying null", "__hexagon_outbox payload character varying null", "__hexagon_outbox attempts integer null", "__hexagon_outbox due timestamp with time zone null", "__hexagon_set_aside receiver character varying null", "__hexagon_set_aside id character varying null", "__hexagon_set_aside channel character varying null", "__hexagon_set_aside payload character varying null", "__hexagon_set_aside reason character varying null", "__hexagon_set_aside happened timestamp with time zone null", "__hexagon_shapes place character varying null", "__hexagon_shapes shape character varying null", "__hexagon_tables table_name character varying null", "__hexagon_tables checked character varying null", "__hexagon_words position integer null", "__hexagon_words fingerprint character varying null", "__hexagon_words words character varying null", "__hexagon_words visited boolean null", "bookings ends_at character varying C", "bookings id character varying C", "bookings persons bigint null", "bookings room character varying C", "bookings starts_at character varying C", "materials id character varying C", "materials price numeric null", "receipts id character varying C", "receipts kilos numeric null", "receipts material character varying C", "receipts spare numeric null", "rooms id character varying C", "rooms note character varying C", "rooms open boolean null", "rooms seats bigint null", "withdrawals __hexagon_revision character varying C", "withdrawals amount numeric null", "withdrawals id character varying C", "withdrawals kilos numeric null", "withdrawals material character varying C", "withdrawals status character varying C" ],
+  "keys" : [ "__hexagon_columns table_name", "__hexagon_columns column_name", "__hexagon_inbox receiver", "__hexagon_inbox id", "__hexagon_migrations position", "__hexagon_outbox position", "__hexagon_set_aside receiver", "__hexagon_set_aside id", "__hexagon_shapes place", "__hexagon_tables table_name", "__hexagon_words position", "bookings id", "materials id", "receipts id", "rooms id", "withdrawals id" ],
+  "record" : [ [ "bookings ends_at string t", "bookings id string t", "bookings persons integer t", "bookings room string t", "bookings starts_at string t", "materials id string t", "materials price number t", "receipts id string t", "receipts kilos number t", "receipts material string t", "receipts spare number t", "rooms id string t", "rooms note string t", "rooms open boolean t", "rooms seats integer t", "withdrawals amount number t", "withdrawals __hexagon_revision string t", "withdrawals id string t", "withdrawals kilos number t", "withdrawals material string t", "withdrawals status string t" ], [ "bookings 1a031862dcb2c3f8f942c6d275857167e98cd53d7f999617e6d936dc31a9340f", "materials ed2d3b1323d04856badab3ced8b1cf118e6ad0350aa57d8eb3ea45ac7a00abfd", "receipts 04cf294aade26880fa997481823a03ef6c84b5a93c5f6faaf8d9c4f2dcc5aa27", "rooms 15ab6a237ea9b082404a9c2d9335a4d5f6f8821fec31fea584c413101cb53abb", "withdrawals 09c75c2cf75994762af1a6811cab8ec700aad9c76c5c104f16460429c7445e6c" ], [ ], [ ], [ ] ]
+} ]

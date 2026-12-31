@@ -1,4 +1,5 @@
 import type { JsonObject } from "@de-braighter/hexagon-core";
+import type { Ask, Asked } from "./asked.ts";
 import type { Page, Query } from "./page.ts";
 import type { Person } from "./person.ts";
 import type { Tags } from "./tags.ts";
@@ -23,6 +24,8 @@ export interface UpdateCondition {
   readonly revision?: string | undefined;
   /** What a use case has read and builds on, by property; null where it had no value. */
   readonly unchanged?: JsonObject | undefined;
+  /** What the rules were told of other items. */
+  readonly asked?: readonly Asked[] | undefined;
 }
 
 /**
@@ -32,8 +35,8 @@ export interface UpdateCondition {
  */
 export interface Store {
   list(query: Query, person?: Person): Promise<Page>;
-  /** Answers the item as it is stored. */
-  create(item: JsonObject, person?: Person): Promise<JsonObject>;
+  /** Answers the item as it is stored. It ends with a problem if what the rules were told of other items has changed. */
+  create(item: JsonObject, person?: Person, asked?: readonly Asked[]): Promise<JsonObject>;
   read(id: string, person?: Person): Promise<StoredItem | undefined>;
   /**
    * Replaces the item of the same id and answers it as it is stored, or nothing if there is none. It ends with a
@@ -44,4 +47,6 @@ export interface Store {
   delete(id: string, expected?: Tags, person?: Person): Promise<void>;
   /** The item with its revision, which an ETag and a conditional write need. Only a store that keeps revisions has it. */
   snapshotOf(id: string, person?: Person): Promise<Snapshot | undefined>;
+  /** Answers a question of a rule. Only a store that knows the other resources of its file has it. */
+  ask?: Ask;
 }

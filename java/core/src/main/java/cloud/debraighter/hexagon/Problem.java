@@ -47,6 +47,12 @@ public class Problem extends RuntimeException {
     return new Problem(404, "No item with id " + id);
   }
 
+  /** @param missing the properties that refer to an item which does not exist */
+  public static Problem unknownItems(List<Error> missing) {
+    return new Problem(422, missing.stream().map(error -> "'" + error.property() + "' " + error.message())
+        .collect(java.util.stream.Collectors.joining(", ")), missing);
+  }
+
   /** The request is fine, but not in the state the item is in. */
   public static Problem conflict(String message) {
     return new Problem(409, message);

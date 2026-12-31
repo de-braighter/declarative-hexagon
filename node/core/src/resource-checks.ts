@@ -15,6 +15,8 @@ export interface ResourceReading {
   readonly special: Special;
   readonly parts: Parts;
   readonly channels: ReadonlyMap<string, Channel>;
+  /** The entries of the resources whose items the start keeps, which a rule may ask. */
+  readonly keptEntries: ReadonlyMap<string, Entry>;
   readonly problems: string[];
 }
 

@@ -1,0 +1,46 @@
+openapi: 3.1.0
+info: { title: Asking, version: 1.0.0 }
+paths:
+  /rooms:
+    post: { requestBody: { required: true, content: { application/json: { schema: { $ref: "#/components/schemas/Room" } } } }, responses: { "201": { description: OK, content: { application/json: { schema: { $ref: "#/components/schemas/Room" } } } } } }
+  /rooms/{id}:
+    parameters: [ { $ref: "#/components/parameters/id" } ]
+    get: { responses: { "200": { description: OK, content: { application/json: { schema: { $ref: "#/components/schemas/Room" } } } } } }
+  /bookings:
+    post: { requestBody: { required: true, content: { application/json: { schema: { $ref: "#/components/schemas/Booking" } } } }, responses: { "201": { description: OK, content: { application/json: { schema: { $ref: "#/components/schemas/Booking" } } } } } }
+  /bookings/{id}:
+    parameters: [ { $ref: "#/components/parameters/id" } ]
+    get: { responses: { "200": { description: OK, content: { application/json: { schema: { $ref: "#/components/schemas/Booking" } } } } } }
+  /bookings/{id}/move:
+    parameters: [ { $ref: "#/components/parameters/id" } ]
+    post:
+      requestBody: { required: true, content: { application/json: { schema: { type: object, required: [until], properties: { until: { type: string } } } } } }
+      responses: { "200": { description: OK, content: { application/json: { schema: { $ref: "#/components/schemas/Booking" } } } } }
+components:
+  parameters:
+    id: { name: id, in: path, required: true, schema: { type: string } }
+  schemas:
+    Room:
+      type: object
+      required: [id, seats, area, open, secret, floor]
+      properties:
+        id: { type: string, readOnly: true }
+        seats: { type: integer }
+        area: { type: number }
+        open: { type: boolean }
+        floor: { type: [string, "null"] }
+        secret: { type: string, writeOnly: true }
+        note: { type: string }
+    Booking:
+      type: object
+      required: [id, room, until, persons, fee, status]
+      properties:
+        id: { type: string, readOnly: true }
+        room: { type: string }
+        second: { type: string }
+        until: { type: string }
+        persons: { type: integer }
+        fee: { type: number }
+        tags: { type: array, items: { type: string } }
+        moved: { type: string, readOnly: true }
+        status: { type: string, readOnly: true, enum: [open, moved], default: open }

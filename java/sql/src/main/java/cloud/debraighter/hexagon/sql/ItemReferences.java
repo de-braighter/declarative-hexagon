@@ -11,7 +11,6 @@ import java.sql.SQLException;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.function.Supplier;
-import java.util.stream.Collectors;
 
 /**
  * What a store asks of the tables that its resource refers to, or that refer to it: a reference is written only to an
@@ -22,17 +21,19 @@ final class ItemReferences {
   private final Dialect dialect;
   private final List<ItemReference> outgoing;
   private final List<ItemReference> incoming;
+  private final boolean related;
 
   ItemReferences(Resource resource, Transactions connections, Dialect dialect) {
     this.connections = connections;
     this.dialect = dialect;
     this.outgoing = resource.related().stream().filter(reference -> reference.from().equals(resource.path())).toList();
     this.incoming = resource.related().stream().filter(reference -> reference.to().equals(resource.path())).toList();
+    this.related = !resource.related().isEmpty() || !resource.askable().isEmpty();
   }
 
-  /** Runs a write while no other write of related resources is under way. Without references it is a write like any other. */
+  /** Runs a write while no other write of related resources is under way. Without any it is a write like any other. */
   <T> T alone(Supplier<T> write) {
-    return outgoing.isEmpty() && incoming.isEmpty() ? write.get() : connections.alone(dialect, write);
+    return related ? connections.alone(dialect, write) : write.get();
   }
 
   boolean refers() {
@@ -56,9 +57,7 @@ final class ItemReferences {
         missing.add(new Problem.Error(reference.property(), "names no item of " + reference.to()));
       }
     }
-    if (missing.isEmpty()) return;
-    throw new Problem(422, missing.stream().map(error -> "'" + error.property() + "' " + error.message())
-        .collect(Collectors.joining(", ")), missing);
+    if (!missing.isEmpty()) throw Problem.unknownItems(missing);
   }
 
   /** Ends the write if another item still names this one. */

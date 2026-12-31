@@ -84,6 +84,17 @@ const sizeOrderOf = (one: Exact, other: Exact): number => {
   return digitsOne < digitsOther ? -1 : 1;
 };
 
+/** The exact sum of numbers by their texts, written plain. */
+export const sumTextOf = (texts: readonly string[]): string => {
+  const parts = texts.map(exactOf);
+  const exponent = Math.min(0, ...parts.map((part) => part.exponent));
+  const total = parts.reduce((sum, { isNegative, digits, exponent: own }) => {
+    const size = BigInt(digits === "" ? "0" : digits) * TEN ** BigInt(own - exponent);
+    return isNegative ? sum - size : sum + size;
+  }, 0n);
+  return plainTextOf(`${total}e${exponent}`);
+};
+
 /** Whether a number is a whole multiple of a step, as BigDecimal's remainder answers it, with every digit. */
 export const isMultipleText = (text: string, step: string): boolean => {
   const value = exactOf(text);
