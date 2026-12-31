@@ -1,0 +1,9 @@
+openapi: openapi.yaml
+rules: rules.yaml
+context: { paid: true, from: 5 }
+resources:
+  /customers:
+    totals: { invoices: { count: /invoices, where: { paid: context.paid, amount: { atMost: stored.limit, atLeast: context.from }, customer: stored.id } } }
+    state: status
+    actions: { block: { from: new, to: blocked } }
+  /invoices: {}

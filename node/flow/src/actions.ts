@@ -86,8 +86,8 @@ const movedItemOf = async (
   if (update.output === undefined) {
     throw notFoundProblemOf(call.input);
   }
-  // With the values of a rule, the store's answer counts, as in Java: a hook after the store may have changed it.
-  return stored === undefined && !isOwnStore ? update.input : update.output;
+  // With a total or the values of a rule, the store's answer counts, as in Java: a hook after the store may have changed it.
+  return stored === undefined && !isOwnStore && resource.totals.size === 0 ? update.input : update.output;
 };
 
 /** The entry of an action under actions, and the property that holds the state. */

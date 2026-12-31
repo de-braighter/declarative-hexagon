@@ -67,6 +67,30 @@ resources:
 
 The property is a text and not `id`, and both resources stand in the same file and use the driven adapter `sql`. Otherwise the application does not start. A reference cannot stand inside a list or an object, and cannot name an item of another [part](../README.md#applications-as-parts). The tables get no foreign keys, so whoever writes to them without the application is not checked. The readable Spring code refuses references; the slim application knows them.
 
+## Totals of an item
+
+What a customer still owes, or how many hours a project took, follows from other items. A total is such a sum or count, which the application works out at each read, so it can never be out of date.
+
+```yaml
+context: { unpaid: open }
+resources:
+  /customers:
+    driven: sql
+    totals:
+      open: { sum: amount, of: /invoices, where: { customer: stored.id, status: context.unpaid } }
+      invoices: { count: /invoices, where: { customer: stored.id } }
+```
+
+The properties `open` and `invoices` stand in the contract of the customer as `readOnly`, a sum as `number` or `integer` and a count as `integer`.
+
+- **Conditions:** They are written as those of [a rule that asks other items](rules.md#a-rule-that-asks-other-items). Their values come from the item itself, `stored`, or from the `context`. A value that the item lacks fits nothing, so the total is 0. A total over its own resource does not count the item itself.
+- **Reading:** Each answer that holds the item holds its totals: a list, a read, and the answer to a write or an action. A caller cannot write them.
+- **Storing:** A total has no column. A total that changes does not change the item, so its `ETag` stays.
+- **Lists:** A list cannot sort or search by a total. It asks one question per item and total, so give a long list a `limit`, and the columns of the conditions an index.
+- **Rules:** A rule cannot read a total. It asks for the sum or the count itself, so that writes at the same time wait for one another.
+
+All resources stand in the same file and use the driven adapter `sql`. Otherwise the application does not start. The readable Spring code refuses totals; the slim application knows them.
+
 ## When the contract changes
 
 The tables follow the contract at the next start. Most changes need no word:

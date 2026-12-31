@@ -1,0 +1,9 @@
+openapi: openapi.yaml
+rules: rules.yaml
+context: { paid: true, from: 5 }
+resources:
+  /customers:
+    totals: { open: { sum: lines, of: /invoices }, invoices: { count: /customers } }
+    state: status
+    actions: { block: { from: new, to: blocked } }
+  /invoices: {}

@@ -1,0 +1,103 @@
+[ {
+  "status" : 201,
+  "headers" : {
+    "Content-Type" : "application/json"
+  },
+  "body" : "{\"name\":\"Beta\",\"id\":\"{1}\",\"status\":\"new\",\"open\":0,\"invoices\":0,\"recent\":0}"
+}, {
+  "status" : 201,
+  "headers" : {
+    "Content-Type" : "application/json"
+  },
+  "body" : "{\"name\":\"Alpha\",\"id\":\"{2}\",\"status\":\"new\",\"open\":0,\"invoices\":0,\"recent\":0}"
+}, {
+  "status" : 200,
+  "headers" : {
+    "Content-Type" : "application/json"
+  },
+  "body" : "{\"id\":\"{1}\",\"name\":\"Beta\",\"status\":\"new\",\"open\":0,\"invoices\":0,\"recent\":0}"
+}, {
+  "status" : 201,
+  "headers" : {
+    "Content-Type" : "application/json"
+  },
+  "body" : "{\"customer\":\"{1}\",\"amount\":100.1,\"date\":\"2026-01\",\"id\":\"{3}\",\"status\":\"open\"}"
+}, {
+  "status" : 201,
+  "headers" : {
+    "Content-Type" : "application/json"
+  },
+  "body" : "{\"customer\":\"{1}\",\"amount\":0.2,\"date\":\"2026-03\",\"id\":\"{4}\",\"status\":\"open\"}"
+}, {
+  "status" : 201,
+  "headers" : {
+    "Content-Type" : "application/json"
+  },
+  "body" : "{\"customer\":\"{2}\",\"amount\":12345678901234567.89,\"date\":\"2026-03\",\"id\":\"{5}\",\"status\":\"open\"}"
+}, {
+  "status" : 200,
+  "headers" : {
+    "Content-Type" : "application/json"
+  },
+  "body" : "{\"id\":\"{1}\",\"name\":\"Beta\",\"status\":\"new\",\"open\":100.3,\"invoices\":2,\"recent\":0}"
+}, {
+  "status" : 200,
+  "headers" : {
+    "Content-Type" : "application/json"
+  },
+  "body" : "{\"id\":\"{2}\",\"name\":\"Alpha\",\"status\":\"new\",\"open\":12345678901234567.89,\"invoices\":1,\"recent\":0}"
+}, {
+  "status" : 200,
+  "headers" : {
+    "Content-Type" : "application/json",
+    "X-Total-Count" : "2"
+  },
+  "body" : "[{\"id\":\"{2}\",\"name\":\"Alpha\",\"status\":\"new\",\"open\":12345678901234567.89,\"invoices\":1,\"recent\":0},{\"id\":\"{1}\",\"name\":\"Beta\",\"status\":\"new\",\"open\":100.3,\"invoices\":2,\"recent\":0}]"
+}, {
+  "status" : 200,
+  "headers" : {
+    "Content-Type" : "application/json",
+    "X-Total-Count" : "2"
+  },
+  "body" : "[{\"id\":\"{1}\",\"name\":\"Beta\",\"status\":\"new\",\"open\":100.3,\"invoices\":2,\"recent\":0}]"
+}, {
+  "status" : 200,
+  "headers" : {
+    "Content-Type" : "application/json",
+    "X-Total-Count" : "1"
+  },
+  "body" : "[{\"id\":\"{2}\",\"name\":\"Alpha\",\"status\":\"new\",\"open\":12345678901234567.89,\"invoices\":1,\"recent\":0}]"
+}, {
+  "status" : 200,
+  "headers" : {
+    "Content-Type" : "application/json"
+  },
+  "body" : "{\"id\":\"{3}\",\"customer\":\"{1}\",\"amount\":100.1,\"date\":\"2026-01\",\"status\":\"paid\"}"
+}, {
+  "status" : 200,
+  "headers" : {
+    "Content-Type" : "application/json"
+  },
+  "body" : "{\"id\":\"{1}\",\"name\":\"Beta\",\"status\":\"new\",\"open\":0.2,\"invoices\":2,\"recent\":0}"
+}, {
+  "status" : 200,
+  "headers" : {
+    "Content-Type" : "application/json"
+  },
+  "body" : "{\"name\":\"Beta\",\"id\":\"{1}\",\"status\":\"new\",\"open\":0.2,\"invoices\":2,\"recent\":0}"
+}, {
+  "status" : 200,
+  "headers" : {
+    "Content-Type" : "application/json"
+  },
+  "body" : "{\"id\":\"{1}\",\"name\":\"Beta\",\"status\":\"new\",\"open\":0.2,\"invoices\":2,\"recent\":0}"
+}, {
+  "status" : 204,
+  "headers" : { }
+}, {
+  "status" : 200,
+  "headers" : {
+    "Content-Type" : "application/json"
+  },
+  "body" : "{\"id\":\"{1}\",\"name\":\"Beta\",\"status\":\"new\",\"open\":0,\"invoices\":1,\"recent\":0}"
+} ]

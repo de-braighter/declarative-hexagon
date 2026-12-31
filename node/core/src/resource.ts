@@ -51,6 +51,15 @@ export class RuleRejection extends Error {
   }
 }
 
+/** A property that no item stores: the sum or the count of other items, asked at each read. */
+export interface Total {
+  /** The path of the resource whose items are asked. */
+  readonly asks: string;
+  /** As the model writes it. */
+  readonly description: string;
+  readonly questionOf: (item: JsonObject) => Question;
+}
+
 /** What the rules say of a binding of a hook to a rule. */
 export interface RuleBinding {
   readonly name: string;
@@ -101,6 +110,8 @@ export interface Resource {
   readonly columns: ReadonlyMap<string, string>;
   /** The path of the resource that a property refers to by the id of an item, by property. */
   readonly references: ReadonlyMap<string, string>;
+  /** The properties that no item stores, by their name. */
+  readonly totals: ReadonlyMap<string, Total>;
   readonly state?: string;
   readonly actions: ReadonlyMap<string, Action>;
   /** The operation to call, by channel. */

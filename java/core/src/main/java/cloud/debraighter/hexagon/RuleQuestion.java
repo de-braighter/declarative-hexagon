@@ -141,6 +141,17 @@ record RuleQuestion(String of, Measure measure, String property, String referenc
         own && id != null && id.isTextual() ? id.asText() : null);
   }
 
+  /** The question of a total, with the values of the item that shows it. What is empty there fits no item. */
+  Question with(ObjectNode stored) {
+    RuleBinding.Facts facts = new RuleBinding.Facts(null, stored, null);
+    return new Question(of, measure, property, reference, conditions.stream().map(one -> new Question.Condition(one.property(), one.comparison(),
+        empty(one.source(), stored) ? stored.nullNode() : one.source().node(facts))).toList(), own ? stored.path("id").asText() : null);
+  }
+
+  private static boolean empty(RuleBinding.Source source, ObjectNode stored) {
+    return source.kind() == RuleBinding.Kind.STORED && !stored.hasNonNull(source.property());
+  }
+
   private static void requireFit(String source, JsonNode schema, Type expected, JsonNode root) {
     String unfit = RuleFit.problem(schema, expected, root);
     require(unfit == null, "source '" + source + "' " + unfit);

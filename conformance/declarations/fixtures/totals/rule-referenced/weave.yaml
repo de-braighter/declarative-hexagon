@@ -1,0 +1,12 @@
+openapi: openapi.yaml
+rules: rules.yaml
+context: { paid: true, from: 5 }
+resources:
+  /customers:
+    totals: { open: { sum: amount, of: /invoices, where: { customer: stored.id } } }
+    state: status
+    actions: { block: { from: new, to: blocked } }
+  /invoices: 
+    references: { customer: /customers }
+    hooks: { usecase.beforeCreate: asks }
+    ruleBindings: { asks: { rule: below, inputs: { asked: referenced.customer.open } } }

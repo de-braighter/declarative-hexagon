@@ -1,5 +1,10 @@
-import { itemReferencesOf, type Resource, relatedPathsOf } from "@de-braighter/hexagon-core";
-import { type Neighbours, relatedStoreOf, type Store } from "@de-braighter/hexagon-flow";
+import {
+  itemReferencesOf,
+  type Resource,
+  relatedPathsOf,
+  storedResourceOf,
+} from "@de-braighter/hexagon-core";
+import { type Neighbours, relatedStoreOf, type Store, totalledStoreOf } from "@de-braighter/hexagon-flow";
 import type { Connections } from "./connections.ts";
 import { answerFrom } from "./sql-answers.ts";
 import { sqlStoreOf } from "./sql-store.ts";
@@ -16,14 +21,12 @@ export const sqlStoresOf = (
   const references = itemReferencesOf(resources);
   const relatedPaths = relatedPathsOf(resources);
   const neighbours = neighboursOf(resources, connections);
-  return (resource) =>
-    relatedStoreOf(
-      resource,
-      sqlStoreOf(resource, connections.query),
-      references,
-      neighbours,
-      relatedPaths.has(resource.path),
-    );
+  return (resource) => {
+    const store = sqlStoreOf(storedResourceOf(resource), connections.query);
+    const isRelated = relatedPaths.has(resource.path);
+    const related = relatedStoreOf(resource, store, references, neighbours, isRelated);
+    return totalledStoreOf(resource, related, neighbours.ask);
+  };
 };
 
 const neighboursOf = (

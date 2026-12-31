@@ -4,9 +4,10 @@ import type { Entry } from "./contract-entry.ts";
 import { type ApplicationFile, type ApplicationFiles, fileBesideOf } from "./files.ts";
 import { referenceProblemsOf } from "./item-references.ts";
 import { memberOf, textAt } from "./json.ts";
+import { keptEntriesOf } from "./kept-entries.ts";
 import { messagesEntryOf } from "./messages-entry.ts";
 import { contractOf, mistakesOf } from "./openapi.ts";
-import { DefaultPart, type Resource } from "./resource.ts";
+import type { Resource } from "./resource.ts";
 import type { ResourceReading } from "./resource-checks.ts";
 import { partsOf, resourceOf } from "./resource-of.ts";
 import { checkStoredRuleTables } from "./rule-tables.ts";
@@ -148,6 +149,7 @@ interface Weaving {
 const NOTHING = {
   columns: new Map(),
   references: new Map(),
+  totals: new Map(),
   actions: new Map(),
   receive: new Map(),
   send: new Map(),
@@ -160,7 +162,7 @@ const resourcesOf = (weaving: Weaving): ReadonlyMap<string, Resource> => {
   const { file, contract, problems } = weaving;
   const http = file.files.openapi !== undefined;
   const paths = [...new Set([...contract.keys(), ...file.resources.keys()])].sort();
-  const keptEntries = new Map([...contract].filter(([path]) => isKept(file, path)));
+  const keptEntries = keptEntriesOf(file, contract);
   const resources = new Map<string, Resource>();
   for (const path of paths) {
     const special = file.resources.get(path) ?? NOTHING;
@@ -187,10 +189,4 @@ const resourcesOf = (weaving: Weaving): ReadonlyMap<string, Resource> => {
     }
   }
   return resources;
-};
-
-/** Whether the items of a path lie in tables, or in memory in their place. */
-const isKept = (file: WeaveFile, path: string): boolean => {
-  const special = file.resources.get(path);
-  return special !== undefined && partsOf(special, file.delegates).driven === DefaultPart.driven;
 };

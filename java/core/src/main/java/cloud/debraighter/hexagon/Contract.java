@@ -1,6 +1,7 @@
 package cloud.debraighter.hexagon;
 
 import com.fasterxml.jackson.databind.JsonNode;
+import com.fasterxml.jackson.databind.node.ArrayNode;
 import com.fasterxml.jackson.databind.node.ObjectNode;
 import java.util.ArrayList;
 import java.util.Comparator;
@@ -41,6 +42,31 @@ final class Contract {
       received.forEach(reached::add);
       return new Entry(name, reached, schema, properties, parameters, countsTotal, versioning, access, words, documentTypes, inputs);
     }
+
+    /** What is stored of an item: the entry without the totals, which each read asks anew. */
+    Entry without(Set<String> totals) {
+      return totals.isEmpty() ? this : new Entry(name, operations, Contract.without(schema, totals), Contract.without(properties, totals),
+          parameters, countsTotal, versioning, access, words, documentTypes, inputs);
+    }
+  }
+
+  static ObjectNode without(ObjectNode schema, Set<String> totals) {
+    ObjectNode kept = schema.objectNode().setAll(schema);
+    if (schema.path("properties") instanceof ObjectNode properties) {
+      kept.set("properties", schema.objectNode().<ObjectNode>setAll(properties).remove(totals));
+    }
+    if (schema.path("required").isArray()) {
+      ArrayNode required = schema.arrayNode();
+      schema.path("required").valueStream().filter(name -> !totals.contains(name.asText())).forEach(required::add);
+      kept.set("required", required);
+    }
+    return kept;
+  }
+
+  static Map<String, ObjectNode> without(Map<String, ObjectNode> properties, Set<String> totals) {
+    Map<String, ObjectNode> kept = new LinkedHashMap<>(properties);
+    kept.keySet().removeAll(totals);
+    return kept;
   }
 
   /** An action on an item, for example /things/{id}/approve. */

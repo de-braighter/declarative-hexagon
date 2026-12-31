@@ -1,0 +1,89 @@
+openapi: 3.1.0
+info: { title: Totals, version: 1.0.0 }
+paths:
+  /customers:
+    get: { parameters: [ { name: sort, in: query, schema: { type: string, enum: [name, -name] } }, { name: limit, in: query, schema: { type: integer } }, { name: offset, in: query, schema: { type: integer } }, { name: q, in: query, schema: { type: string } } ], responses: { "200": { description: OK, headers: { X-Total-Count: { schema: { type: integer } } }, content: { application/json: { schema: { type: array, items: { $ref: "#/components/schemas/Customer" } } } } } } }
+    post: { requestBody: { required: true, content: { application/json: { schema: { $ref: "#/components/schemas/Customer" } } } }, responses: { "201": { description: Made, content: { application/json: { schema: { $ref: "#/components/schemas/Customer" } } } } } }
+  /customers/{id}:
+    parameters: [ { $ref: "#/components/parameters/id" } ]
+    get: { responses: { "200": { description: OK, content: { application/json: { schema: { $ref: "#/components/schemas/Customer" } } } } } }
+    put: { requestBody: { required: true, content: { application/json: { schema: { $ref: "#/components/schemas/Customer" } } } }, responses: { "200": { description: OK, content: { application/json: { schema: { $ref: "#/components/schemas/Customer" } } } } } }
+    delete: { responses: { "204": { description: Gone } } }
+  /customers/{id}/review:
+    parameters: [ { $ref: "#/components/parameters/id" } ]
+    post: { requestBody: { required: true, content: { application/json: { schema: { type: object, required: [since], properties: { since: { type: string } } } } } }, responses: { "200": { description: OK, content: { application/json: { schema: { $ref: "#/components/schemas/Customer" } } } } } }
+  /invoices:
+    get: { responses: { "200": { description: OK, headers: { X-Total-Count: { schema: { type: integer } } }, content: { application/json: { schema: { type: array, items: { $ref: "#/components/schemas/Invoice" } } } } } } }
+    post: { requestBody: { required: true, content: { application/json: { schema: { $ref: "#/components/schemas/Invoice" } } } }, responses: { "201": { description: Made, content: { application/json: { schema: { $ref: "#/components/schemas/Invoice" } } } } } }
+  /invoices/{id}:
+    parameters: [ { $ref: "#/components/parameters/id" } ]
+    get: { responses: { "200": { description: OK, content: { application/json: { schema: { $ref: "#/components/schemas/Invoice" } } } } } }
+    put: { requestBody: { required: true, content: { application/json: { schema: { $ref: "#/components/schemas/Invoice" } } } }, responses: { "200": { description: OK, content: { application/json: { schema: { $ref: "#/components/schemas/Invoice" } } } } } }
+    delete: { responses: { "204": { description: Gone } } }
+  /invoices/{id}/pay:
+    parameters: [ { $ref: "#/components/parameters/id" } ]
+    post: { responses: { "200": { description: OK, content: { application/json: { schema: { $ref: "#/components/schemas/Invoice" } } } } } }
+  /projects:
+    get: { responses: { "200": { description: OK, headers: { X-Total-Count: { schema: { type: integer } } }, content: { application/json: { schema: { type: array, items: { $ref: "#/components/schemas/Project" } } } } } } }
+    post: { requestBody: { required: true, content: { application/json: { schema: { $ref: "#/components/schemas/Project" } } } }, responses: { "201": { description: Made, content: { application/json: { schema: { $ref: "#/components/schemas/Project" } } } } } }
+  /projects/{id}:
+    parameters: [ { $ref: "#/components/parameters/id" } ]
+    get: { responses: { "200": { description: OK, headers: { ETag: { schema: { type: string } } }, content: { application/json: { schema: { $ref: "#/components/schemas/Project" } } } } } }
+    put: { parameters: [ { $ref: "#/components/parameters/match" } ], requestBody: { required: true, content: { application/json: { schema: { $ref: "#/components/schemas/Project" } } } }, responses: { "200": { description: OK, content: { application/json: { schema: { $ref: "#/components/schemas/Project" } } } } } }
+    delete: { parameters: [ { $ref: "#/components/parameters/match" } ], responses: { "204": { description: Gone } } }
+  /hours:
+    get: { responses: { "200": { description: OK, headers: { X-Total-Count: { schema: { type: integer } } }, content: { application/json: { schema: { type: array, items: { $ref: "#/components/schemas/Hour" } } } } } } }
+    post: { requestBody: { required: true, content: { application/json: { schema: { $ref: "#/components/schemas/Hour" } } } }, responses: { "201": { description: Made, content: { application/json: { schema: { $ref: "#/components/schemas/Hour" } } } } } }
+  /hours/{id}:
+    parameters: [ { $ref: "#/components/parameters/id" } ]
+    get: { responses: { "200": { description: OK, content: { application/json: { schema: { $ref: "#/components/schemas/Hour" } } } } } }
+    put: { requestBody: { required: true, content: { application/json: { schema: { $ref: "#/components/schemas/Hour" } } } }, responses: { "200": { description: OK, content: { application/json: { schema: { $ref: "#/components/schemas/Hour" } } } } } }
+    delete: { responses: { "204": { description: Gone } } }
+components:
+  parameters:
+    id: { name: id, in: path, required: true, schema: { type: string } }
+    match: { name: If-Match, in: header, required: true, schema: { type: string } }
+  schemas:
+    Customer:
+      type: object
+      required: [id, name, since, status, open, invoices, recent]
+      properties:
+        id: { type: string, readOnly: true }
+        open: { type: number, readOnly: true }
+        invoices: { type: integer, readOnly: true }
+        recent: { type: integer, readOnly: true }
+        name: { type: string }
+        since: { type: string, readOnly: true }
+        status: { type: string, readOnly: true, enum: [new, reviewed], default: new }
+    Invoice:
+      type: object
+      required: [id, customer, amount, date, status]
+      properties:
+        id: { type: string, readOnly: true }
+        customer: { type: string }
+        amount: { type: number }
+        date: { type: string }
+        status: { type: string, readOnly: true, enum: [open, paid], default: open }
+    Project:
+      type: object
+      required: [id, name, hours, rate, cost]
+      properties:
+        id: { type: string, readOnly: true }
+        name: { type: string }
+        parent: { type: string }
+        rate: { type: number }
+        cost: { type: number, readOnly: true }
+        hours: { type: integer, readOnly: true }
+        namesakes: { type: integer, readOnly: true }
+    Hour:
+      type: object
+      required: [id, project]
+      properties:
+        id: { type: string, readOnly: true }
+        project: { type: string }
+        hours: { type: integer }
+    Priced:
+      type: object
+      required: [cost]
+      properties:
+        cost: { type: number }

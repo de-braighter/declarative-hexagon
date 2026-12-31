@@ -1,3 +1,4 @@
+import type { Entry } from "./contract-entry.ts";
 import { QUERY_HOOK } from "./hook-point.ts";
 import { checkInput } from "./input-checks.ts";
 import { memberOf } from "./json.ts";
@@ -21,6 +22,7 @@ import {
 } from "./resource-checks.ts";
 import type { Rules } from "./rules-port.ts";
 import { searchProblemOf } from "./search-parameters.ts";
+import { storedEntryOf, totalsOf } from "./totals.ts";
 import type { Delegates, Special } from "./weave-file.ts";
 
 const PLAIN_NAME = /^[A-Za-z_][A-Za-z0-9_]*$/;
@@ -37,24 +39,18 @@ const isDefaultFlow = (parts: Parts): boolean =>
 
 /** The resource of a path, with every problem of how the contract and the weave file fit together. */
 export const resourceOf = (reading: ResourceReading, rules: Rules): Resource => {
-  const { path, entry, special, parts, problems } = reading;
-  const isSql = parts.driven === DefaultPart.driven;
-  checkResource(reading, isSql);
+  const { path, entry, special, parts } = reading;
+  const stored = storedEntryOf(entry, special.totals);
+  checkResource(reading, stored, parts.driven === DefaultPart.driven);
   const actions = actionsOf(reading);
-  const ruleBindings = ruleBindingsOf(reading, rules, actions);
-  const columns = new Map(
-    [...entry.properties.keys()].map((name) => [name, special.columns.get(name) ?? snakeCaseOf(name)]),
-  );
-  const table = special.table ?? snakeCaseOf(lastSegmentOf(path));
-  if (isSql) {
-    checkNames(reading, table, columns);
-  }
+  const ruleBindings = ruleBindingsOf({ ...reading, entry: stored }, rules, actions);
+  const totals = totalsOf(reading, stored, rules, actions);
   const isRevised =
     entry.versioning.answered ||
     [...ruleBindings.values()].some((binding) => binding.usesStored || binding.outputs.size > 0);
-  if (isRevised && [...columns.values()].some((column) => column.toLowerCase() === REVISION_COLUMN)) {
-    problems.push(`${path}: column '${REVISION_COLUMN}' is reserved for the revision of an item`);
-  }
+  const table = special.table ?? snakeCaseOf(lastSegmentOf(path));
+  const columns = columnsOf(stored, special);
+  checkColumns(reading, table, columns, isRevised);
   return {
     path,
     name: entry.name,
@@ -72,6 +68,7 @@ export const resourceOf = (reading: ResourceReading, rules: Rules): Resource => 
     table,
     columns,
     references: special.references,
+    totals,
     ...(special.state === undefined ? {} : { state: special.state }),
     actions,
     receive: special.receive,
@@ -82,8 +79,29 @@ export const resourceOf = (reading: ResourceReading, rules: Rules): Resource => 
   };
 };
 
+const columnsOf = (stored: Entry, special: Special): ReadonlyMap<string, string> =>
+  new Map(
+    [...stored.properties.keys()].map((name) => [name, special.columns.get(name) ?? snakeCaseOf(name)]),
+  );
+
+const checkColumns = (
+  reading: ResourceReading,
+  table: string,
+  columns: ReadonlyMap<string, string>,
+  isRevised: boolean,
+): void => {
+  if (reading.parts.driven === DefaultPart.driven) {
+    checkNames(reading, table, columns);
+  }
+  if (isRevised && [...columns.values()].some((column) => column.toLowerCase() === REVISION_COLUMN)) {
+    reading.problems.push(
+      `${reading.path}: column '${REVISION_COLUMN}' is reserved for the revision of an item`,
+    );
+  }
+};
+
 /** How the weave file and the contract of one resource fit together, apart from its actions' inputs and rules. */
-const checkResource = (reading: ResourceReading, isSql: boolean): void => {
+const checkResource = (reading: ResourceReading, stored: Entry, isSql: boolean): void => {
   const { path, entry, special, parts, problems } = reading;
   for (const property of special.columns.keys()) {
     if (!entry.properties.has(property)) {
@@ -94,7 +112,8 @@ const checkResource = (reading: ResourceReading, isSql: boolean): void => {
     problems.push(`${path}: table and columns have no effect with driven adapter '${parts.driven}'`);
   }
   checkHooks(reading);
-  checkParameters(reading, isSql);
+  // A store finds and sorts by what it keeps, which a total is not.
+  checkParameters({ ...reading, entry: stored }, isSql);
   checkActions(reading);
   checkReceive(reading);
   // Parts of the application's own might drop the condition without a word.

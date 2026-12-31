@@ -1,0 +1,27 @@
+# Properties that no item stores: the sum or the count of other items, asked at each read.
+openapi: openapi.yaml
+rules: rules.yaml
+context: { unpaid: open }
+resources:
+  /customers:
+    totals:
+      open: { sum: amount, of: /invoices, where: { customer: stored.id, status: context.unpaid } }
+      invoices: { count: /invoices, where: { customer: stored.id } }
+      recent: { count: /invoices, where: { customer: stored.id, date: { atLeast: stored.since } } }
+    state: status
+    actions: { review: { from: [new, reviewed], to: reviewed, set: { since: since } } }
+  /invoices:
+    references: { customer: /customers }
+    state: status
+    actions: { pay: { from: open, to: paid } }
+  /projects:
+    totals:
+      hours: { sum: hours, of: /hours, where: { project: stored.id } }
+      namesakes: { count: /projects, where: { name: stored.name } }
+    hooks: { usecase.beforeCreate: priced, usecase.beforeUpdate: priced }
+    ruleBindings:
+      priced:
+        rule: priced
+        inputs: { rate: proposed.rate }
+        store: { cost: cost }
+  /hours: {}

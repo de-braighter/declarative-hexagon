@@ -1,7 +1,7 @@
 import type { Entry } from "./contract-entry.ts";
 import type { ApplicationFiles } from "./files.ts";
 import type { Json, JsonObject } from "./json.ts";
-import type { Action, Parts, RuleBinding } from "./resource.ts";
+import type { Action, Parts, RuleBinding, Total } from "./resource.ts";
 import { Refused } from "./weave-file.ts";
 
 /** The files of the rules beside a weave file, as absolute paths. */
@@ -31,6 +31,9 @@ export interface Others {
   readonly path: string;
 }
 
+/** What reading a total found: what it asks at each read, or why it does not fit. */
+export type FoundTotal = { readonly total: Total } | { readonly problem: string };
+
 /** The rules of one weave file, compiled. */
 export interface Rules {
   bind(
@@ -42,6 +45,17 @@ export interface Rules {
     actions: ReadonlyMap<string, Action>,
     others: Others,
   ): Bound;
+  /**
+   * Reads what a total asks, which has the form of an input of a rule.
+   * @param type the type of the property in the contract, a whole or any number
+   */
+  total(
+    entry: Entry,
+    specification: Json,
+    type: string,
+    actions: ReadonlyMap<string, Action>,
+    others: Others,
+  ): FoundTotal;
 }
 
 /**
@@ -64,5 +78,6 @@ export const compileNoRules: CompileRules = (files) => {
         ? NO_BINDINGS
         : { problem: `rule binding '${name}' needs the package of the rules` };
     },
+    total: () => ({ problem: "it needs the package of the rules" }),
   };
 };

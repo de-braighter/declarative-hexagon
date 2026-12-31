@@ -2527,6 +2527,181 @@
         "weave": "conformance/declarations/fixtures/asking/checks-silent/weave.yaml"
       },
       "answer": "answers/asking-checks-silent.json"
+    },
+    {
+      "name": "totals: sum: the sum of the items that name this one",
+      "input": {
+        "weave": "conformance/declarations/fixtures/totals/sum/weave.yaml"
+      },
+      "answer": "answers/totals-sum.json"
+    },
+    {
+      "name": "totals: count: conditions in the order of their properties, on what is stored and what is fixed",
+      "input": {
+        "weave": "conformance/declarations/fixtures/totals/count/weave.yaml"
+      },
+      "answer": "answers/totals-count.json"
+    },
+    {
+      "name": "totals: both: two totals, one of every item, and one of a whole number for any number",
+      "input": {
+        "weave": "conformance/declarations/fixtures/totals/both/weave.yaml"
+      },
+      "answer": "answers/totals-both.json"
+    },
+    {
+      "name": "totals: missing: a property that the contract lacks",
+      "input": {
+        "weave": "conformance/declarations/fixtures/totals/missing/weave.yaml"
+      },
+      "answer": "answers/totals-missing.json"
+    },
+    {
+      "name": "totals: writable: a property that a caller can write",
+      "input": {
+        "weave": "conformance/declarations/fixtures/totals/writable/weave.yaml"
+      },
+      "answer": "answers/totals-writable.json"
+    },
+    {
+      "name": "totals: text: a property that is no number",
+      "input": {
+        "weave": "conformance/declarations/fixtures/totals/text/weave.yaml"
+      },
+      "answer": "answers/totals-text.json"
+    },
+    {
+      "name": "totals: whole: a sum of decimals for a whole number",
+      "input": {
+        "weave": "conformance/declarations/fixtures/totals/whole/weave.yaml"
+      },
+      "answer": "answers/totals-whole.json"
+    },
+    {
+      "name": "totals: column: a column for what is not stored",
+      "input": {
+        "weave": "conformance/declarations/fixtures/totals/column/weave.yaml"
+      },
+      "answer": "answers/totals-column.json"
+    },
+    {
+      "name": "totals: set: an action that would write it",
+      "input": {
+        "weave": "conformance/declarations/fixtures/totals/set/weave.yaml"
+      },
+      "answer": "answers/totals-set.json"
+    },
+    {
+      "name": "totals: own: a store of the application",
+      "input": {
+        "weave": "conformance/declarations/fixtures/totals/own/weave.yaml"
+      },
+      "answer": "answers/totals-own.json"
+    },
+    {
+      "name": "totals: own-asked: items outside the tables",
+      "input": {
+        "weave": "conformance/declarations/fixtures/totals/own-asked/weave.yaml"
+      },
+      "answer": "answers/totals-own-asked.json"
+    },
+    {
+      "name": "totals: nowhere: a path that the contract lacks",
+      "input": {
+        "weave": "conformance/declarations/fixtures/totals/nowhere/weave.yaml"
+      },
+      "answer": "answers/totals-nowhere.json"
+    },
+    {
+      "name": "totals: proposed: a value of a proposal, which a read has none of",
+      "input": {
+        "weave": "conformance/declarations/fixtures/totals/proposed/weave.yaml"
+      },
+      "answer": "answers/totals-proposed.json"
+    },
+    {
+      "name": "totals: optional: a condition with a value that may be missing",
+      "input": {
+        "weave": "conformance/declarations/fixtures/totals/optional/weave.yaml"
+      },
+      "answer": "answers/totals-optional.json"
+    },
+    {
+      "name": "totals: secret: a condition with a value that nobody may read",
+      "input": {
+        "weave": "conformance/declarations/fixtures/totals/secret/weave.yaml"
+      },
+      "answer": "answers/totals-secret.json"
+    },
+    {
+      "name": "totals: type: a condition with a value of another type",
+      "input": {
+        "weave": "conformance/declarations/fixtures/totals/type/weave.yaml"
+      },
+      "answer": "answers/totals-type.json"
+    },
+    {
+      "name": "totals: total: a condition with another total",
+      "input": {
+        "weave": "conformance/declarations/fixtures/totals/total/weave.yaml"
+      },
+      "answer": "answers/totals-total.json"
+    },
+    {
+      "name": "totals: of-total: the sum of a total",
+      "input": {
+        "weave": "conformance/declarations/fixtures/totals/of-total/weave.yaml"
+      },
+      "answer": "answers/totals-of-total.json"
+    },
+    {
+      "name": "totals: several: every total that does not fit, in the order of the file",
+      "input": {
+        "weave": "conformance/declarations/fixtures/totals/several/weave.yaml"
+      },
+      "answer": "answers/totals-several.json"
+    },
+    {
+      "name": "totals: form: a form that is no total",
+      "input": {
+        "weave": "conformance/declarations/fixtures/totals/form/weave.yaml"
+      },
+      "answer": "answers/totals-form.json"
+    },
+    {
+      "name": "totals: sort: a list in the order of a total",
+      "input": {
+        "weave": "conformance/declarations/fixtures/totals/sort/weave.yaml"
+      },
+      "answer": "answers/totals-sort.json"
+    },
+    {
+      "name": "totals: search: a search for a total",
+      "input": {
+        "weave": "conformance/declarations/fixtures/totals/search/weave.yaml"
+      },
+      "answer": "answers/totals-search.json"
+    },
+    {
+      "name": "totals: rule-referenced: a rule that reads the total of another item",
+      "input": {
+        "weave": "conformance/declarations/fixtures/totals/rule-referenced/weave.yaml"
+      },
+      "answer": "answers/totals-rule-referenced.json"
+    },
+    {
+      "name": "totals: rule-sum: a rule that adds up totals",
+      "input": {
+        "weave": "conformance/declarations/fixtures/totals/rule-sum/weave.yaml"
+      },
+      "answer": "answers/totals-rule-sum.json"
+    },
+    {
+      "name": "totals: rule-stored: a rule that reads the total of its own item",
+      "input": {
+        "weave": "conformance/declarations/fixtures/totals/rule-stored/weave.yaml"
+      },
+      "answer": "answers/totals-rule-stored.json"
     }
   ]
 }

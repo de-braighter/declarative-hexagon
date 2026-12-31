@@ -124,6 +124,18 @@ final class Rules {
     return Map.copyOf(result);
   }
 
+  /** Reads what a total of an item asks at each read. */
+  RuleQuestion total(Contract.Entry entry, JsonNode specification, Kind kind, Map<String, Resource.Transition> transitions,
+      RuleQuestion.Others others) {
+    RuleQuestion total = RuleQuestion.of(others, specification, Type.scalar(kind), "stored", (source, type) -> {
+      require(source.matches("(?s)(stored|context)\\..*"), "source '" + source + "': a total reads the stored item and the context only");
+      return source(entry, source, type, List.of(), transitions);
+    });
+    // The schema of the weave file allows nothing else.
+    require(total != null, "expected a sum or a count");
+    return total;
+  }
+
   /** The actions that the rule stands before. One that stands before an action stands before nothing else. */
   private static List<Operation<?, ?>> actions(String name, Map<String, String> hooks) {
     List<Operation<?, ?>> actions = new ArrayList<>();
