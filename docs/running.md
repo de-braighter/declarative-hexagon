@@ -75,6 +75,8 @@ Only variables of the environment. The command takes no argument but the folder.
 | `STOP_SECONDS` | How long calls and messages under way may take when it stops | 20 |
 | `LOG_FORMAT` | `text`, or `json` for one object in each line | `text`; `json` in the image |
 | `LOG_CALLS` | `on` to write [every call and every message](#every-call-and-every-message) too. Node.js only | `off` |
+| `AUDIT` | `on` to keep [who changed what](#who-changed-what) in the database. Node.js only | `off` |
+| `RECORD_CALLS` | `on` to keep [the last calls with their contents](#calls-to-play-again) in the database, for a test. Node.js only | `off` |
 
 - `PUBLIC_ADDRESS` takes the place of `SIGN_IN_ADDRESS`, which keeps working. The application answers to this name only, as it does today with a sign-in, so that no other web site can pass for it.
 - `DATABASE_URL=memory` says that the data may be lost, also with `LISTEN=all`.
@@ -134,6 +136,36 @@ With `LOG_CALLS=on`, the log also holds what the application does. In JSON such 
 - **The files of a page** below `/ui` are left out, unless one is refused, and so is the health.
 
 A program that embeds the application hears the same by the option `hears` of `hexagonOf`.
+
+### What it keeps for those who run it
+
+Both of these lie in the database of the application, and nothing of them stands in the log. An application without a database keeps neither, and says so at its start. Each part has its tables in its own schema. Whoever runs the application may read the rows and take them out.
+
+#### Who changed what
+
+With `AUDIT=on`, each change of an item leaves an entry in `__hexagon_audit`. It is stored in the transaction of the change, so there is neither a change without its entry nor an entry without its change. The column `entry` is JSON:
+
+| Member | Meaning |
+| :--- | :--- |
+| `id`, `at` | The id of the entry, and when it happened, in UTC |
+| `kind` | `create`, `update` or `delete`. An action, such as `approve`, is an update |
+| `part`, `resource`, `itemId` | Which item. `part` is empty for the application itself, and `resource` is the path inside of the part |
+| `properties` | The names of what holds something else now, without any value |
+| `person` | The `id` and the `name` of whoever is signed in. It is missing where nobody is, and where a message caused the change |
+| `callId`, `operation` | The call as the log names it, and what was called, such as `POST /loans/{id}/approve`, or the receiver of a message, such as `/pickups create` |
+
+- **It grows without end**, so whoever turns it on has to take the entries out. The application itself could change them. An audit that nobody can change needs a copy elsewhere.
+- **Two changes of one item at the same moment** may each name a property of the other.
+- **Reading leaves no entry.**
+- **A store that a module brings** has no part in the transaction. Its entry follows the change.
+
+A program that embeds the application takes the entries by the option `audit` of `hexagonOf`.
+
+#### Calls to play again
+
+With `RECORD_CALLS=on`, `__hexagon_recordings` keeps the last 200 calls that went well and the last 200 that did not, whole: what was sent, the person with their roles, the items as the call found them, and the answer. So somebody can play a call again elsewhere and look for its mistake.
+
+**It holds everything that people type, so it is for a test with invented data.** Only values that the contract calls `writeOnly`, or `format: password`, are replaced by `hidden`. A call that takes more than 256 KiB leaves only its operation and its status, with `isCut`. The recording is written after the answer, so one may be missing after a crash.
 
 ## Several instances
 

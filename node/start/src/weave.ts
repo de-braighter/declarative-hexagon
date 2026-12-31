@@ -19,6 +19,7 @@ import { offersOf, type PlacesByOffer } from "./offers.ts";
 import { keepsItems } from "./own-stores.ts";
 import { type BuildInputs, servedPlaceOf } from "./served-place.ts";
 import { type Stores, storesOf } from "./stores.ts";
+import { type Watched, type Watching, watchedOf } from "./watching.ts";
 
 /** What this build serves over HTTP of a weave file: its resources by path, its parts by place, and what ends it. */
 export interface ServedApplication extends ServedPlace {
@@ -54,20 +55,21 @@ export const servedApplicationOf = async (
   drawn: Drawn = ownPage(),
   doors: readonly Door[] = [],
   offers: PlacesByOffer = offersOf(broker, signIn),
-  witnessOf?: BuildInputs["witnessOf"],
+  watching: Watching = {},
 ): Promise<ServedApplication> => {
   const { application, description } = readApplicationOf(weaveFile);
   const doorPaths = doors.flatMap((door) => [...door.paths]);
   const pageFiles = checkApplication(application, code, signIn?.paths, drawn, doorPaths, offers);
   const stores = await storesOf(weaveFile.path, application, database, says, code);
+  const watched = await watchedOrClosed(application, stores, watching, says);
   const posts = postsOf(stores, says);
   const inputs: BuildInputs = {
     broker,
     insideBroker: processBrokerOf(lostTo(says)),
-    storeOf: stores.storeOf,
+    storeOf: watched.storeOf,
     postOf: posts.postOf,
     code,
-    witnessOf,
+    witnessOf: watching.witnessOf,
   };
   const served = servedOf(application, inputs, stores);
   deprecationsOf(application).forEach(says);
@@ -75,13 +77,14 @@ export const servedApplicationOf = async (
   const close = async (): Promise<void> => {
     await stopReceiving();
     await posts.stop();
+    await watched.stop();
     await stores.close();
   };
   await startOrClose(broker, close);
   const filesByPath = new Map([...pageFiles].map(servedFileOf));
   return {
     ...served,
-    gate: gateOf(served, description?.hidden),
+    gate: watched.gateOf(gateOf(served, description?.hidden)),
     filesByPath,
     doors,
     isComposed: application.parts.size > 0,
@@ -90,6 +93,20 @@ export const servedApplicationOf = async (
     stopReceiving,
     close,
   };
+};
+
+const watchedOrClosed = async (
+  application: ReadApplication,
+  stores: Stores,
+  watching: Watching,
+  says: (line: string) => void,
+): Promise<Watched> => {
+  try {
+    return await watchedOf(application, stores, watching, says);
+  } catch (error) {
+    await stores.close();
+    throw error;
+  }
 };
 
 /** What sends the kept messages of every part, and what ends that. */

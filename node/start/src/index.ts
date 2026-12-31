@@ -1,5 +1,8 @@
 export type { JsonObject } from "@de-braighter/hexagon-core";
 export {
+  type Audit,
+  type AuditEntry,
+  ChangeKind,
   changedProblemOf,
   conflictProblemOf,
   invalidProblemOf,
@@ -33,3 +36,4 @@ export {
   type ScenarioOptions,
   type ScenarioResult,
 } from "./scenarios/played-scenarios.ts";
+export { BESIDE_THE_ITEMS } from "./watching.ts";
