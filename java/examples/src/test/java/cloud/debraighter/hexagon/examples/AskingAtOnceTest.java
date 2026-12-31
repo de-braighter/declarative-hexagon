@@ -11,7 +11,7 @@ import java.util.List;
 import java.util.concurrent.CompletableFuture;
 
 /** Several persons book one room for the same time at once. The rule counts the bookings, so one of them gets it. */
-class AskingAtOnceTest extends AtOnceTest {
+class AskingAtOnceTest extends WritingAtOnce {
   private static final int ROUNDS = 40;
   private static final int BOOKING_CALLS = 4;
   private static final ObjectMapper JSON = new ObjectMapper();

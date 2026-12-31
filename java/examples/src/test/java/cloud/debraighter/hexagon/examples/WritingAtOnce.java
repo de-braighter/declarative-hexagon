@@ -16,12 +16,12 @@ import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.condition.EnabledIfEnvironmentVariable;
 
 /** Several calls at the same time to one application, in both builds and in each store. */
-abstract class AtOnceTest {
+abstract class WritingAtOnce {
   private static final HttpClient CLIENT = HttpClient.newHttpClient();
   private final Path weave;
 
   /** @param fixture the folder of a fixture of the shared cases */
-  AtOnceTest(String fixture) {
+  WritingAtOnce(String fixture) {
     this.weave = Path.of("../../conformance/http/fixtures/" + fixture + "/weave.yaml");
   }
 

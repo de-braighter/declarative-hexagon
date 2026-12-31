@@ -14,7 +14,7 @@ import java.util.concurrent.CompletableFuture;
  * An item is deleted while others begin to name it. Whoever comes first, no item may
  * name one that is gone.
  */
-class ReferencesAtOnceTest extends AtOnceTest {
+class ReferencesAtOnceTest extends WritingAtOnce {
   private static final int ROUNDS = 40;
   private static final int NAMING_CALLS = 3;
   private static final ObjectMapper JSON = new ObjectMapper();
