@@ -159,6 +159,9 @@ Each binding supplies exactly the declared argument names. The supported points 
 | `stored.<property>` | A required readable field from the existing row identified by the request. Only a rule before an update or an action, with CRUD and SQL delegates, may use this source. |
 | `input.<property>` | A required input of an action whose request body is required. Only a rule before this action may use it. |
 | `context.<name>` | A fixed scalar fact declared in the top-level `context` map in Weave. |
+| `referenced.<reference>.<property>` | A required readable field of the item that a [reference](store.md#references-between-resources) names. See [asking other items](#a-rule-that-asks-other-items). |
+| `{count: /path, where: {…}}` | How many items of a resource fit. |
+| `{sum: property, of: /path, where: {…}}` | What a number of the items that fit adds up to, 0 if none fits. |
 | `{jsonLogic: document.json, inputs: {code: proposed.code}}` | A named rule input computed by an explicit JsonLogic provider over checked scalar sources. |
 
 Each field must be non-null and supply values within the rule's declared input contract, including any enumeration and value bounds.
@@ -220,6 +223,44 @@ Where an action sets a property that a rule reads as `stored`, the start judges 
 An action proposes no item, so `proposed` does not exist there, and the rule only decides: `store` is refused. What the action keeps stands under its `set`.
 A binding stands either before actions or before a creation and an update, because their inputs differ. Two bindings may name the same rule.
 A handwritten hook at `usecase.before<Action>` runs earlier, before the item is loaded.
+
+### A rule that asks other items
+
+A room is booked by one person at a time, and nobody can withdraw more than there is. Such a rule needs to know what else is stored.
+
+```yaml
+/bookings:
+  driven: sql
+  references: { room: /rooms }
+  hooks: { usecase.beforeCreate: fits, usecase.beforeUpdate: fits }
+  ruleBindings:
+    fits:
+      rule: fits
+      inputs:
+        seats: referenced.room.seats
+        persons: proposed.persons
+        others:
+          count: /bookings
+          where: { room: proposed.room, from: { below: proposed.to }, to: { above: proposed.from } }
+      refusal: { message: The room is too small or taken }
+```
+
+```yaml
+fits:
+  inputs: { seats: integer, persons: integer, others: integer }
+  returns: boolean
+  result: persons <= seats and others == 0
+```
+
+- **Conditions:** Each stands at a property of the asked items and names a source: `proposed`, `stored`, `input` or `context`. A source alone means equal; `is`, `below`, `above`, `atMost` and `atLeast` compare, several at once if needed. All conditions have to hold. Texts compare by the codes of their letters, so dates and times of one form stand in their order. An item without the property does not fit.
+- **The item itself:** A rule that asks its own resource never counts the item of the call. An update is judged as if the item were not there yet.
+- **References:** `referenced` follows the reference of the proposal, and before an action the one of the stored item. If it names nothing, the answer is 422, as for any [reference](store.md#references-between-resources).
+- **At the same time:** Writes to these resources wait for one another. If an answer is no longer the same when the item is written, nothing is stored and the caller hears 409. So of two persons who book the same hour at once, one gets it.
+- **Examples:** `checks` give what the other items answer under `others`, by the name of the input, such as `others: { seats: 4, others: 0 }`.
+
+The rule is asked when its own item is written, and not when another one changes: a room that shrinks later keeps its bookings.
+All resources stand in the same file and use the driven adapter `sql`, and the one with the rule uses the default use cases. Otherwise the application does not start. A sum or a count reads all items that fit at each write, so an index on the columns of the conditions helps a large table.
+The readable Spring code refuses such rules; the slim application knows them.
 
 ### What a person hears
 

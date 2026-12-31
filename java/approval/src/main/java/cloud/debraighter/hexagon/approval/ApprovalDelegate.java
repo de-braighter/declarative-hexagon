@@ -6,11 +6,13 @@ import cloud.debraighter.hexagon.Hook;
 import cloud.debraighter.hexagon.Operation;
 import cloud.debraighter.hexagon.Part;
 import cloud.debraighter.hexagon.Problem;
+import cloud.debraighter.hexagon.Question;
 import cloud.debraighter.hexagon.Resource;
 import cloud.debraighter.hexagon.RulesOnActions;
 import cloud.debraighter.hexagon.StoredSnapshot;
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.node.ObjectNode;
+import java.util.List;
 
 /** The use cases for every action, such as approve: load the item, check its state, change it, take over the input, save. */
 public class ApprovalDelegate extends Part implements RulesOnActions {
@@ -47,7 +49,8 @@ public class ApprovalDelegate extends Part implements RulesOnActions {
     }
     ObjectNode found = item.objectNode();
     resource.properties().keySet().forEach(name -> found.set(name, item.get(name))); // null if there is none
-    resource.judge(call.operation(), found, call.arguments());
+    List<Question.Answered> asked = resource.judge(call.operation(), found, call.arguments(),
+        driven instanceof Question.Answers answers ? answers : null);
     item.put(resource.state(), transition.to());
     // What is not given is empty afterwards. An older value would look as if it belonged to this action.
     transition.set().forEach((property, input) -> {
@@ -55,7 +58,7 @@ public class ApprovalDelegate extends Part implements RulesOnActions {
       if (value == null || value.isNull()) item.remove(property); else item.set(property, value);
     });
     Call<ObjectNode, ObjectNode> update = Call.of(Operation.UPDATE, item).unchanged(found).expected(call.expected())
-        .person(call.person());
+        .person(call.person()).asked(asked);
     if (managed) {
       update.stored(snapshot);
       update.prepareManagedOutputs(resource.managedOutputs());

@@ -16,7 +16,9 @@ import type { VersionedRules } from "../versioned-rules.ts";
 import { isBooleanAt } from "./json-values.ts";
 import { outputPropertyOf } from "./output-properties.ts";
 import { type RuleOutput, selectedTypeOf } from "./outputs.ts";
-import { type Source, sortedOf, sourceOf } from "./sources.ts";
+import type { Source } from "./source.ts";
+import { sortedOf } from "./source-reads.ts";
+import { type Surroundings, sourceOf } from "./sources.ts";
 import type { Specification } from "./specification.ts";
 
 /** The rules of one weave file, compiled, and what their bindings read: the context and the archive. */
@@ -133,9 +135,8 @@ function checkRefusal(entry: Entry, refusal: Refusal | undefined, actions: reado
 /** One binding, checked as Java's Rules.bind checks it before the examples run. */
 export function boundRuleOf(
   rules: CompiledRules,
-  entry: Entry,
+  { entry, state, others }: Pick<Surroundings, "entry" | "others"> & { readonly state: string | undefined },
   specification: Specification,
-  state: string | undefined,
   actions: readonly Operation[],
   transitions: ReadonlyMap<string, Action>,
 ): BoundRule {
@@ -150,7 +151,7 @@ export function boundRuleOf(
   const isExact =
     expected.length === specification.inputs.size && expected.every((name) => specification.inputs.has(name));
   require(isExact, `expected inputs [${[...expected].sort().join(", ")}]`);
-  const around = { entry, context: rules.context, weave: rules.weave, actions, transitions };
+  const around = { entry, context: rules.context, weave: rules.weave, actions, transitions, others };
   const sources = new Map<string, Source>();
   for (const [argument, source] of specification.inputs) {
     sources.set(

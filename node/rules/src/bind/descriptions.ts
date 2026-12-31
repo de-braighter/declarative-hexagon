@@ -1,8 +1,12 @@
 import type { BoundRule } from "./binding-of.ts";
-import { type Source, SourceKind, sortedOf } from "./sources.ts";
+import { type Source, SourceKind } from "./source.ts";
+import { sortedOf } from "./source-reads.ts";
 
 /** A source as Java's RuleBinding.Source.description writes it, which the archive records with each decision. */
 export function descriptionOf(source: Source): string {
+  if (source.asked !== undefined) {
+    return source.asked.description;
+  }
   if (source.kind !== SourceKind.jsonLogic) {
     return `${source.kind}.${source.property}`;
   }

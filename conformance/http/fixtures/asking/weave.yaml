@@ -1,0 +1,62 @@
+# Rules that ask other items: a property of the item that a reference names, how many items there are, and their sum.
+openapi: openapi.yaml
+rules: rules.yaml
+context: { large: 100 }
+resources:
+  /rooms: {}
+  /bookings:
+    references: { room: /rooms }
+    columns: { from: starts_at, to: ends_at }
+    hooks: { usecase.beforeCreate: fits, usecase.beforeUpdate: fits }
+    ruleBindings:
+      fits:
+        rule: fits
+        inputs:
+          seats: referenced.room.seats
+          open: referenced.room.open
+          persons: proposed.persons
+          others:
+            count: /bookings
+            where: { room: proposed.room, from: { below: proposed.to }, to: { above: proposed.from } }
+        refusal: { message: "The room is closed, too small or taken" }
+        checks:
+          - proposed: { room: r, from: "08", to: "09", persons: 2 }
+            others: { seats: 2, open: true, others: 0 }
+            allowed: true
+          - proposed: { room: r, from: "08", to: "09", persons: 2 }
+            others: { seats: 2, open: true, others: 1 }
+            allowed: false
+  /materials: {}
+  /receipts:
+    references: { material: /materials }
+    hooks: { usecase.beforeCreate: fewLarge }
+    ruleBindings:
+      fewLarge:
+        rule: fewLarge
+        inputs:
+          large: { count: /receipts, where: { kilos: { atLeast: context.large, atMost: proposed.kilos } } }
+  /withdrawals:
+    references: { material: /materials }
+    state: status
+    actions: { pick: { from: planned, to: picked } }
+    hooks:
+      usecase.beforeCreate: inStock
+      usecase.beforeUpdate: inStock
+      usecase.beforePick: pickable
+    ruleBindings:
+      inStock:
+        rule: inStock
+        inputs:
+          kilos: proposed.kilos
+          price: referenced.material.price
+          received: { sum: kilos, of: /receipts, where: { material: proposed.material } }
+          withdrawn: { sum: kilos, of: /withdrawals, where: { material: proposed.material } }
+        allow: allowed
+        store: { amount: amount }
+      pickable:
+        rule: pickable
+        inputs:
+          kilos: stored.kilos
+          received: { sum: kilos, of: /receipts, where: { material: stored.material } }
+          price: referenced.material.price
+        refusal: { message: Nothing to pick }

@@ -31,6 +31,9 @@ export const columnTypeOf = (type: string): string => {
   return column;
 };
 
+/** A text column in the order of the codes of its letters. */
+export const byCodeOf = (column: string): string => `${column}${BY_CODE}`;
+
 /** Items without a value come first upwards and last downwards. */
 export const sortedOf = (column: string, type: string, isDescending: boolean): string =>
   `${column}${type === SchemaType.string ? BY_CODE : ""}${isDescending ? " desc nulls last" : " nulls first"}`;

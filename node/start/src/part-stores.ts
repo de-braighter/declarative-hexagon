@@ -1,4 +1,4 @@
-import { itemReferencesOf, type ReadApplication, type Resource } from "@de-braighter/hexagon-core";
+import type { ReadApplication, Resource } from "@de-braighter/hexagon-core";
 import { memoryStoresOf, type Store } from "@de-braighter/hexagon-flow";
 import { type OwnTables, sqlStoresOf } from "@de-braighter/hexagon-sql";
 
@@ -16,13 +16,10 @@ export const partStoresOf = (
   const storesByPart = new Map<string, StoreOf>();
   for (const { name, declarations } of filesOf(application)) {
     const { resources } = declarations;
-    const references = itemReferencesOf(resources);
     const tables = tablesByPart.get(name);
     storesByPart.set(
       name,
-      tables === undefined
-        ? memoryStoresOf(references)
-        : sqlStoresOf(resources, references, tables.connections),
+      tables === undefined ? memoryStoresOf(resources) : sqlStoresOf(resources, tables.connections),
     );
   }
   return (part, resource) => {

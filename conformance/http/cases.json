@@ -8602,6 +8602,242 @@
           "path": "/persons"
         }
       ]
+    },
+    {
+      "name": "asking-count",
+      "weave": "conformance/http/fixtures/asking/weave.yaml",
+      "requests": [
+        {
+          "method": "POST",
+          "path": "/rooms",
+          "body": "{\"seats\":4,\"open\":true}"
+        },
+        {
+          "method": "POST",
+          "path": "/rooms",
+          "body": "{\"seats\":2,\"open\":false}"
+        },
+        {
+          "method": "POST",
+          "path": "/bookings",
+          "body": "{\"room\":\"{1}\",\"from\":\"08:00\",\"to\":\"10:00\",\"persons\":4}"
+        },
+        {
+          "method": "POST",
+          "path": "/bookings",
+          "body": "{\"room\":\"{1}\",\"from\":\"09:00\",\"to\":\"11:00\",\"persons\":1}"
+        },
+        {
+          "method": "POST",
+          "path": "/bookings",
+          "body": "{\"room\":\"{1}\",\"from\":\"10:00\",\"to\":\"11:00\",\"persons\":1}"
+        },
+        {
+          "method": "POST",
+          "path": "/bookings",
+          "body": "{\"room\":\"{1}\",\"from\":\"11:00\",\"to\":\"12:00\",\"persons\":5}"
+        },
+        {
+          "method": "POST",
+          "path": "/bookings",
+          "body": "{\"room\":\"{2}\",\"from\":\"11:00\",\"to\":\"12:00\",\"persons\":1}"
+        },
+        {
+          "method": "POST",
+          "path": "/bookings",
+          "body": "{\"room\":\"nobody\",\"from\":\"11:00\",\"to\":\"12:00\",\"persons\":1}"
+        },
+        {
+          "method": "PUT",
+          "path": "/bookings/{3}",
+          "body": "{\"room\":\"{1}\",\"from\":\"08:30\",\"to\":\"10:00\",\"persons\":3}"
+        },
+        {
+          "method": "PUT",
+          "path": "/bookings/{3}",
+          "body": "{\"room\":\"{1}\",\"from\":\"08:30\",\"to\":\"10:01\",\"persons\":3}"
+        },
+        {
+          "method": "DELETE",
+          "path": "/bookings/{4}"
+        },
+        {
+          "method": "PUT",
+          "path": "/bookings/{3}",
+          "body": "{\"room\":\"{1}\",\"from\":\"08:30\",\"to\":\"10:01\",\"persons\":3}"
+        },
+        {
+          "method": "DELETE",
+          "path": "/rooms/{1}"
+        },
+        {
+          "method": "PUT",
+          "path": "/bookings/none",
+          "body": "{\"room\":\"{1}\",\"from\":\"18:30\",\"to\":\"20:01\",\"persons\":3}"
+        },
+        {
+          "method": "GET",
+          "path": "/bookings"
+        }
+      ]
+    },
+    {
+      "name": "asking-sum",
+      "weave": "conformance/http/fixtures/asking/weave.yaml",
+      "requests": [
+        {
+          "method": "POST",
+          "path": "/materials",
+          "body": "{\"price\":0.10}"
+        },
+        {
+          "method": "POST",
+          "path": "/withdrawals",
+          "body": "{\"material\":\"{1}\",\"kilos\":1}"
+        },
+        {
+          "method": "POST",
+          "path": "/withdrawals",
+          "body": "{\"material\":\"{1}\",\"kilos\":0}"
+        },
+        {
+          "method": "POST",
+          "path": "/receipts",
+          "body": "{\"material\":\"{1}\",\"kilos\":0.1}"
+        },
+        {
+          "method": "POST",
+          "path": "/receipts",
+          "body": "{\"material\":\"{1}\",\"kilos\":0.20}"
+        },
+        {
+          "method": "POST",
+          "path": "/withdrawals",
+          "body": "{\"material\":\"{1}\",\"kilos\":0.3}"
+        },
+        {
+          "method": "POST",
+          "path": "/withdrawals",
+          "body": "{\"material\":\"{1}\",\"kilos\":0.01}"
+        },
+        {
+          "method": "PUT",
+          "path": "/withdrawals/{5}",
+          "body": "{\"material\":\"{1}\",\"kilos\":0.29}"
+        },
+        {
+          "method": "PUT",
+          "path": "/withdrawals/{5}",
+          "body": "{\"material\":\"{1}\",\"kilos\":0.31}"
+        },
+        {
+          "method": "POST",
+          "path": "/withdrawals",
+          "body": "{\"material\":\"{1}\",\"kilos\":0.01}"
+        },
+        {
+          "method": "POST",
+          "path": "/withdrawals",
+          "body": "{\"material\":\"none\",\"kilos\":0}"
+        },
+        {
+          "method": "GET",
+          "path": "/withdrawals/{5}"
+        }
+      ]
+    },
+    {
+      "name": "asking-action",
+      "weave": "conformance/http/fixtures/asking/weave.yaml",
+      "requests": [
+        {
+          "method": "POST",
+          "path": "/materials",
+          "body": "{\"price\":0}"
+        },
+        {
+          "method": "POST",
+          "path": "/receipts",
+          "body": "{\"material\":\"{1}\",\"kilos\":5}"
+        },
+        {
+          "method": "POST",
+          "path": "/withdrawals",
+          "body": "{\"material\":\"{1}\",\"kilos\":4}"
+        },
+        {
+          "method": "POST",
+          "path": "/withdrawals/{3}/pick"
+        },
+        {
+          "method": "PUT",
+          "path": "/materials/{1}",
+          "body": "{\"price\":2.5}"
+        },
+        {
+          "method": "PUT",
+          "path": "/receipts/{2}",
+          "body": "{\"material\":\"{1}\",\"kilos\":3.5}"
+        },
+        {
+          "method": "POST",
+          "path": "/withdrawals/{3}/pick"
+        },
+        {
+          "method": "PUT",
+          "path": "/receipts/{2}",
+          "body": "{\"material\":\"{1}\",\"kilos\":4}"
+        },
+        {
+          "method": "POST",
+          "path": "/withdrawals/{3}/pick"
+        },
+        {
+          "method": "POST",
+          "path": "/withdrawals/{3}/pick"
+        }
+      ]
+    },
+    {
+      "name": "asking-context",
+      "weave": "conformance/http/fixtures/asking/weave.yaml",
+      "requests": [
+        {
+          "method": "POST",
+          "path": "/materials",
+          "body": "{\"price\":1}"
+        },
+        {
+          "method": "POST",
+          "path": "/receipts",
+          "body": "{\"material\":\"{1}\",\"kilos\":100}"
+        },
+        {
+          "method": "POST",
+          "path": "/receipts",
+          "body": "{\"material\":\"{1}\",\"kilos\":99}"
+        },
+        {
+          "method": "POST",
+          "path": "/receipts",
+          "body": "{\"material\":\"{1}\",\"kilos\":300}"
+        },
+        {
+          "method": "POST",
+          "path": "/receipts",
+          "body": "{\"material\":\"{1}\",\"kilos\":200}"
+        },
+        {
+          "method": "POST",
+          "path": "/receipts",
+          "body": "{\"material\":\"{1}\",\"kilos\":300}"
+        },
+        {
+          "method": "POST",
+          "path": "/receipts",
+          "body": "{\"material\":\"{1}\",\"kilos\":99.5}"
+        }
+      ]
     }
   ]
 }

@@ -26,6 +26,8 @@ import java.util.Collections;
  * @param columns the column of every property
  * @param references the path of the resource that a property refers to by the id of an item, by property
  * @param related every reference between this resource and others of the same file, or itself, once all are read
+ * @param askable where the items are kept that rules ask about, by path: those that the rules of this resource ask, and its
+ *     own if other rules ask them. Its writes wait for others if there are any
  * @param state the property that holds the state of an item, or null
  * @param actions the transitions of the actions by name
  * @param receive the operation to call by channel
@@ -53,6 +55,7 @@ public record Resource(
     Map<String, String> columns,
     Map<String, String> references,
     List<ItemReference> related,
+    Map<String, ItemTable> askable,
     String state,
     Map<String, Transition> actions,
     Map<String, String> receive,
@@ -110,7 +113,7 @@ public record Resource(
       Map<Operation<?, ?>, String> send, Map<String, String> hookNames,
       Map<Hook.Point, Hook<?, ?>> hooks, QueryHook queryHook) {
     this(path, name, http, operations, schema, properties, parameters, countsTotal, Versioning.NONE, Map.of(), Map.of(), List.of(), delegates,
-        table, columns, Map.of(), List.of(), state, actions, receive, send, hookNames, Map.of(), hooks, queryHook);
+        table, columns, Map.of(), List.of(), Map.of(), state, actions, receive, send, hookNames, Map.of(), hooks, queryHook);
   }
 
   /** The type of a property. A nullable type like [string, "null"] counts as string. */
@@ -146,8 +149,22 @@ public record Resource(
    * the state allows the action, and writes only if the item is still the one that the rule has seen.
    */
   public void judge(Operation<?, ?> action, ObjectNode stored, ObjectNode input) {
+    judge(action, stored, input, null);
+  }
+
+  /**
+   * The same for a use case that lets the rule ask other items.
+   *
+   * @return what the rule was told, which belongs to the call that writes
+   */
+  public List<Question.Answered> judge(Operation<?, ?> action, ObjectNode stored, ObjectNode input, Question.Answers answers) {
     RuleBinding rule = rule(action);
-    if (rule != null) rule.judge(stored, input);
+    return rule == null ? List.of() : rule.judge(stored, input, answers);
+  }
+
+  /** Whether a rule of this resource asks other items. */
+  public boolean asksOthers() {
+    return ruleBindings.values().stream().anyMatch(binding -> !binding.asks().isEmpty());
   }
 
   /** What the contract does not restrict is open. */
@@ -185,17 +202,17 @@ public record Resource(
     Map<Operation<?, ?>, String> sends = new java.util.HashMap<>();
     send.forEach((operation, address) -> sends.put(operation, addresses.getOrDefault(address, address)));
     return new Resource(path, name, http, operations, schema, properties, parameters, countsTotal, versioning, access, words, documentTypes, delegates,
-        table, columns, references, related, state, actions, receives, sends, hookNames, ruleBindings, hooks, queryHook);
+        table, columns, references, related, askable, state, actions, receives, sends, hookNames, ruleBindings, hooks, queryHook);
   }
 
-  Resource relatedBy(List<ItemReference> related) {
+  Resource relatedBy(List<ItemReference> related, Map<String, ItemTable> askable) {
     return new Resource(path, name, http, operations, schema, properties, parameters, countsTotal, versioning, access, words, documentTypes, delegates,
-        table, columns, references, related, state, actions, receive, send, hookNames, ruleBindings, hooks, queryHook);
+        table, columns, references, related, askable, state, actions, receive, send, hookNames, ruleBindings, hooks, queryHook);
   }
 
   Resource woven(Map<Hook.Point, Hook<?, ?>> hooks, QueryHook queryHook) {
     return new Resource(path, name, http, operations, schema, properties, parameters, countsTotal, versioning, access, words, documentTypes, delegates,
-        table, columns, references, related, state, actions, receive, send, hookNames, ruleBindings, hooks, queryHook);
+        table, columns, references, related, askable, state, actions, receive, send, hookNames, ruleBindings, hooks, queryHook);
   }
 
   /** The weaver has checked that the types of the hook fit the operation. */

@@ -146,6 +146,7 @@ const ruleBindingsOf = (
     special.ruleBindings,
     special.state,
     actions,
+    { path: reading.path, references: special.references, entries: reading.keptEntries },
   );
   if ("problem" in bound) {
     reading.problems.push(`${reading.path}: ${bound.problem}`);

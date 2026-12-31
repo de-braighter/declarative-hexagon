@@ -1,17 +1,26 @@
-import { type ItemReference, type Resource, textAt } from "@de-braighter/hexagon-core";
+import { itemReferencesOf, type Resource, relatedPathsOf, textAt } from "@de-braighter/hexagon-core";
+import { answerIn } from "./memory-answers.ts";
 import { memoryStoreOf } from "./memory-store.ts";
 import { type Table, tableOf } from "./memory-table.ts";
 import { type Neighbours, relatedStoreOf } from "./related-store.ts";
 import type { Store } from "./store.ts";
 
 /** The stores of the resources of one file in memory, which know each other's items where the file relates them. */
-export const memoryStoresOf = (references: readonly ItemReference[]): ((resource: Resource) => Store) => {
+export const memoryStoresOf = (resources: ReadonlyMap<string, Resource>): ((resource: Resource) => Store) => {
+  const references = itemReferencesOf(resources);
+  const relatedPaths = relatedPathsOf(resources);
   const tablesByPath = new Map<string, Table>();
   const neighbours = neighboursIn(tablesByPath);
   return (resource) => {
     const table = tableOf(resource);
     tablesByPath.set(resource.path, table);
-    return relatedStoreOf(resource, memoryStoreOf(resource, table), references, neighbours);
+    return relatedStoreOf(
+      resource,
+      memoryStoreOf(resource, table),
+      references,
+      neighbours,
+      relatedPaths.has(resource.path),
+    );
   };
 };
 
@@ -24,6 +33,11 @@ const neighboursIn = (tablesByPath: ReadonlyMap<string, Table>): Neighbours => {
       last = mine.catch(() => undefined);
       return mine;
     },
+    ask: async (question) =>
+      answerIn(
+        [...(tablesByPath.get(question.of)?.rowsById.values() ?? [])].map(({ item }) => item),
+        question,
+      ),
     has: async (path, id) => tablesByPath.get(path)?.rowsById.has(id) === true,
     isNamed: async ({ from, property, to }, id) =>
       [...(tablesByPath.get(from)?.rowsById ?? [])].some(

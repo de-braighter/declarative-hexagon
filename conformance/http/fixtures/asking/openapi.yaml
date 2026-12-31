@@ -1,0 +1,96 @@
+openapi: 3.1.0
+info: { title: Asking, version: 1.0.0 }
+paths:
+  /rooms:
+    get: { responses: { "200": { description: OK, content: { application/json: { schema: { type: array, items: { $ref: "#/components/schemas/Room" } } } } } } }
+    post: { requestBody: { required: true, content: { application/json: { schema: { $ref: "#/components/schemas/Room" } } } }, responses: { "201": { description: Made, content: { application/json: { schema: { $ref: "#/components/schemas/Room" } } } } } }
+  /rooms/{id}:
+    parameters: [ { $ref: "#/components/parameters/id" } ]
+    get: { responses: { "200": { description: OK, content: { application/json: { schema: { $ref: "#/components/schemas/Room" } } } } } }
+    put: { requestBody: { required: true, content: { application/json: { schema: { $ref: "#/components/schemas/Room" } } } }, responses: { "200": { description: OK, content: { application/json: { schema: { $ref: "#/components/schemas/Room" } } } } } }
+    delete: { responses: { "204": { description: Gone } } }
+  /bookings:
+    get: { responses: { "200": { description: OK, content: { application/json: { schema: { type: array, items: { $ref: "#/components/schemas/Booking" } } } } } } }
+    post: { requestBody: { required: true, content: { application/json: { schema: { $ref: "#/components/schemas/Booking" } } } }, responses: { "201": { description: Made, content: { application/json: { schema: { $ref: "#/components/schemas/Booking" } } } } } }
+  /bookings/{id}:
+    parameters: [ { $ref: "#/components/parameters/id" } ]
+    get: { responses: { "200": { description: OK, content: { application/json: { schema: { $ref: "#/components/schemas/Booking" } } } } } }
+    put: { requestBody: { required: true, content: { application/json: { schema: { $ref: "#/components/schemas/Booking" } } } }, responses: { "200": { description: OK, content: { application/json: { schema: { $ref: "#/components/schemas/Booking" } } } } } }
+    delete: { responses: { "204": { description: Gone } } }
+  /materials:
+    get: { responses: { "200": { description: OK, content: { application/json: { schema: { type: array, items: { $ref: "#/components/schemas/Material" } } } } } } }
+    post: { requestBody: { required: true, content: { application/json: { schema: { $ref: "#/components/schemas/Material" } } } }, responses: { "201": { description: Made, content: { application/json: { schema: { $ref: "#/components/schemas/Material" } } } } } }
+  /materials/{id}:
+    parameters: [ { $ref: "#/components/parameters/id" } ]
+    get: { responses: { "200": { description: OK, content: { application/json: { schema: { $ref: "#/components/schemas/Material" } } } } } }
+    put: { requestBody: { required: true, content: { application/json: { schema: { $ref: "#/components/schemas/Material" } } } }, responses: { "200": { description: OK, content: { application/json: { schema: { $ref: "#/components/schemas/Material" } } } } } }
+    delete: { responses: { "204": { description: Gone } } }
+  /receipts:
+    get: { responses: { "200": { description: OK, content: { application/json: { schema: { type: array, items: { $ref: "#/components/schemas/Receipt" } } } } } } }
+    post: { requestBody: { required: true, content: { application/json: { schema: { $ref: "#/components/schemas/Receipt" } } } }, responses: { "201": { description: Made, content: { application/json: { schema: { $ref: "#/components/schemas/Receipt" } } } } } }
+  /receipts/{id}:
+    parameters: [ { $ref: "#/components/parameters/id" } ]
+    get: { responses: { "200": { description: OK, content: { application/json: { schema: { $ref: "#/components/schemas/Receipt" } } } } } }
+    put: { requestBody: { required: true, content: { application/json: { schema: { $ref: "#/components/schemas/Receipt" } } } }, responses: { "200": { description: OK, content: { application/json: { schema: { $ref: "#/components/schemas/Receipt" } } } } } }
+    delete: { responses: { "204": { description: Gone } } }
+  /withdrawals:
+    get: { responses: { "200": { description: OK, content: { application/json: { schema: { type: array, items: { $ref: "#/components/schemas/Withdrawal" } } } } } } }
+    post: { requestBody: { required: true, content: { application/json: { schema: { $ref: "#/components/schemas/Withdrawal" } } } }, responses: { "201": { description: Made, content: { application/json: { schema: { $ref: "#/components/schemas/Withdrawal" } } } } } }
+  /withdrawals/{id}:
+    parameters: [ { $ref: "#/components/parameters/id" } ]
+    get: { responses: { "200": { description: OK, content: { application/json: { schema: { $ref: "#/components/schemas/Withdrawal" } } } } } }
+    put: { requestBody: { required: true, content: { application/json: { schema: { $ref: "#/components/schemas/Withdrawal" } } } }, responses: { "200": { description: OK, content: { application/json: { schema: { $ref: "#/components/schemas/Withdrawal" } } } } } }
+    delete: { responses: { "204": { description: Gone } } }
+  /withdrawals/{id}/pick:
+    parameters: [ { $ref: "#/components/parameters/id" } ]
+    post: { responses: { "200": { description: OK, content: { application/json: { schema: { $ref: "#/components/schemas/Withdrawal" } } } } } }
+components:
+  parameters:
+    id: { name: id, in: path, required: true, schema: { type: string } }
+  schemas:
+    Room:
+      type: object
+      required: [id, seats, open]
+      properties:
+        id: { type: string, readOnly: true }
+        seats: { type: integer }
+        open: { type: boolean }
+        note: { type: string }
+    Booking:
+      type: object
+      required: [id, room, from, to, persons]
+      properties:
+        id: { type: string, readOnly: true }
+        room: { type: string }
+        from: { type: string }
+        to: { type: string }
+        persons: { type: integer }
+    Material:
+      type: object
+      required: [id, price]
+      properties:
+        id: { type: string, readOnly: true }
+        price: { type: number }
+    Receipt:
+      type: object
+      required: [id, material, kilos]
+      properties:
+        id: { type: string, readOnly: true }
+        material: { type: string }
+        kilos: { type: number }
+        spare: { type: number }
+    Withdrawal:
+      type: object
+      required: [id, material, kilos, amount, status]
+      properties:
+        id: { type: string, readOnly: true }
+        material: { type: string }
+        kilos: { type: number }
+        amount: { type: number, readOnly: true }
+        status: { type: string, readOnly: true, enum: [planned, picked], default: planned }
+    Priced:
+      type: object
+      required: [allowed, amount]
+      properties:
+        allowed: { type: boolean }
+        amount: { type: number }

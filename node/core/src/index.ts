@@ -10,6 +10,7 @@ export {
   isWholeText,
   placesOf,
   plainTextOf,
+  sumTextOf,
   truncatedTextOf,
 } from "./decimal.ts";
 export { bigDecimalTextOf } from "./decimal-text.ts";
@@ -38,7 +39,7 @@ export { type ApplicationFile, type ApplicationFiles, FileKind, fileBesideOf, is
 export { type HookPoint, hookPointOf, Layer, QUERY_HOOK } from "./hook-point.ts";
 export { channelsInsideOf, insideAddressesOf, resourceInsideOf } from "./inside.ts";
 export { carryIntegerTexts, integerTextAt, noteIntegerText } from "./integer-texts.ts";
-export { type ItemReference, itemReferencesOf } from "./item-references.ts";
+export { type ItemReference, itemReferencesOf, relatedPathsOf } from "./item-references.ts";
 export {
   elementsOf,
   elementTextsOf,
@@ -62,10 +63,12 @@ export type { MessageShape } from "./message-shape.ts";
 export { modelOf } from "./model.ts";
 export { type Operation, OperationSet, Operations, operationNamed, segmentOf } from "./operation.ts";
 export { type Paths, plainPaths } from "./paths.ts";
+export { Comparison, Measure, type Question, type QuestionCondition } from "./question.ts";
 export { Raised } from "./raised.ts";
 export { rereadOf } from "./reread.ts";
 export {
   type Action,
+  asksOthers,
   closedOperationsOf,
   DefaultPart,
   lastSegmentOf,
@@ -80,7 +83,14 @@ export {
   requiresRevision,
   tracksRevision,
 } from "./resource.ts";
-export { type Bound, type CompileRules, compileNoRules, type RuleFiles, type Rules } from "./rules-port.ts";
+export {
+  type Bound,
+  type CompileRules,
+  compileNoRules,
+  type Others,
+  type RuleFiles,
+  type Rules,
+} from "./rules-port.ts";
 export { SchemaType, typeOf } from "./schema-type.ts";
 export { SearchParameter, searchableOf, sortPropertyOf } from "./search-parameters.ts";
 export { Refused, type Special, type Transition, type WeaveFile } from "./weave-file.ts";

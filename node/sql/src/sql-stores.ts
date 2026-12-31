@@ -1,6 +1,7 @@
-import type { ItemReference, Resource } from "@de-braighter/hexagon-core";
+import { itemReferencesOf, type Resource, relatedPathsOf } from "@de-braighter/hexagon-core";
 import { type Neighbours, relatedStoreOf, type Store } from "@de-braighter/hexagon-flow";
 import type { Connections } from "./connections.ts";
+import { answerFrom } from "./sql-answers.ts";
 import { sqlStoreOf } from "./sql-store.ts";
 import { columnOf, type Table, tableOf } from "./table.ts";
 
@@ -10,12 +11,19 @@ const RELATED = "1751480425, hashtext(current_schema())";
 /** The stores of the resources of one file in their tables, which know each other's items where the file relates them. */
 export const sqlStoresOf = (
   resources: ReadonlyMap<string, Resource>,
-  references: readonly ItemReference[],
   connections: Connections,
 ): ((resource: Resource) => Store) => {
+  const references = itemReferencesOf(resources);
+  const relatedPaths = relatedPathsOf(resources);
   const neighbours = neighboursOf(resources, connections);
   return (resource) =>
-    relatedStoreOf(resource, sqlStoreOf(resource, connections.query), references, neighbours);
+    relatedStoreOf(
+      resource,
+      sqlStoreOf(resource, connections.query),
+      references,
+      neighbours,
+      relatedPaths.has(resource.path),
+    );
 };
 
 const neighboursOf = (
@@ -36,6 +44,7 @@ const neighboursOf = (
         await query(`select pg_advisory_xact_lock(${RELATED})`);
         return work();
       }),
+    ask: (question) => answerFrom(tableAt(question.of), question),
     has: async (path, id) => {
       const table = tableAt(path);
       return (await table.query(`select 1 from ${table.name} where ${table.idColumn} = $1`, [id])).length > 0;

@@ -1,0 +1,73 @@
+[ {
+  "status" : 201,
+  "headers" : {
+    "Content-Type" : "application/json"
+  },
+  "body" : "{\"price\":0.1,\"id\":\"{1}\"}"
+}, {
+  "status" : 422,
+  "headers" : {
+    "Content-Type" : "application/problem+json"
+  },
+  "body" : "{\"status\":422,\"detail\":\"Rule 'inStock' rejected the proposal\",\"errors\":[{\"property\":\"kilos\",\"message\":\"Rule 'inStock' rejected the proposal\"},{\"property\":\"material\",\"message\":\"Rule 'inStock' rejected the proposal\"}]}"
+}, {
+  "status" : 201,
+  "headers" : {
+    "Content-Type" : "application/json"
+  },
+  "body" : "{\"material\":\"{1}\",\"kilos\":0,\"id\":\"{2}\",\"status\":\"planned\",\"amount\":0}"
+}, {
+  "status" : 201,
+  "headers" : {
+    "Content-Type" : "application/json"
+  },
+  "body" : "{\"material\":\"{1}\",\"kilos\":0.1,\"id\":\"{3}\"}"
+}, {
+  "status" : 201,
+  "headers" : {
+    "Content-Type" : "application/json"
+  },
+  "body" : "{\"material\":\"{1}\",\"kilos\":0.2,\"id\":\"{4}\"}"
+}, {
+  "status" : 201,
+  "headers" : {
+    "Content-Type" : "application/json"
+  },
+  "body" : "{\"material\":\"{1}\",\"kilos\":0.3,\"id\":\"{5}\",\"status\":\"planned\",\"amount\":0.03}"
+}, {
+  "status" : 422,
+  "headers" : {
+    "Content-Type" : "application/problem+json"
+  },
+  "body" : "{\"status\":422,\"detail\":\"Rule 'inStock' rejected the proposal\",\"errors\":[{\"property\":\"kilos\",\"message\":\"Rule 'inStock' rejected the proposal\"},{\"property\":\"material\",\"message\":\"Rule 'inStock' rejected the proposal\"}]}"
+}, {
+  "status" : 200,
+  "headers" : {
+    "Content-Type" : "application/json"
+  },
+  "body" : "{\"material\":\"{1}\",\"kilos\":0.29,\"id\":\"{5}\",\"amount\":0.029,\"status\":\"planned\"}"
+}, {
+  "status" : 422,
+  "headers" : {
+    "Content-Type" : "application/problem+json"
+  },
+  "body" : "{\"status\":422,\"detail\":\"Rule 'inStock' rejected the proposal\",\"errors\":[{\"property\":\"kilos\",\"message\":\"Rule 'inStock' rejected the proposal\"},{\"property\":\"material\",\"message\":\"Rule 'inStock' rejected the proposal\"}]}"
+}, {
+  "status" : 201,
+  "headers" : {
+    "Content-Type" : "application/json"
+  },
+  "body" : "{\"material\":\"{1}\",\"kilos\":0.01,\"id\":\"{6}\",\"status\":\"planned\",\"amount\":0.001}"
+}, {
+  "status" : 422,
+  "headers" : {
+    "Content-Type" : "application/problem+json"
+  },
+  "body" : "{\"status\":422,\"detail\":\"'material' names no item of /materials\",\"errors\":[{\"property\":\"material\",\"message\":\"names no item of /materials\"}]}"
+}, {
+  "status" : 200,
+  "headers" : {
+    "Content-Type" : "application/json"
+  },
+  "body" : "{\"id\":\"{5}\",\"material\":\"{1}\",\"kilos\":0.29,\"amount\":0.029,\"status\":\"planned\"}"
+} ]

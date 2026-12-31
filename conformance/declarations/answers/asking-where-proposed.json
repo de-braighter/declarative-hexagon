@@ -1,0 +1,454 @@
+{
+  "model" : {
+    "title" : "Asking",
+    "ui" : null,
+    "documents" : null,
+    "parts" : { },
+    "hide" : [ ],
+    "required" : { },
+    "channels" : { },
+    "resources" : {
+      "/bookings" : {
+        "name" : "Booking",
+        "http" : true,
+        "operations" : [ "Create", "Move", "Read" ],
+        "schema" : {
+          "type" : "object",
+          "required" : [ "id", "room", "until", "persons", "fee", "status" ],
+          "properties" : {
+            "id" : {
+              "type" : "string",
+              "readOnly" : true
+            },
+            "room" : {
+              "type" : "string"
+            },
+            "second" : {
+              "type" : "string"
+            },
+            "until" : {
+              "type" : "string"
+            },
+            "persons" : {
+              "type" : "integer"
+            },
+            "fee" : {
+              "type" : "number"
+            },
+            "tags" : {
+              "type" : "array",
+              "items" : {
+                "type" : "string"
+              }
+            },
+            "moved" : {
+              "type" : "string",
+              "readOnly" : true
+            },
+            "status" : {
+              "type" : "string",
+              "readOnly" : true,
+              "enum" : [ "open", "moved" ],
+              "default" : "open"
+            }
+          },
+          "components" : {
+            "parameters" : {
+              "id" : {
+                "name" : "id",
+                "in" : "path",
+                "required" : true,
+                "schema" : {
+                  "type" : "string"
+                }
+              }
+            },
+            "schemas" : {
+              "Room" : {
+                "type" : "object",
+                "required" : [ "id", "seats", "area", "open", "secret", "floor" ],
+                "properties" : {
+                  "id" : {
+                    "type" : "string",
+                    "readOnly" : true
+                  },
+                  "seats" : {
+                    "type" : "integer"
+                  },
+                  "area" : {
+                    "type" : "number"
+                  },
+                  "open" : {
+                    "type" : "boolean"
+                  },
+                  "floor" : {
+                    "type" : [ "string", "null" ]
+                  },
+                  "secret" : {
+                    "type" : "string",
+                    "writeOnly" : true
+                  },
+                  "note" : {
+                    "type" : "string"
+                  }
+                }
+              },
+              "Booking" : {
+                "type" : "object",
+                "required" : [ "id", "room", "until", "persons", "fee", "status" ],
+                "properties" : {
+                  "id" : {
+                    "type" : "string",
+                    "readOnly" : true
+                  },
+                  "room" : {
+                    "type" : "string"
+                  },
+                  "second" : {
+                    "type" : "string"
+                  },
+                  "until" : {
+                    "type" : "string"
+                  },
+                  "persons" : {
+                    "type" : "integer"
+                  },
+                  "fee" : {
+                    "type" : "number"
+                  },
+                  "tags" : {
+                    "type" : "array",
+                    "items" : {
+                      "type" : "string"
+                    }
+                  },
+                  "moved" : {
+                    "type" : "string",
+                    "readOnly" : true
+                  },
+                  "status" : {
+                    "type" : "string",
+                    "readOnly" : true,
+                    "enum" : [ "open", "moved" ],
+                    "default" : "open"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "properties" : [ "fee", "id", "moved", "persons", "room", "second", "status", "tags", "until" ],
+        "parameters" : { },
+        "countsTotal" : false,
+        "versioning" : {
+          "answered" : false,
+          "expected" : false
+        },
+        "access" : {
+          "Create" : {
+            "open" : true,
+            "alternatives" : [ ]
+          },
+          "Move" : {
+            "open" : true,
+            "alternatives" : [ ]
+          },
+          "Read" : {
+            "open" : true,
+            "alternatives" : [ ]
+          }
+        },
+        "delegates" : {
+          "driving" : "rest",
+          "usecase" : "crud",
+          "driven" : "sql"
+        },
+        "table" : "bookings",
+        "columns" : {
+          "fee" : "fee",
+          "id" : "id",
+          "moved" : "moved",
+          "persons" : "persons",
+          "room" : "room",
+          "second" : "second",
+          "status" : "status",
+          "tags" : "tags",
+          "until" : "until"
+        },
+        "references" : {
+          "room" : "/rooms",
+          "second" : "/rooms"
+        },
+        "state" : "status",
+        "actions" : {
+          "move" : {
+            "from" : [ "open" ],
+            "to" : "moved",
+            "set" : {
+              "moved" : "until"
+            },
+            "input" : {
+              "required" : true,
+              "schema" : {
+                "type" : "object",
+                "required" : [ "until" ],
+                "properties" : {
+                  "until" : {
+                    "type" : "string"
+                  }
+                },
+                "components" : {
+                  "parameters" : {
+                    "id" : {
+                      "name" : "id",
+                      "in" : "path",
+                      "required" : true,
+                      "schema" : {
+                        "type" : "string"
+                      }
+                    }
+                  },
+                  "schemas" : {
+                    "Room" : {
+                      "type" : "object",
+                      "required" : [ "id", "seats", "area", "open", "secret", "floor" ],
+                      "properties" : {
+                        "id" : {
+                          "type" : "string",
+                          "readOnly" : true
+                        },
+                        "seats" : {
+                          "type" : "integer"
+                        },
+                        "area" : {
+                          "type" : "number"
+                        },
+                        "open" : {
+                          "type" : "boolean"
+                        },
+                        "floor" : {
+                          "type" : [ "string", "null" ]
+                        },
+                        "secret" : {
+                          "type" : "string",
+                          "writeOnly" : true
+                        },
+                        "note" : {
+                          "type" : "string"
+                        }
+                      }
+                    },
+                    "Booking" : {
+                      "type" : "object",
+                      "required" : [ "id", "room", "until", "persons", "fee", "status" ],
+                      "properties" : {
+                        "id" : {
+                          "type" : "string",
+                          "readOnly" : true
+                        },
+                        "room" : {
+                          "type" : "string"
+                        },
+                        "second" : {
+                          "type" : "string"
+                        },
+                        "until" : {
+                          "type" : "string"
+                        },
+                        "persons" : {
+                          "type" : "integer"
+                        },
+                        "fee" : {
+                          "type" : "number"
+                        },
+                        "tags" : {
+                          "type" : "array",
+                          "items" : {
+                            "type" : "string"
+                          }
+                        },
+                        "moved" : {
+                          "type" : "string",
+                          "readOnly" : true
+                        },
+                        "status" : {
+                          "type" : "string",
+                          "readOnly" : true,
+                          "enum" : [ "open", "moved" ],
+                          "default" : "open"
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "receive" : { },
+        "send" : { },
+        "hooks" : {
+          "usecase.beforeMove" : "asks"
+        },
+        "ruleBindings" : { }
+      },
+      "/rooms" : {
+        "name" : "Room",
+        "http" : true,
+        "operations" : [ "Create", "Read" ],
+        "schema" : {
+          "type" : "object",
+          "required" : [ "id", "seats", "area", "open", "secret", "floor" ],
+          "properties" : {
+            "id" : {
+              "type" : "string",
+              "readOnly" : true
+            },
+            "seats" : {
+              "type" : "integer"
+            },
+            "area" : {
+              "type" : "number"
+            },
+            "open" : {
+              "type" : "boolean"
+            },
+            "floor" : {
+              "type" : [ "string", "null" ]
+            },
+            "secret" : {
+              "type" : "string",
+              "writeOnly" : true
+            },
+            "note" : {
+              "type" : "string"
+            }
+          },
+          "components" : {
+            "parameters" : {
+              "id" : {
+                "name" : "id",
+                "in" : "path",
+                "required" : true,
+                "schema" : {
+                  "type" : "string"
+                }
+              }
+            },
+            "schemas" : {
+              "Room" : {
+                "type" : "object",
+                "required" : [ "id", "seats", "area", "open", "secret", "floor" ],
+                "properties" : {
+                  "id" : {
+                    "type" : "string",
+                    "readOnly" : true
+                  },
+                  "seats" : {
+                    "type" : "integer"
+                  },
+                  "area" : {
+                    "type" : "number"
+                  },
+                  "open" : {
+                    "type" : "boolean"
+                  },
+                  "floor" : {
+                    "type" : [ "string", "null" ]
+                  },
+                  "secret" : {
+                    "type" : "string",
+                    "writeOnly" : true
+                  },
+                  "note" : {
+                    "type" : "string"
+                  }
+                }
+              },
+              "Booking" : {
+                "type" : "object",
+                "required" : [ "id", "room", "until", "persons", "fee", "status" ],
+                "properties" : {
+                  "id" : {
+                    "type" : "string",
+                    "readOnly" : true
+                  },
+                  "room" : {
+                    "type" : "string"
+                  },
+                  "second" : {
+                    "type" : "string"
+                  },
+                  "until" : {
+                    "type" : "string"
+                  },
+                  "persons" : {
+                    "type" : "integer"
+                  },
+                  "fee" : {
+                    "type" : "number"
+                  },
+                  "tags" : {
+                    "type" : "array",
+                    "items" : {
+                      "type" : "string"
+                    }
+                  },
+                  "moved" : {
+                    "type" : "string",
+                    "readOnly" : true
+                  },
+                  "status" : {
+                    "type" : "string",
+                    "readOnly" : true,
+                    "enum" : [ "open", "moved" ],
+                    "default" : "open"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "properties" : [ "area", "floor", "id", "note", "open", "seats", "secret" ],
+        "parameters" : { },
+        "countsTotal" : false,
+        "versioning" : {
+          "answered" : false,
+          "expected" : false
+        },
+        "access" : {
+          "Create" : {
+            "open" : true,
+            "alternatives" : [ ]
+          },
+          "Read" : {
+            "open" : true,
+            "alternatives" : [ ]
+          }
+        },
+        "delegates" : {
+          "driving" : "rest",
+          "usecase" : "crud",
+          "driven" : "sql"
+        },
+        "table" : "rooms",
+        "columns" : {
+          "area" : "area",
+          "floor" : "floor",
+          "id" : "id",
+          "note" : "note",
+          "open" : "open",
+          "seats" : "seats",
+          "secret" : "secret"
+        },
+        "state" : null,
+        "actions" : { },
+        "receive" : { },
+        "send" : { },
+        "hooks" : { },
+        "ruleBindings" : { }
+      }
+    }
+  },
+  "problems" : [ "/bookings: rule binding 'asks': source 'proposed.room' does not exist before an action, which proposes no item" ]
+}

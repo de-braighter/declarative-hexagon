@@ -1,4 +1,5 @@
 import { type ItemReference, type JsonObject, type Resource, textAt } from "@de-braighter/hexagon-core";
+import type { Ask, Asked } from "./asked.ts";
 import { conflictProblemOf, missingItemsProblemOf } from "./problem.ts";
 import type { Store } from "./store.ts";
 import { changedPropertiesOf } from "./unchanged.ts";
@@ -11,6 +12,8 @@ export interface Neighbours {
   has(path: string, id: string): Promise<boolean>;
   /** Whether an item of the resource that refers names this id. An item that names only itself does not count. */
   isNamed(reference: ItemReference, id: string): Promise<boolean>;
+  /** The answer to a question of a rule, or nothing if a reference names no item. */
+  readonly ask: Ask;
 }
 
 /** The references of a resource to others, and those of others to it. */
@@ -23,31 +26,33 @@ interface Related {
  * The store of a resource, which writes a reference only to an item that is there, and removes no item that another
  * one names. A resource without references keeps its store as it is.
  * @param references every reference between the resources of the file
+ * @param isRelated whether a rule asks other items, or the rule of another resource asks those of this one
  */
 export const relatedStoreOf = (
   resource: Resource,
   store: Store,
   references: readonly ItemReference[],
   neighbours: Neighbours,
+  isRelated: boolean,
 ): Store => {
   const outgoing = references.filter(({ from }) => from === resource.path);
   const incoming = references.filter(({ to }) => to === resource.path);
-  return outgoing.length + incoming.length === 0
-    ? store
-    : guardedStoreOf(store, { outgoing, incoming }, neighbours);
+  return isRelated ? guardedStoreOf(store, { outgoing, incoming }, neighbours) : store;
 };
 
 const guardedStoreOf = (store: Store, { outgoing, incoming }: Related, neighbours: Neighbours): Store => ({
   list: (query, person) => store.list(query, person),
   read: (id, person) => store.read(id, person),
   snapshotOf: (id, person) => store.snapshotOf(id, person),
-  create: (item, person) =>
+  create: (item, person, asked) =>
     neighbours.alone(async () => {
+      await requireSameAnswers(asked, neighbours);
       await requireNamed(item, outgoing, neighbours);
       return store.create(item, person);
     }),
   update: (item, condition, person) =>
     neighbours.alone(async () => {
+      await requireSameAnswers(condition.asked, neighbours);
       const before = await store.read(textAt(item, "id"), person);
       if (before !== undefined) {
         // What an item named before stays: nobody could change an older item otherwise.
@@ -66,7 +71,20 @@ const guardedStoreOf = (store: Store, { outgoing, incoming }: Related, neighbour
       }
       return store.delete(id, expected, person);
     }),
+  ask: neighbours.ask,
 });
+
+/** Ends the write if a rule would be told something else now, so that nothing is stored on what is no longer true. */
+const requireSameAnswers = async (
+  asked: readonly Asked[] | undefined,
+  neighbours: Neighbours,
+): Promise<void> => {
+  for (const { question, answer } of asked ?? []) {
+    if ((await neighbours.ask(question)) !== answer) {
+      throw conflictProblemOf("What a rule has read of other items changed before the write");
+    }
+  }
+};
 
 /** Ends the write if a reference names an item that is not there, and says so for each of them. */
 const requireNamed = async (

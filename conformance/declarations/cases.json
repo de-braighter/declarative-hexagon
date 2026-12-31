@@ -2289,6 +2289,244 @@
         "weave": "conformance/declarations/fixtures/references/weave.yaml"
       },
       "answer": "answers/references.json"
+    },
+    {
+      "name": "asking: referenced: a property of the item that a reference names",
+      "input": {
+        "weave": "conformance/declarations/fixtures/asking/referenced/weave.yaml"
+      },
+      "answer": "answers/asking-referenced.json"
+    },
+    {
+      "name": "asking: referenced-wider: an integer for a rule that takes any number",
+      "input": {
+        "weave": "conformance/declarations/fixtures/asking/referenced-wider/weave.yaml"
+      },
+      "answer": "answers/asking-referenced-wider.json"
+    },
+    {
+      "name": "asking: referenced-action: a reference of the stored item before an action",
+      "input": {
+        "weave": "conformance/declarations/fixtures/asking/referenced-action/weave.yaml"
+      },
+      "answer": "answers/asking-referenced-action.json"
+    },
+    {
+      "name": "asking: referenced-unknown: a property that is no reference",
+      "input": {
+        "weave": "conformance/declarations/fixtures/asking/referenced-unknown/weave.yaml"
+      },
+      "answer": "answers/asking-referenced-unknown.json"
+    },
+    {
+      "name": "asking: referenced-optional: a reference that may be missing",
+      "input": {
+        "weave": "conformance/declarations/fixtures/asking/referenced-optional/weave.yaml"
+      },
+      "answer": "answers/asking-referenced-optional.json"
+    },
+    {
+      "name": "asking: referenced-missing: a property that the other contract lacks",
+      "input": {
+        "weave": "conformance/declarations/fixtures/asking/referenced-missing/weave.yaml"
+      },
+      "answer": "answers/asking-referenced-missing.json"
+    },
+    {
+      "name": "asking: referenced-note: a property that the other item may lack",
+      "input": {
+        "weave": "conformance/declarations/fixtures/asking/referenced-note/weave.yaml"
+      },
+      "answer": "answers/asking-referenced-note.json"
+    },
+    {
+      "name": "asking: referenced-secret: a property that nobody may read",
+      "input": {
+        "weave": "conformance/declarations/fixtures/asking/referenced-secret/weave.yaml"
+      },
+      "answer": "answers/asking-referenced-secret.json"
+    },
+    {
+      "name": "asking: referenced-null: a property that may be null",
+      "input": {
+        "weave": "conformance/declarations/fixtures/asking/referenced-null/weave.yaml"
+      },
+      "answer": "answers/asking-referenced-null.json"
+    },
+    {
+      "name": "asking: referenced-type: a property of another type",
+      "input": {
+        "weave": "conformance/declarations/fixtures/asking/referenced-type/weave.yaml"
+      },
+      "answer": "answers/asking-referenced-type.json"
+    },
+    {
+      "name": "asking: referenced-own: a reference to items outside the tables",
+      "input": {
+        "weave": "conformance/declarations/fixtures/asking/referenced-own/weave.yaml"
+      },
+      "answer": "answers/asking-referenced-own.json"
+    },
+    {
+      "name": "asking: count: every item",
+      "input": {
+        "weave": "conformance/declarations/fixtures/asking/count/weave.yaml"
+      },
+      "answer": "answers/asking-count.json"
+    },
+    {
+      "name": "asking: count-where: conditions in the order of their properties",
+      "input": {
+        "weave": "conformance/declarations/fixtures/asking/count-where/weave.yaml"
+      },
+      "answer": "answers/asking-count-where.json"
+    },
+    {
+      "name": "asking: count-text: a count for a rule that takes a text",
+      "input": {
+        "weave": "conformance/declarations/fixtures/asking/count-text/weave.yaml"
+      },
+      "answer": "answers/asking-count-text.json"
+    },
+    {
+      "name": "asking: count-nullable: a condition on a property that may be null",
+      "input": {
+        "weave": "conformance/declarations/fixtures/asking/count-nullable/weave.yaml"
+      },
+      "answer": "answers/asking-count-nullable.json"
+    },
+    {
+      "name": "asking: count-nowhere: a path that the contract lacks",
+      "input": {
+        "weave": "conformance/declarations/fixtures/asking/count-nowhere/weave.yaml"
+      },
+      "answer": "answers/asking-count-nowhere.json"
+    },
+    {
+      "name": "asking: count-own: items outside the tables",
+      "input": {
+        "weave": "conformance/declarations/fixtures/asking/count-own/weave.yaml"
+      },
+      "answer": "answers/asking-count-own.json"
+    },
+    {
+      "name": "asking: sum: an integer property",
+      "input": {
+        "weave": "conformance/declarations/fixtures/asking/sum/weave.yaml"
+      },
+      "answer": "answers/asking-sum.json"
+    },
+    {
+      "name": "asking: sum-decimal: a decimal for a rule that takes an integer",
+      "input": {
+        "weave": "conformance/declarations/fixtures/asking/sum-decimal/weave.yaml"
+      },
+      "answer": "answers/asking-sum-decimal.json"
+    },
+    {
+      "name": "asking: sum-text: a property that is no number",
+      "input": {
+        "weave": "conformance/declarations/fixtures/asking/sum-text/weave.yaml"
+      },
+      "answer": "answers/asking-sum-text.json"
+    },
+    {
+      "name": "asking: sum-missing: a property that the other contract lacks",
+      "input": {
+        "weave": "conformance/declarations/fixtures/asking/sum-missing/weave.yaml"
+      },
+      "answer": "answers/asking-sum-missing.json"
+    },
+    {
+      "name": "asking: where-missing: a condition on a property that the other contract lacks",
+      "input": {
+        "weave": "conformance/declarations/fixtures/asking/where-missing/weave.yaml"
+      },
+      "answer": "answers/asking-where-missing.json"
+    },
+    {
+      "name": "asking: where-list: a condition on a list",
+      "input": {
+        "weave": "conformance/declarations/fixtures/asking/where-list/weave.yaml"
+      },
+      "answer": "answers/asking-where-list.json"
+    },
+    {
+      "name": "asking: where-type: a condition with a value of another type",
+      "input": {
+        "weave": "conformance/declarations/fixtures/asking/where-type/weave.yaml"
+      },
+      "answer": "answers/asking-where-type.json"
+    },
+    {
+      "name": "asking: where-truth: an order of truth values",
+      "input": {
+        "weave": "conformance/declarations/fixtures/asking/where-truth/weave.yaml"
+      },
+      "answer": "answers/asking-where-truth.json"
+    },
+    {
+      "name": "asking: where-optional: a condition with a value that may be missing",
+      "input": {
+        "weave": "conformance/declarations/fixtures/asking/where-optional/weave.yaml"
+      },
+      "answer": "answers/asking-where-optional.json"
+    },
+    {
+      "name": "asking: where-context: a fixed value of another type",
+      "input": {
+        "weave": "conformance/declarations/fixtures/asking/where-context/weave.yaml"
+      },
+      "answer": "answers/asking-where-context.json"
+    },
+    {
+      "name": "asking: where-word: a comparison that does not exist",
+      "input": {
+        "weave": "conformance/declarations/fixtures/asking/where-word/weave.yaml"
+      },
+      "answer": "answers/asking-where-word.json"
+    },
+    {
+      "name": "asking: where-source: a value without a source",
+      "input": {
+        "weave": "conformance/declarations/fixtures/asking/where-source/weave.yaml"
+      },
+      "answer": "answers/asking-where-source.json"
+    },
+    {
+      "name": "asking: where-action: the input of an action, which nothing else uses",
+      "input": {
+        "weave": "conformance/declarations/fixtures/asking/where-action/weave.yaml"
+      },
+      "answer": "answers/asking-where-action.json"
+    },
+    {
+      "name": "asking: where-proposed: a proposal before an action",
+      "input": {
+        "weave": "conformance/declarations/fixtures/asking/where-proposed/weave.yaml"
+      },
+      "answer": "answers/asking-where-proposed.json"
+    },
+    {
+      "name": "asking: usecase-own: a use case of the application",
+      "input": {
+        "weave": "conformance/declarations/fixtures/asking/usecase-own/weave.yaml"
+      },
+      "answer": "answers/asking-usecase-own.json"
+    },
+    {
+      "name": "asking: checks: examples that say what other items answer",
+      "input": {
+        "weave": "conformance/declarations/fixtures/asking/checks/weave.yaml"
+      },
+      "answer": "answers/asking-checks.json"
+    },
+    {
+      "name": "asking: checks-silent: an example that leaves out what other items answer",
+      "input": {
+        "weave": "conformance/declarations/fixtures/asking/checks-silent/weave.yaml"
+      },
+      "answer": "answers/asking-checks-silent.json"
     }
   ]
 }

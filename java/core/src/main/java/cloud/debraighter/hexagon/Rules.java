@@ -37,7 +37,7 @@ final class Rules {
       checks = checks == null ? List.of() : List.copyOf(checks);
     }
   }
-  record Example(ObjectNode proposed, ObjectNode stored, ObjectNode input, boolean allowed, ObjectNode outputs) {}
+  record Example(ObjectNode proposed, ObjectNode stored, ObjectNode input, ObjectNode others, boolean allowed, ObjectNode outputs) {}
 
   private final Map<String, Plan> definitions;
   private final Map<String, RuleComposition> compositions;
@@ -70,7 +70,7 @@ final class Rules {
 
   Map<String, RuleBinding> bind(
       Contract.Entry entry, Resource.Delegates delegates, Map<String, String> hooks,
-      Map<String, Binding> bindings, String state, Map<String, Resource.Transition> transitions) {
+      Map<String, Binding> bindings, String state, Map<String, Resource.Transition> transitions, RuleQuestion.Others others) {
     hooks.forEach((point, name) -> {
       require(!(definitions.containsKey(name) || compositions.containsKey(name)) || bindings.containsKey(name),
           "hook '" + name + "' needs a rule binding");
@@ -80,7 +80,7 @@ final class Rules {
       require(hooks.containsValue(name), "rule binding '" + name + "' has no hook");
       List<Operation<?, ?>> actions = actions(name, hooks);
       try {
-        RuleBinding checked = bind(entry, binding, state, actions, earlier(entry, state, transitions, actions));
+        RuleBinding checked = bind(entry, binding, state, actions, earlier(entry, state, transitions, actions), others);
         require(actions.isEmpty() || delegates.usecase().equals(Registry.CRUD),
             "a rule on an action requires the default CRUD delegate");
         if (checked.usesStored()) {
@@ -92,6 +92,8 @@ final class Rules {
           require(!hooks.containsKey("driven.beforeRead") && !hooks.containsKey("driven.afterRead"),
               "stored inputs require an authoritative read without driven read hooks");
         }
+        require(checked.asks().isEmpty() || delegates.usecase().equals(Registry.CRUD) && delegates.driven().equals(Registry.SQL),
+            "inputs of other items require the default CRUD and SQL delegates");
         if (checked.hasOutputs()) {
           require(delegates.usecase().equals(Registry.CRUD) && delegates.driven().equals(Registry.SQL),
               "managed outputs require the default CRUD and SQL delegates");
@@ -104,7 +106,7 @@ final class Rules {
           try {
             require(actions.isEmpty() ? example.proposed() != null : example.input() != null,
                 actions.isEmpty() ? "expected 'proposed'" : "expected 'input', as an action proposes no item");
-            checked.check(new RuleBinding.Facts(example.proposed(), example.stored(), example.input()), example.allowed(),
+            checked.check(new RuleBinding.Facts(example.proposed(), example.stored(), example.input(), example.others()), example.allowed(),
                 example.outputs() == null ? JsonNodeFactory.instance.objectNode() : example.outputs());
           } catch (IllegalArgumentException error) {
             throw new IllegalArgumentException("example " + (index + 1) + ": " + error.getMessage(), error);
@@ -224,7 +226,7 @@ final class Rules {
   }
 
   private RuleBinding bind(Contract.Entry entry, Binding binding, String state, List<Operation<?, ?>> actions,
-      Map<String, Resource.Transition> transitions) {
+      Map<String, Resource.Transition> transitions, RuleQuestion.Others others) {
     int selected = (binding.rule() == null ? 0 : 1) + (binding.composition() == null ? 0 : 1)
         + (binding.selector() == null ? 0 : 1);
     require(selected == 1, "expected exactly one rule, composition or selector");
@@ -267,7 +269,7 @@ final class Rules {
     }
     require(inputs.keySet().equals(binding.inputs().keySet()), "expected inputs " + new TreeSet<>(inputs.keySet()));
     Map<String, RuleBinding.Source> sources = new LinkedHashMap<>();
-    binding.inputs().forEach((argument, source) -> sources.put(argument, source(entry, source, inputs.get(argument), actions, transitions)));
+    binding.inputs().forEach((argument, source) -> sources.put(argument, source(entry, source, inputs.get(argument), actions, transitions, others)));
     require(actions.isEmpty() || binding.store().isEmpty(), "a rule on an action only decides. What the action keeps stands under its 'set'");
     require(binding.refusal() == null || allow != null, "refusal: the rule only stores and never says no. Name its verdict with allow");
     checkRefusal(entry, binding.refusal(), actions);
@@ -291,7 +293,10 @@ final class Rules {
   }
 
   private RuleBinding.Source source(Contract.Entry entry, JsonNode specification, Type expected, List<Operation<?, ?>> actions,
-      Map<String, Resource.Transition> transitions) {
+      Map<String, Resource.Transition> transitions, RuleQuestion.Others others) {
+    RuleQuestion question = RuleQuestion.of(others, specification, expected, actions.isEmpty() ? "proposed" : "stored",
+        (source, type) -> source(entry, source, type, actions, transitions));
+    if (question != null) return new RuleBinding.Source(question);
     if (specification.isTextual()) return source(entry, specification.asText(), expected, actions, transitions);
     String location = specification.path("jsonLogic").asText();
     Map<String, Type> contracts = new LinkedHashMap<>();
@@ -304,7 +309,7 @@ final class Rules {
     });
     try {
       JsonLogicProvider provider = JsonLogicProvider.load(weave.resolveSibling(location), contracts, expected);
-      return new RuleBinding.Source(RuleBinding.Kind.JSON_LOGIC, location, null, provider, arguments);
+      return new RuleBinding.Source(RuleBinding.Kind.JSON_LOGIC, location, null, provider, arguments, null);
     } catch (IOException failure) {
       throw new IllegalArgumentException("Cannot read JsonLogic document '" + location + "'", failure);
     }

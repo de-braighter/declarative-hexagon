@@ -3,6 +3,7 @@ import type { Versioning } from "./contract-entry.ts";
 import type { Input } from "./contract-operation.ts";
 import type { Json, JsonObject } from "./json.ts";
 import { type Operation, type OperationSet, withCapitalOf } from "./operation.ts";
+import type { Question } from "./question.ts";
 import type { Transition } from "./weave-file.ts";
 
 /** The parts that every resource takes, unless the weave file names others. */
@@ -35,6 +36,8 @@ export interface RuleFacts {
   readonly proposed?: JsonObject;
   readonly stored?: JsonObject;
   readonly input?: JsonObject;
+  /** What the rule asked of other items, by the name of its input. */
+  readonly others?: JsonObject;
 }
 
 /** A rule said no: what the caller hears, and the properties or inputs that it is about. */
@@ -66,6 +69,10 @@ export interface RuleBinding {
   readonly isArchived: boolean;
   /** The properties of the proposal that the rule reads. */
   readonly proposedProperties: ReadonlySet<string>;
+  /** The paths of the resources whose items the rule asks. */
+  readonly asks: ReadonlySet<string>;
+  /** What the rule wants to know of other items for these facts, by the name of its input. */
+  readonly questionsOf: (facts: RuleFacts) => ReadonlyMap<string, Question>;
   /** The values that the rule gives its outputs for the facts; throws a RuleRejection when it says no. */
   readonly valuesOf: (facts: RuleFacts) => JsonObject;
 }
@@ -126,6 +133,10 @@ export const requiresRevision = (resource: Resource): boolean =>
     ([name, binding]) =>
       binding.outputs.size > 0 || (binding.usesStored && resource.hookNames.get(BEFORE_UPDATE) === name),
   );
+
+/** Whether a rule of the resource asks the items of any, so that a write has to hold on to what it was told. */
+export const asksOthers = (resource: Resource): boolean =>
+  [...resource.ruleBindings.values()].some(({ asks }) => asks.size > 0);
 
 /** The properties whose value a rule gives, also those that it gives on one write only. */
 export const managedOutputsOf = (resource: Resource): ReadonlySet<string> =>

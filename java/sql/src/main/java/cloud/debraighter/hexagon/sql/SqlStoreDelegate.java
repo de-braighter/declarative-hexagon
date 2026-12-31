@@ -5,12 +5,14 @@ import static java.util.stream.Collectors.joining;
 import cloud.debraighter.hexagon.Aspect;
 import cloud.debraighter.hexagon.Call;
 import cloud.debraighter.hexagon.Hook;
+import cloud.debraighter.hexagon.ItemTable;
 import cloud.debraighter.hexagon.Nested;
 import cloud.debraighter.hexagon.Page;
 import cloud.debraighter.hexagon.Part;
 import cloud.debraighter.hexagon.Problem;
 import cloud.debraighter.hexagon.Query;
 import cloud.debraighter.hexagon.QueryHook;
+import cloud.debraighter.hexagon.Question;
 import cloud.debraighter.hexagon.Registry;
 import cloud.debraighter.hexagon.Resource;
 import cloud.debraighter.hexagon.SearchParameters;
@@ -39,7 +41,7 @@ import javax.sql.DataSource;
  * The driven adapter for every resource, speaking SQL: one table, one column per property. It expects its
  * table to be there, see {@link Storage}.
  */
-public class SqlStoreDelegate extends Part implements StoredSnapshot.Reader {
+public class SqlStoreDelegate extends Part implements StoredSnapshot.Reader, Question.Answers {
   /** @param type the type of the contract */
   private record Column(String name, String type) {}
 
@@ -125,6 +127,7 @@ public class SqlStoreDelegate extends Part implements StoredSnapshot.Reader {
   protected void create(Call<ObjectNode, ObjectNode> call) {
     call.checkApproval(resource.managedOutputs());
     references.alone(() -> {
+      requireSameAnswers(call);
       references.requireNamed(call.input(), null);
       insert(call.input());
       return null;
@@ -150,8 +153,53 @@ public class SqlStoreDelegate extends Part implements StoredSnapshot.Reader {
     call.output(references.alone(() -> updated(call)));
   }
 
+  /** Ends the write if a rule would be told something else now, so that nothing is stored on what is no longer true. */
+  private void requireSameAnswers(Call<ObjectNode, ObjectNode> call) {
+    for (Question.Answered one : call.asked()) {
+      if (!one.isStill(answer(one.question()))) throw Problem.conflict("What a rule has read of other items changed before the write");
+    }
+  }
+
+  @Override
+  public JsonNode answer(Question question) {
+    ItemTable asked = resource.askable().get(question.of());
+    List<Object> values = new ArrayList<>();
+    List<String> conditions = new ArrayList<>();
+    for (Question.Condition condition : question.conditions()) {
+      String type = asked.types().get(condition.property());
+      String column = quote(asked.columns().get(condition.property()));
+      boolean equal = condition.comparison() == Question.Comparison.IS;
+      conditions.add((equal ? column : dialect.ordered(column, type)) + " " + condition.comparison().sql + " ?");
+      values.add(sqlValue(condition.value()));
+    }
+    if (question.except() != null) {
+      conditions.add(quote(asked.columns().get("id")) + " <> ?");
+      values.add(question.except());
+    }
+    String column = question.property() == null ? null : quote(asked.columns().get(question.property()));
+    String measured = switch (question.measure()) {
+      case VALUE -> column;
+      case SUM -> "coalesce(sum(" + column + "), 0)";
+      case COUNT -> "count(*)";
+    };
+    String sql = "select " + measured + " from " + quote(asked.table())
+        + (conditions.isEmpty() ? "" : " where " + String.join(" and ", conditions));
+    return query(sql, values, row -> scalar(row.getObject(1))).stream().findFirst().orElse(null);
+  }
+
+  private static JsonNode scalar(Object value) {
+    return switch (value) {
+      case null -> JsonNodeFactory.instance.nullNode();
+      case Boolean bool -> JsonNodeFactory.instance.booleanNode(bool);
+      case Long number -> JsonNodeFactory.instance.numberNode(number.longValue());
+      case BigDecimal number -> JsonNodeFactory.instance.numberNode(number);
+      default -> JsonNodeFactory.instance.textNode(value.toString());
+    };
+  }
+
   /** The item as it is stored now, or null if there is none. */
   private ObjectNode updated(Call<ObjectNode, ObjectNode> call) {
+    requireSameAnswers(call);
     if (references.refers()) {
       find(call.input().path("id").asText()).ifPresent(before -> references.requireNamed(call.input(), before));
     }

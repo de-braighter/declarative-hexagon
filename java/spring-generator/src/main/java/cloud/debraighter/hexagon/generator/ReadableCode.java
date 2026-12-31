@@ -77,6 +77,10 @@ final class ReadableCode {
       if (!resource.references().isEmpty()) {
         problems.add(resource.path() + ": the readable code knows no references between resources. Use the slim application");
       }
+      if (resource.asksOthers()) {
+        problems.add(resource.path() + ": the readable code knows no rules that ask other items. Use the slim application");
+        continue;
+      }
       ResourceCode code = new ResourceCode(resource, declarations.channels(), http, problems, project);
       Map<String, String> types = code.write();
       String folder = resource.path().substring(resource.path().lastIndexOf('/') + 1).toLowerCase().replaceAll("[^a-z0-9]", "");

@@ -7,6 +7,7 @@ import {
   type JsonObject,
   membersOf,
   type Operation,
+  type Others,
   segmentOf,
 } from "@de-braighter/hexagon-core";
 import { InvalidRule, require } from "../invalid.ts";
@@ -15,27 +16,11 @@ import { bindingsOfInputs } from "../run.ts";
 import { Kind, scalarType, type Type } from "../type.ts";
 import type { Value } from "../value.ts";
 import { isBooleanAt, isRequiredIn, jsonAt, kindAt, scalarAt, textAt } from "./json-values.ts";
+import { type Asked, referencedOf, totalOf } from "./questions.ts";
 import { misfitOf } from "./rule-fit.ts";
+import { type Source, SourceKind } from "./source.ts";
+import { sortedOf } from "./source-reads.ts";
 import { isAlwaysGiven } from "./stored-inputs.ts";
-
-/** Where a rule input comes from, as Java's RuleBinding.Kind names it. */
-export const SourceKind = {
-  proposed: "proposed",
-  stored: "stored",
-  input: "input",
-  context: "context",
-  jsonLogic: "jsonLogic",
-} as const;
-export type SourceKind = (typeof SourceKind)[keyof typeof SourceKind];
-
-/** A property of the proposal or the stored item, an input of an action, a fixed fact of the weave file, or a JsonLogic calculation. */
-export interface Source {
-  readonly kind: SourceKind;
-  readonly property: string;
-  readonly value?: Value;
-  readonly provider?: JsonLogicProvider;
-  readonly arguments: ReadonlyMap<string, Source>;
-}
 
 /** What a source is read against: the contract's entry, the weave file's context and the weave file itself. */
 export interface Surroundings {
@@ -46,6 +31,7 @@ export interface Surroundings {
   readonly actions: readonly Operation[];
   /** The actions that may have come before, since one may have set what the rule reads. */
   readonly transitions: ReadonlyMap<string, Action>;
+  readonly others: Others;
 }
 
 const SOURCE = /^(proposed|stored|input|context)\.[^.]+$/;
@@ -63,6 +49,10 @@ const propertyOf = (source: string): string => source.slice(source.indexOf(".") 
 
 /** The source of one input of a rule, checked against the input's contract. */
 export function sourceOf(around: Surroundings, specification: Json, expected: Type): Source {
+  const asked = askedOf(around, specification, expected);
+  if (asked !== undefined) {
+    return asked;
+  }
   if (typeof specification === "string") {
     return namedSourceOf(around, specification, expected);
   }
@@ -77,6 +67,27 @@ export function sourceOf(around: Surroundings, specification: Json, expected: Ty
   }
   const provider = jsonLogicProviderOf(documentAt(around.weave, location), contracts, expected);
   return { kind: SourceKind.jsonLogic, property: location, provider, arguments: sortedOf(argumentsByName) };
+}
+
+/** The source of an input that asks other items, or undefined for one of another kind. */
+function askedOf(around: Surroundings, specification: Json, expected: Type): Source | undefined {
+  const itemSourceOf = (source: string, type: Type): Source => namedSourceOf(around, source, type);
+  const holder = around.actions.length > 0 ? SourceKind.stored : SourceKind.proposed;
+  const nameOf = (property: string): Source => itemSourceOf(`${holder}.${property}`, scalarType(Kind.string));
+  const asked =
+    typeof specification === "string"
+      ? referencedOf(around.others, specification, expected, nameOf)
+      : totalOf(around.others, specification, expected, itemSourceOf);
+  return asked === undefined
+    ? undefined
+    : {
+        kind: SourceKind.asked,
+        property: asked.description,
+        asked,
+        arguments: new Map(
+          asked.conditions.map(({ property, comparison, source }) => [`${property} ${comparison}`, source]),
+        ),
+      };
 }
 
 function documentAt(weave: ApplicationFile, location: string): string {
@@ -168,17 +179,3 @@ function requireInputFits(entry: Entry, action: Operation, source: string, expec
   const misfit = misfitOf(schema, expected, input.schema);
   require(misfit === undefined, `source '${source}' ${misfit}`);
 }
-
-/** Java keeps the arguments of a JsonLogic source in a TreeMap, so they read in the order of their names. */
-export const sortedOf = <Item>(itemsByName: ReadonlyMap<string, Item>): ReadonlyMap<string, Item> =>
-  new Map([...itemsByName].sort(([first], [second]) => (first < second ? -1 : 1)));
-
-/** The properties of the stored item that a source reads, itself or through an argument of its calculation. */
-export const storedPropertiesOf = (source: Source): readonly string[] => [
-  ...(source.kind === SourceKind.stored ? [source.property] : []),
-  ...[...source.arguments.values()].flatMap(storedPropertiesOf),
-];
-
-/** Whether a source reads what is stored of the item, itself or through an argument of its calculation. */
-export const readsStored = (source: Source): boolean =>
-  source.kind === SourceKind.stored || [...source.arguments.values()].some(readsStored);

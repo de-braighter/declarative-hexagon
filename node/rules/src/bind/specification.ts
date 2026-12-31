@@ -6,6 +6,8 @@ export interface Facts {
   readonly proposed?: Json;
   readonly stored?: Json;
   readonly input?: Json;
+  /** What the rule asked of other items, by the name of its input. */
+  readonly others?: Json;
 }
 
 /** One example of a binding that the start runs: what the rule looks at, and the expected verdict and outputs. */
@@ -46,6 +48,7 @@ function exampleOf(value: Json): Example {
       ...optionalFact(value, "proposed"),
       ...optionalFact(value, "stored"),
       ...optionalFact(value, "input"),
+      ...optionalFact(value, "others"),
     },
     allowed: jsonAt(value, "allowed") === true,
     outputs: isObject(outputs) ? outputs : {},

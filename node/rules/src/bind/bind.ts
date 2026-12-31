@@ -6,17 +6,16 @@ import {
   type Json,
   type Operation,
   Operations,
+  type Others,
   type Parts,
-  type RuleBinding,
 } from "@de-braighter/hexagon-core";
 import { InvalidRule, require } from "../invalid.ts";
 import { type BoundRule, boundRuleOf, type CompiledRules } from "./binding-of.ts";
 import { actionsBefore, pointsOf } from "./binding-points.ts";
-import { inputDescriptionsOf, outputPathsOf } from "./descriptions.ts";
 import { checkExamples } from "./examples.ts";
 import { isRequiredIn } from "./json-values.ts";
-import { outputValuesOf, proposedPropertiesOf } from "./judge.ts";
-import { readsStored, storedPropertiesOf } from "./sources.ts";
+import { askedOf, ruleBindingOf, usesStored } from "./rule-binding.ts";
+import { storedPropertiesOf } from "./source-reads.ts";
 import { specificationOf } from "./specification.ts";
 import { checkFilled, earlierActionsOf } from "./stored-inputs.ts";
 
@@ -31,6 +30,7 @@ export interface Resource {
   readonly hooks: ReadonlyMap<string, string>;
   readonly state: string | undefined;
   readonly transitions: ReadonlyMap<string, Action>;
+  readonly others: Others;
 }
 
 const isDefault = (parts: Parts): boolean =>
@@ -57,8 +57,6 @@ function checkOutputs(resource: Resource): void {
     !hasReadHooks(resource.hooks), "managed outputs require an authoritative read without driven read hooks");
 }
 
-const usesStored = (binding: BoundRule): boolean => [...binding.sources.values()].some(readsStored);
-
 function checkedOf(
   rules: CompiledRules,
   resource: Resource,
@@ -69,12 +67,15 @@ function checkedOf(
   const specification = specificationOf(value);
   const { entry, state, transitions } = resource;
   const earlier = earlierActionsOf(entry, state, transitions, actions);
-  const binding = boundRuleOf(rules, entry, specification, state, actions, earlier);
+  const binding = boundRuleOf(rules, resource, specification, actions, earlier);
   const isBeforeAction = actions.length > 0;
   const asksRules = !isBeforeAction || resource.parts.usecase === DefaultPart.usecase;
   require(asksRules, "a rule on an action requires the default CRUD delegate");
   if (usesStored(binding)) {
     checkStored(resource, name, isBeforeAction);
+  }
+  if (askedOf(binding).size > 0) {
+    require(isDefault(resource.parts), "inputs of other items require the default CRUD and SQL delegates");
   }
   if (binding.outputs.size > 0) {
     checkOutputs(resource);
@@ -133,20 +134,6 @@ function checkStoredInputs(resource: Resource, bindings: ReadonlyMap<string, Bou
   }
 }
 
-/** What the core keeps of a binding. */
-export const ruleBindingOf = (binding: BoundRule): RuleBinding => ({
-  name: binding.name,
-  outputs: new Set(binding.outputs.keys()),
-  usesStored: usesStored(binding),
-  inputs: inputDescriptionsOf(binding),
-  allow: binding.allow,
-  paths: outputPathsOf(binding),
-  ...(binding.refusal === undefined ? {} : { refusal: binding.refusal }),
-  isArchived: binding.archive !== undefined,
-  proposedProperties: proposedPropertiesOf(binding),
-  valuesOf: outputValuesOf(binding),
-});
-
 /** The bindings of one resource, or the first problem, as Java's Rules.bind throws it. */
 export function bindingsOf(
   rules: CompiledRules,
@@ -169,7 +156,14 @@ export function bindingsOf(
     }
     checkCreateOutputs(resource, bindings);
     checkStoredInputs(resource, bindings);
-    return { bindings: new Map([...bindings].map(([name, binding]) => [name, ruleBindingOf(binding)])) };
+    return {
+      bindings: new Map(
+        [...bindings].map(([name, binding]) => [
+          name,
+          ruleBindingOf(binding, resource.others.path, rules.context),
+        ]),
+      ),
+    };
   } catch (failure) {
     if (failure instanceof InvalidRule) {
       return { problem: failure.message };

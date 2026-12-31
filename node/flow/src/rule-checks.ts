@@ -12,6 +12,7 @@ import {
   segmentOf,
 } from "@de-braighter/hexagon-core";
 import { approve } from "./approval.ts";
+import { type Ask, type Asked, askedFactsOf } from "./asked.ts";
 import type { Call, IdCall, ItemCall } from "./call.ts";
 import { Problem } from "./problem.ts";
 import { HttpStatus } from "./status.ts";
@@ -43,22 +44,33 @@ export const isRuleOfAction = (resource: Resource, key: string): boolean => {
 
 /** The check that a rule makes of the proposal of a write, as a hook before the use case writes. */
 export const ruleCheckOf =
-  (resource: Resource, binding: RuleBinding) =>
-  (call: Call<unknown, unknown>): void => {
+  (resource: Resource, binding: RuleBinding, ask: Ask | undefined) =>
+  async (call: Call<unknown, unknown>): Promise<void> => {
     // hooksOf places a rule only where isRuleCheck holds: before a create or an update, whose input is the item.
     const write = call as ItemCall;
     if (binding.usesStored && write.stored === undefined) {
       throw new Error(`The stored facts needed by rule '${binding.name}' were not supplied`);
     }
     const stored = write.stored === undefined ? {} : { stored: write.stored.item };
-    const outputs = outputsOf(binding, { proposed: write.input, ...stored });
-    if (binding.usesStored || managedOutputsOf(resource).size > 0) {
+    const { facts, asked } = await askedFactsOf(binding, { proposed: write.input, ...stored }, ask);
+    const outputs = outputsOf(binding, facts);
+    write.asked = [...(write.asked ?? []), ...asked];
+    if (binding.usesStored || binding.asks.size > 0 || managedOutputsOf(resource).size > 0) {
       approve(write, binding, outputs);
     }
   };
 
-/** Ends the call if the rule before an action, where the weave file names one, does not allow it for the stored item. */
-export const judgeAction = (resource: Resource, call: IdCall, stored: JsonObject): void => {
+/**
+ * Ends the call if the rule before an action, where the weave file names one, does not allow it for the stored item.
+ * @returns what the rule was told of other items
+ */
+export const judgeAction = async (
+  resource: Resource,
+  call: IdCall,
+  stored: JsonObject,
+  ask: Ask | undefined,
+): Promise<readonly Asked[]> => {
+  const all: Asked[] = [];
   for (const [key, name] of resource.hookNames) {
     const binding = resource.ruleBindings.get(name);
     if (
@@ -66,9 +78,13 @@ export const judgeAction = (resource: Resource, call: IdCall, stored: JsonObject
       isRuleOfAction(resource, key) &&
       hookPointOf(key)?.operation.name === call.operation.name
     ) {
-      outputsOf(binding, { stored, ...(call.arguments === undefined ? {} : { input: call.arguments }) });
+      const input = call.arguments === undefined ? {} : { input: call.arguments };
+      const { facts, asked } = await askedFactsOf(binding, { stored, ...input }, ask);
+      outputsOf(binding, facts);
+      all.push(...asked);
     }
   }
+  return all;
 };
 
 /** What a rule decides: its outputs. A no ends the call with 422 and names each property it is about, as in Java. */

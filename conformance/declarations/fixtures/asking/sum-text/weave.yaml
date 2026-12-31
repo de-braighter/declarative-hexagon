@@ -1,0 +1,14 @@
+openapi: openapi.yaml
+rules: rules.yaml
+context: { limit: 5, name: hall }
+resources:
+  /rooms: {}
+  /bookings:
+    references: { room: /rooms, second: /rooms }
+    state: status
+    actions: { move: { from: open, to: moved, set: { moved: until } } }
+    hooks: { usecase.beforeCreate: asks }
+    ruleBindings:
+      asks:
+        rule: whole
+        inputs: { asked: { sum: note, of: /rooms } }
