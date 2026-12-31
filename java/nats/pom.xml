@@ -6,7 +6,7 @@
   <parent>
     <groupId>cloud.debraighter</groupId>
     <artifactId>declarative-hexagon</artifactId>
-    <version>0.2.3-SNAPSHOT</version>
+    <version>0.2.4-SNAPSHOT</version>
   </parent>
   <artifactId>hexagon-nats</artifactId>
   <description>A broker outside the process: NATS with JetStream, which keeps the messages between applications.</description>
