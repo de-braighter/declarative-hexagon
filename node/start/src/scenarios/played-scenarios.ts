@@ -1,5 +1,6 @@
 import type { Resource } from "@de-braighter/hexagon-core";
 import { diskFileOf } from "@de-braighter/hexagon-files";
+import type { Audit } from "@de-braighter/hexagon-flow";
 import { memoryBrokerOf } from "@de-braighter/hexagon-messages";
 import { endpointOf, type SignIn } from "@de-braighter/hexagon-rest";
 import { DatabaseKind } from "@de-braighter/hexagon-sql";
@@ -22,6 +23,8 @@ export interface ScenarioOptions {
   readonly weave: string;
   /** The modules of the handwritten code: a file for the outermost weave file, or part=file. */
   readonly code?: readonly string[];
+  /** Takes the entry of each change, so that the scenarios run as an application with an audit does. */
+  readonly audit?: Audit;
 }
 
 /** What came of a scenario: its first failure, or none where the application keeps what it promises. */
@@ -54,6 +57,7 @@ export const playedScenariosOf = async (options: ScenarioOptions): Promise<reado
       undefined,
       // A scenario brings persons of its own, whichever sign-in the application has where it runs.
       OFFERS,
+      { audit: options.audit },
     );
   const scenarios = await startAndUse(start, async (application) => {
     if (application.isComposed) {

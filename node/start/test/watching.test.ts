@@ -1,5 +1,8 @@
 import assert from "node:assert/strict";
 import { randomUUID } from "node:crypto";
+import { mkdtempSync, writeFileSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
 import { describe, it } from "node:test";
 import { fileURLToPath } from "node:url";
 import { bodyTextOf, type Request } from "@de-braighter/hexagon-rest";
@@ -11,6 +14,7 @@ import {
   type Hexagon,
   type HexagonOptions,
   hexagonOf,
+  playedScenariosOf,
 } from "../src/index.ts";
 
 /** The address of a PostgreSQL to run the cases on, as those of the messages have it. */
@@ -75,6 +79,22 @@ describe("an audit that a program keeps", () => {
       ["/rooms", "/bookings", "/bookings"],
     );
     await hexagon.close();
+  });
+
+  it("is kept of the scenarios too", async () => {
+    const entries: AuditEntry[] = [];
+    const scenarios = join(mkdtempSync(join(tmpdir(), "scenarios-")), "scenarios.yaml");
+    writeFileSync(
+      scenarios,
+      `scenarios:
+  a room is taken once:
+    - { do: create, at: /rooms, with: { seats: 4, open: true }, name: room }
+    - { do: create, at: /bookings, with: { room: { item: room }, from: "08", to: "09", persons: 2 }, name: booking }
+`,
+    );
+    const results = await playedScenariosOf({ ...ROOMS, scenarios, audit: auditInto(entries) });
+    assert.deepEqual(results, [{ scenario: "a room is taken once" }]);
+    assert.equal(entries.length, 2);
   });
 
   it("tells of each change, of what has caused it, and of no value", async () => {
