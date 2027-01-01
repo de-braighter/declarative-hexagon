@@ -1,0 +1,23 @@
+openapi: 3.1.0
+info: { title: Numbers, version: 1.0.0 }
+paths:
+  /bills:
+    post: { requestBody: { required: true, content: { application/json: { schema: { $ref: "#/components/schemas/Bill" } } } }, responses: { "201": { description: Made, content: { application/json: { schema: { $ref: "#/components/schemas/Bill" } } } } } }
+  /bills/{id}/send:
+    parameters: [ { name: id, in: path, required: true, schema: { type: string } } ]
+    post: { requestBody: { required: true, content: { application/json: { schema: { type: object, required: [label], properties: { label: { type: string } } } } } }, responses: { "200": { description: OK, content: { application/json: { schema: { $ref: "#/components/schemas/Bill" } } } } } }
+components:
+  schemas:
+    Bill:
+      type: object
+      required: [id, number]
+      properties:
+        id: { type: string, readOnly: true }
+        number: { type: string, readOnly: true }
+        entry: { type: integer, readOnly: true }
+        bills: { type: integer, readOnly: true }
+        label: { type: string, readOnly: true }
+        issued: { type: string, format: date }
+        note: { type: string }
+        amount: { type: number }
+        status: { type: string, readOnly: true, enum: [draft, sent], default: draft }

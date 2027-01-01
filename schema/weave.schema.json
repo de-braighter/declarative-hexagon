@@ -251,6 +251,38 @@
           "type": "object",
           "additionalProperties": { "oneOf": [{ "$ref": "#/$defs/sum" }, { "$ref": "#/$defs/count" }] }
         },
+        "numbers": {
+          "description": "sql only: a read-only property that gets the next number of a row once, such as the number of a bill. It never changes afterwards, and no other item gets it.",
+          "type": "object",
+          "additionalProperties": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "form": {
+                "description": "The text that the property holds: {number} is the number, {number:4} the same with at least four digits, {year} the year of the date. Without a form the property is an integer.",
+                "type": "string",
+                "pattern": "^[^{}]*(\\{year\\}[^{}]*\\{number(:[1-9])?\\}|\\{number(:[1-9])?\\}([^{}]*\\{year\\})?)[^{}]*$"
+              },
+              "date": {
+                "description": "The property with the date whose year the form shows. Each year counts from the start again.",
+                "type": "string"
+              },
+              "in": {
+                "description": "The states in which an item has its number, such as sent. It gets the number when it is first written in one of them. Without this it gets the number when it is created.",
+                "oneOf": [
+                  { "type": "string" },
+                  { "type": "array", "items": { "type": "string" }, "minItems": 1 }
+                ]
+              },
+              "start": {
+                "description": "The first number, by default 1. Items that already show a higher one go before it.",
+                "type": "integer",
+                "minimum": 1,
+                "maximum": 999999999999999
+              }
+            }
+          }
+        },
         "state": {
           "description": "The property that holds the state of an item. Needed for actions.",
           "type": "string"

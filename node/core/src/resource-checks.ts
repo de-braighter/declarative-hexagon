@@ -5,7 +5,7 @@ import { hookPointOf, Layer, QUERY_HOOK } from "./hook-point.ts";
 import { elementTextsOf, memberOf, sizeOf, textAt } from "./json.ts";
 import { Operations, operationNamed, segmentOf } from "./operation.ts";
 import { DefaultPart, type Parts } from "./resource.ts";
-import type { Special } from "./weave-file.ts";
+import type { Special } from "./special.ts";
 
 /** What every check of one resource reads. */
 export interface ResourceReading {

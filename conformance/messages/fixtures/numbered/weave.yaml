@@ -1,0 +1,12 @@
+# Messages that ask for a number that the store gives with the write, so nobody knows it when the message is checked.
+openapi: openapi.yaml
+asyncapi: asyncapi.yaml
+resources:
+  /bills:
+    numbers:
+      entry: {}
+      number: { form: "R-{year}-{number:3}", date: date, in: sent }
+    state: status
+    actions: { send: { from: draft, to: sent } }
+    receive: { bill.ordered: create }
+    send: { create: bill.made, send: bill.sent }

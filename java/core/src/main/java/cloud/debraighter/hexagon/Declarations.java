@@ -88,6 +88,7 @@ public record Declarations(Map<String, Resource> resources, Map<String, Channels
       Map<String, String> columns,
       Map<String, String> references,
       Map<String, JsonNode> totals,
+      Map<String, ConsecutiveNumber> numbers,
       String state,
       Map<String, Resource.Transition> actions,
       Map<String, String> receive,
@@ -100,6 +101,7 @@ public record Declarations(Map<String, Resource> resources, Map<String, Channels
       columns = columns == null ? Map.of() : columns;
       references = references == null ? Map.of() : references;
       totals = totals == null ? Map.of() : totals;
+      numbers = numbers == null ? Map.of() : numbers;
       actions = actions == null ? Map.of() : actions;
       receive = receive == null ? Map.of() : receive;
       send = send == null ? Map.of() : send;
@@ -109,7 +111,7 @@ public record Declarations(Map<String, Resource> resources, Map<String, Channels
     }
   }
 
-  private static final Special NOTHING = new Special(null, null, null, null, null, null, null, null, null, null, null, null, null, null);
+  private static final Special NOTHING = new Special(null, null, null, null, null, null, null, null, null, null, null, null, null, null, null);
   private static final List<String> CHANGES = List.of("create", "update", "delete");
   private static final ObjectMapper YAML =
       YAMLMapper.builder().enable(DeserializationFeature.ACCEPT_SINGLE_VALUE_AS_ARRAY)
@@ -363,6 +365,16 @@ public record Declarations(Map<String, Resource> resources, Map<String, Channels
       }
     });
 
+    Map<String, ConsecutiveNumber> numbers = new LinkedHashMap<>();
+    for (var number : special.numbers().entrySet()) {
+      try {
+        number.getValue().check(number.getKey(), entry, kept, delegates.driven(), special, ruleBindings);
+        numbers.put(number.getKey(), number.getValue());
+      } catch (IllegalArgumentException error) {
+        problems.add(path + ": number '" + number.getKey() + "': " + error.getMessage());
+      }
+    }
+
     Map<String, String> columns = new LinkedHashMap<>();
     kept.properties().keySet().forEach(property ->
         columns.put(property, special.columns().getOrDefault(property, snakeCase(property))));
@@ -375,7 +387,7 @@ public record Declarations(Map<String, Resource> resources, Map<String, Channels
     return new Resource(
         path, entry.name(), http, entry.operations(), entry.schema(), entry.properties(), entry.parameters(),
         entry.countsTotal(), entry.versioning(), entry.access(), entry.words(), entry.documentTypes(), delegates, table, columns,
-        special.references(), List.of(), Map.of(), totals, Map.of(), special.state(), actions, special.receive(),
+        special.references(), List.of(), Map.of(), totals, Map.of(), numbers, special.state(), actions, special.receive(),
         send(path, entry, special), special.hooks(), ruleBindings, Map.of(), null);
   }
 

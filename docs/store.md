@@ -91,6 +91,41 @@ The properties `open` and `invoices` stand in the contract of the customer as `r
 
 All resources stand in the same file and use the driven adapter `sql`. Otherwise the application does not start. The readable Spring code refuses totals; the slim application knows them.
 
+## Consecutive numbers
+
+A bill needs a number that follows the last one, with no gap and never twice, also when two persons send a bill at the same moment. The application gives it:
+
+```yaml
+resources:
+  /bills:
+    driven: sql
+    numbers:
+      entry: { start: 100 }
+      number: { form: "R-{year}-{number:4}", date: issued, in: [sent, paid] }
+    state: status
+    actions:
+      send: { from: draft, to: sent, set: { issued: issued } }
+```
+
+The first bill gets the `entry` 100 when it is made. Once it is sent, its `number` is `R-2026-0001`. Both properties stand in the contract as `readOnly`.
+
+| Word | Meaning |
+| :--- | :--- |
+| `start` | The first number of the row, 1 without a word |
+| `form` | What a text shows. `{number:4}` is the number with at least four digits, `{number}` the number alone. `{year}` is the year of the `date`, and each year then has a row of its own that begins at `start`. Without a `form` the property is an `integer` |
+| `date` | The property with `format: date` whose year the form shows |
+| `in` | The states of an item that has a number. Without it each item gets one when it is made |
+
+- **Writing:** An item gets its number with the write that stores it. When that write fails, nobody has had the number, and the next item gets it. An item without the `date` that its number needs is refused with 422.
+- **Keeping:** A number stays with its item, also when the date or the state changes later. What a caller, a hook or a message brings for it has no effect.
+- **Deleting:** The number of a deleted item is not given again. Where a gap must not come to be, the contract offers no `DELETE`, or the store [keeps items that others name](#references-between-resources).
+- **Later:** A contract can get `numbers` when items are there already. A row goes on after the highest number that the items show in its form and year. An item that lacks its number gets it at its next write.
+- **Order:** The numbers follow the order of the writes, and not that of the dates.
+- **Messages:** A message about the write holds the number. Before the write, the message is checked with a number that stands in for the later one.
+- **Rules:** A rule before the write that gives the number does not see it yet.
+
+Writes that give numbers of one resource wait for one another. The readable Spring code refuses `numbers`; the slim application knows them.
+
 ## When the contract changes
 
 The tables follow the contract at the next start. Most changes need no word:

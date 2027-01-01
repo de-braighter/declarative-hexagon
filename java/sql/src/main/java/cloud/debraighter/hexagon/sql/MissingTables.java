@@ -39,6 +39,7 @@ final class MissingTables implements Storage {
       for (var table : Migrations.wanted(resources).entrySet()) {
         sql.makeTable(table.getKey(), table.getValue(), ids.get(table.getKey()));
       }
+      if (resources.stream().anyMatch(resource -> !resource.numbers().isEmpty())) Numbers.make(sql);
       for (Resource resource : resources) {
         if (!resource.tracksRevision()) continue;
         String table = Sql.name(resource.table());

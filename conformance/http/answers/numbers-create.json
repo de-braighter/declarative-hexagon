@@ -1,0 +1,58 @@
+[ {
+  "status" : 201,
+  "headers" : {
+    "Content-Type" : "application/json"
+  },
+  "body" : "{\"date\":\"2026-05-01\",\"hours\":2,\"id\":\"{1}\",\"price\":180,\"number\":\"1/2026\"}"
+}, {
+  "status" : 422,
+  "headers" : {
+    "Content-Type" : "application/problem+json"
+  },
+  "body" : "{\"status\":422,\"detail\":\"Rule 'priced' rejected the proposal\",\"errors\":[{\"property\":\"hours\",\"message\":\"Rule 'priced' rejected the proposal\"}]}"
+}, {
+  "status" : 201,
+  "headers" : {
+    "Content-Type" : "application/json"
+  },
+  "body" : "{\"date\":\"2026-06-01\",\"hours\":3,\"id\":\"{2}\",\"price\":270,\"number\":\"2/2026\"}"
+}, {
+  "status" : 201,
+  "headers" : {
+    "Content-Type" : "application/json"
+  },
+  "body" : "{\"date\":\"2027-06-01\",\"hours\":3,\"id\":\"{3}\",\"price\":270,\"number\":\"1/2027\"}"
+}, {
+  "status" : 200,
+  "headers" : {
+    "Content-Type" : "application/json"
+  },
+  "body" : "{\"date\":\"2028-01-01\",\"hours\":4,\"id\":\"{1}\",\"number\":\"1/2026\",\"price\":360}"
+}, {
+  "status" : 412,
+  "headers" : {
+    "Content-Type" : "application/problem+json"
+  },
+  "body" : "{\"status\":412,\"detail\":\"The item has changed since it was read\"}"
+}, {
+  "status" : 200,
+  "headers" : {
+    "Content-Type" : "application/json"
+  },
+  "body" : "{\"id\":\"{1}\",\"number\":\"1/2026\",\"date\":\"2028-01-01\",\"hours\":4,\"price\":360}"
+}, {
+  "status" : 204,
+  "headers" : { }
+}, {
+  "status" : 201,
+  "headers" : {
+    "Content-Type" : "application/json"
+  },
+  "body" : "{\"date\":\"2026-07-01\",\"hours\":1,\"id\":\"{4}\",\"price\":90,\"number\":\"3/2026\"}"
+}, {
+  "status" : 200,
+  "headers" : {
+    "Content-Type" : "application/json"
+  },
+  "body" : "[{\"id\":\"{1}\",\"number\":\"1/2026\",\"date\":\"2028-01-01\",\"hours\":4,\"price\":360},{\"id\":\"{3}\",\"number\":\"1/2027\",\"date\":\"2027-06-01\",\"hours\":3,\"price\":270},{\"id\":\"{4}\",\"number\":\"3/2026\",\"date\":\"2026-07-01\",\"hours\":1,\"price\":90}]"
+} ]

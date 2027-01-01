@@ -1,0 +1,213 @@
+{
+  "model" : {
+    "title" : "Numbers",
+    "ui" : null,
+    "documents" : null,
+    "parts" : { },
+    "hide" : [ ],
+    "required" : { },
+    "channels" : { },
+    "resources" : {
+      "/bills" : {
+        "name" : "Bill",
+        "http" : true,
+        "operations" : [ "Create", "Send" ],
+        "schema" : {
+          "type" : "object",
+          "required" : [ "id", "status", "amount" ],
+          "properties" : {
+            "id" : {
+              "type" : "string",
+              "readOnly" : true
+            },
+            "number" : {
+              "type" : "string",
+              "readOnly" : true
+            },
+            "entry" : {
+              "type" : "integer",
+              "readOnly" : true
+            },
+            "bills" : {
+              "type" : "integer",
+              "readOnly" : true
+            },
+            "label" : {
+              "type" : "string",
+              "readOnly" : true
+            },
+            "issued" : {
+              "type" : "string",
+              "format" : "date"
+            },
+            "note" : {
+              "type" : "string"
+            },
+            "amount" : {
+              "type" : "number"
+            },
+            "status" : {
+              "type" : "string",
+              "readOnly" : true,
+              "enum" : [ "draft", "sent" ],
+              "default" : "draft"
+            }
+          },
+          "components" : {
+            "schemas" : {
+              "Bill" : {
+                "type" : "object",
+                "required" : [ "id", "status", "amount" ],
+                "properties" : {
+                  "id" : {
+                    "type" : "string",
+                    "readOnly" : true
+                  },
+                  "number" : {
+                    "type" : "string",
+                    "readOnly" : true
+                  },
+                  "entry" : {
+                    "type" : "integer",
+                    "readOnly" : true
+                  },
+                  "bills" : {
+                    "type" : "integer",
+                    "readOnly" : true
+                  },
+                  "label" : {
+                    "type" : "string",
+                    "readOnly" : true
+                  },
+                  "issued" : {
+                    "type" : "string",
+                    "format" : "date"
+                  },
+                  "note" : {
+                    "type" : "string"
+                  },
+                  "amount" : {
+                    "type" : "number"
+                  },
+                  "status" : {
+                    "type" : "string",
+                    "readOnly" : true,
+                    "enum" : [ "draft", "sent" ],
+                    "default" : "draft"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "properties" : [ "amount", "bills", "entry", "id", "issued", "label", "note", "number", "status" ],
+        "parameters" : { },
+        "countsTotal" : false,
+        "versioning" : {
+          "answered" : false,
+          "expected" : false
+        },
+        "access" : {
+          "Create" : {
+            "open" : true,
+            "alternatives" : [ ]
+          },
+          "Send" : {
+            "open" : true,
+            "alternatives" : [ ]
+          }
+        },
+        "delegates" : {
+          "driving" : "rest",
+          "usecase" : "crud",
+          "driven" : "sql"
+        },
+        "table" : "bills",
+        "columns" : {
+          "amount" : "amount",
+          "bills" : "bills",
+          "entry" : "entry",
+          "id" : "id",
+          "issued" : "issued",
+          "label" : "label",
+          "note" : "note",
+          "number" : "number",
+          "status" : "status"
+        },
+        "state" : "status",
+        "actions" : {
+          "send" : {
+            "from" : [ "draft" ],
+            "to" : "sent",
+            "set" : {
+              "label" : "label"
+            },
+            "input" : {
+              "required" : true,
+              "schema" : {
+                "type" : "object",
+                "required" : [ "label" ],
+                "properties" : {
+                  "label" : {
+                    "type" : "string"
+                  }
+                },
+                "components" : {
+                  "schemas" : {
+                    "Bill" : {
+                      "type" : "object",
+                      "required" : [ "id", "status", "amount" ],
+                      "properties" : {
+                        "id" : {
+                          "type" : "string",
+                          "readOnly" : true
+                        },
+                        "number" : {
+                          "type" : "string",
+                          "readOnly" : true
+                        },
+                        "entry" : {
+                          "type" : "integer",
+                          "readOnly" : true
+                        },
+                        "bills" : {
+                          "type" : "integer",
+                          "readOnly" : true
+                        },
+                        "label" : {
+                          "type" : "string",
+                          "readOnly" : true
+                        },
+                        "issued" : {
+                          "type" : "string",
+                          "format" : "date"
+                        },
+                        "note" : {
+                          "type" : "string"
+                        },
+                        "amount" : {
+                          "type" : "number"
+                        },
+                        "status" : {
+                          "type" : "string",
+                          "readOnly" : true,
+                          "enum" : [ "draft", "sent" ],
+                          "default" : "draft"
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "receive" : { },
+        "send" : { },
+        "hooks" : { },
+        "ruleBindings" : { }
+      }
+    }
+  },
+  "problems" : [ "/bills: number 'entry': 'in' names the state 'paid', the contract knows [draft, sent]" ]
+}

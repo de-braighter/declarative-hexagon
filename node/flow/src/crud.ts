@@ -16,6 +16,7 @@ import { type Call, callOfRequest, type IdCall, type ItemCall, type ListCall, ou
 import { withExactMember } from "./exact-member.ts";
 import type { HookedStore } from "./hooked-store.ts";
 import type { Hooks } from "./hooks.ts";
+import { numberedForCheckOf } from "./numbering.ts";
 import type { OutEvents } from "./out-events.ts";
 import { notFoundProblemOf } from "./problem.ts";
 import { pinRevision, storedOf } from "./stored.ts";
@@ -84,7 +85,7 @@ const createItem = async (
 ): Promise<void> => {
   call.input = withFirstState(resource, withId(call.input));
   prepareManagedOutputs(resource, call);
-  outEvents.check(call.operation, call.input);
+  outEvents.check(call.operation, numberedForCheckOf(resource, call.input));
   await driven.create(call);
 };
 
@@ -126,7 +127,7 @@ const updateItem = async (
   const stored = call.stored?.item ?? (await storedOf(driven, id, call));
   keepReadOnly(resource, call, stored);
   prepareManagedOutputs(resource, call);
-  outEvents.check(call.operation, call.input);
+  outEvents.check(call.operation, numberedForCheckOf(resource, call.input));
   await driven.update(call);
   if (call.output === undefined) {
     throw notFoundProblemOf(id);

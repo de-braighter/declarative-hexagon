@@ -4,7 +4,7 @@ import type { Input } from "./contract-operation.ts";
 import type { Json, JsonObject } from "./json.ts";
 import { type Operation, type OperationSet, withCapitalOf } from "./operation.ts";
 import type { Question } from "./question.ts";
-import type { Transition } from "./weave-file.ts";
+import type { NumberSpecification, Transition } from "./special.ts";
 
 /** The parts that every resource takes, unless the weave file names others. */
 export const DefaultPart = { driving: "rest", usecase: "crud", driven: "sql" } as const;
@@ -60,6 +60,12 @@ export interface Total {
   readonly questionOf: (item: JsonObject) => Question;
 }
 
+/** A property whose value the application gives once: the next number of a row without gaps. */
+export interface ConsecutiveNumber extends NumberSpecification {
+  /** As the model writes it. */
+  readonly description: string;
+}
+
 /** What the rules say of a binding of a hook to a rule. */
 export interface RuleBinding {
   readonly name: string;
@@ -112,6 +118,8 @@ export interface Resource {
   readonly references: ReadonlyMap<string, string>;
   /** The properties that no item stores, by their name. */
   readonly totals: ReadonlyMap<string, Total>;
+  /** The properties that hold a consecutive number, by their name. */
+  readonly numbers: ReadonlyMap<string, ConsecutiveNumber>;
   readonly state?: string;
   readonly actions: ReadonlyMap<string, Action>;
   /** The operation to call, by channel. */

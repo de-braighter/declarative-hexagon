@@ -1,12 +1,10 @@
 import assert from "node:assert/strict";
-import { randomUUID } from "node:crypto";
 import { mkdtempSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { describe, it } from "node:test";
 import { fileURLToPath } from "node:url";
 import { bodyTextOf, type Request } from "@de-braighter/hexagon-rest";
-import pg from "pg";
 import {
   type Audit,
   type AuditEntry,
@@ -16,9 +14,7 @@ import {
   hexagonOf,
   playedScenariosOf,
 } from "../src/index.ts";
-
-/** The address of a PostgreSQL to run the cases on, as those of the messages have it. */
-const ADDRESS = process.env.POSTGRES_URL;
+import { ADDRESS, inSchema } from "./postgres-schema.ts";
 
 const exampleOf = (path: string): string =>
   fileURLToPath(new URL(`../../../example/${path}`, import.meta.url));
@@ -118,30 +114,6 @@ describe("an audit that a program keeps", () => {
     await hexagon.close();
   });
 });
-
-/** Gives the work a schema of its own, with its address and a look into its tables. */
-const inSchema = async (
-  work: (address: string, texts: (sql: string) => Promise<readonly string[]>) => Promise<void>,
-): Promise<void> => {
-  const url = new URL((ADDRESS ?? "").replace(/^jdbc:/, ""));
-  const schema = `test_${randomUUID().replaceAll("-", "")}`;
-  const tables = new pg.Client({
-    host: url.hostname,
-    port: Number(url.port),
-    database: url.pathname.slice(1),
-    user: url.searchParams.get("user") ?? "postgres",
-    password: url.searchParams.get("password") ?? undefined,
-  });
-  await tables.connect();
-  await tables.query(`create schema ${schema}`);
-  const texts = async (sql: string): Promise<readonly string[]> =>
-    (await tables.query(sql.replaceAll("SCHEMA", schema))).rows.map(({ text }: { text: string }) => text);
-  try {
-    await work(`${ADDRESS}&currentSchema=${schema}`, texts);
-  } finally {
-    await tables.end();
-  }
-};
 
 const LIBRARY: HexagonOptions = {
   weave: exampleOf("library/weave.yaml"),

@@ -1,0 +1,7 @@
+openapi: openapi.yaml
+rules: rules.yaml
+resources:
+  /bills:
+    numbers: { number: { form: "R-{year}-{number:4}", date: issued, in: [sent, draft], start: 100 }, entry: { in: sent } }
+    state: status
+    actions: { send: { from: draft, to: sent, set: { label: label } } }

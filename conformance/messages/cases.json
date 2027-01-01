@@ -702,6 +702,60 @@
           }
         }
       ]
+    },
+    {
+      "name": "a message carries the number that the store gives, and one without its date stores and sends nothing",
+      "weave": "conformance/messages/fixtures/numbered/weave.yaml",
+      "steps": [
+        {
+          "request": {
+            "method": "POST",
+            "path": "/bills",
+            "body": "{\"date\":\"2026-03-04\"}"
+          }
+        },
+        {
+          "request": {
+            "method": "POST",
+            "path": "/bills",
+            "body": "{}"
+          }
+        },
+        {
+          "publish": "bill.ordered",
+          "payload": {
+            "id": "b1",
+            "entry": 55,
+            "number": "mine",
+            "date": "2026-05-06",
+            "status": "draft"
+          }
+        },
+        {
+          "request": {
+            "method": "POST",
+            "path": "/bills/{1}/send"
+          }
+        },
+        {
+          "request": {
+            "method": "POST",
+            "path": "/bills/b1/send"
+          }
+        },
+        {
+          "request": {
+            "method": "POST",
+            "path": "/bills/{0}/send"
+          }
+        },
+        {
+          "request": {
+            "method": "GET",
+            "path": "/bills/{1}"
+          }
+        }
+      ]
     }
   ]
 }

@@ -43,6 +43,12 @@ export const missingItemsProblemOf = (missing: readonly ItemReference[]): Proble
   return new Problem(HttpStatus.unprocessableContent, detail, errors);
 };
 
+/** The item gets a number that shows a year, and has no date to take it from. */
+export const missingDateProblemOf = (date: string, number: string): Problem => {
+  const message = `has to hold a date, whose year '${number}' shows`;
+  return new Problem(HttpStatus.unprocessableContent, `'${date}' ${message}`, [{ property: date, message }]);
+};
+
 /** The request is fine, but not in the state the item is in. */
 export const conflictProblemOf = (detail: string): Problem => new Problem(HttpStatus.conflict, detail);
 

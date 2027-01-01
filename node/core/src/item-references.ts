@@ -20,11 +20,12 @@ export const itemReferencesOf = (resources: ResourcesByPath): readonly ItemRefer
 
 /**
  * The paths of the resources whose writes wait for each other: those that name items of one another, and those whose
- * rules ask the items of others, with the ones they ask.
+ * rules ask the items of others, with the ones they ask. Those with a consecutive number wait too, so that none is given twice.
  */
 export const relatedPathsOf = (resources: ResourcesByPath): ReadonlySet<string> =>
   new Set([
     ...itemReferencesOf(resources).flatMap(({ from, to }) => [from, to]),
+    ...[...resources.values()].filter(({ numbers }) => numbers.size > 0).map(({ path }) => path),
     ...[...resources.values()].flatMap(({ path, ruleBindings }) =>
       [...ruleBindings.values()].flatMap(({ asks }) => (asks.size === 0 ? [] : [path, ...asks])),
     ),

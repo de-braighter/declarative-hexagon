@@ -4,7 +4,7 @@ import { operationNamed } from "./operation.ts";
 import { DefaultPart } from "./resource.ts";
 import type { ResourceReading } from "./resource-checks.ts";
 import { typeOf } from "./schema-type.ts";
-import type { Transition } from "./weave-file.ts";
+import type { Transition } from "./special.ts";
 
 /** Every input has to arrive somewhere: in a property that only actions write, or in a hook. */
 export const checkInput = (

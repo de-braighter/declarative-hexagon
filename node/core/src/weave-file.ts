@@ -2,55 +2,21 @@ import type { ValidateFunction } from "ajv";
 import { Ajv2020 } from "ajv/dist/2020.js";
 import weaveSchema from "../../../schema/weave.schema.json" with { type: "json" };
 import type { ApplicationFile } from "./files.ts";
+import { elementTextsOf, isObject, type Json, type JsonObject, memberOf, membersOf, textAt } from "./json.ts";
 import {
-  elementTextsOf,
-  isList,
-  isObject,
-  type Json,
-  type JsonObject,
-  memberOf,
-  membersOf,
-  textAt,
-  textOf,
-} from "./json.ts";
+  type Delegates,
+  delegatesOf,
+  listOfTexts,
+  optionalText,
+  type Special,
+  specialOf,
+  textsOf,
+} from "./special.ts";
 import { WEAVE, yamlOf } from "./yaml-file.ts";
 
 /** A weave file whose form its schema refuses. Nothing of it is read. */
 export class Refused extends Error {
   override readonly name = "Refused";
-}
-
-/** The names of the three parts; any of them may be absent. */
-export interface Delegates {
-  readonly driving?: string;
-  readonly usecase?: string;
-  readonly driven?: string;
-}
-
-/** From which states an action is allowed, to which state it leads and which input it stores, by property. */
-export interface Transition {
-  readonly from: readonly string[];
-  readonly to: string;
-  readonly set: ReadonlyMap<string, string>;
-}
-
-/** What is different about one resource. Everything is optional. */
-export interface Special extends Delegates {
-  readonly table?: string;
-  readonly columns: ReadonlyMap<string, string>;
-  /** The resource that a property refers to by the id of an item, by property. */
-  readonly references: ReadonlyMap<string, string>;
-  /** The properties that sum or count items at each read, as the rules read what they ask. */
-  readonly totals: ReadonlyMap<string, Json>;
-  readonly state?: string;
-  readonly actions: ReadonlyMap<string, Transition>;
-  readonly receive: ReadonlyMap<string, string>;
-  readonly send: ReadonlyMap<string, string>;
-  /** Whether somebody outside must send a received message, by the address of its channel. */
-  readonly required: ReadonlyMap<string, boolean>;
-  readonly hooks: ReadonlyMap<string, string>;
-  /** The bindings of hooks to rules, as the rules read them. */
-  readonly ruleBindings: ReadonlyMap<string, Json>;
 }
 
 /** A part as the weave file names it. */
@@ -137,57 +103,6 @@ export const weaveFileOf = (file: ApplicationFile): WeaveFile => {
 
 const delegatesPart = (value: Json | undefined): { delegates?: Delegates } =>
   value === undefined || value === null ? {} : { delegates: delegatesOf(value) };
-
-const optionalText = (value: Json | undefined, name: string): Record<string, string> => {
-  const found = memberOf(value, name);
-  return typeof found === "string" ? { [name]: found } : {};
-};
-
-const delegatesOf = (value: Json | undefined): Delegates => ({
-  ...optionalText(value, "driving"),
-  ...optionalText(value, "usecase"),
-  ...optionalText(value, "driven"),
-});
-
-/** A single text stands for a list of one, as the Java build reads it. */
-const listOfTexts = (value: Json | undefined): readonly string[] => {
-  if (value === undefined || value === null) {
-    return [];
-  }
-  return isList(value) ? elementTextsOf(value) : [textOf(value)];
-};
-
-const textsOf = (value: Json | undefined): ReadonlyMap<string, string> =>
-  new Map(membersOf(value).map(([name, text]) => [name, textOf(text)]));
-
-const specialOf = (value: Json): Special => ({
-  ...delegatesOf(value),
-  ...optionalText(value, "table"),
-  ...optionalText(value, "state"),
-  columns: textsOf(memberOf(value, "columns")),
-  references: textsOf(memberOf(value, "references")),
-  totals: new Map(membersOf(memberOf(value, "totals"))),
-  actions: new Map(
-    membersOf(memberOf(value, "actions")).map(([name, action]) => [name, transitionOf(action)]),
-  ),
-  receive: textsOf(memberOf(value, "receive")),
-  send: textsOf(memberOf(value, "send")),
-  required: new Map(
-    membersOf(memberOf(value, "required")).map(([address, isRequired]) => [address, isRequired === true]),
-  ),
-  hooks: textsOf(memberOf(value, "hooks")),
-  ruleBindings: new Map(membersOf(memberOf(value, "ruleBindings"))),
-});
-
-/** A single state stands for a list of one, as the Java build reads it. */
-const transitionOf = (value: Json): Transition => {
-  const from = memberOf(value, "from");
-  return {
-    from: isList(from) ? elementTextsOf(from) : [textOf(from)],
-    to: textAt(value, "to"),
-    set: textsOf(memberOf(value, "set")),
-  };
-};
 
 /** The form of the file allows either use or contract, never both and never neither. */
 const useOf = (value: Json): Use => {

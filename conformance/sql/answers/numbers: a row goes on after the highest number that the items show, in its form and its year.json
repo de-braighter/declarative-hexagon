@@ -1,0 +1,41 @@
+[ {
+  "started" : true
+}, {
+  "status" : 201,
+  "body" : "{\"amount\":1,\"id\":\"{0}\",\"status\":\"draft\",\"entry\":100}"
+}, {
+  "status" : 201,
+  "body" : "{\"amount\":2,\"id\":\"{1}\",\"status\":\"draft\",\"entry\":101}"
+}, {
+  "status" : 201,
+  "body" : "{\"amount\":3,\"id\":\"{2}\",\"status\":\"draft\",\"entry\":102}"
+}, {
+  "status" : 201,
+  "body" : "{\"amount\":4,\"id\":\"{3}\",\"status\":\"draft\",\"entry\":103}"
+}, {
+  "status" : 201,
+  "body" : "{\"amount\":5,\"id\":\"{4}\",\"status\":\"draft\",\"entry\":104}"
+}, {
+  "status" : 201,
+  "body" : "{\"amount\":6,\"id\":\"{5}\",\"status\":\"draft\",\"entry\":105}"
+}, {
+  "status" : 201,
+  "body" : "{\"amount\":7,\"id\":\"{6}\",\"status\":\"draft\",\"entry\":106}"
+}, {
+  "status" : 200,
+  "body" : "{\"id\":\"{6}\",\"entry\":106,\"amount\":7,\"status\":\"sent\",\"issued\":\"2026-02-01\",\"number\":\"R-2026-0042\"}"
+}, {
+  "started" : true
+}, {
+  "status" : 201,
+  "body" : "{\"amount\":8,\"id\":\"{7}\",\"status\":\"draft\",\"entry\":107}"
+}, {
+  "status" : 200,
+  "body" : "{\"id\":\"{7}\",\"entry\":107,\"amount\":8,\"status\":\"sent\",\"issued\":\"2025-02-01\",\"number\":\"R-2025-0100\"}"
+}, {
+  "status" : 200,
+  "body" : "{\"amount\":4.5,\"id\":\"{3}\",\"entry\":103,\"issued\":\"2026-01-01\",\"status\":\"sent\",\"number\":\"R-2026-0043\"}"
+}, {
+  "status" : 200,
+  "body" : "[{\"id\":\"{2}\",\"entry\":102,\"number\":\"R-2025-0099\",\"issued\":\"2026-01-01\",\"amount\":3,\"status\":\"sent\"},{\"id\":\"{7}\",\"entry\":107,\"number\":\"R-2025-0100\",\"issued\":\"2025-02-01\",\"amount\":8,\"status\":\"sent\"},{\"id\":\"{0}\",\"entry\":100,\"number\":\"R-2026-0041\",\"issued\":\"2026-01-01\",\"amount\":1,\"status\":\"sent\"},{\"id\":\"{6}\",\"entry\":106,\"number\":\"R-2026-0042\",\"issued\":\"2026-02-01\",\"amount\":7,\"status\":\"sent\"},{\"id\":\"{4}\",\"entry\":104,\"number\":\"R-2026-0042-b\",\"issued\":\"2026-01-01\",\"amount\":5,\"status\":\"sent\"},{\"id\":\"{3}\",\"entry\":103,\"number\":\"R-2026-0043\",\"issued\":\"2026-01-01\",\"amount\":4.5,\"status\":\"sent\"},{\"id\":\"{1}\",\"entry\":101,\"number\":\"R-2026-9\",\"issued\":\"2026-01-01\",\"amount\":2,\"status\":\"sent\"},{\"id\":\"{5}\",\"entry\":105,\"number\":\"R-2026-99999999999999999999\",\"issued\":\"2026-01-01\",\"amount\":6,\"status\":\"sent\"}]"
+} ]

@@ -1,5 +1,6 @@
 import { type ItemReference, type JsonObject, type Resource, textAt } from "@de-braighter/hexagon-core";
 import type { Ask, Asked } from "./asked.ts";
+import { type Numbers, numberedOf } from "./numbering.ts";
 import { conflictProblemOf, missingItemsProblemOf } from "./problem.ts";
 import type { Store } from "./store.ts";
 import { changedPropertiesOf } from "./unchanged.ts";
@@ -14,6 +15,7 @@ export interface Neighbours {
   isNamed(reference: ItemReference, id: string): Promise<boolean>;
   /** The answer to a question of a rule, or nothing if a reference names no item. */
   readonly ask: Ask;
+  readonly numbers: Numbers;
 }
 
 /** The references of a resource to others, and those of others to it. */
@@ -24,9 +26,10 @@ interface Related {
 
 /**
  * The store of a resource, which writes a reference only to an item that is there, and removes no item that another
- * one names. A resource without references keeps its store as it is.
+ * one names. It gives the consecutive numbers too. A resource without any of it keeps its store as it is.
  * @param references every reference between the resources of the file
- * @param isRelated whether a rule asks other items, or the rule of another resource asks those of this one
+ * @param isRelated whether a rule asks other items, or the rule of another resource asks those of this one, or whether the
+ *   resource has references or consecutive numbers
  */
 export const relatedStoreOf = (
   resource: Resource,
@@ -37,10 +40,15 @@ export const relatedStoreOf = (
 ): Store => {
   const outgoing = references.filter(({ from }) => from === resource.path);
   const incoming = references.filter(({ to }) => to === resource.path);
-  return isRelated ? guardedStoreOf(store, { outgoing, incoming }, neighbours) : store;
+  return isRelated ? guardedStoreOf(resource, store, { outgoing, incoming }, neighbours) : store;
 };
 
-const guardedStoreOf = (store: Store, { outgoing, incoming }: Related, neighbours: Neighbours): Store => ({
+const guardedStoreOf = (
+  resource: Resource,
+  store: Store,
+  { outgoing, incoming }: Related,
+  neighbours: Neighbours,
+): Store => ({
   list: (query, person) => store.list(query, person),
   read: (id, person) => store.read(id, person),
   snapshotOf: (id, person) => store.snapshotOf(id, person),
@@ -48,7 +56,10 @@ const guardedStoreOf = (store: Store, { outgoing, incoming }: Related, neighbour
     neighbours.alone(async () => {
       await requireSameAnswers(asked, neighbours);
       await requireNamed(item, outgoing, neighbours);
-      return store.create(item, person);
+      const numbered = await numberedOf(resource, item, undefined, neighbours.numbers);
+      const created = await store.create(numbered.item, person);
+      await numbered.keep();
+      return created;
     }),
   update: (item, condition, person) =>
     neighbours.alone(async () => {
@@ -60,7 +71,12 @@ const guardedStoreOf = (store: Store, { outgoing, incoming }: Related, neighbour
         const changedReferences = outgoing.filter(({ property }) => changed.includes(property));
         await requireNamed(item, changedReferences, neighbours);
       }
-      return store.update(item, condition, person);
+      const numbered = await numberedOf(resource, item, before?.item, neighbours.numbers);
+      const updated = await store.update(numbered.item, condition, person);
+      if (updated !== undefined) {
+        await numbered.keep();
+      }
+      return updated;
     }),
   delete: (id, expected, person) =>
     neighbours.alone(async () => {
