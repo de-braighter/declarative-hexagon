@@ -9,7 +9,7 @@ The Java build has no packages on Maven Central yet.
 
 ## Making one
 
-1. Set the version, and merge that to `main`. It stands in `node/start/package.json`, in the packages of the documents, in `java/pom.xml` and the modules below it (there with `-SNAPSHOT`), in `Project.java` of the generator, and in what the door for agents says of itself in both builds. `node node/release/check-version.ts v0.2.6` names the main ones that differ.
+1. Set the version, and merge that to `main`. It stands in `node/start/package.json`, in the packages of the documents, in `java/pom.xml` and the modules below it (there with `-SNAPSHOT`), in `Project.java` of the generator, and in what the door for agents says of itself in both builds. `node node/release/check-version.ts v0.2.7` names the main ones that differ.
    Before 1.0, a build of another `minor` refuses a package until its `package.yaml` names that `minor`, see [running](running.md#the-package).
 2. Publish a release on GitHub with the tag `v0.1.0` on `main`. The workflow [`release.yml`](../.github/workflows/release.yml) compares the tag with the versions, builds both images for `linux/amd64` and `linux/arm64`, runs a package in each on a machine of that kind, and publishes them. A tag moves only when all of them work.
 3. The same workflow hands the packages to npm with `npm stage publish`. Nobody can install them yet. A maintainer looks at them under "Staged Packages" on npmjs.com and approves them with a second factor.
