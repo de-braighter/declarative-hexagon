@@ -9084,7 +9084,8 @@
           "headers": {
             "Content-Type": "application/json"
           },
-          "body": "{\"first\": \"2027-02-29\", \"last\": \"2027-03-04\", \"price\": 100.5}"
+          "body": "{\"first\": \"2027-02-29\", \"last\": \"2027-03-04\", \"price\": 100.5}",
+          "words": false
         },
         {
           "method": "POST",
