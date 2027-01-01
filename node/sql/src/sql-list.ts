@@ -25,7 +25,7 @@ const PAGING: ReadonlySet<string> = new Set([
  * A page of the items, as the Java build's store asks for it: every parameter other than paging is a condition, the
  * sort property orders, the id has the last word so that pages never overlap, and a second statement counts them all.
  */
-export const list = async (table: Table, { parameters }: Query): Promise<Page> => {
+export const list = async (table: Table, { parameters, owner }: Query): Promise<Page> => {
   const limit = longAt(parameters, SearchParameter.limit);
   const offset = longAt(parameters, SearchParameter.offset);
   if ((limit !== undefined && limit < 0) || (offset !== undefined && offset < 0)) {
@@ -35,6 +35,9 @@ export const list = async (table: Table, { parameters }: Query): Promise<Page> =
   const conditions = membersOf(parameters)
     .filter(([name]) => !PAGING.has(name))
     .map(([name]) => `(${conditionOf(table, parameters, name, bound)})`);
+  if (owner !== undefined) {
+    conditions.push(`(${columnOf(table, owner.property).name} = ${bound.mark(owner.id)})`);
+  }
   const from = ` from ${table.name}${conditions.length === 0 ? "" : ` where ${conditions.join(" and ")}`}`;
   const counted = [...bound.values];
   const page = pageOf(limit, offset, bound);

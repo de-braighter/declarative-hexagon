@@ -1,0 +1,30 @@
+openapi: 3.1.0
+info: { title: Own, version: 1.0.0 }
+security: [ { signIn: [] } ]
+paths:
+  /hours:
+    get: { responses: { "200": { description: OK, content: { application/json: { schema: { type: array, items: { $ref: "#/components/schemas/Hour" } } } } } } }
+    post: { requestBody: { required: true, content: { application/json: { schema: { $ref: "#/components/schemas/Hour" } } } }, responses: { "201": { description: Made, content: { application/json: { schema: { $ref: "#/components/schemas/Hour" } } } } } }
+  /hours/{id}:
+    parameters: [ { name: id, in: path, required: true, schema: { type: string } } ]
+    get: { responses: { "200": { description: OK, content: { application/json: { schema: { $ref: "#/components/schemas/Hour" } } } } } }
+  /hours/{id}/close:
+    parameters: [ { name: id, in: path, required: true, schema: { type: string } } ]
+    post: { responses: { "200": { description: OK, content: { application/json: { schema: { $ref: "#/components/schemas/Hour" } } } } } }
+components:
+  securitySchemes:
+    signIn: { type: http, scheme: bearer }
+  schemas:
+    Hour:
+      type: object
+      required: [id, status, amount]
+      properties:
+        id: { type: string, readOnly: true }
+        workerId: { type: string, readOnly: true }
+        worker: { type: string, readOnly: true }
+        entry: { type: string, readOnly: true }
+        label: { type: string, readOnly: true }
+        hours: { type: integer, readOnly: true }
+        assignee: { type: string }
+        amount: { type: number }
+        status: { type: string, readOnly: true, enum: [open, closed], default: open }

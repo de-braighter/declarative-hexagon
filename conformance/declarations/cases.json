@@ -3227,6 +3227,139 @@
         "weave": "conformance/declarations/fixtures/due/nothing/weave.yaml"
       },
       "answer": "answers/due-nothing.json"
+    },
+    {
+      "name": "own: maker: whoever made the item",
+      "input": {
+        "weave": "conformance/declarations/fixtures/own/maker/weave.yaml"
+      },
+      "answer": "answers/own-maker.json"
+    },
+    {
+      "name": "own: named: whoever made the item, with the name, and two roles that see all",
+      "input": {
+        "weave": "conformance/declarations/fixtures/own/named/weave.yaml"
+      },
+      "answer": "answers/own-named.json"
+    },
+    {
+      "name": "own: assigned: whoever the item is assigned to, and one role that sees all",
+      "input": {
+        "weave": "conformance/declarations/fixtures/own/assigned/weave.yaml"
+      },
+      "answer": "answers/own-assigned.json"
+    },
+    {
+      "name": "own: missing: a property that the contract lacks",
+      "input": {
+        "weave": "conformance/declarations/fixtures/own/missing/weave.yaml"
+      },
+      "answer": "answers/own-missing.json"
+    },
+    {
+      "name": "own: id: the id of the item",
+      "input": {
+        "weave": "conformance/declarations/fixtures/own/id/weave.yaml"
+      },
+      "answer": "answers/own-id.json"
+    },
+    {
+      "name": "own: number: a property that is no text",
+      "input": {
+        "weave": "conformance/declarations/fixtures/own/number/weave.yaml"
+      },
+      "answer": "answers/own-number.json"
+    },
+    {
+      "name": "own: state: the state",
+      "input": {
+        "weave": "conformance/declarations/fixtures/own/state/weave.yaml"
+      },
+      "answer": "answers/own-state.json"
+    },
+    {
+      "name": "own: total: a total",
+      "input": {
+        "weave": "conformance/declarations/fixtures/own/total/weave.yaml"
+      },
+      "answer": "answers/own-total.json"
+    },
+    {
+      "name": "own: consecutive: a consecutive number",
+      "input": {
+        "weave": "conformance/declarations/fixtures/own/consecutive/weave.yaml"
+      },
+      "answer": "answers/own-consecutive.json"
+    },
+    {
+      "name": "own: rule: a property that a rule writes",
+      "input": {
+        "weave": "conformance/declarations/fixtures/own/rule/weave.yaml"
+      },
+      "answer": "answers/own-rule.json"
+    },
+    {
+      "name": "own: same-name: one property for the id and the name",
+      "input": {
+        "weave": "conformance/declarations/fixtures/own/same-name/weave.yaml"
+      },
+      "answer": "answers/own-same-name.json"
+    },
+    {
+      "name": "own: no-such-name: a name that the contract lacks",
+      "input": {
+        "weave": "conformance/declarations/fixtures/own/no-such-name/weave.yaml"
+      },
+      "answer": "answers/own-no-such-name.json"
+    },
+    {
+      "name": "own: writable-name: a name that a caller can write",
+      "input": {
+        "weave": "conformance/declarations/fixtures/own/writable-name/weave.yaml"
+      },
+      "answer": "answers/own-writable-name.json"
+    },
+    {
+      "name": "own: assigned-name: a name beside an owner that a caller can write",
+      "input": {
+        "weave": "conformance/declarations/fixtures/own/assigned-name/weave.yaml"
+      },
+      "answer": "answers/own-assigned-name.json"
+    },
+    {
+      "name": "own: store: a store of the application",
+      "input": {
+        "weave": "conformance/declarations/fixtures/own/store/weave.yaml"
+      },
+      "answer": "answers/own-store.json"
+    },
+    {
+      "name": "own: open: a contract without a sign-in",
+      "input": {
+        "weave": "conformance/declarations/fixtures/own/open/weave.yaml"
+      },
+      "answer": "answers/own-open.json"
+    },
+    {
+      "name": "own: open-read: calls that everybody may do",
+      "input": {
+        "weave": "conformance/declarations/fixtures/own/open-read/weave.yaml"
+      },
+      "answer": "answers/own-open-read.json"
+    },
+    {
+      "name": "own: no-by: no owner",
+      "input": {
+        "weave": "conformance/declarations/fixtures/own/no-by/weave.yaml"
+      },
+      "answer": "answers/own-no-by.json"
+    },
+    {
+      "name": "own: no-roles: an empty list of roles",
+      "input": {
+        "weave": "conformance/declarations/fixtures/own/no-roles/weave.yaml"
+      },
+      "answer": "answers/own-no-roles.json"
     }
   ]
 }

@@ -78,10 +78,16 @@ public abstract class Part {
    */
   protected static void latest(Part driven, Call<?, ?> call, String id) {
     if (call.expected() == null) return;
-    StoredSnapshot snapshot = ((StoredSnapshot.Reader) driven).snapshot(id);
-    if (snapshot == null) throw Problem.notFound(id);
+    StoredSnapshot snapshot = snapshot(driven, call, id);
     if (!call.expected().accept(snapshot.revision())) throw Problem.changed();
     call.expected(Tags.only(snapshot.revision()));
+  }
+
+  /** The item with its revision, for the person of the call. Ends the call if there is none. */
+  protected static StoredSnapshot snapshot(Part driven, Call<?, ?> call, String id) {
+    StoredSnapshot snapshot = ((StoredSnapshot.Reader) driven).snapshot(id);
+    if (snapshot == null || !driven.resource.shows(snapshot.item(), call.person())) throw Problem.notFound(id);
+    return snapshot;
   }
 
   private RuntimeException notOffered(Call<?, ?> call) {

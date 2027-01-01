@@ -4,6 +4,7 @@ import cloud.debraighter.hexagon.Aspect;
 import cloud.debraighter.hexagon.Call;
 import cloud.debraighter.hexagon.Hook;
 import cloud.debraighter.hexagon.Operation;
+import cloud.debraighter.hexagon.Own;
 import cloud.debraighter.hexagon.Page;
 import cloud.debraighter.hexagon.Part;
 import cloud.debraighter.hexagon.Problem;
@@ -40,10 +41,10 @@ public class CrudDelegate extends Part {
     if (call.operation() == Operation.DELETE) latest(driven, call, (String) call.input());
     if (call.operation() == Operation.UPDATE && resource.requiresRevision()) {
       String id = ((ObjectNode) call.input()).path("id").asText();
-      StoredSnapshot snapshot = ((StoredSnapshot.Reader) driven).snapshot(id);
-      if (snapshot == null) throw Problem.notFound(id);
-      call.stored(snapshot);
+      call.stored(snapshot(driven, call, id));
     }
+    if (call.operation() == Operation.UPDATE) resource.keepWithOwner((ObjectNode) call.input(), call.person());
+    if (call.operation() == Operation.CREATE) resource.giveToMaker((ObjectNode) call.input(), call.person());
     boolean asks = resource.asksOthers();
     if (asks) call.answers((Question.Answers) driven);
     // A rule that gives a value or asks others approves one item, so a new one gets its id before any rule or hook sees it.
@@ -87,9 +88,14 @@ public class CrudDelegate extends Part {
     ObjectNode existing = call.stored() == null ? existing(driven, call, id) : call.stored().item();
     // What is read-only, such as the state, is not replaced by an update: it keeps its value.
     // Because the old value is written back, what an action has done in between would get lost.
+    // So it is with the owner, where only the owner may write.
+    Own owner = resource.own() != null && resource.own().limits(call.person()) ? resource.own() : null;
     ObjectNode kept = existing.objectNode();
     resource.properties().forEach((name, schema) -> {
-      if (!schema.path("readOnly").asBoolean()) return;
+      if (!schema.path("readOnly").asBoolean()) {
+        if (owner != null && owner.by().equals(name)) kept.set(name, existing.get(name));
+        return;
+      }
       if (existing.has(name)) call.input().set(name, existing.get(name));
       kept.set(name, existing.get(name)); // null if there is none
     });

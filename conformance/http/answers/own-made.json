@@ -1,0 +1,218 @@
+[ {
+  "status" : 201,
+  "headers" : {
+    "Content-Type" : "application/json",
+    "Cache-Control" : "no-store"
+  },
+  "body" : "{\"amount\":2,\"text\":\"roof\",\"workerId\":\"Mia\",\"worker\":\"Mia\",\"id\":\"{1}\",\"status\":\"open\"}"
+}, {
+  "status" : 201,
+  "headers" : {
+    "Content-Type" : "application/json",
+    "Cache-Control" : "no-store"
+  },
+  "body" : "{\"amount\":3,\"text\":\"roof\",\"workerId\":\"Sam\",\"worker\":\"Sam\",\"id\":\"{2}\",\"status\":\"open\"}"
+}, {
+  "status" : 201,
+  "headers" : {
+    "Content-Type" : "application/json",
+    "Cache-Control" : "no-store"
+  },
+  "body" : "{\"amount\":5,\"text\":\"wall\",\"workerId\":\"Leo\",\"worker\":\"Leo\",\"id\":\"{3}\",\"status\":\"open\"}"
+}, {
+  "status" : 201,
+  "headers" : {
+    "Content-Type" : "application/json",
+    "Cache-Control" : "no-store"
+  },
+  "body" : "{\"amount\":7,\"text\":\"wall\",\"workerId\":\"Mia\",\"worker\":\"Mia\",\"id\":\"{4}\",\"status\":\"open\"}"
+}, {
+  "status" : 200,
+  "headers" : {
+    "Content-Type" : "application/json",
+    "X-Total-Count" : "2",
+    "Cache-Control" : "no-store"
+  },
+  "body" : "[{\"id\":\"{1}\",\"workerId\":\"Mia\",\"worker\":\"Mia\",\"amount\":2,\"text\":\"roof\",\"status\":\"open\"},{\"id\":\"{4}\",\"workerId\":\"Mia\",\"worker\":\"Mia\",\"amount\":7,\"text\":\"wall\",\"status\":\"open\"}]"
+}, {
+  "status" : 200,
+  "headers" : {
+    "Content-Type" : "application/json",
+    "X-Total-Count" : "2",
+    "Cache-Control" : "no-store"
+  },
+  "body" : "[{\"id\":\"{1}\",\"workerId\":\"Mia\",\"worker\":\"Mia\",\"amount\":2,\"text\":\"roof\",\"status\":\"open\"}]"
+}, {
+  "status" : 200,
+  "headers" : {
+    "Content-Type" : "application/json",
+    "X-Total-Count" : "1",
+    "Cache-Control" : "no-store"
+  },
+  "body" : "[{\"id\":\"{1}\",\"workerId\":\"Mia\",\"worker\":\"Mia\",\"amount\":2,\"text\":\"roof\",\"status\":\"open\"}]"
+}, {
+  "status" : 200,
+  "headers" : {
+    "Content-Type" : "application/json",
+    "X-Total-Count" : "0",
+    "Cache-Control" : "no-store"
+  },
+  "body" : "[]"
+}, {
+  "status" : 200,
+  "headers" : {
+    "Content-Type" : "application/json",
+    "X-Total-Count" : "4",
+    "Cache-Control" : "no-store"
+  },
+  "body" : "[{\"id\":\"{4}\",\"workerId\":\"Mia\",\"worker\":\"Mia\",\"amount\":7,\"text\":\"wall\",\"status\":\"open\"},{\"id\":\"{3}\",\"workerId\":\"Leo\",\"worker\":\"Leo\",\"amount\":5,\"text\":\"wall\",\"status\":\"open\"},{\"id\":\"{2}\",\"workerId\":\"Sam\",\"worker\":\"Sam\",\"amount\":3,\"text\":\"roof\",\"status\":\"open\"},{\"id\":\"{1}\",\"workerId\":\"Mia\",\"worker\":\"Mia\",\"amount\":2,\"text\":\"roof\",\"status\":\"open\"}]"
+}, {
+  "status" : 200,
+  "headers" : {
+    "Content-Type" : "application/json",
+    "X-Total-Count" : "1",
+    "Cache-Control" : "no-store"
+  },
+  "body" : "[{\"id\":\"{2}\",\"workerId\":\"Sam\",\"worker\":\"Sam\",\"amount\":3,\"text\":\"roof\",\"status\":\"open\"}]"
+}, {
+  "status" : 401,
+  "headers" : {
+    "Content-Type" : "application/problem+json",
+    "WWW-Authenticate" : "Session"
+  },
+  "body" : "{\"status\":401,\"detail\":\"Sign in first\"}"
+}, {
+  "status" : 200,
+  "headers" : {
+    "Content-Type" : "application/json",
+    "Cache-Control" : "no-store"
+  },
+  "body" : "{\"id\":\"{1}\",\"workerId\":\"Mia\",\"worker\":\"Mia\",\"amount\":2,\"text\":\"roof\",\"status\":\"open\"}"
+}, {
+  "status" : 404,
+  "headers" : {
+    "Content-Type" : "application/problem+json"
+  },
+  "body" : "{\"status\":404,\"detail\":\"No item with id {2}\"}"
+}, {
+  "status" : 404,
+  "headers" : {
+    "Content-Type" : "application/problem+json"
+  },
+  "body" : "{\"status\":404,\"detail\":\"No item with id nobody\"}"
+}, {
+  "status" : 200,
+  "headers" : {
+    "Content-Type" : "application/json",
+    "Cache-Control" : "no-store"
+  },
+  "body" : "{\"id\":\"{2}\",\"workerId\":\"Sam\",\"worker\":\"Sam\",\"amount\":3,\"text\":\"roof\",\"status\":\"open\"}"
+}, {
+  "status" : 200,
+  "headers" : {
+    "Content-Type" : "application/json",
+    "Cache-Control" : "no-store"
+  },
+  "body" : "{\"amount\":4,\"id\":\"{1}\",\"workerId\":\"Mia\",\"worker\":\"Mia\",\"status\":\"open\"}"
+}, {
+  "status" : 404,
+  "headers" : {
+    "Content-Type" : "application/problem+json"
+  },
+  "body" : "{\"status\":404,\"detail\":\"No item with id {2}\"}"
+}, {
+  "status" : 200,
+  "headers" : {
+    "Content-Type" : "application/json",
+    "Cache-Control" : "no-store"
+  },
+  "body" : "{\"amount\":6,\"id\":\"{2}\",\"workerId\":\"Sam\",\"worker\":\"Sam\",\"status\":\"open\"}"
+}, {
+  "status" : 404,
+  "headers" : {
+    "Content-Type" : "application/problem+json"
+  },
+  "body" : "{\"status\":404,\"detail\":\"No item with id {2}\"}"
+}, {
+  "status" : 200,
+  "headers" : {
+    "Content-Type" : "application/json",
+    "Cache-Control" : "no-store"
+  },
+  "body" : "{\"id\":\"{1}\",\"workerId\":\"Mia\",\"worker\":\"Mia\",\"amount\":4,\"status\":\"closed\"}"
+}, {
+  "status" : 200,
+  "headers" : {
+    "Content-Type" : "application/json",
+    "Cache-Control" : "no-store"
+  },
+  "body" : "{\"id\":\"{2}\",\"workerId\":\"Sam\",\"worker\":\"Sam\",\"amount\":6,\"status\":\"closed\"}"
+}, {
+  "status" : 200,
+  "headers" : {
+    "Content-Type" : "application/json",
+    "X-Total-Count" : "1",
+    "Cache-Control" : "no-store"
+  },
+  "body" : "[{\"id\":\"Mia\",\"workerId\":\"Mia\",\"amount\":11}]"
+}, {
+  "status" : 404,
+  "headers" : {
+    "Content-Type" : "application/problem+json"
+  },
+  "body" : "{\"status\":404,\"detail\":\"No item with id {2}\"}"
+}, {
+  "status" : 200,
+  "headers" : {
+    "Content-Type" : "application/json",
+    "X-Total-Count" : "1",
+    "Cache-Control" : "no-store"
+  },
+  "body" : "[{\"id\":\"{2}\",\"workerId\":\"Sam\",\"worker\":\"Sam\",\"amount\":6,\"status\":\"closed\"}]"
+}, {
+  "status" : 204,
+  "headers" : {
+    "Cache-Control" : "no-store"
+  }
+}, {
+  "status" : 200,
+  "headers" : {
+    "Content-Type" : "application/json",
+    "X-Total-Count" : "0",
+    "Cache-Control" : "no-store"
+  },
+  "body" : "[]"
+}, {
+  "status" : 201,
+  "headers" : {
+    "Content-Type" : "application/json",
+    "Cache-Control" : "no-store"
+  },
+  "body" : "{\"amount\":1,\"workerId\":\"Mia\",\"worker\":\"Mia\",\"id\":\"{5}\",\"status\":\"open\"}"
+}, {
+  "status" : 404,
+  "headers" : {
+    "Content-Type" : "application/problem+json"
+  },
+  "body" : "{\"status\":404,\"detail\":\"No item with id {5}\"}"
+}, {
+  "status" : 200,
+  "headers" : {
+    "Content-Type" : "application/json",
+    "Cache-Control" : "no-store"
+  },
+  "body" : "{\"id\":\"{5}\",\"workerId\":\"Sam\",\"worker\":\"Sam\",\"amount\":1,\"status\":\"open\"}"
+}, {
+  "status" : 404,
+  "headers" : {
+    "Content-Type" : "application/problem+json"
+  },
+  "body" : "{\"status\":404,\"detail\":\"No item with id {5}\"}"
+}, {
+  "status" : 200,
+  "headers" : {
+    "Content-Type" : "application/json",
+    "Cache-Control" : "no-store"
+  },
+  "body" : "{\"id\":\"{5}\",\"workerId\":\"Sam\",\"worker\":\"Sam\",\"amount\":1,\"status\":\"open\"}"
+} ]

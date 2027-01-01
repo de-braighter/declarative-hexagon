@@ -1,0 +1,9 @@
+openapi: openapi.yaml
+rules: rules.yaml
+resources:
+  /hours:
+    own: { by: label }
+    state: status
+    actions: { close: { from: open, to: closed } }
+    hooks: { usecase.beforeCreate: named }
+    ruleBindings: { named: { rule: named, inputs: { amount: proposed.amount }, store: { label: $ } } }

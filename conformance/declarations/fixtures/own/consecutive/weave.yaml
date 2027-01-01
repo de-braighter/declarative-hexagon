@@ -1,0 +1,8 @@
+openapi: openapi.yaml
+rules: rules.yaml
+resources:
+  /hours:
+    own: { by: entry }
+    state: status
+    actions: { close: { from: open, to: closed } }
+    numbers: { entry: { form: "{number}" } }

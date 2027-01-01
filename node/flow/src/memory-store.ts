@@ -12,8 +12,7 @@ import type { Snapshot, Store } from "./store.ts";
 export const memoryStoreOf = (resource: Resource, table: Table = tableOf(resource)): Store => {
   const keepsRevision = tracksRevision(resource);
   return {
-    list: async ({ parameters }) =>
-      listedPageOf(resource, [...table.rowsById.values()].map(itemOfRow), parameters),
+    list: async (query) => listedPageOf(resource, [...table.rowsById.values()].map(itemOfRow), query),
     findDue: async (question) => dueIdsIn([...table.rowsById.values()].map(itemOfRow), question),
     create: async (item) => {
       table.insert(item);

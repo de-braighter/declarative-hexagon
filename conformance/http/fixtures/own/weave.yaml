@@ -1,0 +1,27 @@
+# Hours belong to whoever writes them, and tasks to whoever they are assigned to. A lead sees all of both.
+openapi: openapi.yaml
+rules: rules.yaml
+resources:
+  /hours:
+    own: { by: workerId, name: worker, all: LEAD }
+    state: status
+    actions:
+      close: { from: open, to: closed }
+      pass: { from: open, to: open, set: { workerId: to, worker: name } }
+  /tasks:
+    own: { by: assignee, all: [BOSS, LEAD] }
+    hooks: { usecase.beforeUpdate: grows }
+    ruleBindings:
+      grows:
+        rule: grows
+        inputs: { before: stored.size, after: proposed.size }
+        refusal: { property: size, message: A task never gets smaller }
+  /sums:
+    own: { by: workerId, all: LEAD }
+    groups:
+      of: /hours
+      by: { workerId: workerId }
+      totals: { amount: { sum: amount } }
+  /notes:
+    own: { by: writer }
+    totals: { notes: { count: /notes } }

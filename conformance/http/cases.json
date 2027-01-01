@@ -9433,6 +9433,475 @@
           "path": "/sales"
         }
       ]
+    },
+    {
+      "name": "own-made",
+      "weave": "conformance/http/fixtures/own/weave.yaml",
+      "persons": "conformance/http/fixtures/own/persons.yaml",
+      "requests": [
+        {
+          "method": "POST",
+          "path": "/hours",
+          "headers": {
+            "Content-Type": "application/json",
+            "Authorization": "Bearer {key}.Mia"
+          },
+          "body": "{\"amount\":2,\"text\":\"roof\",\"workerId\":\"Sam\",\"worker\":\"Sam\"}"
+        },
+        {
+          "method": "POST",
+          "path": "/hours",
+          "headers": {
+            "Content-Type": "application/json",
+            "Authorization": "Bearer {key}.Sam"
+          },
+          "body": "{\"amount\":3,\"text\":\"roof\"}"
+        },
+        {
+          "method": "POST",
+          "path": "/hours",
+          "headers": {
+            "Content-Type": "application/json",
+            "Authorization": "Bearer {key}.Leo"
+          },
+          "body": "{\"amount\":5,\"text\":\"wall\"}"
+        },
+        {
+          "method": "POST",
+          "path": "/hours",
+          "headers": {
+            "Content-Type": "application/json",
+            "Authorization": "Bearer {key}.Mia"
+          },
+          "body": "{\"amount\":7,\"text\":\"wall\"}"
+        },
+        {
+          "method": "GET",
+          "path": "/hours?sort=amount",
+          "headers": {
+            "Authorization": "Bearer {key}.Mia"
+          }
+        },
+        {
+          "method": "GET",
+          "path": "/hours?sort=amount&limit=1",
+          "headers": {
+            "Authorization": "Bearer {key}.Mia"
+          }
+        },
+        {
+          "method": "GET",
+          "path": "/hours?q=roof",
+          "headers": {
+            "Authorization": "Bearer {key}.Mia"
+          }
+        },
+        {
+          "method": "GET",
+          "path": "/hours?workerId=Sam",
+          "headers": {
+            "Authorization": "Bearer {key}.Mia"
+          }
+        },
+        {
+          "method": "GET",
+          "path": "/hours?sort=-amount",
+          "headers": {
+            "Authorization": "Bearer {key}.Leo"
+          }
+        },
+        {
+          "method": "GET",
+          "path": "/hours?workerId=Sam",
+          "headers": {
+            "Authorization": "Bearer {key}.Leo"
+          }
+        },
+        {
+          "method": "GET",
+          "path": "/hours",
+          "headers": {}
+        },
+        {
+          "method": "GET",
+          "path": "/hours/{1}",
+          "headers": {
+            "Authorization": "Bearer {key}.Mia"
+          }
+        },
+        {
+          "method": "GET",
+          "path": "/hours/{2}",
+          "headers": {
+            "Authorization": "Bearer {key}.Mia"
+          }
+        },
+        {
+          "method": "GET",
+          "path": "/hours/nobody",
+          "headers": {
+            "Authorization": "Bearer {key}.Mia"
+          }
+        },
+        {
+          "method": "GET",
+          "path": "/hours/{2}",
+          "headers": {
+            "Authorization": "Bearer {key}.Leo"
+          }
+        },
+        {
+          "method": "PUT",
+          "path": "/hours/{1}",
+          "headers": {
+            "Content-Type": "application/json",
+            "Authorization": "Bearer {key}.Mia"
+          },
+          "body": "{\"amount\":4,\"workerId\":\"Sam\"}"
+        },
+        {
+          "method": "PUT",
+          "path": "/hours/{2}",
+          "headers": {
+            "Content-Type": "application/json",
+            "Authorization": "Bearer {key}.Mia"
+          },
+          "body": "{\"amount\":4}"
+        },
+        {
+          "method": "PUT",
+          "path": "/hours/{2}",
+          "headers": {
+            "Content-Type": "application/json",
+            "Authorization": "Bearer {key}.Leo"
+          },
+          "body": "{\"amount\":6}"
+        },
+        {
+          "method": "POST",
+          "path": "/hours/{2}/close",
+          "headers": {
+            "Authorization": "Bearer {key}.Mia"
+          }
+        },
+        {
+          "method": "POST",
+          "path": "/hours/{1}/close",
+          "headers": {
+            "Authorization": "Bearer {key}.Mia"
+          }
+        },
+        {
+          "method": "POST",
+          "path": "/hours/{2}/close",
+          "headers": {
+            "Authorization": "Bearer {key}.Leo"
+          }
+        },
+        {
+          "method": "GET",
+          "path": "/sums",
+          "headers": {
+            "Authorization": "Bearer {key}.Mia"
+          }
+        },
+        {
+          "method": "DELETE",
+          "path": "/hours/{2}",
+          "headers": {
+            "Authorization": "Bearer {key}.Mia"
+          }
+        },
+        {
+          "method": "GET",
+          "path": "/hours",
+          "headers": {
+            "Authorization": "Bearer {key}.Sam"
+          }
+        },
+        {
+          "method": "DELETE",
+          "path": "/hours/{2}",
+          "headers": {
+            "Authorization": "Bearer {key}.Sam"
+          }
+        },
+        {
+          "method": "GET",
+          "path": "/hours",
+          "headers": {
+            "Authorization": "Bearer {key}.Sam"
+          }
+        },
+        {
+          "method": "POST",
+          "path": "/hours",
+          "headers": {
+            "Content-Type": "application/json",
+            "Authorization": "Bearer {key}.Mia"
+          },
+          "body": "{\"amount\":1}"
+        },
+        {
+          "method": "POST",
+          "path": "/hours/{5}/pass",
+          "headers": {
+            "Content-Type": "application/json",
+            "Authorization": "Bearer {key}.Sam"
+          },
+          "body": "{\"to\":\"Sam\",\"name\":\"Sam\"}"
+        },
+        {
+          "method": "POST",
+          "path": "/hours/{5}/pass",
+          "headers": {
+            "Content-Type": "application/json",
+            "Authorization": "Bearer {key}.Mia"
+          },
+          "body": "{\"to\":\"Sam\",\"name\":\"Sam\"}"
+        },
+        {
+          "method": "GET",
+          "path": "/hours/{5}",
+          "headers": {
+            "Authorization": "Bearer {key}.Mia"
+          }
+        },
+        {
+          "method": "GET",
+          "path": "/hours/{5}",
+          "headers": {
+            "Authorization": "Bearer {key}.Sam"
+          }
+        }
+      ]
+    },
+    {
+      "name": "own-assigned",
+      "weave": "conformance/http/fixtures/own/weave.yaml",
+      "persons": "conformance/http/fixtures/own/persons.yaml",
+      "requests": [
+        {
+          "method": "POST",
+          "path": "/tasks",
+          "headers": {
+            "Content-Type": "application/json",
+            "Authorization": "Bearer {key}.Mia"
+          },
+          "body": "{\"size\":1}"
+        },
+        {
+          "method": "POST",
+          "path": "/tasks",
+          "headers": {
+            "Content-Type": "application/json",
+            "Authorization": "Bearer {key}.Mia"
+          },
+          "body": "{\"size\":1,\"assignee\":\"Sam\"}"
+        },
+        {
+          "method": "POST",
+          "path": "/tasks",
+          "headers": {
+            "Content-Type": "application/json",
+            "Authorization": "Bearer {key}.Mia"
+          },
+          "body": "{\"size\":2,\"assignee\":\"Mia\"}"
+        },
+        {
+          "method": "POST",
+          "path": "/tasks",
+          "headers": {
+            "Content-Type": "application/json",
+            "Authorization": "Bearer {key}.Leo"
+          },
+          "body": "{\"size\":3}"
+        },
+        {
+          "method": "POST",
+          "path": "/tasks",
+          "headers": {
+            "Content-Type": "application/json",
+            "Authorization": "Bearer {key}.Leo"
+          },
+          "body": "{\"size\":4,\"assignee\":\"Sam\"}"
+        },
+        {
+          "method": "GET",
+          "path": "/tasks?sort=size",
+          "headers": {
+            "Authorization": "Bearer {key}.Mia"
+          }
+        },
+        {
+          "method": "GET",
+          "path": "/tasks?sort=size",
+          "headers": {
+            "Authorization": "Bearer {key}.Sam"
+          }
+        },
+        {
+          "method": "GET",
+          "path": "/tasks?sort=size",
+          "headers": {
+            "Authorization": "Bearer {key}.Leo"
+          }
+        },
+        {
+          "method": "PUT",
+          "path": "/tasks/{4}",
+          "headers": {
+            "Content-Type": "application/json",
+            "Authorization": "Bearer {key}.Mia",
+            "If-Match": "*"
+          },
+          "body": "{\"size\":1}"
+        },
+        {
+          "method": "PUT",
+          "path": "/tasks/{4}",
+          "headers": {
+            "Content-Type": "application/json",
+            "Authorization": "Bearer {key}.Mia",
+            "If-Match": "\"old\""
+          },
+          "body": "{\"size\":1}"
+        },
+        {
+          "method": "PUT",
+          "path": "/tasks/{4}",
+          "headers": {
+            "Content-Type": "application/json",
+            "Authorization": "Bearer {key}.Mia"
+          },
+          "body": "{\"size\":1}"
+        },
+        {
+          "method": "PUT",
+          "path": "/tasks/{4}",
+          "headers": {
+            "Content-Type": "application/json",
+            "Authorization": "Bearer {key}.Sam",
+            "If-Match": "*"
+          },
+          "body": "{\"size\":1}"
+        },
+        {
+          "method": "PUT",
+          "path": "/tasks/{4}",
+          "headers": {
+            "Content-Type": "application/json",
+            "Authorization": "Bearer {key}.Sam",
+            "If-Match": "*"
+          },
+          "body": "{\"size\":9}"
+        },
+        {
+          "method": "PUT",
+          "path": "/tasks/{4}",
+          "headers": {
+            "Content-Type": "application/json",
+            "Authorization": "Bearer {key}.Sam",
+            "If-Match": "*"
+          },
+          "body": "{\"size\":9,\"assignee\":\"Mia\"}"
+        },
+        {
+          "method": "GET",
+          "path": "/tasks/{4}",
+          "headers": {
+            "Authorization": "Bearer {key}.Sam"
+          }
+        },
+        {
+          "method": "GET",
+          "path": "/tasks/{4}",
+          "headers": {
+            "Authorization": "Bearer {key}.Mia"
+          }
+        },
+        {
+          "method": "PUT",
+          "path": "/tasks/{4}",
+          "headers": {
+            "Content-Type": "application/json",
+            "Authorization": "Bearer {key}.Leo",
+            "If-Match": "*"
+          },
+          "body": "{\"size\":9}"
+        },
+        {
+          "method": "GET",
+          "path": "/tasks/{4}",
+          "headers": {
+            "Authorization": "Bearer {key}.Mia"
+          }
+        },
+        {
+          "method": "DELETE",
+          "path": "/tasks/{4}",
+          "headers": {
+            "Authorization": "Bearer {key}.Mia",
+            "If-Match": "*"
+          }
+        },
+        {
+          "method": "DELETE",
+          "path": "/tasks/{4}",
+          "headers": {
+            "Authorization": "Bearer {key}.Leo",
+            "If-Match": "*"
+          }
+        },
+        {
+          "method": "POST",
+          "path": "/notes",
+          "headers": {
+            "Content-Type": "application/json",
+            "Authorization": "Bearer {key}.Mia"
+          },
+          "body": "{\"text\":\"a\"}"
+        },
+        {
+          "method": "POST",
+          "path": "/notes",
+          "headers": {
+            "Content-Type": "application/json",
+            "Authorization": "Bearer {key}.Leo"
+          },
+          "body": "{\"text\":\"b\"}"
+        },
+        {
+          "method": "GET",
+          "path": "/notes",
+          "headers": {
+            "Authorization": "Bearer {key}.Leo"
+          }
+        },
+        {
+          "method": "GET",
+          "path": "/notes",
+          "headers": {
+            "Authorization": "Bearer {key}.Mia"
+          }
+        },
+        {
+          "method": "GET",
+          "path": "/notes/{6}",
+          "headers": {
+            "Authorization": "Bearer {key}.Mia"
+          }
+        },
+        {
+          "method": "PUT",
+          "path": "/notes/{5}",
+          "headers": {
+            "Content-Type": "application/json",
+            "Authorization": "Bearer {key}.Leo"
+          },
+          "body": "{\"text\":\"c\"}"
+        }
+      ]
     }
   ]
 }

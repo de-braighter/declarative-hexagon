@@ -68,6 +68,9 @@ export const ownStoreProblemsOf = (application: ReadApplication, code: Code): re
     if (resource.numbers.size > 0) {
       return [`${path}: a resource with a store of the program cannot have consecutive numbers`];
     }
+    if (resource.own !== undefined) {
+      return [`${path}: a resource with a store of the program cannot know whose its items are`];
+    }
     if ([...resource.actions.values()].some(({ due }) => due !== undefined)) {
       return [
         `${path}: a resource with a store of the program cannot have actions that are due by themselves`,

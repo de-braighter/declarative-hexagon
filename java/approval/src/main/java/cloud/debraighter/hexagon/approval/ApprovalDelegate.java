@@ -40,8 +40,7 @@ public class ApprovalDelegate extends Part implements RulesOnActions {
     String action = call.operation().segment();
     Resource.Transition transition = resource.actions().get(action);
     boolean managed = !resource.managedOutputs().isEmpty();
-    StoredSnapshot snapshot = managed ? ((StoredSnapshot.Reader) driven).snapshot(call.input()) : null;
-    if (managed && snapshot == null) throw Problem.notFound(call.input());
+    StoredSnapshot snapshot = managed ? snapshot(driven, call, call.input()) : null;
     ObjectNode item = managed ? snapshot.item() : existing(driven, call, call.input());
     String state = item.path(resource.state()).asText();
     if (!transition.from().contains(state)) {

@@ -85,6 +85,7 @@ const resourceOf = (resource: Resource): JsonObject => ({
         ),
       }),
   ...(resource.groups === undefined ? {} : { groups: groupsTextOf(resource.groups) }),
+  ...(resource.own === undefined ? {} : { own: resource.own.description }),
   state: resource.state ?? null,
   actions: sortedObjectOf(new Map([...resource.actions].map(([name, action]) => [name, actionOf(action)]))),
   receive: sortedObjectOf(resource.receive),

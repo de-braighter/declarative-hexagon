@@ -53,6 +53,12 @@ public class Problem extends RuntimeException {
         .collect(java.util.stream.Collectors.joining(", ")), missing);
   }
 
+  /** Whoever may only write the own items has named somebody else as the owner. */
+  static Problem notYours(String property) {
+    String message = "names somebody else, but you may only write your own items";
+    return new Problem(422, "'" + property + "' " + message, List.of(new Error(property, message)));
+  }
+
   /** The item gets a number that shows a year, and has no date to take it from. */
   static Problem missingDate(String date, String number) {
     String message = "has to hold a date, whose year '" + number + "' shows";

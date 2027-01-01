@@ -1,0 +1,175 @@
+[ {
+  "status" : 201,
+  "headers" : {
+    "Content-Type" : "application/json",
+    "Cache-Control" : "no-store"
+  },
+  "body" : "{\"size\":1,\"assignee\":\"Mia\",\"id\":\"{1}\"}"
+}, {
+  "status" : 422,
+  "headers" : {
+    "Content-Type" : "application/problem+json"
+  },
+  "body" : "{\"status\":422,\"detail\":\"'assignee' names somebody else, but you may only write your own items\",\"errors\":[{\"property\":\"assignee\",\"message\":\"names somebody else, but you may only write your own items\"}]}"
+}, {
+  "status" : 201,
+  "headers" : {
+    "Content-Type" : "application/json",
+    "Cache-Control" : "no-store"
+  },
+  "body" : "{\"size\":2,\"assignee\":\"Mia\",\"id\":\"{2}\"}"
+}, {
+  "status" : 201,
+  "headers" : {
+    "Content-Type" : "application/json",
+    "Cache-Control" : "no-store"
+  },
+  "body" : "{\"size\":3,\"id\":\"{3}\"}"
+}, {
+  "status" : 201,
+  "headers" : {
+    "Content-Type" : "application/json",
+    "Cache-Control" : "no-store"
+  },
+  "body" : "{\"size\":4,\"assignee\":\"Sam\",\"id\":\"{4}\"}"
+}, {
+  "status" : 200,
+  "headers" : {
+    "Content-Type" : "application/json",
+    "X-Total-Count" : "2",
+    "Cache-Control" : "no-store"
+  },
+  "body" : "[{\"id\":\"{1}\",\"size\":1,\"assignee\":\"Mia\"},{\"id\":\"{2}\",\"size\":2,\"assignee\":\"Mia\"}]"
+}, {
+  "status" : 200,
+  "headers" : {
+    "Content-Type" : "application/json",
+    "X-Total-Count" : "1",
+    "Cache-Control" : "no-store"
+  },
+  "body" : "[{\"id\":\"{4}\",\"size\":4,\"assignee\":\"Sam\"}]"
+}, {
+  "status" : 200,
+  "headers" : {
+    "Content-Type" : "application/json",
+    "X-Total-Count" : "4",
+    "Cache-Control" : "no-store"
+  },
+  "body" : "[{\"id\":\"{1}\",\"size\":1,\"assignee\":\"Mia\"},{\"id\":\"{2}\",\"size\":2,\"assignee\":\"Mia\"},{\"id\":\"{3}\",\"size\":3},{\"id\":\"{4}\",\"size\":4,\"assignee\":\"Sam\"}]"
+}, {
+  "status" : 404,
+  "headers" : {
+    "Content-Type" : "application/problem+json"
+  },
+  "body" : "{\"status\":404,\"detail\":\"No item with id {4}\"}"
+}, {
+  "status" : 404,
+  "headers" : {
+    "Content-Type" : "application/problem+json"
+  },
+  "body" : "{\"status\":404,\"detail\":\"No item with id {4}\"}"
+}, {
+  "status" : 428,
+  "headers" : {
+    "Content-Type" : "application/problem+json"
+  },
+  "body" : "{\"status\":428,\"detail\":\"Read the item first, and send its ETag in the header If-Match\"}"
+}, {
+  "status" : 422,
+  "headers" : {
+    "Content-Type" : "application/problem+json"
+  },
+  "body" : "{\"status\":422,\"detail\":\"A task never gets smaller\",\"errors\":[{\"property\":\"size\",\"message\":\"A task never gets smaller\"}]}"
+}, {
+  "status" : 200,
+  "headers" : {
+    "Content-Type" : "application/json",
+    "Cache-Control" : "no-store"
+  },
+  "body" : "{\"size\":9,\"id\":\"{4}\",\"assignee\":\"Sam\"}"
+}, {
+  "status" : 422,
+  "headers" : {
+    "Content-Type" : "application/problem+json"
+  },
+  "body" : "{\"status\":422,\"detail\":\"'assignee' names somebody else, but you may only write your own items\",\"errors\":[{\"property\":\"assignee\",\"message\":\"names somebody else, but you may only write your own items\"}]}"
+}, {
+  "status" : 200,
+  "headers" : {
+    "Content-Type" : "application/json",
+    "Cache-Control" : "no-store"
+  },
+  "body" : "{\"id\":\"{4}\",\"size\":9,\"assignee\":\"Sam\"}"
+}, {
+  "status" : 404,
+  "headers" : {
+    "Content-Type" : "application/problem+json"
+  },
+  "body" : "{\"status\":404,\"detail\":\"No item with id {4}\"}"
+}, {
+  "status" : 200,
+  "headers" : {
+    "Content-Type" : "application/json",
+    "Cache-Control" : "no-store"
+  },
+  "body" : "{\"size\":9,\"id\":\"{4}\"}"
+}, {
+  "status" : 404,
+  "headers" : {
+    "Content-Type" : "application/problem+json"
+  },
+  "body" : "{\"status\":404,\"detail\":\"No item with id {4}\"}"
+}, {
+  "status" : 404,
+  "headers" : {
+    "Content-Type" : "application/problem+json"
+  },
+  "body" : "{\"status\":404,\"detail\":\"No item with id {4}\"}"
+}, {
+  "status" : 204,
+  "headers" : {
+    "Cache-Control" : "no-store"
+  }
+}, {
+  "status" : 201,
+  "headers" : {
+    "Content-Type" : "application/json",
+    "Cache-Control" : "no-store"
+  },
+  "body" : "{\"text\":\"a\",\"writer\":\"Mia\",\"id\":\"{5}\",\"notes\":0}"
+}, {
+  "status" : 201,
+  "headers" : {
+    "Content-Type" : "application/json",
+    "Cache-Control" : "no-store"
+  },
+  "body" : "{\"text\":\"b\",\"writer\":\"Leo\",\"id\":\"{6}\",\"notes\":1}"
+}, {
+  "status" : 200,
+  "headers" : {
+    "Content-Type" : "application/json",
+    "X-Total-Count" : "1",
+    "Cache-Control" : "no-store"
+  },
+  "body" : "[{\"id\":\"{6}\",\"writer\":\"Leo\",\"text\":\"b\",\"notes\":1}]"
+}, {
+  "status" : 200,
+  "headers" : {
+    "Content-Type" : "application/json",
+    "X-Total-Count" : "1",
+    "Cache-Control" : "no-store"
+  },
+  "body" : "[{\"id\":\"{5}\",\"writer\":\"Mia\",\"text\":\"a\",\"notes\":1}]"
+}, {
+  "status" : 404,
+  "headers" : {
+    "Content-Type" : "application/problem+json"
+  },
+  "body" : "{\"status\":404,\"detail\":\"No item with id {6}\"}"
+}, {
+  "status" : 404,
+  "headers" : {
+    "Content-Type" : "application/problem+json"
+  },
+  "body" : "{\"status\":404,\"detail\":\"No item with id {5}\"}"
+} ]

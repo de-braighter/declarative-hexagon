@@ -5,7 +5,7 @@ import type { Groups } from "./groups.ts";
 import type { Json, JsonObject } from "./json.ts";
 import { type Operation, type OperationSet, withCapitalOf } from "./operation.ts";
 import type { Question } from "./question.ts";
-import type { NumberSpecification, Transition } from "./special.ts";
+import type { NumberSpecification, OwnSpecification, Transition } from "./special.ts";
 
 /** The parts that every resource takes, unless the weave file names others. */
 export const DefaultPart = { driving: "rest", usecase: "crud", driven: "sql" } as const;
@@ -67,6 +67,12 @@ export interface ConsecutiveNumber extends NumberSpecification {
   readonly description: string;
 }
 
+/** Whose an item is, as the resource declares it. */
+export interface Own extends OwnSpecification {
+  /** As the model writes it. */
+  readonly description: string;
+}
+
 /** What the rules say of a binding of a hook to a rule. */
 export interface RuleBinding {
   readonly name: string;
@@ -121,6 +127,8 @@ export interface Resource {
   readonly totals: ReadonlyMap<string, Total>;
   /** The properties that hold a consecutive number, by their name. */
   readonly numbers: ReadonlyMap<string, ConsecutiveNumber>;
+  /** Whose an item is, if each person sees only the own ones. */
+  readonly own?: Own;
   /** The groups that its items are, where nobody writes them. */
   readonly groups?: Groups;
   readonly state?: string;

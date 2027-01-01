@@ -10,6 +10,6 @@ public interface Person {
     return name();
   }
 
-  /** Asked only for roles that the contract names. */
+  /** Asked only for roles that the contract or the weave file names. */
   boolean has(String role);
 }
