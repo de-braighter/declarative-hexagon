@@ -6,7 +6,7 @@
   <parent>
     <groupId>cloud.debraighter</groupId>
     <artifactId>declarative-hexagon</artifactId>
-    <version>0.2.7-SNAPSHOT</version>
+    <version>0.2.8-SNAPSHOT</version>
   </parent>
   <artifactId>hexagon-examples</artifactId>
   <description>Shop, library, desk and master data, declared and written the usual way.</description>
