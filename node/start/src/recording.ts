@@ -1,5 +1,7 @@
 import {
+  accessOfCall,
   callOf,
+  callsOfResource,
   isList,
   isObject,
   type Json,
@@ -132,7 +134,7 @@ const rolesOf = (offers: readonly Offer[]): readonly string[] =>
   [
     ...new Set(
       offers.flatMap(({ resource }) => [
-        ...[...resource.accesses.values()].flatMap(({ alternatives }) => alternatives.flat()),
+        ...callsOfResource(resource).flatMap((call) => accessOfCall(resource, call).alternatives.flat()),
         ...(resource.own?.all ?? []),
       ]),
     ),

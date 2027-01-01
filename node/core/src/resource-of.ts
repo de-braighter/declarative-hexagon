@@ -1,8 +1,6 @@
 import type { Entry } from "./contract-entry.ts";
-import { checkDue } from "./due.ts";
 import { groupsOf } from "./group-checks.ts";
 import { QUERY_HOOK } from "./hook-point.ts";
-import { checkInput } from "./input-checks.ts";
 import { memberOf } from "./json.ts";
 import { checkNames } from "./name-checks.ts";
 import { numbersOf } from "./numbers.ts";
@@ -17,6 +15,7 @@ import {
   type RuleBinding,
   snakeCaseOf,
 } from "./resource.ts";
+import { actionsOf } from "./resource-actions.ts";
 import {
   checkActions,
   checkHooks,
@@ -28,6 +27,7 @@ import {
 import type { Rules } from "./rules-port.ts";
 import { searchProblemOf } from "./search-parameters.ts";
 import type { Delegates, Special } from "./special.ts";
+import { togetherProblemsOf } from "./together.ts";
 import { storedEntryOf, totalsOf } from "./totals.ts";
 
 /** The parts of a resource: its own, else the weave file's, else the defaults. */
@@ -131,6 +131,7 @@ const checkResource = (reading: ResourceReading, stored: Entry, isSql: boolean):
       `${path}: If-Match needs the driving adapter '${DefaultPart.driving}' and the use case '${DefaultPart.usecase}'`,
     );
   }
+  problems.push(...togetherProblemsOf(path, parts, entry.togethers));
 };
 
 /** Without handwritten code in between, the default has to understand every parameter. */
@@ -149,17 +150,6 @@ const checkParameters = (reading: ResourceReading, isSql: boolean): void => {
       reading.problems.push(`${reading.path}: parameter '${name}' ${problem}`);
     }
   }
-};
-
-const actionsOf = (reading: ResourceReading, stored: Entry): ReadonlyMap<string, Action> => {
-  const actions = new Map<string, Action>();
-  for (const [action, transition] of reading.special.actions) {
-    const input = reading.entry.inputs.get(action);
-    actions.set(action, input === undefined ? transition : { ...transition, input });
-    checkInput(reading, action, transition, input?.properties ?? new Map());
-    checkDue(reading, stored, action, transition);
-  }
-  return actions;
 };
 
 const ruleBindingsOf = (

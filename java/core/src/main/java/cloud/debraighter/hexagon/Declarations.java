@@ -291,7 +291,7 @@ public record Declarations(Map<String, Resource> resources, Map<String, Channels
       if (property.getValue() instanceof ObjectNode known) properties.put(property.getKey(), known);
     });
     String name = path.substring(path.lastIndexOf('/') + 1);
-    return new Contract.Entry(Operation.capitalized(name), operations, schema, properties, Map.of(), false, Resource.Versioning.NONE, Map.of(), Map.of(), List.of(), Map.of());
+    return new Contract.Entry(Operation.capitalized(name), operations, schema, properties, Map.of(), false, Resource.Versioning.NONE, Map.of(), Map.of(), List.of(), Map.of(), Map.of());
   }
 
   private static Resource.Delegates delegates(Resource.Delegates defaults, Special special) {
@@ -337,10 +337,14 @@ public record Declarations(Map<String, Resource> resources, Map<String, Channels
     if (entry.versioning().expected() && !(delegates.driving().equals(Registry.REST) && delegates.usecase().equals(Registry.CRUD))) {
       problems.add(path + ": If-Match needs the driving adapter '" + Registry.REST + "' and the use case '" + Registry.CRUD + "'");
     }
+    if (!(delegates.driving().equals(Registry.REST) && delegates.usecase().equals(Registry.CRUD) && sql)) {
+      entry.togethers().keySet().forEach(action -> problems.add(path + ": '" + action + "' with several items needs the driving adapter '"
+          + Registry.REST + "', the use case '" + Registry.CRUD + "' and the driven adapter '" + Registry.SQL + "'"));
+    }
     Map<String, Resource.Transition> actions = new LinkedHashMap<>();
     special.actions().forEach((action, transition) -> {
       Resource.Input input = entry.inputs().get(action);
-      actions.put(action, transition.with(input));
+      actions.put(action, transition.with(input, entry.togethers().get(action)));
       checkInput(path + ": action '" + action + "'", entry, special, delegates, transition,
           input == null ? Map.of() : input.properties(), key -> Hook.Point.parse(key).filter(point -> point.operation() == operation(action)).isPresent());
       if (transition.due() == null) return;

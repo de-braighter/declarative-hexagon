@@ -1,5 +1,6 @@
 import { isGrouped } from "./groups.ts";
 import { DefaultPart, type Resource } from "./resource.ts";
+import { togethersOf } from "./resource-calls.ts";
 import { SchemaType, typeOf } from "./schema-type.ts";
 
 /** A property that holds the id of an item of a resource. */
@@ -21,12 +22,15 @@ export const itemReferencesOf = (resources: ResourcesByPath): readonly ItemRefer
 
 /**
  * The paths of the resources whose writes wait for each other: those that name items of one another, and those whose
- * rules ask the items of others, with the ones they ask. Those with a consecutive number wait too, so that none is given twice.
+ * rules ask the items of others, with the ones they ask. Those with a consecutive number wait too, so that none is given twice,
+ * and those with an action on several items, so that two of these calls never wait for each other's items.
  */
 export const relatedPathsOf = (resources: ResourcesByPath): ReadonlySet<string> =>
   new Set([
     ...itemReferencesOf(resources).flatMap(({ from, to }) => [from, to]),
-    ...[...resources.values()].filter(({ numbers }) => numbers.size > 0).map(({ path }) => path),
+    ...[...resources.values()]
+      .filter((resource) => resource.numbers.size > 0 || togethersOf(resource).length > 0)
+      .map(({ path }) => path),
     ...[...resources.values()].flatMap(({ path, ruleBindings }) =>
       [...ruleBindings.values()].flatMap(({ asks }) => (asks.size === 0 ? [] : [path, ...asks])),
     ),

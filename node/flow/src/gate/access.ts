@@ -1,4 +1,4 @@
-import { EVERYBODY } from "@de-braighter/hexagon-core";
+import { accessOfCall } from "@de-braighter/hexagon-core";
 import type { Person } from "../person.ts";
 import { Problem } from "../problem.ts";
 import { HttpStatus } from "../status.ts";
@@ -23,4 +23,4 @@ export const checkMayCall = (offer: Offer, person: Person | undefined): void => 
   throw new Problem(HttpStatus.forbidden, `This needs a role that ${person.name} does not have`);
 };
 
-const accessOf = ({ resource, operation }: Offer) => resource.accesses.get(operation.name) ?? EVERYBODY;
+const accessOf = ({ resource, operation }: Offer) => accessOfCall(resource, operation);

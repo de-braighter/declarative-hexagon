@@ -30,7 +30,8 @@ final class Contract {
       Map<Operation<?, ?>, Access> access,
       Map<Operation<?, ?>, String> words,
       List<String> documentTypes,
-      Map<String, Resource.Input> inputs) {
+      Map<String, Resource.Input> inputs,
+      Map<String, Together> togethers) {
 
     /**
      * The entry with every operation that a caller reaches, whether by the contract or by a message: receive creates,
@@ -40,13 +41,13 @@ final class Contract {
       Set<Operation<?, ?>> reached = Contract.operations();
       reached.addAll(operations);
       received.forEach(reached::add);
-      return new Entry(name, reached, schema, properties, parameters, countsTotal, versioning, access, words, documentTypes, inputs);
+      return new Entry(name, reached, schema, properties, parameters, countsTotal, versioning, access, words, documentTypes, inputs, togethers);
     }
 
     /** What is stored of an item: the entry without the totals, which each read asks anew. */
     Entry without(Set<String> totals) {
       return totals.isEmpty() ? this : new Entry(name, operations, Contract.without(schema, totals), Contract.without(properties, totals),
-          parameters, countsTotal, versioning, access, words, documentTypes, inputs);
+          parameters, countsTotal, versioning, access, words, documentTypes, inputs, togethers);
     }
   }
 
@@ -96,7 +97,15 @@ final class Contract {
     Map<String, Map<Operation<?, ?>, Access>> accesses = new TreeMap<>();
     Map<String, Set<Operation<?, ?>>> conditional = new TreeMap<>();
     Map<String, Map<Operation<?, ?>, String>> words = new TreeMap<>();
+    Map<String, Map<String, Together>> togethers = new TreeMap<>();
     document.path("paths").properties().forEach(path -> {
+      Together.Place place = Together.place(document, path.getKey());
+      if (place != null) {
+        operations.computeIfAbsent(place.collection(), key -> operations());
+        Together together = together(path.getKey(), path.getValue(), place, schemas.computeIfAbsent(place.collection(), key -> new TreeSet<>()));
+        if (together != null) togethers.computeIfAbsent(place.collection(), key -> new TreeMap<>()).put(place.action(), together);
+        return;
+      }
       Matcher action = ACTION.matcher(path.getKey());
       boolean onItem = path.getKey().matches(".+/\\{[^/{}]+}");
       String collection = action.matches() ? action.group(1)
@@ -183,9 +192,52 @@ final class Contract {
       entries.put(path, new Entry(name, found, schema, properties, parameters.getOrDefault(path, Map.of()),
           list.path("headers").has("X-Total-Count"), versioning, accesses.get(path),
           words.getOrDefault(path, Map.of()),
-          found.contains(Operation.READ) ? documentTypes(readOf(path)) : List.of(), inputs.getOrDefault(path, Map.of())));
+          found.contains(Operation.READ) ? documentTypes(readOf(path)) : List.of(), inputs.getOrDefault(path, Map.of()),
+          togethers.getOrDefault(path, Map.of())));
     });
     return entries;
+  }
+
+  /**
+   * An action with several items, such as /things/approve beside /things/{id}/approve.
+   *
+   * @param schemas receives the name of the item schema
+   * @return null, and a problem, if its body does not do
+   */
+  private Together together(String path, JsonNode item, Together.Place place, Set<String> schemas) {
+    checkParameters(path, item);
+    if (item.has("$ref")) problems.add(path + ": $ref is not supported here");
+    Together[] found = {null};
+    item.properties().stream().filter(member -> METHODS.contains(member.getKey())).forEach(member -> {
+      String where = member.getKey().toUpperCase() + " " + path;
+      if (!member.getKey().equals("post")) {
+        problems.add(where + ": an action with several items is a POST");
+        return;
+      }
+      JsonNode node = member.getValue();
+      checkParameters(where, node);
+      JsonNode response = resolve(node.path("responses").path("200"));
+      if (response.isMissingNode()) {
+        problems.add(where + ": the contract must declare response 200");
+      } else {
+        Operation<?, ?> operation = Operation.together(place.action());
+        if (answersTag(node, operation)) problems.add(where + ": only reading one item answers an ETag");
+        name(where + " response", response, true, schemas);
+      }
+      Access access = access(where, node);
+      Resource.Input input = input(where, resolve(node.path("requestBody")));
+      if (input == null) return;
+      int most = Together.most(input);
+      if (most == 0) {
+        problems.add(Together.wrongIds(where));
+        return;
+      }
+      JsonNode ofOne = resolve(resolve(place.ofOne().path("requestBody")).path("content").path("application/json").path("schema"));
+      String problem = Together.problem(where, place, input, properties(ofOne).keySet());
+      if (problem != null) problems.add(problem);
+      found[0] = new Together(Operation.together(place.action()), access, input, most);
+    });
+    return found[0];
   }
 
   /** The summary and the description of an operation as one text, or an empty one. */

@@ -45,6 +45,8 @@
         "Saved": { "$ref": "#/$defs/text" },
         "Search": { "$ref": "#/$defs/text" },
         "Search {field}": { "$ref": "#/$defs/text" },
+        "Select all": { "$ref": "#/$defs/text" },
+        "Select {item}": { "$ref": "#/$defs/text" },
         "Show all": { "$ref": "#/$defs/text" },
         "Show more": { "$ref": "#/$defs/text" },
         "Sign in": { "$ref": "#/$defs/text" },

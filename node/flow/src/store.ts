@@ -64,6 +64,11 @@ export interface Store {
   snapshotOf(id: string, person?: Person): Promise<Snapshot | undefined>;
   /** Answers a question of a rule. Only a store that knows the other resources of its file has it. */
   ask?: Ask;
+  /**
+   * Stores every change that the work makes in this store, or none of them if it fails. Only a store that keeps the
+   * items itself has it.
+   */
+  transact?<Answer>(work: () => Promise<Answer>): Promise<Answer>;
   /** Finds what is due. Only a store that keeps the items itself has it. */
   findDue?: FindDue;
 }

@@ -9,6 +9,8 @@ import { changedPropertiesOf } from "./unchanged.ts";
 export interface Neighbours {
   /** Runs the work in one transaction, in which no other write of the related resources is under way. */
   alone<Answer>(work: () => Promise<Answer>): Promise<Answer>;
+  /** Runs the work, which writes items of the resource of this path, as `alone` does, and stores nothing of it if it fails. */
+  transact<Answer>(path: string, work: () => Promise<Answer>): Promise<Answer>;
   /** Whether the resource of this path has an item with this id. */
   has(path: string, id: string): Promise<boolean>;
   /** Whether an item of the resource that refers names this id. An item that names only itself does not count. */
@@ -88,6 +90,7 @@ const guardedStoreOf = (
       return store.delete(id, expected, person);
     }),
   ask: neighbours.ask,
+  transact: (work) => neighbours.transact(resource.path, work),
   ...(store.findDue === undefined ? {} : { findDue: store.findDue }),
 });
 

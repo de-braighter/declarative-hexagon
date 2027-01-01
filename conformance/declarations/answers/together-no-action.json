@@ -1,0 +1,116 @@
+{
+  "model" : {
+    "title" : "Together",
+    "ui" : null,
+    "documents" : null,
+    "parts" : { },
+    "hide" : [ ],
+    "required" : { },
+    "channels" : { },
+    "resources" : {
+      "/bills" : {
+        "name" : "Bill",
+        "http" : true,
+        "operations" : [ "List", "Pay", "Send" ],
+        "schema" : {
+          "type" : "object",
+          "required" : [ "id", "status" ],
+          "properties" : {
+            "id" : {
+              "type" : "string",
+              "readOnly" : true
+            },
+            "issued" : {
+              "type" : "string",
+              "format" : "date",
+              "readOnly" : true
+            },
+            "status" : {
+              "type" : "string",
+              "readOnly" : true,
+              "enum" : [ "draft", "sent", "paid" ],
+              "default" : "draft"
+            }
+          },
+          "components" : {
+            "securitySchemes" : {
+              "signIn" : {
+                "type" : "http",
+                "scheme" : "bearer"
+              }
+            },
+            "schemas" : {
+              "Bill" : {
+                "type" : "object",
+                "required" : [ "id", "status" ],
+                "properties" : {
+                  "id" : {
+                    "type" : "string",
+                    "readOnly" : true
+                  },
+                  "issued" : {
+                    "type" : "string",
+                    "format" : "date",
+                    "readOnly" : true
+                  },
+                  "status" : {
+                    "type" : "string",
+                    "readOnly" : true,
+                    "enum" : [ "draft", "sent", "paid" ],
+                    "default" : "draft"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "properties" : [ "id", "issued", "status" ],
+        "parameters" : { },
+        "countsTotal" : false,
+        "versioning" : {
+          "answered" : false,
+          "expected" : false
+        },
+        "access" : {
+          "List" : {
+            "open" : true,
+            "alternatives" : [ ]
+          },
+          "Pay" : {
+            "open" : true,
+            "alternatives" : [ ]
+          },
+          "Send" : {
+            "open" : true,
+            "alternatives" : [ ]
+          }
+        },
+        "delegates" : {
+          "driving" : "rest",
+          "usecase" : "crud",
+          "driven" : "sql"
+        },
+        "table" : "bills",
+        "columns" : {
+          "id" : "id",
+          "issued" : "issued",
+          "status" : "status"
+        },
+        "state" : "status",
+        "actions" : {
+          "pay" : {
+            "from" : [ "sent" ],
+            "to" : "paid",
+            "set" : { },
+            "input" : null
+          }
+        },
+        "receive" : { },
+        "send" : { },
+        "hooks" : { },
+        "ruleBindings" : { }
+      }
+    }
+  },
+  "problems" : [ "/bills: action 'send' is in the contract, but has no entry under actions" ]
+}

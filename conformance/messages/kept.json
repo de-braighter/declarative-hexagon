@@ -71,6 +71,33 @@
         { "request": { "method": "POST", "path": "/orders", "body": { "article": "tea" } }, "status": 500 },
         { "now": { "path": "/orders", "articles": [] } }
       ]
+    },
+    {
+      "name": "an action with several items keeps a message for each, and none if one of them refuses",
+      "steps": [
+        { "kept": { "id": "m1", "channel": "order.placed", "payload": { "id": "a", "article": "tea" } } },
+        { "kept": { "id": "m2", "channel": "order.placed", "payload": { "id": "b", "article": "nut" } } },
+        { "soon": { "path": "/parcels", "articles": ["tea packed", "nut packed"] } },
+        { "request": { "method": "POST", "path": "/parcels/send", "body": { "ids": ["a", "nobody"] } }, "status": 404 },
+        { "waiting": { "channel": "parcel.handed.over", "count": 0 } },
+        { "now": { "path": "/receipts", "articles": [] } },
+        { "now": { "path": "/parcels", "articles": ["tea packed", "nut packed"] } },
+        { "request": { "method": "POST", "path": "/parcels/send", "body": { "ids": ["a", "b"] } }, "status": 200 },
+        { "now": { "path": "/parcels", "articles": ["tea sent", "nut sent"] } },
+        { "soon": { "path": "/receipts", "articles": ["tea sent", "nut sent"] } },
+        { "waiting": { "channel": "parcel.handed.over", "count": 0 } }
+      ]
+    },
+    {
+      "name": "an action with several items changes none of them if their messages cannot be kept",
+      "steps": [
+        { "kept": { "id": "m1", "channel": "order.placed", "payload": { "id": "a", "article": "tea" } } },
+        { "kept": { "id": "m2", "channel": "order.placed", "payload": { "id": "b", "article": "nut" } } },
+        { "soon": { "path": "/parcels", "articles": ["tea packed", "nut packed"] } },
+        { "withoutOutbox": true },
+        { "request": { "method": "POST", "path": "/parcels/send", "body": { "ids": ["a", "b"] } }, "status": 500 },
+        { "now": { "path": "/parcels", "articles": ["tea packed", "nut packed"] } }
+      ]
     }
   ]
 }

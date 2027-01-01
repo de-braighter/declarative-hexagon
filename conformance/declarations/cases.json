@@ -3360,6 +3360,146 @@
         "weave": "conformance/declarations/fixtures/own/no-roles/weave.yaml"
       },
       "answer": "answers/own-no-roles.json"
+    },
+    {
+      "name": "together: fits: two actions with several items",
+      "input": {
+        "weave": "conformance/declarations/fixtures/together/fits/weave.yaml"
+      },
+      "answer": "answers/together-fits.json"
+    },
+    {
+      "name": "together: closed: another role than for one item",
+      "input": {
+        "weave": "conformance/declarations/fixtures/together/closed/weave.yaml"
+      },
+      "answer": "answers/together-closed.json"
+    },
+    {
+      "name": "together: hidden: a hidden call with several items",
+      "input": {
+        "weave": "conformance/declarations/fixtures/together/hidden/weave.yaml"
+      },
+      "answer": "answers/together-hidden.json"
+    },
+    {
+      "name": "together: no-body: no body",
+      "input": {
+        "weave": "conformance/declarations/fixtures/together/no-body/weave.yaml"
+      },
+      "answer": "answers/together-no-body.json"
+    },
+    {
+      "name": "together: optional-body: a body that may be missing",
+      "input": {
+        "weave": "conformance/declarations/fixtures/together/optional-body/weave.yaml"
+      },
+      "answer": "answers/together-optional-body.json"
+    },
+    {
+      "name": "together: optional-ids: ids that may be missing",
+      "input": {
+        "weave": "conformance/declarations/fixtures/together/optional-ids/weave.yaml"
+      },
+      "answer": "answers/together-optional-ids.json"
+    },
+    {
+      "name": "together: no-ids: a body without ids",
+      "input": {
+        "weave": "conformance/declarations/fixtures/together/no-ids/weave.yaml"
+      },
+      "answer": "answers/together-no-ids.json"
+    },
+    {
+      "name": "together: no-most: ids without a bound",
+      "input": {
+        "weave": "conformance/declarations/fixtures/together/no-most/weave.yaml"
+      },
+      "answer": "answers/together-no-most.json"
+    },
+    {
+      "name": "together: too-many: a bound that is too high",
+      "input": {
+        "weave": "conformance/declarations/fixtures/together/too-many/weave.yaml"
+      },
+      "answer": "answers/together-too-many.json"
+    },
+    {
+      "name": "together: empty: an empty list",
+      "input": {
+        "weave": "conformance/declarations/fixtures/together/empty/weave.yaml"
+      },
+      "answer": "answers/together-empty.json"
+    },
+    {
+      "name": "together: twice: ids that may come twice",
+      "input": {
+        "weave": "conformance/declarations/fixtures/together/twice/weave.yaml"
+      },
+      "answer": "answers/together-twice.json"
+    },
+    {
+      "name": "together: whole-ids: ids that are numbers",
+      "input": {
+        "weave": "conformance/declarations/fixtures/together/whole-ids/weave.yaml"
+      },
+      "answer": "answers/together-whole-ids.json"
+    },
+    {
+      "name": "together: other-body: another body than for one item",
+      "input": {
+        "weave": "conformance/declarations/fixtures/together/other-body/weave.yaml"
+      },
+      "answer": "answers/together-other-body.json"
+    },
+    {
+      "name": "together: one-answer: an answer of one item",
+      "input": {
+        "weave": "conformance/declarations/fixtures/together/one-answer/weave.yaml"
+      },
+      "answer": "answers/together-one-answer.json"
+    },
+    {
+      "name": "together: no-answer: no answer 200",
+      "input": {
+        "weave": "conformance/declarations/fixtures/together/no-answer/weave.yaml"
+      },
+      "answer": "answers/together-no-answer.json"
+    },
+    {
+      "name": "together: parameter: a parameter",
+      "input": {
+        "weave": "conformance/declarations/fixtures/together/parameter/weave.yaml"
+      },
+      "answer": "answers/together-parameter.json"
+    },
+    {
+      "name": "together: other-method: a method beside POST",
+      "input": {
+        "weave": "conformance/declarations/fixtures/together/other-method/weave.yaml"
+      },
+      "answer": "answers/together-other-method.json"
+    },
+    {
+      "name": "together: store: a store of the application",
+      "input": {
+        "weave": "conformance/declarations/fixtures/together/store/weave.yaml"
+      },
+      "answer": "answers/together-store.json"
+    },
+    {
+      "name": "together: own-open: items of their owner for everybody",
+      "input": {
+        "weave": "conformance/declarations/fixtures/together/own-open/weave.yaml"
+      },
+      "answer": "answers/together-own-open.json"
+    },
+    {
+      "name": "together: no-action: an action that the weave file lacks",
+      "input": {
+        "weave": "conformance/declarations/fixtures/together/no-action/weave.yaml"
+      },
+      "answer": "answers/together-no-action.json"
     }
   ]
 }

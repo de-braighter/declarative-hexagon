@@ -187,6 +187,7 @@
         "label": { "type": "string" },
         "from": { "description": "The states in which it is allowed.", "type": "array", "items": { "type": "string" } },
         "confirm": { "description": "The question to ask the person before the action. Missing if the application names none.", "type": "string" },
+        "together": { "description": "How many items one POST to the name behind the collection may name in 'ids'. Missing if the application does the action with one item only.", "type": "integer" },
         "fields": { "description": "What the action needs from the person. Missing if it needs nothing.", "type": "array", "items": { "$ref": "#/$defs/field" } }
       }
     },
@@ -210,7 +211,8 @@
             "required": ["operations", "actions"],
             "properties": {
               "operations": { "type": "array", "items": { "type": "string" } },
-              "actions": { "type": "array", "items": { "type": "string" } }
+              "actions": { "type": "array", "items": { "type": "string" } },
+              "together": { "description": "The actions that the person may do with several items in one call. Missing if there is none.", "type": "array", "items": { "type": "string" } }
             }
           }
         }

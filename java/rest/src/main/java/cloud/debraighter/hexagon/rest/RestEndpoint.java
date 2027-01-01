@@ -17,6 +17,7 @@ import cloud.debraighter.hexagon.Query;
 import cloud.debraighter.hexagon.Resource;
 import cloud.debraighter.hexagon.SignIn;
 import cloud.debraighter.hexagon.Tags;
+import cloud.debraighter.hexagon.Together;
 import cloud.debraighter.hexagon.Weaver;
 import com.fasterxml.jackson.core.JsonGenerator;
 import com.fasterxml.jackson.core.JsonProcessingException;
@@ -40,6 +41,7 @@ import java.util.Map;
 import java.util.Set;
 import java.util.TreeMap;
 import java.util.stream.Collectors;
+import java.util.stream.Stream;
 
 /** Speaks HTTP for the woven resources, whatever server receives the requests. */
 public final class RestEndpoint {
@@ -276,6 +278,12 @@ public final class RestEndpoint {
       woven.resource().operations().stream().filter(operation -> !isHidden(woven, operation))
           .filter(operation -> woven.resource().access(operation).allows(person))
           .forEach(operation -> (operation.action ? actions : operations).add(operation.segment()));
+      var together = woven.resource().togethers().stream().filter(one -> one.access().allows(person))
+          .filter(one -> !isHidden(woven, one.operation())).toList();
+      if (!together.isEmpty()) {
+        var names = here.putArray("together");
+        together.forEach(one -> names.add(one.operation().segment()));
+      };
       may.put(place + path, here);
     });
     parts.values().forEach(part -> part.may(person, may));
@@ -304,6 +312,7 @@ public final class RestEndpoint {
     }
 
     String method = request.method().toLowerCase();
+    Together together = segment == null && id != null ? together(woven, id) : null;
     boolean onItem = id != null;
     var available = woven.resource().operations().stream()
         .filter(o -> segment == null ? !o.action && o.onItem == onItem : o.action && o.segment().equals(segment))
@@ -312,13 +321,15 @@ public final class RestEndpoint {
       Weaver.Woven found = woven;
       var offered = available.stream().filter(o -> !isHidden(found, o)).toList();
       // A hidden call is not there for the outside, so it answers like a path nobody has.
-      if (offered.isEmpty() && !available.isEmpty()) throw new Problem(404, "No resource at " + place + path);
+      if (offered.isEmpty() && !available.isEmpty() && together == null) throw new Problem(404, "No resource at " + place + path);
       available = offered;
     }
     var operation = available.stream().filter(o -> o.method.equals(method)).findFirst();
+    if (operation.isEmpty() && together != null && method.equals("post")) return together(woven, together, request);
     if (operation.isEmpty()) {
       return problem(405, "The contract does not offer " + request.method() + " " + place + path, List.of(),
-          Map.of("Allow", available.stream().map(o -> o.method.toUpperCase()).collect(Collectors.joining(", "))));
+          Map.of("Allow", Stream.concat(available.stream(), Stream.ofNullable(together).map(Together::operation))
+              .map(o -> o.method.toUpperCase()).collect(Collectors.joining(", "))));
     }
     Operation<?, ?> chosen = operation.get();
     // First who, then what: nobody hears anything about an item or a body that is not theirs to change.
@@ -355,6 +366,37 @@ public final class RestEndpoint {
     return new Answer(chosen.status, "application/json", headers, answer == null ? null : JSON.writeValueAsBytes(answer));
   }
 
+  /** The action with several items that the path could also name, if the outside may know of it. An item whose id reads like it stays reachable. */
+  private Together together(Weaver.Woven woven, String segment) {
+    return woven.resource().togethers().stream().filter(one -> one.operation().segment().equals(segment))
+        .filter(one -> !isHidden(woven, one.operation())).findFirst().orElse(null);
+  }
+
+  /** Does an action with all items that the body names, or with none of them if one refuses. */
+  private Answer together(Weaver.Woven woven, Together together, Request request) throws IOException {
+    Person person = signIn == null ? null : signIn.person(asked(request));
+    allow(together.access(), person);
+    checkBody(request.body(), request.header("Content-Type"));
+    List<Call<String, ObjectNode>> calls = ((RestDelegate) woven.adapter()).calls(together, object(request.body()), person);
+    ArrayNode items = woven.store().together(() -> {
+      ArrayNode done = JSON.createArrayNode();
+      calls.forEach(call -> done.add(doneOrRefused(woven.adapter(), call)));
+      return done;
+    });
+    Map<String, String> headers = together.access().open() ? Map.of() : Map.of("Cache-Control", "no-store");
+    return new Answer(together.operation().status, "application/json", headers, JSON.writeValueAsBytes(items));
+  }
+
+  /** The item after the action, or the refusal, which also says at which item it came. */
+  private static ObjectNode doneOrRefused(Part adapter, Call<String, ObjectNode> call) {
+    String id = call.input();
+    try {
+      return handled(adapter, call);
+    } catch (Problem refused) {
+      throw new Problem(refused.status, "Item " + id + ": " + refused.getMessage(), refused.errors);
+    }
+  }
+
   /** An item in another form than JSON. The ETag names the item as JSON, so another form of it goes without one. */
   private static Answer document(Operation<?, ?> read, DocumentForm.Written written, Map<String, String> headers) {
     headers.remove("ETag");
@@ -377,7 +419,11 @@ public final class RestEndpoint {
   }
 
   private static void allow(Weaver.Woven woven, Operation<?, ?> operation, Person person) {
-    if (woven.resource().access(operation).allows(person)) return;
+    allow(woven.resource().access(operation), person);
+  }
+
+  private static void allow(Access access, Person person) {
+    if (access.allows(person)) return;
     if (person == null) throw new Problem(401, "Sign in first");
     throw new Problem(403, "This needs a role that " + person.name() + " does not have");
   }

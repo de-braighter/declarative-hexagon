@@ -7,7 +7,7 @@ import java.nio.file.Path;
 /** The build file and the configuration of a new application. It gets the aspects it uses and no others. */
 record Project(Declarations declarations, boolean slim, String packageName, String application) {
   private static final String SPRING_BOOT = "4.2.1";
-  private static final String OWN_VERSION = "0.2.8-SNAPSHOT";
+  private static final String OWN_VERSION = "0.2.9-SNAPSHOT";
 
   String pom() {
     StringBuilder dependencies = new StringBuilder();

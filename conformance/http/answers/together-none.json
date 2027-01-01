@@ -1,0 +1,75 @@
+[ {
+  "status" : 201,
+  "headers" : {
+    "Content-Type" : "application/json",
+    "Cache-Control" : "no-store"
+  },
+  "body" : "{\"amount\":1,\"id\":\"{1}\",\"status\":\"draft\"}"
+}, {
+  "status" : 201,
+  "headers" : {
+    "Content-Type" : "application/json",
+    "Cache-Control" : "no-store"
+  },
+  "body" : "{\"amount\":2,\"id\":\"{2}\",\"status\":\"draft\"}"
+}, {
+  "status" : 201,
+  "headers" : {
+    "Content-Type" : "application/json",
+    "Cache-Control" : "no-store"
+  },
+  "body" : "{\"amount\":0,\"id\":\"{3}\",\"status\":\"draft\"}"
+}, {
+  "status" : 201,
+  "headers" : {
+    "Content-Type" : "application/json",
+    "Cache-Control" : "no-store"
+  },
+  "body" : "{\"amount\":4,\"id\":\"{4}\",\"status\":\"draft\"}"
+}, {
+  "status" : 200,
+  "headers" : {
+    "Content-Type" : "application/json",
+    "Cache-Control" : "no-store"
+  },
+  "body" : "{\"id\":\"{4}\",\"amount\":4,\"status\":\"sent\",\"issued\":\"2027-01-02\",\"number\":\"R-2027-0001\"}"
+}, {
+  "status" : 409,
+  "headers" : {
+    "Content-Type" : "application/problem+json"
+  },
+  "body" : "{\"status\":409,\"detail\":\"Item {4}: 'send' is not allowed in state 'sent'\"}"
+}, {
+  "status" : 422,
+  "headers" : {
+    "Content-Type" : "application/problem+json"
+  },
+  "body" : "{\"status\":422,\"detail\":\"Item {3}: A bill for nothing is not sent\"}"
+}, {
+  "status" : 404,
+  "headers" : {
+    "Content-Type" : "application/problem+json"
+  },
+  "body" : "{\"status\":404,\"detail\":\"Item nobody: No item with id nobody\"}"
+}, {
+  "status" : 200,
+  "headers" : {
+    "Content-Type" : "application/json",
+    "Cache-Control" : "no-store"
+  },
+  "body" : "[{\"id\":\"{3}\",\"amount\":0,\"status\":\"draft\"},{\"id\":\"{1}\",\"amount\":1,\"status\":\"draft\"},{\"id\":\"{2}\",\"amount\":2,\"status\":\"draft\"},{\"id\":\"{4}\",\"amount\":4,\"issued\":\"2027-01-02\",\"number\":\"R-2027-0001\",\"status\":\"sent\"}]"
+}, {
+  "status" : 200,
+  "headers" : {
+    "Content-Type" : "application/json",
+    "Cache-Control" : "no-store"
+  },
+  "body" : "[{\"id\":\"{1}\",\"amount\":1,\"status\":\"sent\",\"issued\":\"2027-01-02\",\"number\":\"R-2027-0002\"},{\"id\":\"{2}\",\"amount\":2,\"status\":\"sent\",\"issued\":\"2027-01-02\",\"number\":\"R-2027-0003\"}]"
+}, {
+  "status" : 200,
+  "headers" : {
+    "Content-Type" : "application/json",
+    "Cache-Control" : "no-store"
+  },
+  "body" : "[{\"id\":\"{3}\",\"amount\":0,\"status\":\"draft\"},{\"id\":\"{1}\",\"amount\":1,\"issued\":\"2027-01-02\",\"number\":\"R-2027-0002\",\"status\":\"sent\"},{\"id\":\"{2}\",\"amount\":2,\"issued\":\"2027-01-02\",\"number\":\"R-2027-0003\",\"status\":\"sent\"},{\"id\":\"{4}\",\"amount\":4,\"issued\":\"2027-01-02\",\"number\":\"R-2027-0001\",\"status\":\"sent\"}]"
+} ]

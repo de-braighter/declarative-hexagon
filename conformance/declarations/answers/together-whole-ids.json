@@ -1,0 +1,167 @@
+{
+  "model" : {
+    "title" : "Together",
+    "ui" : null,
+    "documents" : null,
+    "parts" : { },
+    "hide" : [ ],
+    "required" : { },
+    "channels" : { },
+    "resources" : {
+      "/bills" : {
+        "name" : "Bill",
+        "http" : true,
+        "operations" : [ "List", "Pay", "Send" ],
+        "schema" : {
+          "type" : "object",
+          "required" : [ "id", "status" ],
+          "properties" : {
+            "id" : {
+              "type" : "string",
+              "readOnly" : true
+            },
+            "issued" : {
+              "type" : "string",
+              "format" : "date",
+              "readOnly" : true
+            },
+            "status" : {
+              "type" : "string",
+              "readOnly" : true,
+              "enum" : [ "draft", "sent", "paid" ],
+              "default" : "draft"
+            }
+          },
+          "components" : {
+            "securitySchemes" : {
+              "signIn" : {
+                "type" : "http",
+                "scheme" : "bearer"
+              }
+            },
+            "schemas" : {
+              "Bill" : {
+                "type" : "object",
+                "required" : [ "id", "status" ],
+                "properties" : {
+                  "id" : {
+                    "type" : "string",
+                    "readOnly" : true
+                  },
+                  "issued" : {
+                    "type" : "string",
+                    "format" : "date",
+                    "readOnly" : true
+                  },
+                  "status" : {
+                    "type" : "string",
+                    "readOnly" : true,
+                    "enum" : [ "draft", "sent", "paid" ],
+                    "default" : "draft"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "properties" : [ "id", "issued", "status" ],
+        "parameters" : { },
+        "countsTotal" : false,
+        "versioning" : {
+          "answered" : false,
+          "expected" : false
+        },
+        "access" : {
+          "List" : {
+            "open" : true,
+            "alternatives" : [ ]
+          },
+          "Pay" : {
+            "open" : true,
+            "alternatives" : [ ]
+          },
+          "Send" : {
+            "open" : true,
+            "alternatives" : [ ]
+          }
+        },
+        "delegates" : {
+          "driving" : "rest",
+          "usecase" : "crud",
+          "driven" : "sql"
+        },
+        "table" : "bills",
+        "columns" : {
+          "id" : "id",
+          "issued" : "issued",
+          "status" : "status"
+        },
+        "state" : "status",
+        "actions" : {
+          "pay" : {
+            "from" : [ "sent" ],
+            "to" : "paid",
+            "set" : { },
+            "input" : null
+          },
+          "send" : {
+            "from" : [ "draft" ],
+            "to" : "sent",
+            "set" : {
+              "issued" : "issued"
+            },
+            "input" : {
+              "required" : true,
+              "schema" : {
+                "type" : "object",
+                "required" : [ "issued" ],
+                "properties" : {
+                  "issued" : {
+                    "type" : "string",
+                    "format" : "date"
+                  }
+                },
+                "components" : {
+                  "securitySchemes" : {
+                    "signIn" : {
+                      "type" : "http",
+                      "scheme" : "bearer"
+                    }
+                  },
+                  "schemas" : {
+                    "Bill" : {
+                      "type" : "object",
+                      "required" : [ "id", "status" ],
+                      "properties" : {
+                        "id" : {
+                          "type" : "string",
+                          "readOnly" : true
+                        },
+                        "issued" : {
+                          "type" : "string",
+                          "format" : "date",
+                          "readOnly" : true
+                        },
+                        "status" : {
+                          "type" : "string",
+                          "readOnly" : true,
+                          "enum" : [ "draft", "sent", "paid" ],
+                          "default" : "draft"
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "receive" : { },
+        "send" : { },
+        "hooks" : { },
+        "ruleBindings" : { }
+      }
+    }
+  },
+  "problems" : [ "POST /bills/send: the request body has to be required, and has to name the items in a required property 'ids': { type: array, items: { type: string }, minItems: 1, maxItems: 1000 or less, uniqueItems: true }" ]
+}

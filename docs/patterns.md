@@ -24,6 +24,8 @@ A condition beside the state needs no code either. A rule before the action sees
 
 The change is written only if the item is still in the state the action has found. So of two people who accept and decline at the same time, one gets the answer 409.
 
+One call can do the action with [several items](store.md#an-action-with-several-items), all of them or none.
+
 ## Events
 
 Two things repeat here. A message drives the same use case that a call drives. And after a change, a message goes out. Both are adapters around an unchanged use case, which shows that driving and driven do not depend on REST or on a store. The messages are declared in plain AsyncAPI, the way the calls are declared in OpenAPI.

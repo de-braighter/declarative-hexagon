@@ -15,11 +15,14 @@ import com.networknt.schema.JsonSchema;
 import com.networknt.schema.JsonSchemaFactory;
 import com.networknt.schema.SpecVersion.VersionFlag;
 import com.networknt.schema.ValidationMessage;
+import java.util.ArrayList;
+import java.util.List;
 import java.util.Map;
 import java.util.Set;
 import java.util.UUID;
 import java.util.function.Consumer;
 import java.util.function.Function;
+import java.util.function.Supplier;
 import java.util.stream.Collectors;
 
 /**
@@ -30,6 +33,8 @@ import java.util.stream.Collectors;
  */
 public class MessageDelegate extends Part {
   private static final int FIRST_ATTEMPT = 1;
+  /** What waits in this thread for other changes that are stored together with its own. */
+  private static final ThreadLocal<List<Runnable>> WAITING = new ThreadLocal<>();
 
   private final Broker broker;
   /** Keeps the messages beside the items, or null where the items do not outlive the process. */
@@ -115,6 +120,11 @@ public class MessageDelegate extends Part {
         return new SendingUseCases(resource, useCases, post);
       }
 
+      @Override
+      public <T> T together(Supplier<T> changes) {
+        return post == null ? sentAfter(changes) : changes.get();
+      }
+
       /** Sends without the hooks of the driven part. Those belong to the store and have run by now. */
       @Override
       public Hook<Object, ObjectNode> send(
@@ -133,6 +143,20 @@ public class MessageDelegate extends Part {
         };
       }
     });
+  }
+
+  /** None of several changes is told before the last one is there. */
+  private static <T> T sentAfter(Supplier<T> changes) {
+    List<Runnable> waiting = new ArrayList<>();
+    WAITING.set(waiting);
+    T done;
+    try {
+      done = changes.get();
+    } finally {
+      WAITING.remove();
+    }
+    waiting.forEach(Runnable::run);
+    return done;
   }
 
   @Override
@@ -164,8 +188,13 @@ public class MessageDelegate extends Part {
       // Checked before the write too; this check sees what the store has set itself.
       check(channel, payload);
       Message message = new Message(UUID.randomUUID().toString(), channel, payload);
-      if (post == null) broker.publish(new Delivery(message, FIRST_ATTEMPT));
-      else SendingUseCases.keep(message, post);
+      if (post != null) {
+        SendingUseCases.keep(message, post);
+      } else if (WAITING.get() != null) {
+        WAITING.get().add(() -> broker.publish(new Delivery(message, FIRST_ATTEMPT)));
+      } else {
+        broker.publish(new Delivery(message, FIRST_ATTEMPT));
+      }
     }
   }
 

@@ -1,4 +1,10 @@
-import { callOf, type Operation, Operations, type Resource } from "@de-braighter/hexagon-core";
+import {
+  callOf,
+  callsOfResource,
+  type Operation,
+  Operations,
+  type Resource,
+} from "@de-braighter/hexagon-core";
 import type { DocumentForm } from "../document-form.ts";
 import type { Person } from "../person.ts";
 import { Problem } from "../problem.ts";
@@ -51,7 +57,7 @@ export const gateOf = (whole: ServedPlace, hiddenCalls: ReadonlySet<string> = ne
   const offersByCall = new Map<string, Offer>();
   const servedByOffer = new Map<Offer, Served>();
   for (const { path, served } of placed) {
-    for (const operation of served.resource.operations.values()) {
+    for (const operation of callsOfResource(served.resource)) {
       const call = callOf(path, operation);
       if (!hiddenCalls.has(call)) {
         const offer = {

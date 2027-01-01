@@ -22,6 +22,23 @@ paths:
     parameters: [ { name: id, in: path, required: true, schema: { type: string } } ]
     post:
       responses: { "200": { description: ok, content: { application/json: { schema: { $ref: "#/components/schemas/Parcel" } } } } }
+  /parcels/send:
+    post:
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [ids]
+              properties: { ids: { type: array, items: { type: string }, minItems: 1, maxItems: 10, uniqueItems: true } }
+      responses: { "200": { description: ok, content: { application/json: { schema: { type: array, items: { $ref: "#/components/schemas/Parcel" } } } } } }
+  /receipts:
+    get:
+      responses: { "200": { description: ok, content: { application/json: { schema: { type: array, items: { $ref: "#/components/schemas/Receipt" } } } } } }
+    post:
+      requestBody: { required: true, content: { application/json: { schema: { $ref: "#/components/schemas/Receipt" } } } }
+      responses: { "201": { description: ok, content: { application/json: { schema: { $ref: "#/components/schemas/Receipt" } } } } }
 
 components:
   schemas:
@@ -39,3 +56,10 @@ components:
         id: { type: string, readOnly: true }
         article: { type: string }
         status: { type: string, readOnly: true, enum: [packed, sent], default: packed }
+    Receipt:
+      type: object
+      required: [id, article]
+      properties:
+        id: { type: string, readOnly: true }
+        article: { type: string }
+        status: { type: string }

@@ -1,4 +1,4 @@
-import { isList, type JsonObject, Operations } from "@de-braighter/hexagon-core";
+import { isList, isTogether, type JsonObject, Operations } from "@de-braighter/hexagon-core";
 import {
   type CallInput,
   type Gate,
@@ -12,7 +12,8 @@ import type { SignIn } from "./sign-in.ts";
 
 /** What a door can do with the application, as Java's endpoint gives it: every call by the same gate as over HTTP. */
 export const callsOf = (gate: Gate, signIn: SignIn | undefined): Calls => ({
-  offers: gate.offers,
+  // A tool does an action with one item, so the calls with several are not among them.
+  offers: gate.offers.filter(({ operation }) => !isTogether(operation)),
   personOf: (request) => signIn?.agentOf?.(request),
   ...(signIn?.issuer === undefined ? {} : { issuer: signIn.issuer }),
   ...(signIn?.address === undefined ? {} : { address: signIn.address }),

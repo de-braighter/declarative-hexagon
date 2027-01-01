@@ -30,7 +30,7 @@ export type ParameterPlace = (typeof ParameterPlace)[keyof typeof ParameterPlace
 const { string, integer, number, boolean } = SchemaType;
 const QUERY_TYPES = new Set<string>([string, integer, number, boolean]);
 export const JSON_TYPE = "application/json";
-const SCHEMA_PREFIX = "#/components/schemas/";
+export const SCHEMA_PREFIX = "#/components/schemas/";
 
 /** The properties of a schema by name, each with its reference followed. */
 export const propertiesOf = (reading: ContractReading, schema: Json | undefined): ReadonlyMap<string, Json> =>

@@ -1,0 +1,59 @@
+openapi: 3.1.0
+info: { title: Together, version: 1.0.0 }
+security: [ { signIn: [] } ]
+paths:
+  /bills:
+    get: { parameters: [ { name: sort, in: query, schema: { type: string, enum: [amount, number] } } ], responses: { "200": { description: OK, content: { application/json: { schema: { type: array, items: { $ref: "#/components/schemas/Bill" } } } } } } }
+    post: { requestBody: { required: true, content: { application/json: { schema: { $ref: "#/components/schemas/Bill" } } } }, responses: { "201": { description: OK, content: { application/json: { schema: { $ref: "#/components/schemas/Bill" } } } } } }
+  /bills/{id}:
+    parameters: [ { name: id, in: path, required: true, schema: { type: string } } ]
+    get: { responses: { "200": { description: OK, content: { application/json: { schema: { $ref: "#/components/schemas/Bill" } } } } } }
+  /bills/{id}/send:
+    parameters: [ { name: id, in: path, required: true, schema: { type: string } } ]
+    post: { requestBody: { required: true, content: { application/json: { schema: { type: object, required: [issued], properties: { issued: { type: string, format: date } } } } } }, responses: { "200": { description: OK, content: { application/json: { schema: { $ref: "#/components/schemas/Bill" } } } } } }
+  /bills/send:
+    post: { security: [ { signIn: [LEAD] } ], requestBody: { required: true, content: { application/json: { schema: { type: object, required: [ids, issued], properties: { ids: { type: array, items: { type: string }, minItems: 1, maxItems: 3, uniqueItems: true }, issued: { type: string, format: date } } } } } }, responses: { "200": { description: OK, content: { application/json: { schema: { type: array, items: { $ref: "#/components/schemas/Bill" } } } } } } }
+  /bills/{id}/pay:
+    parameters: [ { name: id, in: path, required: true, schema: { type: string } } ]
+    post: { responses: { "200": { description: OK, content: { application/json: { schema: { $ref: "#/components/schemas/Bill" } } } } } }
+  /bills/pay:
+    post: { requestBody: { required: true, content: { application/json: { schema: { type: object, required: [ids], properties: { ids: { type: array, items: { type: string }, minItems: 1, maxItems: 3, uniqueItems: true } } } } } }, responses: { "200": { description: OK, content: { application/json: { schema: { type: array, items: { $ref: "#/components/schemas/Bill" } } } } } } }
+  /bills/{id}/void:
+    parameters: [ { name: id, in: path, required: true, schema: { type: string } } ]
+    post: { responses: { "200": { description: OK, content: { application/json: { schema: { $ref: "#/components/schemas/Bill" } } } } } }
+  /bills/void:
+    post: { requestBody: { required: true, content: { application/json: { schema: { type: object, required: [ids], properties: { ids: { type: array, items: { type: string }, minItems: 1, maxItems: 3, uniqueItems: true } } } } } }, responses: { "200": { description: OK, content: { application/json: { schema: { type: array, items: { $ref: "#/components/schemas/Bill" } } } } } } }
+  /tasks:
+    get: { parameters: [ { name: sort, in: query, schema: { type: string, enum: [size] } } ], responses: { "200": { description: OK, content: { application/json: { schema: { type: array, items: { $ref: "#/components/schemas/Task" } } } } } } }
+    post: { requestBody: { required: true, content: { application/json: { schema: { $ref: "#/components/schemas/Task" } } } }, responses: { "201": { description: OK, content: { application/json: { schema: { $ref: "#/components/schemas/Task" } } } } } }
+  /tasks/{id}:
+    parameters: [ { name: id, in: path, required: true, schema: { type: string } } ]
+    get: { responses: { "200": { description: OK, headers: { ETag: { schema: { type: string } } }, content: { application/json: { schema: { $ref: "#/components/schemas/Task" } } } } } }
+    put: { parameters: [ { name: If-Match, in: header, required: true, schema: { type: string } } ], requestBody: { required: true, content: { application/json: { schema: { $ref: "#/components/schemas/Task" } } } }, responses: { "200": { description: OK, content: { application/json: { schema: { $ref: "#/components/schemas/Task" } } } } } }
+  /tasks/{id}/close:
+    parameters: [ { name: id, in: path, required: true, schema: { type: string } } ]
+    post: { parameters: [ { name: If-Match, in: header, required: true, schema: { type: string } } ], requestBody: { required: false, content: { application/json: { schema: { type: object, required: [], properties: { note: { type: string, maxLength: 5 } } } } } }, responses: { "200": { description: OK, content: { application/json: { schema: { $ref: "#/components/schemas/Task" } } } } } }
+  /tasks/close:
+    post: { requestBody: { required: true, content: { application/json: { schema: { type: object, required: [ids], properties: { ids: { type: array, items: { type: string }, minItems: 1, maxItems: 3, uniqueItems: true }, note: { type: string, maxLength: 5 } } } } } }, responses: { "200": { description: OK, content: { application/json: { schema: { type: array, items: { $ref: "#/components/schemas/Task" } } } } } } }
+components:
+  securitySchemes:
+    signIn: { type: http, scheme: bearer }
+  schemas:
+    Bill:
+      type: object
+      required: [id, amount, status]
+      properties:
+        id: { type: string, readOnly: true }
+        amount: { type: integer }
+        issued: { type: string, format: date, readOnly: true }
+        number: { type: string, readOnly: true }
+        status: { type: string, readOnly: true, enum: [draft, sent, paid, void], default: draft }
+    Task:
+      type: object
+      required: [id, size, status]
+      properties:
+        id: { type: string, readOnly: true }
+        size: { type: integer }
+        assignee: { type: string }
+        note: { type: string, readOnly: true }
+        status: { type: string, readOnly: true, enum: [open, closed], default: open }

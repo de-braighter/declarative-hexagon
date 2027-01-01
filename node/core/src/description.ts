@@ -1,7 +1,8 @@
 import type { Declarations, Mount } from "./declarations.ts";
 import { type MessageShape, messageShapeOf } from "./message-shape.ts";
 import { type Operation, operationNamed, segmentOf } from "./operation.ts";
-import { closedOperationsOf, type Resource } from "./resource.ts";
+import type { Resource } from "./resource.ts";
+import { callsOfResource, closedOperationsOf } from "./resource-calls.ts";
 import { sortedOf } from "./sorted.ts";
 
 /** The places that somebody has to fill, by the contract each asks for. */
@@ -118,7 +119,7 @@ export const gatheredOf = (declarations: Declarations, parts: ReadonlyMap<string
 
 const gatherResource = (gathered: Gathered, declarations: Declarations, resource: Resource): void => {
   if (resource.http) {
-    for (const operation of resource.operations.values()) {
+    for (const operation of callsOfResource(resource)) {
       gathered.calls.add(callOf(resource.path, operation));
     }
     gathered.open.add(OpenPlace.http);

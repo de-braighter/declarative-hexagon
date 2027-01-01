@@ -1,0 +1,8 @@
+openapi: openapi.yaml
+resources:
+  /bills:
+    state: status
+    actions:
+      send: { from: draft, to: sent, set: { issued: issued } }
+      pay: { from: sent, to: paid }
+hide: [ POST /bills/send ]

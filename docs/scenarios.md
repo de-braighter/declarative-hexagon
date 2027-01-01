@@ -74,4 +74,5 @@ Without the variable `CHROME` this test does not run. The [driver](../java/examp
 
 - An application [made of others](../README.md#applications-as-parts) has no scenarios yet. Those of its parts run for each part.
 - What arrives or leaves by message is not a step yet.
+- A step does an action with one item. An [action with several items](store.md#an-action-with-several-items) is not a step yet.
 - A step cannot wait or set the time.

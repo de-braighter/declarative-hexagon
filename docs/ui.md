@@ -73,7 +73,7 @@ pages:
 | `texts` | Pages of text by their path, after the pages of the resources. Each reads a Markdown file beside `ui.yaml`, of at most 64 KiB of UTF-8: headings with `#`, points with `-`, and paragraphs. Nothing else of Markdown, and no HTML |
 | `list` | The properties that the list shows, in this order |
 | `label` | The words for a field, an input or an action |
-| `confirm` | The question that the page asks before an action. Without it, an action without inputs runs at the first click |
+| `confirm` | The question that the page asks before an action. Without it, an action without inputs runs at the first click. For an [action with several items](store.md#an-action-with-several-items) their number stands behind it |
 | `menu` | `false` leaves the page out of the menu. Its address stays valid, and a field with `from` still leads there, so this protects nothing: [roles](../README.md#who-may-do-what) decide who may do what |
 | `entry` | The words for one entry of a list of objects. Default: the name of its schema |
 | `fields` below a field | The differences of the values in an entry, by name |

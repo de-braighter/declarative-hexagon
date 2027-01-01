@@ -1,0 +1,86 @@
+[ {
+  "status" : 201,
+  "headers" : {
+    "Content-Type" : "application/json",
+    "Cache-Control" : "no-store"
+  },
+  "body" : "{\"amount\":1,\"id\":\"{1}\",\"status\":\"draft\"}"
+}, {
+  "status" : 403,
+  "headers" : {
+    "Content-Type" : "application/problem+json"
+  },
+  "body" : "{\"status\":403,\"detail\":\"This needs a role that Mia does not have\"}"
+}, {
+  "status" : 401,
+  "headers" : {
+    "Content-Type" : "application/problem+json",
+    "WWW-Authenticate" : "Session"
+  },
+  "body" : "{\"status\":401,\"detail\":\"Sign in first\"}"
+}, {
+  "status" : 200,
+  "headers" : {
+    "Content-Type" : "application/json",
+    "Cache-Control" : "no-store"
+  },
+  "body" : "{\"id\":\"{1}\",\"amount\":1,\"status\":\"sent\",\"issued\":\"2027-01-02\",\"number\":\"R-2027-0001\"}"
+}, {
+  "status" : 405,
+  "headers" : {
+    "Content-Type" : "application/problem+json",
+    "Allow" : "GET"
+  },
+  "body" : "{\"status\":405,\"detail\":\"The contract does not offer POST /bills/void\"}"
+}, {
+  "status" : 404,
+  "headers" : {
+    "Content-Type" : "application/problem+json"
+  },
+  "body" : "{\"status\":404,\"detail\":\"No item with id send\"}"
+}, {
+  "status" : 404,
+  "headers" : {
+    "Content-Type" : "application/problem+json"
+  },
+  "body" : "{\"status\":404,\"detail\":\"No item with id void\"}"
+}, {
+  "status" : 405,
+  "headers" : {
+    "Content-Type" : "application/problem+json",
+    "Allow" : "GET, POST"
+  },
+  "body" : "{\"status\":405,\"detail\":\"The contract does not offer PUT /bills/send\"}"
+}, {
+  "status" : 405,
+  "headers" : {
+    "Content-Type" : "application/problem+json",
+    "Allow" : "GET"
+  },
+  "body" : "{\"status\":405,\"detail\":\"The contract does not offer PUT /bills/void\"}"
+}, {
+  "status" : 405,
+  "headers" : {
+    "Content-Type" : "application/problem+json",
+    "Allow" : "GET"
+  },
+  "body" : "{\"status\":405,\"detail\":\"The contract does not offer POST /bills/nothing\"}"
+}, {
+  "status" : 409,
+  "headers" : {
+    "Content-Type" : "application/problem+json"
+  },
+  "body" : "{\"status\":409,\"detail\":\"Item {1}: 'send' is not allowed in state 'sent'\"}"
+}, {
+  "status" : 405,
+  "headers" : {
+    "Allow" : "GET, POST"
+  }
+}, {
+  "status" : 405,
+  "headers" : {
+    "Content-Type" : "application/problem+json",
+    "Allow" : "GET, POST"
+  },
+  "body" : "{\"status\":405,\"detail\":\"The contract does not offer OPTIONS /bills/send\"}"
+} ]

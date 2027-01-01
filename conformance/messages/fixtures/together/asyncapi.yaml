@@ -1,0 +1,20 @@
+asyncapi: 3.0.0
+info: { title: Together, version: 1.0.0 }
+
+channels:
+  ordered:
+    address: bill.ordered
+    messages: { ordered: { payload: { $ref: "openapi.yaml#/components/schemas/Bill" } } }
+  made:
+    address: bill.made
+    messages:
+      made: { payload: { type: object, required: [id, entry], properties: { id: { type: string }, entry: { type: integer } } } }
+  sent:
+    address: bill.sent
+    messages:
+      sent: { payload: { type: object, required: [id, number], properties: { id: { type: string }, number: { type: string, pattern: "^R-[0-9]{4}-[0-9]{3}$" } } } }
+
+operations:
+  receiveOrdered: { action: receive, channel: { $ref: "#/channels/ordered" } }
+  sendMade: { action: send, channel: { $ref: "#/channels/made" } }
+  sendSent: { action: send, channel: { $ref: "#/channels/sent" } }

@@ -97,14 +97,15 @@ public record Resource(
    * @param set the input to store, by the property that receives it
    * @param input what the contract lets the caller give, or null
    * @param due when the application does the action by itself, or null
+   * @param together how one call does it with several items, or null where the contract does not offer that
    */
-  public record Transition(List<String> from, String to, Map<String, String> set, Input input, Due due) {
+  public record Transition(List<String> from, String to, Map<String, String> set, Input input, Due due, Together together) {
     public Transition {
       set = set == null ? Map.of() : set;
     }
 
-    Transition with(Input input) {
-      return new Transition(from, to, set, input, due);
+    Transition with(Input input, Together together) {
+      return new Transition(from, to, set, input, due, together);
     }
   }
 
@@ -241,9 +242,22 @@ public record Resource(
     return access.getOrDefault(operation, Access.EVERYBODY);
   }
 
-  /** Whether an operation is not for everybody, so somebody has to know the persons. */
+  /** The actions that one call does with several items, in the order of their names. */
+  public List<Together> togethers() {
+    return actions.values().stream().map(Transition::together).filter(java.util.Objects::nonNull)
+        .sorted(java.util.Comparator.comparing(together -> together.operation().name)).toList();
+  }
+
+  /** The calls that are not for everybody: operations, then actions with several items. */
+  List<Operation<?, ?>> closed() {
+    List<Operation<?, ?>> closed = new java.util.ArrayList<>(operations().stream().filter(operation -> !access(operation).open()).toList());
+    togethers().stream().filter(together -> !together.access().open()).forEach(together -> closed.add(together.operation()));
+    return closed;
+  }
+
+  /** Whether a call is not for everybody, so somebody has to know the persons. */
   boolean asksForPerson() {
-    return operations().stream().anyMatch(operation -> !access(operation).open());
+    return !closed().isEmpty();
   }
 
   /** Whether the store has to keep a revision of every item, for its rules or for the ETag. */

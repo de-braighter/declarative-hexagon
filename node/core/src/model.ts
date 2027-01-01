@@ -122,6 +122,9 @@ const actionOf = (action: Action): JsonObject => ({
   to: action.to,
   set: sortedObjectOf(action.set),
   ...(action.due === undefined ? {} : { due: dueTextOf(action.due) }),
+  ...(action.together === undefined
+    ? {}
+    : { together: { access: accessOf(action.together.access), most: action.together.most } }),
   input:
     action.input === undefined ? null : { required: action.input.isRequired, schema: action.input.schema },
 });

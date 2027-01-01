@@ -1,0 +1,1 @@
+worth: { inputs: { amount: integer }, returns: boolean, result: amount > 0 }

@@ -21,7 +21,7 @@ The cases hold what a received create keeps (the id of the message, no unknown a
 
 ## Messages that are kept
 
-`kept.json` holds the cases of messages that are kept beside the items, on a PostgreSQL. They run `fixtures/parcels/`, where an order asks for a parcel and the parcel confirms the order. Each step is one of these:
+`kept.json` holds the cases of messages that are kept beside the items, on a PostgreSQL. They run `fixtures/parcels/`, where an order asks for a parcel and the parcel confirms the order. Parcels that are sent, one or several in one call, leave a receipt each. Each step is one of these:
 
 - `request` calls the application, which has to answer `status`.
 - `kept` puts a message into the outbox, as an earlier change would have, with the number of its `attempts` so far.

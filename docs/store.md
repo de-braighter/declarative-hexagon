@@ -222,6 +222,41 @@ resources:
 
 The action can have an input only if the contract does not require it. The resource uses the driven adapter `sql`; without a database the data in memory is looked at in the same way. The readable Spring code refuses `due`; the slim application knows it.
 
+## An action with several items
+
+All finished bills go out together, and if one of them cannot, none does. The contract offers that with the path of the action beside the items, and the weave file needs no word for it:
+
+```yaml
+paths:
+  /bills/{id}/send:          # one bill
+    post: { … }
+  /bills/send:               # several bills in one call
+    post:
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [ids, issued]
+              properties:
+                ids: { type: array, items: { type: string }, minItems: 1, maxItems: 100, uniqueItems: true }
+                issued: { type: string, format: date }
+      responses: { "200": { … } }     # the list of the changed items, in the order of ids
+```
+
+- **The body:** `ids` names the items, at most as many as `maxItems` says, and that is 1000 or less. Beside it stands what the action takes for one item, and every item gets the same.
+- **All or none:** Each item goes through the action as if it came alone, with its state, rules, hooks, numbers and messages. The first refusal ends the call with its own status, such as 409, and `Item <id>:` before the reason. Then nothing has changed, and no number is used up.
+- **Messages:** They go out once all items are stored, one for each item.
+- **Who may do it:** The call has a `security` of its own, so it can ask for another role than the action with one item. [Items of others](#items-of-ones-own) do not exist here either.
+- **Versions:** The call takes no `If-Match`. Each item is changed as the call finds it, if its state still allows that.
+- **The page:** The list shows boxes to choose items, and below it the actions that all the chosen ones allow.
+- **Hooks of your own:** What a hook does outside the database, such as sending a mail, is not undone when a later item refuses. Let it follow from a message.
+
+Without an action of the same name on one item, such a path is a resource of its own, as before. `GET /bills/send` still reads the item with the id `send`. All writes of such a resource wait for one another, as [references](#references-between-resources) have it.
+
+The resource uses the driving adapter `rest`, the use case `crud` and the driven adapter `sql`. Otherwise the application does not start. [Agents](agents.md) and [scenarios](scenarios.md) do the action one item at a time. The readable Spring code refuses it; the slim application knows it.
+
 ## When the contract changes
 
 The tables follow the contract at the next start. Most changes need no word:

@@ -1,4 +1,5 @@
 import {
+  isTogether,
   type Json,
   type JsonObject,
   type Operation,
@@ -10,7 +11,7 @@ import type { Person } from "../person.ts";
 import { Problem } from "../problem.ts";
 import { HttpStatus } from "../status.ts";
 import type { Tags } from "../tags.ts";
-import type { ActRequest, UseCases } from "../use-case-port.ts";
+import type { ActRequest, ActTogetherRequest, UseCases } from "../use-case-port.ts";
 import type { Served } from "./route.ts";
 
 /** What a call answers: an item or a list of items, the count of all items, and the revision for the ETag. */
@@ -68,6 +69,9 @@ export const invoke = async (
       await adapter.delete({ person, id, expected: expectedTagsOf() });
       return {};
     default: {
+      if (isTogether(operation)) {
+        return { answer: await actTogetherOn(adapter, { operation, person, input: input.read() }) };
+      }
       const request = {
         operation,
         person,
@@ -84,6 +88,17 @@ export const invoke = async (
 const givenTo = (served: Served, operation: Operation, input: CallInput): JsonObject | undefined => {
   const asked = served.resource.actions.get(segmentOf(operation))?.input;
   return asked !== undefined && (asked.isRequired || input.isGiven) ? input.read() : undefined;
+};
+
+/** The action with several items, which a resource has where its contract offers one. */
+export const actTogetherOn = (
+  useCases: UseCases,
+  request: ActTogetherRequest,
+): Promise<readonly JsonObject[]> => {
+  if (useCases.actTogether === undefined) {
+    throw new Problem(HttpStatus.notImplemented, "The Node.js build does not carry out actions here");
+  }
+  return useCases.actTogether(request);
 };
 
 /** The action of the use cases; a resource whose use cases carry out no action has none in its contract. */

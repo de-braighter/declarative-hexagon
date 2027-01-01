@@ -26,6 +26,7 @@ const notingEvents = (notes: string[], refuse: (item: JsonObject) => void = () =
     notes.push(`announce ${operation.name} ${item.status}`);
     return item;
   },
+  together: (work) => work(),
 });
 
 describe("the events that a use case announces", () => {

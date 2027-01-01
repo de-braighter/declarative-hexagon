@@ -148,6 +148,7 @@ final class View {
       ObjectNode action = actions.addObject().put("name", name).put("label", mine.path("label").asText(words(name)));
       transition.from().forEach(action.putArray("from")::add);
       if (mine.path("confirm").isTextual()) action.set("confirm", mine.path("confirm"));
+      if (transition.together() != null) action.put("together", transition.together().most());
       String place = where + ": actions: " + name;
       if (transition.input() == null) {
         named(place + ": fields", mine.path("fields"), Set.of(), "input");

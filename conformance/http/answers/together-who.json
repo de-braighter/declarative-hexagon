@@ -1,0 +1,23 @@
+[ {
+  "status" : 200,
+  "headers" : {
+    "Content-Type" : "application/json",
+    "Cache-Control" : "no-store"
+  },
+  "body" : "{\"name\":\"Leo\",\"signIn\":true,\"may\":{\"/bills\":{\"operations\":[\"list\",\"create\",\"read\"],\"actions\":[\"pay\",\"send\",\"void\"],\"together\":[\"pay\",\"send\"]},\"/tasks\":{\"operations\":[\"list\",\"create\",\"read\",\"update\"],\"actions\":[\"close\"],\"together\":[\"close\"]}}}"
+}, {
+  "status" : 200,
+  "headers" : {
+    "Content-Type" : "application/json",
+    "Cache-Control" : "no-store"
+  },
+  "body" : "{\"name\":\"Mia\",\"signIn\":true,\"may\":{\"/bills\":{\"operations\":[\"list\",\"create\",\"read\"],\"actions\":[\"pay\",\"send\",\"void\"],\"together\":[\"pay\"]},\"/tasks\":{\"operations\":[\"list\",\"create\",\"read\",\"update\"],\"actions\":[\"close\"],\"together\":[\"close\"]}}}"
+}, {
+  "status" : 200,
+  "headers" : {
+    "Content-Type" : "application/json",
+    "Cache-Control" : "no-cache",
+    "Content-Security-Policy" : "default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; font-src 'self'; connect-src 'self'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'"
+  },
+  "body" : "{\"title\":\"Together\",\"pages\":[{\"path\":\"/bills\",\"title\":\"Bills\",\"item\":\"Bill\",\"state\":\"status\",\"operations\":[\"list\",\"create\",\"read\"],\"versioned\":false,\"fields\":[{\"name\":\"amount\",\"schema\":{\"type\":\"integer\"},\"label\":\"Amount\",\"required\":true,\"readOnly\":false},{\"name\":\"issued\",\"schema\":{\"type\":\"string\",\"format\":\"date\"},\"label\":\"Issued\",\"required\":false,\"readOnly\":true},{\"name\":\"number\",\"schema\":{\"type\":\"string\"},\"label\":\"Number\",\"required\":false,\"readOnly\":true},{\"name\":\"status\",\"schema\":{\"type\":\"string\",\"enum\":[\"draft\",\"sent\",\"paid\",\"void\"],\"default\":\"draft\"},\"label\":\"Status\",\"required\":true,\"readOnly\":true}],\"list\":[\"amount\",\"issued\",\"number\",\"status\"],\"search\":[{\"name\":\"sort\",\"schema\":{\"type\":\"string\",\"enum\":[\"amount\",\"number\"]},\"label\":\"Sort by\",\"required\":false}],\"actions\":[{\"name\":\"send\",\"label\":\"Send\",\"from\":[\"draft\"],\"together\":3,\"fields\":[{\"name\":\"issued\",\"schema\":{\"type\":\"string\",\"format\":\"date\"},\"label\":\"Issued\",\"required\":true,\"readOnly\":false}]},{\"name\":\"pay\",\"label\":\"Pay\",\"from\":[\"sent\"],\"together\":3},{\"name\":\"void\",\"label\":\"Void\",\"from\":[\"draft\"],\"together\":3}]},{\"path\":\"/tasks\",\"title\":\"Tasks\",\"item\":\"Task\",\"state\":\"status\",\"operations\":[\"list\",\"create\",\"read\",\"update\"],\"versioned\":true,\"fields\":[{\"name\":\"size\",\"schema\":{\"type\":\"integer\"},\"label\":\"Size\",\"required\":true,\"readOnly\":false},{\"name\":\"assignee\",\"schema\":{\"type\":\"string\"},\"label\":\"Assignee\",\"required\":false,\"readOnly\":false},{\"name\":\"note\",\"schema\":{\"type\":\"string\"},\"label\":\"Note\",\"required\":false,\"readOnly\":true},{\"name\":\"status\",\"schema\":{\"type\":\"string\",\"enum\":[\"open\",\"closed\"],\"default\":\"open\"},\"label\":\"Status\",\"required\":true,\"readOnly\":true}],\"list\":[\"size\",\"assignee\",\"note\",\"status\"],\"search\":[{\"name\":\"sort\",\"schema\":{\"type\":\"string\",\"enum\":[\"size\"]},\"label\":\"Sort by\",\"required\":false}],\"actions\":[{\"name\":\"close\",\"label\":\"Close\",\"from\":[\"open\"],\"together\":3,\"fields\":[{\"name\":\"note\",\"schema\":{\"type\":\"string\",\"maxLength\":5},\"label\":\"Note\",\"required\":false,\"readOnly\":false}]}]}]}"
+} ]

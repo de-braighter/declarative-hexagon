@@ -22,3 +22,7 @@ resources:
       parcel.fetched: send
     send:
       create: parcel.packed
+      send: parcel.handed.over
+  /receipts:
+    receive:
+      parcel.handed.over: create

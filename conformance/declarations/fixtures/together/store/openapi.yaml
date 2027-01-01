@@ -1,0 +1,24 @@
+openapi: 3.1.0
+info: { title: Together, version: 1.0.0 }
+paths:
+  /bills:
+    get: { responses: { "200": { description: OK, content: { application/json: { schema: { type: array, items: { $ref: "#/components/schemas/Bill" } } } } } } }
+  /bills/send:
+    post: { requestBody: { required: true, content: { application/json: { schema: { type: object, required: [ids, issued], properties: { ids: { type: array, items: { type: string }, minItems: 1, maxItems: 50, uniqueItems: true }, issued: { type: string, format: date } } } } } }, responses: { "200": { description: OK, content: { application/json: { schema: { type: array, items: { $ref: "#/components/schemas/Bill" } } } } } } }
+  /bills/{id}/send:
+    parameters: [ { name: id, in: path, required: true, schema: { type: string } } ]
+    post: { requestBody: { required: true, content: { application/json: { schema: { type: object, required: [issued], properties: { issued: { type: string, format: date } } } } } }, responses: { "200": { description: OK, content: { application/json: { schema: { $ref: "#/components/schemas/Bill" } } } } } }
+  /bills/{id}/pay:
+    parameters: [ { name: id, in: path, required: true, schema: { type: string } } ]
+    post: { responses: { "200": { description: OK, content: { application/json: { schema: { $ref: "#/components/schemas/Bill" } } } } } }
+components:
+  securitySchemes:
+    signIn: { type: http, scheme: bearer }
+  schemas:
+    Bill:
+      type: object
+      required: [id, status]
+      properties:
+        id: { type: string, readOnly: true }
+        issued: { type: string, format: date, readOnly: true }
+        status: { type: string, readOnly: true, enum: [draft, sent, paid], default: draft }

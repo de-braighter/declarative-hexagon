@@ -72,5 +72,5 @@ The version of 2026-07-28, and the versions 2025-11-25 and 2025-06-18 for the cl
 - The application does not write down whether a person or an agent in their name has changed something.
 - There is no standard sign for a token of a program without a person. The usual ones are known. A program whose token has none of them may do what everybody may who is signed in. So let the provider make tokens for this address only for clients that act for persons or are [admitted](#in-its-own-name), and give no program the roles of the application there.
 - There are tools, but no resources, no prompts and no messages from the server.
-- A tool changes one item. There is no call that changes several of them together.
+- A tool changes one item. An [action with several items](store.md#an-action-with-several-items) is no tool; an agent does it with each item.
 - Whoever may use a tool may be led by what an agent reads elsewhere. A client should ask its person before a tool changes something, and every tool says whether it does.

@@ -42,11 +42,13 @@ const callersProblemOf = ({ http, entry }: OwnReading): string | undefined => {
   if (!http) {
     return "only messages reach the items, and they belong to nobody";
   }
-  const open = entry.operations
-    .values()
+  const openOperations = [...entry.operations.values()]
     .map(({ name }) => name)
-    .filter((name) => entry.accesses.get(name)?.isOpen !== false)
-    .sort();
+    .filter((name) => entry.accesses.get(name)?.isOpen !== false);
+  const openTogether = [...entry.togethers.values()]
+    .filter(({ access }) => access.isOpen)
+    .map(({ operation }) => operation.name);
+  const open = [...new Set([...openOperations, ...openTogether])].sort();
   return open.length === 0 ? undefined : `everybody may call ${listText(open)}, also without a sign-in`;
 };
 

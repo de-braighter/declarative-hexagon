@@ -169,7 +169,7 @@ const inputOfRequest = (
   id: string | undefined,
   maxRequestBytes: number,
 ): CallInput => ({
-  ...(id === undefined ? {} : { id }),
+  ...(id === undefined || !operation.isOnItem ? {} : { id }),
   check: () => checkBody(request.body, request.headers.get(Header.contentType), maxRequestBytes),
   isGiven: request.body.length > 0,
   read: () => (operation.name === Operations.list.name ? queryOf(request.query) : objectOfBody(request.body)),

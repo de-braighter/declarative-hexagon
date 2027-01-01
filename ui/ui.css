@@ -102,6 +102,18 @@ th {
   font-size: 0.875rem;
   background: var(--soft);
 }
+.choice-of-items {
+  width: 20px;
+  padding-inline-end: 0;
+}
+.choice-of-items input {
+  display: block;
+  margin: 0;
+}
+button:disabled {
+  opacity: 0.55;
+  cursor: default;
+}
 .number {
   text-align: end;
   font-variant-numeric: tabular-nums;
