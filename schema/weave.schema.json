@@ -380,6 +380,37 @@
                 "additionalProperties": {
                   "type": "string"
                 }
+              },
+              "due": {
+                "description": "sql only: when the application does the action by itself with each item that is in one of the states of from: on a date of the item, or a number of days after or before it.",
+                "oneOf": [
+                  {
+                    "type": "object",
+                    "required": ["on"],
+                    "additionalProperties": false,
+                    "properties": {
+                      "on": { "type": "string" }
+                    }
+                  },
+                  {
+                    "type": "object",
+                    "required": ["days", "after"],
+                    "additionalProperties": false,
+                    "properties": {
+                      "days": { "type": "integer", "minimum": 1, "maximum": 36500 },
+                      "after": { "type": "string" }
+                    }
+                  },
+                  {
+                    "type": "object",
+                    "required": ["days", "before"],
+                    "additionalProperties": false,
+                    "properties": {
+                      "days": { "type": "integer", "minimum": 1, "maximum": 36500 },
+                      "before": { "type": "string" }
+                    }
+                  }
+                ]
               }
             }
           }

@@ -1,0 +1,1 @@
+twice: { inputs: { amount: number }, returns: number, result: amount * 2 }

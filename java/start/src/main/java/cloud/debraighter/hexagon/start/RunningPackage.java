@@ -3,6 +3,7 @@ package cloud.debraighter.hexagon.start;
 import cloud.debraighter.hexagon.Aspect;
 import cloud.debraighter.hexagon.Registry;
 import cloud.debraighter.hexagon.SignIn;
+import cloud.debraighter.hexagon.Today;
 import cloud.debraighter.hexagon.Weaver;
 import cloud.debraighter.hexagon.mcp.McpDoor;
 import cloud.debraighter.hexagon.messages.Broker;
@@ -48,6 +49,7 @@ final class RunningPackage {
     Provider provider = Provider.of(settings.start());
     signIn = provider == null ? null : new OpenIdSignIn(provider);
     List<Aspect> more = aspects(found, signIn);
+    more.add(registry -> registry.today(Today.of(settings.start())));
     check(found, more);
     health = settings.healthPort() == null ? null : new Health(place(settings.healthPort()),
         () -> tables.stream().allMatch(OwnTables::isCurrent), () -> ready);

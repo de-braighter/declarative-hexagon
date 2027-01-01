@@ -165,7 +165,7 @@ hired:
 - `daysBetween(from, to)` counts the days from the first date to the second. It is 0 for the same date and below 0 if the second lies earlier, so `daysBetween(first, last) >= 0` tests their order. The signs `<` and `>` take numbers only.
 - `plusDays(date, days)` is a date again, as a text. The number of days must be integral and may be below 0.
 - A date is a text in the form `2027-03-01`, a day of the calendar with a year from 0000 to 9999. Give the property `format: date`, so that the contract refuses anything else before the rule runs. Any other text, such as a date with a time, and a result beyond these years are invalid when the rule runs.
-- No clock and no time zone takes part, and a rule cannot ask for today.
+- No clock and no time zone takes part, and a rule cannot ask for today. An action can be [due by itself](store.md#actions-that-are-due-by-themselves) some days after a date.
 - A template of one of these names goes before the operation, so a document from before 0.2.6 keeps its meaning.
 
 A rule may [store](#binding-and-storing-the-result) a date in a read-only property with `format: date`.

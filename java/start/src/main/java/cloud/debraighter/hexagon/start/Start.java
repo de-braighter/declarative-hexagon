@@ -3,6 +3,7 @@ package cloud.debraighter.hexagon.start;
 import cloud.debraighter.hexagon.Agreement;
 import cloud.debraighter.hexagon.Registry;
 import cloud.debraighter.hexagon.SignIn;
+import cloud.debraighter.hexagon.Today;
 import cloud.debraighter.hexagon.Weaver;
 import cloud.debraighter.hexagon.Aspect;
 import cloud.debraighter.hexagon.Catalogue;
@@ -27,6 +28,7 @@ import cloud.debraighter.hexagon.ui.UiPages;
 import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Set;
@@ -34,6 +36,7 @@ import java.util.UUID;
 import java.util.concurrent.atomic.AtomicReference;
 import java.util.function.Consumer;
 import java.util.function.Function;
+import java.util.function.Supplier;
 import org.h2.jdbcx.JdbcDataSource;
 
 /**
@@ -74,7 +77,8 @@ public final class Start {
       rest.subList(named, named + 2).clear();
       System.out.println("The persons are invented: whoever knows the key can be any of them");
     }
-    List<Aspect> more = new ArrayList<>();
+    Supplier<LocalDate> today = Today.of(System.getenv());
+    List<Aspect> more = new ArrayList<>(List.of(registry -> registry.today(today)));
     boolean agents = rest.remove("--mcp");
     if (agents) more.add(McpDoor.aspect());
     int page = rest.indexOf("--page");

@@ -19,7 +19,7 @@ export interface PlaceOfStore {
 
 /** The store, which keeps an entry of each change with it. */
 export const auditedStoreOf = (store: Store, place: PlaceOfStore, audit: Audit): Store => ({
-  ...askOf(store),
+  ...behindOf(store),
   list: (query, person) => store.list(query, person),
   read: (id, person) => store.read(id, person),
   snapshotOf: (id, person) => store.snapshotOf(id, person),
@@ -50,8 +50,11 @@ export const auditedStoreOf = (store: Store, place: PlaceOfStore, audit: Audit):
     }),
 });
 
-/** The rules ask the store below. Without this, none could ask in an application that somebody watches. */
-const askOf = ({ ask }: Store): Pick<Store, "ask"> => (ask === undefined ? {} : { ask });
+/** The rules and what is due ask the store below. Without this, neither could in an application that somebody watches. */
+const behindOf = ({ ask, findDue }: Store): Pick<Store, "ask" | "findDue"> => ({
+  ...(ask === undefined ? {} : { ask }),
+  ...(findDue === undefined ? {} : { findDue }),
+});
 
 const entryOf = (
   change: Pick<AuditEntry, "kind" | "part" | "resource" | "itemId" | "properties">,
@@ -73,7 +76,7 @@ export const notingStoreOf = (store: Store, part: string, resource: Resource): S
   const note = (item: JsonObject, revision?: string): void =>
     callUnderWay()?.found.note(part, resource.path, { item: withoutSecrets(resource, item), revision });
   return {
-    ...askOf(store),
+    ...behindOf(store),
     list: async (query, person) => {
       const page = await store.list(query, person);
       for (const item of page.items) {

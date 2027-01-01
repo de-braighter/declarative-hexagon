@@ -1,0 +1,41 @@
+[ {
+  "started" : true
+}, {
+  "status" : 201,
+  "body" : "{\"note\":\"a\",\"issued\":\"2000-01-01\",\"id\":\"{0}\",\"status\":\"draft\"}"
+}, {
+  "status" : 201,
+  "body" : "{\"note\":\"b\",\"issued\":\"9999-12-31\",\"id\":\"{1}\",\"status\":\"draft\"}"
+}, {
+  "status" : 201,
+  "body" : "{\"note\":\"c\",\"id\":\"{2}\",\"status\":\"draft\"}"
+}, {
+  "status" : 201,
+  "body" : "{\"note\":\"d\",\"issued\":\"2000-01-01\",\"id\":\"{3}\",\"status\":\"draft\"}"
+}, {
+  "status" : 200,
+  "body" : "{\"id\":\"{0}\",\"note\":\"a\",\"issued\":\"2000-01-01\",\"status\":\"sent\"}"
+}, {
+  "status" : 200,
+  "body" : "{\"id\":\"{1}\",\"note\":\"b\",\"issued\":\"9999-12-31\",\"status\":\"sent\"}"
+}, {
+  "status" : 200,
+  "body" : "{\"id\":\"{2}\",\"note\":\"c\",\"status\":\"sent\"}"
+}, {
+  "status" : 201,
+  "body" : "{\"note\":\"e\",\"until\":\"2000-01-01\",\"held\":false,\"id\":\"{4}\",\"status\":\"open\"}"
+}, {
+  "status" : 201,
+  "body" : "{\"note\":\"f\",\"until\":\"9999-12-31\",\"held\":false,\"id\":\"{5}\",\"status\":\"open\"}"
+}, {
+  "started" : true
+}, {
+  "status" : 200,
+  "body" : "[{\"id\":\"{0}\",\"note\":\"a\",\"issued\":\"2000-01-01\",\"status\":\"warned\"},{\"id\":\"{1}\",\"note\":\"b\",\"issued\":\"9999-12-31\",\"status\":\"sent\"},{\"id\":\"{2}\",\"note\":\"c\",\"status\":\"sent\"},{\"id\":\"{3}\",\"note\":\"d\",\"issued\":\"2000-01-01\",\"status\":\"draft\"}]"
+}, {
+  "status" : 200,
+  "body" : "[{\"id\":\"{4}\",\"note\":\"e\",\"until\":\"2000-01-01\",\"held\":false,\"status\":\"expired\"},{\"id\":\"{5}\",\"note\":\"f\",\"until\":\"9999-12-31\",\"held\":false,\"status\":\"open\"}]"
+}, {
+  "status" : 409,
+  "body" : "{\"status\":409,\"detail\":\"'remind' is not allowed in state 'warned'\"}"
+} ]

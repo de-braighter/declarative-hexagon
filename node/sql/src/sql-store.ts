@@ -1,6 +1,7 @@
 import type { Resource } from "@de-braighter/hexagon-core";
 import type { Store } from "@de-braighter/hexagon-flow";
 import type { Query } from "./connections.ts";
+import { findDue } from "./due-items.ts";
 import { read, snapshotOf } from "./reads.ts";
 import { list } from "./sql-list.ts";
 import { type Table, tableOf } from "./table.ts";
@@ -21,5 +22,6 @@ export const storeOn = (table: Table): Store => {
     update: (item, condition) => update(table, item, condition),
     delete: (id, expected) => remove(table, id, expected),
     snapshotOf: (id) => snapshotOf(table, id),
+    findDue: (question) => findDue(table, question),
   };
 };

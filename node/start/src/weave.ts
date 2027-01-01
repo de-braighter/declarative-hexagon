@@ -15,10 +15,12 @@ import type { Database } from "@de-braighter/hexagon-sql";
 import { type Drawn, ownPage, type PageFile } from "@de-braighter/hexagon-ui";
 import { checkApplication, checkFiles } from "./checked-application.ts";
 import { type Code, NO_CODE } from "./code.ts";
+import { dueRoundsOf } from "./due-rounds.ts";
 import { offersOf, type PlacesByOffer } from "./offers.ts";
 import { keepsItems } from "./own-stores.ts";
 import { type BuildInputs, servedPlaceOf } from "./served-place.ts";
 import { type Stores, storesOf } from "./stores.ts";
+import { type Today, todayOf } from "./today.ts";
 import { type Watched, type Watching, watchedOf } from "./watching.ts";
 
 /** What this build serves over HTTP of a weave file: its resources by path, its parts by place, and what ends it. */
@@ -56,6 +58,7 @@ export const servedApplicationOf = async (
   doors: readonly Door[] = [],
   offers: PlacesByOffer = offersOf(broker, signIn),
   watching: Watching = {},
+  today: Today = todayOf({}),
 ): Promise<ServedApplication> => {
   const { application, description } = readApplicationOf(weaveFile);
   const doorPaths = doors.flatMap((door) => [...door.paths]);
@@ -63,24 +66,28 @@ export const servedApplicationOf = async (
   const stores = await storesOf(weaveFile.path, application, database, says, code);
   const watched = await watchedOrClosed(application, stores, watching, says);
   const posts = postsOf(stores, says);
+  const dueRounds = dueRoundsOf(today, says);
   const inputs: BuildInputs = {
     broker,
     insideBroker: processBrokerOf(lostTo(says)),
     storeOf: watched.storeOf,
     postOf: posts.postOf,
     code,
+    dueRounds,
     witnessOf: watching.witnessOf,
   };
   const served = servedOf(application, inputs, stores);
   deprecationsOf(application).forEach(says);
   const stopReceiving = async (): Promise<void> => broker.stop?.();
   const close = async (): Promise<void> => {
+    await dueRounds.stop();
     await stopReceiving();
     await posts.stop();
     await watched.stop();
     await stores.close();
   };
   await startOrClose(broker, close);
+  await dueRounds.start();
   const filesByPath = new Map([...pageFiles].map(servedFileOf));
   return {
     ...served,

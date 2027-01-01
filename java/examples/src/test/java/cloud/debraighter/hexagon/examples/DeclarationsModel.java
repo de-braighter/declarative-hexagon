@@ -123,6 +123,7 @@ final class DeclarationsModel {
       entry.set("from", texts(transition.from()));
       entry.put("to", transition.to());
       entry.set("set", JSON.objectNode().setAll(texts(transition.set())));
+      if (transition.due() != null) entry.put("due", transition.due().description());
       if (transition.input() == null) {
         entry.putNull("input");
       } else {

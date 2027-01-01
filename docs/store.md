@@ -161,6 +161,37 @@ The first bill gets the `entry` 100 when it is made. Once it is sent, its `numbe
 
 Writes that give numbers of one resource wait for one another. The readable Spring code refuses `numbers`; the slim application knows them.
 
+## Actions that are due by themselves
+
+A reminder goes out 30 days after the bill, and an offer ends three days before its date, without anybody thinking of it. The action says when it is `due`, and the application does it:
+
+```yaml
+resources:
+  /bills:
+    driven: sql
+    state: status
+    actions:
+      send: { from: draft, to: sent }
+      remind: { from: sent, to: reminded, due: { days: 30, after: issued } }
+      pay: { from: [sent, reminded], to: paid }
+```
+
+| Word | Meaning |
+| :--- | :--- |
+| `{ days: 30, after: issued }` | Due from the 30th day after the date in `issued` |
+| `{ days: 3, before: until }` | Due from the third day before the date in `until` |
+| `{ on: ends }` | Due from the date in `ends` itself |
+
+- **When:** The application looks at its start, before it takes calls, and then each minute. What became due while it stood still is done at the next start.
+- **Which items:** Those in a state of `from` whose date has come. An item without the date is never due. The date is a property with `format: date`, so the day counts and not the hour.
+- **The day:** It begins in the time zone that the environment variable [`TIME_ZONE`](running.md#what-the-environment-sets) names, otherwise in that of UTC.
+- **Like any call:** Rules, hooks, numbers and messages take part, so `remind` can send a message. Nobody's role is asked, since nobody calls. A person whose role allows it can still call the action earlier.
+- **Once:** The action leads to another state, so it is not due again, and several instances do not do it twice. An application whose actions would lead an item back by themselves does not start.
+- **Several steps:** A first and a second reminder are two actions. Where both are overdue, one round does one after the other.
+- **Refused:** If a rule refuses, the item stays as it is, the operator is told once, and the next round tries again. Other items do not wait for it.
+
+The action can have an input only if the contract does not require it. The resource uses the driven adapter `sql`; without a database the data in memory is looked at in the same way. The readable Spring code refuses `due`; the slim application knows it.
+
 ## When the contract changes
 
 The tables follow the contract at the next start. Most changes need no word:

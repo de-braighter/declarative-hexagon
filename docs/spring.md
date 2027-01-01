@@ -69,7 +69,7 @@ A driven adapter of your own, such as `driven: fixedCurrencies`, turns the repos
 
 ## Slim application
 
-The starter weaves the file named by `hexagon.weave`. An aspect is set up when its [module](../README.md#take-only-what-you-need) is on the classpath, and is needed only if the weave file uses it. An application that lives on messages needs neither a web server nor a database.
+The starter weaves the file named by `hexagon.weave`. An aspect is set up when its [module](../README.md#take-only-what-you-need) is on the classpath, and is needed only if the weave file uses it. An application that lives on messages needs neither a web server nor a database. An action that is [due by itself](store.md#actions-that-are-due-by-themselves) takes the day of UTC, or of the time zone that `hexagon.time-zone` names.
 
 Your own code is a bean of type `Aspect`:
 

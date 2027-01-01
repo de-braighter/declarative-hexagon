@@ -27,6 +27,7 @@ export {
   optionalOf,
   requiredOf,
 } from "./description.ts";
+export { latestDueDateOf } from "./due.ts";
 export {
   jsonOfText,
   NumberForm,
@@ -98,7 +99,7 @@ export {
 } from "./rules-port.ts";
 export { SchemaType, typeOf } from "./schema-type.ts";
 export { SearchParameter, searchableOf, sortPropertyOf } from "./search-parameters.ts";
-export type { Special, Transition } from "./special.ts";
+export type { Due, Special, Transition } from "./special.ts";
 export { storedResourceOf, totalledPathsOf } from "./totals.ts";
 export { Refused, type WeaveFile } from "./weave-file.ts";
 export {

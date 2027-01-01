@@ -94,6 +94,63 @@
       }
     },
     {
+      "name": "a day begins in the time zone that the environment names",
+      "input": {
+        "environment": {
+          "TIME_ZONE": "Europe/Zurich"
+        }
+      },
+      "answer": {
+        "settings": {
+          "port": 8080,
+          "listen": "local",
+          "stopSeconds": 20,
+          "start": {
+            "TIME_ZONE": "Europe/Zurich"
+          }
+        }
+      }
+    },
+    {
+      "name": "a time zone that nobody knows is refused",
+      "input": {
+        "environment": {
+          "TIME_ZONE": "Europe/Nowhere"
+        }
+      },
+      "answer": {
+        "problems": [
+          "TIME_ZONE must be the name of a time zone, such as Europe/Zurich, or UTC"
+        ]
+      }
+    },
+    {
+      "name": "an offset is no time zone, since it knows no summer",
+      "input": {
+        "environment": {
+          "TIME_ZONE": "+01:00"
+        }
+      },
+      "answer": {
+        "problems": [
+          "TIME_ZONE must be the name of a time zone, such as Europe/Zurich, or UTC"
+        ]
+      }
+    },
+    {
+      "name": "a time zone in small letters is refused",
+      "input": {
+        "environment": {
+          "TIME_ZONE": "europe/zurich"
+        }
+      },
+      "answer": {
+        "problems": [
+          "TIME_ZONE must be the name of a time zone, such as Europe/Zurich, or UTC"
+        ]
+      }
+    },
+    {
       "name": "other words of listen and of the log are refused",
       "input": {
         "environment": {

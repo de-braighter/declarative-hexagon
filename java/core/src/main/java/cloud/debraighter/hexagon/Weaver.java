@@ -49,9 +49,16 @@ public final class Weaver {
    * @param hidden the calls that exist inside and are not offered to the outside, such as GET /library/members
    * @param storages what the application and its parts hold until it ends
    * @param doors the other ways into the application, beside HTTP and its pages
+   * @param dueRounds what does the actions that are due by themselves, or null
    */
   public record Application(Map<String, Woven> resources, Map<String, Pages.File> files, SignIn signIn, Map<String, Application> parts,
-      Set<String> hidden, List<Storage> storages, List<Door> doors) implements AutoCloseable {
+      Set<String> hidden, List<Storage> storages, List<Door> doors, DueRounds dueRounds) implements AutoCloseable {
+    /** An application in which nothing is due by itself. */
+    public Application(Map<String, Woven> resources, Map<String, Pages.File> files, SignIn signIn, Map<String, Application> parts,
+        Set<String> hidden, List<Storage> storages, List<Door> doors) {
+      this(resources, files, signIn, parts, hidden, storages, doors, null);
+    }
+
     /** An application without a sign-in. */
     public Application(Map<String, Woven> resources, Map<String, Pages.File> files) {
       this(resources, files, null);
@@ -78,7 +85,13 @@ public final class Weaver {
 
     @Override
     public void close() {
+      stopDueActions();
       storages.forEach(Storage::close);
+    }
+
+    /** Begins no more actions that are due by themselves. Calls from outside go on. */
+    public void stopDueActions() {
+      if (dueRounds != null) dueRounds.close();
     }
   }
 
@@ -169,8 +182,12 @@ public final class Weaver {
       prepare(read, once, storages, problems);
       raise(weaveFile, problems);
       storages.forEach(Storage::commit);
-      Application built = build(read, once, Map.of());
-      return new Application(built.resources(), files, signIn(once), built.parts(), description.hidden(), storages, built.doors());
+      Registry outermost = once.apply("");
+      DueRounds dueRounds = new DueRounds(outermost == null ? Today.UTC : outermost.today);
+      Application built = build(read, once, Map.of(), dueRounds);
+      Application application = new Application(built.resources(), files, signIn(once), built.parts(), description.hidden(), storages, built.doors(), dueRounds);
+      dueRounds.start();
+      return application;
     } catch (RuntimeException e) {
       storages.forEach(Storage::close);
       throw e;
@@ -641,19 +658,19 @@ public final class Weaver {
     return null;
   }
 
-  private static Application build(Read read, Function<String, Registry> registries, Map<String, String> around) {
+  private static Application build(Read read, Function<String, Registry> registries, Map<String, String> around, DueRounds dueRounds) {
     Map<String, String> inside = inside(read, around);
     Weaver weaver = weaver(read, registries);
     if (weaver != null) {
       weaver.inside = inside;
       if (weaver.registry.messaging != null) weaver.registry.messaging.hide(Set.copyOf(inside.values()));
     }
-    Application own = weaver == null ? new Application(Map.of(), Map.of()) : weaver.build(read.file());
+    Application own = weaver == null ? new Application(Map.of(), Map.of()) : weaver.build(read.file(), dueRounds);
     List<String> problems = new ArrayList<>(weaver == null ? read.declarations().problems() : List.of());
     Map<String, Woven> resources = new TreeMap<>(own.resources());
     Map<String, Application> parts = new TreeMap<>();
     read.parts().forEach((name, partRead) -> {
-      Application part = build(partRead, registries, inside);
+      Application part = build(partRead, registries, inside, dueRounds);
       String at = read.declarations().parts().get(name).at();
       if (at == null) {
         resources.putAll(part.resources());
@@ -713,13 +730,13 @@ public final class Weaver {
     return places;
   }
 
-  private Application build(Path weaveFile) {
+  private Application build(Path weaveFile, DueRounds dueRounds) {
     List<Checked> checked = check();
     documents();
     raise(weaveFile, problems);
     Map<String, Woven> woven = new TreeMap<>();
     checked.forEach(resource -> {
-      Woven result = build(resource);
+      Woven result = build(resource, dueRounds);
       if (result != null) woven.put(resource.resource().path(), result);
     });
     raise(weaveFile, problems);
@@ -840,7 +857,7 @@ public final class Weaver {
     return new Checked(declared.woven(hooks, queryHook), driving, useCase, driven);
   }
 
-  private Woven build(Checked checked) {
+  private Woven build(Checked checked, DueRounds dueRounds) {
     Resource resource = checked.resource();
     Map<Hook.Point, Hook<?, ?>> hooks = resource.hooks();
     boolean ownUseCases = !resource.delegates().usecase().equals(Registry.CRUD);
@@ -867,6 +884,7 @@ public final class Weaver {
       if (!resource.receive().isEmpty()) {
         registry.messaging.receive(resource.on(inside), channels(), useCases);
       }
+      dueRounds.add(resource, store, useCases);
       return new Woven(resource, checked.driving() == null ? null : checked.driving().apply(resource, useCases), useCases,
           registry.documents == null ? List.of() : registry.documents.forms(resource.path()));
     } catch (IllegalArgumentException e) {
