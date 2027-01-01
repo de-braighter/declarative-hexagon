@@ -1,0 +1,55 @@
+[ {
+  "status" : 201,
+  "headers" : {
+    "Content-Type" : "application/json"
+  },
+  "body" : "{\"first\":\"2027-02-26\",\"last\":\"2027-03-02\",\"price\":100.5,\"id\":\"{1}\",\"days\":5,\"due\":\"2027-04-01\",\"total\":502.5}"
+}, {
+  "status" : 200,
+  "headers" : {
+    "Content-Type" : "application/json"
+  },
+  "body" : "{\"id\":\"{1}\",\"first\":\"2027-02-26\",\"last\":\"2027-03-02\",\"price\":100.5,\"days\":5,\"total\":502.5,\"due\":\"2027-04-01\"}"
+}, {
+  "status" : 200,
+  "headers" : {
+    "Content-Type" : "application/json"
+  },
+  "body" : "{\"first\":\"2028-02-26\",\"last\":\"2028-03-02\",\"price\":100.5,\"id\":\"{1}\",\"days\":6,\"total\":603,\"due\":\"2028-04-01\"}"
+}, {
+  "status" : 200,
+  "headers" : {
+    "Content-Type" : "application/json"
+  },
+  "body" : "{\"id\":\"{1}\",\"first\":\"2028-02-26\",\"last\":\"2028-03-02\",\"price\":100.5,\"days\":6,\"total\":603,\"due\":\"2028-04-01\"}"
+}, {
+  "status" : 201,
+  "headers" : {
+    "Content-Type" : "application/json"
+  },
+  "body" : "{\"first\":\"2027-03-05\",\"last\":\"2027-03-05\",\"price\":100.5,\"id\":\"{2}\",\"days\":1,\"due\":\"2027-04-04\",\"total\":100.5}"
+}, {
+  "status" : 422,
+  "headers" : {
+    "Content-Type" : "application/problem+json"
+  },
+  "body" : "{\"status\":422,\"detail\":\"The last day lies before the first\",\"errors\":[{\"property\":\"last\",\"message\":\"The last day lies before the first\"}]}"
+}, {
+  "status" : 422,
+  "headers" : {
+    "Content-Type" : "application/problem+json"
+  },
+  "body" : "{\"status\":422,\"detail\":\"The last day lies before the first\",\"errors\":[{\"property\":\"last\",\"message\":\"The last day lies before the first\"}]}"
+}, {
+  "status" : 400,
+  "headers" : {
+    "Content-Type" : "application/problem+json"
+  },
+  "body" : "{\"status\":400,\"detail\":\"/first: does not match the date pattern must be a valid RFC 3339 full-date\",\"errors\":[{\"property\":\"first\",\"message\":\"does not match the date pattern must be a valid RFC 3339 full-date\",\"at\":\"/first\"}]}"
+}, {
+  "status" : 500,
+  "headers" : {
+    "Content-Type" : "application/problem+json"
+  },
+  "body" : "{\"status\":500,\"detail\":\"Internal error\"}"
+} ]

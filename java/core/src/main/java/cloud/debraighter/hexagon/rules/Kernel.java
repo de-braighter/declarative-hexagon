@@ -5,6 +5,9 @@ import java.math.BigInteger;
 import java.nio.charset.StandardCharsets;
 import java.security.MessageDigest;
 import java.security.NoSuchAlgorithmException;
+import java.time.DateTimeException;
+import java.time.LocalDate;
+import java.time.temporal.ChronoUnit;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.HexFormat;
@@ -21,6 +24,10 @@ import java.util.function.Supplier;
 public final class Kernel {
   private static final int MAX_REPETITIONS = 600;
   private static final int MAX_DECIMAL_PLACES = 18;
+  /** More days than lie between the first and the last date, so that a larger number is refused at once. */
+  private static final int MAX_DAYS = 4_000_000;
+  /** A date with a year of four digits. The form `date` of a contract lets no later year pass. */
+  private static final java.util.regex.Pattern DATE_TEXT = java.util.regex.Pattern.compile("[0-9]{4}-[0-9]{2}-[0-9]{2}");
   /** The most digits before or after the point of a number, so that a fact such as 1E+999999999 is refused. */
   private static final int MAX_DIGITS = 1000;
   /** The most digits of the numerator and of the denominator of any number that an operation yields (BOUNDS.md, W1). */
@@ -528,8 +535,32 @@ public final class Kernel {
         result.add(args[1]);
         yield Collections.unmodifiableList(result);
       }
+      case "daysBetween" -> number(Long.toString(ChronoUnit.DAYS.between(date(args[0]), date(args[1]))));
+      case "plusDays" -> plusDays(date(args[0]),
+          boundedInteger(rational(args[1]), -MAX_DAYS, MAX_DAYS, "invalid number of days"));
       default -> throw new IllegalArgumentException("unknown operation " + op);
     };
+  }
+
+  /** Refuses a text that is no date, where a contract stores one. */
+  static void requireDate(Object value) {
+    date(value);
+  }
+
+  private static LocalDate date(Object value) {
+    String text = text(value);
+    require(DATE_TEXT.matcher(text).matches(), "expected a date");
+    try {
+      return LocalDate.parse(text);
+    } catch (DateTimeException failure) {
+      throw new IllegalArgumentException("expected a date", failure);
+    }
+  }
+
+  private static String plusDays(LocalDate date, int days) {
+    String later = date.plusDays(days).toString();
+    require(DATE_TEXT.matcher(later).matches(), "date beyond the years 0 to 9999");
+    return later;
   }
 
   private static int compare(Object[] args) {

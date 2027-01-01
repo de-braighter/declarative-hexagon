@@ -1,0 +1,34 @@
+openapi: 3.1.0
+info: { title: Hires, version: 1.0.0 }
+paths:
+  /hires:
+    post: { requestBody: { $ref: "#/components/requestBodies/Hire" }, responses: { "201": { $ref: "#/components/responses/Hire" } } }
+  /hires/{id}:
+    parameters: [ { name: id, in: path, required: true, schema: { type: string } } ]
+    get: { responses: { "200": { $ref: "#/components/responses/Hire" } } }
+    put: { requestBody: { $ref: "#/components/requestBodies/Hire" }, responses: { "200": { $ref: "#/components/responses/Hire" } } }
+components:
+  requestBodies:
+    Hire: { required: true, content: { application/json: { schema: { $ref: "#/components/schemas/Hire" } } } }
+  responses:
+    Hire: { description: OK, content: { application/json: { schema: { $ref: "#/components/schemas/Hire" } } } }
+  schemas:
+    Hire:
+      type: object
+      required: [id, first, last, price, days, total, due]
+      properties:
+        id: { type: string, readOnly: true }
+        first: { type: string, format: date }
+        last: { type: string, format: date }
+        price: { type: number, minimum: 0, maximum: 100000 }
+        days: { type: integer, readOnly: true }
+        total: { type: number, readOnly: true }
+        due: { type: string, format: date, readOnly: true }
+    Decision:
+      type: object
+      required: [allowed, days, total, due]
+      properties:
+        allowed: { type: boolean }
+        days: { type: integer }
+        total: { type: number }
+        due: { type: string }

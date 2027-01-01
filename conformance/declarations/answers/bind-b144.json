@@ -418,9 +418,21 @@
         "hooks" : {
           "usecase.beforeCreate" : "check"
         },
-        "ruleBindings" : { }
+        "ruleBindings" : {
+          "check" : {
+            "rule" : "text",
+            "inputs" : {
+              "months" : "proposed.months"
+            },
+            "allow" : null,
+            "outputs" : {
+              "day" : "$"
+            },
+            "usesStored" : false
+          }
+        }
       }
     }
   },
-  "problems" : [ "/items: rule binding 'check': output property 'day': unsupported output format 'date'" ]
+  "problems" : [ ]
 }

@@ -102,6 +102,9 @@ export const boundsText = (): string => readFileSync(`${RULES}bounds.jsonl`, "ut
 /** The hand-written documents at the edges of the subset of YAML, in the form of the generated cases. */
 export const documentsText = (): string => readFileSync(`${RULES}documents.jsonl`, "utf8");
 
+/** The hand-written cases of the operations on dates, in the form of the generated cases. */
+export const datesText = (): string => readFileSync(`${RULES}dates.jsonl`, "utf8");
+
 /** The hand-written cases of the schemas of OpenAPI that a rule reads, each line with its documents by name. */
 export const schemasText = (): string => readFileSync(`${RULES}schemas.jsonl`, "utf8");
 

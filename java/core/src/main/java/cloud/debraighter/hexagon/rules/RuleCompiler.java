@@ -28,6 +28,11 @@ public final class RuleCompiler {
     return RuleTypes.outputType(schema);
   }
 
+  /** The output at a path of the result, which a property with this schema stores. */
+  public static RuleOutput output(String path, Type target, Object format) {
+    return new RuleOutput(path, target, RuleTypes.DATE.equals(format));
+  }
+
   public static Map<String, Plan> compile(Path rules) throws IOException {
     return compile(rules, Map.of());
   }

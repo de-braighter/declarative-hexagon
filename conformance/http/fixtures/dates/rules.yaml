@@ -1,0 +1,6 @@
+hired:
+  inputs: { first: string, last: string, price: number }
+  returns: openapi#/components/schemas/Decision
+  derive:
+    - days: daysBetween(first, last) + 1
+  result: { allowed: days >= 1, days: days, total: days * price, due: "plusDays(last, 30)" }

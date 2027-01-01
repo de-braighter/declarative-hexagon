@@ -364,7 +364,7 @@ final class Rules {
         "incompatible result path '" + path + "' for output property '" + property + "'");
     require(target.choices().isEmpty() || source.choices().isEmpty() || target.choices().containsAll(source.choices()),
         "result path '" + path + "' includes values outside the output enumeration for '" + property + "'");
-    return new RuleOutput(path, target);
+    return RuleCompiler.output(path, target, schema.path("format").asText());
   }
 
   /** Rule contracts use textual scalars in their schema representation. */
