@@ -283,6 +283,65 @@
             }
           }
         },
+        "groups": {
+          "description": "sql only: the items of this resource are groups of the items of another one, such as the sales of each month. Each read makes them anew, and nobody writes them.",
+          "type": "object",
+          "required": ["of", "by", "totals"],
+          "additionalProperties": false,
+          "properties": {
+            "of": {
+              "description": "The resource of this file whose items are put into groups.",
+              "type": "string",
+              "pattern": "^/"
+            },
+            "where": {
+              "description": "Only the items that fit count. The values of a condition come from context.",
+              "$ref": "#/$defs/where"
+            },
+            "by": {
+              "description": "What the items of a group have in common, by the property that shows it: a property of the other resource, or the year, the quarter or the month of a date, such as 2026, 2026-Q2 or 2026-05.",
+              "type": "object",
+              "minProperties": 1,
+              "additionalProperties": {
+                "oneOf": [
+                  { "type": "string" },
+                  {
+                    "type": "object",
+                    "minProperties": 1,
+                    "maxProperties": 1,
+                    "additionalProperties": false,
+                    "properties": {
+                      "year": { "type": "string" },
+                      "quarter": { "type": "string" },
+                      "month": { "type": "string" }
+                    }
+                  }
+                ]
+              }
+            },
+            "totals": {
+              "description": "What the items of a group add up to, or how many they are, by the property that shows it.",
+              "type": "object",
+              "minProperties": 1,
+              "additionalProperties": {
+                "oneOf": [
+                  {
+                    "type": "object",
+                    "required": ["sum"],
+                    "additionalProperties": false,
+                    "properties": { "sum": { "type": "string" } }
+                  },
+                  {
+                    "type": "object",
+                    "required": ["count"],
+                    "additionalProperties": false,
+                    "properties": { "count": { "const": true } }
+                  }
+                ]
+              }
+            }
+          }
+        },
         "state": {
           "description": "The property that holds the state of an item. Needed for actions.",
           "type": "string"

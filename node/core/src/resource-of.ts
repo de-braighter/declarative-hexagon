@@ -1,4 +1,5 @@
 import type { Entry } from "./contract-entry.ts";
+import { groupsOf } from "./group-checks.ts";
 import { QUERY_HOOK } from "./hook-point.ts";
 import { checkInput } from "./input-checks.ts";
 import { memberOf } from "./json.ts";
@@ -72,6 +73,7 @@ export const resourceOf = (reading: ResourceReading, rules: Rules): Resource => 
     references: special.references,
     totals,
     numbers,
+    ...groupsOf(reading, rules, actions),
     ...(special.state === undefined ? {} : { state: special.state }),
     actions,
     receive: special.receive,

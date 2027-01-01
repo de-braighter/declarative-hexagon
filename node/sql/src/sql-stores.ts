@@ -5,10 +5,11 @@ import {
   storedResourceOf,
 } from "@de-braighter/hexagon-core";
 import { type Neighbours, relatedStoreOf, type Store, totalledStoreOf } from "@de-braighter/hexagon-flow";
-import type { Connections } from "./connections.ts";
+import type { Connections, Query } from "./connections.ts";
+import { groupedTableOf } from "./grouped-table.ts";
 import { sqlNumbersOf } from "./number-table.ts";
 import { answerFrom } from "./sql-answers.ts";
-import { sqlStoreOf } from "./sql-store.ts";
+import { sqlStoreOf, storeOn } from "./sql-store.ts";
 import { columnOf, type Table, tableOf } from "./table.ts";
 
 /** The lock of every write of related resources, as the Java build takes it, beside the two of a start. */
@@ -21,8 +22,13 @@ export const sqlStoresOf = (
 ): ((resource: Resource) => Store) => {
   const references = itemReferencesOf(resources);
   const relatedPaths = relatedPathsOf(resources);
-  const neighbours = neighboursOf(resources, connections);
+  const tableAt = tablesAt(resources, connections.query);
+  const neighbours = neighboursOf(tableAt, connections);
   return (resource) => {
+    const { groups } = resource;
+    if (groups !== undefined) {
+      return storeOn(groupedTableOf(resource, groups, tableAt(groups.of), connections.query));
+    }
     const store = sqlStoreOf(storedResourceOf(resource), connections.query);
     const isRelated = relatedPaths.has(resource.path);
     const related = relatedStoreOf(resource, store, references, neighbours, isRelated);
@@ -30,11 +36,11 @@ export const sqlStoresOf = (
   };
 };
 
-const neighboursOf = (
-  resources: ReadonlyMap<string, Resource>,
-  { query, transactions }: Connections,
-): Neighbours => {
-  const tableAt = (path: string): Table => {
+type TableAt = (path: string) => Table;
+
+const tablesAt =
+  (resources: ReadonlyMap<string, Resource>, query: Query): TableAt =>
+  (path) => {
     const resource = resources.get(path);
     if (resource === undefined) {
       // The declarations have refused a reference to a resource that is not in the file.
@@ -42,6 +48,8 @@ const neighboursOf = (
     }
     return tableOf(resource, query);
   };
+
+const neighboursOf = (tableAt: TableAt, { query, transactions }: Connections): Neighbours => {
   return {
     alone: (work) =>
       transactions.transact(async () => {

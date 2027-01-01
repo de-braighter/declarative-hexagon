@@ -36,6 +36,7 @@ export {
   textOfJsonIn,
 } from "./exact-json.ts";
 export { type ApplicationFile, type ApplicationFiles, FileKind, fileBesideOf, isFile } from "./files.ts";
+export { type GroupKey, type Groups, isGrouped, Period } from "./groups.ts";
 export { type HookPoint, hookPointOf, Layer, QUERY_HOOK } from "./hook-point.ts";
 export { channelsInsideOf, insideAddressesOf, resourceInsideOf } from "./inside.ts";
 export { carryIntegerTexts, integerTextAt, noteIntegerText } from "./integer-texts.ts";

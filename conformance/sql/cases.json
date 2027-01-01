@@ -5308,6 +5308,70 @@
           }
         }
       ]
+    },
+    {
+      "name": "groups: a resource of groups has no table, and each read adds up what the table of the others holds",
+      "weave": "conformance/http/fixtures/groups/weave.yaml",
+      "steps": [
+        {
+          "request": {
+            "method": "POST",
+            "path": "/bills",
+            "body": "{\"amount\":10.1,\"pieces\":1,\"status\":\"paid\",\"customer\":\"Zoé\",\"issued\":\"2026-01-31\",\"express\":true}"
+          }
+        },
+        {
+          "request": {
+            "method": "POST",
+            "path": "/bills",
+            "body": "{\"amount\":0.2,\"pieces\":2,\"status\":\"paid\",\"customer\":\"Zoé\",\"issued\":\"2026-01-01\",\"express\":false}"
+          }
+        },
+        {
+          "request": {
+            "method": "POST",
+            "path": "/bills",
+            "body": "{\"amount\":1000.0,\"pieces\":4,\"status\":\"paid\",\"customer\":\"a|b~c\",\"issued\":\"2026-04-30\",\"express\":true}"
+          }
+        },
+        {
+          "request": {
+            "method": "POST",
+            "path": "/bills",
+            "body": "{\"amount\":1.25,\"pieces\":6,\"status\":\"paid\",\"issued\":\"2026-06-30\",\"express\":false}"
+          }
+        },
+        {
+          "restart": true
+        },
+        {
+          "request": {
+            "method": "GET",
+            "path": "/sales?sort=-customer"
+          }
+        },
+        {
+          "request": {
+            "method": "GET",
+            "path": "/sales/2026-04%7Ca~1b~0c"
+          }
+        },
+        {
+          "request": {
+            "method": "GET",
+            "path": "/quarters?sort=-quarter"
+          }
+        },
+        {
+          "request": {
+            "method": "GET",
+            "path": "/years"
+          }
+        },
+        {
+          "tables": true
+        }
+      ]
     }
   ]
 }

@@ -1,0 +1,60 @@
+openapi: 3.1.0
+info: { title: Groups, version: 1.0.0 }
+paths:
+  /bills:
+    post: { requestBody: { required: true, content: { application/json: { schema: { $ref: "#/components/schemas/Bill" } } } }, responses: { "201": { description: Made, content: { application/json: { schema: { $ref: "#/components/schemas/Bill" } } } } } }
+  /bills/{id}:
+    parameters: [ { name: id, in: path, required: true, schema: { type: string } } ]
+    put: { requestBody: { required: true, content: { application/json: { schema: { $ref: "#/components/schemas/Bill" } } } }, responses: { "200": { description: OK, content: { application/json: { schema: { $ref: "#/components/schemas/Bill" } } } } } }
+    delete: { responses: { "204": { description: Gone } } }
+  /sales:
+    get: { parameters: [ { name: month, in: query, schema: { type: string } }, { name: customer, in: query, schema: { type: string } }, { name: q, in: query, schema: { type: string } }, { name: amount, in: query, schema: { type: number } }, { name: sort, in: query, schema: { type: string, enum: [month, -month, customer, -customer, amount, -amount, bills, -bills] } }, { name: limit, in: query, schema: { type: integer, minimum: 0 } }, { name: offset, in: query, schema: { type: integer, minimum: 0 } } ], responses: { "200": { description: OK, headers: { X-Total-Count: { schema: { type: integer } } }, content: { application/json: { schema: { type: array, items: { $ref: "#/components/schemas/Sale" } } } } } } }
+  /sales/{id}:
+    parameters: [ { name: id, in: path, required: true, schema: { type: string } } ]
+    get: { responses: { "200": { description: OK, content: { application/json: { schema: { $ref: "#/components/schemas/Sale" } } } } } }
+  /quarters:
+    get: { parameters: [ { name: quarter, in: query, schema: { type: string } }, { name: express, in: query, schema: { type: boolean } }, { name: sort, in: query, schema: { type: string, enum: [pieces, -pieces, -quarter] } }, { name: limit, in: query, schema: { type: integer, minimum: 0 } }, { name: offset, in: query, schema: { type: integer, minimum: 0 } } ], responses: { "200": { description: OK, headers: { X-Total-Count: { schema: { type: integer } } }, content: { application/json: { schema: { type: array, items: { $ref: "#/components/schemas/Quarter" } } } } } } }
+  /quarters/{id}:
+    parameters: [ { name: id, in: path, required: true, schema: { type: string } } ]
+    get: { responses: { "200": { description: OK, content: { application/json: { schema: { $ref: "#/components/schemas/Quarter" } } } } } }
+  /years:
+    get: { parameters: [ { name: limit, in: query, schema: { type: integer, minimum: 0 } }, { name: offset, in: query, schema: { type: integer, minimum: 0 } } ], responses: { "200": { description: OK, headers: { X-Total-Count: { schema: { type: integer } } }, content: { application/json: { schema: { type: array, items: { $ref: "#/components/schemas/Year" } } } } } } }
+  /years/{id}:
+    parameters: [ { name: id, in: path, required: true, schema: { type: string } } ]
+    get: { responses: { "200": { description: OK, content: { application/json: { schema: { $ref: "#/components/schemas/Year" } } } } } }
+components:
+  schemas:
+    Bill:
+      type: object
+      required: [amount, pieces]
+      properties:
+        id: { type: string, readOnly: true }
+        customer: { type: string }
+        issued: { type: string, format: date }
+        amount: { type: number }
+        pieces: { type: integer }
+        express: { type: boolean }
+        status: { type: string, enum: [open, paid, "it's off"] }
+    Sale:
+      type: object
+      required: [id, amount, bills]
+      properties:
+        id: { type: string, readOnly: true }
+        month: { type: string }
+        customer: { type: string }
+        amount: { type: number }
+        bills: { type: integer }
+    Quarter:
+      type: object
+      properties:
+        id: { type: string, readOnly: true }
+        express: { type: boolean }
+        quarter: { type: string }
+        pieces: { type: integer }
+    Year:
+      type: object
+      properties:
+        id: { type: string, readOnly: true }
+        year: { type: string }
+        size: { type: integer }
+        count: { type: integer }

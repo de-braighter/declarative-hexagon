@@ -754,7 +754,7 @@ public final class Weaver {
   /** The resources whose items an adapter keeps, with what it keeps of them. */
   private List<Resource> storedBy(String driven) {
     return declarations.resources().values().stream()
-        .filter(resource -> resource.delegates().driven().equals(driven)).map(Resource::stored).toList();
+        .filter(resource -> resource.groups() == null && resource.delegates().driven().equals(driven)).map(Resource::stored).toList();
   }
 
   private void checkStorages() {

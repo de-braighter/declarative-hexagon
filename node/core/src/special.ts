@@ -1,3 +1,4 @@
+import { type GroupSpecification, groupSpecificationOf } from "./groups.ts";
 import { elementTextsOf, isList, type Json, memberOf, membersOf, textAt, textOf } from "./json.ts";
 
 /** The names of the three parts; any of them may be absent. */
@@ -35,6 +36,8 @@ export interface Special extends Delegates {
   /** The properties that sum or count items at each read, as the rules read what they ask. */
   readonly totals: ReadonlyMap<string, Json>;
   readonly numbers: ReadonlyMap<string, NumberSpecification>;
+  /** Whose items the resource puts into groups, if it does. */
+  readonly groups?: GroupSpecification;
   readonly state?: string;
   readonly actions: ReadonlyMap<string, Transition>;
   readonly receive: ReadonlyMap<string, string>;
@@ -77,6 +80,7 @@ export const specialOf = (value: Json): Special => ({
   references: textsOf(memberOf(value, "references")),
   totals: new Map(membersOf(memberOf(value, "totals"))),
   numbers: new Map(membersOf(memberOf(value, "numbers")).map(([name, number]) => [name, numberOf(number)])),
+  ...groupsIn(memberOf(value, "groups")),
   actions: new Map(
     membersOf(memberOf(value, "actions")).map(([name, action]) => [name, transitionOf(action)]),
   ),
@@ -88,6 +92,9 @@ export const specialOf = (value: Json): Special => ({
   hooks: textsOf(memberOf(value, "hooks")),
   ruleBindings: new Map(membersOf(memberOf(value, "ruleBindings"))),
 });
+
+const groupsIn = (value: Json | undefined): Pick<Special, "groups"> =>
+  value === undefined ? {} : { groups: groupSpecificationOf(value) };
 
 const numberOf = (value: Json): NumberSpecification => ({
   start: Number(memberOf(value, "start") ?? 1),

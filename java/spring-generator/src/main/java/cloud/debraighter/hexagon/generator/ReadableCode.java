@@ -80,6 +80,9 @@ final class ReadableCode {
       if (!resource.numbers().isEmpty()) {
         problems.add(resource.path() + ": the readable code knows no consecutive numbers. Use the slim application");
       }
+      if (resource.groups() != null) {
+        problems.add(resource.path() + ": the readable code knows no groups of other items. Use the slim application");
+      }
       if (!resource.totals().isEmpty()) {
         problems.add(resource.path() + ": the readable code knows no totals of other items. Use the slim application");
         continue;

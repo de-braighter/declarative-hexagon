@@ -1,0 +1,283 @@
+{
+  "model" : {
+    "title" : "Groups",
+    "ui" : null,
+    "documents" : null,
+    "parts" : { },
+    "hide" : [ ],
+    "required" : { },
+    "channels" : { },
+    "resources" : {
+      "/bills" : {
+        "name" : "Bill",
+        "http" : true,
+        "operations" : [ "Create" ],
+        "schema" : {
+          "type" : "object",
+          "required" : [ "amount" ],
+          "properties" : {
+            "id" : {
+              "type" : "string",
+              "readOnly" : true
+            },
+            "customer" : {
+              "type" : "string"
+            },
+            "issued" : {
+              "type" : "string",
+              "format" : "date"
+            },
+            "amount" : {
+              "type" : "number"
+            },
+            "pieces" : {
+              "type" : "integer"
+            },
+            "secret" : {
+              "type" : "integer",
+              "writeOnly" : true
+            },
+            "sales" : {
+              "type" : "integer",
+              "readOnly" : true
+            },
+            "tags" : {
+              "type" : "array",
+              "items" : {
+                "type" : "string"
+              }
+            },
+            "status" : {
+              "type" : "string",
+              "enum" : [ "open", "paid" ]
+            }
+          },
+          "components" : {
+            "schemas" : {
+              "Bill" : {
+                "type" : "object",
+                "required" : [ "amount" ],
+                "properties" : {
+                  "id" : {
+                    "type" : "string",
+                    "readOnly" : true
+                  },
+                  "customer" : {
+                    "type" : "string"
+                  },
+                  "issued" : {
+                    "type" : "string",
+                    "format" : "date"
+                  },
+                  "amount" : {
+                    "type" : "number"
+                  },
+                  "pieces" : {
+                    "type" : "integer"
+                  },
+                  "secret" : {
+                    "type" : "integer",
+                    "writeOnly" : true
+                  },
+                  "sales" : {
+                    "type" : "integer",
+                    "readOnly" : true
+                  },
+                  "tags" : {
+                    "type" : "array",
+                    "items" : {
+                      "type" : "string"
+                    }
+                  },
+                  "status" : {
+                    "type" : "string",
+                    "enum" : [ "open", "paid" ]
+                  }
+                }
+              },
+              "Sale" : {
+                "type" : "object",
+                "required" : [ "id" ],
+                "properties" : {
+                  "id" : {
+                    "type" : "string",
+                    "readOnly" : true
+                  },
+                  "month" : {
+                    "type" : "string"
+                  },
+                  "amount" : {
+                    "type" : "number"
+                  },
+                  "bills" : {
+                    "type" : "integer"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "properties" : [ "amount", "customer", "id", "issued", "pieces", "sales", "secret", "status", "tags" ],
+        "parameters" : { },
+        "countsTotal" : false,
+        "versioning" : {
+          "answered" : false,
+          "expected" : false
+        },
+        "access" : {
+          "Create" : {
+            "open" : true,
+            "alternatives" : [ ]
+          }
+        },
+        "delegates" : {
+          "driving" : "rest",
+          "usecase" : "crud",
+          "driven" : "sql"
+        },
+        "table" : "bills",
+        "columns" : {
+          "amount" : "amount",
+          "customer" : "customer",
+          "id" : "id",
+          "issued" : "issued",
+          "pieces" : "pieces",
+          "sales" : "sales",
+          "secret" : "secret",
+          "status" : "status",
+          "tags" : "tags"
+        },
+        "state" : null,
+        "actions" : { },
+        "receive" : { },
+        "send" : { },
+        "hooks" : { },
+        "ruleBindings" : { }
+      },
+      "/sales" : {
+        "name" : "Sale",
+        "http" : true,
+        "operations" : [ "List", "Read" ],
+        "schema" : {
+          "type" : "object",
+          "required" : [ "id" ],
+          "properties" : {
+            "id" : {
+              "type" : "string",
+              "readOnly" : true
+            },
+            "month" : {
+              "type" : "string"
+            },
+            "amount" : {
+              "type" : "number"
+            },
+            "bills" : {
+              "type" : "integer"
+            }
+          },
+          "components" : {
+            "schemas" : {
+              "Bill" : {
+                "type" : "object",
+                "required" : [ "amount" ],
+                "properties" : {
+                  "id" : {
+                    "type" : "string",
+                    "readOnly" : true
+                  },
+                  "customer" : {
+                    "type" : "string"
+                  },
+                  "issued" : {
+                    "type" : "string",
+                    "format" : "date"
+                  },
+                  "amount" : {
+                    "type" : "number"
+                  },
+                  "pieces" : {
+                    "type" : "integer"
+                  },
+                  "secret" : {
+                    "type" : "integer",
+                    "writeOnly" : true
+                  },
+                  "sales" : {
+                    "type" : "integer",
+                    "readOnly" : true
+                  },
+                  "tags" : {
+                    "type" : "array",
+                    "items" : {
+                      "type" : "string"
+                    }
+                  },
+                  "status" : {
+                    "type" : "string",
+                    "enum" : [ "open", "paid" ]
+                  }
+                }
+              },
+              "Sale" : {
+                "type" : "object",
+                "required" : [ "id" ],
+                "properties" : {
+                  "id" : {
+                    "type" : "string",
+                    "readOnly" : true
+                  },
+                  "month" : {
+                    "type" : "string"
+                  },
+                  "amount" : {
+                    "type" : "number"
+                  },
+                  "bills" : {
+                    "type" : "integer"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "properties" : [ "amount", "bills", "id", "month" ],
+        "parameters" : { },
+        "countsTotal" : false,
+        "versioning" : {
+          "answered" : false,
+          "expected" : false
+        },
+        "access" : {
+          "List" : {
+            "open" : true,
+            "alternatives" : [ ]
+          },
+          "Read" : {
+            "open" : true,
+            "alternatives" : [ ]
+          }
+        },
+        "delegates" : {
+          "driving" : "rest",
+          "usecase" : "crud",
+          "driven" : "sql"
+        },
+        "table" : "sales",
+        "columns" : {
+          "amount" : "amount",
+          "bills" : "bills",
+          "id" : "id",
+          "month" : "month"
+        },
+        "state" : null,
+        "actions" : { },
+        "receive" : { },
+        "send" : { },
+        "hooks" : { },
+        "ruleBindings" : { }
+      }
+    }
+  },
+  "problems" : [ "/sales: groups: 'amount': cannot sum 'customer' of /bills, which is no number" ]
+}

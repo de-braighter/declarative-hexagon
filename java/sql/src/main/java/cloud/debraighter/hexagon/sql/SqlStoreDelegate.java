@@ -61,7 +61,7 @@ public class SqlStoreDelegate extends Part implements StoredSnapshot.Reader, Que
     this.dialect = Dialect.of(dataSource);
     this.references = new ItemReferences(resource, connections, dialect);
     this.numbers = new Numbers(resource, connections);
-    this.table = quote(resource.table());
+    this.table = resource.groups() == null ? quote(resource.table()) : GroupedTable.of(resource, dialect);
     this.tracksRevision = resource.tracksRevision();
     resource.stored().properties().forEach((property, schema) ->
         columns.put(property, new Column(

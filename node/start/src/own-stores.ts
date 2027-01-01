@@ -1,4 +1,5 @@
 import {
+  isGrouped,
   type ReadApplication,
   type Resource,
   relatedPathsOf,
@@ -44,7 +45,7 @@ export const ownStoreOf = (code: Code, part: string, resource: Resource): Store 
 /** The resources of a file whose items the start keeps, with what it keeps of them. */
 export const keptResourcesOf = (application: ReadApplication, code: Code): readonly Resource[] =>
   [...application.declarations.resources.values()]
-    .filter((resource) => ownStoreOf(code, application.name, resource) === undefined)
+    .filter((resource) => !isGrouped(resource) && ownStoreOf(code, application.name, resource) === undefined)
     .map(storedResourceOf);
 
 /** Whether the start keeps the items of any resource, so that it has to know where. */
@@ -71,7 +72,9 @@ export const ownStoreProblemsOf = (application: ReadApplication, code: Code): re
       return [`${path}: a resource with a store of the program cannot refer to others, nor they to it`];
     }
     if (totalledPathsOf(resources).has(path)) {
-      return [`${path}: a resource with a store of the program cannot have totals, nor can they ask it`];
+      return [
+        `${path}: a resource with a store of the program cannot have totals or groups, nor can they ask it`,
+      ];
     }
     return resource.send.size + resource.receive.size > 0
       ? [`${path}: a resource with a store of the program cannot send or receive messages`]

@@ -91,6 +91,41 @@ The properties `open` and `invoices` stand in the contract of the customer as `r
 
 All resources stand in the same file and use the driven adapter `sql`. Otherwise the application does not start. The readable Spring code refuses totals; the slim application knows them.
 
+## Groups of items
+
+What was sold in each month, or to each customer, is no item that somebody writes. A resource can show such groups of the items of another one. Nobody writes them, and each read works them out anew:
+
+```yaml
+context: { paid: paid }
+resources:
+  /bills: {}
+  /sales:
+    groups:
+      of: /bills
+      where: { status: context.paid }
+      by: { month: { month: issued }, customer: customer }
+      totals: { amount: { sum: amount }, bills: { count: true } }
+```
+
+The contract describes `/sales` like any resource, with a `GET` of the list and, if you like, of one item. An item is then `{"id": "2026-05|Zoe", "month": "2026-05", "customer": "Zoe", "amount": 20.2, "bills": 2}`.
+
+| Word | Meaning |
+| :--- | :--- |
+| `of` | The resource whose items are put into groups |
+| `where` | The items that count, all without a word. Conditions are written as those of [a rule that asks other items](rules.md#a-rule-that-asks-other-items), and their values come from the `context` alone |
+| `by` | What the items of a group have in common: a property as it is, or the period of a date. `{ year: issued }` shows `2026`, `{ quarter: issued }` shows `2026-Q2` and `{ month: issued }` shows `2026-05`, each as a `string` |
+| `totals` | What the items of a group add up to: `{ sum: amount }`, or `{ count: true }` for how many they are |
+
+- **Lists:** Everything that a list can do works with groups too: it finds, sorts, counts and answers page by page, by a total as well. `?month=2026-05&sort=-amount&limit=10` answers the ten best customers of May.
+- **No value:** Items that lack a property form a group of their own, which lacks it too. A group with no item does not exist, so a month without a bill is not in the list.
+- **Id:** It is made of the values in the order of `by`, with `|` between them. In a value, `~` stands as `~0` and `|` as `~1`, and a missing value as `~` alone. A caller can read a group by it, but it changes when the value does.
+- **Keys:** A group can have texts, whole numbers and truth values in common. A property that the contract of the group requires must be required in the other resource too.
+- **Limits of a group:** It offers no write and no `ETag`, it has no columns, and no item, rule, total or group can name it. What the contract shows comes from `by` or `totals`, except the `id`.
+- **Access:** The roles of the group count, not those of the items. A person who may read `/sales` sees the sums of bills that this person may not read.
+- **Size:** Each read goes through all items that count. Give the columns of the conditions an index once there are very many.
+
+Both resources stand in the same file and use the driven adapter `sql`. Otherwise the application does not start. The readable Spring code refuses `groups`; the slim application knows them.
+
 ## Consecutive numbers
 
 A bill needs a number that follows the last one, with no gap and never twice, also when two persons send a bill at the same moment. The application gives it:

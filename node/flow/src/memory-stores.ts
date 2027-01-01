@@ -1,11 +1,13 @@
 import {
   highestNumberOf,
   itemReferencesOf,
+  type JsonObject,
   type Resource,
   relatedPathsOf,
   storedResourceOf,
   textAt,
 } from "@de-braighter/hexagon-core";
+import { groupedStoreOf } from "./grouped-store.ts";
 import { answerIn } from "./memory-answers.ts";
 import { memoryStoreOf } from "./memory-store.ts";
 import { type Table, tableOf } from "./memory-table.ts";
@@ -21,6 +23,10 @@ export const memoryStoresOf = (resources: ReadonlyMap<string, Resource>): ((reso
   const tablesByPath = new Map<string, Table>();
   const neighbours = neighboursIn(tablesByPath);
   return (resource) => {
+    const { groups } = resource;
+    if (groups !== undefined) {
+      return groupedStoreOf(resource, groups, () => itemsIn(tablesByPath, groups.of));
+    }
     const stored = storedResourceOf(resource);
     const table = tableOf(stored);
     tablesByPath.set(resource.path, table);
@@ -31,6 +37,9 @@ export const memoryStoresOf = (resources: ReadonlyMap<string, Resource>): ((reso
   };
 };
 
+const itemsIn = (tablesByPath: ReadonlyMap<string, Table>, path: string): readonly JsonObject[] =>
+  [...(tablesByPath.get(path)?.rowsById.values() ?? [])].map(({ item }) => item);
+
 /** The last numbers, by the path of the resource, the property and the year. */
 const numbersIn = (tablesByPath: ReadonlyMap<string, Table>): Numbers => {
   const lastByRow = new Map<string, number>();
@@ -39,8 +48,7 @@ const numbersIn = (tablesByPath: ReadonlyMap<string, Table>): Numbers => {
   return {
     lastOf: async (row) => {
       const { resource, property, number, year } = row;
-      const items = [...(tablesByPath.get(resource.path)?.rowsById.values() ?? [])].map(({ item }) => item);
-      const shown = items.map((item) => textAt(item, property));
+      const shown = itemsIn(tablesByPath, resource.path).map((item) => textAt(item, property));
       return lastByRow.get(keyOf(row)) ?? highestNumberOf(number, shown, year);
     },
     keep: async (row, last) => {
@@ -58,11 +66,7 @@ const neighboursIn = (tablesByPath: ReadonlyMap<string, Table>): Neighbours => {
       last = mine.catch(() => undefined);
       return mine;
     },
-    ask: async (question) =>
-      answerIn(
-        [...(tablesByPath.get(question.of)?.rowsById.values() ?? [])].map(({ item }) => item),
-        question,
-      ),
+    ask: async (question) => answerIn(itemsIn(tablesByPath, question.of), question),
     has: async (path, id) => tablesByPath.get(path)?.rowsById.has(id) === true,
     isNamed: async ({ from, property, to }, id) =>
       [...(tablesByPath.get(from)?.rowsById ?? [])].some(
