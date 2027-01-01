@@ -1,6 +1,7 @@
 import type { Access } from "./access.ts";
 import type { Channel } from "./channels.ts";
 import type { Declarations } from "./declarations.ts";
+import { type Groups, keyTextOf } from "./groups.ts";
 import type { Json, JsonObject } from "./json.ts";
 import type { Paths } from "./paths.ts";
 import type { Action, Resource, RuleBinding } from "./resource.ts";
@@ -82,6 +83,7 @@ const resourceOf = (resource: Resource): JsonObject => ({
           new Map([...resource.numbers].map(([name, number]) => [name, number.description])),
         ),
       }),
+  ...(resource.groups === undefined ? {} : { groups: groupsTextOf(resource.groups) }),
   state: resource.state ?? null,
   actions: sortedObjectOf(new Map([...resource.actions].map(([name, action]) => [name, actionOf(action)]))),
   receive: sortedObjectOf(resource.receive),
@@ -90,6 +92,12 @@ const resourceOf = (resource: Resource): JsonObject => ({
   ruleBindings: sortedObjectOf(
     new Map([...resource.ruleBindings].map(([name, binding]) => [name, ruleBindingOf(binding)])),
   ),
+});
+
+const groupsTextOf = ({ of, by, totals }: Groups): JsonObject => ({
+  of,
+  by: sortedObjectOf(new Map([...by].map(([name, key]) => [name, keyTextOf(key)]))),
+  totals: sortedObjectOf(new Map([...totals].map(([name, total]) => [name, total.description]))),
 });
 
 /** What a rule binding reads, permits by and stores, as the decision archive records it. */

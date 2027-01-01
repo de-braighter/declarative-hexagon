@@ -1,0 +1,1 @@
+bound: { inputs: { amount: number }, returns: boolean, result: amount > 1 }

@@ -1,0 +1,33 @@
+openapi: 3.1.0
+info: { title: Groups, version: 1.0.0 }
+paths:
+  /bills:
+    post: { requestBody: { required: true, content: { application/json: { schema: { $ref: "#/components/schemas/Bill" } } } }, responses: { "201": { description: OK, content: { application/json: { schema: { $ref: "#/components/schemas/Bill" } } } } } }
+  /sales:
+    get: { responses: { "200": { description: OK, content: { application/json: { schema: { type: array, items: { $ref: "#/components/schemas/Sale" } } } } } } }
+  /sales/{id}:
+    parameters: [ { name: id, in: path, required: true, schema: { type: string } } ]
+    get: { responses: { "200": { description: OK, content: { application/json: { schema: { $ref: "#/components/schemas/Sale" } } } } } }
+components:
+  schemas:
+    Bill:
+      type: object
+      required: [issued, amount]
+      properties:
+        id: { type: string, readOnly: true }
+        customer: { type: string }
+        issued: { type: string, format: date }
+        amount: { type: number }
+        pieces: { type: integer }
+        secret: { type: integer, writeOnly: true }
+        sales: { type: integer, readOnly: true }
+        tags: { type: array, items: { type: string } }
+        status: { type: string, enum: [open, paid] }
+    Sale:
+      type: object
+      required: [id, month, amount, bills]
+      properties:
+        id: { type: string, readOnly: true }
+        month: { type: string }
+        amount: { type: number }
+        bills: { type: integer }

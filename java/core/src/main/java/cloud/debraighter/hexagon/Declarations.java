@@ -89,6 +89,7 @@ public record Declarations(Map<String, Resource> resources, Map<String, Channels
       Map<String, String> references,
       Map<String, JsonNode> totals,
       Map<String, ConsecutiveNumber> numbers,
+      Groups.Specification groups,
       String state,
       Map<String, Resource.Transition> actions,
       Map<String, String> receive,
@@ -111,7 +112,7 @@ public record Declarations(Map<String, Resource> resources, Map<String, Channels
     }
   }
 
-  private static final Special NOTHING = new Special(null, null, null, null, null, null, null, null, null, null, null, null, null, null, null);
+  private static final Special NOTHING = new Special(null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null);
   private static final List<String> CHANGES = List.of("create", "update", "delete");
   private static final ObjectMapper YAML =
       YAMLMapper.builder().enable(DeserializationFeature.ACCEPT_SINGLE_VALUE_AS_ARRAY)
@@ -194,11 +195,11 @@ public record Declarations(Map<String, Resource> resources, Map<String, Channels
     return declarations;
   }
 
-  /** Whether the items of a path lie in tables. */
+  /** Whether the items of a path lie in tables. Groups do not. */
   private boolean isKept(WeaveFile file, String path) {
     if (!file.resources().containsKey(path)) return false;
     Special special = file.resources().get(path) == null ? NOTHING : file.resources().get(path);
-    return delegates(file.delegates(), special).driven().equals(Registry.SQL);
+    return special.groups() == null && delegates(file.delegates(), special).driven().equals(Registry.SQL);
   }
 
   /** Checks the references once all resources are read, and tells each resource of those that concern it. */
@@ -233,7 +234,8 @@ public record Declarations(Map<String, Resource> resources, Map<String, Channels
   }
 
   private static Set<String> totals(Resource resource) {
-    return resource.totals().values().stream().map(RuleQuestion::of).collect(Collectors.toSet());
+    return Stream.concat(resource.totals().values().stream().map(RuleQuestion::of), Stream.ofNullable(resource.groups()).map(Groups::of))
+        .collect(Collectors.toSet());
   }
 
   private static ItemTable table(Resource resource) {
@@ -253,6 +255,7 @@ public record Declarations(Map<String, Resource> resources, Map<String, Channels
     if (!Resource.type(schema).equals("string")) return "'" + property + "' is no text, so it cannot hold an id";
     Resource named = resources.get(to);
     if (named == null) return "'" + property + "' names " + to + ", which is no resource of this file";
+    if (named.groups() != null) return "'" + property + "' names " + to + ", whose items are groups";
     return Stream.of(resource, named).filter(one -> !one.delegates().driven().equals(Registry.SQL)).findFirst()
         .map(one -> "'" + property + "' needs the driven adapter '" + Registry.SQL + "' at " + one.path()).orElse(null);
   }
@@ -261,7 +264,7 @@ public record Declarations(Map<String, Resource> resources, Map<String, Channels
   private void checkStoredRuleTables() {
     resources.values().stream().filter(Resource::tracksRevision).map(Resource::table).distinct().forEach(table -> {
       List<String> paths = resources.values().stream()
-          .filter(resource -> resource.delegates().driven().equals(Registry.SQL) && resource.table().equals(table))
+          .filter(resource -> resource.groups() == null && resource.delegates().driven().equals(Registry.SQL) && resource.table().equals(table))
           .map(Resource::path).toList();
       if (paths.size() > 1) problems.add("Revision-protected table '" + table + "' is woven by " + paths);
     });
@@ -384,10 +387,14 @@ public record Declarations(Map<String, Resource> resources, Map<String, Channels
         && columns.values().stream().anyMatch(Resource.REVISION_COLUMN::equalsIgnoreCase)) {
       problems.add(path + ": column '" + Resource.REVISION_COLUMN + "' is reserved for the revision of an item");
     }
+    List<String> ungrouped = new ArrayList<>();
+    Groups groups = Groups.read(entry, delegates.driven(), special, entries,
+        (specification, kind) -> rules.total(entry, specification, kind, actions, others), ungrouped);
+    ungrouped.forEach(problem -> problems.add(path + ": groups: " + problem));
     return new Resource(
         path, entry.name(), http, entry.operations(), entry.schema(), entry.properties(), entry.parameters(),
         entry.countsTotal(), entry.versioning(), entry.access(), entry.words(), entry.documentTypes(), delegates, table, columns,
-        special.references(), List.of(), Map.of(), totals, Map.of(), numbers, special.state(), actions, special.receive(),
+        special.references(), List.of(), Map.of(), totals, Map.of(), numbers, groups, special.state(), actions, special.receive(),
         send(path, entry, special), special.hooks(), ruleBindings, Map.of(), null);
   }
 

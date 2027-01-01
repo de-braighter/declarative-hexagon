@@ -1,0 +1,14 @@
+openapi: openapi.yaml
+rules: rules.yaml
+context: { paid: paid, least: 5 }
+resources:
+  /bills:
+  /sales:
+    groups:
+      of: /bills
+      by: { month: { month: issued } }
+      totals: { amount: { sum: amount }, bills: { count: true } }
+    table: sums
+    columns: { month: m }
+    references: { month: /bills }
+    numbers: { bills: {} }

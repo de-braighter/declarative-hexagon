@@ -138,12 +138,21 @@ class SpringDifferencesTest {
 
   @Test
   void theReadableCodeKnowsNoConsecutiveNumbers() throws Exception {
-    Path fixture = Path.of("../../conformance/declarations/fixtures/numbers/whole").toAbsolutePath().normalize();
+    refuses("numbers/whole", "/bills: the readable code knows no consecutive numbers");
+  }
+
+  @Test
+  void theReadableCodeKnowsNoGroups() throws Exception {
+    refuses("groups/month", "/sales: the readable code knows no groups of other items");
+  }
+
+  private void refuses(String name, String message) throws Exception {
+    Path fixture = Path.of("../../conformance/declarations/fixtures", name).toAbsolutePath().normalize();
     for (String file : List.of("openapi.yaml", "rules.yaml", "weave.yaml")) {
       Files.copy(fixture.resolve(file), directory.resolve(file));
     }
     var error = assertThrows(IllegalArgumentException.class, this::generate);
-    assertTrue(error.getMessage().contains("/bills: the readable code knows no consecutive numbers"), error::getMessage);
+    assertTrue(error.getMessage().contains(message), error::getMessage);
   }
 
   /** There is no code for a list in an item and none for a rule before an action. Both names are in the message. */

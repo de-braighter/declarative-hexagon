@@ -1,0 +1,23 @@
+# Resources whose items are groups of bills: nobody writes them, and each read adds them up.
+openapi: openapi.yaml
+context: { paid: paid, off: "it's off", none: 0, small: 1.5, first: "2026-01-01", express: true }
+resources:
+  /bills:
+    columns: { customer: month }
+  /sales:
+    groups:
+      of: /bills
+      where: { status: context.paid }
+      by: { month: { month: issued }, customer: customer }
+      totals: { amount: { sum: amount }, bills: { count: true } }
+  /quarters:
+    groups:
+      of: /bills
+      by: { quarter: { quarter: issued }, express: express }
+      totals: { pieces: { sum: pieces } }
+  /years:
+    groups:
+      of: /bills
+      where: { issued: { atLeast: context.first }, pieces: { above: context.none }, amount: { above: context.small }, express: context.express, status: context.off }
+      by: { year: { year: issued }, size: pieces }
+      totals: { count: { count: true } }

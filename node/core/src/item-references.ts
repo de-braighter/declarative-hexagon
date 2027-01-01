@@ -1,3 +1,4 @@
+import { isGrouped } from "./groups.ts";
 import { DefaultPart, type Resource } from "./resource.ts";
 import { SchemaType, typeOf } from "./schema-type.ts";
 
@@ -52,6 +53,9 @@ const problemOf = (resources: ResourcesByPath, { from, property, to }: ItemRefer
   }
   if (target === undefined) {
     return `'${property}' names ${to}, which is no resource of this file`;
+  }
+  if (isGrouped(target)) {
+    return `'${property}' names ${to}, whose items are groups`;
   }
   const other = [resources.get(from), target].find((one) => one?.parts.driven !== DefaultPart.driven);
   return other === undefined

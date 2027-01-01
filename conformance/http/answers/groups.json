@@ -1,0 +1,249 @@
+[ {
+  "status" : 200,
+  "headers" : {
+    "Content-Type" : "application/json",
+    "X-Total-Count" : "0"
+  },
+  "body" : "[]"
+}, {
+  "status" : 201,
+  "headers" : {
+    "Content-Type" : "application/json"
+  },
+  "body" : "{\"amount\":10.1,\"pieces\":1,\"status\":\"paid\",\"customer\":\"Zoé\",\"issued\":\"2026-01-31\",\"express\":true,\"id\":\"{1}\"}"
+}, {
+  "status" : 201,
+  "headers" : {
+    "Content-Type" : "application/json"
+  },
+  "body" : "{\"amount\":0.2,\"pieces\":2,\"status\":\"paid\",\"customer\":\"Zoé\",\"issued\":\"2026-01-01\",\"express\":false,\"id\":\"{2}\"}"
+}, {
+  "status" : 201,
+  "headers" : {
+    "Content-Type" : "application/json"
+  },
+  "body" : "{\"amount\":5,\"pieces\":3,\"status\":\"paid\",\"customer\":\"zoé\",\"issued\":\"2026-01-05\",\"id\":\"{3}\"}"
+}, {
+  "status" : 201,
+  "headers" : {
+    "Content-Type" : "application/json"
+  },
+  "body" : "{\"amount\":1000,\"pieces\":4,\"status\":\"paid\",\"customer\":\"a|b~c\",\"issued\":\"2026-04-30\",\"express\":true,\"id\":\"{4}\"}"
+}, {
+  "status" : 201,
+  "headers" : {
+    "Content-Type" : "application/json"
+  },
+  "body" : "{\"amount\":7,\"pieces\":5,\"status\":\"paid\",\"customer\":\"a|b~c\",\"express\":true,\"id\":\"{5}\"}"
+}, {
+  "status" : 201,
+  "headers" : {
+    "Content-Type" : "application/json"
+  },
+  "body" : "{\"amount\":1.25,\"pieces\":6,\"status\":\"paid\",\"issued\":\"2026-06-30\",\"express\":false,\"id\":\"{6}\"}"
+}, {
+  "status" : 201,
+  "headers" : {
+    "Content-Type" : "application/json"
+  },
+  "body" : "{\"amount\":2,\"pieces\":7,\"status\":\"paid\",\"id\":\"{7}\"}"
+}, {
+  "status" : 201,
+  "headers" : {
+    "Content-Type" : "application/json"
+  },
+  "body" : "{\"amount\":3,\"pieces\":8,\"status\":\"paid\",\"customer\":\"\",\"issued\":\"2025-12-31\",\"express\":true,\"id\":\"{8}\"}"
+}, {
+  "status" : 201,
+  "headers" : {
+    "Content-Type" : "application/json"
+  },
+  "body" : "{\"amount\":4,\"pieces\":9,\"status\":\"it's off\",\"customer\":\"~\",\"issued\":\"2026-07-01\",\"express\":true,\"id\":\"{9}\"}"
+}, {
+  "status" : 201,
+  "headers" : {
+    "Content-Type" : "application/json"
+  },
+  "body" : "{\"amount\":2.5,\"pieces\":9,\"status\":\"it's off\",\"customer\":\"x\",\"issued\":\"2026-10-01\",\"express\":true,\"id\":\"{10}\"}"
+}, {
+  "status" : 201,
+  "headers" : {
+    "Content-Type" : "application/json"
+  },
+  "body" : "{\"amount\":2.5,\"pieces\":0,\"status\":\"it's off\",\"customer\":\"x\",\"issued\":\"2027-03-31\",\"express\":true,\"id\":\"{11}\"}"
+}, {
+  "status" : 201,
+  "headers" : {
+    "Content-Type" : "application/json"
+  },
+  "body" : "{\"amount\":1.5,\"pieces\":9,\"status\":\"it's off\",\"customer\":\"x\",\"issued\":\"2026-01-01\",\"express\":true,\"id\":\"{12}\"}"
+}, {
+  "status" : 201,
+  "headers" : {
+    "Content-Type" : "application/json"
+  },
+  "body" : "{\"amount\":99,\"pieces\":1,\"status\":\"open\",\"customer\":\"Zoé\",\"issued\":\"2026-01-31\",\"express\":false,\"id\":\"{13}\"}"
+}, {
+  "status" : 200,
+  "headers" : {
+    "Content-Type" : "application/json",
+    "X-Total-Count" : "7"
+  },
+  "body" : "[{\"id\":\"2025-12|\",\"month\":\"2025-12\",\"customer\":\"\",\"amount\":3,\"bills\":1},{\"id\":\"2026-01|Zoé\",\"month\":\"2026-01\",\"customer\":\"Zoé\",\"amount\":10.3,\"bills\":2},{\"id\":\"2026-01|zoé\",\"month\":\"2026-01\",\"customer\":\"zoé\",\"amount\":5,\"bills\":1},{\"id\":\"2026-04|a~1b~0c\",\"month\":\"2026-04\",\"customer\":\"a|b~c\",\"amount\":1000,\"bills\":1},{\"id\":\"2026-06|~\",\"month\":\"2026-06\",\"amount\":1.25,\"bills\":1},{\"id\":\"~|a~1b~0c\",\"customer\":\"a|b~c\",\"amount\":7,\"bills\":1},{\"id\":\"~|~\",\"amount\":2,\"bills\":1}]"
+}, {
+  "status" : 200,
+  "headers" : {
+    "Content-Type" : "application/json",
+    "X-Total-Count" : "7"
+  },
+  "body" : "[{\"id\":\"2026-04|a~1b~0c\",\"month\":\"2026-04\",\"customer\":\"a|b~c\",\"amount\":1000,\"bills\":1},{\"id\":\"2026-01|Zoé\",\"month\":\"2026-01\",\"customer\":\"Zoé\",\"amount\":10.3,\"bills\":2}]"
+}, {
+  "status" : 200,
+  "headers" : {
+    "Content-Type" : "application/json",
+    "X-Total-Count" : "7"
+  },
+  "body" : "[{\"id\":\"~|~\",\"amount\":2,\"bills\":1},{\"id\":\"2025-12|\",\"month\":\"2025-12\",\"customer\":\"\",\"amount\":3,\"bills\":1},{\"id\":\"2026-01|Zoé\",\"month\":\"2026-01\",\"customer\":\"Zoé\",\"amount\":10.3,\"bills\":2}]"
+}, {
+  "status" : 200,
+  "headers" : {
+    "Content-Type" : "application/json",
+    "X-Total-Count" : "7"
+  },
+  "body" : "[{\"id\":\"2026-01|zoé\",\"month\":\"2026-01\",\"customer\":\"zoé\",\"amount\":5,\"bills\":1},{\"id\":\"2026-04|a~1b~0c\",\"month\":\"2026-04\",\"customer\":\"a|b~c\",\"amount\":1000,\"bills\":1},{\"id\":\"~|a~1b~0c\",\"customer\":\"a|b~c\",\"amount\":7,\"bills\":1},{\"id\":\"2026-01|Zoé\",\"month\":\"2026-01\",\"customer\":\"Zoé\",\"amount\":10.3,\"bills\":2},{\"id\":\"2025-12|\",\"month\":\"2025-12\",\"customer\":\"\",\"amount\":3,\"bills\":1},{\"id\":\"2026-06|~\",\"month\":\"2026-06\",\"amount\":1.25,\"bills\":1},{\"id\":\"~|~\",\"amount\":2,\"bills\":1}]"
+}, {
+  "status" : 200,
+  "headers" : {
+    "Content-Type" : "application/json",
+    "X-Total-Count" : "2"
+  },
+  "body" : "[{\"id\":\"2026-01|Zoé\",\"month\":\"2026-01\",\"customer\":\"Zoé\",\"amount\":10.3,\"bills\":2},{\"id\":\"2026-01|zoé\",\"month\":\"2026-01\",\"customer\":\"zoé\",\"amount\":5,\"bills\":1}]"
+}, {
+  "status" : 200,
+  "headers" : {
+    "Content-Type" : "application/json",
+    "X-Total-Count" : "1"
+  },
+  "body" : "[{\"id\":\"2026-01|Zoé\",\"month\":\"2026-01\",\"customer\":\"Zoé\",\"amount\":10.3,\"bills\":2}]"
+}, {
+  "status" : 200,
+  "headers" : {
+    "Content-Type" : "application/json",
+    "X-Total-Count" : "2"
+  },
+  "body" : "[{\"id\":\"2026-04|a~1b~0c\",\"month\":\"2026-04\",\"customer\":\"a|b~c\",\"amount\":1000,\"bills\":1},{\"id\":\"~|a~1b~0c\",\"customer\":\"a|b~c\",\"amount\":7,\"bills\":1}]"
+}, {
+  "status" : 200,
+  "headers" : {
+    "Content-Type" : "application/json",
+    "X-Total-Count" : "2"
+  },
+  "body" : "[{\"id\":\"2026-01|Zoé\",\"month\":\"2026-01\",\"customer\":\"Zoé\",\"amount\":10.3,\"bills\":2},{\"id\":\"2026-01|zoé\",\"month\":\"2026-01\",\"customer\":\"zoé\",\"amount\":5,\"bills\":1}]"
+}, {
+  "status" : 200,
+  "headers" : {
+    "Content-Type" : "application/json",
+    "X-Total-Count" : "7"
+  },
+  "body" : "[]"
+}, {
+  "status" : 200,
+  "headers" : {
+    "Content-Type" : "application/json"
+  },
+  "body" : "{\"id\":\"2026-01|Zoé\",\"month\":\"2026-01\",\"customer\":\"Zoé\",\"amount\":10.3,\"bills\":2}"
+}, {
+  "status" : 200,
+  "headers" : {
+    "Content-Type" : "application/json"
+  },
+  "body" : "{\"id\":\"2026-04|a~1b~0c\",\"month\":\"2026-04\",\"customer\":\"a|b~c\",\"amount\":1000,\"bills\":1}"
+}, {
+  "status" : 200,
+  "headers" : {
+    "Content-Type" : "application/json"
+  },
+  "body" : "{\"id\":\"~|~\",\"amount\":2,\"bills\":1}"
+}, {
+  "status" : 200,
+  "headers" : {
+    "Content-Type" : "application/json"
+  },
+  "body" : "{\"id\":\"2025-12|\",\"month\":\"2025-12\",\"customer\":\"\",\"amount\":3,\"bills\":1}"
+}, {
+  "status" : 404,
+  "headers" : {
+    "Content-Type" : "application/problem+json"
+  },
+  "body" : "{\"status\":404,\"detail\":\"No item with id 2026-01|nobody\"}"
+}, {
+  "status" : 200,
+  "headers" : {
+    "Content-Type" : "application/json",
+    "X-Total-Count" : "11"
+  },
+  "body" : "[{\"id\":\"2025-Q4|true\",\"express\":true,\"quarter\":\"2025-Q4\",\"pieces\":8},{\"id\":\"2026-Q1|false\",\"express\":false,\"quarter\":\"2026-Q1\",\"pieces\":3},{\"id\":\"2026-Q1|true\",\"express\":true,\"quarter\":\"2026-Q1\",\"pieces\":10},{\"id\":\"2026-Q1|~\",\"quarter\":\"2026-Q1\",\"pieces\":3},{\"id\":\"2026-Q2|false\",\"express\":false,\"quarter\":\"2026-Q2\",\"pieces\":6},{\"id\":\"2026-Q2|true\",\"express\":true,\"quarter\":\"2026-Q2\",\"pieces\":4},{\"id\":\"2026-Q3|true\",\"express\":true,\"quarter\":\"2026-Q3\",\"pieces\":9},{\"id\":\"2026-Q4|true\",\"express\":true,\"quarter\":\"2026-Q4\",\"pieces\":9},{\"id\":\"2027-Q1|true\",\"express\":true,\"quarter\":\"2027-Q1\",\"pieces\":0},{\"id\":\"~|true\",\"express\":true,\"pieces\":5},{\"id\":\"~|~\",\"pieces\":7}]"
+}, {
+  "status" : 200,
+  "headers" : {
+    "Content-Type" : "application/json",
+    "X-Total-Count" : "7"
+  },
+  "body" : "[{\"id\":\"2026-Q1|true\",\"express\":true,\"quarter\":\"2026-Q1\",\"pieces\":10},{\"id\":\"2026-Q3|true\",\"express\":true,\"quarter\":\"2026-Q3\",\"pieces\":9},{\"id\":\"2026-Q4|true\",\"express\":true,\"quarter\":\"2026-Q4\",\"pieces\":9},{\"id\":\"2025-Q4|true\",\"express\":true,\"quarter\":\"2025-Q4\",\"pieces\":8},{\"id\":\"~|true\",\"express\":true,\"pieces\":5},{\"id\":\"2026-Q2|true\",\"express\":true,\"quarter\":\"2026-Q2\",\"pieces\":4},{\"id\":\"2027-Q1|true\",\"express\":true,\"quarter\":\"2027-Q1\",\"pieces\":0}]"
+}, {
+  "status" : 200,
+  "headers" : {
+    "Content-Type" : "application/json",
+    "X-Total-Count" : "2"
+  },
+  "body" : "[{\"id\":\"2026-Q2|false\",\"express\":false,\"quarter\":\"2026-Q2\",\"pieces\":6},{\"id\":\"2026-Q2|true\",\"express\":true,\"quarter\":\"2026-Q2\",\"pieces\":4}]"
+}, {
+  "status" : 200,
+  "headers" : {
+    "Content-Type" : "application/json"
+  },
+  "body" : "{\"id\":\"2026-Q4|true\",\"express\":true,\"quarter\":\"2026-Q4\",\"pieces\":9}"
+}, {
+  "status" : 200,
+  "headers" : {
+    "Content-Type" : "application/json",
+    "X-Total-Count" : "1"
+  },
+  "body" : "[{\"id\":\"2026|9\",\"year\":\"2026\",\"size\":9,\"count\":2}]"
+}, {
+  "status" : 200,
+  "headers" : {
+    "Content-Type" : "application/json"
+  },
+  "body" : "{\"id\":\"2026|9\",\"year\":\"2026\",\"size\":9,\"count\":2}"
+}, {
+  "status" : 405,
+  "headers" : {
+    "Content-Type" : "application/problem+json",
+    "Allow" : "GET"
+  },
+  "body" : "{\"status\":405,\"detail\":\"The contract does not offer POST /sales\"}"
+}, {
+  "status" : 405,
+  "headers" : {
+    "Content-Type" : "application/problem+json",
+    "Allow" : "GET"
+  },
+  "body" : "{\"status\":405,\"detail\":\"The contract does not offer DELETE /sales/~|~\"}"
+}, {
+  "status" : 200,
+  "headers" : {
+    "Content-Type" : "application/json"
+  },
+  "body" : "{\"amount\":1,\"pieces\":1,\"customer\":\"new\",\"issued\":\"2026-02-28\",\"status\":\"paid\",\"id\":\"{2}\"}"
+}, {
+  "status" : 204,
+  "headers" : { }
+}, {
+  "status" : 200,
+  "headers" : {
+    "Content-Type" : "application/json",
+    "X-Total-Count" : "7"
+  },
+  "body" : "[{\"id\":\"2026-01|Zoé\",\"month\":\"2026-01\",\"customer\":\"Zoé\",\"amount\":10.1,\"bills\":1},{\"id\":\"2026-01|zoé\",\"month\":\"2026-01\",\"customer\":\"zoé\",\"amount\":5,\"bills\":1},{\"id\":\"2026-02|new\",\"month\":\"2026-02\",\"customer\":\"new\",\"amount\":1,\"bills\":1},{\"id\":\"2026-04|a~1b~0c\",\"month\":\"2026-04\",\"customer\":\"a|b~c\",\"amount\":1000,\"bills\":1},{\"id\":\"2026-06|~\",\"month\":\"2026-06\",\"amount\":1.25,\"bills\":1},{\"id\":\"~|a~1b~0c\",\"customer\":\"a|b~c\",\"amount\":7,\"bills\":1},{\"id\":\"~|~\",\"amount\":2,\"bills\":1}]"
+} ]

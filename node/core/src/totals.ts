@@ -87,10 +87,11 @@ const problemOf = ({ entry, special, parts }: ResourceReading, property: string)
 
 const isNumber = (type: string): boolean => type === SchemaType.integer || type === SchemaType.number;
 
-/** The paths of the resources that a total has to do with: those that have one, and those that it asks. */
+/** The paths of the resources that a total or a group has to do with: those that have one, and those that it asks. */
 export const totalledPathsOf = (resources: ReadonlyMap<string, Resource>): ReadonlySet<string> =>
   new Set(
-    [...resources.values()].flatMap(({ path, totals }) =>
-      [...totals.values()].flatMap(({ asks }) => [path, asks]),
-    ),
+    [...resources.values()].flatMap(({ path, totals, groups }) => [
+      ...[...totals.values()].flatMap(({ asks }) => [path, asks]),
+      ...(groups === undefined ? [] : [path, groups.of]),
+    ]),
   );

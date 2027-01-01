@@ -24,12 +24,8 @@ const FITS_BY_COMPARISON: Readonly<Record<Comparison, (order: number) => boolean
 
 /** The answer to a question about these items, as the SQL store finds it in its table. */
 export const answerIn = (items: readonly JsonObject[], question: Question): string | undefined => {
-  const { measure, property = "", conditions, except } = question;
-  const fitting = items.filter(
-    (item) =>
-      (except === undefined || textAt(item, "id") !== except) &&
-      conditions.every((condition) => isFitting(item, condition)),
-  );
+  const { measure, property = "" } = question;
+  const fitting = fittingOf(items, question);
   if (measure === Measure.count) {
     return String(fitting.length);
   }
@@ -40,6 +36,17 @@ export const answerIn = (items: readonly JsonObject[], question: Question): stri
   const [found] = values;
   return found === undefined ? undefined : answerOfValue(found);
 };
+
+/** The items that a question is about. */
+export const fittingOf = (
+  items: readonly JsonObject[],
+  { conditions, except }: Question,
+): readonly JsonObject[] =>
+  items.filter(
+    (item) =>
+      (except === undefined || textAt(item, "id") !== except) &&
+      conditions.every((condition) => isFitting(item, condition)),
+  );
 
 const isFitting = (item: JsonObject, { property, comparison, holder, key }: QuestionCondition): boolean => {
   const own = columnValueAt(item, property);

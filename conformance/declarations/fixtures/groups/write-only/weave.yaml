@@ -1,0 +1,10 @@
+openapi: openapi.yaml
+rules: rules.yaml
+context: { paid: paid, least: 5 }
+resources:
+  /bills:
+  /sales:
+    groups:
+      of: /bills
+      by: { bills: secret, month: issued }
+      totals: { amount: { sum: secret } }

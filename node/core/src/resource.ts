@@ -1,6 +1,7 @@
 import { type Access, EVERYBODY } from "./access.ts";
 import type { Versioning } from "./contract-entry.ts";
 import type { Input } from "./contract-operation.ts";
+import type { Groups } from "./groups.ts";
 import type { Json, JsonObject } from "./json.ts";
 import { type Operation, type OperationSet, withCapitalOf } from "./operation.ts";
 import type { Question } from "./question.ts";
@@ -120,6 +121,8 @@ export interface Resource {
   readonly totals: ReadonlyMap<string, Total>;
   /** The properties that hold a consecutive number, by their name. */
   readonly numbers: ReadonlyMap<string, ConsecutiveNumber>;
+  /** The groups that its items are, where nobody writes them. */
+  readonly groups?: Groups;
   readonly state?: string;
   readonly actions: ReadonlyMap<string, Action>;
   /** The operation to call, by channel. */

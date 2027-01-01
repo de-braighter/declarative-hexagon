@@ -10,10 +10,10 @@ import {
 } from "@de-braighter/hexagon-core";
 import { byCodeOf } from "./dialect.ts";
 import { type Bound, boundOf } from "./statement.ts";
-import { columnOf, type Table } from "./table.ts";
+import { type Column, columnOf, type Table } from "./table.ts";
 import { sqlValueAt } from "./values.ts";
 
-const OPERATORS: Readonly<Record<Comparison, string>> = {
+export const OPERATORS: Readonly<Record<Comparison, string>> = {
   [Comparison.is]: "=",
   [Comparison.below]: "<",
   [Comparison.above]: ">",
@@ -56,10 +56,12 @@ const isNumberOf = (table: Table, property = ""): boolean => {
 const conditionOf = (table: Table, condition: QuestionCondition, bound: Bound): string => {
   const { property, comparison, holder, key } = condition;
   const column = columnOf(table, property);
-  const isText = comparison !== Comparison.is && column.type === SchemaType.string;
-  const compared = isText ? byCodeOf(column.name) : column.name;
-  return `${compared} ${OPERATORS[comparison]} ${bound.mark(sqlValueAt(holder, key))}`;
+  return `${orderedOf(column, comparison)} ${OPERATORS[comparison]} ${bound.mark(sqlValueAt(holder, key))}`;
 };
+
+/** A column as a comparison reads it: a text that stands before or after another does so by its code. */
+export const orderedOf = ({ name, type }: Column, comparison: Comparison): string =>
+  comparison !== Comparison.is && type === SchemaType.string ? byCodeOf(name) : name;
 
 const scalarOf = (value: unknown): string | boolean | null =>
   typeof value === "string" || typeof value === "boolean" ? value : null;

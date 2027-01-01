@@ -2884,6 +2884,230 @@
         "weave": "conformance/declarations/fixtures/numbers/start/weave.yaml"
       },
       "answer": "answers/numbers-start.json"
+    },
+    {
+      "name": "groups: month: the month of a date, a sum and a count",
+      "input": {
+        "weave": "conformance/declarations/fixtures/groups/month/weave.yaml"
+      },
+      "answer": "answers/groups-month.json"
+    },
+    {
+      "name": "groups: where: the year of a date, and conditions with the context",
+      "input": {
+        "weave": "conformance/declarations/fixtures/groups/where/weave.yaml"
+      },
+      "answer": "answers/groups-where.json"
+    },
+    {
+      "name": "groups: several-keys: two keys in the order of their names, a quarter and a whole number",
+      "input": {
+        "weave": "conformance/declarations/fixtures/groups/several-keys/weave.yaml"
+      },
+      "answer": "answers/groups-several-keys.json"
+    },
+    {
+      "name": "groups: required: a required key whose property each item has",
+      "input": {
+        "weave": "conformance/declarations/fixtures/groups/required/weave.yaml"
+      },
+      "answer": "answers/groups-required.json"
+    },
+    {
+      "name": "groups: required-later: a required key that an item can lack",
+      "input": {
+        "weave": "conformance/declarations/fixtures/groups/required-later/weave.yaml"
+      },
+      "answer": "answers/groups-required-later.json"
+    },
+    {
+      "name": "groups: missing: properties that the contract lacks",
+      "input": {
+        "weave": "conformance/declarations/fixtures/groups/missing/weave.yaml"
+      },
+      "answer": "answers/groups-missing.json"
+    },
+    {
+      "name": "groups: no-value: a property that gets no value",
+      "input": {
+        "weave": "conformance/declarations/fixtures/groups/no-value/weave.yaml"
+      },
+      "answer": "answers/groups-no-value.json"
+    },
+    {
+      "name": "groups: id: the id as a key",
+      "input": {
+        "weave": "conformance/declarations/fixtures/groups/id/weave.yaml"
+      },
+      "answer": "answers/groups-id.json"
+    },
+    {
+      "name": "groups: no-such-key: a key that the other contract lacks",
+      "input": {
+        "weave": "conformance/declarations/fixtures/groups/no-such-key/weave.yaml"
+      },
+      "answer": "answers/groups-no-such-key.json"
+    },
+    {
+      "name": "groups: no-date: the month of a text",
+      "input": {
+        "weave": "conformance/declarations/fixtures/groups/no-date/weave.yaml"
+      },
+      "answer": "answers/groups-no-date.json"
+    },
+    {
+      "name": "groups: date-of-whole: the month of a whole number",
+      "input": {
+        "weave": "conformance/declarations/fixtures/groups/date-of-whole/weave.yaml"
+      },
+      "answer": "answers/groups-date-of-whole.json"
+    },
+    {
+      "name": "groups: decimal-key: a decimal as a key",
+      "input": {
+        "weave": "conformance/declarations/fixtures/groups/decimal-key/weave.yaml"
+      },
+      "answer": "answers/groups-decimal-key.json"
+    },
+    {
+      "name": "groups: list-key: a list as a key",
+      "input": {
+        "weave": "conformance/declarations/fixtures/groups/list-key/weave.yaml"
+      },
+      "answer": "answers/groups-list-key.json"
+    },
+    {
+      "name": "groups: other-type: a key of another type",
+      "input": {
+        "weave": "conformance/declarations/fixtures/groups/other-type/weave.yaml"
+      },
+      "answer": "answers/groups-other-type.json"
+    },
+    {
+      "name": "groups: write-only: properties that nobody reads",
+      "input": {
+        "weave": "conformance/declarations/fixtures/groups/write-only/weave.yaml"
+      },
+      "answer": "answers/groups-write-only.json"
+    },
+    {
+      "name": "groups: no-number: a sum of texts",
+      "input": {
+        "weave": "conformance/declarations/fixtures/groups/no-number/weave.yaml"
+      },
+      "answer": "answers/groups-no-number.json"
+    },
+    {
+      "name": "groups: sum-of-decimals: decimals that add up to a whole number",
+      "input": {
+        "weave": "conformance/declarations/fixtures/groups/sum-of-decimals/weave.yaml"
+      },
+      "answer": "answers/groups-sum-of-decimals.json"
+    },
+    {
+      "name": "groups: text-total: a total in a text",
+      "input": {
+        "weave": "conformance/declarations/fixtures/groups/text-total/weave.yaml"
+      },
+      "answer": "answers/groups-text-total.json"
+    },
+    {
+      "name": "groups: both: a property as a key and as a total",
+      "input": {
+        "weave": "conformance/declarations/fixtures/groups/both/weave.yaml"
+      },
+      "answer": "answers/groups-both.json"
+    },
+    {
+      "name": "groups: stored: a condition with the item",
+      "input": {
+        "weave": "conformance/declarations/fixtures/groups/stored/weave.yaml"
+      },
+      "answer": "answers/groups-stored.json"
+    },
+    {
+      "name": "groups: no-such-condition: a condition on a property that the other contract lacks",
+      "input": {
+        "weave": "conformance/declarations/fixtures/groups/no-such-condition/weave.yaml"
+      },
+      "answer": "answers/groups-no-such-condition.json"
+    },
+    {
+      "name": "groups: no-such-context: a condition with a context that is not there",
+      "input": {
+        "weave": "conformance/declarations/fixtures/groups/no-such-context/weave.yaml"
+      },
+      "answer": "answers/groups-no-such-context.json"
+    },
+    {
+      "name": "groups: unknown: groups of a resource that is not there",
+      "input": {
+        "weave": "conformance/declarations/fixtures/groups/unknown/weave.yaml"
+      },
+      "answer": "answers/groups-unknown.json"
+    },
+    {
+      "name": "groups: self: groups of itself",
+      "input": {
+        "weave": "conformance/declarations/fixtures/groups/self/weave.yaml"
+      },
+      "answer": "answers/groups-self.json"
+    },
+    {
+      "name": "groups: own: a store of the application",
+      "input": {
+        "weave": "conformance/declarations/fixtures/groups/own/weave.yaml"
+      },
+      "answer": "answers/groups-own.json"
+    },
+    {
+      "name": "groups: of-own: groups of items in a store of the application",
+      "input": {
+        "weave": "conformance/declarations/fixtures/groups/of-own/weave.yaml"
+      },
+      "answer": "answers/groups-of-own.json"
+    },
+    {
+      "name": "groups: written: a contract that lets somebody write",
+      "input": {
+        "weave": "conformance/declarations/fixtures/groups/written/weave.yaml"
+      },
+      "answer": "answers/groups-written.json"
+    },
+    {
+      "name": "groups: tag: a contract with an ETag",
+      "input": {
+        "weave": "conformance/declarations/fixtures/groups/tag/weave.yaml"
+      },
+      "answer": "answers/groups-tag.json"
+    },
+    {
+      "name": "groups: beside: words that have no effect",
+      "input": {
+        "weave": "conformance/declarations/fixtures/groups/beside/weave.yaml"
+      },
+      "answer": "answers/groups-beside.json"
+    },
+    {
+      "name": "groups: asked: a total and a reference that name groups",
+      "input": {
+        "weave": "conformance/declarations/fixtures/groups/asked/weave.yaml"
+      },
+      "answer": "answers/groups-asked.json"
+    },
+    {
+      "name": "groups: period: a period that nobody knows",
+      "input": {
+        "weave": "conformance/declarations/fixtures/groups/period/weave.yaml"
+      },
+      "answer": "answers/groups-period.json"
+    },
+    {
+      "name": "groups: no-totals: groups without a total",
+      "input": {
+        "weave": "conformance/declarations/fixtures/groups/no-totals/weave.yaml"
+      },
+      "answer": "answers/groups-no-totals.json"
     }
   ]
 }

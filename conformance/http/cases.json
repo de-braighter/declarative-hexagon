@@ -9256,6 +9256,183 @@
           "path": "/offers?sort=number"
         }
       ]
+    },
+    {
+      "name": "groups",
+      "weave": "conformance/http/fixtures/groups/weave.yaml",
+      "requests": [
+        {
+          "method": "GET",
+          "path": "/sales"
+        },
+        {
+          "method": "POST",
+          "path": "/bills",
+          "body": "{\"amount\":10.1,\"pieces\":1,\"status\":\"paid\",\"customer\":\"Zoé\",\"issued\":\"2026-01-31\",\"express\":true}"
+        },
+        {
+          "method": "POST",
+          "path": "/bills",
+          "body": "{\"amount\":0.2,\"pieces\":2,\"status\":\"paid\",\"customer\":\"Zoé\",\"issued\":\"2026-01-01\",\"express\":false}"
+        },
+        {
+          "method": "POST",
+          "path": "/bills",
+          "body": "{\"amount\":5,\"pieces\":3,\"status\":\"paid\",\"customer\":\"zoé\",\"issued\":\"2026-01-05\"}"
+        },
+        {
+          "method": "POST",
+          "path": "/bills",
+          "body": "{\"amount\":1000.0,\"pieces\":4,\"status\":\"paid\",\"customer\":\"a|b~c\",\"issued\":\"2026-04-30\",\"express\":true}"
+        },
+        {
+          "method": "POST",
+          "path": "/bills",
+          "body": "{\"amount\":7,\"pieces\":5,\"status\":\"paid\",\"customer\":\"a|b~c\",\"express\":true}"
+        },
+        {
+          "method": "POST",
+          "path": "/bills",
+          "body": "{\"amount\":1.25,\"pieces\":6,\"status\":\"paid\",\"issued\":\"2026-06-30\",\"express\":false}"
+        },
+        {
+          "method": "POST",
+          "path": "/bills",
+          "body": "{\"amount\":2,\"pieces\":7,\"status\":\"paid\"}"
+        },
+        {
+          "method": "POST",
+          "path": "/bills",
+          "body": "{\"amount\":3,\"pieces\":8,\"status\":\"paid\",\"customer\":\"\",\"issued\":\"2025-12-31\",\"express\":true}"
+        },
+        {
+          "method": "POST",
+          "path": "/bills",
+          "body": "{\"amount\":4,\"pieces\":9,\"status\":\"it's off\",\"customer\":\"~\",\"issued\":\"2026-07-01\",\"express\":true}"
+        },
+        {
+          "method": "POST",
+          "path": "/bills",
+          "body": "{\"amount\":2.5,\"pieces\":9,\"status\":\"it's off\",\"customer\":\"x\",\"issued\":\"2026-10-01\",\"express\":true}"
+        },
+        {
+          "method": "POST",
+          "path": "/bills",
+          "body": "{\"amount\":2.5,\"pieces\":0,\"status\":\"it's off\",\"customer\":\"x\",\"issued\":\"2027-03-31\",\"express\":true}"
+        },
+        {
+          "method": "POST",
+          "path": "/bills",
+          "body": "{\"amount\":1.5,\"pieces\":9,\"status\":\"it's off\",\"customer\":\"x\",\"issued\":\"2026-01-01\",\"express\":true}"
+        },
+        {
+          "method": "POST",
+          "path": "/bills",
+          "body": "{\"amount\":99,\"pieces\":1,\"status\":\"open\",\"customer\":\"Zoé\",\"issued\":\"2026-01-31\",\"express\":false}"
+        },
+        {
+          "method": "GET",
+          "path": "/sales"
+        },
+        {
+          "method": "GET",
+          "path": "/sales?sort=-amount&limit=2"
+        },
+        {
+          "method": "GET",
+          "path": "/sales?sort=month&limit=3&offset=1"
+        },
+        {
+          "method": "GET",
+          "path": "/sales?sort=-customer"
+        },
+        {
+          "method": "GET",
+          "path": "/sales?month=2026-01"
+        },
+        {
+          "method": "GET",
+          "path": "/sales?amount=10.3"
+        },
+        {
+          "method": "GET",
+          "path": "/sales?customer=a%7Cb~c"
+        },
+        {
+          "method": "GET",
+          "path": "/sales?q=ZO"
+        },
+        {
+          "method": "GET",
+          "path": "/sales?sort=bills&limit=0"
+        },
+        {
+          "method": "GET",
+          "path": "/sales/2026-01%7CZo%C3%A9"
+        },
+        {
+          "method": "GET",
+          "path": "/sales/2026-04%7Ca~1b~0c"
+        },
+        {
+          "method": "GET",
+          "path": "/sales/~%7C~"
+        },
+        {
+          "method": "GET",
+          "path": "/sales/2025-12%7C"
+        },
+        {
+          "method": "GET",
+          "path": "/sales/2026-01%7Cnobody"
+        },
+        {
+          "method": "GET",
+          "path": "/quarters"
+        },
+        {
+          "method": "GET",
+          "path": "/quarters?express=true&sort=-pieces"
+        },
+        {
+          "method": "GET",
+          "path": "/quarters?quarter=2026-Q2"
+        },
+        {
+          "method": "GET",
+          "path": "/quarters/2026-Q4%7Ctrue"
+        },
+        {
+          "method": "GET",
+          "path": "/years"
+        },
+        {
+          "method": "GET",
+          "path": "/years/2026%7C9"
+        },
+        {
+          "method": "POST",
+          "path": "/sales",
+          "body": "{\"month\":\"2026-01\"}"
+        },
+        {
+          "method": "DELETE",
+          "path": "/sales/~%7C~"
+        },
+        {
+          "method": "PUT",
+          "path": "/bills/{2}",
+          "body": "{\"amount\":1,\"pieces\":1,\"customer\":\"new\",\"issued\":\"2026-02-28\",\"status\":\"paid\"}"
+        },
+        {
+          "method": "DELETE",
+          "path": "/bills/{8}"
+        },
+        {
+          "method": "GET",
+          "path": "/sales"
+        }
+      ]
     }
   ]
 }
