@@ -1,15 +1,20 @@
 import assert from "node:assert/strict";
 import { randomUUID } from "node:crypto";
+import { mkdtempSync, writeFileSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
 import { describe, it } from "node:test";
 import { fileURLToPath } from "node:url";
 import { bodyTextOf, type Request } from "@de-braighter/hexagon-rest";
 import pg from "pg";
 import {
+  type Audit,
   type AuditEntry,
   BESIDE_THE_ITEMS,
   type Hexagon,
   type HexagonOptions,
   hexagonOf,
+  playedScenariosOf,
 } from "../src/index.ts";
 
 /** The address of a PostgreSQL to run the cases on, as those of the messages have it. */
@@ -21,6 +26,10 @@ const exampleOf = (path: string): string =>
 const LENDING: HexagonOptions = {
   weave: exampleOf("lending/weave.yaml"),
   code: [`library=${exampleOf("library/code.ts")}`],
+};
+/** Its rule of a booking asks for the room, and for the other bookings at that time. */
+const ROOMS: HexagonOptions = {
+  weave: fileURLToPath(new URL("../../../conformance/http/fixtures/asking/weave.yaml", import.meta.url)),
 };
 const LOAN = { bookId: "book", memberId: "member", days: 14 };
 
@@ -37,15 +46,60 @@ const createdLoanOf = async (hexagon: Hexagon): Promise<string> => {
   return JSON.parse(bodyTextOf(created) ?? "{}").id;
 };
 
+const auditInto = (entries: AuditEntry[]): Audit => ({
+  transact: (work) => work(),
+  keep: async (entry) => {
+    entries.push(entry);
+  },
+});
+
+/** Books one room several times for the same hour, all at once. Only one of them may have it. */
+const bookAtOnce = async (hexagon: Hexagon): Promise<void> => {
+  const room = await hexagon.endpoint(requestOf("POST", "/rooms", { seats: 4, open: true }));
+  const booking = { room: JSON.parse(bodyTextOf(room) ?? "{}").id, from: "08", to: "09", persons: 2 };
+  const book = () => hexagon.endpoint(requestOf("POST", "/bookings", booking));
+  const answers = await Promise.all([book(), book(), book(), book()]);
+  const statuses = answers.map(({ status }) => status);
+  assert.equal(statuses.filter((status) => status === 201).length, 1, statuses.join());
+  assert.ok(
+    statuses.every((status) => status < 500),
+    statuses.join(),
+  );
+  const later = await hexagon.endpoint(requestOf("POST", "/bookings", { ...booking, from: "09", to: "10" }));
+  assert.equal(later.status, 201);
+};
+
 describe("an audit that a program keeps", () => {
+  it("leaves a rule what it asks of other items", async () => {
+    const entries: AuditEntry[] = [];
+    const hexagon = await hexagonOf({ ...ROOMS, audit: auditInto(entries) });
+    await bookAtOnce(hexagon);
+    assert.deepEqual(
+      entries.map(({ resource }) => resource),
+      ["/rooms", "/bookings", "/bookings"],
+    );
+    await hexagon.close();
+  });
+
+  it("is kept of the scenarios too", async () => {
+    const entries: AuditEntry[] = [];
+    const scenarios = join(mkdtempSync(join(tmpdir(), "scenarios-")), "scenarios.yaml");
+    writeFileSync(
+      scenarios,
+      `scenarios:
+  a room is taken once:
+    - { do: create, at: /rooms, with: { seats: 4, open: true }, name: room }
+    - { do: create, at: /bookings, with: { room: { item: room }, from: "08", to: "09", persons: 2 }, name: booking }
+`,
+    );
+    const results = await playedScenariosOf({ ...ROOMS, scenarios, audit: auditInto(entries) });
+    assert.deepEqual(results, [{ scenario: "a room is taken once" }]);
+    assert.equal(entries.length, 2);
+  });
+
   it("tells of each change, of what has caused it, and of no value", async () => {
     const entries: AuditEntry[] = [];
-    const audit = {
-      transact: <Answer>(work: () => Promise<Answer>) => work(),
-      keep: async (entry: AuditEntry) => {
-        entries.push(entry);
-      },
-    };
+    const audit = auditInto(entries);
     const hexagon = await hexagonOf({ ...LENDING, audit });
     const id = await createdLoanOf(hexagon);
     await hexagon.endpoint(requestOf("GET", `/library/loans/${id}`));
@@ -127,5 +181,23 @@ describe("an application that is watched in its database", { skip: ADDRESS === u
       assert.equal(third.status, 409);
       assert.match(third.problem.detail, /approve/);
       assert.equal(third.found[0].item.status, "active");
+    }));
+});
+
+describe("the rules of an application that is watched in its database", {
+  skip: ADDRESS === undefined,
+}, () => {
+  it("leaves a rule what it asks of other items, and lets nothing pass it at the same moment", () =>
+    inSchema(async (address, texts) => {
+      const environment = { DATABASE_URL: address };
+      for (const watching of [{ audit: BESIDE_THE_ITEMS }, { recordsCalls: true }] as const) {
+        const hexagon = await hexagonOf({ ...ROOMS, environment, ...watching });
+        await bookAtOnce(hexagon);
+        await hexagon.close();
+      }
+      const both = await hexagonOf({ ...ROOMS, environment, audit: BESIDE_THE_ITEMS, recordsCalls: true });
+      await bookAtOnce(both);
+      await both.close();
+      assert.equal((await texts(AUDIT)).length, 6);
     }));
 });

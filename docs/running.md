@@ -159,7 +159,7 @@ With `AUDIT=on`, each change of an item leaves an entry in `__hexagon_audit`. It
 - **Reading leaves no entry.**
 - **A store that a module brings** has no part in the transaction. Its entry follows the change.
 
-A program that embeds the application takes the entries by the option `audit` of `hexagonOf`.
+A program that embeds the application takes the entries by the option `audit` of `hexagonOf`. `playedScenariosOf` has the same option, so that scenarios run as the application does.
 
 #### Calls to play again
 

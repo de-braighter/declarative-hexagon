@@ -19,12 +19,13 @@ export interface PlaceOfStore {
 
 /** The store, which keeps an entry of each change with it. */
 export const auditedStoreOf = (store: Store, place: PlaceOfStore, audit: Audit): Store => ({
+  ...askOf(store),
   list: (query, person) => store.list(query, person),
   read: (id, person) => store.read(id, person),
   snapshotOf: (id, person) => store.snapshotOf(id, person),
-  create: (item, person) =>
+  create: (item, person, asked) =>
     audit.transact(async () => {
-      const created = await store.create(item, person);
+      const created = await store.create(item, person, asked);
       const change = { kind: ChangeKind.create, itemId: textAt(created, "id") };
       await audit.keep(
         entryOf({ ...place, ...change, properties: changedPropertiesOf({}, created) }, person),
@@ -49,6 +50,9 @@ export const auditedStoreOf = (store: Store, place: PlaceOfStore, audit: Audit):
     }),
 });
 
+/** The rules ask the store below. Without this, none could ask in an application that somebody watches. */
+const askOf = ({ ask }: Store): Pick<Store, "ask"> => (ask === undefined ? {} : { ask });
+
 const entryOf = (
   change: Pick<AuditEntry, "kind" | "part" | "resource" | "itemId" | "properties">,
   person: Person | undefined,
@@ -69,6 +73,7 @@ export const notingStoreOf = (store: Store, part: string, resource: Resource): S
   const note = (item: JsonObject, revision?: string): void =>
     callUnderWay()?.found.note(part, resource.path, { item: withoutSecrets(resource, item), revision });
   return {
+    ...askOf(store),
     list: async (query, person) => {
       const page = await store.list(query, person);
       for (const item of page.items) {
@@ -90,8 +95,8 @@ export const notingStoreOf = (store: Store, part: string, resource: Resource): S
       }
       return found;
     },
-    create: async (item, person) => {
-      const created = await store.create(item, person);
+    create: async (item, person, asked) => {
+      const created = await store.create(item, person, asked);
       callUnderWay()?.found.noteNew(part, resource.path, created);
       return created;
     },
