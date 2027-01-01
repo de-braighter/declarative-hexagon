@@ -1,0 +1,100 @@
+[ {
+  "status" : 201,
+  "headers" : {
+    "Content-Type" : "application/json",
+    "Cache-Control" : "no-store"
+  },
+  "body" : "{\"amount\":1,\"id\":\"{1}\",\"status\":\"draft\"}"
+}, {
+  "status" : 201,
+  "headers" : {
+    "Content-Type" : "application/json",
+    "Cache-Control" : "no-store"
+  },
+  "body" : "{\"amount\":2,\"id\":\"{2}\",\"status\":\"draft\"}"
+}, {
+  "status" : 400,
+  "headers" : {
+    "Content-Type" : "application/problem+json"
+  },
+  "body" : "{\"status\":400,\"detail\":\"/ids: must have only unique items in the array\",\"errors\":[{\"property\":\"ids\",\"message\":\"must have only unique items in the array\",\"at\":\"/ids\"}]}"
+}, {
+  "status" : 400,
+  "headers" : {
+    "Content-Type" : "application/problem+json"
+  },
+  "body" : "{\"status\":400,\"detail\":\"/ids: must have at least 1 items but found 0\",\"errors\":[{\"property\":\"ids\",\"message\":\"must have at least 1 items but found 0\",\"at\":\"/ids\"}]}"
+}, {
+  "status" : 400,
+  "headers" : {
+    "Content-Type" : "application/problem+json"
+  },
+  "body" : "{\"status\":400,\"detail\":\"/ids: must have at most 3 items but found 4\",\"errors\":[{\"property\":\"ids\",\"message\":\"must have at most 3 items but found 4\",\"at\":\"/ids\"}]}"
+}, {
+  "status" : 400,
+  "headers" : {
+    "Content-Type" : "application/problem+json"
+  },
+  "body" : "{\"status\":400,\"detail\":\": required property 'ids' not found\",\"errors\":[{\"property\":\"ids\",\"message\":\"required property 'ids' not found\",\"at\":\"/ids\"}]}"
+}, {
+  "status" : 400,
+  "headers" : {
+    "Content-Type" : "application/problem+json"
+  },
+  "body" : "{\"status\":400,\"detail\":\": required property 'issued' not found\",\"errors\":[{\"property\":\"issued\",\"message\":\"required property 'issued' not found\",\"at\":\"/issued\"}]}"
+}, {
+  "status" : 400,
+  "headers" : {
+    "Content-Type" : "application/problem+json"
+  },
+  "body" : "{\"status\":400,\"detail\":\"/issued: does not match the date pattern must be a valid RFC 3339 full-date\",\"errors\":[{\"property\":\"issued\",\"message\":\"does not match the date pattern must be a valid RFC 3339 full-date\",\"at\":\"/issued\"}]}"
+}, {
+  "status" : 400,
+  "headers" : {
+    "Content-Type" : "application/problem+json"
+  },
+  "body" : "{\"status\":400,\"detail\":\"/ids/0: integer found, string expected\",\"errors\":[{\"property\":\"ids\",\"message\":\"integer found, string expected\",\"at\":\"/ids/0\"}]}"
+}, {
+  "status" : 400,
+  "headers" : {
+    "Content-Type" : "application/problem+json"
+  },
+  "body" : "{\"status\":400,\"detail\":\"/ids: string found, array expected\",\"errors\":[{\"property\":\"ids\",\"message\":\"string found, array expected\",\"at\":\"/ids\"}]}"
+}, {
+  "status" : 400,
+  "headers" : {
+    "Content-Type" : "application/problem+json"
+  },
+  "body" : "{\"status\":400,\"detail\":\": property 'more' is not defined in the schema and the schema does not allow additional properties\",\"errors\":[{\"property\":\"more\",\"message\":\"property 'more' is not defined in the schema and the schema does not allow additional properties\",\"at\":\"/more\"}]}"
+}, {
+  "status" : 400,
+  "headers" : {
+    "Content-Type" : "application/problem+json"
+  },
+  "body" : "{\"status\":400,\"detail\":\"The request body must be a JSON object\"}"
+}, {
+  "status" : 400,
+  "headers" : {
+    "Content-Type" : "application/problem+json"
+  },
+  "body" : "{\"status\":400,\"detail\":\"The request body must be a JSON object\"}"
+}, {
+  "status" : 400,
+  "headers" : {
+    "Content-Type" : "application/problem+json"
+  },
+  "body" : "{\"status\":400,\"detail\":\"The request body is not valid JSON\"}"
+}, {
+  "status" : 415,
+  "headers" : {
+    "Content-Type" : "application/problem+json"
+  },
+  "body" : "{\"status\":415,\"detail\":\"The contract takes application/json\"}"
+}, {
+  "status" : 200,
+  "headers" : {
+    "Content-Type" : "application/json",
+    "Cache-Control" : "no-store"
+  },
+  "body" : "[{\"id\":\"{1}\",\"amount\":1,\"status\":\"draft\"},{\"id\":\"{2}\",\"amount\":2,\"status\":\"draft\"}]"
+} ]

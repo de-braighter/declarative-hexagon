@@ -179,9 +179,11 @@ public record Description(SortedSet<String> calls, SortedSet<String> sends, List
     Map<String, Shape> shapes = new TreeMap<>();
 
     declarations.resources().values().forEach(resource -> {
-      if (resource.http()) resource.operations().forEach(operation -> calls.add(call(resource.path(), operation)));
+      List<Operation<?, ?>> offered = new ArrayList<>(resource.operations());
+      resource.togethers().forEach(together -> offered.add(together.operation()));
+      if (resource.http()) offered.forEach(operation -> calls.add(call(resource.path(), operation)));
       if (resource.http() && resource.schema() != null) {
-        resource.operations().forEach(operation -> shapes.put(call(resource.path(), operation), Shape.of(resource.schema())));
+        offered.forEach(operation -> shapes.put(call(resource.path(), operation), Shape.of(resource.schema())));
       }
       if (resource.http()) open.add(HTTP);
       if (resource.asksForPerson()) open.add(SIGN_IN);

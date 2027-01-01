@@ -9,11 +9,15 @@ import {
   type Resource,
   segmentOf,
   textAt,
+  togethersOf,
 } from "@de-braighter/hexagon-core";
 import {
   type ActRequest,
+  type ActTogetherRequest,
   actOn,
+  actTogetherOn,
   type ConditionalRequest,
+  givenToEach,
   HttpStatus,
   Problem,
   type UseCases,
@@ -42,6 +46,7 @@ export const restDelegateOf = (resource: Resource, useCases: UseCases): UseCases
     (parameters) => (isObject(parameters) ? boundMistakesOf(parameters, parameterBounds) : []),
   );
   const checkInput = inputCheckOf(resource);
+  const checkBodyOfAll = togetherCheckOf(resource);
   // Each is asynchronous, so that a refusal always is an answer of the promise.
   return {
     list: async (request) =>
@@ -66,6 +71,10 @@ export const restDelegateOf = (resource: Resource, useCases: UseCases): UseCases
       checkInput(request);
       checkCondition(request);
       return actOn(useCases, request);
+    },
+    actTogether: async (request) => {
+      checkBodyOfAll(request);
+      return actTogetherOn(useCases, request);
     },
   };
 };
@@ -110,6 +119,22 @@ const inputCheckOf = (resource: Resource): ((request: ActRequest) => void) => {
     if (check !== undefined && input !== undefined) {
       check(input);
     }
+  };
+};
+
+/** The body of an action with several items, and what each of them gets from it, as if it came alone. */
+const togetherCheckOf = (resource: Resource): ((request: ActTogetherRequest) => void) => {
+  const checkOne = inputCheckOf(resource);
+  const checksByAction = new Map(
+    togethersOf(resource).map(({ operation, input }) => [
+      segmentOf(operation),
+      bodyCheckOf(input.schema, input.properties),
+    ]),
+  );
+  return ({ operation, input }) => {
+    const name = segmentOf(operation);
+    checksByAction.get(name)?.(input);
+    checkOne({ operation, id: "", input: givenToEach(resource, name, input) });
   };
 };
 

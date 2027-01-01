@@ -31,6 +31,9 @@ const actionShownOf = (
   if (typeof confirm === "string") {
     shown.confirm = confirm;
   }
+  if (action.together !== undefined) {
+    shown.together = action.together.most;
+  }
   const place = `${where}: actions: ${name}`;
   if (action.input === undefined) {
     reportUnknown(drawing, `${place}: fields`, memberAt(mine, "fields"), new Set(), "input");

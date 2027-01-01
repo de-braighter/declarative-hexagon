@@ -41,6 +41,13 @@ export interface ActRequest extends ConditionalRequest {
   readonly input?: JsonObject | undefined;
 }
 
+export interface ActTogetherRequest extends Request {
+  /** The action with several items. */
+  readonly operation: Operation;
+  /** The ids of the items, and what the action takes. */
+  readonly input: JsonObject;
+}
+
 /**
  * The inbound port of a resource: what its driving adapters, HTTP and messages alike, may ask of it. Each request
  * says all that the use case needs, and each answer is what it returns. A problem ends a request that it refuses. An
@@ -58,4 +65,6 @@ export interface UseCases {
   delete(request: DeleteRequest): Promise<JsonObject>;
   /** Answers the item after the action; offered only for a resource with actions. */
   act?(request: ActRequest): Promise<JsonObject>;
+  /** Does an action with several items, or with none of them, and answers them in the same order. */
+  actTogether?(request: ActTogetherRequest): Promise<readonly JsonObject[]>;
 }

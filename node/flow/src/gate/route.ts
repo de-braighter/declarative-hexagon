@@ -1,4 +1,4 @@
-import { type Operation, type Resource, segmentOf } from "@de-braighter/hexagon-core";
+import { type Operation, type Resource, segmentOf, togethersOf } from "@de-braighter/hexagon-core";
 import type { DocumentForm } from "../document-form.ts";
 import { Problem } from "../problem.ts";
 import { HttpStatus } from "../status.ts";
@@ -24,12 +24,14 @@ export interface ServedPlace {
 /** Where a request leads: the resource, the id of an item if it names one, and the action if it calls one. */
 export interface Route {
   readonly served: Served;
+  /** The action with several items, if the path could also name one. An item whose id reads like it stays reachable. */
+  readonly together?: Operation;
   readonly id?: string;
   readonly action?: string;
 }
 
 /**
- * The route of a path: /things, /things/{id} or /things/{id}/action, as the Java build finds it. A path that leads
+ * The route of a path: /things, /things/{id}, /things/action or /things/{id}/action, as the Java build finds it. A path that leads
  * to no resource, or to an action the resource does not have, answers 404.
  * @param place the path under which the application is reached as a part of another one, or empty
  */
@@ -53,7 +55,11 @@ const collectionRouteOf = (servedByPath: ReadonlyMap<string, Served>, path: stri
 const itemRouteOf = (servedByPath: ReadonlyMap<string, Served>, path: string): Route | undefined => {
   const id = lastOf(path);
   const served = id === "" ? undefined : servedByPath.get(parentOf(path));
-  return served === undefined ? undefined : { served, id };
+  if (served === undefined) {
+    return undefined;
+  }
+  const together = togethersOf(served.resource).find(({ operation }) => segmentOf(operation) === id);
+  return { served, id, ...(together === undefined ? {} : { together: together.operation }) };
 };
 
 const actionRouteOf = (servedByPath: ReadonlyMap<string, Served>, path: string): Route | undefined => {
@@ -71,14 +77,16 @@ const hasAction = (resource: Resource, action: string): boolean =>
   resource.operations.values().some((operation) => operation.isAction && segmentOf(operation) === action);
 
 /** The operations that a route offers, whatever the method. */
-export const operationsOfRoute = (route: Route): readonly Operation[] =>
-  route.served.resource.operations
+export const operationsOfRoute = (route: Route): readonly Operation[] => [
+  ...route.served.resource.operations
     .values()
     .filter((operation) =>
       route.action === undefined
         ? !operation.isAction && operation.isOnItem === (route.id !== undefined)
         : operation.isAction && segmentOf(operation) === route.action,
-    );
+    ),
+  ...(route.together === undefined ? [] : [route.together]),
+];
 
 export const lastOf = (path: string): string => path.slice(path.lastIndexOf("/") + 1);
 

@@ -1,0 +1,48 @@
+[ {
+  "status" : 201,
+  "body" : "{\"date\":\"2026-03-04\",\"id\":\"{0}\",\"status\":\"draft\",\"entry\":1}",
+  "published" : {
+    "bill.made" : [ "{\"id\":\"{0}\",\"entry\":1}" ]
+  },
+  "failures" : [ ]
+}, {
+  "status" : 201,
+  "body" : "{\"date\":\"2026-05-06\",\"id\":\"{1}\",\"status\":\"draft\",\"entry\":2}",
+  "published" : {
+    "bill.made" : [ "{\"id\":\"{1}\",\"entry\":2}" ]
+  },
+  "failures" : [ ]
+}, {
+  "published" : {
+    "bill.made" : [ "{\"id\":\"b1\",\"entry\":3}" ],
+    "bill.ordered" : [ "{\"id\":\"b1\",\"entry\":1,\"status\":\"draft\"}" ]
+  },
+  "failures" : [ ]
+}, {
+  "status" : 422,
+  "body" : "{\"status\":422,\"detail\":\"Item b1: 'date' has to hold a date, whose year 'number' shows\",\"errors\":[{\"property\":\"date\",\"message\":\"has to hold a date, whose year 'number' shows\"}]}",
+  "published" : { },
+  "failures" : [ ]
+}, {
+  "status" : 404,
+  "body" : "{\"status\":404,\"detail\":\"Item nobody: No item with id nobody\"}",
+  "published" : { },
+  "failures" : [ ]
+}, {
+  "status" : 200,
+  "body" : "{\"id\":\"{0}\",\"entry\":1,\"date\":\"2026-03-04\",\"status\":\"draft\"}",
+  "published" : { },
+  "failures" : [ ]
+}, {
+  "status" : 200,
+  "body" : "[{\"id\":\"{1}\",\"entry\":2,\"date\":\"2026-05-06\",\"status\":\"sent\",\"number\":\"R-2026-001\"},{\"id\":\"{0}\",\"entry\":1,\"date\":\"2026-03-04\",\"status\":\"sent\",\"number\":\"R-2026-002\"}]",
+  "published" : {
+    "bill.sent" : [ "{\"id\":\"{1}\",\"number\":\"R-2026-001\"}", "{\"id\":\"{0}\",\"number\":\"R-2026-002\"}" ]
+  },
+  "failures" : [ ]
+}, {
+  "status" : 409,
+  "body" : "{\"status\":409,\"detail\":\"Item {1}: 'send' is not allowed in state 'sent'\"}",
+  "published" : { },
+  "failures" : [ ]
+} ]

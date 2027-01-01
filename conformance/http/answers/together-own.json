@@ -1,0 +1,75 @@
+[ {
+  "status" : 201,
+  "headers" : {
+    "Content-Type" : "application/json",
+    "Cache-Control" : "no-store"
+  },
+  "body" : "{\"size\":1,\"assignee\":\"Mia\",\"id\":\"{1}\",\"status\":\"open\"}"
+}, {
+  "status" : 201,
+  "headers" : {
+    "Content-Type" : "application/json",
+    "Cache-Control" : "no-store"
+  },
+  "body" : "{\"size\":2,\"assignee\":\"Sam\",\"id\":\"{2}\",\"status\":\"open\"}"
+}, {
+  "status" : 201,
+  "headers" : {
+    "Content-Type" : "application/json",
+    "Cache-Control" : "no-store"
+  },
+  "body" : "{\"size\":3,\"assignee\":\"Mia\",\"id\":\"{3}\",\"status\":\"open\"}"
+}, {
+  "status" : 201,
+  "headers" : {
+    "Content-Type" : "application/json",
+    "Cache-Control" : "no-store"
+  },
+  "body" : "{\"size\":4,\"assignee\":\"Mia\",\"id\":\"{4}\",\"status\":\"open\"}"
+}, {
+  "status" : 404,
+  "headers" : {
+    "Content-Type" : "application/problem+json"
+  },
+  "body" : "{\"status\":404,\"detail\":\"Item {2}: No item with id {2}\"}"
+}, {
+  "status" : 200,
+  "headers" : {
+    "Content-Type" : "application/json",
+    "Cache-Control" : "no-store"
+  },
+  "body" : "[{\"id\":\"{1}\",\"size\":1,\"assignee\":\"Mia\",\"status\":\"closed\",\"note\":\"done\"},{\"id\":\"{3}\",\"size\":3,\"assignee\":\"Mia\",\"status\":\"closed\",\"note\":\"done\"}]"
+}, {
+  "status" : 400,
+  "headers" : {
+    "Content-Type" : "application/problem+json"
+  },
+  "body" : "{\"status\":400,\"detail\":\"/note: must be at most 5 characters long\",\"errors\":[{\"property\":\"note\",\"message\":\"must be at most 5 characters long\",\"at\":\"/note\"}]}"
+}, {
+  "status" : 409,
+  "headers" : {
+    "Content-Type" : "application/problem+json"
+  },
+  "body" : "{\"status\":409,\"detail\":\"Item {1}: 'close' is not allowed in state 'closed'\"}"
+}, {
+  "status" : 200,
+  "headers" : {
+    "Content-Type" : "application/json",
+    "Cache-Control" : "no-store"
+  },
+  "body" : "[{\"id\":\"{4}\",\"size\":4,\"assignee\":\"Mia\",\"status\":\"closed\"},{\"id\":\"{2}\",\"size\":2,\"assignee\":\"Sam\",\"status\":\"closed\"}]"
+}, {
+  "status" : 200,
+  "headers" : {
+    "Content-Type" : "application/json",
+    "Cache-Control" : "no-store"
+  },
+  "body" : "{\"id\":\"{1}\",\"size\":1,\"assignee\":\"Mia\",\"note\":\"done\",\"status\":\"closed\"}"
+}, {
+  "status" : 200,
+  "headers" : {
+    "Content-Type" : "application/json",
+    "Cache-Control" : "no-store"
+  },
+  "body" : "[{\"id\":\"{1}\",\"size\":1,\"assignee\":\"Mia\",\"note\":\"done\",\"status\":\"closed\"},{\"id\":\"{2}\",\"size\":2,\"assignee\":\"Sam\",\"status\":\"closed\"},{\"id\":\"{3}\",\"size\":3,\"assignee\":\"Mia\",\"note\":\"done\",\"status\":\"closed\"},{\"id\":\"{4}\",\"size\":4,\"assignee\":\"Mia\",\"status\":\"closed\"}]"
+} ]

@@ -1,0 +1,6 @@
+openapi: openapi.yaml
+resources:
+  /bills:
+    state: status
+    actions:
+      pay: { from: sent, to: paid }

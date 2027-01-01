@@ -80,6 +80,9 @@ final class ReadableCode {
       if (!resource.numbers().isEmpty()) {
         problems.add(resource.path() + ": the readable code knows no consecutive numbers. Use the slim application");
       }
+      if (!resource.togethers().isEmpty()) {
+        problems.add(resource.path() + ": the readable code knows no actions with several items. Use the slim application");
+      }
       if (resource.actions().values().stream().anyMatch(action -> action.due() != null)) {
         problems.add(resource.path() + ": the readable code knows no actions that are due by themselves. Use the slim application");
       }

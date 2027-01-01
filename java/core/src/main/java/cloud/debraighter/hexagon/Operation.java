@@ -37,6 +37,13 @@ public final class Operation<I, O> {
         new Operation<>(key, String.class, ObjectNode.class, "post", true, 200, true, Part::act));
   }
 
+  /** The same action with several items in one call. In a contract it is POST /things/approve. */
+  static Operation<ObjectNode, ObjectNode> together(String name) {
+    return new Operation<>(capitalized(name), ObjectNode.class, ObjectNode.class, "post", false, 200, true, (part, call) -> {
+      throw new IllegalStateException("A part gets a call for each item");
+    });
+  }
+
   /** The name with its first letter in capitals, such as Approve of approve. An empty name stays empty. */
   static String capitalized(String name) {
     return name.isEmpty() ? name : Character.toUpperCase(name.charAt(0)) + name.substring(1);

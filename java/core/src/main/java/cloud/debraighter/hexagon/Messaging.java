@@ -3,6 +3,7 @@ package cloud.debraighter.hexagon;
 import com.fasterxml.jackson.databind.node.ObjectNode;
 import java.util.Map;
 import java.util.Set;
+import java.util.function.Supplier;
 
 /** What the weaver needs to connect a resource to messages, whatever carries them. */
 public interface Messaging {
@@ -32,4 +33,10 @@ public interface Messaging {
   default Part around(Resource resource, Part useCases) {
     return useCases;
   }
+
+  /**
+   * Does changes that are stored together, or not at all. What they announce goes out once the work has ended, and
+   * never if it fails.
+   */
+  <T> T together(Supplier<T> changes);
 }

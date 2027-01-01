@@ -20,6 +20,7 @@ import cloud.debraighter.hexagon.SearchParameters;
 import cloud.debraighter.hexagon.Storage;
 import cloud.debraighter.hexagon.StoredSnapshot;
 import cloud.debraighter.hexagon.Tags;
+import cloud.debraighter.hexagon.Together;
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.node.JsonNodeFactory;
 import com.fasterxml.jackson.databind.node.ObjectNode;
@@ -37,13 +38,14 @@ import java.util.Map;
 import java.util.Optional;
 import java.util.Set;
 import java.util.UUID;
+import java.util.function.Supplier;
 import javax.sql.DataSource;
 
 /**
  * The driven adapter for every resource, speaking SQL: one table, one column per property. It expects its
  * table to be there, see {@link Storage}.
  */
-public class SqlStoreDelegate extends Part implements StoredSnapshot.Reader, Question.Answers, DueItems {
+public class SqlStoreDelegate extends Part implements StoredSnapshot.Reader, Question.Answers, DueItems, Together.Store {
   /** @param type the type of the contract */
   private record Column(String name, String type) {}
 
@@ -125,6 +127,12 @@ public class SqlStoreDelegate extends Part implements StoredSnapshot.Reader, Que
     for (String word : List.of("properties", "patternProperties")) {
       schema.path(word).properties().forEach(one -> oneSided(where + "." + one.getKey(), true, one.getValue(), root, seen, problems));
     }
+  }
+
+  /** Two of these works never wait for each other's items, since one runs after the other. */
+  @Override
+  public <T> T together(Supplier<T> work) {
+    return references.alone(work);
   }
 
   @Override

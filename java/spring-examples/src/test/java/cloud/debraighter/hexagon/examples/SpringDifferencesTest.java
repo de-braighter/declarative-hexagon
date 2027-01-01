@@ -151,10 +151,15 @@ class SpringDifferencesTest {
     refuses("due/after", "/bills: the readable code knows no actions that are due by themselves");
   }
 
+  @Test
+  void theReadableCodeKnowsNoActionsWithSeveralItems() throws Exception {
+    refuses("together/fits", "/bills: the readable code knows no actions with several items");
+  }
+
   private void refuses(String name, String message) throws Exception {
     Path fixture = Path.of("../../conformance/declarations/fixtures", name).toAbsolutePath().normalize();
     for (String file : List.of("openapi.yaml", "rules.yaml", "weave.yaml")) {
-      Files.copy(fixture.resolve(file), directory.resolve(file));
+      if (Files.exists(fixture.resolve(file))) Files.copy(fixture.resolve(file), directory.resolve(file));
     }
     var error = assertThrows(IllegalArgumentException.class, this::generate);
     assertTrue(error.getMessage().contains(message), error::getMessage);

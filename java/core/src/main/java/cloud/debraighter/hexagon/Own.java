@@ -4,6 +4,7 @@ import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.node.ObjectNode;
 import java.util.List;
 import java.util.Map;
+import java.util.stream.Stream;
 
 /**
  * Whose an item is. Each person sees and changes only the own ones, and an item of somebody else is not there.
@@ -29,9 +30,10 @@ public record Own(String by, String name, List<String> all) {
         "it needs the use case '" + Registry.CRUD + "' and the driven adapter '" + Registry.SQL + "'");
     // Who is not signed in would otherwise see the items of everybody.
     require(http, "only messages reach the items, and they belong to nobody");
-    List<String> open = entry.operations().stream()
-        .filter(operation -> entry.access().getOrDefault(operation, Access.EVERYBODY).open())
-        .map(Object::toString).sorted().toList();
+    List<String> open = Stream.concat(
+            entry.operations().stream().filter(operation -> entry.access().getOrDefault(operation, Access.EVERYBODY).open()),
+            entry.togethers().values().stream().filter(together -> together.access().open()).map(Together::operation))
+        .map(Object::toString).distinct().sorted().toList();
     require(open.isEmpty(), "everybody may call " + open + ", also without a sign-in");
     checkProperty(by, stored, special, rules);
     if (name == null) return;

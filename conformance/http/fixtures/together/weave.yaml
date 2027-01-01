@@ -1,0 +1,19 @@
+# Actions with several items: all of them are done, or none.
+openapi: openapi.yaml
+rules: rules.yaml
+resources:
+  /bills:
+    numbers: { number: { form: "R-{year}-{number:4}", date: issued, in: [sent, paid] } }
+    state: status
+    actions:
+      send: { from: draft, to: sent, set: { issued: issued } }
+      pay: { from: sent, to: paid }
+      void: { from: draft, to: void }
+    hooks: { usecase.beforeSend: worth }
+    ruleBindings:
+      worth: { rule: worth, inputs: { amount: stored.amount }, refusal: { message: A bill for nothing is not sent } }
+  /tasks:
+    own: { by: assignee, all: LEAD }
+    state: status
+    actions: { close: { from: open, to: closed, set: { note: note } } }
+hide: [ POST /bills/void ]

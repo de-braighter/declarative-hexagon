@@ -1,0 +1,57 @@
+[ {
+  "status" : 201,
+  "headers" : {
+    "Content-Type" : "application/json",
+    "Cache-Control" : "no-store"
+  },
+  "body" : "{\"amount\":1,\"id\":\"{1}\",\"status\":\"draft\"}"
+}, {
+  "status" : 201,
+  "headers" : {
+    "Content-Type" : "application/json",
+    "Cache-Control" : "no-store"
+  },
+  "body" : "{\"amount\":2,\"id\":\"{2}\",\"status\":\"draft\"}"
+}, {
+  "status" : 201,
+  "headers" : {
+    "Content-Type" : "application/json",
+    "Cache-Control" : "no-store"
+  },
+  "body" : "{\"amount\":3,\"id\":\"{3}\",\"status\":\"draft\"}"
+}, {
+  "status" : 200,
+  "headers" : {
+    "Content-Type" : "application/json",
+    "Cache-Control" : "no-store"
+  },
+  "body" : "[{\"id\":\"{2}\",\"amount\":2,\"status\":\"sent\",\"issued\":\"2027-01-02\",\"number\":\"R-2027-0001\"},{\"id\":\"{1}\",\"amount\":1,\"status\":\"sent\",\"issued\":\"2027-01-02\",\"number\":\"R-2027-0002\"}]"
+}, {
+  "status" : 200,
+  "headers" : {
+    "Content-Type" : "application/json",
+    "Cache-Control" : "no-store"
+  },
+  "body" : "[{\"id\":\"{1}\",\"amount\":1,\"issued\":\"2027-01-02\",\"number\":\"R-2027-0002\",\"status\":\"sent\"},{\"id\":\"{2}\",\"amount\":2,\"issued\":\"2027-01-02\",\"number\":\"R-2027-0001\",\"status\":\"sent\"},{\"id\":\"{3}\",\"amount\":3,\"status\":\"draft\"}]"
+}, {
+  "status" : 200,
+  "headers" : {
+    "Content-Type" : "application/json",
+    "Cache-Control" : "no-store"
+  },
+  "body" : "[{\"id\":\"{1}\",\"amount\":1,\"issued\":\"2027-01-02\",\"number\":\"R-2027-0002\",\"status\":\"paid\"},{\"id\":\"{2}\",\"amount\":2,\"issued\":\"2027-01-02\",\"number\":\"R-2027-0001\",\"status\":\"paid\"}]"
+}, {
+  "status" : 200,
+  "headers" : {
+    "Content-Type" : "application/json",
+    "Cache-Control" : "no-store"
+  },
+  "body" : "{\"id\":\"{3}\",\"amount\":3,\"status\":\"sent\",\"issued\":\"2027-01-02\",\"number\":\"R-2027-0003\"}"
+}, {
+  "status" : 200,
+  "headers" : {
+    "Content-Type" : "application/json",
+    "Cache-Control" : "no-store"
+  },
+  "body" : "[{\"id\":\"{1}\",\"amount\":1,\"issued\":\"2027-01-02\",\"number\":\"R-2027-0002\",\"status\":\"paid\"},{\"id\":\"{2}\",\"amount\":2,\"issued\":\"2027-01-02\",\"number\":\"R-2027-0001\",\"status\":\"paid\"},{\"id\":\"{3}\",\"amount\":3,\"issued\":\"2027-01-02\",\"number\":\"R-2027-0003\",\"status\":\"sent\"}]"
+} ]

@@ -1,32 +1,31 @@
-import { type Access, accessOf } from "./access.ts";
+import { accessOf } from "./access.ts";
 import { type ContractReading, targetOf } from "./contract-document.ts";
 import { type CollectionFindings, type Entry, entryOf } from "./contract-entry.ts";
+import { findingsAt, methodsOf } from "./contract-findings.ts";
 import {
   answersTag,
-  checkPathParameter,
   type Input,
   inputOf,
   listParametersOf,
   needsIfMatch,
   schemaNamesOf,
 } from "./contract-operation.ts";
-import { elementsOf, type Json, memberOf, membersOf } from "./json.ts";
+import { type Json, memberOf, membersOf } from "./json.ts";
 import {
   actionNamed,
   crudOperationOf,
   HttpMethod,
   isCrud,
   type Operation,
-  OperationSet,
   Operations,
   segmentOf,
 } from "./operation.ts";
 import { wordsOf } from "./operation-words.ts";
+import { type PlaceOfTogether, placeOfTogether, togetherOf } from "./together.ts";
 
 /** An action on an item, such as /things/{id}/approve. */
 const ACTION = /^(.+)\/\{[^/{}]+\}\/([a-z][A-Za-z0-9]*)$/;
 const ON_ITEM = /^.+\/\{[^/{}]+\}$/;
-const METHODS = new Set(["get", "put", "post", "delete", "options", "head", "patch", "trace"]);
 
 /** The resources of a plain OpenAPI document by collection path; everything that is not CRUD becomes a problem. */
 export const entriesOf = (document: Json, problems: string[]): ReadonlyMap<string, Entry> => {
@@ -61,22 +60,17 @@ const collectionOf = (path: string, action: RegExpExecArray | null, isOnItem: bo
   return isOnItem ? path.slice(0, path.lastIndexOf("/")) : path;
 };
 
-const emptyFindings = (): CollectionFindings => ({
-  operations: new OperationSet(),
-  schemaNames: new Set(),
-  parameters: new Map(),
-  inputs: new Map(),
-  accesses: new Map<string, Access>(),
-  words: new Map<string, string>(),
-  conditional: new OperationSet(),
-});
-
 const readPath = (
   reading: ContractReading,
   findings: Map<string, CollectionFindings>,
   path: string,
   item: Json,
 ): void => {
+  const together = placeOfTogether(reading.document, path);
+  if (together !== undefined) {
+    readTogether(reading, findings, path, item, together);
+    return;
+  }
   const action = ACTION.exec(path);
   const isOnItem = ON_ITEM.test(path);
   const collection = collectionOf(path, action, isOnItem);
@@ -86,15 +80,8 @@ const readPath = (
     );
     return;
   }
-  const found = findings.get(collection) ?? emptyFindings();
-  findings.set(collection, found);
-  for (const parameter of elementsOf(memberOf(item, "parameters"))) {
-    checkPathParameter(reading, path, targetOf(reading, parameter));
-  }
-  if (memberOf(item, "$ref") !== undefined) {
-    reading.problems.push(`${path}: $ref is not supported here`);
-  }
-  for (const [method, node] of membersOf(item).filter(([name]) => METHODS.has(name))) {
+  const found = findingsAt(findings, collection);
+  for (const [method, node] of methodsOf(reading, path, item)) {
     const where = `${method.toUpperCase()} ${path}`;
     const operation = operationOf(method, action, isOnItem);
     if (operation === undefined) {
@@ -104,6 +91,31 @@ const readPath = (
       reading.problems.push(`${where}: an action must not have the name of a CRUD operation`);
     } else {
       readOperation(reading, found, where, operation, node);
+    }
+  }
+};
+
+/** An action with several items, such as /things/approve beside /things/{id}/approve. */
+const readTogether = (
+  reading: ContractReading,
+  findings: Map<string, CollectionFindings>,
+  path: string,
+  item: Json,
+  place: PlaceOfTogether,
+): void => {
+  const found = findingsAt(findings, place.collection);
+  for (const [method, node] of methodsOf(reading, path, item)) {
+    const where = `${method.toUpperCase()} ${path}`;
+    if (method !== HttpMethod.post) {
+      reading.problems.push(`${where}: an action with several items is a POST`);
+      continue;
+    }
+    const { together, schemaNames } = togetherOf(reading, where, place, node);
+    for (const name of schemaNames) {
+      found.schemaNames.add(name);
+    }
+    if (together !== undefined) {
+      found.togethers.set(place.action, together);
     }
   }
 };

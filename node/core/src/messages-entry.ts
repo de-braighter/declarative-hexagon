@@ -46,5 +46,6 @@ export const messagesEntryOf = (
     words: new Map(),
     documentTypes: [],
     inputs: new Map(),
+    togethers: new Map(),
   };
 };

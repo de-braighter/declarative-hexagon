@@ -60,6 +60,9 @@ export const actionNamed = (name: string): Operation => ({
   takesItem: false,
 });
 
+/** Whether the call does an action with several items, such as POST /things/approve. */
+export const isTogether = (operation: Operation): boolean => operation.isAction && !operation.isOnItem;
+
 /** The operation with this name as it appears in a hook point or the weave file, such as Create or approve. */
 export const operationNamed = (name: string): Operation =>
   CRUD.find((operation) => operation.name === withCapitalOf(name)) ?? actionNamed(name);

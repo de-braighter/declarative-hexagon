@@ -50,12 +50,14 @@ const tablesAt =
   };
 
 const neighboursOf = (tableAt: TableAt, { query, transactions }: Connections): Neighbours => {
+  const alone: Neighbours["alone"] = (work) =>
+    transactions.transact(async () => {
+      await query(`select pg_advisory_xact_lock(${RELATED})`);
+      return work();
+    });
   return {
-    alone: (work) =>
-      transactions.transact(async () => {
-        await query(`select pg_advisory_xact_lock(${RELATED})`);
-        return work();
-      }),
+    alone,
+    transact: (_path, work) => alone(work),
     ask: (question) => answerFrom(tableAt(question.of), question),
     has: async (path, id) => {
       const table = tableAt(path);

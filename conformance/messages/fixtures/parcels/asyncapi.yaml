@@ -15,6 +15,10 @@ channels:
     address: parcel.fetched
     messages:
       fetched: { payload: { type: object, required: [id], properties: { id: { type: string } } } }
+  handedOver:
+    address: parcel.handed.over
+    messages:
+      handedOver: { payload: { type: object, required: [id, article, status], properties: { id: { type: string }, article: { type: string }, status: { type: string } } } }
 
 operations:
   sendPlaced: { action: send, channel: { $ref: "#/channels/placed" } }
@@ -22,3 +26,5 @@ operations:
   sendPacked: { action: send, channel: { $ref: "#/channels/packed" } }
   receivePacked: { action: receive, channel: { $ref: "#/channels/packed" } }
   receiveFetched: { action: receive, channel: { $ref: "#/channels/fetched" } }
+  sendHandedOver: { action: send, channel: { $ref: "#/channels/handedOver" } }
+  receiveHandedOver: { action: receive, channel: { $ref: "#/channels/handedOver" } }

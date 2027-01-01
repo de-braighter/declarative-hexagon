@@ -1,0 +1,12 @@
+# An action with several items announces each of them, and nothing if one of them refuses.
+openapi: openapi.yaml
+asyncapi: asyncapi.yaml
+resources:
+  /bills:
+    numbers:
+      entry: {}
+      number: { form: "R-{year}-{number:3}", date: date, in: sent }
+    state: status
+    actions: { send: { from: draft, to: sent } }
+    receive: { bill.ordered: create }
+    send: { create: bill.made, send: bill.sent }

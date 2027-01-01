@@ -9902,6 +9902,586 @@
           "body": "{\"text\":\"c\"}"
         }
       ]
+    },
+    {
+      "name": "together-all",
+      "weave": "conformance/http/fixtures/together/weave.yaml",
+      "persons": "conformance/http/fixtures/together/persons.yaml",
+      "requests": [
+        {
+          "method": "POST",
+          "path": "/bills",
+          "headers": {
+            "Content-Type": "application/json",
+            "Authorization": "Bearer {key}.Leo"
+          },
+          "body": "{\"amount\":1}"
+        },
+        {
+          "method": "POST",
+          "path": "/bills",
+          "headers": {
+            "Content-Type": "application/json",
+            "Authorization": "Bearer {key}.Leo"
+          },
+          "body": "{\"amount\":2}"
+        },
+        {
+          "method": "POST",
+          "path": "/bills",
+          "headers": {
+            "Content-Type": "application/json",
+            "Authorization": "Bearer {key}.Leo"
+          },
+          "body": "{\"amount\":3}"
+        },
+        {
+          "method": "POST",
+          "path": "/bills/send",
+          "headers": {
+            "Content-Type": "application/json",
+            "Authorization": "Bearer {key}.Leo"
+          },
+          "body": "{\"ids\":[\"{2}\",\"{1}\"],\"issued\":\"2027-01-02\"}"
+        },
+        {
+          "method": "GET",
+          "path": "/bills?sort=amount",
+          "headers": {
+            "Authorization": "Bearer {key}.Leo"
+          }
+        },
+        {
+          "method": "POST",
+          "path": "/bills/pay",
+          "headers": {
+            "Content-Type": "application/json",
+            "Authorization": "Bearer {key}.Mia"
+          },
+          "body": "{\"ids\":[\"{1}\",\"{2}\"]}"
+        },
+        {
+          "method": "POST",
+          "path": "/bills/{3}/send",
+          "headers": {
+            "Content-Type": "application/json",
+            "Authorization": "Bearer {key}.Leo"
+          },
+          "body": "{\"issued\":\"2027-01-02\"}"
+        },
+        {
+          "method": "GET",
+          "path": "/bills?sort=amount",
+          "headers": {
+            "Authorization": "Bearer {key}.Leo"
+          }
+        }
+      ]
+    },
+    {
+      "name": "together-none",
+      "weave": "conformance/http/fixtures/together/weave.yaml",
+      "persons": "conformance/http/fixtures/together/persons.yaml",
+      "requests": [
+        {
+          "method": "POST",
+          "path": "/bills",
+          "headers": {
+            "Content-Type": "application/json",
+            "Authorization": "Bearer {key}.Leo"
+          },
+          "body": "{\"amount\":1}"
+        },
+        {
+          "method": "POST",
+          "path": "/bills",
+          "headers": {
+            "Content-Type": "application/json",
+            "Authorization": "Bearer {key}.Leo"
+          },
+          "body": "{\"amount\":2}"
+        },
+        {
+          "method": "POST",
+          "path": "/bills",
+          "headers": {
+            "Content-Type": "application/json",
+            "Authorization": "Bearer {key}.Leo"
+          },
+          "body": "{\"amount\":0}"
+        },
+        {
+          "method": "POST",
+          "path": "/bills",
+          "headers": {
+            "Content-Type": "application/json",
+            "Authorization": "Bearer {key}.Leo"
+          },
+          "body": "{\"amount\":4}"
+        },
+        {
+          "method": "POST",
+          "path": "/bills/{4}/send",
+          "headers": {
+            "Content-Type": "application/json",
+            "Authorization": "Bearer {key}.Leo"
+          },
+          "body": "{\"issued\":\"2027-01-02\"}"
+        },
+        {
+          "method": "POST",
+          "path": "/bills/send",
+          "headers": {
+            "Content-Type": "application/json",
+            "Authorization": "Bearer {key}.Leo"
+          },
+          "body": "{\"ids\":[\"{1}\",\"{4}\"],\"issued\":\"2027-01-02\"}"
+        },
+        {
+          "method": "POST",
+          "path": "/bills/send",
+          "headers": {
+            "Content-Type": "application/json",
+            "Authorization": "Bearer {key}.Leo"
+          },
+          "body": "{\"ids\":[\"{1}\",\"{3}\"],\"issued\":\"2027-01-02\"}"
+        },
+        {
+          "method": "POST",
+          "path": "/bills/send",
+          "headers": {
+            "Content-Type": "application/json",
+            "Authorization": "Bearer {key}.Leo"
+          },
+          "body": "{\"ids\":[\"{1}\",\"nobody\"],\"issued\":\"2027-01-02\"}"
+        },
+        {
+          "method": "GET",
+          "path": "/bills?sort=amount",
+          "headers": {
+            "Authorization": "Bearer {key}.Leo"
+          }
+        },
+        {
+          "method": "POST",
+          "path": "/bills/send",
+          "headers": {
+            "Content-Type": "application/json",
+            "Authorization": "Bearer {key}.Leo"
+          },
+          "body": "{\"ids\":[\"{1}\",\"{2}\"],\"issued\":\"2027-01-02\"}"
+        },
+        {
+          "method": "GET",
+          "path": "/bills?sort=amount",
+          "headers": {
+            "Authorization": "Bearer {key}.Leo"
+          }
+        }
+      ]
+    },
+    {
+      "name": "together-body",
+      "weave": "conformance/http/fixtures/together/weave.yaml",
+      "persons": "conformance/http/fixtures/together/persons.yaml",
+      "requests": [
+        {
+          "method": "POST",
+          "path": "/bills",
+          "headers": {
+            "Content-Type": "application/json",
+            "Authorization": "Bearer {key}.Leo"
+          },
+          "body": "{\"amount\":1}"
+        },
+        {
+          "method": "POST",
+          "path": "/bills",
+          "headers": {
+            "Content-Type": "application/json",
+            "Authorization": "Bearer {key}.Leo"
+          },
+          "body": "{\"amount\":2}"
+        },
+        {
+          "method": "POST",
+          "path": "/bills/send",
+          "headers": {
+            "Content-Type": "application/json",
+            "Authorization": "Bearer {key}.Leo"
+          },
+          "body": "{\"ids\":[\"{1}\",\"{1}\"],\"issued\":\"2027-01-02\"}",
+          "words": false
+        },
+        {
+          "method": "POST",
+          "path": "/bills/send",
+          "headers": {
+            "Content-Type": "application/json",
+            "Authorization": "Bearer {key}.Leo"
+          },
+          "body": "{\"ids\":[],\"issued\":\"2027-01-02\"}",
+          "words": false
+        },
+        {
+          "method": "POST",
+          "path": "/bills/send",
+          "headers": {
+            "Content-Type": "application/json",
+            "Authorization": "Bearer {key}.Leo"
+          },
+          "body": "{\"ids\":[\"a\",\"b\",\"c\",\"d\"],\"issued\":\"2027-01-02\"}",
+          "words": false
+        },
+        {
+          "method": "POST",
+          "path": "/bills/send",
+          "headers": {
+            "Content-Type": "application/json",
+            "Authorization": "Bearer {key}.Leo"
+          },
+          "body": "{\"issued\":\"2027-01-02\"}",
+          "words": false
+        },
+        {
+          "method": "POST",
+          "path": "/bills/send",
+          "headers": {
+            "Content-Type": "application/json",
+            "Authorization": "Bearer {key}.Leo"
+          },
+          "body": "{\"ids\":[\"{1}\"]}",
+          "words": false
+        },
+        {
+          "method": "POST",
+          "path": "/bills/send",
+          "headers": {
+            "Content-Type": "application/json",
+            "Authorization": "Bearer {key}.Leo"
+          },
+          "body": "{\"ids\":[\"{1}\"],\"issued\":\"today\"}",
+          "words": false
+        },
+        {
+          "method": "POST",
+          "path": "/bills/send",
+          "headers": {
+            "Content-Type": "application/json",
+            "Authorization": "Bearer {key}.Leo"
+          },
+          "body": "{\"ids\":[1],\"issued\":\"2027-01-02\"}",
+          "words": false
+        },
+        {
+          "method": "POST",
+          "path": "/bills/send",
+          "headers": {
+            "Content-Type": "application/json",
+            "Authorization": "Bearer {key}.Leo"
+          },
+          "body": "{\"ids\":\"{1}\",\"issued\":\"2027-01-02\"}",
+          "words": false
+        },
+        {
+          "method": "POST",
+          "path": "/bills/send",
+          "headers": {
+            "Content-Type": "application/json",
+            "Authorization": "Bearer {key}.Leo"
+          },
+          "body": "{\"ids\":[\"{1}\"],\"issued\":\"2027-01-02\",\"more\":1}",
+          "words": false
+        },
+        {
+          "method": "POST",
+          "path": "/bills/send",
+          "headers": {
+            "Authorization": "Bearer {key}.Leo"
+          }
+        },
+        {
+          "method": "POST",
+          "path": "/bills/send",
+          "headers": {
+            "Content-Type": "application/json",
+            "Authorization": "Bearer {key}.Leo"
+          },
+          "body": "[]"
+        },
+        {
+          "method": "POST",
+          "path": "/bills/send",
+          "headers": {
+            "Content-Type": "application/json",
+            "Authorization": "Bearer {key}.Leo"
+          },
+          "body": "{"
+        },
+        {
+          "method": "POST",
+          "path": "/bills/send",
+          "headers": {
+            "Content-Type": "text/plain",
+            "Authorization": "Bearer {key}.Leo"
+          },
+          "body": "x"
+        },
+        {
+          "method": "GET",
+          "path": "/bills?sort=amount",
+          "headers": {
+            "Authorization": "Bearer {key}.Leo"
+          }
+        }
+      ]
+    },
+    {
+      "name": "together-access",
+      "weave": "conformance/http/fixtures/together/weave.yaml",
+      "persons": "conformance/http/fixtures/together/persons.yaml",
+      "requests": [
+        {
+          "method": "POST",
+          "path": "/bills",
+          "headers": {
+            "Content-Type": "application/json",
+            "Authorization": "Bearer {key}.Leo"
+          },
+          "body": "{\"amount\":1}"
+        },
+        {
+          "method": "POST",
+          "path": "/bills/send",
+          "headers": {
+            "Content-Type": "application/json",
+            "Authorization": "Bearer {key}.Mia"
+          },
+          "body": "{\"ids\":[\"{1}\"],\"issued\":\"2027-01-02\"}"
+        },
+        {
+          "method": "POST",
+          "path": "/bills/send",
+          "headers": {
+            "Content-Type": "application/json"
+          },
+          "body": "{\"ids\":[\"{1}\"],\"issued\":\"2027-01-02\"}"
+        },
+        {
+          "method": "POST",
+          "path": "/bills/{1}/send",
+          "headers": {
+            "Content-Type": "application/json",
+            "Authorization": "Bearer {key}.Mia"
+          },
+          "body": "{\"issued\":\"2027-01-02\"}"
+        },
+        {
+          "method": "POST",
+          "path": "/bills/void",
+          "headers": {
+            "Content-Type": "application/json",
+            "Authorization": "Bearer {key}.Leo"
+          },
+          "body": "{\"ids\":[\"{1}\"]}"
+        },
+        {
+          "method": "GET",
+          "path": "/bills/send",
+          "headers": {
+            "Authorization": "Bearer {key}.Leo"
+          }
+        },
+        {
+          "method": "GET",
+          "path": "/bills/void",
+          "headers": {
+            "Authorization": "Bearer {key}.Leo"
+          }
+        },
+        {
+          "method": "PUT",
+          "path": "/bills/send",
+          "headers": {
+            "Content-Type": "application/json",
+            "Authorization": "Bearer {key}.Leo"
+          },
+          "body": "{}"
+        },
+        {
+          "method": "PUT",
+          "path": "/bills/void",
+          "headers": {
+            "Content-Type": "application/json",
+            "Authorization": "Bearer {key}.Leo"
+          },
+          "body": "{}"
+        },
+        {
+          "method": "POST",
+          "path": "/bills/nothing",
+          "headers": {
+            "Content-Type": "application/json",
+            "Authorization": "Bearer {key}.Leo"
+          },
+          "body": "{}"
+        },
+        {
+          "method": "POST",
+          "path": "/bills/send?dry=1",
+          "headers": {
+            "Content-Type": "application/json",
+            "Authorization": "Bearer {key}.Leo"
+          },
+          "body": "{\"ids\":[\"{1}\"],\"issued\":\"2027-01-02\"}"
+        },
+        {
+          "method": "HEAD",
+          "path": "/bills/send",
+          "headers": {
+            "Authorization": "Bearer {key}.Leo"
+          }
+        },
+        {
+          "method": "OPTIONS",
+          "path": "/bills/send",
+          "headers": {
+            "Authorization": "Bearer {key}.Leo"
+          }
+        }
+      ]
+    },
+    {
+      "name": "together-own",
+      "weave": "conformance/http/fixtures/together/weave.yaml",
+      "persons": "conformance/http/fixtures/together/persons.yaml",
+      "requests": [
+        {
+          "method": "POST",
+          "path": "/tasks",
+          "headers": {
+            "Content-Type": "application/json",
+            "Authorization": "Bearer {key}.Leo"
+          },
+          "body": "{\"size\":1,\"assignee\":\"Mia\"}"
+        },
+        {
+          "method": "POST",
+          "path": "/tasks",
+          "headers": {
+            "Content-Type": "application/json",
+            "Authorization": "Bearer {key}.Leo"
+          },
+          "body": "{\"size\":2,\"assignee\":\"Sam\"}"
+        },
+        {
+          "method": "POST",
+          "path": "/tasks",
+          "headers": {
+            "Content-Type": "application/json",
+            "Authorization": "Bearer {key}.Leo"
+          },
+          "body": "{\"size\":3,\"assignee\":\"Mia\"}"
+        },
+        {
+          "method": "POST",
+          "path": "/tasks",
+          "headers": {
+            "Content-Type": "application/json",
+            "Authorization": "Bearer {key}.Leo"
+          },
+          "body": "{\"size\":4,\"assignee\":\"Mia\"}"
+        },
+        {
+          "method": "POST",
+          "path": "/tasks/close",
+          "headers": {
+            "Content-Type": "application/json",
+            "Authorization": "Bearer {key}.Mia"
+          },
+          "body": "{\"ids\":[\"{1}\",\"{2}\"]}"
+        },
+        {
+          "method": "POST",
+          "path": "/tasks/close",
+          "headers": {
+            "Content-Type": "application/json",
+            "Authorization": "Bearer {key}.Mia"
+          },
+          "body": "{\"ids\":[\"{1}\",\"{3}\"],\"note\":\"done\"}"
+        },
+        {
+          "method": "POST",
+          "path": "/tasks/close",
+          "headers": {
+            "Content-Type": "application/json",
+            "Authorization": "Bearer {key}.Mia"
+          },
+          "body": "{\"ids\":[\"{4}\"],\"note\":\"too long\"}",
+          "words": false
+        },
+        {
+          "method": "POST",
+          "path": "/tasks/close",
+          "headers": {
+            "Content-Type": "application/json",
+            "Authorization": "Bearer {key}.Mia",
+            "If-Match": "\"old\""
+          },
+          "body": "{\"ids\":[\"{4}\",\"{1}\"]}"
+        },
+        {
+          "method": "POST",
+          "path": "/tasks/close",
+          "headers": {
+            "Content-Type": "application/json",
+            "Authorization": "Bearer {key}.Leo"
+          },
+          "body": "{\"ids\":[\"{4}\",\"{2}\"]}"
+        },
+        {
+          "method": "GET",
+          "path": "/tasks/{1}",
+          "headers": {
+            "Authorization": "Bearer {key}.Leo"
+          }
+        },
+        {
+          "method": "GET",
+          "path": "/tasks?sort=size",
+          "headers": {
+            "Authorization": "Bearer {key}.Leo"
+          }
+        }
+      ]
+    },
+    {
+      "name": "together-who",
+      "weave": "conformance/http/fixtures/together/weave.yaml",
+      "persons": "conformance/http/fixtures/together/persons.yaml",
+      "requests": [
+        {
+          "method": "GET",
+          "path": "/ui/person.json",
+          "headers": {
+            "Authorization": "Bearer {key}.Leo"
+          }
+        },
+        {
+          "method": "GET",
+          "path": "/ui/person.json",
+          "headers": {
+            "Authorization": "Bearer {key}.Mia"
+          }
+        },
+        {
+          "method": "GET",
+          "path": "/ui/app.json",
+          "headers": {
+            "Authorization": "Bearer {key}.Leo"
+          }
+        }
+      ]
     }
   ]
 }

@@ -15,7 +15,7 @@ import {
   who,
 } from "./fields.js";
 import { groupsOf, isShown } from "./layout.js";
-import { listTableOf } from "./lists.js";
+import { choiceOf, listTableOf } from "./lists.js";
 import { partsOf, takeOwn } from "./own.js";
 import { drawStart, drawText } from "./start.js";
 import { inSentenceOf, takeWords, wordOf } from "./words.js";
@@ -27,7 +27,13 @@ if (app.language) document.documentElement.lang = app.language;
 for (const page of app.pages) {
   const may = who.may?.[page.path] ?? { operations: [], actions: [] };
   page.operations = page.operations.filter((operation) => may.operations.includes(operation));
-  page.actions = page.actions.filter(({ name }) => may.actions.includes(name));
+  page.actions = page.actions
+    .filter(({ name }) => may.actions.includes(name) || may.together?.includes(name))
+    .map(({ together, ...action }) => ({
+      ...action,
+      ...(may.together?.includes(action.name) && { together }),
+      onItem: may.actions.includes(action.name),
+    }));
 }
 const shownPages = app.pages.filter((page) => ["list", "create", "read"].some((operation) => has(page, operation)));
 const inMenu = shownPages.filter((page) => page.menu !== false);
@@ -82,6 +88,8 @@ const drawList = async (page, query) => {
       { class: "button", href: `${addressOf(page)}?${new URLSearchParams({ ...asked, offset: to })}` },
       label,
     );
+  const problem = element("p", { class: "problem", role: "alert" });
+  const choice = choiceOf(page, part.items, (action, names) => startTogether(page, action, names, problem));
   const words = { from: offset + 1, to: part.end, total: part.total };
   const range =
     part.items.length > 0 &&
@@ -91,7 +99,9 @@ const drawList = async (page, query) => {
     search,
     part.items.length === 0
       ? element("p", {}, query ? wordOf("Nothing found.") : wordOf("Nothing here yet."))
-      : await listTableOf({ app, page, items: part.items, addressOf }),
+      : await listTableOf({ app, page, items: part.items, addressOf, choice }),
+    problem,
+    choice?.tools,
     page.limit &&
       (offset > 0 || part.more) &&
       element(
@@ -201,6 +211,37 @@ const ask = async (question, fields, verb, submit) => {
   dialog.showModal();
 };
 
+/** Does an action with all the chosen items, or with none of them if the application refuses one. */
+const startTogether = async (page, action, names, problem) => {
+  const act = async (values) => {
+    try {
+      await call("POST", `${page.path}/${action.name}`, { ...values, ids: [...names.keys()] });
+    } catch (error) {
+      throw error instanceof Refused ? namedIn(error, names) : error;
+    }
+    say(wordOf("{action}: done", { action: action.label }));
+  };
+  problem.textContent = "";
+  if (action.fields || action.confirm) {
+    const question = `${action.confirm ?? action.label} (${names.size})`;
+    return ask(question, action.fields ?? [], action.label, (values) => act(action.fields && values));
+  }
+  try {
+    await act();
+    return await draw();
+  } catch (error) {
+    if (!(error instanceof Refused)) throw error;
+    problem.replaceChildren(...complaint(error, draw).filter(Boolean));
+  }
+};
+
+/** The refusal of one item among several, with the name that the list shows in the place of its id. */
+const namedIn = (refused, names) => {
+  const [id, name] = [...names].find(([one]) => refused.message.startsWith(`Item ${one}: `)) ?? [];
+  if (id === undefined) return refused;
+  return new Refused(`${name}${refused.message.slice(`Item ${id}`.length)}`, refused.errors, refused.status);
+};
+
 const drawItem = async (page, id) => {
   const path = `${page.path}/${encodeURIComponent(id)}`,
     [item, tag, canKeep] = await tagged(path),
@@ -234,7 +275,7 @@ const drawItem = async (page, id) => {
       history.replaceState(null, "", addressOf(page));
     });
   // Only what the state allows is offered. The application decides all the same.
-  const actions = page.actions.filter((action) => action.from.includes(item[page.state]));
+  const actions = page.actions.filter((action) => action.onItem && action.from.includes(item[page.state]));
   const editable = has(page, "update") ? page.fields.filter((field) => !field.readOnly && canEnter(field)) : [];
   const fixed = page.fields.filter((field) => !editable.includes(field));
   // Saving replaces the whole item, so what this page cannot offer goes back as it was.

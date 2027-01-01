@@ -4,7 +4,7 @@ export type { DocumentForm, WrittenDocument } from "./document-form.ts";
 export { type Origin, withExactMember, withoutMember } from "./exact-member.ts";
 export { isOpen, mayCall } from "./gate/access.ts";
 export { type FoundOffers, type Gate, gateOf, type Offer } from "./gate/gate.ts";
-export { actOn, type CallInput, type Outcome } from "./gate/invoke.ts";
+export { actOn, actTogetherOn, type CallInput, type Outcome } from "./gate/invoke.ts";
 export { isAtOrBelow, lastOf, type Served, type ServedPlace } from "./gate/route.ts";
 export { type Hook, type HookTools, NO_HOOKS_BY_NAME } from "./hooks.ts";
 export { memoryStoreOf } from "./memory-store.ts";
@@ -28,10 +28,12 @@ export { isRuleCheck } from "./rule-checks.ts";
 export { HttpStatus } from "./status.ts";
 export type { DueQuestion, FindDue, Snapshot, Store, StoredItem, UpdateCondition } from "./store.ts";
 export { isAccepted, onlyTagsOf, type Tags, tagsOf, tagTextOf } from "./tags.ts";
+export { givenToEach } from "./together.ts";
 export { totalledStoreOf } from "./totalled-store.ts";
 export { changedPropertiesOf } from "./unchanged.ts";
 export type {
   ActRequest,
+  ActTogetherRequest,
   ConditionalRequest,
   CreateRequest,
   DeleteRequest,

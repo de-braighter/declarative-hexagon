@@ -5,6 +5,7 @@ import { documentTypesOf } from "./document-types.ts";
 import { isObject, isTrueAt, type Json, type JsonObject, memberOf, membersOf, textAt } from "./json.ts";
 import { type Operation, OperationSet, Operations, segmentOf } from "./operation.ts";
 import { SchemaType } from "./schema-type.ts";
+import type { Together } from "./together.ts";
 
 /** The protection against changes by several callers at once, as the contract declares it. */
 export interface Versioning {
@@ -32,6 +33,8 @@ export interface Entry {
   readonly documentTypes: readonly string[];
   /** The inputs of the actions by segment, such as approve. */
   readonly inputs: ReadonlyMap<string, Input>;
+  /** The actions that one call does with several items, by segment. */
+  readonly togethers: ReadonlyMap<string, Together>;
 }
 
 /** The entry with these operations beside its own. */
@@ -49,6 +52,7 @@ export interface CollectionFindings {
   readonly schemaNames: Set<string>;
   parameters: ReadonlyMap<string, JsonObject>;
   readonly inputs: Map<string, Input>;
+  readonly togethers: Map<string, Together>;
   readonly accesses: Map<string, Access>;
   readonly words: Map<string, string>;
   readonly conditional: OperationSet;
@@ -96,6 +100,7 @@ export const entryOf = (
       ? documentTypesOf(reading, readOf(reading, path))
       : [],
     inputs: found.inputs,
+    togethers: found.togethers,
   };
 };
 

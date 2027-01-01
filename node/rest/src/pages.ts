@@ -1,4 +1,10 @@
-import { type Operation, segmentOf, textOfJson } from "@de-braighter/hexagon-core";
+import {
+  isTogether,
+  type JsonObject,
+  type Operation,
+  segmentOf,
+  textOfJson,
+} from "@de-braighter/hexagon-core";
 import { type Gate, HttpStatus, lastOf } from "@de-braighter/hexagon-flow";
 import { problemAnswerOf } from "./problem-answer.ts";
 import { type Answer, ContentType, Header, type Request, RequestMethod } from "./request.ts";
@@ -78,8 +84,12 @@ const whoAsksOf = async (request: Request, asked: Asked): Promise<Answer> => {
   };
 };
 
-/** The operations and the actions that the person may call at a path, each by its segment. */
-const mayOf = (allowed: readonly Operation[]): { operations: string[]; actions: string[] } => ({
-  operations: allowed.filter((operation) => !operation.isAction).map(segmentOf),
-  actions: allowed.filter((operation) => operation.isAction).map(segmentOf),
-});
+/** The operations and the actions that the person may call at a path, each by its segment, also those with several items. */
+const mayOf = (allowed: readonly Operation[]): JsonObject => {
+  const together = allowed.filter(isTogether).map(segmentOf);
+  return {
+    operations: allowed.filter((operation) => !operation.isAction).map(segmentOf),
+    actions: allowed.filter((operation) => operation.isAction && operation.isOnItem).map(segmentOf),
+    ...(together.length === 0 ? {} : { together }),
+  };
+};

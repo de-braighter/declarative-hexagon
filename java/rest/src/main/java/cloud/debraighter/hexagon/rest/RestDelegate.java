@@ -3,12 +3,16 @@ package cloud.debraighter.hexagon.rest;
 import cloud.debraighter.hexagon.Aspect;
 import cloud.debraighter.hexagon.Call;
 import cloud.debraighter.hexagon.Hook;
+import cloud.debraighter.hexagon.Operation;
 import cloud.debraighter.hexagon.Page;
 import cloud.debraighter.hexagon.Part;
+import cloud.debraighter.hexagon.Person;
 import cloud.debraighter.hexagon.Problem;
 import cloud.debraighter.hexagon.Query;
 import cloud.debraighter.hexagon.Registry;
 import cloud.debraighter.hexagon.Resource;
+import cloud.debraighter.hexagon.Tags;
+import cloud.debraighter.hexagon.Together;
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.node.ArrayNode;
 import com.fasterxml.jackson.databind.node.JsonNodeFactory;
@@ -20,6 +24,7 @@ import com.networknt.schema.ValidationMessage;
 import java.math.BigDecimal;
 import java.util.Comparator;
 import java.util.HashMap;
+import java.util.List;
 import java.util.Map;
 import java.util.Set;
 import java.util.stream.Collectors;
@@ -33,6 +38,7 @@ public class RestDelegate extends Part {
   private final JsonSchema parameterSchema;
   private final Map<String, ObjectNode> declaredParameters = new HashMap<>();
   private final Map<String, JsonSchema> inputSchemas = new HashMap<>();
+  private final Map<String, JsonSchema> togetherSchemas = new HashMap<>();
 
   public RestDelegate(Resource resource, Part useCase) {
     super(resource, Hook.Layer.DRIVING);
@@ -45,6 +51,10 @@ public class RestDelegate extends Part {
     resource.actions().forEach((action, transition) -> {
       Resource.Input input = transition.input();
       if (input != null) inputSchemas.put(action, requestSchema(input.schema(), input.properties(), Set.of()));
+      if (transition.together() != null) {
+        Resource.Input all = transition.together().input();
+        togetherSchemas.put(action, requestSchema(all.schema(), all.properties(), Set.of()));
+      }
     });
   }
 
@@ -86,14 +96,39 @@ public class RestDelegate extends Part {
 
   @Override
   protected void act(Call<String, ObjectNode> call) {
-    JsonSchema schema = inputSchemas.get(call.operation().segment());
-    if (schema != null && call.arguments() != null) {
-      Resource.Input input = resource.actions().get(call.operation().segment()).input();
-      Numbers.check(call.arguments(), input.properties(), input.schema(), true);
-      check(schema, call.arguments(), true);
-    }
+    if (call.arguments() != null) checkInput(call.operation().segment(), call.arguments());
     checkCondition(call);
     useCase.handle(call);
+  }
+
+  private void checkInput(String action, ObjectNode given) {
+    Resource.Input input = resource.actions().get(action).input();
+    if (input != null) check(input, inputSchemas.get(action), given);
+  }
+
+  private static void check(Resource.Input input, JsonSchema schema, ObjectNode given) {
+    Numbers.check(given, input.properties(), input.schema(), true);
+    check(schema, given, true);
+  }
+
+  /**
+   * The calls that do an action with several items, one for each in the order of the body, once the contract accepts
+   * it. Each write builds on the item as the action has read it, so the caller need not know its version.
+   */
+  List<Call<String, ObjectNode>> calls(Together together, ObjectNode body, Person person) {
+    String action = together.operation().segment();
+    check(together.input(), togetherSchemas.get(action), body);
+    Resource.Input input = resource.actions().get(action).input();
+    ObjectNode given = body.deepCopy();
+    given.remove(Together.IDS);
+    boolean gives = input != null && (input.required() || !given.isEmpty());
+    if (gives) checkInput(action, given);
+    Tags any = resource.versioning().expected() ? new Tags(List.of(), true) : null;
+    return Together.ids(body).stream().map(id -> {
+      Call<String, ObjectNode> call = Call.of(Operation.action(action), id).expected(any).person(person);
+      if (gives) call.arguments(given.deepCopy());
+      return call;
+    }).toList();
   }
 
   /** Without the header, the caller could overwrite a change without having seen it. */

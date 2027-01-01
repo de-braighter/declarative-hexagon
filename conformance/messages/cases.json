@@ -756,6 +756,68 @@
           }
         }
       ]
+    },
+    {
+      "name": "an action with several items sends a message for each once all are stored, and none if one of them refuses",
+      "weave": "conformance/messages/fixtures/together/weave.yaml",
+      "steps": [
+        {
+          "request": {
+            "method": "POST",
+            "path": "/bills",
+            "body": "{\"date\":\"2026-03-04\"}"
+          }
+        },
+        {
+          "request": {
+            "method": "POST",
+            "path": "/bills",
+            "body": "{\"date\":\"2026-05-06\"}"
+          }
+        },
+        {
+          "publish": "bill.ordered",
+          "payload": {
+            "id": "b1",
+            "entry": 1,
+            "status": "draft"
+          }
+        },
+        {
+          "request": {
+            "method": "POST",
+            "path": "/bills/send",
+            "body": "{\"ids\":[\"{0}\",\"b1\"]}"
+          }
+        },
+        {
+          "request": {
+            "method": "POST",
+            "path": "/bills/send",
+            "body": "{\"ids\":[\"{0}\",\"nobody\"]}"
+          }
+        },
+        {
+          "request": {
+            "method": "GET",
+            "path": "/bills/{0}"
+          }
+        },
+        {
+          "request": {
+            "method": "POST",
+            "path": "/bills/send",
+            "body": "{\"ids\":[\"{1}\",\"{0}\"]}"
+          }
+        },
+        {
+          "request": {
+            "method": "POST",
+            "path": "/bills/send",
+            "body": "{\"ids\":[\"{1}\",\"{0}\"]}"
+          }
+        }
+      ]
     }
   ]
 }

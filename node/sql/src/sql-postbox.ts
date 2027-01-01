@@ -5,7 +5,7 @@ import { MessageTable } from "./message-tables.ts";
 import type { Row } from "./values.ts";
 
 /** The lock of whoever sends the messages of a schema, as the Java build takes it: one instance at a time keeps their order. */
-const SENDING = "1751480425, hashtext(current_schema())";
+const SENDING = "1751480427, hashtext(current_schema())";
 
 /** How long a note is kept, in days. A broker does not deliver a message again after so long. */
 const NOTE_DAYS = 30;

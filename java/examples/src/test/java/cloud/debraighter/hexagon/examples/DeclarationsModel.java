@@ -103,11 +103,14 @@ final class DeclarationsModel {
 
   private static ObjectNode access(Map<Operation<?, ?>, Access> access) {
     ObjectNode node = JSON.objectNode();
-    byName(access).forEach((name, one) -> {
-      ObjectNode entry = node.putObject(name).put("open", one.open());
-      ArrayNode alternatives = entry.putArray("alternatives");
-      one.alternatives().forEach(roles -> alternatives.add(texts(new TreeSet<>(roles))));
-    });
+    byName(access).forEach((name, one) -> node.set(name, access(one)));
+    return node;
+  }
+
+  private static ObjectNode access(Access access) {
+    ObjectNode node = JSON.objectNode().put("open", access.open());
+    ArrayNode alternatives = node.putArray("alternatives");
+    access.alternatives().forEach(roles -> alternatives.add(texts(new TreeSet<>(roles))));
     return node;
   }
 
@@ -125,6 +128,11 @@ final class DeclarationsModel {
       entry.put("to", transition.to());
       entry.set("set", JSON.objectNode().setAll(texts(transition.set())));
       if (transition.due() != null) entry.put("due", transition.due().description());
+      if (transition.together() != null) {
+        ObjectNode together = entry.putObject("together");
+        together.set("access", access(transition.together().access()));
+        together.put("most", transition.together().most());
+      }
       if (transition.input() == null) {
         entry.putNull("input");
       } else {

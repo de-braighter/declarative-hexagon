@@ -16,7 +16,7 @@ import java.util.function.Function;
 /** The messages of a part in the tables beside its items. */
 public final class SqlPostbox implements Postbox {
   /** The lock of whoever sends the messages of a schema: one instance at a time keeps their order. */
-  private static final String SENDING = "1751480425, hashtext(current_schema())";
+  private static final String SENDING = "1751480427, hashtext(current_schema())";
   /** A broker does not deliver a message again after so long. */
   private static final int NOTE_DAYS = 30;
   /** The first message that is due, and before which no other one of its channel waits. */

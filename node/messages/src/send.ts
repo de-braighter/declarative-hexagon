@@ -1,3 +1,4 @@
+import { AsyncLocalStorage } from "node:async_hooks";
 import type { JsonObject, Operation, Resource } from "@de-braighter/hexagon-core";
 import type { OutEvents } from "@de-braighter/hexagon-flow";
 import type { Message, Messaging } from "./broker.ts";
@@ -13,6 +14,7 @@ import { channelAt } from "./receive.ts";
  */
 export const outEventsOf = (resource: Resource, messaging: Messaging): OutEvents => {
   const formOf = formByOperationOf(resource, messaging);
+  const waiting = new AsyncLocalStorage<Send[]>();
   return {
     check: (operation, item) => {
       const form = formOf(operation);
@@ -20,7 +22,15 @@ export const outEventsOf = (resource: Resource, messaging: Messaging): OutEvents
     },
     announce: (operation, change) => {
       const form = formOf(operation);
-      return form === undefined ? change() : sendAfter(change, form, messaging);
+      return form === undefined ? change() : sendAfter(change, form, messaging, waiting.getStore());
+    },
+    together: async (work) => {
+      const sends: Send[] = [];
+      const answer = await waiting.run(sends, work);
+      for (const send of sends) {
+        await send();
+      }
+      return answer;
     },
   };
 };
@@ -70,17 +80,28 @@ const messageOf = (form: MessageForm, item: JsonObject): Message => {
 
 const FIRST_ATTEMPT = 1;
 
-/** Sends the message of a change, kept with the change where there is a post, and answers the changed item. */
+/** Hands a message to the broker. */
+type Send = () => Promise<void>;
+
+/**
+ * Sends the message of a change, kept with the change where there is a post, and answers the changed item.
+ * @param waiting where the message waits for the other changes that are stored with this one, if there are any
+ */
 const sendAfter = async (
   change: () => Promise<JsonObject>,
   form: MessageForm,
   { broker, post, witness }: Messaging,
+  waiting: Send[] | undefined,
 ): Promise<JsonObject> => {
   if (post === undefined) {
     const item = await change();
     const sent = messageOf(form, item);
-    witness?.sent(sent);
-    await broker.publish({ ...sent, attempt: FIRST_ATTEMPT });
+    const send: Send = async () => {
+      witness?.sent(sent);
+      await broker.publish({ ...sent, attempt: FIRST_ATTEMPT });
+    };
+    // Of several changes that are stored together none is told before the last one is there.
+    await (waiting === undefined ? send() : waiting.push(send));
     return item;
   }
   const { postbox } = post;

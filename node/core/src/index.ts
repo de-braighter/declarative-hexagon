@@ -64,7 +64,15 @@ export { memoryFilesOf } from "./memory-files.ts";
 export type { MessageShape } from "./message-shape.ts";
 export { modelOf } from "./model.ts";
 export { highestNumberOf, isNumbered, numberYearOf, shownNumberOf } from "./numbers.ts";
-export { type Operation, OperationSet, Operations, operationNamed, segmentOf } from "./operation.ts";
+export {
+  actionNamed,
+  isTogether,
+  type Operation,
+  OperationSet,
+  Operations,
+  operationNamed,
+  segmentOf,
+} from "./operation.ts";
 export { type Paths, plainPaths } from "./paths.ts";
 export { Comparison, Measure, type Question, type QuestionCondition } from "./question.ts";
 export { Raised } from "./raised.ts";
@@ -73,7 +81,6 @@ export {
   type Action,
   asksOthers,
   type ConsecutiveNumber,
-  closedOperationsOf,
   DefaultPart,
   lastSegmentOf,
   managedOutputsOf,
@@ -88,6 +95,7 @@ export {
   type Total,
   tracksRevision,
 } from "./resource.ts";
+export { accessOfCall, callsOfResource, closedOperationsOf, togethersOf } from "./resource-calls.ts";
 export {
   type Bound,
   type CompileRules,
@@ -100,6 +108,7 @@ export {
 export { SchemaType, typeOf } from "./schema-type.ts";
 export { SearchParameter, searchableOf, sortPropertyOf } from "./search-parameters.ts";
 export type { Due, Special, Transition } from "./special.ts";
+export { IDS, type Together } from "./together.ts";
 export { storedResourceOf, totalledPathsOf } from "./totals.ts";
 export { Refused, type WeaveFile } from "./weave-file.ts";
 export {

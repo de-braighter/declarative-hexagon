@@ -15,10 +15,13 @@ export interface OutEvents {
    * keeps its events beside the items can store both or neither.
    */
   announce(operation: Operation, change: () => Promise<JsonObject>): Promise<JsonObject>;
+  /** Runs a work of several changes, and lets nothing of it out before all of it is stored. */
+  together<Answer>(work: () => Promise<Answer>): Promise<Answer>;
 }
 
 /** The events of a resource that announces nothing. */
 export const NO_OUT_EVENTS: OutEvents = {
   check: () => undefined,
   announce: (_operation, change) => change(),
+  together: (work) => work(),
 };

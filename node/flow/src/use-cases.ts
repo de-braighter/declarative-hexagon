@@ -5,6 +5,7 @@ import { hookedStoreOf } from "./hooked-store.ts";
 import { hooksOf, NO_HOOKS_BY_NAME } from "./hooks.ts";
 import { NO_OUT_EVENTS, type OutEvents } from "./out-events.ts";
 import type { Store } from "./store.ts";
+import { actionsTogetherOf } from "./together.ts";
 import type { UseCases } from "./use-case-port.ts";
 
 /**
@@ -23,7 +24,9 @@ export const useCasesOf = (
   const hooks = hooksOf(resource, hooksByName, driven.ask);
   const store = hookedStoreOf(resource, driven, hooks);
   const crud = crudOf(resource, store, hooks, outEvents);
-  return resource.actions.size === 0
-    ? crud
-    : { ...crud, act: actionUseCaseOf({ resource, driven: store, outEvents, isOwnStore }, hooks) };
+  if (resource.actions.size === 0) {
+    return crud;
+  }
+  const act = actionUseCaseOf({ resource, driven: store, outEvents, isOwnStore }, hooks);
+  return { ...crud, act, actTogether: actionsTogetherOf({ resource, driven, outEvents, act }) };
 };

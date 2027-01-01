@@ -4,6 +4,7 @@ import {
   type Resource,
   relatedPathsOf,
   storedResourceOf,
+  togethersOf,
   totalledPathsOf,
 } from "@de-braighter/hexagon-core";
 import type { Store } from "@de-braighter/hexagon-flow";
@@ -65,27 +66,33 @@ export const ownStoreProblemsOf = (application: ReadApplication, code: Code): re
     if (resource === undefined) {
       return [`stores: there is no resource ${path}, known are [${known}]`];
     }
-    if (resource.numbers.size > 0) {
-      return [`${path}: a resource with a store of the program cannot have consecutive numbers`];
-    }
-    if (resource.own !== undefined) {
-      return [`${path}: a resource with a store of the program cannot know whose its items are`];
-    }
-    if ([...resource.actions.values()].some(({ due }) => due !== undefined)) {
-      return [
-        `${path}: a resource with a store of the program cannot have actions that are due by themselves`,
-      ];
-    }
-    if (relatedPathsOf(resources).has(path)) {
-      return [`${path}: a resource with a store of the program cannot refer to others, nor they to it`];
-    }
-    if (totalledPathsOf(resources).has(path)) {
-      return [
-        `${path}: a resource with a store of the program cannot have totals or groups, nor can they ask it`,
-      ];
-    }
-    return resource.send.size + resource.receive.size > 0
-      ? [`${path}: a resource with a store of the program cannot send or receive messages`]
-      : [];
+    const problem =
+      ownProblemOf(resource) ?? relatedProblemOf(resources, path) ?? messagesProblemOf(resource);
+    return problem === undefined ? [] : [`${path}: a resource with a store of the program cannot ${problem}`];
   });
 };
+
+/** What only the store of the start can do for a resource. */
+const ownProblemOf = (resource: Resource): string | undefined => {
+  if (resource.numbers.size > 0) {
+    return "have consecutive numbers";
+  }
+  if (resource.own !== undefined) {
+    return "know whose its items are";
+  }
+  if ([...resource.actions.values()].some(({ due }) => due !== undefined)) {
+    return "have actions that are due by themselves";
+  }
+  return togethersOf(resource).length > 0 ? "do an action with several items" : undefined;
+};
+
+/** What only stores that share a database can do. */
+const relatedProblemOf = (resources: ReadonlyMap<string, Resource>, path: string): string | undefined => {
+  if (relatedPathsOf(resources).has(path)) {
+    return "refer to others, nor they to it";
+  }
+  return totalledPathsOf(resources).has(path) ? "have totals or groups, nor can they ask it" : undefined;
+};
+
+const messagesProblemOf = ({ send, receive }: Resource): string | undefined =>
+  send.size + receive.size > 0 ? "send or receive messages" : undefined;

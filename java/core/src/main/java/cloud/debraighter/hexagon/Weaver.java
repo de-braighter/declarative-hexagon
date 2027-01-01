@@ -18,6 +18,7 @@ import java.util.TreeSet;
 import java.util.function.BiConsumer;
 import java.util.function.BiFunction;
 import java.util.function.Function;
+import java.util.function.Supplier;
 
 /**
  * Weaves the declarations and the registered code into running parts. Every mistake in the files is
@@ -30,11 +31,12 @@ public final class Weaver {
    * @param adapter the driving adapter, or null if the resource lives on messages only
    * @param useCases for a driving adapter of your own
    * @param documents the forms beside JSON in which the outside may ask for one item
+   * @param store what keeps the changes of several items together, or null where the contract does not ask for it
    */
-  public record Woven(Resource resource, Part adapter, Part useCases, List<DocumentForm> documents) {
+  public record Woven(Resource resource, Part adapter, Part useCases, List<DocumentForm> documents, Together.Store store) {
     /** A resource that answers its items as JSON alone. */
     public Woven(Resource resource, Part adapter, Part useCases) {
-      this(resource, adapter, useCases, List.of());
+      this(resource, adapter, useCases, List.of(), null);
     }
   }
 
@@ -752,7 +754,7 @@ public final class Weaver {
   /** An application that asks for a person must not start without anybody who knows one. */
   private void checkPersons(SignIn signIn) {
     for (Resource resource : declarations.resources().values()) {
-      List<Operation<?, ?>> closed = resource.operations().stream().filter(o -> !resource.access(o).open()).toList();
+      List<Operation<?, ?>> closed = resource.closed();
       if (signIn == null && !closed.isEmpty()) {
         problems.add(resource.path() + ": the contract asks for a person, but the application has no sign-in, see " + closed);
       }
@@ -881,16 +883,32 @@ public final class Weaver {
           : checked.useCase() != null ? new UseCases(resource, checked.useCase().apply(resource, store), actions)
           : actions;
       if (!resource.send().isEmpty()) useCases = registry.messaging.around(resource.on(inside), useCases);
+      boolean together = !resource.togethers().isEmpty();
+      if (together && !(store instanceof Together.Store)) {
+        throw new IllegalArgumentException("the store cannot keep the changes of several items together");
+      }
       if (!resource.receive().isEmpty()) {
         registry.messaging.receive(resource.on(inside), channels(), useCases);
       }
       dueRounds.add(resource, store, useCases);
       return new Woven(resource, checked.driving() == null ? null : checked.driving().apply(resource, useCases), useCases,
-          registry.documents == null ? List.of() : registry.documents.forms(resource.path()));
+          registry.documents == null ? List.of() : registry.documents.forms(resource.path()),
+          together ? announcing((Together.Store) store) : null);
     } catch (IllegalArgumentException e) {
       problems.add(resource.path() + ": " + e.getMessage());
       return null;
     }
+  }
+
+  /** The store with messages that go out only once all changes are there. */
+  private Together.Store announcing(Together.Store store) {
+    if (registry.messaging == null) return store;
+    return new Together.Store() {
+      @Override
+      public <T> T together(Supplier<T> work) {
+        return registry.messaging.together(() -> store.together(work));
+      }
+    };
   }
 
   private Map<Hook.Point, Hook<?, ?>> hooks(Resource resource) {
