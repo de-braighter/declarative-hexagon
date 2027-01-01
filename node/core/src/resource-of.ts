@@ -6,6 +6,7 @@ import { checkInput } from "./input-checks.ts";
 import { memberOf } from "./json.ts";
 import { checkNames } from "./name-checks.ts";
 import { numbersOf } from "./numbers.ts";
+import { ownOf } from "./own.ts";
 import {
   type Action,
   DefaultPart,
@@ -48,12 +49,10 @@ export const resourceOf = (reading: ResourceReading, rules: Rules): Resource => 
   const ruleBindings = ruleBindingsOf({ ...reading, entry: stored }, rules, actions);
   const totals = totalsOf(reading, stored, rules, actions);
   const numbers = numbersOf({ ...reading, stored, ruleBindings });
-  const isRevised =
-    entry.versioning.answered ||
-    [...ruleBindings.values()].some((binding) => binding.usesStored || binding.outputs.size > 0);
+  const own = ownOf({ ...reading, stored, ruleBindings });
   const table = special.table ?? snakeCaseOf(lastSegmentOf(path));
   const columns = columnsOf(stored, special);
-  checkColumns(reading, table, columns, isRevised);
+  checkColumns(reading, table, columns, isRevised(entry, ruleBindings));
   return {
     path,
     name: entry.name,
@@ -73,6 +72,7 @@ export const resourceOf = (reading: ResourceReading, rules: Rules): Resource => 
     references: special.references,
     totals,
     numbers,
+    ...own,
     ...groupsOf(reading, rules, actions),
     ...(special.state === undefined ? {} : { state: special.state }),
     actions,
@@ -83,6 +83,10 @@ export const resourceOf = (reading: ResourceReading, rules: Rules): Resource => 
     ruleBindings,
   };
 };
+
+const isRevised = (entry: Entry, ruleBindings: ReadonlyMap<string, RuleBinding>): boolean =>
+  entry.versioning.answered ||
+  [...ruleBindings.values()].some((binding) => binding.usesStored || binding.outputs.size > 0);
 
 const columnsOf = (stored: Entry, special: Special): ReadonlyMap<string, string> =>
   new Map(

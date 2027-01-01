@@ -1,0 +1,8 @@
+openapi: openapi.yaml
+rules: rules.yaml
+resources:
+  /hours:
+    own: { by: hours }
+    state: status
+    actions: { close: { from: open, to: closed } }
+    totals: { hours: { count: /hours } }

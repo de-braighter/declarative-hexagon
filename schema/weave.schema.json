@@ -283,6 +283,29 @@
             }
           }
         },
+        "own": {
+          "description": "sql only: each person sees and changes only the own items. The item of somebody else answers as one that is not there.",
+          "type": "object",
+          "required": ["by"],
+          "additionalProperties": false,
+          "properties": {
+            "by": {
+              "description": "The property with the id of the person. If it is read-only, an item belongs to whoever has made it. Otherwise a person who sees all items says whose it is.",
+              "type": "string"
+            },
+            "name": {
+              "description": "A read-only property that gets the name of whoever has made the item, for people to read. The other property has to be read-only then too.",
+              "type": "string"
+            },
+            "all": {
+              "description": "The roles that see and change the items of everybody. One of them is enough.",
+              "oneOf": [
+                { "type": "string" },
+                { "type": "array", "items": { "type": "string" }, "minItems": 1 }
+              ]
+            }
+          }
+        },
         "groups": {
           "description": "sql only: the items of this resource are groups of the items of another one, such as the sales of each month. Each read makes them anew, and nobody writes them.",
           "type": "object",

@@ -267,7 +267,7 @@ paths:
     get: { security: [], … }                                  # everybody
 ```
 
-The application checks it before it looks at the body or the item, and answers 401 or 403. Every hook can ask the call who acts: `call.person()`. A contract that asks for persons does not start without a sign-in, and `security` at a place where OpenAPI ignores it is reported.
+The application checks it before it looks at the body or the item, and answers 401 or 403. A weave file can also say [whose an item is](docs/store.md#items-of-ones-own), so that everybody sees only the own hours and a lead those of all. Every hook can ask the call who acts: `call.person()`. A contract that asks for persons does not start without a sign-in, and `security` at a place where OpenAPI ignores it is reported.
 
 To try it, invent some persons:
 
@@ -459,7 +459,7 @@ Before version 1, a release may change what applications rely on. Mistakes in th
 
 - **Data:** An item holds texts, numbers, truth values, lists and objects. Nobody can [search or sort](docs/store.md#lists-and-objects-in-an-item) by a list or an object. The data lives in memory unless the environment [names a database](docs/store.md): H2 or PostgreSQL in Java, PostgreSQL in Node.js.
 - **Changes at the same time:** Protection is there where the contract declares `ETag` and `If-Match`, and always between a rule or an action and its write. Otherwise the last change wins.
-- **Persons:** A role decides about an operation, never about a single item: "only my own" is a rule of the application. Without a sign-in, whoever reaches the application may do everything that its contract leaves open.
+- **Persons:** A role decides about an operation, never about a single item, unless the weave file says [whose an item is](docs/store.md#items-of-ones-own). Without a sign-in, whoever reaches the application may do everything that its contract leaves open.
 - **Requests:** The body ends at 1 MiB unless [`MAX_REQUEST_BYTES`](docs/running.md#what-the-environment-sets) says otherwise.
 - **Messages:** They stay in the process unless a packed application gets a [broker](docs/running.md#messages-between-applications), which is NATS. Without a lasting store, a message that cannot be handled is recorded and lost.
 - **Node.js:** It runs handwritten hooks at the use case and the store, not at the driving adapter, and no `driven.query`. A rule that keeps its decisions in an archive runs in Java only.

@@ -90,6 +90,7 @@ public record Declarations(Map<String, Resource> resources, Map<String, Channels
       Map<String, JsonNode> totals,
       Map<String, ConsecutiveNumber> numbers,
       Groups.Specification groups,
+      Own own,
       String state,
       Map<String, Resource.Transition> actions,
       Map<String, String> receive,
@@ -112,7 +113,7 @@ public record Declarations(Map<String, Resource> resources, Map<String, Channels
     }
   }
 
-  private static final Special NOTHING = new Special(null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null);
+  private static final Special NOTHING = new Special(null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null);
   private static final List<String> CHANGES = List.of("create", "update", "delete");
   private static final ObjectMapper YAML =
       YAMLMapper.builder().enable(DeserializationFeature.ACCEPT_SINGLE_VALUE_AS_ARRAY)
@@ -384,6 +385,16 @@ public record Declarations(Map<String, Resource> resources, Map<String, Channels
       }
     }
 
+    Own own = special.own();
+    if (own != null) {
+      try {
+        own.check(http, entry, kept, delegates, special, ruleBindings);
+      } catch (IllegalArgumentException error) {
+        problems.add(path + ": own: " + error.getMessage());
+        own = null;
+      }
+    }
+
     Map<String, String> columns = new LinkedHashMap<>();
     kept.properties().keySet().forEach(property ->
         columns.put(property, special.columns().getOrDefault(property, snakeCase(property))));
@@ -400,7 +411,7 @@ public record Declarations(Map<String, Resource> resources, Map<String, Channels
     return new Resource(
         path, entry.name(), http, entry.operations(), entry.schema(), entry.properties(), entry.parameters(),
         entry.countsTotal(), entry.versioning(), entry.access(), entry.words(), entry.documentTypes(), delegates, table, columns,
-        special.references(), List.of(), Map.of(), totals, Map.of(), numbers, groups, special.state(), actions, special.receive(),
+        special.references(), List.of(), Map.of(), totals, Map.of(), numbers, groups, own, special.state(), actions, special.receive(),
         send(path, entry, special), special.hooks(), ruleBindings, Map.of(), null);
   }
 

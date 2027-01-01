@@ -18,6 +18,7 @@ import type { HookedStore } from "./hooked-store.ts";
 import type { Hooks } from "./hooks.ts";
 import { numberedForCheckOf } from "./numbering.ts";
 import type { OutEvents } from "./out-events.ts";
+import { keptByOwnerOf, ownedByMakerOf, ownerOf } from "./owned.ts";
 import { notFoundProblemOf } from "./problem.ts";
 import { pinRevision, storedOf } from "./stored.ts";
 import type { UseCases } from "./use-case-port.ts";
@@ -50,6 +51,7 @@ export const crudOf = (
     create: ({ item, ...request }) => {
       const call: ItemCall = callOfRequest(Operations.create, item, request);
       return outEvents.announce(call.operation, () => {
+        call.input = ownedByMakerOf(resource, call.input, call.person);
         identifyNew(resource, call);
         return runWithHooks(call, () => createItem(resource, driven, outEvents, call));
       });
@@ -64,6 +66,7 @@ export const crudOf = (
       return outEvents.announce(call.operation, async () => {
         await pinRevision(driven, call, textAt(call.input, "id"));
         await attachStored(resource, driven, call);
+        call.input = keptByOwnerOf(resource, call.input, call.person);
         return runWithHooks(call, () => updateItem(resource, driven, outEvents, call));
       });
     },
@@ -161,16 +164,21 @@ const withFirstState = (resource: Resource, item: JsonObject): JsonObject => {
 
 /**
  * What is read-only, such as the state, is not replaced by an update: it keeps its value. The store writes only
- * if those values are still stored, so that an action in between is not undone.
+ * if those values are still stored, so that an action in between is not undone. So it is with the owner, where only
+ * the owner may write.
  */
 const keepReadOnly = (resource: Resource, call: ItemCall, stored: JsonObject): void => {
   const kept: (readonly [string, Json])[] = [];
+  const owner = ownerOf(resource, call.person);
   let item = call.input;
   for (const [name, schema] of resource.properties) {
+    const value = memberOf(stored, name);
     if (memberOf(schema, "readOnly") !== true) {
+      if (name === owner?.property) {
+        kept.push([name, value ?? null]);
+      }
       continue;
     }
-    const value = memberOf(stored, name);
     if (value !== undefined) {
       item = withExactMember(item, name, value, { holder: stored, key: name });
     }

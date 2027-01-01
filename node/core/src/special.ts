@@ -34,6 +34,16 @@ export interface NumberSpecification {
   readonly states: readonly string[];
 }
 
+/** Whose an item is, and who sees those of everybody. */
+export interface OwnSpecification {
+  /** The property that holds the id of the person. */
+  readonly by: string;
+  /** The property that holds the name of the person, for others to read. */
+  readonly name?: string;
+  /** The roles of which one is enough to see and change the items of everybody. */
+  readonly all: readonly string[];
+}
+
 /** What is different about one resource. Everything is optional. */
 export interface Special extends Delegates {
   readonly table?: string;
@@ -45,6 +55,7 @@ export interface Special extends Delegates {
   readonly numbers: ReadonlyMap<string, NumberSpecification>;
   /** Whose items the resource puts into groups, if it does. */
   readonly groups?: GroupSpecification;
+  readonly own?: OwnSpecification;
   readonly state?: string;
   readonly actions: ReadonlyMap<string, Transition>;
   readonly receive: ReadonlyMap<string, string>;
@@ -88,6 +99,7 @@ export const specialOf = (value: Json): Special => ({
   totals: new Map(membersOf(memberOf(value, "totals"))),
   numbers: new Map(membersOf(memberOf(value, "numbers")).map(([name, number]) => [name, numberOf(number)])),
   ...groupsIn(memberOf(value, "groups")),
+  ...ownIn(memberOf(value, "own")),
   actions: new Map(
     membersOf(memberOf(value, "actions")).map(([name, action]) => [name, transitionOf(action)]),
   ),
@@ -102,6 +114,17 @@ export const specialOf = (value: Json): Special => ({
 
 const groupsIn = (value: Json | undefined): Pick<Special, "groups"> =>
   value === undefined ? {} : { groups: groupSpecificationOf(value) };
+
+const ownIn = (value: Json | undefined): Pick<Special, "own"> =>
+  value === undefined
+    ? {}
+    : {
+        own: {
+          by: textAt(value, "by"),
+          ...optionalText(value, "name"),
+          all: listOfTexts(memberOf(value, "all")),
+        },
+      };
 
 const numberOf = (value: Json): NumberSpecification => ({
   start: Number(memberOf(value, "start") ?? 1),

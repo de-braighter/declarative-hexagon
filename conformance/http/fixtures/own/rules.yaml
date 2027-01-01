@@ -1,0 +1,1 @@
+grows: { inputs: { before: integer, after: integer }, returns: boolean, result: after >= before }

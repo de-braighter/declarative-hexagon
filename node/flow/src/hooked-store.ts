@@ -3,13 +3,14 @@ import { checkApproval } from "./approval.ts";
 import type { Ask } from "./asked.ts";
 import type { Call, IdCall, ItemCall, ListCall } from "./call.ts";
 import type { Hooks } from "./hooks.ts";
+import { isSeenBy, ownerOf } from "./owned.ts";
 import type { Person } from "./person.ts";
 import type { Snapshot, Store } from "./store.ts";
 
 /**
  * The store as the use cases of one resource call it, with their own calls. It runs the hooks of the driven layer
  * around each operation, also around the reads before a write, and lets only what the rules have approved through to
- * the port. A call ends here: the store gets the values that it needs, and its answer goes back into the call.
+ * the port, and no item of somebody else to a person who sees only the own ones. A call ends here: the store gets the values that it needs, and its answer goes back into the call.
  */
 export interface HookedStore {
   list(call: ListCall): Promise<void>;
@@ -34,26 +35,31 @@ export const hookedStoreOf = (resource: Resource, store: Store, hooks: Hooks): H
     };
   return {
     list: withHooks(async (call: ListCall) => {
-      call.output = await store.list(call.input, call.person);
+      const owner = ownerOf(resource, call.person);
+      const query = owner === undefined ? call.input : { ...call.input, owner };
+      call.output = await store.list(query, call.person);
     }),
     create: withHooks(async (call: ItemCall) => {
       checkApproval(resource, call);
       call.output = await store.create(call.input, call.person, call.asked);
     }),
-    read: withHooks((call: IdCall) => readInto(call, store)),
+    read: withHooks((call: IdCall) => readInto(resource, call, store)),
     update: withHooks((call: ItemCall) => {
       checkApproval(resource, call);
       return updateFrom(call, store);
     }),
     delete: withHooks((call: IdCall) => store.delete(call.input, call.expected, call.person)),
-    snapshotOf: (id, person) => store.snapshotOf(id, person),
+    snapshotOf: async (id, person) => {
+      const found = await store.snapshotOf(id, person);
+      return found !== undefined && isSeenBy(resource, found.item, person) ? found : undefined;
+    },
     ...(store.ask === undefined ? {} : { ask: store.ask }),
   };
 };
 
-const readInto = async (call: IdCall, store: Store): Promise<void> => {
+const readInto = async (resource: Resource, call: IdCall, store: Store): Promise<void> => {
   const found = await store.read(call.input, call.person);
-  if (found === undefined) {
+  if (found === undefined || !isSeenBy(resource, found.item, call.person)) {
     return;
   }
   call.output = found.item;

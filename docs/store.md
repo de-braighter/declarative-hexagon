@@ -121,10 +121,40 @@ The contract describes `/sales` like any resource, with a `GET` of the list and,
 - **Id:** It is made of the values in the order of `by`, with `|` between them. In a value, `~` stands as `~0` and `|` as `~1`, and a missing value as `~` alone. A caller can read a group by it, but it changes when the value does.
 - **Keys:** A group can have texts, whole numbers and truth values in common. A property that the contract of the group requires must be required in the other resource too.
 - **Limits of a group:** It offers no write and no `ETag`, it has no columns, and no item, rule, total or group can name it. What the contract shows comes from `by` or `totals`, except the `id`.
-- **Access:** The roles of the group count, not those of the items. A person who may read `/sales` sees the sums of bills that this person may not read.
+- **Access:** The roles of the group count, not those of the items, and neither does an [`own`](#items-of-ones-own) of the items. A person who may read `/sales` sees the sums of bills that this person may not read.
 - **Size:** Each read goes through all items that count. Give the columns of the conditions an index once there are very many.
 
 Both resources stand in the same file and use the driven adapter `sql`. Otherwise the application does not start. The readable Spring code refuses `groups`; the slim application knows them.
+
+## Items of one's own
+
+A role decides about an operation, and so about all items of a resource. Often that is too much: everybody writes hours, but only a lead sees those of the others. A resource says whose an item is:
+
+```yaml
+resources:
+  /hours:
+    own: { by: workerId, name: worker, all: LEAD }   # an item belongs to whoever made it
+  /tasks:
+    own: { by: assignee, all: LEAD }                 # an item belongs to whoever it is assigned to
+```
+
+| Word | Meaning |
+| :--- | :--- |
+| `by` | The property, a `string`, that holds the id of the person an item belongs to |
+| `name` | A property that gets the name of this person, for people to read. Then both stand in the contract as `readOnly` |
+| `all` | The role, or the list of roles, that sees and changes the items of everybody. Without it nobody does |
+
+The contract decides between the two kinds. Where `by` is `readOnly`, the application writes it: an item belongs to whoever made it. Otherwise the caller writes it: an item is assigned.
+
+- **Items of others:** To a person without a role of `all` they do not exist. A list leaves them out and counts without them, and a read, a change, a deletion or an action answers 404, as for an item that nobody has.
+- **Assigning:** Without a role of `all` a person can write only items of one's own. An item without a value gets the id of the person who writes it, and the id of somebody else is refused with 422. So `by` is best not `required` in the contract. With a role of `all`, an item that names nobody stays unassigned.
+- **Keeping:** A `readOnly` owner stays when somebody else changes the item. An action can hand the item over, with `set: { workerId: to }`.
+- **No owner:** An item that names nobody, such as one that is older than `own`, is seen only by the roles of `all`. Nobody else can take it.
+- **The id:** It is the one that the [sign-in](sign-in.md) gives, at a provider of OpenID Connect the claim `sub`. An invented person has the name as the id. Under Spring Boot it is the name that the servlet request tells.
+- **Without a person:** Messages and [actions that are due](#actions-that-are-due-by-themselves) reach all items, since nobody calls. An item that a message makes belongs to nobody, unless the message brings the value of a writable `by`.
+- **What counts all items:** [Totals](#totals-of-an-item), [groups](#groups-of-items), [references](#references-between-resources) and [rules that ask other items](rules.md#a-rule-that-asks-other-items) go through the items of everybody. A group can have an `own` too, by a property of its `by`, so that everybody reads only the sum of one's own hours.
+
+Every operation of the resource needs a sign-in in the contract, and the resource uses the use case `crud` and the driven adapter `sql`. Otherwise the application does not start. Readable Spring code does not check who may do what, so it takes no `own` either; the slim application does.
 
 ## Consecutive numbers
 

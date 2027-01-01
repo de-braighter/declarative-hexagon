@@ -86,5 +86,5 @@ The server listens on its own machine and speaks http. A proxy on the same machi
 - Sessions live in the memory of the process. A restart ends them, and two instances do not share them.
 - A role that is taken away at the provider counts until the session ends.
 - The access token has to be a signed JWT with a key that the provider publishes. Nobody is asked whether it was revoked, so it counts until it ends.
-- Who may see which item is a rule of the application.
+- Who may see which item depends on [whose it is](store.md#items-of-ones-own), if the weave file says so. Any other rule is a matter of the application.
 - In a [Spring Boot application](spring.md#who-may-do-what), Spring Security takes this place.

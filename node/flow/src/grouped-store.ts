@@ -39,7 +39,7 @@ export const groupedStoreOf = (
     throw new Error(`${resource.path}: nobody writes a group`);
   };
   return {
-    list: async ({ parameters }) => listedPageOf(resource, grouped(), parameters),
+    list: async (query) => listedPageOf(resource, grouped(), query),
     read: async (id) => {
       const item = grouped().find((one) => textAt(one, "id") === id);
       return item === undefined ? undefined : { item };

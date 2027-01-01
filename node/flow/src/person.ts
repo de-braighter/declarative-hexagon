@@ -4,6 +4,6 @@ export interface Person {
   readonly name: string;
   /** Tells this person from everybody else; the name, where the sign-in knows no better. */
   readonly id: string;
-  /** Asked only for roles that the contract names. */
+  /** Asked only for roles that the contract or the weave file names. */
   readonly has: (role: string) => boolean;
 }

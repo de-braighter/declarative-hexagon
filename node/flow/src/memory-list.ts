@@ -8,7 +8,8 @@ import {
   textAt,
 } from "@de-braighter/hexagon-core";
 import { type ColumnValue, columnOrderOf, columnValueAt, isEqualInColumn } from "./column-order.ts";
-import type { Page } from "./page.ts";
+import { isOwnedBy } from "./owned.ts";
+import type { Page, Query } from "./page.ts";
 import { invalidProblemOf } from "./problem.ts";
 
 /** The parameters that say how many items and which ones, not which items match. */
@@ -22,13 +23,13 @@ const PAGING: ReadonlySet<string> = new Set([
 type Condition = (item: JsonObject) => boolean;
 
 /**
- * The page of items that a list asks for, as the SQL store answers it: every parameter other than paging is a
+ * The page of items that a list asks for, as the SQL store answers it: the owner and every parameter other than paging is a
  * condition, the sort property orders, and the id has the last word, so that pages never overlap.
  */
 export const listedPageOf = (
   resource: Resource,
   items: readonly JsonObject[],
-  parameters: JsonObject,
+  { parameters, owner }: Query,
 ): Page => {
   const limit = numberAt(parameters, SearchParameter.limit);
   const offset = numberAt(parameters, SearchParameter.offset);
@@ -38,7 +39,10 @@ export const listedPageOf = (
   const conditions = membersOf(parameters)
     .filter(([name]) => !PAGING.has(name))
     .map(([name]) => conditionOf(resource, parameters, name));
-  const matching = items.filter((item) => conditions.every((condition) => condition(item)));
+  const matching = items.filter(
+    (item) =>
+      (owner === undefined || isOwnedBy(item, owner)) && conditions.every((condition) => condition(item)),
+  );
   const ordered = [...matching].sort(orderOf(textOrUndefinedAt(parameters, SearchParameter.sort)));
   const start = offset ?? 0;
   return {

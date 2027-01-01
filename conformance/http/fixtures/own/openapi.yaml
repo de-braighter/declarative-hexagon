@@ -1,0 +1,74 @@
+openapi: 3.1.0
+info: { title: Own, version: 1.0.0 }
+security: [ { signIn: [] } ]
+paths:
+  /hours:
+    get: { parameters: [ { name: q, in: query, schema: { type: string } }, { name: sort, in: query, schema: { type: string, enum: [amount, -amount] } }, { name: limit, in: query, schema: { type: integer } }, { name: workerId, in: query, schema: { type: string } } ], responses: { "200": { description: OK, headers: { X-Total-Count: { schema: { type: integer } } }, content: { application/json: { schema: { type: array, items: { $ref: "#/components/schemas/Hour" } } } } } } }
+    post: { requestBody: { required: true, content: { application/json: { schema: { $ref: "#/components/schemas/Hour" } } } }, responses: { "201": { description: Made, content: { application/json: { schema: { $ref: "#/components/schemas/Hour" } } } } } }
+  /hours/{id}:
+    parameters: [ { name: id, in: path, required: true, schema: { type: string } } ]
+    get: { responses: { "200": { description: OK, content: { application/json: { schema: { $ref: "#/components/schemas/Hour" } } } } } }
+    put: { requestBody: { required: true, content: { application/json: { schema: { $ref: "#/components/schemas/Hour" } } } }, responses: { "200": { description: OK, content: { application/json: { schema: { $ref: "#/components/schemas/Hour" } } } } } }
+    delete: { responses: { "204": { description: Gone } } }
+  /hours/{id}/close:
+    parameters: [ { name: id, in: path, required: true, schema: { type: string } } ]
+    post: { responses: { "200": { description: OK, content: { application/json: { schema: { $ref: "#/components/schemas/Hour" } } } } } }
+  /hours/{id}/pass:
+    parameters: [ { name: id, in: path, required: true, schema: { type: string } } ]
+    post: { requestBody: { required: true, content: { application/json: { schema: { type: object, required: [to, name], properties: { to: { type: string }, name: { type: string } } } } } }, responses: { "200": { description: OK, content: { application/json: { schema: { $ref: "#/components/schemas/Hour" } } } } } }
+  /tasks:
+    get: { parameters: [ { name: q, in: query, schema: { type: string } }, { name: sort, in: query, schema: { type: string, enum: [size, -size] } }, { name: limit, in: query, schema: { type: integer } }, { name: assignee, in: query, schema: { type: string } } ], responses: { "200": { description: OK, headers: { X-Total-Count: { schema: { type: integer } } }, content: { application/json: { schema: { type: array, items: { $ref: "#/components/schemas/Task" } } } } } } }
+    post: { requestBody: { required: true, content: { application/json: { schema: { $ref: "#/components/schemas/Task" } } } }, responses: { "201": { description: Made, content: { application/json: { schema: { $ref: "#/components/schemas/Task" } } } } } }
+  /tasks/{id}:
+    parameters: [ { name: id, in: path, required: true, schema: { type: string } } ]
+    get: { responses: { "200": { description: OK, headers: { ETag: { schema: { type: string } } }, content: { application/json: { schema: { $ref: "#/components/schemas/Task" } } } } } }
+    put: { parameters: [ { name: If-Match, in: header, required: true, schema: { type: string } } ], requestBody: { required: true, content: { application/json: { schema: { $ref: "#/components/schemas/Task" } } } }, responses: { "200": { description: OK, content: { application/json: { schema: { $ref: "#/components/schemas/Task" } } } } } }
+    delete: { parameters: [ { name: If-Match, in: header, required: true, schema: { type: string } } ], responses: { "204": { description: Gone } } }
+  /sums:
+    get: { responses: { "200": { description: OK, headers: { X-Total-Count: { schema: { type: integer } } }, content: { application/json: { schema: { type: array, items: { $ref: "#/components/schemas/Sum" } } } } } } }
+  /sums/{id}:
+    parameters: [ { name: id, in: path, required: true, schema: { type: string } } ]
+    get: { responses: { "200": { description: OK, content: { application/json: { schema: { $ref: "#/components/schemas/Sum" } } } } } }
+  /notes:
+    get: { responses: { "200": { description: OK, headers: { X-Total-Count: { schema: { type: integer } } }, content: { application/json: { schema: { type: array, items: { $ref: "#/components/schemas/Note" } } } } } } }
+    post: { requestBody: { required: true, content: { application/json: { schema: { $ref: "#/components/schemas/Note" } } } }, responses: { "201": { description: Made, content: { application/json: { schema: { $ref: "#/components/schemas/Note" } } } } } }
+  /notes/{id}:
+    parameters: [ { name: id, in: path, required: true, schema: { type: string } } ]
+    get: { responses: { "200": { description: OK, content: { application/json: { schema: { $ref: "#/components/schemas/Note" } } } } } }
+    put: { requestBody: { required: true, content: { application/json: { schema: { $ref: "#/components/schemas/Note" } } } }, responses: { "200": { description: OK, content: { application/json: { schema: { $ref: "#/components/schemas/Note" } } } } } }
+components:
+  securitySchemes:
+    signIn: { type: http, scheme: bearer }
+  schemas:
+    Hour:
+      type: object
+      required: [id, workerId, worker, amount, status]
+      properties:
+        id: { type: string, readOnly: true }
+        workerId: { type: string, readOnly: true }
+        worker: { type: string, readOnly: true }
+        amount: { type: number }
+        text: { type: string }
+        status: { type: string, readOnly: true, enum: [open, closed], default: open }
+    Task:
+      type: object
+      required: [id, size]
+      properties:
+        id: { type: string, readOnly: true }
+        size: { type: integer }
+        assignee: { type: string }
+    Sum:
+      type: object
+      required: [id, amount]
+      properties:
+        id: { type: string, readOnly: true }
+        workerId: { type: string, readOnly: true }
+        amount: { type: number, readOnly: true }
+    Note:
+      type: object
+      required: [id, writer, notes]
+      properties:
+        id: { type: string, readOnly: true }
+        writer: { type: string, readOnly: true }
+        text: { type: string }
+        notes: { type: integer, readOnly: true }

@@ -1,0 +1,1 @@
+named: { inputs: { amount: number }, returns: string, result: "'a'" }

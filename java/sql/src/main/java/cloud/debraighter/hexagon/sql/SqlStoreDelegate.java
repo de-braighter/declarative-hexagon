@@ -143,11 +143,11 @@ public class SqlStoreDelegate extends Part implements StoredSnapshot.Reader, Que
   @Override
   protected void read(Call<String, ObjectNode> call) {
     if (!tracksRevision) {
-      call.output(find(call.input()).map(this::totalled).orElse(null));
+      call.output(find(call.input()).filter(item -> resource.shows(item, call.person())).map(this::totalled).orElse(null));
       return;
     }
     StoredSnapshot found = stored(call.input());
-    if (found == null) return;
+    if (found == null || !resource.shows(found.item(), call.person())) return;
     call.output(totalled(found.item()));
     call.revision(found.revision());
   }
@@ -292,6 +292,9 @@ public class SqlStoreDelegate extends Part implements StoredSnapshot.Reader, Que
     };
     if (resource.queryHook() != null) resource.queryHook().apply(remaining, add);
     remaining.properties().forEach(parameter -> addDefault(parameter.getKey(), parameter.getValue(), add));
+    if (resource.own() != null && resource.own().limits(call.person())) {
+      add.add(column(resource.own().by()) + " = ?", call.person().id());
+    }
     String from = " from " + table
         + (conditions.isEmpty() ? "" : " where " + String.join(" and ", conditions));
 

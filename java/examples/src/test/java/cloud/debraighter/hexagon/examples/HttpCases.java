@@ -73,8 +73,14 @@ final class HttpCases {
 
   /** @param write whether the answers are written, for a person to review, instead of compared */
   static Stream<DynamicTest> tests(Starter starter, boolean write) throws IOException {
+    return tests(starter, write, "");
+  }
+
+  /** @param beginning how the names of the cases begin that run; the others are left out */
+  static Stream<DynamicTest> tests(Starter starter, boolean write, String beginning) throws IOException {
     JsonNode cases = JSON.readTree(CASES.resolve("cases.json").toFile());
-    return StreamSupport.stream(cases.path("cases").spliterator(), false).map(testCase -> dynamicTest(
+    return StreamSupport.stream(cases.path("cases").spliterator(), false)
+        .filter(testCase -> testCase.path("name").asText().startsWith(beginning)).map(testCase -> dynamicTest(
         testCase.path("name").asText(), () -> run(starter, testCase, write)));
   }
 
