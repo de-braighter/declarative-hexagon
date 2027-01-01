@@ -8,6 +8,7 @@ Both builds of the rule kernel read this folder: Java's [`RuleKernelTest`](../..
 | `checks.jsonl` | the same, or `invalid: evaluate` in place of `expected`, for arithmetic, bounds, rounding, contracts and limits |
 | `invalid.jsonl` | a rule `document` as text, its `label`, and `invalid: compile` |
 | `documents.jsonl` | hand-written documents at the edges of the subset of YAML, in the form of `generated.jsonl`; a `pad` writes out `times` copies of `text` in place of `@pad@` |
+| `dates.jsonl` | hand-written cases of `daysBetween` and `plusDays`, in the form of `generated.jsonl`; the calendar of Python answered them |
 | `generated.jsonl` | 5,000 cases of [LAWS.md](LAWS.md), each with its `id`, `law`, `label`, rule `document`, `facts` and `expected` or `invalid` at a stage. `generator/generate.py` writes it; it is frozen by Amendment 1 and must not be edited by hand |
 | `schemas.jsonl` | hand-written cases of the OpenAPI subset that a rule reads: a rule `document`, its OpenAPI documents by name under `schemas`, `facts`, and `expected` or `invalid` at a stage |
 | `pages.jsonl` | calls of a fold over pages: `batches` of `pages`, `advance` from a `checkpoint` by a `page`, and `finish` of a checkpoint, each with its `expected` value or checkpoint text, or `invalid`. A line names a `library` of this folder or carries its own `document` |

@@ -9,6 +9,7 @@ import { outputOf, type RuleOutput, selectedTypeOf } from "./outputs.ts";
 
 const ID = "id";
 const FORMAT = "format";
+const DATE = "date";
 const INT64 = "int64";
 const INT32 = "int32";
 const INT32_MINIMUM = Rational.of(-(2 ** 31));
@@ -36,8 +37,11 @@ export function outputPropertyOf(
     source.choices.length === 0 ||
     source.choices.every((choice) => target.choices.includes(choice));
   require(isWithin, `result path '${path}' includes values outside the output enumeration for '${property}'`);
-  return outputOf(path, target);
+  return outputOf(path, target, isDateIn(schema));
 }
+
+const isDateIn = (schema: Json): boolean =>
+  jsonAt(schema, FORMAT) !== undefined && textAt(schema, FORMAT) === DATE;
 
 function targetOf(schema: Json, property: string): Type {
   try {
@@ -79,6 +83,9 @@ function outputTypeOf(schema: ReadonlyMap<string, Data>): Type {
     return result;
   }
   const format = textIn(schema.get(FORMAT), FORMAT);
+  if (result.kind === Kind.string && format === DATE) {
+    return result;
+  }
   require(result.kind === Kind.integer &&
     (format === INT32 || format === INT64), `unsupported output format '${format}'`);
   if (format === INT64) {

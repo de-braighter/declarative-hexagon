@@ -57,6 +57,24 @@ function appendOf(parser: Parser, list: Expression): Expression {
   return expressionOf(Operation.append, list.type, null, list, item);
 }
 
+const DATE_OPERATIONS: ReadonlySet<string> = new Set([Operation.daysBetween, Operation.plusDays]);
+
+/** The days from a date to another, or the date some days after one. */
+function dateCallOf(parser: Parser, name: string, date: Expression): Expression {
+  const dateDepth = parser.depths.last;
+  parser.cursor.expect(",");
+  const other = argumentOf(parser);
+  parser.cursor.expect(")");
+  measure(parser.depths, 1 + Math.max(dateDepth, parser.depths.last));
+  require(date.type.kind === Kind.string, "expected a date");
+  if (name === Operation.daysBetween) {
+    require(other.type.kind === Kind.string, "expected a date");
+    return expressionOf(Operation.daysBetween, NUMBER_TYPE, null, date, other);
+  }
+  require(isNumeric(other.type), "expected a number of days");
+  return expressionOf(Operation.plusDays, STRING_TYPE, null, date, other);
+}
+
 /** `has` or `isNull` of a field; of a template call whose body is a field, inside the body. */
 function presenceOf(operation: Operation, argument: Expression): Expression {
   const [owner, body] = argument.arguments;
@@ -115,6 +133,10 @@ export function callOf(parser: Parser, name: string): Expression {
   const argument = argumentOf(parser);
   if (name === Operation.append) {
     return appendOf(parser, argument);
+  }
+  // A template of this name came first, from a time before the operation.
+  if (DATE_OPERATIONS.has(name) && !parser.templates.has(name)) {
+    return dateCallOf(parser, name, argument);
   }
   parser.cursor.expect(")");
   if (name === Operation.has || name === Operation.isNull) {

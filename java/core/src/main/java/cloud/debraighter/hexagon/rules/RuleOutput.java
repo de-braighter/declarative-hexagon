@@ -3,7 +3,7 @@ package cloud.debraighter.hexagon.rules;
 import java.math.BigDecimal;
 
 /** A required scalar result and the storage contract it must satisfy. Uses only the JDK. */
-public record RuleOutput(String path, Kernel.Type target) {
+public record RuleOutput(String path, Kernel.Type target, boolean isDate) {
   // The DECfloat storage and JDBC numeric conversion used by the default SQL adapters.
   private static final int DECIMAL_STORAGE_LIMIT = 100_000;
   public RuleOutput {
@@ -11,6 +11,10 @@ public record RuleOutput(String path, Kernel.Type target) {
     if (target == null || target.nullable() || target.kind() == Kernel.Kind.ARRAY || target.kind() == Kernel.Kind.OBJECT) {
       throw new IllegalArgumentException("expected a non-null scalar output contract");
     }
+  }
+
+  public RuleOutput(String path, Kernel.Type target) {
+    this(path, target, false);
   }
 
   /** Resolve the selected result contract before running the rule. Every path member must be required. */
@@ -40,6 +44,7 @@ public record RuleOutput(String path, Kernel.Type target) {
   public Object convert(Object result) {
     Object selected = select(result, path);
     target.validate(selected);
+    if (isDate) Kernel.requireDate(selected);
     try {
       return switch (target.kind()) {
         case INTEGER -> ((Kernel.Rational) selected).numerator().longValueExact();

@@ -1,0 +1,16 @@
+# A rule that reckons with dates: how long a hire lasts, what it costs and until when it is to be paid.
+openapi: openapi.yaml
+rules: rules.yaml
+resources:
+  /hires:
+    hooks: { usecase.beforeCreate: hired, usecase.beforeUpdate: hired }
+    ruleBindings:
+      hired:
+        rule: hired
+        inputs: { first: proposed.first, last: proposed.last, price: proposed.price }
+        allow: allowed
+        store: { days: days, total: total, due: due }
+        refusal: { property: last, message: The last day lies before the first }
+        checks:
+          - { proposed: { first: "2028-02-28", last: "2028-03-01", price: 100 }, allowed: true, outputs: { days: 3, total: 300, due: "2028-03-31" } }
+          - { proposed: { first: "2027-03-05", last: "2027-03-04", price: 100 }, allowed: false }

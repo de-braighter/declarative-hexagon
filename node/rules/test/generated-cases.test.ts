@@ -2,6 +2,7 @@ import assert from "node:assert/strict";
 import { describe, it } from "node:test";
 import {
   boundsText,
+  datesText,
   differencesOf,
   documentsText,
   frozenBoundsHashOf,
@@ -12,6 +13,7 @@ import {
 } from "./generated-cases.ts";
 
 const GENERATED_CASES = 5000;
+const SHARED_DATES = 55;
 const frozenHash = frozenHashOf();
 
 // The cases must not run before LAWS.md freezes them (section 4), so the test waits for the amendment.
@@ -58,6 +60,14 @@ describe("the shared documents at the edges of the subset of YAML", () => {
 });
 
 const SHARED_SCHEMAS = 78;
+
+describe("the operations on dates", () => {
+  it("answer each case as the calendar does", () => {
+    const text = datesText();
+    assert.equal(text.split("\n").filter((line) => line.length > 0).length, SHARED_DATES);
+    assert.deepEqual(differencesOf(text), []);
+  });
+});
 
 describe("the shared schemas of OpenAPI that rules read", () => {
   it("answers each schema as Java does", () => {

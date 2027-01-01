@@ -1,3 +1,4 @@
+import { daysBetween, MAX_DAYS, plusDays } from "./dates.ts";
 import { Operation } from "./expression.ts";
 import { InvalidRule, require } from "./invalid.ts";
 import { boundedIntegerOf, MAX_DECIMAL_PLACES, Rational, RoundingMode } from "./rational.ts";
@@ -15,6 +16,15 @@ function roundOf(operands: readonly Value[]): Value {
   const mode = textOf(operandOf(operands, 2));
   require(mode === RoundingMode.halfUp || mode === RoundingMode.halfEven, "invalid rounding mode");
   return first(operands).round(places, mode);
+}
+
+function daysBetweenOf(operands: readonly Value[]): Value {
+  return Rational.of(daysBetween(textOf(operandOf(operands, 0)), textOf(operandOf(operands, 1))));
+}
+
+function plusDaysOf(operands: readonly Value[]): Value {
+  const days = boundedIntegerOf(second(operands), -MAX_DAYS, MAX_DAYS, "invalid number of days");
+  return plusDays(textOf(operandOf(operands, 0)), days);
 }
 
 function appendOf(operands: readonly Value[]): Value {
@@ -39,6 +49,8 @@ const OPERATIONS: ReadonlyMap<string, Apply> = new Map<string, Apply>([
   ["round", roundOf],
   ["utf16Length", (operands) => Rational.of(textOf(operandOf(operands, 0)).length)],
   ["append", appendOf],
+  ["daysBetween", daysBetweenOf],
+  ["plusDays", plusDaysOf],
 ]);
 
 export function apply(operation: string, operands: readonly Value[]): Value {

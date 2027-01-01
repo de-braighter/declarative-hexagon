@@ -112,7 +112,8 @@ final class RuleMethod {
       case "template" -> template(expr, scope);
       case "field", "has", "isNull" -> "Kernel.apply(" + Names.string(expr.op()) + ", "
           + argument(expr, 0, scope) + ", " + Names.string(expr.token()) + ")";
-      case "+", "-", "*", "/", "**", "<", "<=", ">", ">=", "==", "!=", "neg", "append", "round", "utf16Length" ->
+      case "+", "-", "*", "/", "**", "<", "<=", ">", ">=", "==", "!=", "neg", "append", "round", "utf16Length",
+          "daysBetween", "plusDays" ->
           expr.args().stream().map(arg -> expression(arg, scope)).collect(Collectors.joining(", ",
               "Kernel.apply(" + Names.string(expr.op()) + ", ", ")"));
       default -> throw new IllegalArgumentException("Cannot generate expression " + expr.op());

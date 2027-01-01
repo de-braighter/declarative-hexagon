@@ -47,6 +47,7 @@ The body is a scalar expression, a record of expressions, or a fold with an opti
 | `round(amount, places, HALF_UP)` or `HALF_EVEN` | Round explicitly to 0 through 18 decimal places. |
 | `item.field`, `has(item.field)`, `isNull(item.field)` | Read a declared property, test presence, or test an explicit null. |
 | `utf16Length(text)`, `append(array, item)` | Text length in UTF-16 units and appending an array element |
+| `daysBetween(from, to)`, `plusDays(date, days)` | The days from one date to another, and the date some days after one. See [reckoning with dates](#reckoning-with-dates). |
 | `templates` | A unary expression with parameter `x`. It may use the built-in operations. |
 | `fold`, `seed`, `step`, `finish` | Advance an accumulator over an integer count or an ordered array. |
 
@@ -89,7 +90,7 @@ Three bounds limit the work of one rule ([BOUNDS.md](../conformance/rules/BOUNDS
 - Every expression text has a depth of at most 200: a literal or a name is 1, and each operator, sign, parenthesis, field read or call adds 1 to its deepest part, so `1 + 1 + 1` is 3. A template call is one deeper than its argument and than its body, where `x` counts as deep as the argument. A deeper text is refused when the document is read.
 - A template call evaluates its argument at most once, and only where its body reads `x`.
 
-The calls `round(amount, places, MODE)` and `append(array, item)` take their arguments in parentheses. The places of `round` are a bare digit token from 0 to 18.
+The calls `round(amount, places, MODE)`, `append(array, item)`, `daysBetween(from, to)` and `plusDays(date, days)` take their arguments in parentheses. The places of `round` are a bare digit token from 0 to 18.
 
 The following edge cases hold in every build, and the shared cases in `conformance/rules/` check each of them:
 
@@ -147,6 +148,28 @@ A bound is a decimal number with an optional sign, point and exponent, in ASCII 
 A length is ASCII digits with an optional sign, from 0 up to 2,147,483,647. A length counts code points.
 One reference reads at most 1,000 schemas, nested at most 50 deep, `$ref` included; beyond that the rule is refused at compile.
 `conformance/rules/schemas.jsonl` holds the shared cases of this subset.
+
+### Reckoning with dates
+
+A hire lasts from its first to its last day, and an invoice is due 30 days after its date.
+
+```yaml
+hired:
+  inputs: { first: string, last: string, price: number }
+  returns: openapi#/components/schemas/Decision
+  derive:
+    - days: daysBetween(first, last) + 1
+  result: { allowed: days >= 1, days: days, total: days * price, due: "plusDays(last, 30)" }
+```
+
+- `daysBetween(from, to)` counts the days from the first date to the second. It is 0 for the same date and below 0 if the second lies earlier, so `daysBetween(first, last) >= 0` tests their order. The signs `<` and `>` take numbers only.
+- `plusDays(date, days)` is a date again, as a text. The number of days must be integral and may be below 0.
+- A date is a text in the form `2027-03-01`, a day of the calendar with a year from 0000 to 9999. Give the property `format: date`, so that the contract refuses anything else before the rule runs. Any other text, such as a date with a time, and a result beyond these years are invalid when the rule runs.
+- No clock and no time zone takes part, and a rule cannot ask for today.
+- A template of one of these names goes before the operation, so a document from before 0.2.6 keeps its meaning.
+
+A rule may [store](#binding-and-storing-the-result) a date in a read-only property with `format: date`.
+[`dates.jsonl`](../conformance/rules/dates.jsonl) holds the shared cases.
 
 ## Binding the rule to a write
 
@@ -284,6 +307,7 @@ Managed fields not assigned by an update retain their previous values. Incoming 
 Integer results must fit the stored integer range. Number results must have an exact terminating decimal representation within the default SQL precision and scale limit of 100,000.
 The target's supported OpenAPI constraints, including enumeration, bounds and text length, apply before the write. Unsupported target constraints stop loading.
 Declared result enumerations must fit the target enumeration. An unrestricted string is checked against the target at evaluation time.
+A text with `format: date` takes only a [date](#reckoning-with-dates). A target with another format of a text is refused when the application starts.
 Extension keywords on managed scalar schemas must be supported by the rule contract.
 An invalid calculated output is an evaluation error (HTTP 500).
 

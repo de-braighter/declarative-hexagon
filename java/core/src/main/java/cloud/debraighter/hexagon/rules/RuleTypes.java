@@ -33,6 +33,9 @@ final class RuleTypes {
   private int parts;
   private final Map<String, Map<String, Object>> documents = new LinkedHashMap<>();
 
+  /** The format of a text that holds a date. */
+  static final String DATE = "date";
+
   RuleTypes(Map<String, Path> schemas) {
     this.schemas = Map.copyOf(schemas);
   }
@@ -49,6 +52,7 @@ final class RuleTypes {
         "expected a non-null scalar output contract");
     if (!schema.containsKey("format")) return result;
     String format = text(schema.get("format"), "format");
+    if (result.kind() == STRING && format.equals(DATE)) return result;
     require(result.kind() == INTEGER && Set.of("int32", "int64").contains(format),
         "unsupported output format '" + format + "'");
     if (format.equals("int64")) return result;

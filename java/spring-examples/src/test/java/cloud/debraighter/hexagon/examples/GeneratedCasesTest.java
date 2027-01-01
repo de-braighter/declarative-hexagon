@@ -37,6 +37,7 @@ class GeneratedCasesTest {
   private static final int GENERATED_CASES = 5000;
   private static final int SHARED_DOCUMENTS = 35;
   private static final int SHARED_SCHEMAS = 78;
+  private static final int SHARED_DATES = 55;
   private static final int BOUNDS_CASES = 352;
   private static final Pattern FROZEN_BOUNDS_HASH = Pattern.compile("sha256 of `bounds\\.jsonl` is `([0-9a-f]{64})`");
   // A case that hangs is stopped and counted as a difference (BOUNDS.md, section 5).
@@ -92,6 +93,11 @@ class GeneratedCasesTest {
   @Test
   void bothPathsAnswerTheSharedDocumentsAtTheEdgesOfYaml() throws Exception {
     assertNoDifferences(Files.readAllLines(FIXTURES.resolve("documents.jsonl")), SHARED_DOCUMENTS, false);
+  }
+
+  @Test
+  void bothPathsReckonWithDatesAlike() throws Exception {
+    assertNoDifferences(Files.readAllLines(FIXTURES.resolve("dates.jsonl")), SHARED_DATES, false);
   }
 
   @Test

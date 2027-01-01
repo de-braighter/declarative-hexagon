@@ -1,14 +1,16 @@
+import { requireDate } from "../dates.ts";
 import { Operation } from "../expression.ts";
 import { InvalidRule, require } from "../invalid.ts";
 import { fieldOf } from "../operations.ts";
 import type { Rational } from "../rational.ts";
 import { Kind, type Type, validate } from "../type.ts";
-import type { Value } from "../value.ts";
+import { textOf, type Value } from "../value.ts";
 
 /** A required scalar result of a rule and the contract of the property that stores it, as Java's RuleOutput. */
 export interface RuleOutput {
   readonly path: string;
   readonly target: Type;
+  readonly isDate: boolean;
 }
 
 /** The SQL decimal storage of the default adapters, in digits and decimal places. */
@@ -30,11 +32,11 @@ export function segmentsOf(path: string): readonly string[] {
   return path.split(".");
 }
 
-export function outputOf(path: string, target: Type): RuleOutput {
+export function outputOf(path: string, target: Type, isDate = false): RuleOutput {
   segmentsOf(path);
   const isScalar = target.kind !== Kind.array && target.kind !== Kind.object;
   require(!target.nullable && isScalar, "expected a non-null scalar output contract");
-  return { path, target };
+  return { path, target, isDate };
 }
 
 /** The contract of a result path, checked before the rule runs: every member on the way must be required. */
@@ -68,6 +70,8 @@ export function convertedOf(output: RuleOutput, result: Value): Value {
     requireLong(output, selected);
   } else if (output.target.kind === Kind.number) {
     requireStorable(output, selected);
+  } else if (output.isDate) {
+    requireDate(textOf(selected));
   }
   return selected;
 }

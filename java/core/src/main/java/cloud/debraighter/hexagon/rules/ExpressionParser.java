@@ -15,6 +15,7 @@ import java.util.function.Supplier;
 final class ExpressionParser {
   private static final Set<String> KEYWORDS = Set.of("if", "else", "and", "or", "not", "true", "false");
   private static final Set<String> FUNCTIONS = Set.of("round", "has", "isNull", "append", "utf16Length");
+  private static final Set<String> DATE_FUNCTIONS = Set.of("daysBetween", "plusDays");
   private static final Type NUMBER_TYPE = Type.scalar(NUMBER);
   private static final Type BOOL_TYPE = Type.scalar(BOOLEAN);
   private static final Type STRING_TYPE = Type.scalar(STRING);
@@ -260,6 +261,8 @@ final class ExpressionParser {
       require(argument.type().kind() == ARRAY && argument.type().item().sameShape(item.type()), "incompatible element");
       return expression("append", argument.type(), null, argument, item);
     }
+    // A template of this name came first, from a time before the operation.
+    if (DATE_FUNCTIONS.contains(name) && !templates.containsKey(name)) return dateCall(name, argument);
     expect(")");
     if (name.equals("has") || name.equals("isNull")) {
       measure(last + 1);
@@ -271,6 +274,22 @@ final class ExpressionParser {
       return expression(name, NUMBER_TYPE, null, argument);
     }
     return template(name, argument);
+  }
+
+  /** The days from a date to another, or the date some days after one. */
+  private Expr dateCall(String name, Expr date) {
+    int dateDepth = last;
+    expect(",");
+    Expr other = descend(this::conditional);
+    expect(")");
+    measure(1 + Math.max(dateDepth, last));
+    require(date.type().kind() == STRING, "expected a date");
+    if (name.equals("daysBetween")) {
+      require(other.type().kind() == STRING, "expected a date");
+      return expression(name, NUMBER_TYPE, null, date, other);
+    }
+    require(numeric(other.type()), "expected a number of days");
+    return expression(name, STRING_TYPE, null, date, other);
   }
 
   /** has or isNull of a field; of a template call whose body is a field, inside the body. */

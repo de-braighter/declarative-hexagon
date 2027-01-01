@@ -31,6 +31,8 @@ export const Operation = {
   round: "round",
   utf16Length: "utf16Length",
   append: "append",
+  daysBetween: "daysBetween",
+  plusDays: "plusDays",
   template: "template",
 } as const;
 export type Operation = (typeof Operation)[keyof typeof Operation];
