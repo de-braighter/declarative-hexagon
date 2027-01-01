@@ -1,0 +1,18 @@
+# Numbers that the application gives: a bill gets one when it is sent, an offer when it is written.
+openapi: openapi.yaml
+rules: rules.yaml
+resources:
+  /bills:
+    numbers:
+      entry: { start: 100 }
+      number: { form: "R-{year}-{number:4}", date: issued, in: [sent, paid] }
+    state: status
+    actions:
+      send: { from: draft, to: sent, set: { issued: issued } }
+      pay: { from: sent, to: paid }
+  /offers:
+    numbers:
+      number: { form: "{number}/{year}", date: date }
+    hooks: { usecase.beforeCreate: priced, usecase.beforeUpdate: priced }
+    ruleBindings:
+      priced: { rule: priced, inputs: { hours: proposed.hours }, allow: allow, store: { price: price } }

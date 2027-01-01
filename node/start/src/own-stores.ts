@@ -64,6 +64,9 @@ export const ownStoreProblemsOf = (application: ReadApplication, code: Code): re
     if (resource === undefined) {
       return [`stores: there is no resource ${path}, known are [${known}]`];
     }
+    if (resource.numbers.size > 0) {
+      return [`${path}: a resource with a store of the program cannot have consecutive numbers`];
+    }
     if (relatedPathsOf(resources).has(path)) {
       return [`${path}: a resource with a store of the program cannot refer to others, nor they to it`];
     }

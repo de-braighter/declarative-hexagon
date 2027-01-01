@@ -31,6 +31,7 @@ import java.util.Collections;
  *     own if other rules ask them. Its writes wait for others if there are any
  * @param totals the properties that no item stores: what each read asks of other items, by property. They have no column
  * @param totalled where the items are kept that the totals ask about, by path, once all resources are read
+ * @param numbers the properties that hold a consecutive number, which the store gives
  * @param state the property that holds the state of an item, or null
  * @param actions the transitions of the actions by name
  * @param receive the operation to call by channel
@@ -61,6 +62,7 @@ public record Resource(
     Map<String, ItemTable> askable,
     Map<String, RuleQuestion> totals,
     Map<String, ItemTable> totalled,
+    Map<String, ConsecutiveNumber> numbers,
     String state,
     Map<String, Transition> actions,
     Map<String, String> receive,
@@ -118,7 +120,7 @@ public record Resource(
       Map<Operation<?, ?>, String> send, Map<String, String> hookNames,
       Map<Hook.Point, Hook<?, ?>> hooks, QueryHook queryHook) {
     this(path, name, http, operations, schema, properties, parameters, countsTotal, Versioning.NONE, Map.of(), Map.of(), List.of(), delegates,
-        table, columns, Map.of(), List.of(), Map.of(), Map.of(), Map.of(), state, actions, receive, send, hookNames, Map.of(), hooks, queryHook);
+        table, columns, Map.of(), List.of(), Map.of(), Map.of(), Map.of(), Map.of(), state, actions, receive, send, hookNames, Map.of(), hooks, queryHook);
   }
 
   /** The type of a property. A nullable type like [string, "null"] counts as string. */
@@ -144,13 +146,32 @@ public record Resource(
     return descriptions;
   }
 
+  /** What the consecutive numbers are, by property, as the model writes it. */
+  public Map<String, String> numberDescriptions() {
+    Map<String, String> descriptions = new LinkedHashMap<>();
+    numbers.forEach((property, number) -> descriptions.put(property, number.description()));
+    return descriptions;
+  }
+
+  /**
+   * The item as its message will look: with a number in each place where the store will give one. The use case checks
+   * its message before the write, when nobody knows the number yet.
+   */
+  public ObjectNode numberedForCheck(ObjectNode item) {
+    ObjectNode numbered = numbers.isEmpty() ? item : item.deepCopy();
+    numbers.forEach((property, number) -> {
+      if (!item.hasNonNull(property) && number.isDue(this, item)) number.show(numbered, property, number.start());
+    });
+    return numbered;
+  }
+
   /** The resource as its store keeps it: without the totals. */
   public Resource stored() {
     if (totals.isEmpty()) return this;
     ObjectNode kept = Contract.without(schema, totals.keySet());
     Map<String, ObjectNode> known = Contract.without(properties, totals.keySet());
     return new Resource(path, name, http, operations, kept, known, parameters, countsTotal, versioning, access, words, documentTypes, delegates,
-        table, columns, references, related, askable, totals, totalled, state, actions, receive, send, hookNames, ruleBindings, hooks, queryHook);
+        table, columns, references, related, askable, totals, totalled, numbers, state, actions, receive, send, hookNames, ruleBindings, hooks, queryHook);
   }
 
   public boolean readOnly(String property) {
@@ -230,17 +251,17 @@ public record Resource(
     Map<Operation<?, ?>, String> sends = new java.util.HashMap<>();
     send.forEach((operation, address) -> sends.put(operation, addresses.getOrDefault(address, address)));
     return new Resource(path, name, http, operations, schema, properties, parameters, countsTotal, versioning, access, words, documentTypes, delegates,
-        table, columns, references, related, askable, totals, totalled, state, actions, receives, sends, hookNames, ruleBindings, hooks, queryHook);
+        table, columns, references, related, askable, totals, totalled, numbers, state, actions, receives, sends, hookNames, ruleBindings, hooks, queryHook);
   }
 
   Resource relatedBy(List<ItemReference> related, Map<String, ItemTable> askable, Map<String, ItemTable> totalled) {
     return new Resource(path, name, http, operations, schema, properties, parameters, countsTotal, versioning, access, words, documentTypes, delegates,
-        table, columns, references, related, askable, totals, totalled, state, actions, receive, send, hookNames, ruleBindings, hooks, queryHook);
+        table, columns, references, related, askable, totals, totalled, numbers, state, actions, receive, send, hookNames, ruleBindings, hooks, queryHook);
   }
 
   Resource woven(Map<Hook.Point, Hook<?, ?>> hooks, QueryHook queryHook) {
     return new Resource(path, name, http, operations, schema, properties, parameters, countsTotal, versioning, access, words, documentTypes, delegates,
-        table, columns, references, related, askable, totals, totalled, state, actions, receive, send, hookNames, ruleBindings, hooks, queryHook);
+        table, columns, references, related, askable, totals, totalled, numbers, state, actions, receive, send, hookNames, ruleBindings, hooks, queryHook);
   }
 
   /** The weaver has checked that the types of the hook fit the operation. */

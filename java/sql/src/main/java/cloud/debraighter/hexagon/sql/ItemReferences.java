@@ -28,7 +28,7 @@ final class ItemReferences {
     this.dialect = dialect;
     this.outgoing = resource.related().stream().filter(reference -> reference.from().equals(resource.path())).toList();
     this.incoming = resource.related().stream().filter(reference -> reference.to().equals(resource.path())).toList();
-    this.related = !resource.related().isEmpty() || !resource.askable().isEmpty();
+    this.related = !resource.related().isEmpty() || !resource.askable().isEmpty() || !resource.numbers().isEmpty();
   }
 
   /** Runs a write while no other write of related resources is under way. Without any it is a write like any other. */

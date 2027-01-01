@@ -1,0 +1,107 @@
+import { elementTextsOf, isList, type Json, memberOf, membersOf, textAt, textOf } from "./json.ts";
+
+/** The names of the three parts; any of them may be absent. */
+export interface Delegates {
+  readonly driving?: string;
+  readonly usecase?: string;
+  readonly driven?: string;
+}
+
+/** From which states an action is allowed, to which state it leads and which input it stores, by property. */
+export interface Transition {
+  readonly from: readonly string[];
+  readonly to: string;
+  readonly set: ReadonlyMap<string, string>;
+}
+
+/** How a property gets the next number of a row. */
+export interface NumberSpecification {
+  /** The first number of a row, unless the items already show a higher one. */
+  readonly start: number;
+  /** The text around the number, such as `R-{year}-{number:4}`. Without one the property holds the number itself. */
+  readonly form?: string;
+  /** The property whose year the form shows. Each year has a row of its own. */
+  readonly date?: string;
+  /** The states in which an item has to have its number. Without any it gets one at once. */
+  readonly states: readonly string[];
+}
+
+/** What is different about one resource. Everything is optional. */
+export interface Special extends Delegates {
+  readonly table?: string;
+  readonly columns: ReadonlyMap<string, string>;
+  /** The resource that a property refers to by the id of an item, by property. */
+  readonly references: ReadonlyMap<string, string>;
+  /** The properties that sum or count items at each read, as the rules read what they ask. */
+  readonly totals: ReadonlyMap<string, Json>;
+  readonly numbers: ReadonlyMap<string, NumberSpecification>;
+  readonly state?: string;
+  readonly actions: ReadonlyMap<string, Transition>;
+  readonly receive: ReadonlyMap<string, string>;
+  readonly send: ReadonlyMap<string, string>;
+  /** Whether somebody outside must send a received message, by the address of its channel. */
+  readonly required: ReadonlyMap<string, boolean>;
+  readonly hooks: ReadonlyMap<string, string>;
+  /** The bindings of hooks to rules, as the rules read them. */
+  readonly ruleBindings: ReadonlyMap<string, Json>;
+}
+
+export const optionalText = (value: Json | undefined, name: string): Record<string, string> => {
+  const found = memberOf(value, name);
+  return typeof found === "string" ? { [name]: found } : {};
+};
+
+export const delegatesOf = (value: Json | undefined): Delegates => ({
+  ...optionalText(value, "driving"),
+  ...optionalText(value, "usecase"),
+  ...optionalText(value, "driven"),
+});
+
+/** A single text stands for a list of one, as the Java build reads it. */
+export const listOfTexts = (value: Json | undefined): readonly string[] => {
+  if (value === undefined || value === null) {
+    return [];
+  }
+  return isList(value) ? elementTextsOf(value) : [textOf(value)];
+};
+
+export const textsOf = (value: Json | undefined): ReadonlyMap<string, string> =>
+  new Map(membersOf(value).map(([name, text]) => [name, textOf(text)]));
+
+/** What a weave file says of one resource, once the schema of the file has taken its form. */
+export const specialOf = (value: Json): Special => ({
+  ...delegatesOf(value),
+  ...optionalText(value, "table"),
+  ...optionalText(value, "state"),
+  columns: textsOf(memberOf(value, "columns")),
+  references: textsOf(memberOf(value, "references")),
+  totals: new Map(membersOf(memberOf(value, "totals"))),
+  numbers: new Map(membersOf(memberOf(value, "numbers")).map(([name, number]) => [name, numberOf(number)])),
+  actions: new Map(
+    membersOf(memberOf(value, "actions")).map(([name, action]) => [name, transitionOf(action)]),
+  ),
+  receive: textsOf(memberOf(value, "receive")),
+  send: textsOf(memberOf(value, "send")),
+  required: new Map(
+    membersOf(memberOf(value, "required")).map(([address, isRequired]) => [address, isRequired === true]),
+  ),
+  hooks: textsOf(memberOf(value, "hooks")),
+  ruleBindings: new Map(membersOf(memberOf(value, "ruleBindings"))),
+});
+
+const numberOf = (value: Json): NumberSpecification => ({
+  start: Number(memberOf(value, "start") ?? 1),
+  ...optionalText(value, "form"),
+  ...optionalText(value, "date"),
+  states: listOfTexts(memberOf(value, "in")),
+});
+
+/** A single state stands for a list of one, as the Java build reads it. */
+const transitionOf = (value: Json): Transition => {
+  const from = memberOf(value, "from");
+  return {
+    from: isList(from) ? elementTextsOf(from) : [textOf(from)],
+    to: textAt(value, "to"),
+    set: textsOf(memberOf(value, "set")),
+  };
+};

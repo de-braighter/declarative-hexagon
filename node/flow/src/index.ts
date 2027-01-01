@@ -9,6 +9,7 @@ export { isAtOrBelow, lastOf, type Served, type ServedPlace } from "./gate/route
 export { type Hook, type HookTools, NO_HOOKS_BY_NAME } from "./hooks.ts";
 export { memoryStoreOf } from "./memory-store.ts";
 export { memoryStoresOf } from "./memory-stores.ts";
+export type { NumberRow, Numbers } from "./numbering.ts";
 export { NO_OUT_EVENTS, type OutEvents } from "./out-events.ts";
 export type { Page, Query } from "./page.ts";
 export type { Person } from "./person.ts";

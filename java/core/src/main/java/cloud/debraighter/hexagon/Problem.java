@@ -53,6 +53,12 @@ public class Problem extends RuntimeException {
         .collect(java.util.stream.Collectors.joining(", ")), missing);
   }
 
+  /** The item gets a number that shows a year, and has no date to take it from. */
+  static Problem missingDate(String date, String number) {
+    String message = "has to hold a date, whose year '" + number + "' shows";
+    return new Problem(422, "'" + date + "' " + message, List.of(new Error(date, message)));
+  }
+
   /** The request is fine, but not in the state the item is in. */
   public static Problem conflict(String message) {
     return new Problem(409, message);

@@ -1,0 +1,35 @@
+[ {
+  "started" : true
+}, {
+  "status" : 201,
+  "body" : "{\"amount\":1,\"id\":\"{0}\",\"status\":\"draft\",\"entry\":100}"
+}, {
+  "status" : 201,
+  "body" : "{\"amount\":2,\"id\":\"{1}\",\"status\":\"draft\",\"entry\":101}"
+}, {
+  "status" : 200,
+  "body" : "{\"id\":\"{0}\",\"entry\":100,\"amount\":1,\"status\":\"sent\",\"issued\":\"2026-12-31\",\"number\":\"R-2026-0001\"}"
+}, {
+  "status" : 200,
+  "body" : "{\"id\":\"{1}\",\"entry\":101,\"amount\":2,\"status\":\"sent\",\"issued\":\"2026-12-31\",\"number\":\"R-2026-0002\"}"
+}, {
+  "status" : 204
+}, {
+  "started" : true
+}, {
+  "status" : 201,
+  "body" : "{\"amount\":3,\"id\":\"{2}\",\"status\":\"draft\",\"entry\":102}"
+}, {
+  "status" : 200,
+  "body" : "{\"id\":\"{2}\",\"entry\":102,\"amount\":3,\"status\":\"sent\",\"issued\":\"2026-12-31\",\"number\":\"R-2026-0003\"}"
+}, {
+  "status" : 200,
+  "body" : "[{\"id\":\"{0}\",\"entry\":100,\"number\":\"R-2026-0001\",\"issued\":\"2026-12-31\",\"amount\":1,\"status\":\"sent\"},{\"id\":\"{2}\",\"entry\":102,\"number\":\"R-2026-0003\",\"issued\":\"2026-12-31\",\"amount\":3,\"status\":\"sent\"}]"
+}, {
+  "status" : 201,
+  "body" : "{\"amount\":4,\"id\":\"{3}\",\"status\":\"draft\",\"entry\":103}"
+}, {
+  "columns" : [ "__hexagon_columns table_name character varying null", "__hexagon_columns column_name character varying null", "__hexagon_columns type character varying null", "__hexagon_columns served boolean null", "__hexagon_inbox receiver character varying null", "__hexagon_inbox id character varying null", "__hexagon_inbox received timestamp with time zone null", "__hexagon_migrations position integer null", "__hexagon_migrations name character varying null", "__hexagon_migrations fingerprint character varying null", "__hexagon_numbers name character varying null", "__hexagon_numbers last bigint null", "__hexagon_outbox position bigint null", "__hexagon_outbox id character varying null", "__hexagon_outbox channel character varying null", "__hexagon_outbox payload character varying null", "__hexagon_outbox attempts integer null", "__hexagon_outbox due timestamp with time zone null", "__hexagon_set_aside receiver character varying null", "__hexagon_set_aside id character varying null", "__hexagon_set_aside channel character varying null", "__hexagon_set_aside payload character varying null", "__hexagon_set_aside reason character varying null", "__hexagon_set_aside happened timestamp with time zone null", "__hexagon_shapes place character varying null", "__hexagon_shapes shape character varying null", "__hexagon_tables table_name character varying null", "__hexagon_tables checked character varying null", "__hexagon_words position integer null", "__hexagon_words fingerprint character varying null", "__hexagon_words words character varying null", "__hexagon_words visited boolean null", "bills amount numeric null", "bills entry bigint null", "bills id character varying C", "bills issued character varying C", "bills number character varying C", "bills status character varying C", "offers __hexagon_revision character varying C", "offers date character varying C", "offers hours bigint null", "offers id character varying C", "offers number character varying C", "offers price bigint null" ],
+  "keys" : [ "__hexagon_columns table_name", "__hexagon_columns column_name", "__hexagon_inbox receiver", "__hexagon_inbox id", "__hexagon_migrations position", "__hexagon_numbers name", "__hexagon_outbox position", "__hexagon_set_aside receiver", "__hexagon_set_aside id", "__hexagon_shapes place", "__hexagon_tables table_name", "__hexagon_words position", "bills id", "offers id" ],
+  "record" : [ [ "bills amount number t", "bills entry integer t", "bills id string t", "bills issued string t", "bills number string t", "bills status string t", "offers date string t", "offers __hexagon_revision string t", "offers hours integer t", "offers id string t", "offers number string t", "offers price integer t" ], [ "bills 5e369633c3adaaf5b25c54a384c8e44350873c7594e6202c4944791d5e2e8dfe", "offers 4c4ca85575bd698fc55d6477a96cb611551e667e441331fac441b3cd8808f546" ], [ ], [ ], [ ] ]
+} ]

@@ -67,7 +67,7 @@ public class CrudDelegate extends Part {
       call.input().set(resource.state(), resource.properties().get(resource.state()).path("default"));
     }
     call.prepareManagedOutputs(resource.managedOutputs());
-    call.checkBeforeWrite(call.input());
+    call.checkBeforeWrite(resource.numberedForCheck(call.input()));
     driven.handle(call);
   }
 
@@ -95,7 +95,7 @@ public class CrudDelegate extends Part {
     });
     call.unchanged(kept);
     call.prepareManagedOutputs(resource.managedOutputs());
-    call.checkBeforeWrite(call.input());
+    call.checkBeforeWrite(resource.numberedForCheck(call.input()));
     driven.handle(call);
     if (call.output() == null) throw Problem.notFound(id);
   }

@@ -16,6 +16,7 @@ import { callOfRequest, type IdCall, type ItemCall, innerCallOf, outputOf } from
 import { withExactMember, withoutMember } from "./exact-member.ts";
 import type { HookedStore } from "./hooked-store.ts";
 import type { Hooks } from "./hooks.ts";
+import { numberedForCheckOf } from "./numbering.ts";
 import type { OutEvents } from "./out-events.ts";
 import { conflictProblemOf, notFoundProblemOf } from "./problem.ts";
 import { judgeAction } from "./rule-checks.ts";
@@ -81,13 +82,14 @@ const movedItemOf = async (
     update.stored = stored;
     prepareManagedOutputs(resource, update);
   }
-  outEvents.check(call.operation, update.input);
+  outEvents.check(call.operation, numberedForCheckOf(resource, update.input));
   await driven.update(update);
   if (update.output === undefined) {
     throw notFoundProblemOf(call.input);
   }
-  // With a total or the values of a rule, the store's answer counts, as in Java: a hook after the store may have changed it.
-  return stored === undefined && !isOwnStore && resource.totals.size === 0 ? update.input : update.output;
+  // With a total, a number or the values of a rule, the store's answer counts, as in Java: a hook after the store may have changed it.
+  const isAsGiven = !isOwnStore && resource.totals.size === 0 && resource.numbers.size === 0;
+  return stored === undefined && isAsGiven ? update.input : update.output;
 };
 
 /** The entry of an action under actions, and the property that holds the state. */

@@ -4,7 +4,7 @@ import { isObject, type Json, memberOf, membersOf } from "./json.ts";
 import { OperationSet, operationNamed } from "./operation.ts";
 import { itemNameOf } from "./resource.ts";
 import { CHANGES } from "./resource-checks.ts";
-import type { Special } from "./weave-file.ts";
+import type { Special } from "./special.ts";
 
 const rankOf = (action: string): number =>
   CHANGES.includes(action) ? CHANGES.indexOf(action) : CHANGES.length;

@@ -5134,6 +5134,180 @@
           "tables": true
         }
       ]
+    },
+    {
+      "name": "numbers: a row goes on across a restart, and gives no number of a removed item again",
+      "weave": "conformance/http/fixtures/numbers/weave.yaml",
+      "steps": [
+        {
+          "request": {
+            "method": "POST",
+            "path": "/bills",
+            "body": "{\"amount\":1}"
+          }
+        },
+        {
+          "request": {
+            "method": "POST",
+            "path": "/bills",
+            "body": "{\"amount\":2}"
+          }
+        },
+        {
+          "request": {
+            "method": "POST",
+            "path": "/bills/{0}/send",
+            "body": "{\"issued\":\"2026-12-31\"}"
+          }
+        },
+        {
+          "request": {
+            "method": "POST",
+            "path": "/bills/{1}/send",
+            "body": "{\"issued\":\"2026-12-31\"}"
+          }
+        },
+        {
+          "request": {
+            "method": "DELETE",
+            "path": "/bills/{1}"
+          }
+        },
+        {
+          "restart": true
+        },
+        {
+          "request": {
+            "method": "POST",
+            "path": "/bills",
+            "body": "{\"amount\":3}"
+          }
+        },
+        {
+          "request": {
+            "method": "POST",
+            "path": "/bills/{2}/send",
+            "body": "{\"issued\":\"2026-12-31\"}"
+          }
+        },
+        {
+          "request": {
+            "method": "GET",
+            "path": "/bills?sort=number"
+          }
+        },
+        {
+          "sql": "delete from \"__hexagon_numbers\" where name = 'bills.entry'"
+        },
+        {
+          "request": {
+            "method": "POST",
+            "path": "/bills",
+            "body": "{\"amount\":4}"
+          }
+        },
+        {
+          "tables": true
+        }
+      ]
+    },
+    {
+      "name": "numbers: a row goes on after the highest number that the items show, in its form and its year",
+      "weave": "conformance/http/fixtures/numbers/weave.yaml",
+      "steps": [
+        {
+          "request": {
+            "method": "POST",
+            "path": "/bills",
+            "body": "{\"amount\":1}"
+          }
+        },
+        {
+          "request": {
+            "method": "POST",
+            "path": "/bills",
+            "body": "{\"amount\":2}"
+          }
+        },
+        {
+          "request": {
+            "method": "POST",
+            "path": "/bills",
+            "body": "{\"amount\":3}"
+          }
+        },
+        {
+          "request": {
+            "method": "POST",
+            "path": "/bills",
+            "body": "{\"amount\":4}"
+          }
+        },
+        {
+          "request": {
+            "method": "POST",
+            "path": "/bills",
+            "body": "{\"amount\":5}"
+          }
+        },
+        {
+          "request": {
+            "method": "POST",
+            "path": "/bills",
+            "body": "{\"amount\":6}"
+          }
+        },
+        {
+          "request": {
+            "method": "POST",
+            "path": "/bills",
+            "body": "{\"amount\":7}"
+          }
+        },
+        {
+          "sql": "update bills set status = 'sent', issued = '2026-01-01', number = case amount when 1 then 'R-2026-0041' when 2 then 'R-2026-9' when 3 then 'R-2025-0099' when 4 then '77' when 5 then 'R-2026-0042-b' when 6 then 'R-2026-99999999999999999999' end where amount < 7"
+        },
+        {
+          "request": {
+            "method": "POST",
+            "path": "/bills/{6}/send",
+            "body": "{\"issued\":\"2026-02-01\"}"
+          }
+        },
+        {
+          "restart": true
+        },
+        {
+          "request": {
+            "method": "POST",
+            "path": "/bills",
+            "body": "{\"amount\":8}"
+          }
+        },
+        {
+          "request": {
+            "method": "POST",
+            "path": "/bills/{7}/send",
+            "body": "{\"issued\":\"2025-02-01\"}"
+          }
+        },
+        {
+          "sql": "update bills set number = null where amount = 4"
+        },
+        {
+          "request": {
+            "method": "PUT",
+            "path": "/bills/{3}",
+            "body": "{\"amount\":4.5}"
+          }
+        },
+        {
+          "request": {
+            "method": "GET",
+            "path": "/bills?sort=number"
+          }
+        }
+      ]
     }
   ]
 }

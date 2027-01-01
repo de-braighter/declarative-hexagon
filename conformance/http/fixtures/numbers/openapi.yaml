@@ -1,0 +1,56 @@
+openapi: 3.1.0
+info: { title: Numbers, version: 1.0.0 }
+paths:
+  /bills:
+    get: { parameters: [ { name: sort, in: query, schema: { type: string, enum: [number, -number] } }, { name: number, in: query, schema: { type: string } } ], responses: { "200": { description: OK, content: { application/json: { schema: { type: array, items: { $ref: "#/components/schemas/Bill" } } } } } } }
+    post: { requestBody: { required: true, content: { application/json: { schema: { $ref: "#/components/schemas/Bill" } } } }, responses: { "201": { description: Made, content: { application/json: { schema: { $ref: "#/components/schemas/Bill" } } } } } }
+  /bills/{id}:
+    parameters: [ { $ref: "#/components/parameters/id" } ]
+    get: { responses: { "200": { description: OK, content: { application/json: { schema: { $ref: "#/components/schemas/Bill" } } } } } }
+    put: { requestBody: { required: true, content: { application/json: { schema: { $ref: "#/components/schemas/Bill" } } } }, responses: { "200": { description: OK, content: { application/json: { schema: { $ref: "#/components/schemas/Bill" } } } } } }
+    delete: { responses: { "204": { description: Gone } } }
+  /bills/{id}/send:
+    parameters: [ { $ref: "#/components/parameters/id" } ]
+    post: { requestBody: { required: true, content: { application/json: { schema: { type: object, properties: { issued: { type: string, format: date } } } } } }, responses: { "200": { description: OK, content: { application/json: { schema: { $ref: "#/components/schemas/Bill" } } } } } }
+  /bills/{id}/pay:
+    parameters: [ { $ref: "#/components/parameters/id" } ]
+    post: { responses: { "200": { description: OK, content: { application/json: { schema: { $ref: "#/components/schemas/Bill" } } } } } }
+  /offers:
+    get: { parameters: [ { name: sort, in: query, schema: { type: string, enum: [number, -number] } }, { name: number, in: query, schema: { type: string } } ], responses: { "200": { description: OK, content: { application/json: { schema: { type: array, items: { $ref: "#/components/schemas/Offer" } } } } } } }
+    post: { requestBody: { required: true, content: { application/json: { schema: { $ref: "#/components/schemas/Offer" } } } }, responses: { "201": { description: Made, content: { application/json: { schema: { $ref: "#/components/schemas/Offer" } } } } } }
+  /offers/{id}:
+    parameters: [ { $ref: "#/components/parameters/id" } ]
+    get: { responses: { "200": { description: OK, headers: { ETag: { schema: { type: string } } }, content: { application/json: { schema: { $ref: "#/components/schemas/Offer" } } } } } }
+    put: { parameters: [ { $ref: "#/components/parameters/match" } ], requestBody: { required: true, content: { application/json: { schema: { $ref: "#/components/schemas/Offer" } } } }, responses: { "200": { description: OK, content: { application/json: { schema: { $ref: "#/components/schemas/Offer" } } } } } }
+    delete: { parameters: [ { $ref: "#/components/parameters/match" } ], responses: { "204": { description: Gone } } }
+components:
+  parameters:
+    id: { name: id, in: path, required: true, schema: { type: string } }
+    match: { name: If-Match, in: header, required: true, schema: { type: string } }
+  schemas:
+    Bill:
+      type: object
+      required: [id, entry, amount, status]
+      properties:
+        id: { type: string, readOnly: true }
+        entry: { type: integer, readOnly: true }
+        number: { type: string, readOnly: true }
+        issued: { type: string, format: date, readOnly: true }
+        amount: { type: number }
+        status: { type: string, readOnly: true, enum: [draft, sent, paid], default: draft }
+    Offer:
+      type: object
+      required: [id, number, date, hours, price]
+      properties:
+        id: { type: string, readOnly: true }
+        number: { type: string, readOnly: true }
+        date: { type: string, format: date }
+        hours: { type: integer }
+        price: { type: integer, readOnly: true }
+    Price:
+      type: object
+      additionalProperties: false
+      required: [allow, price]
+      properties:
+        allow: { type: boolean }
+        price: { type: integer }

@@ -1,0 +1,2 @@
+twice: { inputs: { amount: number }, returns: number, result: amount * 2 }
+named: { inputs: { amount: number }, returns: string, result: "'a'" }

@@ -2,6 +2,7 @@ import type { Entry } from "./contract-entry.ts";
 import { QUERY_HOOK } from "./hook-point.ts";
 import { checkInput } from "./input-checks.ts";
 import { memberOf } from "./json.ts";
+import { numbersOf } from "./numbers.ts";
 import {
   type Action,
   DefaultPart,
@@ -22,8 +23,8 @@ import {
 } from "./resource-checks.ts";
 import type { Rules } from "./rules-port.ts";
 import { searchProblemOf } from "./search-parameters.ts";
+import type { Delegates, Special } from "./special.ts";
 import { storedEntryOf, totalsOf } from "./totals.ts";
-import type { Delegates, Special } from "./weave-file.ts";
 
 const PLAIN_NAME = /^[A-Za-z_][A-Za-z0-9_]*$/;
 
@@ -45,6 +46,7 @@ export const resourceOf = (reading: ResourceReading, rules: Rules): Resource => 
   const actions = actionsOf(reading);
   const ruleBindings = ruleBindingsOf({ ...reading, entry: stored }, rules, actions);
   const totals = totalsOf(reading, stored, rules, actions);
+  const numbers = numbersOf({ ...reading, stored, ruleBindings });
   const isRevised =
     entry.versioning.answered ||
     [...ruleBindings.values()].some((binding) => binding.usesStored || binding.outputs.size > 0);
@@ -69,6 +71,7 @@ export const resourceOf = (reading: ResourceReading, rules: Rules): Resource => 
     columns,
     references: special.references,
     totals,
+    numbers,
     ...(special.state === undefined ? {} : { state: special.state }),
     actions,
     receive: special.receive,

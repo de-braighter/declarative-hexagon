@@ -6,6 +6,7 @@ import {
 } from "@de-braighter/hexagon-core";
 import { type Neighbours, relatedStoreOf, type Store, totalledStoreOf } from "@de-braighter/hexagon-flow";
 import type { Connections } from "./connections.ts";
+import { sqlNumbersOf } from "./number-table.ts";
 import { answerFrom } from "./sql-answers.ts";
 import { sqlStoreOf } from "./sql-store.ts";
 import { columnOf, type Table, tableOf } from "./table.ts";
@@ -58,5 +59,6 @@ const neighboursOf = (
       const sql = `select 1 from ${table.name} where ${columnOf(table, property).name} = $1${others} limit 1`;
       return (await table.query(sql, [id])).length > 0;
     },
+    numbers: sqlNumbersOf(query, tableAt),
   };
 };

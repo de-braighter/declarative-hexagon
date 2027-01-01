@@ -1,0 +1,112 @@
+[ {
+  "status" : 201,
+  "headers" : {
+    "Content-Type" : "application/json"
+  },
+  "body" : "{\"amount\":1,\"id\":\"{1}\",\"status\":\"draft\",\"entry\":100}"
+}, {
+  "status" : 201,
+  "headers" : {
+    "Content-Type" : "application/json"
+  },
+  "body" : "{\"amount\":2,\"id\":\"{2}\",\"status\":\"draft\",\"entry\":101}"
+}, {
+  "status" : 201,
+  "headers" : {
+    "Content-Type" : "application/json"
+  },
+  "body" : "{\"amount\":3,\"id\":\"{3}\",\"status\":\"draft\",\"entry\":102}"
+}, {
+  "status" : 201,
+  "headers" : {
+    "Content-Type" : "application/json"
+  },
+  "body" : "{\"amount\":4,\"id\":\"{4}\",\"status\":\"draft\",\"entry\":103}"
+}, {
+  "status" : 200,
+  "headers" : {
+    "Content-Type" : "application/json"
+  },
+  "body" : "{\"id\":\"{2}\",\"entry\":101,\"amount\":2,\"status\":\"sent\",\"issued\":\"2026-12-31\",\"number\":\"R-2026-0001\"}"
+}, {
+  "status" : 422,
+  "headers" : {
+    "Content-Type" : "application/problem+json"
+  },
+  "body" : "{\"status\":422,\"detail\":\"'issued' has to hold a date, whose year 'number' shows\",\"errors\":[{\"property\":\"issued\",\"message\":\"has to hold a date, whose year 'number' shows\"}]}"
+}, {
+  "status" : 200,
+  "headers" : {
+    "Content-Type" : "application/json"
+  },
+  "body" : "{\"id\":\"{1}\",\"entry\":100,\"amount\":1,\"status\":\"draft\"}"
+}, {
+  "status" : 200,
+  "headers" : {
+    "Content-Type" : "application/json"
+  },
+  "body" : "{\"id\":\"{1}\",\"entry\":100,\"amount\":1,\"status\":\"sent\",\"issued\":\"2026-12-31\",\"number\":\"R-2026-0002\"}"
+}, {
+  "status" : 409,
+  "headers" : {
+    "Content-Type" : "application/problem+json"
+  },
+  "body" : "{\"status\":409,\"detail\":\"'send' is not allowed in state 'sent'\"}"
+}, {
+  "status" : 200,
+  "headers" : {
+    "Content-Type" : "application/json"
+  },
+  "body" : "{\"id\":\"{3}\",\"entry\":102,\"amount\":3,\"status\":\"sent\",\"issued\":\"2027-01-01\",\"number\":\"R-2027-0001\"}"
+}, {
+  "status" : 200,
+  "headers" : {
+    "Content-Type" : "application/json"
+  },
+  "body" : "{\"id\":\"{2}\",\"entry\":101,\"number\":\"R-2026-0001\",\"issued\":\"2026-12-31\",\"amount\":2,\"status\":\"paid\"}"
+}, {
+  "status" : 200,
+  "headers" : {
+    "Content-Type" : "application/json"
+  },
+  "body" : "{\"amount\":9,\"id\":\"{2}\",\"entry\":101,\"number\":\"R-2026-0001\",\"issued\":\"2026-12-31\",\"status\":\"paid\"}"
+}, {
+  "status" : 200,
+  "headers" : {
+    "Content-Type" : "application/json"
+  },
+  "body" : "{\"amount\":8,\"id\":\"{4}\",\"entry\":103,\"status\":\"draft\"}"
+}, {
+  "status" : 200,
+  "headers" : {
+    "Content-Type" : "application/json"
+  },
+  "body" : "[{\"id\":\"{3}\",\"entry\":102,\"number\":\"R-2027-0001\",\"issued\":\"2027-01-01\",\"amount\":3,\"status\":\"sent\"},{\"id\":\"{1}\",\"entry\":100,\"number\":\"R-2026-0002\",\"issued\":\"2026-12-31\",\"amount\":1,\"status\":\"sent\"},{\"id\":\"{2}\",\"entry\":101,\"number\":\"R-2026-0001\",\"issued\":\"2026-12-31\",\"amount\":9,\"status\":\"paid\"},{\"id\":\"{4}\",\"entry\":103,\"amount\":8,\"status\":\"draft\"}]"
+}, {
+  "status" : 200,
+  "headers" : {
+    "Content-Type" : "application/json"
+  },
+  "body" : "[{\"id\":\"{1}\",\"entry\":100,\"number\":\"R-2026-0002\",\"issued\":\"2026-12-31\",\"amount\":1,\"status\":\"sent\"}]"
+}, {
+  "status" : 204,
+  "headers" : { }
+}, {
+  "status" : 200,
+  "headers" : {
+    "Content-Type" : "application/json"
+  },
+  "body" : "{\"id\":\"{4}\",\"entry\":103,\"amount\":8,\"status\":\"sent\",\"issued\":\"2026-01-01\",\"number\":\"R-2026-0003\"}"
+}, {
+  "status" : 201,
+  "headers" : {
+    "Content-Type" : "application/json"
+  },
+  "body" : "{\"amount\":5,\"id\":\"{5}\",\"status\":\"draft\",\"entry\":104}"
+}, {
+  "status" : 200,
+  "headers" : {
+    "Content-Type" : "application/json"
+  },
+  "body" : "[{\"id\":\"{5}\",\"entry\":104,\"amount\":5,\"status\":\"draft\"},{\"id\":\"{2}\",\"entry\":101,\"number\":\"R-2026-0001\",\"issued\":\"2026-12-31\",\"amount\":9,\"status\":\"paid\"},{\"id\":\"{4}\",\"entry\":103,\"number\":\"R-2026-0003\",\"issued\":\"2026-01-01\",\"amount\":8,\"status\":\"sent\"},{\"id\":\"{3}\",\"entry\":102,\"number\":\"R-2027-0001\",\"issued\":\"2027-01-01\",\"amount\":3,\"status\":\"sent\"}]"
+} ]

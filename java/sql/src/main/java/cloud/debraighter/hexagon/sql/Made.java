@@ -50,6 +50,7 @@ final class Made {
         + " visited boolean)");
     sql.execute("create table if not exists " + SHAPES + " (place varchar primary key, shape varchar)");
     MessageTables.make(sql);
+    Numbers.make(sql);
   }
 
   static Made read(Sql sql) throws SQLException {

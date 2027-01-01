@@ -136,6 +136,16 @@ class SpringDifferencesTest {
     assertTrue(error.getMessage().contains(message), error::getMessage);
   }
 
+  @Test
+  void theReadableCodeKnowsNoConsecutiveNumbers() throws Exception {
+    Path fixture = Path.of("../../conformance/declarations/fixtures/numbers/whole").toAbsolutePath().normalize();
+    for (String file : List.of("openapi.yaml", "rules.yaml", "weave.yaml")) {
+      Files.copy(fixture.resolve(file), directory.resolve(file));
+    }
+    var error = assertThrows(IllegalArgumentException.class, this::generate);
+    assertTrue(error.getMessage().contains("/bills: the readable code knows no consecutive numbers"), error::getMessage);
+  }
+
   /** There is no code for a list in an item and none for a rule before an action. Both names are in the message. */
   @Test
   void theReadableCodeKnowsNoListAndNoRuleOnAnAction() throws Exception {

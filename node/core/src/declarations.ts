@@ -150,6 +150,7 @@ const NOTHING = {
   columns: new Map(),
   references: new Map(),
   totals: new Map(),
+  numbers: new Map(),
   actions: new Map(),
   receive: new Map(),
   send: new Map(),

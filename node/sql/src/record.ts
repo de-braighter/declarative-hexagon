@@ -1,5 +1,6 @@
 import type { Query } from "./connections.ts";
 import { makeMessageTables } from "./message-tables.ts";
+import { makeNumberTable } from "./number-table.ts";
 import type { Row } from "./values.ts";
 
 /** One column that the application has made: its type of the contract, and whether the contract knew it last. */
@@ -48,6 +49,7 @@ export const makeRecord = async (query: Query): Promise<void> => {
   );
   await query(`create table if not exists ${SHAPES} (place varchar primary key, shape varchar)`);
   await makeMessageTables(query);
+  await makeNumberTable(query);
 };
 
 export const madeOf = async (query: Query): Promise<Made> => {

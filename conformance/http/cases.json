@@ -9096,6 +9096,166 @@
           "body": "{\"first\": \"2027-02-28\", \"last\": \"9999-12-31\", \"price\": 100.5}"
         }
       ]
+    },
+    {
+      "name": "numbers-action",
+      "weave": "conformance/http/fixtures/numbers/weave.yaml",
+      "requests": [
+        {
+          "method": "POST",
+          "path": "/bills",
+          "body": "{\"amount\":1,\"number\":\"mine\",\"entry\":7}"
+        },
+        {
+          "method": "POST",
+          "path": "/bills",
+          "body": "{\"amount\":2}"
+        },
+        {
+          "method": "POST",
+          "path": "/bills",
+          "body": "{\"amount\":3}"
+        },
+        {
+          "method": "POST",
+          "path": "/bills",
+          "body": "{\"amount\":4}"
+        },
+        {
+          "method": "POST",
+          "path": "/bills/{2}/send",
+          "body": "{\"issued\":\"2026-12-31\"}"
+        },
+        {
+          "method": "POST",
+          "path": "/bills/{1}/send",
+          "body": "{}"
+        },
+        {
+          "method": "GET",
+          "path": "/bills/{1}"
+        },
+        {
+          "method": "POST",
+          "path": "/bills/{1}/send",
+          "body": "{\"issued\":\"2026-12-31\"}"
+        },
+        {
+          "method": "POST",
+          "path": "/bills/{1}/send",
+          "body": "{\"issued\":\"2026-12-31\"}"
+        },
+        {
+          "method": "POST",
+          "path": "/bills/{3}/send",
+          "body": "{\"issued\":\"2027-01-01\"}"
+        },
+        {
+          "method": "POST",
+          "path": "/bills/{2}/pay"
+        },
+        {
+          "method": "PUT",
+          "path": "/bills/{2}",
+          "body": "{\"amount\":9,\"number\":\"other\",\"entry\":1}"
+        },
+        {
+          "method": "PUT",
+          "path": "/bills/{4}",
+          "body": "{\"amount\":8}"
+        },
+        {
+          "method": "GET",
+          "path": "/bills?sort=-number"
+        },
+        {
+          "method": "GET",
+          "path": "/bills?number=R-2026-0002"
+        },
+        {
+          "method": "DELETE",
+          "path": "/bills/{1}"
+        },
+        {
+          "method": "POST",
+          "path": "/bills/{4}/send",
+          "body": "{\"issued\":\"2026-01-01\"}"
+        },
+        {
+          "method": "POST",
+          "path": "/bills",
+          "body": "{\"amount\":5}"
+        },
+        {
+          "method": "GET",
+          "path": "/bills?sort=number"
+        }
+      ]
+    },
+    {
+      "name": "numbers-create",
+      "weave": "conformance/http/fixtures/numbers/weave.yaml",
+      "requests": [
+        {
+          "method": "POST",
+          "path": "/offers",
+          "body": "{\"date\":\"2026-05-01\",\"hours\":2}"
+        },
+        {
+          "method": "POST",
+          "path": "/offers",
+          "body": "{\"date\":\"2026-05-02\",\"hours\":100}"
+        },
+        {
+          "method": "POST",
+          "path": "/offers",
+          "body": "{\"date\":\"2026-06-01\",\"hours\":3}"
+        },
+        {
+          "method": "POST",
+          "path": "/offers",
+          "body": "{\"date\":\"2027-06-01\",\"hours\":3}"
+        },
+        {
+          "method": "PUT",
+          "path": "/offers/{1}",
+          "headers": {
+            "Content-Type": "application/json",
+            "If-Match": "*"
+          },
+          "body": "{\"date\":\"2028-01-01\",\"hours\":4}"
+        },
+        {
+          "method": "PUT",
+          "path": "/offers/{1}",
+          "headers": {
+            "Content-Type": "application/json",
+            "If-Match": "\"old\""
+          },
+          "body": "{\"date\":\"2028-01-01\",\"hours\":4}"
+        },
+        {
+          "method": "GET",
+          "path": "/offers/{1}"
+        },
+        {
+          "method": "DELETE",
+          "path": "/offers/{2}",
+          "headers": {
+            "Content-Type": "application/json",
+            "If-Match": "*"
+          }
+        },
+        {
+          "method": "POST",
+          "path": "/offers",
+          "body": "{\"date\":\"2026-07-01\",\"hours\":1}"
+        },
+        {
+          "method": "GET",
+          "path": "/offers?sort=number"
+        }
+      ]
     }
   ]
 }

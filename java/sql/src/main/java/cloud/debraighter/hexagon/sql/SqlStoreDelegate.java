@@ -51,6 +51,7 @@ public class SqlStoreDelegate extends Part implements StoredSnapshot.Reader, Que
   private final String table;
   private final boolean tracksRevision;
   private final ItemReferences references;
+  private final Numbers numbers;
   private final Map<String, Column> columns = new LinkedHashMap<>();
 
   public SqlStoreDelegate(Resource resource, DataSource dataSource) {
@@ -59,6 +60,7 @@ public class SqlStoreDelegate extends Part implements StoredSnapshot.Reader, Que
     this.dataSource = connections;
     this.dialect = Dialect.of(dataSource);
     this.references = new ItemReferences(resource, connections, dialect);
+    this.numbers = new Numbers(resource, connections);
     this.table = quote(resource.table());
     this.tracksRevision = resource.tracksRevision();
     resource.stored().properties().forEach((property, schema) ->
@@ -129,6 +131,7 @@ public class SqlStoreDelegate extends Part implements StoredSnapshot.Reader, Que
     references.alone(() -> {
       requireSameAnswers(call);
       references.requireNamed(call.input(), null);
+      numbers.give(call.input(), null);
       insert(call.input());
       return null;
     });
@@ -212,8 +215,11 @@ public class SqlStoreDelegate extends Part implements StoredSnapshot.Reader, Que
   /** The item as it is stored now, or null if there is none. */
   private ObjectNode updated(Call<ObjectNode, ObjectNode> call) {
     requireSameAnswers(call);
-    if (references.refers()) {
-      find(call.input().path("id").asText()).ifPresent(before -> references.requireNamed(call.input(), before));
+    if (references.refers() || numbers.any()) {
+      find(call.input().path("id").asText()).ifPresent(before -> {
+        references.requireNamed(call.input(), before);
+        numbers.give(call.input(), before);
+      });
     }
     boolean updated = write(call);
     if (!updated) refuse(call.expected(), call.input().path("id").asText());

@@ -1,0 +1,1 @@
+priced: { inputs: { hours: integer }, returns: openapi#/components/schemas/Price, result: { allow: hours < 100, price: hours * 90 } }

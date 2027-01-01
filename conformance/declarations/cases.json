@@ -2702,6 +2702,188 @@
         "weave": "conformance/declarations/fixtures/totals/rule-stored/weave.yaml"
       },
       "answer": "answers/totals-rule-stored.json"
+    },
+    {
+      "name": "numbers: whole: a whole number from the first item on",
+      "input": {
+        "weave": "conformance/declarations/fixtures/numbers/whole/weave.yaml"
+      },
+      "answer": "answers/numbers-whole.json"
+    },
+    {
+      "name": "numbers: text: a text with digits at least, a year, two states and a start, and a whole number beside it",
+      "input": {
+        "weave": "conformance/declarations/fixtures/numbers/text/weave.yaml"
+      },
+      "answer": "answers/numbers-text.json"
+    },
+    {
+      "name": "numbers: year-last: a form with the year behind the number",
+      "input": {
+        "weave": "conformance/declarations/fixtures/numbers/year-last/weave.yaml"
+      },
+      "answer": "answers/numbers-year-last.json"
+    },
+    {
+      "name": "numbers: required: a required number that each item has at once",
+      "input": {
+        "weave": "conformance/declarations/fixtures/numbers/required/weave.yaml"
+      },
+      "answer": "answers/numbers-required.json"
+    },
+    {
+      "name": "numbers: required-later: a required number that a new item has not",
+      "input": {
+        "weave": "conformance/declarations/fixtures/numbers/required-later/weave.yaml"
+      },
+      "answer": "answers/numbers-required-later.json"
+    },
+    {
+      "name": "numbers: missing: a property that the contract lacks",
+      "input": {
+        "weave": "conformance/declarations/fixtures/numbers/missing/weave.yaml"
+      },
+      "answer": "answers/numbers-missing.json"
+    },
+    {
+      "name": "numbers: id: the id of the item",
+      "input": {
+        "weave": "conformance/declarations/fixtures/numbers/id/weave.yaml"
+      },
+      "answer": "answers/numbers-id.json"
+    },
+    {
+      "name": "numbers: writable: a property that a caller can write",
+      "input": {
+        "weave": "conformance/declarations/fixtures/numbers/writable/weave.yaml"
+      },
+      "answer": "answers/numbers-writable.json"
+    },
+    {
+      "name": "numbers: no-form: a text without a form",
+      "input": {
+        "weave": "conformance/declarations/fixtures/numbers/no-form/weave.yaml"
+      },
+      "answer": "answers/numbers-no-form.json"
+    },
+    {
+      "name": "numbers: form-of-whole: a whole number with a form",
+      "input": {
+        "weave": "conformance/declarations/fixtures/numbers/form-of-whole/weave.yaml"
+      },
+      "answer": "answers/numbers-form-of-whole.json"
+    },
+    {
+      "name": "numbers: own: a store of the application",
+      "input": {
+        "weave": "conformance/declarations/fixtures/numbers/own/weave.yaml"
+      },
+      "answer": "answers/numbers-own.json"
+    },
+    {
+      "name": "numbers: no-date: a year without a date",
+      "input": {
+        "weave": "conformance/declarations/fixtures/numbers/no-date/weave.yaml"
+      },
+      "answer": "answers/numbers-no-date.json"
+    },
+    {
+      "name": "numbers: no-year: a date without a year",
+      "input": {
+        "weave": "conformance/declarations/fixtures/numbers/no-year/weave.yaml"
+      },
+      "answer": "answers/numbers-no-year.json"
+    },
+    {
+      "name": "numbers: date-of-whole: a date for a whole number",
+      "input": {
+        "weave": "conformance/declarations/fixtures/numbers/date-of-whole/weave.yaml"
+      },
+      "answer": "answers/numbers-date-of-whole.json"
+    },
+    {
+      "name": "numbers: no-such-date: a date that the contract lacks",
+      "input": {
+        "weave": "conformance/declarations/fixtures/numbers/no-such-date/weave.yaml"
+      },
+      "answer": "answers/numbers-no-such-date.json"
+    },
+    {
+      "name": "numbers: text-for-date: a date that is any text",
+      "input": {
+        "weave": "conformance/declarations/fixtures/numbers/text-for-date/weave.yaml"
+      },
+      "answer": "answers/numbers-text-for-date.json"
+    },
+    {
+      "name": "numbers: no-state: a state where the item has none",
+      "input": {
+        "weave": "conformance/declarations/fixtures/numbers/no-state/weave.yaml"
+      },
+      "answer": "answers/numbers-no-state.json"
+    },
+    {
+      "name": "numbers: state: a state that the contract lacks",
+      "input": {
+        "weave": "conformance/declarations/fixtures/numbers/state/weave.yaml"
+      },
+      "answer": "answers/numbers-state.json"
+    },
+    {
+      "name": "numbers: total: a total too",
+      "input": {
+        "weave": "conformance/declarations/fixtures/numbers/total/weave.yaml"
+      },
+      "answer": "answers/numbers-total.json"
+    },
+    {
+      "name": "numbers: set: an action that would write it",
+      "input": {
+        "weave": "conformance/declarations/fixtures/numbers/set/weave.yaml"
+      },
+      "answer": "answers/numbers-set.json"
+    },
+    {
+      "name": "numbers: rule: a rule that would write it",
+      "input": {
+        "weave": "conformance/declarations/fixtures/numbers/rule/weave.yaml"
+      },
+      "answer": "answers/numbers-rule.json"
+    },
+    {
+      "name": "numbers: several: every number that does not fit, in the order of the file",
+      "input": {
+        "weave": "conformance/declarations/fixtures/numbers/several/weave.yaml"
+      },
+      "answer": "answers/numbers-several.json"
+    },
+    {
+      "name": "numbers: two-places: a form with two numbers",
+      "input": {
+        "weave": "conformance/declarations/fixtures/numbers/two-places/weave.yaml"
+      },
+      "answer": "answers/numbers-two-places.json"
+    },
+    {
+      "name": "numbers: no-place: a form without a number",
+      "input": {
+        "weave": "conformance/declarations/fixtures/numbers/no-place/weave.yaml"
+      },
+      "answer": "answers/numbers-no-place.json"
+    },
+    {
+      "name": "numbers: two-years: a form with two years",
+      "input": {
+        "weave": "conformance/declarations/fixtures/numbers/two-years/weave.yaml"
+      },
+      "answer": "answers/numbers-two-years.json"
+    },
+    {
+      "name": "numbers: start: a start below one",
+      "input": {
+        "weave": "conformance/declarations/fixtures/numbers/start/weave.yaml"
+      },
+      "answer": "answers/numbers-start.json"
     }
   ]
 }

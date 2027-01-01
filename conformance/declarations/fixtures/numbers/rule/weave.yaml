@@ -1,0 +1,9 @@
+openapi: openapi.yaml
+rules: rules.yaml
+resources:
+  /bills:
+    numbers: { number: { form: "{number}" } }
+    state: status
+    actions: { send: { from: draft, to: sent, set: { label: label } } }
+    hooks: { usecase.beforeCreate: named }
+    ruleBindings: { named: { rule: named, inputs: { amount: proposed.amount }, store: { number: $ } } }

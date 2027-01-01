@@ -61,6 +61,7 @@ export { JsonTarget, jsonStringOf } from "./json-string.ts";
 export { memoryFilesOf } from "./memory-files.ts";
 export type { MessageShape } from "./message-shape.ts";
 export { modelOf } from "./model.ts";
+export { highestNumberOf, isNumbered, numberYearOf, shownNumberOf } from "./numbers.ts";
 export { type Operation, OperationSet, Operations, operationNamed, segmentOf } from "./operation.ts";
 export { type Paths, plainPaths } from "./paths.ts";
 export { Comparison, Measure, type Question, type QuestionCondition } from "./question.ts";
@@ -69,6 +70,7 @@ export { rereadOf } from "./reread.ts";
 export {
   type Action,
   asksOthers,
+  type ConsecutiveNumber,
   closedOperationsOf,
   DefaultPart,
   lastSegmentOf,
@@ -95,8 +97,9 @@ export {
 } from "./rules-port.ts";
 export { SchemaType, typeOf } from "./schema-type.ts";
 export { SearchParameter, searchableOf, sortPropertyOf } from "./search-parameters.ts";
+export type { Special, Transition } from "./special.ts";
 export { storedResourceOf, totalledPathsOf } from "./totals.ts";
-export { Refused, type Special, type Transition, type WeaveFile } from "./weave-file.ts";
+export { Refused, type WeaveFile } from "./weave-file.ts";
 export {
   listOfElements,
   noteWritten,
