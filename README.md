@@ -6,6 +6,8 @@ Write what is the same once, declare where it applies, and program only the diff
 
 The [website](https://de-braighter.github.io/declarative-hexagon/) explains the idea without code.
 
+**New here? [Start here](docs/overview.md)** builds a first application in a few minutes, and says where a change belongs.
+
 The idea is explained in the [concept](docs/concept.md), with the [measured comparison](docs/concept.md#the-proof-in-numbers) against the usual way of writing the same applications. It uses the three parts of ports and adapters: a **driving adapter** calls a **use case**, and the use case calls a **driven adapter**. The technology is a choice: here the driving adapters speak REST and messages, and the driven adapter keeps the data in an SQL store. It could just as well be a NoSQL store.
 
 What an application is made of stands in a few files, each with one matter:
