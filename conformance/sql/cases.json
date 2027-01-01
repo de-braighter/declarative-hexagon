@@ -5372,6 +5372,93 @@
           "tables": true
         }
       ]
+    },
+    {
+      "name": "due: a start does what is due by the dates in the tables, and nothing else",
+      "weave": "conformance/http/fixtures/due/weave.yaml",
+      "steps": [
+        {
+          "request": {
+            "method": "POST",
+            "path": "/bills",
+            "body": "{\"note\":\"a\",\"issued\":\"2000-01-01\"}"
+          }
+        },
+        {
+          "request": {
+            "method": "POST",
+            "path": "/bills",
+            "body": "{\"note\":\"b\",\"issued\":\"9999-12-31\"}"
+          }
+        },
+        {
+          "request": {
+            "method": "POST",
+            "path": "/bills",
+            "body": "{\"note\":\"c\"}"
+          }
+        },
+        {
+          "request": {
+            "method": "POST",
+            "path": "/bills",
+            "body": "{\"note\":\"d\",\"issued\":\"2000-01-01\"}"
+          }
+        },
+        {
+          "request": {
+            "method": "POST",
+            "path": "/bills/{0}/send"
+          }
+        },
+        {
+          "request": {
+            "method": "POST",
+            "path": "/bills/{1}/send"
+          }
+        },
+        {
+          "request": {
+            "method": "POST",
+            "path": "/bills/{2}/send"
+          }
+        },
+        {
+          "request": {
+            "method": "POST",
+            "path": "/offers",
+            "body": "{\"note\":\"e\",\"until\":\"2000-01-01\",\"held\":false}"
+          }
+        },
+        {
+          "request": {
+            "method": "POST",
+            "path": "/offers",
+            "body": "{\"note\":\"f\",\"until\":\"9999-12-31\",\"held\":false}"
+          }
+        },
+        {
+          "restart": true
+        },
+        {
+          "request": {
+            "method": "GET",
+            "path": "/bills?sort=note"
+          }
+        },
+        {
+          "request": {
+            "method": "GET",
+            "path": "/offers?sort=note"
+          }
+        },
+        {
+          "request": {
+            "method": "POST",
+            "path": "/bills/{0}/remind"
+          }
+        }
+      ]
     }
   ]
 }

@@ -88,6 +88,7 @@ const guardedStoreOf = (
       return store.delete(id, expected, person);
     }),
   ask: neighbours.ask,
+  ...(store.findDue === undefined ? {} : { findDue: store.findDue }),
 });
 
 /** Ends the write if a rule would be told something else now, so that nothing is stored on what is no longer true. */

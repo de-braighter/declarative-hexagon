@@ -2,6 +2,7 @@ import { readFileSync } from "node:fs";
 import { BrokerVariable } from "@de-braighter/hexagon-nats";
 import { SignInVariable } from "@de-braighter/hexagon-security";
 import { DatabaseVariable } from "@de-braighter/hexagon-sql";
+import { TIME_ZONE } from "../today.ts";
 
 /** The variables of an environment by their names. */
 export type Environment = Readonly<Record<string, string | undefined>>;
@@ -10,6 +11,7 @@ const START_VARIABLES: readonly string[] = [
   ...Object.values(DatabaseVariable),
   ...Object.values(BrokerVariable),
   ...Object.values(SignInVariable),
+  TIME_ZONE,
 ];
 
 /** The variables whose value may lie in a file, which the variable with this ending names. */

@@ -1,0 +1,21 @@
+# Actions that are due by themselves: a bill is reminded 30 days after its date and warned 30 days later, and an offer
+# ends three days before its date, unless somebody holds it.
+openapi: openapi.yaml
+asyncapi: asyncapi.yaml
+rules: rules.yaml
+resources:
+  /bills:
+    state: status
+    actions:
+      send: { from: draft, to: sent }
+      remind: { from: sent, to: reminded, due: { days: 30, after: issued } }
+      warn: { from: reminded, to: warned, due: { days: 60, after: issued } }
+      pay: { from: [sent, reminded, warned], to: paid }
+    send: { remind: bill.reminded }
+  /offers:
+    state: status
+    actions:
+      expire: { from: open, to: expired, due: { days: 3, before: until } }
+    hooks: { usecase.beforeExpire: free }
+    ruleBindings:
+      free: { rule: free, inputs: { held: stored.held }, refusal: { message: Somebody holds the offer } }

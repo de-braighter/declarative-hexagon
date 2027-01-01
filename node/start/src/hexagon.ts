@@ -15,6 +15,7 @@ import { type InventedPersons, inventedPersonsOf } from "./invented-persons.ts";
 import { storesByPartOf, withStores } from "./own-stores.ts";
 import { drawnOf } from "./page.ts";
 import { rolesByNameOf } from "./persons-file.ts";
+import { todayOf } from "./today.ts";
 import type { BESIDE_THE_ITEMS } from "./watching.ts";
 import { keepsItemsOf, type ServedApplication, servedApplicationOf } from "./weave.ts";
 
@@ -31,6 +32,8 @@ export interface HexagonOptions {
   readonly broker?: Broker;
   /** The variables that name the database and the provider of a sign-in, as the start reads its environment. */
   readonly environment?: Readonly<Record<string, string | undefined>>;
+  /** Tells the time by which an action is due, for a test; the clock of the machine where none is given. */
+  readonly clock?: () => Date;
   /** The modules of the handwritten code: a file for the outermost weave file, or part=file. */
   readonly code?: readonly string[];
   /**
@@ -169,6 +172,7 @@ export const hexagonOf = async (options: HexagonOptions): Promise<Hexagon> => {
     doors,
     undefined,
     { witnessOf: witnessOf(hears), audit: options.audit, recordsCalls: options.recordsCalls },
+    todayOf(environment, options.clock),
   );
   const address = signIn?.address ?? options.publicAddress;
   const authority = address === undefined ? undefined : authorityOf(address);

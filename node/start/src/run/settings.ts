@@ -1,6 +1,7 @@
 import { BrokerVariable, natsAddressOf } from "@de-braighter/hexagon-nats";
 import { providerOf, SignInVariable } from "@de-braighter/hexagon-security";
 import { DatabaseKind, DatabaseVariable, databaseOf } from "@de-braighter/hexagon-sql";
+import { todayOf } from "../today.ts";
 import { type Environment, startVariablesOf } from "./start-variables.ts";
 import { addressProblemOf, numberOf, wordOf } from "./values.ts";
 
@@ -146,6 +147,7 @@ const startProblemsOf = (known: Environment): readonly string[] => [
   ...refusalOf(() => providerOf(known)),
   ...refusalOf(() => databaseOf(known, namesSignIn(known))),
   ...refusalOf(() => natsAddressOf(known)),
+  ...refusalOf(() => todayOf(known)),
   ...forgetfulProblemsOf(known),
 ];
 

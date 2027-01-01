@@ -3108,6 +3108,125 @@
         "weave": "conformance/declarations/fixtures/groups/no-totals/weave.yaml"
       },
       "answer": "answers/groups-no-totals.json"
+    },
+    {
+      "name": "due: after: days after a date, and a later action that waits for the earlier one",
+      "input": {
+        "weave": "conformance/declarations/fixtures/due/after/weave.yaml"
+      },
+      "answer": "answers/due-after.json"
+    },
+    {
+      "name": "due: before: a day before a date",
+      "input": {
+        "weave": "conformance/declarations/fixtures/due/before/weave.yaml"
+      },
+      "answer": "answers/due-before.json"
+    },
+    {
+      "name": "due: on: the date itself",
+      "input": {
+        "weave": "conformance/declarations/fixtures/due/on/weave.yaml"
+      },
+      "answer": "answers/due-on.json"
+    },
+    {
+      "name": "due: missing: a date that the contract lacks",
+      "input": {
+        "weave": "conformance/declarations/fixtures/due/missing/weave.yaml"
+      },
+      "answer": "answers/due-missing.json"
+    },
+    {
+      "name": "due: text: a date that is any text",
+      "input": {
+        "weave": "conformance/declarations/fixtures/due/text/weave.yaml"
+      },
+      "answer": "answers/due-text.json"
+    },
+    {
+      "name": "due: moment: a moment in place of a date",
+      "input": {
+        "weave": "conformance/declarations/fixtures/due/moment/weave.yaml"
+      },
+      "answer": "answers/due-moment.json"
+    },
+    {
+      "name": "due: total: a total in place of a date",
+      "input": {
+        "weave": "conformance/declarations/fixtures/due/total/weave.yaml"
+      },
+      "answer": "answers/due-total.json"
+    },
+    {
+      "name": "due: input: an action that needs an input",
+      "input": {
+        "weave": "conformance/declarations/fixtures/due/input/weave.yaml"
+      },
+      "answer": "answers/due-input.json"
+    },
+    {
+      "name": "due: itself: an action that leads back to where it begins",
+      "input": {
+        "weave": "conformance/declarations/fixtures/due/itself/weave.yaml"
+      },
+      "answer": "answers/due-itself.json"
+    },
+    {
+      "name": "due: circle: two actions that lead to each other",
+      "input": {
+        "weave": "conformance/declarations/fixtures/due/circle/weave.yaml"
+      },
+      "answer": "answers/due-circle.json"
+    },
+    {
+      "name": "due: by-hand: a way back that a person has to go",
+      "input": {
+        "weave": "conformance/declarations/fixtures/due/by-hand/weave.yaml"
+      },
+      "answer": "answers/due-by-hand.json"
+    },
+    {
+      "name": "due: own: a store of the application",
+      "input": {
+        "weave": "conformance/declarations/fixtures/due/own/weave.yaml"
+      },
+      "answer": "answers/due-own.json"
+    },
+    {
+      "name": "due: no-day: no days at all after a date",
+      "input": {
+        "weave": "conformance/declarations/fixtures/due/no-day/weave.yaml"
+      },
+      "answer": "answers/due-no-day.json"
+    },
+    {
+      "name": "due: no-days: a date after which nothing says when",
+      "input": {
+        "weave": "conformance/declarations/fixtures/due/no-days/weave.yaml"
+      },
+      "answer": "answers/due-no-days.json"
+    },
+    {
+      "name": "due: days-on: days on a date",
+      "input": {
+        "weave": "conformance/declarations/fixtures/due/days-on/weave.yaml"
+      },
+      "answer": "answers/due-days-on.json"
+    },
+    {
+      "name": "due: two-dates: two dates",
+      "input": {
+        "weave": "conformance/declarations/fixtures/due/two-dates/weave.yaml"
+      },
+      "answer": "answers/due-two-dates.json"
+    },
+    {
+      "name": "due: nothing: nothing that says when",
+      "input": {
+        "weave": "conformance/declarations/fixtures/due/nothing/weave.yaml"
+      },
+      "answer": "answers/due-nothing.json"
     }
   ]
 }

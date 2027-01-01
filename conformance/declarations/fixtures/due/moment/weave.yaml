@@ -1,0 +1,8 @@
+openapi: openapi.yaml
+rules: rules.yaml
+resources:
+  /bills:
+    state: status
+    actions:
+      remind: { from: sent, to: reminded, set: { label: label }, due: { on: made } }
+      warn: { from: [sent, reminded], to: warned }

@@ -28,6 +28,21 @@ export interface UpdateCondition {
   readonly asked?: readonly Asked[] | undefined;
 }
 
+/** Which items of a resource an action is due for. */
+export interface DueQuestion {
+  readonly state: string;
+  readonly states: readonly string[];
+  /** The property with the date, and the latest one with which an item is due. */
+  readonly date: string;
+  readonly latest: string;
+  /** Only the items behind this id, in the order of the codes of its letters. */
+  readonly behind: string;
+  readonly limit: number;
+}
+
+/** The ids of the items that are due, in their order. */
+export type FindDue = (question: DueQuestion) => Promise<readonly string[]>;
+
 /**
  * The driven port that keeps the items of one resource. It knows neither actions nor hooks. Each function gets last
  * the person who acts, or undefined if nobody is signed in: a store in front of another system can act there for this
@@ -49,4 +64,6 @@ export interface Store {
   snapshotOf(id: string, person?: Person): Promise<Snapshot | undefined>;
   /** Answers a question of a rule. Only a store that knows the other resources of its file has it. */
   ask?: Ask;
+  /** Finds what is due. Only a store that keeps the items itself has it. */
+  findDue?: FindDue;
 }

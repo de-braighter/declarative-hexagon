@@ -18,6 +18,7 @@ import {
 import { checkOf, Judged, restDelegateOf } from "@de-braighter/hexagon-rest";
 import { type Code, hooksOfPart } from "./code.ts";
 import { declaredDocumentsOf } from "./documents/declared-documents.ts";
+import type { DueRounds } from "./due-rounds.ts";
 import { ownStoreOf } from "./own-stores.ts";
 
 /** What every file of an application is built with: the brokers they share, the stores and the code. */
@@ -30,6 +31,8 @@ export interface BuildInputs {
   /** The store of a resource of the file of a part, by the part's name, "" for the application itself. */
   readonly storeOf: (part: string, resource: Resource) => Store;
   readonly code: Code;
+  /** What does the actions that are due by themselves. */
+  readonly dueRounds: DueRounds;
   /** Who hears of the messages of a part, where anybody does. */
   readonly witnessOf?: ((part: string) => MessageWitness) | undefined;
 }
@@ -93,6 +96,7 @@ const ownServedOf = (
     const outEvents = outEventsOf(resource, messaging);
     const useCases = useCasesOf(resource, store, hooksByName, outEvents, isOwnStore);
     receiveMessages(resource, useCases, messaging);
+    inputs.dueRounds.add(resource, store, useCases);
     if (resource.http) {
       const documents = documentsByPath.get(resource.path)?.forms ?? [];
       servedByPath.set(resource.path, { resource, adapter: restDelegateOf(resource, useCases), documents });

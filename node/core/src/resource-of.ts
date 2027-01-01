@@ -1,8 +1,10 @@
 import type { Entry } from "./contract-entry.ts";
+import { checkDue } from "./due.ts";
 import { groupsOf } from "./group-checks.ts";
 import { QUERY_HOOK } from "./hook-point.ts";
 import { checkInput } from "./input-checks.ts";
 import { memberOf } from "./json.ts";
+import { checkNames } from "./name-checks.ts";
 import { numbersOf } from "./numbers.ts";
 import {
   type Action,
@@ -27,8 +29,6 @@ import { searchProblemOf } from "./search-parameters.ts";
 import type { Delegates, Special } from "./special.ts";
 import { storedEntryOf, totalsOf } from "./totals.ts";
 
-const PLAIN_NAME = /^[A-Za-z_][A-Za-z0-9_]*$/;
-
 /** The parts of a resource: its own, else the weave file's, else the defaults. */
 export const partsOf = (special: Special, defaults: Delegates | undefined): Parts => ({
   driving: special.driving ?? defaults?.driving ?? DefaultPart.driving,
@@ -44,7 +44,7 @@ export const resourceOf = (reading: ResourceReading, rules: Rules): Resource => 
   const { path, entry, special, parts } = reading;
   const stored = storedEntryOf(entry, special.totals);
   checkResource(reading, stored, parts.driven === DefaultPart.driven);
-  const actions = actionsOf(reading);
+  const actions = actionsOf(reading, stored);
   const ruleBindings = ruleBindingsOf({ ...reading, entry: stored }, rules, actions);
   const totals = totalsOf(reading, stored, rules, actions);
   const numbers = numbersOf({ ...reading, stored, ruleBindings });
@@ -147,12 +147,13 @@ const checkParameters = (reading: ResourceReading, isSql: boolean): void => {
   }
 };
 
-const actionsOf = (reading: ResourceReading): ReadonlyMap<string, Action> => {
+const actionsOf = (reading: ResourceReading, stored: Entry): ReadonlyMap<string, Action> => {
   const actions = new Map<string, Action>();
   for (const [action, transition] of reading.special.actions) {
     const input = reading.entry.inputs.get(action);
     actions.set(action, input === undefined ? transition : { ...transition, input });
     checkInput(reading, action, transition, input?.properties ?? new Map());
+    checkDue(reading, stored, action, transition);
   }
   return actions;
 };
@@ -186,14 +187,4 @@ const ruleBindingsOf = (
     }
   }
   return bound.bindings;
-};
-
-/** Names cannot be bound as parameters of a statement, so only plain identifiers are accepted. */
-const checkNames = (reading: ResourceReading, table: string, columns: ReadonlyMap<string, string>): void => {
-  for (const name of [table, ...columns.values()].filter((candidate) => !PLAIN_NAME.test(candidate))) {
-    reading.problems.push(`${reading.path}: '${name}' is not a valid table or column name`);
-  }
-  if (new Set(columns.values()).size < columns.size) {
-    reading.problems.push(`${reading.path}: two properties share a column`);
-  }
 };

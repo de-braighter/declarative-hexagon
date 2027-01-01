@@ -1,5 +1,6 @@
 package cloud.debraighter.hexagon.start;
 
+import cloud.debraighter.hexagon.Today;
 import cloud.debraighter.hexagon.nats.NatsAddress;
 import cloud.debraighter.hexagon.security.Provider;
 import java.io.IOException;
@@ -40,7 +41,7 @@ public record RunSettings(int port, Integer healthPort, String listen, String pu
   private static final List<String> START_VARIABLES = List.of(DATABASE_URL, "DATABASE_USER", "DATABASE_PASSWORD",
       BROKER_URL, "BROKER_USER", "BROKER_PASSWORD",
       "SIGN_IN_ISSUER", "SIGN_IN_CLIENT", "SIGN_IN_SECRET", "SIGN_IN_ROLES", SIGN_IN_ADDRESS,
-      "SIGN_IN_PROGRAMS");
+      "SIGN_IN_PROGRAMS", Today.TIME_ZONE);
   private static final int DEFAULT_PORT = 8080;
   private static final int HIGHEST_PORT = 65_535;
   private static final int DEFAULT_STOP_SECONDS = 20;
@@ -68,6 +69,7 @@ public record RunSettings(int port, Integer healthPort, String listen, String pu
     refusal(() -> Provider.of(start), problems);
     refusal(() -> Database.of(start, signsIn(start)).understood(), problems);
     refusal(() -> NatsAddress.of(start), problems);
+    refusal(() -> Today.of(start), problems);
     if (!start.getOrDefault(BROKER_URL, "").isEmpty() && forgetful(start)) {
       problems.add(BROKER_URL + " needs a " + DATABASE_URL + " that keeps the data, since the messages are kept beside it");
     }

@@ -1,0 +1,9 @@
+asyncapi: 3.0.0
+info: { title: Due, version: 1.0.0 }
+channels:
+  reminded:
+    address: bill.reminded
+    messages:
+      reminded: { payload: { type: object, required: [id, note], properties: { id: { type: string }, note: { type: string } } } }
+operations:
+  sendReminded: { action: send, channel: { $ref: "#/channels/reminded" } }

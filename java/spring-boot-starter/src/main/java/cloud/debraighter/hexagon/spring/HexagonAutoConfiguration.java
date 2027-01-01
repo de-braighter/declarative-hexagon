@@ -3,6 +3,7 @@ package cloud.debraighter.hexagon.spring;
 import cloud.debraighter.hexagon.Aspect;
 import cloud.debraighter.hexagon.Person;
 import cloud.debraighter.hexagon.Registry;
+import cloud.debraighter.hexagon.Today;
 import cloud.debraighter.hexagon.Weaver;
 import cloud.debraighter.hexagon.approval.ApprovalDelegate;
 import cloud.debraighter.hexagon.crud.CrudDelegate;
@@ -33,8 +34,10 @@ import org.springframework.boot.autoconfigure.condition.ConditionalOnBooleanProp
 import org.springframework.boot.autoconfigure.condition.ConditionalOnClass;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnMissingBean;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnWebApplication;
+import org.springframework.context.ConfigurableApplicationContext;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
+import org.springframework.context.event.ContextClosedEvent;
 import org.springframework.core.Ordered;
 import org.springframework.core.annotation.Order;
 import org.springframework.web.HttpRequestHandler;
@@ -56,9 +59,16 @@ public class HexagonAutoConfiguration {
   @Bean
   @ConditionalOnMissingBean
   WovenResources wovenResources(
-      @Value("${hexagon.weave:weave.yaml}") String weaveFile, ObjectProvider<Aspect> aspects) throws IOException {
+      @Value("${hexagon.weave:weave.yaml}") String weaveFile, @Value("${hexagon.time-zone:UTC}") String timeZone,
+      ObjectProvider<Aspect> aspects, ConfigurableApplicationContext context) throws IOException {
+    Registry registry = new Registry().today(Today.of(Map.of(Today.TIME_ZONE, timeZone)));
+    aspects.orderedStream().forEach(registry::with);
     Weaver.Application application =
-        Weaver.application(Path.of(weaveFile), new Registry(aspects.orderedStream().toArray(Aspect[]::new)));
+        Weaver.application(Path.of(weaveFile), registry);
+    // The stores are still there then, so an action that is under way comes to its end. A child context may end before.
+    context.addApplicationListener((ContextClosedEvent closed) -> {
+      if (closed.getApplicationContext() == context) application.stopDueActions();
+    });
     // Better no start than an application that seems to have a door, and nothing stands there.
     if (!application.doors().isEmpty()) {
       application.close();

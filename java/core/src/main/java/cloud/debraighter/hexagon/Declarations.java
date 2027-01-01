@@ -342,6 +342,12 @@ public record Declarations(Map<String, Resource> resources, Map<String, Channels
       actions.put(action, transition.with(input));
       checkInput(path + ": action '" + action + "'", entry, special, delegates, transition,
           input == null ? Map.of() : input.properties(), key -> Hook.Point.parse(key).filter(point -> point.operation() == operation(action)).isPresent());
+      if (transition.due() == null) return;
+      try {
+        Due.check(transition, kept, delegates.driven(), input, special.actions().values());
+      } catch (IllegalArgumentException error) {
+        problems.add(path + ": action '" + action + "': due: " + error.getMessage());
+      }
     });
 
     RuleQuestion.Others others = new RuleQuestion.Others(path, special.references(), entries);

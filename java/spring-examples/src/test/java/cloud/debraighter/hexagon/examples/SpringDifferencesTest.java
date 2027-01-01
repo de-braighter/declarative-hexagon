@@ -146,6 +146,11 @@ class SpringDifferencesTest {
     refuses("groups/month", "/sales: the readable code knows no groups of other items");
   }
 
+  @Test
+  void theReadableCodeKnowsNoActionsThatAreDueByThemselves() throws Exception {
+    refuses("due/after", "/bills: the readable code knows no actions that are due by themselves");
+  }
+
   private void refuses(String name, String message) throws Exception {
     Path fixture = Path.of("../../conformance/declarations/fixtures", name).toAbsolutePath().normalize();
     for (String file : List.of("openapi.yaml", "rules.yaml", "weave.yaml")) {

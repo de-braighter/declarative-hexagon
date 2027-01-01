@@ -1,11 +1,13 @@
 package cloud.debraighter.hexagon;
 
+import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.function.BiFunction;
 import java.util.function.Function;
+import java.util.function.Supplier;
 
 /** Gives names to code, so that the weave file can refer to it without knowing any class. */
 public class Registry {
@@ -29,6 +31,7 @@ public class Registry {
   Pages pages;
   DocumentCheck documents;
   SignIn signIn;
+  Supplier<LocalDate> today = Today.UTC;
   final List<Door> doors = new ArrayList<>();
 
   public Registry(Aspect... aspects) {
@@ -101,6 +104,12 @@ public class Registry {
   /** One more way into the application, beside the ones that it has. */
   public Registry door(Door door) {
     doors.add(door);
+    return this;
+  }
+
+  /** The day by which an action is due, of the whole application. Without it the day of UTC counts. */
+  public Registry today(Supplier<LocalDate> today) {
+    this.today = today;
     return this;
   }
 

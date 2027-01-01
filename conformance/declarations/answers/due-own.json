@@ -1,0 +1,200 @@
+{
+  "model" : {
+    "title" : "Due",
+    "ui" : null,
+    "documents" : null,
+    "parts" : { },
+    "hide" : [ ],
+    "required" : { },
+    "channels" : { },
+    "resources" : {
+      "/bills" : {
+        "name" : "Bill",
+        "http" : true,
+        "operations" : [ "Create", "Remind", "Warn" ],
+        "schema" : {
+          "type" : "object",
+          "required" : [ "id", "status" ],
+          "properties" : {
+            "id" : {
+              "type" : "string",
+              "readOnly" : true
+            },
+            "label" : {
+              "type" : "string",
+              "readOnly" : true
+            },
+            "issued" : {
+              "type" : "string",
+              "format" : "date"
+            },
+            "made" : {
+              "type" : "string",
+              "format" : "date-time"
+            },
+            "note" : {
+              "type" : "string"
+            },
+            "bills" : {
+              "type" : "integer",
+              "readOnly" : true
+            },
+            "status" : {
+              "type" : "string",
+              "readOnly" : true,
+              "enum" : [ "sent", "reminded", "warned" ],
+              "default" : "sent"
+            }
+          },
+          "components" : {
+            "schemas" : {
+              "Bill" : {
+                "type" : "object",
+                "required" : [ "id", "status" ],
+                "properties" : {
+                  "id" : {
+                    "type" : "string",
+                    "readOnly" : true
+                  },
+                  "label" : {
+                    "type" : "string",
+                    "readOnly" : true
+                  },
+                  "issued" : {
+                    "type" : "string",
+                    "format" : "date"
+                  },
+                  "made" : {
+                    "type" : "string",
+                    "format" : "date-time"
+                  },
+                  "note" : {
+                    "type" : "string"
+                  },
+                  "bills" : {
+                    "type" : "integer",
+                    "readOnly" : true
+                  },
+                  "status" : {
+                    "type" : "string",
+                    "readOnly" : true,
+                    "enum" : [ "sent", "reminded", "warned" ],
+                    "default" : "sent"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "properties" : [ "bills", "id", "issued", "label", "made", "note", "status" ],
+        "parameters" : { },
+        "countsTotal" : false,
+        "versioning" : {
+          "answered" : false,
+          "expected" : false
+        },
+        "access" : {
+          "Create" : {
+            "open" : true,
+            "alternatives" : [ ]
+          },
+          "Remind" : {
+            "open" : true,
+            "alternatives" : [ ]
+          },
+          "Warn" : {
+            "open" : true,
+            "alternatives" : [ ]
+          }
+        },
+        "delegates" : {
+          "driving" : "rest",
+          "usecase" : "crud",
+          "driven" : "own"
+        },
+        "table" : "bills",
+        "columns" : {
+          "bills" : "bills",
+          "id" : "id",
+          "issued" : "issued",
+          "label" : "label",
+          "made" : "made",
+          "note" : "note",
+          "status" : "status"
+        },
+        "state" : "status",
+        "actions" : {
+          "remind" : {
+            "from" : [ "sent" ],
+            "to" : "reminded",
+            "set" : {
+              "label" : "label"
+            },
+            "due" : "30 days after issued",
+            "input" : {
+              "required" : false,
+              "schema" : {
+                "type" : "object",
+                "properties" : {
+                  "label" : {
+                    "type" : "string"
+                  }
+                },
+                "components" : {
+                  "schemas" : {
+                    "Bill" : {
+                      "type" : "object",
+                      "required" : [ "id", "status" ],
+                      "properties" : {
+                        "id" : {
+                          "type" : "string",
+                          "readOnly" : true
+                        },
+                        "label" : {
+                          "type" : "string",
+                          "readOnly" : true
+                        },
+                        "issued" : {
+                          "type" : "string",
+                          "format" : "date"
+                        },
+                        "made" : {
+                          "type" : "string",
+                          "format" : "date-time"
+                        },
+                        "note" : {
+                          "type" : "string"
+                        },
+                        "bills" : {
+                          "type" : "integer",
+                          "readOnly" : true
+                        },
+                        "status" : {
+                          "type" : "string",
+                          "readOnly" : true,
+                          "enum" : [ "sent", "reminded", "warned" ],
+                          "default" : "sent"
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "warn" : {
+            "from" : [ "reminded", "sent" ],
+            "to" : "warned",
+            "set" : { },
+            "input" : null
+          }
+        },
+        "receive" : { },
+        "send" : { },
+        "hooks" : { },
+        "ruleBindings" : { }
+      }
+    }
+  },
+  "problems" : [ "/bills: action 'remind': due: it needs the driven adapter 'sql'" ]
+}

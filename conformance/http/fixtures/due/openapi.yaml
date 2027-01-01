@@ -1,0 +1,43 @@
+openapi: 3.1.0
+info: { title: Due, version: 1.0.0 }
+paths:
+  /bills:
+    get: { parameters: [ { name: sort, in: query, schema: { type: string, enum: [note] } } ], responses: { "200": { description: OK, content: { application/json: { schema: { type: array, items: { $ref: "#/components/schemas/Bill" } } } } } } }
+    post: { requestBody: { required: true, content: { application/json: { schema: { $ref: "#/components/schemas/Bill" } } } }, responses: { "201": { description: Made, content: { application/json: { schema: { $ref: "#/components/schemas/Bill" } } } } } }
+  /bills/{id}/send:
+    parameters: [ { name: id, in: path, required: true, schema: { type: string } } ]
+    post: { responses: { "200": { description: OK, content: { application/json: { schema: { $ref: "#/components/schemas/Bill" } } } } } }
+  /bills/{id}/remind:
+    parameters: [ { name: id, in: path, required: true, schema: { type: string } } ]
+    post: { responses: { "200": { description: OK, content: { application/json: { schema: { $ref: "#/components/schemas/Bill" } } } } } }
+  /bills/{id}/warn:
+    parameters: [ { name: id, in: path, required: true, schema: { type: string } } ]
+    post: { responses: { "200": { description: OK, content: { application/json: { schema: { $ref: "#/components/schemas/Bill" } } } } } }
+  /bills/{id}/pay:
+    parameters: [ { name: id, in: path, required: true, schema: { type: string } } ]
+    post: { responses: { "200": { description: OK, content: { application/json: { schema: { $ref: "#/components/schemas/Bill" } } } } } }
+  /offers:
+    get: { parameters: [ { name: sort, in: query, schema: { type: string, enum: [note] } } ], responses: { "200": { description: OK, content: { application/json: { schema: { type: array, items: { $ref: "#/components/schemas/Offer" } } } } } } }
+    post: { requestBody: { required: true, content: { application/json: { schema: { $ref: "#/components/schemas/Offer" } } } }, responses: { "201": { description: Made, content: { application/json: { schema: { $ref: "#/components/schemas/Offer" } } } } } }
+  /offers/{id}/expire:
+    parameters: [ { name: id, in: path, required: true, schema: { type: string } } ]
+    post: { responses: { "200": { description: OK, content: { application/json: { schema: { $ref: "#/components/schemas/Offer" } } } } } }
+components:
+  schemas:
+    Bill:
+      type: object
+      required: [id, note, status]
+      properties:
+        id: { type: string, readOnly: true }
+        note: { type: string }
+        issued: { type: string, format: date }
+        status: { type: string, readOnly: true, enum: [draft, sent, reminded, warned, paid], default: draft }
+    Offer:
+      type: object
+      required: [id, note, until, held, status]
+      properties:
+        id: { type: string, readOnly: true }
+        note: { type: string }
+        until: { type: string, format: date }
+        held: { type: boolean }
+        status: { type: string, readOnly: true, enum: [open, expired], default: open }

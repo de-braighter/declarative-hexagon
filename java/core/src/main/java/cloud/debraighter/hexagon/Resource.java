@@ -94,14 +94,15 @@ public record Resource(
    *
    * @param set the input to store, by the property that receives it
    * @param input what the contract lets the caller give, or null
+   * @param due when the application does the action by itself, or null
    */
-  public record Transition(List<String> from, String to, Map<String, String> set, Input input) {
+  public record Transition(List<String> from, String to, Map<String, String> set, Input input, Due due) {
     public Transition {
       set = set == null ? Map.of() : set;
     }
 
     Transition with(Input input) {
-      return new Transition(from, to, set, input);
+      return new Transition(from, to, set, input, due);
     }
   }
 

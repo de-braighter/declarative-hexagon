@@ -1,4 +1,5 @@
 import { type JsonObject, type Resource, textAt, tracksRevision } from "@de-braighter/hexagon-core";
+import { dueIdsIn } from "./memory-due.ts";
 import { listedPageOf } from "./memory-list.ts";
 import { type Row, type Table, tableOf } from "./memory-table.ts";
 import { conflictProblemOf } from "./problem.ts";
@@ -13,6 +14,7 @@ export const memoryStoreOf = (resource: Resource, table: Table = tableOf(resourc
   return {
     list: async ({ parameters }) =>
       listedPageOf(resource, [...table.rowsById.values()].map(itemOfRow), parameters),
+    findDue: async (question) => dueIdsIn([...table.rowsById.values()].map(itemOfRow), question),
     create: async (item) => {
       table.insert(item);
       return item;

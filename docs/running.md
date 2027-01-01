@@ -73,6 +73,7 @@ Only variables of the environment. The command takes no argument but the folder.
 | `SIGN_IN_PROGRAMS` | The programs that may act [in their own name](agents.md#in-its-own-name), with their roles | no program may |
 | `MAX_REQUEST_BYTES` | How many bytes the body of a request may hold, up to 268435456, which is 256 MiB | 1048576, which is 1 MiB |
 | `STOP_SECONDS` | How long calls and messages under way may take when it stops | 20 |
+| `TIME_ZONE` | Where a day begins, for [actions that are due by themselves](store.md#actions-that-are-due-by-themselves): `Europe/Zurich` | `UTC` |
 | `LOG_FORMAT` | `text`, or `json` for one object in each line | `text`; `json` in the image |
 | `LOG_CALLS` | `on` to write [every call and every message](#every-call-and-every-message) too. Node.js only | `off` |
 | `AUDIT` | `on` to keep [who changed what](#who-changed-what) in the database. Node.js only | `off` |

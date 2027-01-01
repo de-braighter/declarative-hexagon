@@ -4,6 +4,7 @@ import static java.util.stream.Collectors.joining;
 
 import cloud.debraighter.hexagon.Aspect;
 import cloud.debraighter.hexagon.Call;
+import cloud.debraighter.hexagon.DueItems;
 import cloud.debraighter.hexagon.Hook;
 import cloud.debraighter.hexagon.ItemTable;
 import cloud.debraighter.hexagon.Nested;
@@ -27,6 +28,7 @@ import java.sql.Connection;
 import java.sql.PreparedStatement;
 import java.sql.ResultSet;
 import java.sql.SQLException;
+import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.HashSet;
 import java.util.LinkedHashMap;
@@ -41,7 +43,7 @@ import javax.sql.DataSource;
  * The driven adapter for every resource, speaking SQL: one table, one column per property. It expects its
  * table to be there, see {@link Storage}.
  */
-public class SqlStoreDelegate extends Part implements StoredSnapshot.Reader, Question.Answers {
+public class SqlStoreDelegate extends Part implements StoredSnapshot.Reader, Question.Answers, DueItems {
   /** @param type the type of the contract */
   private record Column(String name, String type) {}
 
@@ -167,6 +169,18 @@ public class SqlStoreDelegate extends Part implements StoredSnapshot.Reader, Que
   @Override
   public JsonNode answer(Question question) {
     return answer(question, resource.askable().get(question.of()));
+  }
+
+  @Override
+  public List<String> due(List<String> states, String date, LocalDate latest, String behind, int limit) {
+    String id = dialect.ordered(column("id"), "string");
+    List<Object> values = new ArrayList<>(states);
+    values.addAll(List.of(latest.toString(), behind, limit));
+    String sql = "select " + column("id") + " from " + table
+        + " where " + column(resource.state()) + " in (" + states.stream().map(state -> "?").collect(joining(", ")) + ")"
+        + " and " + dialect.ordered(column(date), "string") + " <= ? and " + id + " > ?"
+        + " order by " + id + " fetch next ? rows only";
+    return query(sql, values, row -> row.getString(1));
   }
 
   /** Puts the totals into an item as they are now, after what is stored of it. */

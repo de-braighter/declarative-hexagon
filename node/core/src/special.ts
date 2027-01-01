@@ -8,11 +8,18 @@ export interface Delegates {
   readonly driven?: string;
 }
 
+/** When an action is due without anybody calling it: on a date of the item, or days after it, or before it if there are less than none. */
+export interface Due {
+  readonly date: string;
+  readonly days: number;
+}
+
 /** From which states an action is allowed, to which state it leads and which input it stores, by property. */
 export interface Transition {
   readonly from: readonly string[];
   readonly to: string;
   readonly set: ReadonlyMap<string, string>;
+  readonly due?: Due;
 }
 
 /** How a property gets the next number of a row. */
@@ -110,5 +117,18 @@ const transitionOf = (value: Json): Transition => {
     from: isList(from) ? elementTextsOf(from) : [textOf(from)],
     to: textAt(value, "to"),
     set: textsOf(memberOf(value, "set")),
+    ...dueIn(memberOf(value, "due")),
   };
+};
+
+/** The schema of the file lets it name one date alone. */
+const dueIn = (value: Json | undefined): Pick<Transition, "due"> => {
+  if (value === undefined) {
+    return {};
+  }
+  const days = Number(memberOf(value, "days") ?? 0);
+  const before = memberOf(value, "before");
+  return before === undefined
+    ? { due: { date: textOf(memberOf(value, "after") ?? memberOf(value, "on")), days } }
+    : { due: { date: textOf(before), days: -days } };
 };

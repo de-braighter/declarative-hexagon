@@ -26,7 +26,7 @@ export {
 export { type Neighbours, relatedStoreOf } from "./related-store.ts";
 export { isRuleCheck } from "./rule-checks.ts";
 export { HttpStatus } from "./status.ts";
-export type { Snapshot, Store, StoredItem, UpdateCondition } from "./store.ts";
+export type { DueQuestion, FindDue, Snapshot, Store, StoredItem, UpdateCondition } from "./store.ts";
 export { isAccepted, onlyTagsOf, type Tags, tagsOf, tagTextOf } from "./tags.ts";
 export { totalledStoreOf } from "./totalled-store.ts";
 export { changedPropertiesOf } from "./unchanged.ts";

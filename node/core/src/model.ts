@@ -1,6 +1,7 @@
 import type { Access } from "./access.ts";
 import type { Channel } from "./channels.ts";
 import type { Declarations } from "./declarations.ts";
+import { dueTextOf } from "./due.ts";
 import { type Groups, keyTextOf } from "./groups.ts";
 import type { Json, JsonObject } from "./json.ts";
 import type { Paths } from "./paths.ts";
@@ -119,6 +120,7 @@ const actionOf = (action: Action): JsonObject => ({
   from: sortedTexts(action.from),
   to: action.to,
   set: sortedObjectOf(action.set),
+  ...(action.due === undefined ? {} : { due: dueTextOf(action.due) }),
   input:
     action.input === undefined ? null : { required: action.input.isRequired, schema: action.input.schema },
 });
