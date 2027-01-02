@@ -6,7 +6,7 @@
   <parent>
     <groupId>cloud.debraighter</groupId>
     <artifactId>declarative-hexagon</artifactId>
-    <version>0.2.9-SNAPSHOT</version>
+    <version>0.2.10-SNAPSHOT</version>
   </parent>
   <artifactId>hexagon-crud</artifactId>
   <description>Use cases: create, read, update, delete, list.</description>
