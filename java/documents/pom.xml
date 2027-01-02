@@ -6,7 +6,7 @@
   <parent>
     <groupId>cloud.debraighter</groupId>
     <artifactId>declarative-hexagon</artifactId>
-    <version>0.2.9-SNAPSHOT</version>
+    <version>0.2.10-SNAPSHOT</version>
   </parent>
   <artifactId>hexagon-documents</artifactId>
   <description>The documents of an application: the neutral model of a document, built from a definition and an item, and the file that declares the documents of the resources.</description>

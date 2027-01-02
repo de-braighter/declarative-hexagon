@@ -6,7 +6,7 @@
   <parent>
     <groupId>cloud.debraighter</groupId>
     <artifactId>declarative-hexagon</artifactId>
-    <version>0.2.9-SNAPSHOT</version>
+    <version>0.2.10-SNAPSHOT</version>
   </parent>
   <artifactId>hexagon-spring-examples</artifactId>
   <description>The examples as Spring Boot applications, generated during the build. Only the business code is in src/main.</description>

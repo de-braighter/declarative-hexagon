@@ -5,7 +5,7 @@ import { describe, it } from "node:test";
 import { packageOf } from "../../src/run/package-folder.ts";
 import { type Files, folderOf, NOTES } from "./packages.ts";
 
-const BUILD = "0.2.9";
+const BUILD = "0.2.10";
 
 /** The notes as a part below /inside of an application that has nothing else. */
 const NESTED: Files = {
