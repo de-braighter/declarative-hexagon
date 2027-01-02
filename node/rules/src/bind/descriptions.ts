@@ -7,6 +7,9 @@ export function descriptionOf(source: Source): string {
   if (source.asked !== undefined) {
     return source.asked.description;
   }
+  if (source.kind === SourceKind.first) {
+    return source.property;
+  }
   if (source.kind !== SourceKind.jsonLogic) {
     return `${source.kind}.${source.property}`;
   }

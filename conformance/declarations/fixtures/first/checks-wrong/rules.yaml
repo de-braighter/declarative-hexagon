@@ -1,0 +1,4 @@
+amount: { inputs: { asked: number }, returns: number, result: asked * 2 }
+limited: { inputs: { asked: "openapi#/components/schemas/Limited" }, returns: boolean, result: asked < 5 }
+decimal: { inputs: { asked: number }, returns: boolean, result: asked < 5 }
+text: { inputs: { asked: string }, returns: boolean, result: asked != 'x' }

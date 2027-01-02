@@ -52,13 +52,17 @@ record RuleQuestion(String of, Measure measure, String property, String referenc
 
   /** The question of a source, or null if the source asks nothing. */
   static RuleQuestion of(Others others, JsonNode specification, Type expected, String holder, Sources sources) {
-    if (specification.isTextual()) return referenced(others, specification.asText(), expected, holder, sources);
+    if (specification.isTextual()) return referenced(others, specification.asText(), expected, holder, sources, false);
     boolean counts = specification.has("count");
     return counts || specification.has("sum") ? total(others, specification, counts, expected, sources) : null;
   }
 
-  /** {@code referenced.material.price} is the price of the item that the property material names. */
-  private static RuleQuestion referenced(Others others, String text, Type expected, String holder, Sources sources) {
+  /**
+   * {@code referenced.material.price} is the price of the item that the property material names.
+   *
+   * @param optional whether something else stands in for a value that is missing
+   */
+  static RuleQuestion referenced(Others others, String text, Type expected, String holder, Sources sources, boolean optional) {
     Matcher parts = REFERENCED.matcher(text);
     if (!parts.matches()) return null;
     String reference = parts.group(1);
@@ -67,10 +71,10 @@ record RuleQuestion(String of, Measure measure, String property, String referenc
     require(of != null, "source '" + text + "': '" + reference + "' is no reference of this resource");
     Contract.Entry entry = others.entry(of);
     JsonNode schema = entry.properties().get(property);
-    require(schema != null && !schema.path("nullable").asBoolean() && !schema.path("writeOnly").asBoolean()
-            && entry.schema().path("required").valueStream().anyMatch(name -> name.asText().equals(property)),
-        "expected a required readable property of " + of + ", got '" + text + "'");
-    requireFit(text, schema, expected, entry.schema());
+    require(schema != null && !schema.path("writeOnly").asBoolean() && (optional || !schema.path("nullable").asBoolean()
+            && entry.schema().path("required").valueStream().anyMatch(name -> name.asText().equals(property))),
+        "expected a " + (optional ? "" : "required ") + "readable property of " + of + ", got '" + text + "'");
+    requireFit(text, schema, expected, entry.schema(), optional);
     Condition named = new Condition("id", Comparison.IS, sources.source(holder + "." + reference, Type.scalar(Kind.STRING)));
     return new RuleQuestion(of, Measure.VALUE, property, reference, List.of(named), false, text);
   }
@@ -82,7 +86,7 @@ record RuleQuestion(String of, Measure measure, String property, String referenc
     List<Condition> conditions = conditions(entry, of, specification.path("where"), sources);
     String measured = counts ? "count " + of : "sum " + property + " of " + of;
     ObjectNode schema = JsonNodeFactory.instance.objectNode().put("type", counts ? "integer" : summed(entry, of, property));
-    requireFit(measured, schema, expected, JsonNodeFactory.instance.objectNode());
+    requireFit(measured, schema, expected, JsonNodeFactory.instance.objectNode(), false);
     return new RuleQuestion(of, counts ? Measure.COUNT : Measure.SUM, property, null, conditions, of.equals(others.path()),
         conditions.isEmpty() ? measured : measured + " where " + conditions.stream().map(RuleQuestion::words).collect(Collectors.joining(", ")));
   }
@@ -152,8 +156,8 @@ record RuleQuestion(String of, Measure measure, String property, String referenc
     return source.kind() == RuleBinding.Kind.STORED && !stored.hasNonNull(source.property());
   }
 
-  private static void requireFit(String source, JsonNode schema, Type expected, JsonNode root) {
-    String unfit = RuleFit.problem(schema, expected, root);
+  private static void requireFit(String source, JsonNode schema, Type expected, JsonNode root, boolean optional) {
+    String unfit = RuleFit.problem(schema, expected, root, optional);
     require(unfit == null, "source '" + source + "' " + unfit);
   }
 

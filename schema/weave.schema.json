@@ -507,7 +507,7 @@
                 "minLength": 1
               },
               "inputs": {
-                "description": "Rule input to a proposed property, stored property, input of an action, fixed context fact, property of an item that a reference names, sum or count of other items, or explicit JsonLogic calculation.",
+                "description": "Rule input to a proposed property, stored property, input of an action, fixed context fact, property of an item that a reference names, the first of several that has a value, sum or count of other items, or explicit JsonLogic calculation.",
                 "type": "object",
                 "additionalProperties": {
                   "oneOf": [
@@ -515,6 +515,21 @@
                     { "type": "string", "pattern": "^referenced\\.[^.]+\\.[^.]+$" },
                     { "$ref": "#/$defs/sum" },
                     { "$ref": "#/$defs/count" },
+                    {
+                      "description": "The first of these sources that has a value. Else a fixed one stands in, so the sources may lack theirs.",
+                      "type": "object",
+                      "required": ["first", "else"],
+                      "additionalProperties": false,
+                      "properties": {
+                        "first": {
+                          "type": "array",
+                          "minItems": 1,
+                          "maxItems": 9,
+                          "items": { "type": "string", "pattern": "^((proposed|stored|input)|referenced\\.[^.]+)\\.[^.]+$" }
+                        },
+                        "else": { "type": ["string", "number", "boolean"] }
+                      }
+                    },
                     {
                       "type": "object",
                       "required": ["jsonLogic", "inputs"],

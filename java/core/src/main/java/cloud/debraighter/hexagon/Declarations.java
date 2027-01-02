@@ -535,10 +535,11 @@ public record Declarations(Map<String, Resource> resources, Map<String, Channels
         problems.add(where + ": nothing uses the input '" + name + "', neither set nor a hook"));
   }
 
-  /** Whether an input of a rule is this source, or a question to other items compares with it. */
+  /** Whether an input of a rule is this source, takes it as one of several, or asks other items a question that compares with it. */
   private static boolean reads(JsonNode input, String source) {
     return input.isTextual() ? input.asText().equals(source)
-        : Stream.concat(input.path("where").valueStream(), input.path("where").valueStream().flatMap(JsonNode::valueStream))
+        : Stream.of(input.path("first").valueStream(), input.path("where").valueStream(), input.path("where").valueStream().flatMap(JsonNode::valueStream))
+            .flatMap(values -> values)
             .anyMatch(value -> value.isTextual() && value.asText().equals(source));
   }
 

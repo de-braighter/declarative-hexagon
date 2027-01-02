@@ -157,6 +157,7 @@ final class RuleCode {
       case STORED -> property(fields.get(input.property()), "stored");
       case INPUT -> throw new IllegalArgumentException("There is no code for a rule on an action");
       case ASKED -> throw new IllegalArgumentException("There is no code for a rule that asks other items");
+      case FIRST -> throw new IllegalArgumentException("There is no code for a value that stands in for a missing one");
       case CONTEXT -> literal(input.value());
       case JSON_LOGIC -> "provider_" + name + ".run(" + arguments(input.arguments(), fields) + ")";
     };

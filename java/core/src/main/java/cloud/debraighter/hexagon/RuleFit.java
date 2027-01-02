@@ -16,23 +16,30 @@ import java.util.stream.Stream;
  */
 final class RuleFit {
   private final JsonNode root;
+  private final boolean optional;
 
-  private RuleFit(JsonNode root) {
+  private RuleFit(JsonNode root, boolean optional) {
     this.root = root;
+    this.optional = optional;
   }
 
   /** @param root the schema in which the references of the first one can be followed
    * @return what does not fit and where, or null */
   static String problem(JsonNode schema, Type expected, JsonNode root) {
-    if (nullable(Nested.resolved(schema, root))) return "may be null, and a rule takes no null for a whole input";
-    return new RuleFit(root).problem(schema, expected, "");
+    return problem(schema, expected, root, false);
+  }
+
+  /** @param optional whether something else stands in for a whole value that is missing or null */
+  static String problem(JsonNode schema, Type expected, JsonNode root, boolean optional) {
+    if (!optional && nullable(Nested.resolved(schema, root))) return "may be null, and a rule takes no null for a whole input";
+    return new RuleFit(root, optional).problem(schema, expected, "");
   }
 
   /** The type of the rule has an end, so this has one too, even if the schema refers to itself. */
   private String problem(JsonNode declared, Type expected, String at) {
     JsonNode schema = Nested.resolved(declared, root);
     String where = at.isEmpty() ? "" : " at " + at;
-    if (!expected.nullable() && nullable(schema)) return "may be null" + where + ", which the rule does not take";
+    if (!expected.nullable() && nullable(schema) && !(optional && at.isEmpty())) return "may be null" + where + ", which the rule does not take";
     // The first of several types says nothing about the others.
     String kind = schema.path("type").valueStream().filter(one -> !one.asText().equals("null")).count() > 1 ? "" : Resource.type(schema);
     boolean compatible = switch (expected.kind()) {

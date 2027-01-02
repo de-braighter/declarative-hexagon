@@ -3577,6 +3577,244 @@
         "weave": "conformance/declarations/fixtures/seen/nobody/weave.yaml"
       },
       "answer": "answers/seen-nobody.json"
+    },
+    {
+      "name": "first: proposed: a property that the proposal may lack",
+      "input": {
+        "weave": "conformance/declarations/fixtures/first/proposed/weave.yaml"
+      },
+      "answer": "answers/first-proposed.json"
+    },
+    {
+      "name": "first: null: a property that may be null",
+      "input": {
+        "weave": "conformance/declarations/fixtures/first/null/weave.yaml"
+      },
+      "answer": "answers/first-null.json"
+    },
+    {
+      "name": "first: stored: the stored value behind the proposed one",
+      "input": {
+        "weave": "conformance/declarations/fixtures/first/stored/weave.yaml"
+      },
+      "answer": "answers/first-stored.json"
+    },
+    {
+      "name": "first: stored-create: a stored value before a creation",
+      "input": {
+        "weave": "conformance/declarations/fixtures/first/stored-create/weave.yaml"
+      },
+      "answer": "answers/first-stored-create.json"
+    },
+    {
+      "name": "first: referenced: a property that the other item may lack",
+      "input": {
+        "weave": "conformance/declarations/fixtures/first/referenced/weave.yaml"
+      },
+      "answer": "answers/first-referenced.json"
+    },
+    {
+      "name": "first: referenced-null: a property of the other item that may be null",
+      "input": {
+        "weave": "conformance/declarations/fixtures/first/referenced-null/weave.yaml"
+      },
+      "answer": "answers/first-referenced-null.json"
+    },
+    {
+      "name": "first: referenced-optional: a reference that may be missing",
+      "input": {
+        "weave": "conformance/declarations/fixtures/first/referenced-optional/weave.yaml"
+      },
+      "answer": "answers/first-referenced-optional.json"
+    },
+    {
+      "name": "first: referenced-twice: two sources that ask another item",
+      "input": {
+        "weave": "conformance/declarations/fixtures/first/referenced-twice/weave.yaml"
+      },
+      "answer": "answers/first-referenced-twice.json"
+    },
+    {
+      "name": "first: referenced-missing: a property that the other contract lacks",
+      "input": {
+        "weave": "conformance/declarations/fixtures/first/referenced-missing/weave.yaml"
+      },
+      "answer": "answers/first-referenced-missing.json"
+    },
+    {
+      "name": "first: referenced-secret: a property that nobody may read",
+      "input": {
+        "weave": "conformance/declarations/fixtures/first/referenced-secret/weave.yaml"
+      },
+      "answer": "answers/first-referenced-secret.json"
+    },
+    {
+      "name": "first: referenced-type: a property of the other item of another type",
+      "input": {
+        "weave": "conformance/declarations/fixtures/first/referenced-type/weave.yaml"
+      },
+      "answer": "answers/first-referenced-type.json"
+    },
+    {
+      "name": "first: referenced-none: a property that is no reference",
+      "input": {
+        "weave": "conformance/declarations/fixtures/first/referenced-none/weave.yaml"
+      },
+      "answer": "answers/first-referenced-none.json"
+    },
+    {
+      "name": "first: unfilled: a stored property that nothing has filled yet",
+      "input": {
+        "weave": "conformance/declarations/fixtures/first/unfilled/weave.yaml"
+      },
+      "answer": "answers/first-unfilled.json"
+    },
+    {
+      "name": "first: action: a stored property before an action",
+      "input": {
+        "weave": "conformance/declarations/fixtures/first/action/weave.yaml"
+      },
+      "answer": "answers/first-action.json"
+    },
+    {
+      "name": "first: input: an input that the action does not require",
+      "input": {
+        "weave": "conformance/declarations/fixtures/first/input/weave.yaml"
+      },
+      "answer": "answers/first-input.json"
+    },
+    {
+      "name": "first: input-computed: an input that no caller writes",
+      "input": {
+        "weave": "conformance/declarations/fixtures/first/input-computed/weave.yaml"
+      },
+      "answer": "answers/first-input-computed.json"
+    },
+    {
+      "name": "first: input-none: an input that the action lacks",
+      "input": {
+        "weave": "conformance/declarations/fixtures/first/input-none/weave.yaml"
+      },
+      "answer": "answers/first-input-none.json"
+    },
+    {
+      "name": "first: input-create: an input before a creation",
+      "input": {
+        "weave": "conformance/declarations/fixtures/first/input-create/weave.yaml"
+      },
+      "answer": "answers/first-input-create.json"
+    },
+    {
+      "name": "first: action-proposed: a proposal before an action",
+      "input": {
+        "weave": "conformance/declarations/fixtures/first/action-proposed/weave.yaml"
+      },
+      "answer": "answers/first-action-proposed.json"
+    },
+    {
+      "name": "first: computed: a property that no caller writes",
+      "input": {
+        "weave": "conformance/declarations/fixtures/first/computed/weave.yaml"
+      },
+      "answer": "answers/first-computed.json"
+    },
+    {
+      "name": "first: secret: a stored property that nobody may read",
+      "input": {
+        "weave": "conformance/declarations/fixtures/first/secret/weave.yaml"
+      },
+      "answer": "answers/first-secret.json"
+    },
+    {
+      "name": "first: missing: a property that the contract lacks",
+      "input": {
+        "weave": "conformance/declarations/fixtures/first/missing/weave.yaml"
+      },
+      "answer": "answers/first-missing.json"
+    },
+    {
+      "name": "first: type: a property of another type",
+      "input": {
+        "weave": "conformance/declarations/fixtures/first/type/weave.yaml"
+      },
+      "answer": "answers/first-type.json"
+    },
+    {
+      "name": "first: bounds: a property that allows more than the rule",
+      "input": {
+        "weave": "conformance/declarations/fixtures/first/bounds/weave.yaml"
+      },
+      "answer": "answers/first-bounds.json"
+    },
+    {
+      "name": "first: else-type: a substitute of another type",
+      "input": {
+        "weave": "conformance/declarations/fixtures/first/else-type/weave.yaml"
+      },
+      "answer": "answers/first-else-type.json"
+    },
+    {
+      "name": "first: else-bounds: a substitute outside the bounds",
+      "input": {
+        "weave": "conformance/declarations/fixtures/first/else-bounds/weave.yaml"
+      },
+      "answer": "answers/first-else-bounds.json"
+    },
+    {
+      "name": "first: else-missing: no substitute",
+      "input": {
+        "weave": "conformance/declarations/fixtures/first/else-missing/weave.yaml"
+      },
+      "answer": "answers/first-else-missing.json"
+    },
+    {
+      "name": "first: else-null: null as the substitute",
+      "input": {
+        "weave": "conformance/declarations/fixtures/first/else-null/weave.yaml"
+      },
+      "answer": "answers/first-else-null.json"
+    },
+    {
+      "name": "first: nothing: no source",
+      "input": {
+        "weave": "conformance/declarations/fixtures/first/nothing/weave.yaml"
+      },
+      "answer": "answers/first-nothing.json"
+    },
+    {
+      "name": "first: context: a fixed value among the sources",
+      "input": {
+        "weave": "conformance/declarations/fixtures/first/context/weave.yaml"
+      },
+      "answer": "answers/first-context.json"
+    },
+    {
+      "name": "first: count: a count among the sources",
+      "input": {
+        "weave": "conformance/declarations/fixtures/first/count/weave.yaml"
+      },
+      "answer": "answers/first-count.json"
+    },
+    {
+      "name": "first: usecase-own: another item and a use case of the application",
+      "input": {
+        "weave": "conformance/declarations/fixtures/first/usecase-own/weave.yaml"
+      },
+      "answer": "answers/first-usecase-own.json"
+    },
+    {
+      "name": "first: checks: examples with and without a value",
+      "input": {
+        "weave": "conformance/declarations/fixtures/first/checks/weave.yaml"
+      },
+      "answer": "answers/first-checks.json"
+    },
+    {
+      "name": "first: checks-wrong: an example with another result",
+      "input": {
+        "weave": "conformance/declarations/fixtures/first/checks-wrong/weave.yaml"
+      },
+      "answer": "answers/first-checks-wrong.json"
     }
   ]
 }

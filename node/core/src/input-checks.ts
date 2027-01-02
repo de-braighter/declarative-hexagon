@@ -1,5 +1,5 @@
 import { hookPointOf } from "./hook-point.ts";
-import { isSameJson, isTrueAt, type Json, memberOf, membersOf } from "./json.ts";
+import { elementsOf, isSameJson, isTrueAt, type Json, memberOf, membersOf } from "./json.ts";
 import { operationNamed } from "./operation.ts";
 import { DefaultPart } from "./resource.ts";
 import type { ResourceReading } from "./resource-checks.ts";
@@ -42,7 +42,11 @@ export const checkInput = (
 /** The inputs of an action that a rule binding names as sources. */
 const actionInputsOf = (binding: Json | undefined): readonly string[] =>
   membersOf(memberOf(binding, "inputs"))
-    .flatMap(([, source]) => [source, ...comparedSourcesOf(memberOf(source, "where"))])
+    .flatMap(([, source]) => [
+      source,
+      ...elementsOf(memberOf(source, "first")),
+      ...comparedSourcesOf(memberOf(source, "where")),
+    ])
     .filter((source) => typeof source === "string")
     .filter((source) => source.startsWith(ACTION_INPUT))
     .map((source) => source.slice(ACTION_INPUT.length));

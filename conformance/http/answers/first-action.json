@@ -1,0 +1,62 @@
+[ {
+  "status" : 201,
+  "headers" : {
+    "Content-Type" : "application/json",
+    "Cache-Control" : "no-store"
+  },
+  "body" : "{\"title\":\"travel\",\"price\":1,\"id\":\"{1}\"}"
+}, {
+  "status" : 201,
+  "headers" : {
+    "Content-Type" : "application/json",
+    "Cache-Control" : "no-store"
+  },
+  "body" : "{\"service\":\"{1}\",\"hours\":2,\"id\":\"{2}\",\"status\":\"open\",\"amount\":2}"
+}, {
+  "status" : 422,
+  "headers" : {
+    "Content-Type" : "application/problem+json"
+  },
+  "body" : "{\"status\":422,\"detail\":\"A rebate of more than 10 needs a note\"}"
+}, {
+  "status" : 422,
+  "headers" : {
+    "Content-Type" : "application/problem+json"
+  },
+  "body" : "{\"status\":422,\"detail\":\"A rebate of more than 10 needs a note\"}"
+}, {
+  "status" : 200,
+  "headers" : {
+    "Content-Type" : "application/json",
+    "Cache-Control" : "no-store"
+  },
+  "body" : "{\"id\":\"{2}\",\"service\":\"{1}\",\"hours\":2,\"amount\":2,\"status\":\"closed\",\"rebate\":20}"
+}, {
+  "status" : 201,
+  "headers" : {
+    "Content-Type" : "application/json",
+    "Cache-Control" : "no-store"
+  },
+  "body" : "{\"service\":\"{1}\",\"hours\":2,\"id\":\"{3}\",\"status\":\"open\",\"amount\":2}"
+}, {
+  "status" : 200,
+  "headers" : {
+    "Content-Type" : "application/json",
+    "Cache-Control" : "no-store"
+  },
+  "body" : "{\"id\":\"{3}\",\"service\":\"{1}\",\"hours\":2,\"amount\":2,\"status\":\"closed\"}"
+}, {
+  "status" : 201,
+  "headers" : {
+    "Content-Type" : "application/json",
+    "Cache-Control" : "no-store"
+  },
+  "body" : "{\"service\":\"{1}\",\"hours\":2,\"note\":\"agreed\",\"id\":\"{4}\",\"status\":\"open\",\"amount\":2}"
+}, {
+  "status" : 200,
+  "headers" : {
+    "Content-Type" : "application/json",
+    "Cache-Control" : "no-store"
+  },
+  "body" : "{\"id\":\"{4}\",\"service\":\"{1}\",\"hours\":2,\"note\":\"agreed\",\"amount\":2,\"status\":\"closed\",\"rebate\":30}"
+} ]

@@ -7,6 +7,7 @@ import { booleanOf, type Value } from "../value.ts";
 import { runVersioned } from "../versioned-plan.ts";
 import type { BoundRule } from "./binding-of.ts";
 import { inputDescriptionsOf, outputPathsOf } from "./descriptions.ts";
+import { isThere } from "./first.ts";
 import { factAt } from "./json-values.ts";
 import { convertedOf, selectedOf } from "./outputs.ts";
 import { type Source, SourceKind } from "./source.ts";
@@ -30,6 +31,10 @@ function factOf(argument: string, source: Source, given: Facts): Value {
       return factAt(given.others, argument);
     case SourceKind.context:
       return source.value ?? null;
+    case SourceKind.first: {
+      const found = [...source.arguments.values()].find((one) => isThere(one, given, argument));
+      return found === undefined ? (source.value ?? null) : factOf(argument, found, given);
+    }
     default: {
       const facts = factsOf(source.arguments, given);
       // A source of kind jsonLogic always holds its provider.

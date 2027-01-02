@@ -1,0 +1,52 @@
+openapi: 3.1.0
+info: { title: First, version: 1.0.0 }
+paths:
+  /services:
+    post: { requestBody: { required: true, content: { application/json: { schema: { $ref: "#/components/schemas/Service" } } } }, responses: { "201": { description: Created, content: { application/json: { schema: { $ref: "#/components/schemas/Service" } } } } } }
+  /services/{id}:
+    parameters: [ { $ref: "#/components/parameters/id" } ]
+    get: { responses: { "200": { description: OK, content: { application/json: { schema: { $ref: "#/components/schemas/Service" } } } } } }
+    put: { requestBody: { required: true, content: { application/json: { schema: { $ref: "#/components/schemas/Service" } } } }, responses: { "200": { description: OK, content: { application/json: { schema: { $ref: "#/components/schemas/Service" } } } } } }
+  /entries:
+    post: { requestBody: { required: true, content: { application/json: { schema: { $ref: "#/components/schemas/Entry" } } } }, responses: { "201": { description: Created, content: { application/json: { schema: { $ref: "#/components/schemas/Entry" } } } } } }
+  /entries/{id}:
+    parameters: [ { $ref: "#/components/parameters/id" } ]
+    get: { responses: { "200": { description: OK, content: { application/json: { schema: { $ref: "#/components/schemas/Entry" } } } } } }
+    put: { requestBody: { required: true, content: { application/json: { schema: { $ref: "#/components/schemas/Entry" } } } }, responses: { "200": { description: OK, content: { application/json: { schema: { $ref: "#/components/schemas/Entry" } } } } } }
+  /entries/{id}/close:
+    parameters: [ { $ref: "#/components/parameters/id" } ]
+    post:
+      requestBody: { content: { application/json: { schema: { type: object, properties: { rebate: { type: number }, word: { type: string }, given: { type: number, readOnly: true } } } } } }
+      responses: { "200": { description: OK, content: { application/json: { schema: { $ref: "#/components/schemas/Entry" } } } } }
+components:
+  parameters:
+    id: { name: id, in: path, required: true, schema: { type: string } }
+  schemas:
+    Service:
+      type: object
+      required: [id]
+      properties:
+        id: { type: string, readOnly: true }
+        price: { type: number }
+        floor: { type: [number, "null"] }
+        text: { type: string }
+        secret: { type: number, writeOnly: true }
+    Limited: { type: number, minimum: 0, maximum: 10 }
+    Entry:
+      type: object
+      required: [id, service, hours, status]
+      properties:
+        id: { type: string, readOnly: true }
+        service: { type: string }
+        second: { type: string }
+        hours: { type: number }
+        price: { type: number }
+        empty: { type: [number, "null"] }
+        small: { type: number, minimum: 0, maximum: 9 }
+        text: { type: string }
+        secret: { type: number, writeOnly: true }
+        amount: { type: number, readOnly: true }
+        rebate: { type: number, readOnly: true }
+        noted: { type: string, readOnly: true }
+        said: { type: number, readOnly: true }
+        status: { type: string, readOnly: true, enum: [open, closed], default: open }

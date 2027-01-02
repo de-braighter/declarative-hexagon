@@ -1,0 +1,35 @@
+# A worker writes the hours and never sees a price, and the amount is right all the same.
+openapi: openapi.yaml
+rules: rules.yaml
+resources:
+  /services:
+    seen: { price: LEAD }
+  /entries:
+    references: { service: /services, spare: /services }
+    seen: { price: LEAD, amount: LEAD }
+    state: status
+    actions: { close: { from: open, to: closed, set: { rebate: rebate } } }
+    hooks: { usecase.beforeCreate: counted, usecase.beforeUpdate: recounted, usecase.beforeClose: fair }
+    ruleBindings:
+      counted:
+        rule: amount
+        inputs:
+          hours: proposed.hours
+          price: { first: [proposed.price, referenced.service.price], else: 0 }
+        store: { amount: $ }
+        checks:
+          - { proposed: { hours: 2, price: 50 }, others: { price: 80 }, allowed: true, outputs: { amount: 100 } }
+          - { proposed: { hours: 2 }, others: { price: 80 }, allowed: true, outputs: { amount: 160 } }
+          - { proposed: { hours: 2 }, others: { price: null }, allowed: true, outputs: { amount: 0 } }
+      recounted:
+        rule: amount
+        inputs:
+          hours: proposed.hours
+          price: { first: [proposed.price, stored.price, referenced.spare.price], else: 1.5 }
+        store: { amount: $ }
+      fair:
+        rule: fair
+        inputs:
+          rebate: { first: [input.rebate], else: 0 }
+          note: { first: [input.note, stored.note], else: none }
+        refusal: { message: A rebate of more than 10 needs a note }

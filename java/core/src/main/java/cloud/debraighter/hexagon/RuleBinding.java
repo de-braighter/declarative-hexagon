@@ -17,6 +17,7 @@ import java.util.Collections;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Objects;
 import java.util.Set;
 import java.util.TreeMap;
 import java.util.TreeSet;
@@ -24,7 +25,7 @@ import java.util.TreeSet;
 /** Checked inputs, verdict and managed outputs shared by the weaver and code generator. */
 public record RuleBinding(String name, Map<String, Source> inputs, Plan plan, RuleComposition composition,
     VersionedPlan versioned, String allow, Map<String, RuleOutput> outputs, Path archive, Refusal refusal) {
-  public enum Kind { PROPOSED, STORED, INPUT, CONTEXT, JSON_LOGIC, ASKED }
+  public enum Kind { PROPOSED, STORED, INPUT, CONTEXT, JSON_LOGIC, ASKED, FIRST }
 
   /**
    * What a person hears when the rule says no.
@@ -53,6 +54,8 @@ public record RuleBinding(String name, Map<String, Source> inputs, Plan plan, Ru
   /**
    * A property of the proposal or stored item, which may be a list, or a fixed scalar fact from the weave file.
    *
+   * @param value the fixed fact, or what stands in when the first of several sources finds nothing
+   * @param arguments the sources that this one reads. For the first of several the names are their places, from 1 to 9
    * @param question what the source asks of other items, or null. Its arguments are the values that it compares with
    */
   public record Source(Kind kind, String property, Object value, JsonLogicProvider provider, Map<String, Source> arguments,
@@ -69,6 +72,14 @@ public record RuleBinding(String name, Map<String, Source> inputs, Plan plan, Ru
       this(Kind.ASKED, question.description(), null, null, question.arguments(), question);
     }
 
+    /** The first of these sources that has a value, or the one that stands in for it. */
+    static Source first(List<Source> sources, Object otherwise, String written) {
+      Map<String, Source> places = new LinkedHashMap<>();
+      sources.forEach(source -> places.put(String.valueOf(places.size() + 1), source));
+      String description = "first(" + String.join(", ", sources.stream().map(Source::description).toList()) + ") else " + written;
+      return new Source(Kind.FIRST, description, otherwise, null, places, null);
+    }
+
     /** The value of a scalar source as JSON. */
     JsonNode node(Facts facts) {
       return outputNode(read(null, facts));
@@ -76,17 +87,48 @@ public record RuleBinding(String name, Map<String, Source> inputs, Plan plan, Ru
 
     Object read(String argument, Facts facts) {
       return switch (kind) {
-        case PROPOSED -> fact(facts.proposal() == null ? null : facts.proposal().path(property));
-        case STORED -> fact(facts.stored() == null ? null : facts.stored().path(property));
-        case INPUT -> fact(facts.input() == null ? null : facts.input().path(property));
-        case ASKED -> fact(facts.others() == null ? null : facts.others().path(argument));
+        case PROPOSED, STORED, INPUT, ASKED -> fact(found(argument, facts));
         case CONTEXT -> value;
+        case FIRST -> arguments.values().stream().filter(source -> source.isThere(argument, facts)).findFirst()
+            .map(source -> source.read(argument, facts)).orElse(value);
         case JSON_LOGIC -> {
           Map<String, Object> values = new LinkedHashMap<>();
           arguments.forEach((name, source) -> values.put(name, source.read(name, facts)));
           yield provider.run(values);
         }
       };
+    }
+
+    private JsonNode found(String argument, Facts facts) {
+      ObjectNode holder = switch (kind) {
+        case PROPOSED -> facts.proposal();
+        case STORED -> facts.stored();
+        case INPUT -> facts.input();
+        case ASKED -> facts.others();
+        default -> throw new IllegalStateException(kind + " reads no object");
+      };
+      return holder == null ? null : holder.get(kind == Kind.ASKED ? argument : property);
+    }
+
+    private boolean isThere(String argument, Facts facts) {
+      JsonNode found = found(argument, facts);
+      return found != null && !found.isNull();
+    }
+
+    /** What the source may ask of other items, or null. The first of several asks at most one. */
+    RuleQuestion asking() {
+      return kind != Kind.FIRST ? question
+          : arguments.values().stream().map(Source::question).filter(Objects::nonNull).findFirst().orElse(null);
+    }
+
+    /** What the source asks in this call, or null. The first of several asks nothing once it has a value, or without a reference. */
+    private RuleQuestion asking(Facts facts) {
+      if (kind != Kind.FIRST) return question;
+      for (Source source : arguments.values()) {
+        if (source.question != null) return source.arguments.values().stream().allMatch(named -> named.isThere("", facts)) ? source.question : null;
+        if (source.isThere("", facts)) return null;
+      }
+      return null;
     }
 
     boolean usesStored() {
@@ -99,7 +141,7 @@ public record RuleBinding(String name, Map<String, Source> inputs, Plan plan, Ru
     }
 
     String description() {
-      if (kind == Kind.ASKED) return property;
+      if (kind == Kind.ASKED || kind == Kind.FIRST) return property;
       if (kind != Kind.JSON_LOGIC) return kind.name().toLowerCase(java.util.Locale.ROOT) + "." + property;
       return "jsonLogic:" + provider.document() + " inputs:" + descriptions(arguments);
     }
@@ -152,7 +194,7 @@ public record RuleBinding(String name, Map<String, Source> inputs, Plan plan, Ru
   /** The paths of the resources whose items the rule asks. */
   public Set<String> asks() {
     Set<String> asked = new TreeSet<>();
-    inputs.values().stream().filter(source -> source.question() != null).forEach(source -> asked.add(source.question().of()));
+    inputs.values().stream().map(Source::asking).filter(Objects::nonNull).forEach(question -> asked.add(question.of()));
     return Collections.unmodifiableSet(asked);
   }
 
@@ -160,9 +202,16 @@ public record RuleBinding(String name, Map<String, Source> inputs, Plan plan, Ru
     return inputs.values().stream().anyMatch(source -> source.kind() == Kind.JSON_LOGIC);
   }
 
-  /** The properties of the stored item that the rule reads. */
+  /** Whether an input takes the first of several sources that has a value. */
+  public boolean usesFirst() {
+    return inputs.values().stream().anyMatch(source -> source.kind() == Kind.FIRST);
+  }
+
+  /** The properties of the stored item that the rule needs. Where something stands in for a missing one, it does not. */
   Set<String> storedProperties() {
-    return properties(Kind.STORED);
+    Set<String> properties = new TreeSet<>();
+    inputs.values().stream().filter(source -> source.kind() != Kind.FIRST).forEach(source -> source.properties(Kind.STORED, properties));
+    return Collections.unmodifiableSet(properties);
   }
 
   /** The properties of the proposal that the rule reads. */
@@ -223,9 +272,10 @@ public record RuleBinding(String name, Map<String, Source> inputs, Plan plan, Ru
     ObjectNode others = JsonNodeFactory.instance.objectNode();
     List<Question.Answered> asked = new ArrayList<>();
     inputs.forEach((argument, source) -> {
-      if (source.question() == null) return;
+      RuleQuestion asking = source.asking(given);
+      if (asking == null) return;
       if (answers == null) throw new IllegalStateException("Rule '" + name + "' asks other items, which this use case does not support");
-      Question question = source.question().with(given);
+      Question question = asking.with(given);
       JsonNode answer = answers.answer(question);
       // Only a question by a reference has no answer. A sum and a count always have one.
       if (answer == null) throw Problem.unknownItems(List.of(new Problem.Error(question.reference(), "names no item of " + question.of())));

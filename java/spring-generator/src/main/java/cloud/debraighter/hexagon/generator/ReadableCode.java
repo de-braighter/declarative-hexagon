@@ -96,6 +96,10 @@ final class ReadableCode {
         problems.add(resource.path() + ": the readable code knows no totals of other items. Use the slim application");
         continue;
       }
+      if (resource.ruleBindings().values().stream().anyMatch(RuleBinding::usesFirst)) {
+        problems.add(resource.path() + ": the readable code knows no rules with a value that stands in for a missing one. Use the slim application");
+        continue;
+      }
       if (resource.asksOthers()) {
         problems.add(resource.path() + ": the readable code knows no rules that ask other items. Use the slim application");
         continue;

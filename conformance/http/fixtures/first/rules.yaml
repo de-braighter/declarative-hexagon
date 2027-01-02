@@ -1,0 +1,8 @@
+amount:
+  inputs: { hours: number, price: number }
+  returns: number
+  result: hours * price
+fair:
+  inputs: { rebate: number, note: string }
+  returns: boolean
+  result: rebate <= 10 or note != 'none'

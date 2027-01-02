@@ -8,19 +8,27 @@ import { isWithin } from "./rule-limits.ts";
  * once at the start, so no value of the wrong form reaches the rule later. What this cannot decide counts as no.
  *
  * @param root the schema in which the references of the first one can be followed
+ * @param isOptional whether something else stands in for a whole value that is missing or null
  * @returns what does not fit and where, or undefined
  */
-export function misfitOf(schema: Json | undefined, expected: Type, root: Json): string | undefined {
-  if (isNullable(schema, root)) {
+export function misfitOf(
+  schema: Json | undefined,
+  expected: Type,
+  root: Json,
+  isOptional = false,
+): string | undefined {
+  if (!isOptional && isNullable(schema, root)) {
     return "may be null, and a rule takes no null for a whole input";
   }
-  return misfitAt({ root, at: "" }, schema, expected);
+  return misfitAt({ root, at: "", isOptional }, schema, expected);
 }
 
 /** Where a check stands: the document of the references, and the place inside the input. */
 interface Place {
   readonly root: Json;
   readonly at: string;
+  /** Whether the whole value may be missing. */
+  readonly isOptional: boolean;
 }
 
 const inside = (place: Place, step: string): Place => ({ ...place, at: `${place.at}/${step}` });
@@ -29,7 +37,8 @@ const whereOf = (place: Place): string => (place.at === "" ? "" : ` at ${place.a
 /** The type of the rule has an end, so this has one too, even if the schema refers to itself. */
 function misfitAt(place: Place, declared: Json | undefined, expected: Type): string | undefined {
   const schema = resolvedOf(declared, place.root);
-  if (!expected.nullable && allowsNull(schema)) {
+  const mayBeNull = expected.nullable || (place.isOptional && place.at === "");
+  if (!mayBeNull && allowsNull(schema)) {
     return `may be null${whereOf(place)}, which the rule does not take`;
   }
   const kind = singleTypeOf(schema);
