@@ -111,7 +111,7 @@ The page reads two files that the application serves beside its own, and [one sc
 | File | What it says |
 | :--- | :--- |
 | `/ui/app.json` | The view: titles, fields, lists, searches and actions, with the differences of `ui.yaml` already in it |
-| `/ui/person.json` | Who has the page open, and what this person may do |
+| `/ui/person.json` | Who has the page open, what this person may do, and which [properties](store.md#properties-that-not-everybody-sees) this person does not see |
 
 Everything else is a request to the resources of the contract, with the answers that any client gets. If the page keeps the addresses of this one, `#/orders`, `#/orders/+` and `#/orders/{id}`, links to it stay valid. The scenarios of the examples run on another page too, as long as it uses these addresses and the words of this page: `CHROME=… PAGE=/path/to/my-page mvn test -pl examples -am -Dtest=PageScenariosTest -Dsurefire.failIfNoSpecifiedTests=false`, with the whole path of the folder; `PageScenariosNodeTest` runs them on the page that the Node.js build serves. They find everything by role and name.
 

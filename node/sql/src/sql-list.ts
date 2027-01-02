@@ -25,7 +25,7 @@ const PAGING: ReadonlySet<string> = new Set([
  * A page of the items, as the Java build's store asks for it: every parameter other than paging is a condition, the
  * sort property orders, the id has the last word so that pages never overlap, and a second statement counts them all.
  */
-export const list = async (table: Table, { parameters, owner }: Query): Promise<Page> => {
+export const list = async (table: Table, { parameters, owner, unseen }: Query): Promise<Page> => {
   const limit = longAt(parameters, SearchParameter.limit);
   const offset = longAt(parameters, SearchParameter.offset);
   if ((limit !== undefined && limit < 0) || (offset !== undefined && offset < 0)) {
@@ -34,7 +34,7 @@ export const list = async (table: Table, { parameters, owner }: Query): Promise<
   const bound = boundOf();
   const conditions = membersOf(parameters)
     .filter(([name]) => !PAGING.has(name))
-    .map(([name]) => `(${conditionOf(table, parameters, name, bound)})`);
+    .map(([name]) => `(${conditionOf(table, parameters, name, { bound, unseen })})`);
   if (owner !== undefined) {
     conditions.push(`(${columnOf(table, owner.property).name} = ${bound.mark(owner.id)})`);
   }
@@ -47,12 +47,29 @@ export const list = async (table: Table, { parameters, owner }: Query): Promise<
   return { items, total: Number(count?.total) };
 };
 
-const conditionOf = (table: Table, parameters: JsonObject, name: string, bound: Bound): string => {
+/** What a condition is made with. */
+interface Asked {
+  readonly bound: Bound;
+  readonly unseen: readonly string[] | undefined;
+}
+
+/** The condition that no item fulfils. */
+const NOTHING = "1 = 0";
+
+const conditionOf = (
+  table: Table,
+  parameters: JsonObject,
+  name: string,
+  { bound, unseen }: Asked,
+): string => {
   if (name === SearchParameter.text) {
     const text = textAt(parameters, name);
-    const columnsOfText = searchableOf(table.resource.properties).map(
-      (property) => columnOf(table, property).name,
-    );
+    const columnsOfText = searchableOf(table.resource.properties)
+      .filter((property) => unseen?.includes(property) !== true)
+      .map((property) => columnOf(table, property).name);
+    if (columnsOfText.length === 0) {
+      return NOTHING;
+    }
     return columnsOfText
       .map((column) => `position(${lowerOf(`${bound.mark(text)}::varchar`)} in ${lowerOf(column)}) > 0`)
       .join(" or ");

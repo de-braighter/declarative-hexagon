@@ -3250,6 +3250,13 @@
       "answer": "answers/own-assigned.json"
     },
     {
+      "name": "own: everybody: whoever made the item, and whoever is signed in sees all",
+      "input": {
+        "weave": "conformance/declarations/fixtures/own/everybody/weave.yaml"
+      },
+      "answer": "answers/own-everybody.json"
+    },
+    {
       "name": "own: missing: a property that the contract lacks",
       "input": {
         "weave": "conformance/declarations/fixtures/own/missing/weave.yaml"
@@ -3500,6 +3507,76 @@
         "weave": "conformance/declarations/fixtures/together/no-action/weave.yaml"
       },
       "answer": "answers/together-no-action.json"
+    },
+    {
+      "name": "seen: roles: one role, several, and whoever is signed in",
+      "input": {
+        "weave": "conformance/declarations/fixtures/seen/roles/weave.yaml"
+      },
+      "answer": "answers/seen-roles.json"
+    },
+    {
+      "name": "seen: total: a total and the owner that only a lead sees",
+      "input": {
+        "weave": "conformance/declarations/fixtures/seen/total/weave.yaml"
+      },
+      "answer": "answers/seen-total.json"
+    },
+    {
+      "name": "seen: missing: a property that the contract lacks",
+      "input": {
+        "weave": "conformance/declarations/fixtures/seen/missing/weave.yaml"
+      },
+      "answer": "answers/seen-missing.json"
+    },
+    {
+      "name": "seen: id: the id of the item",
+      "input": {
+        "weave": "conformance/declarations/fixtures/seen/id/weave.yaml"
+      },
+      "answer": "answers/seen-id.json"
+    },
+    {
+      "name": "seen: state: the state",
+      "input": {
+        "weave": "conformance/declarations/fixtures/seen/state/weave.yaml"
+      },
+      "answer": "answers/seen-state.json"
+    },
+    {
+      "name": "seen: required: a property that every item has",
+      "input": {
+        "weave": "conformance/declarations/fixtures/seen/required/weave.yaml"
+      },
+      "answer": "answers/seen-required.json"
+    },
+    {
+      "name": "seen: store: a store of the application",
+      "input": {
+        "weave": "conformance/declarations/fixtures/seen/store/weave.yaml"
+      },
+      "answer": "answers/seen-store.json"
+    },
+    {
+      "name": "seen: open: a contract without a sign-in",
+      "input": {
+        "weave": "conformance/declarations/fixtures/seen/open/weave.yaml"
+      },
+      "answer": "answers/seen-open.json"
+    },
+    {
+      "name": "seen: no-roles: an empty list of roles",
+      "input": {
+        "weave": "conformance/declarations/fixtures/seen/no-roles/weave.yaml"
+      },
+      "answer": "answers/seen-no-roles.json"
+    },
+    {
+      "name": "seen: nobody: a word that is neither a role nor true",
+      "input": {
+        "weave": "conformance/declarations/fixtures/seen/nobody/weave.yaml"
+      },
+      "answer": "answers/seen-nobody.json"
     }
   ]
 }

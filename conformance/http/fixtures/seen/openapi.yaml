@@ -1,0 +1,59 @@
+openapi: 3.1.0
+info: { title: Seen, version: 1.0.0 }
+security: [ { signIn: [] } ]
+paths:
+  /jobs:
+    get: { parameters: [ { name: q, in: query, schema: { type: string } }, { name: sort, in: query, schema: { type: string, enum: [hours, price, -price] } }, { name: limit, in: query, schema: { type: integer } }, { name: price, in: query, schema: { type: number } }, { name: hours, in: query, schema: { type: integer } } ], responses: { "200": { description: OK, headers: { X-Total-Count: { schema: { type: integer } } }, content: { application/json: { schema: { type: array, items: { $ref: "#/components/schemas/Job" } } } } } } }
+    post: { requestBody: { required: true, content: { application/json: { schema: { $ref: "#/components/schemas/Job" } } } }, responses: { "201": { description: OK, content: { application/json: { schema: { $ref: "#/components/schemas/Job" } } } } } }
+  /jobs/{id}:
+    parameters: [ { name: id, in: path, required: true, schema: { type: string } } ]
+    get: { responses: { "200": { description: OK, headers: { ETag: { schema: { type: string } } }, content: { application/json: { schema: { $ref: "#/components/schemas/Job" } } } } } }
+    put: { parameters: [ { name: If-Match, in: header, required: true, schema: { type: string } } ], requestBody: { required: true, content: { application/json: { schema: { $ref: "#/components/schemas/Job" } } } }, responses: { "200": { description: OK, content: { application/json: { schema: { $ref: "#/components/schemas/Job" } } } } } }
+  /jobs/{id}/quote:
+    parameters: [ { name: id, in: path, required: true, schema: { type: string } } ]
+    post: { security: [ { signIn: [OFFICE] } ], parameters: [ { name: If-Match, in: header, required: true, schema: { type: string } } ], requestBody: { required: true, content: { application/json: { schema: { type: object, required: [price], properties: { price: { type: number } } } } } }, responses: { "200": { description: OK, content: { application/json: { schema: { $ref: "#/components/schemas/Job" } } } } } }
+  /jobs/{id}/close:
+    parameters: [ { name: id, in: path, required: true, schema: { type: string } } ]
+    post: { parameters: [ { name: If-Match, in: header, required: true, schema: { type: string } } ], responses: { "200": { description: OK, content: { application/json: { schema: { $ref: "#/components/schemas/Job" } } } } } }
+  /jobs/close:
+    post: { requestBody: { required: true, content: { application/json: { schema: { type: object, required: [ids], properties: { ids: { type: array, items: { type: string }, minItems: 1, maxItems: 3, uniqueItems: true } } } } } }, responses: { "200": { description: OK, headers: { X-Total-Count: { schema: { type: integer } } }, content: { application/json: { schema: { type: array, items: { $ref: "#/components/schemas/Job" } } } } } } }
+  /prices:
+    get: { security: [ {}, { signIn: [] } ], parameters: [ { name: q, in: query, schema: { type: string } } ], responses: { "200": { description: OK, headers: { X-Total-Count: { schema: { type: integer } } }, content: { application/json: { schema: { type: array, items: { $ref: "#/components/schemas/Price" } } } } } } }
+    post: { requestBody: { required: true, content: { application/json: { schema: { $ref: "#/components/schemas/Price" } } } }, responses: { "201": { description: OK, content: { application/json: { schema: { $ref: "#/components/schemas/Price" } } } } } }
+  /prices/{id}:
+    parameters: [ { name: id, in: path, required: true, schema: { type: string } } ]
+    get: { security: [], responses: { "200": { description: OK, content: { application/json: { schema: { $ref: "#/components/schemas/Price" } } } } } }
+  /sums:
+    get: { responses: { "200": { description: OK, headers: { X-Total-Count: { schema: { type: integer } } }, content: { application/json: { schema: { type: array, items: { $ref: "#/components/schemas/Sum" } } } } } } }
+components:
+  securitySchemes:
+    signIn: { type: http, scheme: bearer }
+  schemas:
+    Job:
+      type: object
+      required: [id, title, hours, status]
+      properties:
+        id: { type: string, readOnly: true }
+        writer: { type: string, readOnly: true }
+        title: { type: string }
+        hours: { type: integer }
+        price: { type: number }
+        quoted: { type: number, readOnly: true }
+        note: { type: [string, "null"] }
+        phone: { type: string }
+        status: { type: string, readOnly: true, enum: [open, closed], default: open }
+    Price:
+      type: object
+      required: [id]
+      properties:
+        id: { type: string, readOnly: true }
+        text: { type: string }
+        amount: { type: number }
+    Sum:
+      type: object
+      required: [id, jobs]
+      properties:
+        id: { type: string, readOnly: true }
+        status: { type: string, readOnly: true }
+        price: { type: number, readOnly: true }
+        jobs: { type: integer, readOnly: true }

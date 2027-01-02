@@ -34,6 +34,7 @@ import java.util.Collections;
  * @param numbers the properties that hold a consecutive number, which the store gives
  * @param groups what the items of this resource are groups of, or null if they are items of their own
  * @param own whose an item is if each person sees only the own ones, or null
+ * @param seen who sees a property, for those that not everybody sees
  * @param state the property that holds the state of an item, or null
  * @param actions the transitions of the actions by name
  * @param receive the operation to call by channel
@@ -67,6 +68,7 @@ public record Resource(
     Map<String, ConsecutiveNumber> numbers,
     Groups groups,
     Own own,
+    Map<String, Admitted> seen,
     String state,
     Map<String, Transition> actions,
     Map<String, String> receive,
@@ -126,7 +128,7 @@ public record Resource(
       Map<Operation<?, ?>, String> send, Map<String, String> hookNames,
       Map<Hook.Point, Hook<?, ?>> hooks, QueryHook queryHook) {
     this(path, name, http, operations, schema, properties, parameters, countsTotal, Versioning.NONE, Map.of(), Map.of(), List.of(), delegates,
-        table, columns, Map.of(), List.of(), Map.of(), Map.of(), Map.of(), Map.of(), null, null, state, actions, receive, send, hookNames, Map.of(), hooks, queryHook);
+        table, columns, Map.of(), List.of(), Map.of(), Map.of(), Map.of(), Map.of(), null, null, Map.of(), state, actions, receive, send, hookNames, Map.of(), hooks, queryHook);
   }
 
   /** The type of a property. A nullable type like [string, "null"] counts as string. */
@@ -177,7 +179,7 @@ public record Resource(
     ObjectNode kept = Contract.without(schema, totals.keySet());
     Map<String, ObjectNode> known = Contract.without(properties, totals.keySet());
     return new Resource(path, name, http, operations, kept, known, parameters, countsTotal, versioning, access, words, documentTypes, delegates,
-        table, columns, references, related, askable, totals, totalled, numbers, groups, own, state, actions, receive, send, hookNames, ruleBindings, hooks, queryHook);
+        table, columns, references, related, askable, totals, totalled, numbers, groups, own, seen, state, actions, receive, send, hookNames, ruleBindings, hooks, queryHook);
   }
 
   /** Whether the person may know of the item. An item of somebody else counts as one that is not there. */
@@ -193,6 +195,26 @@ public record Resource(
   /** Ends the call if somebody who sees only the own items would give this one away. */
   public void keepWithOwner(ObjectNode item, Person person) {
     if (own != null) own.keepWithOwner(this, item, person);
+  }
+
+  /** The properties of the items that the person does not see, in the order of their names. */
+  public Set<String> unseen(Person person) {
+    return Seen.unseen(seen, person);
+  }
+
+  /** The item without what the person does not see. The given one stays as it is. */
+  public ObjectNode shown(ObjectNode item, Person person) {
+    return Seen.without(item, unseen(person));
+  }
+
+  /** Ends the call if the item that the person writes names what this person does not see. */
+  public ObjectNode checkWritten(ObjectNode item, Person person) {
+    return Seen.checkWritten(item, unseen(person), person);
+  }
+
+  /** Ends the call if the person would find or sort items by what this person does not see. */
+  public ObjectNode checkAsked(ObjectNode parameters, Person person) {
+    return Seen.checkAsked(parameters, unseen(person), person);
   }
 
   public boolean readOnly(String property) {
@@ -285,17 +307,17 @@ public record Resource(
     Map<Operation<?, ?>, String> sends = new java.util.HashMap<>();
     send.forEach((operation, address) -> sends.put(operation, addresses.getOrDefault(address, address)));
     return new Resource(path, name, http, operations, schema, properties, parameters, countsTotal, versioning, access, words, documentTypes, delegates,
-        table, columns, references, related, askable, totals, totalled, numbers, groups, own, state, actions, receives, sends, hookNames, ruleBindings, hooks, queryHook);
+        table, columns, references, related, askable, totals, totalled, numbers, groups, own, seen, state, actions, receives, sends, hookNames, ruleBindings, hooks, queryHook);
   }
 
   Resource relatedBy(List<ItemReference> related, Map<String, ItemTable> askable, Map<String, ItemTable> totalled) {
     return new Resource(path, name, http, operations, schema, properties, parameters, countsTotal, versioning, access, words, documentTypes, delegates,
-        table, columns, references, related, askable, totals, totalled, numbers, groups, own, state, actions, receive, send, hookNames, ruleBindings, hooks, queryHook);
+        table, columns, references, related, askable, totals, totalled, numbers, groups, own, seen, state, actions, receive, send, hookNames, ruleBindings, hooks, queryHook);
   }
 
   Resource woven(Map<Hook.Point, Hook<?, ?>> hooks, QueryHook queryHook) {
     return new Resource(path, name, http, operations, schema, properties, parameters, countsTotal, versioning, access, words, documentTypes, delegates,
-        table, columns, references, related, askable, totals, totalled, numbers, groups, own, state, actions, receive, send, hookNames, ruleBindings, hooks, queryHook);
+        table, columns, references, related, askable, totals, totalled, numbers, groups, own, seen, state, actions, receive, send, hookNames, ruleBindings, hooks, queryHook);
   }
 
   /** The weaver has checked that the types of the hook fit the operation. */

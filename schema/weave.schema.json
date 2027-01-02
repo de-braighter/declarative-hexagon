@@ -298,12 +298,25 @@
               "type": "string"
             },
             "all": {
-              "description": "The roles that see and change the items of everybody. One of them is enough.",
+              "description": "Who sees and changes the items of everybody: a role, a list of roles of which one is enough, or true for whoever is signed in.",
               "oneOf": [
+                { "const": true },
                 { "type": "string" },
                 { "type": "array", "items": { "type": "string" }, "minItems": 1 }
               ]
             }
+          }
+        },
+        "seen": {
+          "description": "sql only: who sees a property, by its name. Whoever does not gets items without it, and neither writes it nor finds or sorts items by it.",
+          "type": "object",
+          "additionalProperties": {
+            "description": "A role, a list of roles of which one is enough, or true for whoever is signed in.",
+            "oneOf": [
+              { "const": true },
+              { "type": "string" },
+              { "type": "array", "items": { "type": "string" }, "minItems": 1 }
+            ]
           }
         },
         "groups": {

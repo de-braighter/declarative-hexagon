@@ -18,6 +18,7 @@ The cases of `fixtures/totals/`, which `totals_cases.py` writes, hold which tota
 The cases of `fixtures/numbers/`, which `numbers_cases.py` writes, hold which consecutive numbers of an item a build takes, and what it says to the others.
 The cases of `fixtures/due/`, which `due_cases.py` writes, hold which actions may be due by themselves, and what a build says to the others.
 The cases of `fixtures/together/`, which `together_cases.py` writes, hold how a contract offers an action with several items, and what a build says to the others.
+The cases of `fixtures/seen/`, which `seen_cases.py` writes, hold how a resource may say who sees a property, and what a build says to the others.
 The cases of `fixtures/own/`, which `own_cases.py` writes, hold how a resource may say whose its items are, and what a build says to the others.
 The cases of `fixtures/groups/`, which `groups_cases.py` writes, hold which groups of other items a build takes, and what it says to the others.
 Some fixtures hold how Java reads YAML, which every build must follow: scalars as YAML 1.1 reads them (`on` and `off` are booleans, `1_000` a number), and an alias in a weave file or an AsyncAPI contract as the name of its anchor, while one in an OpenAPI contract stands for what it names.

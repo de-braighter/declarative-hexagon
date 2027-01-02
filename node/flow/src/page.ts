@@ -11,6 +11,8 @@ export interface Query {
   readonly parameters: JsonObject;
   /** Whose items alone the list answers; without it those of everybody. */
   readonly owner?: Owner;
+  /** The properties in which a search for a text does not look. */
+  readonly unseen?: readonly string[];
 }
 
 /** What a list answers: one page of items, and how many items there are on all pages. */

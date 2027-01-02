@@ -1,4 +1,5 @@
 import type { Access } from "./access.ts";
+import { admittedTextOf } from "./admitted.ts";
 import type { Channel } from "./channels.ts";
 import type { Declarations } from "./declarations.ts";
 import { dueTextOf } from "./due.ts";
@@ -85,7 +86,7 @@ const resourceOf = (resource: Resource): JsonObject => ({
         ),
       }),
   ...(resource.groups === undefined ? {} : { groups: groupsTextOf(resource.groups) }),
-  ...(resource.own === undefined ? {} : { own: resource.own.description }),
+  ...personsOf(resource),
   state: resource.state ?? null,
   actions: sortedObjectOf(new Map([...resource.actions].map(([name, action]) => [name, actionOf(action)]))),
   receive: sortedObjectOf(resource.receive),
@@ -94,6 +95,14 @@ const resourceOf = (resource: Resource): JsonObject => ({
   ruleBindings: sortedObjectOf(
     new Map([...resource.ruleBindings].map(([name, binding]) => [name, ruleBindingOf(binding)])),
   ),
+});
+
+/** Whose the items are, and who sees what of them, where that is not the same for everybody. */
+const personsOf = ({ own, seen }: Resource): JsonObject => ({
+  ...(own === undefined ? {} : { own: own.description }),
+  ...(seen.size === 0
+    ? {}
+    : { seen: sortedObjectOf(new Map([...seen].map(([name, who]) => [name, admittedTextOf(who)]))) }),
 });
 
 const groupsTextOf = ({ of, by, totals }: Groups): JsonObject => ({

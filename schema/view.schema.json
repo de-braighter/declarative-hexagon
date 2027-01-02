@@ -212,7 +212,8 @@
             "properties": {
               "operations": { "type": "array", "items": { "type": "string" } },
               "actions": { "type": "array", "items": { "type": "string" } },
-              "together": { "description": "The actions that the person may do with several items in one call. Missing if there is none.", "type": "array", "items": { "type": "string" } }
+              "together": { "description": "The actions that the person may do with several items in one call. Missing if there is none.", "type": "array", "items": { "type": "string" } },
+              "unseen": { "description": "The properties of an item that the person does not see. Answers lack them, and a request that names one is refused. Missing if the person sees all.", "type": "array", "items": { "type": "string" } }
             }
           }
         }

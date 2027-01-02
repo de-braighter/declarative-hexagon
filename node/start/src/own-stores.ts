@@ -80,6 +80,9 @@ const ownProblemOf = (resource: Resource): string | undefined => {
   if (resource.own !== undefined) {
     return "know whose its items are";
   }
+  if (resource.seen.size > 0) {
+    return "keep properties from some persons";
+  }
   if ([...resource.actions.values()].some(({ due }) => due !== undefined)) {
     return "have actions that are due by themselves";
   }

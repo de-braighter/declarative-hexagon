@@ -1,0 +1,17 @@
+# Everybody works with the jobs, but only the lead sees the price, the office the note too, and whoever is signed in the phone.
+openapi: openapi.yaml
+resources:
+  /jobs:
+    own: { by: writer, all: true }
+    seen: { price: LEAD, quoted: LEAD, note: [LEAD, OFFICE], phone: true }
+    state: status
+    actions:
+      quote: { from: open, to: open, set: { quoted: price } }
+      close: { from: open, to: closed }
+  /prices:
+    seen: { text: LEAD, amount: LEAD }
+  /sums:
+    groups:
+      of: /jobs
+      by: { status: status }
+      totals: { price: { sum: price }, jobs: { count: true } }

@@ -26,6 +26,7 @@ public final class Call<I, O> {
   private Tags expected;
   private Person person;
   private String revision;
+  private Set<String> unseen = Set.of();
   private final Map<String, JsonNode> approved = new LinkedHashMap<>();
   private ObjectNode managedResult;
   private Question.Answers answers;
@@ -101,6 +102,16 @@ public final class Call<I, O> {
 
   public Call<I, O> person(Person person) {
     this.person = person;
+    return this;
+  }
+
+  /** The properties that whoever calls does not see. An update keeps them, and a search does not look at them. */
+  public Set<String> unseen() {
+    return unseen;
+  }
+
+  public Call<I, O> unseen(Set<String> properties) {
+    this.unseen = Set.copyOf(properties);
     return this;
   }
 

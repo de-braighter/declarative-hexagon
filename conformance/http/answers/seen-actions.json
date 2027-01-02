@@ -1,0 +1,56 @@
+[ {
+  "status" : 201,
+  "headers" : {
+    "Content-Type" : "application/json",
+    "Cache-Control" : "no-store"
+  },
+  "body" : "{\"title\":\"roof\",\"hours\":5,\"price\":100,\"writer\":\"Leo\",\"id\":\"{1}\",\"status\":\"open\"}"
+}, {
+  "status" : 201,
+  "headers" : {
+    "Content-Type" : "application/json",
+    "Cache-Control" : "no-store"
+  },
+  "body" : "{\"title\":\"wall\",\"hours\":2,\"writer\":\"Mia\",\"id\":\"{2}\",\"status\":\"open\"}"
+}, {
+  "status" : 200,
+  "headers" : {
+    "Content-Type" : "application/json",
+    "Cache-Control" : "no-store"
+  },
+  "body" : "{\"id\":\"{1}\",\"writer\":\"Leo\",\"title\":\"roof\",\"hours\":5,\"status\":\"open\"}"
+}, {
+  "status" : 403,
+  "headers" : {
+    "Content-Type" : "application/problem+json"
+  },
+  "body" : "{\"status\":403,\"detail\":\"This needs a role that Mia does not have\"}"
+}, {
+  "status" : 200,
+  "headers" : {
+    "Content-Type" : "application/json",
+    "Cache-Control" : "no-store"
+  },
+  "body" : "{\"id\":\"{1}\",\"writer\":\"Leo\",\"title\":\"roof\",\"hours\":5,\"price\":100,\"quoted\":120,\"status\":\"open\"}"
+}, {
+  "status" : 200,
+  "headers" : {
+    "Content-Type" : "application/json",
+    "Cache-Control" : "no-store"
+  },
+  "body" : "[{\"id\":\"{1}\",\"writer\":\"Leo\",\"title\":\"roof\",\"hours\":5,\"status\":\"closed\"},{\"id\":\"{2}\",\"writer\":\"Mia\",\"title\":\"wall\",\"hours\":2,\"status\":\"closed\"}]"
+}, {
+  "status" : 409,
+  "headers" : {
+    "Content-Type" : "application/problem+json"
+  },
+  "body" : "{\"status\":409,\"detail\":\"'close' is not allowed in state 'closed'\"}"
+}, {
+  "status" : 200,
+  "headers" : {
+    "Content-Type" : "application/json",
+    "X-Total-Count" : "2",
+    "Cache-Control" : "no-store"
+  },
+  "body" : "[{\"id\":\"{2}\",\"writer\":\"Mia\",\"title\":\"wall\",\"hours\":2,\"status\":\"closed\"},{\"id\":\"{1}\",\"writer\":\"Leo\",\"title\":\"roof\",\"hours\":5,\"price\":100,\"quoted\":120,\"status\":\"closed\"}]"
+} ]

@@ -1,7 +1,7 @@
 import { isTrueAt, type JsonObject, type Resource, textAt } from "@de-braighter/hexagon-core";
 import { withExactMember } from "./exact-member.ts";
 import type { Owner } from "./page.ts";
-import type { Person } from "./person.ts";
+import { isAdmitted, type Person } from "./person.ts";
 import { Problem } from "./problem.ts";
 import { HttpStatus } from "./status.ts";
 
@@ -10,7 +10,7 @@ import { HttpStatus } from "./status.ts";
  * items, for a person with a role that sees all, and where nobody acts, such as for a message.
  */
 export const ownerOf = ({ own }: Resource, person: Person | undefined): Owner | undefined =>
-  own === undefined || person === undefined || own.all.some((role) => person.has(role))
+  own === undefined || person === undefined || isAdmitted(own.all, person)
     ? undefined
     : { property: own.by, id: person.id };
 

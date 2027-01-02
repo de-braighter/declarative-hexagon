@@ -1,5 +1,15 @@
+import { type Admitted, admittedOf } from "./admitted.ts";
 import { type GroupSpecification, groupSpecificationOf } from "./groups.ts";
-import { elementTextsOf, isList, type Json, memberOf, membersOf, textAt, textOf } from "./json.ts";
+import {
+  elementTextsOf,
+  isList,
+  type Json,
+  listOfTexts,
+  memberOf,
+  membersOf,
+  textAt,
+  textOf,
+} from "./json.ts";
 
 /** The names of the three parts; any of them may be absent. */
 export interface Delegates {
@@ -40,8 +50,8 @@ export interface OwnSpecification {
   readonly by: string;
   /** The property that holds the name of the person, for others to read. */
   readonly name?: string;
-  /** The roles of which one is enough to see and change the items of everybody. */
-  readonly all: readonly string[];
+  /** Who sees and changes the items of everybody. */
+  readonly all: Admitted;
 }
 
 /** What is different about one resource. Everything is optional. */
@@ -56,6 +66,8 @@ export interface Special extends Delegates {
   /** Whose items the resource puts into groups, if it does. */
   readonly groups?: GroupSpecification;
   readonly own?: OwnSpecification;
+  /** Who sees a property, for those that not everybody sees. */
+  readonly seen: ReadonlyMap<string, Admitted>;
   readonly state?: string;
   readonly actions: ReadonlyMap<string, Transition>;
   readonly receive: ReadonlyMap<string, string>;
@@ -78,14 +90,6 @@ export const delegatesOf = (value: Json | undefined): Delegates => ({
   ...optionalText(value, "driven"),
 });
 
-/** A single text stands for a list of one, as the Java build reads it. */
-export const listOfTexts = (value: Json | undefined): readonly string[] => {
-  if (value === undefined || value === null) {
-    return [];
-  }
-  return isList(value) ? elementTextsOf(value) : [textOf(value)];
-};
-
 export const textsOf = (value: Json | undefined): ReadonlyMap<string, string> =>
   new Map(membersOf(value).map(([name, text]) => [name, textOf(text)]));
 
@@ -100,6 +104,7 @@ export const specialOf = (value: Json): Special => ({
   numbers: new Map(membersOf(memberOf(value, "numbers")).map(([name, number]) => [name, numberOf(number)])),
   ...groupsIn(memberOf(value, "groups")),
   ...ownIn(memberOf(value, "own")),
+  seen: new Map(membersOf(memberOf(value, "seen")).map(([name, who]) => [name, admittedOf(who)])),
   actions: new Map(
     membersOf(memberOf(value, "actions")).map(([name, action]) => [name, transitionOf(action)]),
   ),
@@ -122,7 +127,7 @@ const ownIn = (value: Json | undefined): Pick<Special, "own"> =>
         own: {
           by: textAt(value, "by"),
           ...optionalText(value, "name"),
-          all: listOfTexts(memberOf(value, "all")),
+          all: admittedOf(memberOf(value, "all")),
         },
       };
 

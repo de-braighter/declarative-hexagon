@@ -267,7 +267,7 @@ paths:
     get: { security: [], … }                                  # everybody
 ```
 
-The application checks it before it looks at the body or the item, and answers 401 or 403. A weave file can also say [whose an item is](docs/store.md#items-of-ones-own), so that everybody sees only the own hours and a lead those of all. Every hook can ask the call who acts: `call.person()`. A contract that asks for persons does not start without a sign-in, and `security` at a place where OpenAPI ignores it is reported.
+The application checks it before it looks at the body or the item, and answers 401 or 403. A weave file can also say [whose an item is](docs/store.md#items-of-ones-own), so that everybody sees only the own hours and a lead those of all. And it can name [properties that only some roles see](docs/store.md#properties-that-not-everybody-sees), such as a price. Every hook can ask the call who acts: `call.person()`. A contract that asks for persons does not start without a sign-in, and `security` at a place where OpenAPI ignores it is reported.
 
 To try it, invent some persons:
 

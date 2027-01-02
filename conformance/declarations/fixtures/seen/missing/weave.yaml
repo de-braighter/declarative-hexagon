@@ -1,0 +1,7 @@
+openapi: openapi.yaml
+rules: rules.yaml
+resources:
+  /hours:
+    seen: { price: LEAD }
+    state: status
+    actions: { close: { from: open, to: closed } }

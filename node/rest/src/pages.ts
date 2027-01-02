@@ -68,8 +68,9 @@ export const fileAnswerOf = async (
 /** Who asks, and what this person may do, in the order of the paths. A page offers only that. */
 const whoAsksOf = async (request: Request, asked: Asked): Promise<Answer> => {
   const person = await asked.signIn?.personOf(request);
+  const unseenByPath = asked.gate.unseenByPath(person);
   const mayByPath = [...asked.gate.allowedByPath(person)].map(
-    ([path, allowed]) => [path, mayOf(allowed)] as const,
+    ([path, allowed]) => [path, mayOf(allowed, unseenByPath.get(path))] as const,
   );
   const answer = {
     name: person?.name ?? null,
@@ -84,12 +85,13 @@ const whoAsksOf = async (request: Request, asked: Asked): Promise<Answer> => {
   };
 };
 
-/** The operations and the actions that the person may call at a path, each by its segment, also those with several items. */
-const mayOf = (allowed: readonly Operation[]): JsonObject => {
+/** What the person may call at a path, each by its segment, also the actions with several items, and what stays unseen there. */
+const mayOf = (allowed: readonly Operation[], unseen: readonly string[] | undefined): JsonObject => {
   const together = allowed.filter(isTogether).map(segmentOf);
   return {
     operations: allowed.filter((operation) => !operation.isAction).map(segmentOf),
     actions: allowed.filter((operation) => operation.isAction && operation.isOnItem).map(segmentOf),
     ...(together.length === 0 ? {} : { together }),
+    ...(unseen === undefined ? {} : { unseen: [...unseen] }),
   };
 };

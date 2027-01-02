@@ -26,6 +26,8 @@ export interface Call<Input, Output> {
   unchanged?: JsonObject;
   /** Who acts; absent if nobody is signed in. A call that a call makes inside carries the same person. */
   person?: Person;
+  /** The properties that whoever calls does not see; absent if there are none. */
+  unseen?: readonly string[];
   /** What the rules and the write build on: the stored item with its revision, where the resource needs both. */
   stored?: Snapshot;
   /** What the rules have approved of this write; absent until a use case or a rule has looked at it. */
@@ -58,11 +60,14 @@ const callForPersonOf = <Input, Output>(
 export const callOfRequest = <Input, Output>(
   operation: Operation,
   input: Input,
-  { person, expected }: ConditionalRequest,
+  { person, expected, unseen }: ConditionalRequest,
 ): Call<Input, Output> => {
   const call = callForPersonOf<Input, Output>(operation, input, person);
   if (expected !== undefined) {
     call.expected = expected;
+  }
+  if (unseen !== undefined) {
+    call.unseen = unseen;
   }
   return call;
 };

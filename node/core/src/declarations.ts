@@ -151,6 +151,7 @@ const NOTHING = {
   references: new Map(),
   totals: new Map(),
   numbers: new Map(),
+  seen: new Map(),
   actions: new Map(),
   receive: new Map(),
   send: new Map(),

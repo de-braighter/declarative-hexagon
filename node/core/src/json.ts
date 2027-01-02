@@ -126,3 +126,11 @@ const comparableAt = (holder: Json, key: string | number, member: Json): string 
 /** Whether a member, or an element by its position, is written as a decimal, such as 1.0. */
 export const isDecimalAt = (value: Json | undefined, key: string | number): boolean =>
   (isObject(value) || isList(value)) && writtenOf(value).decimalTexts.has(String(key));
+
+/** A single text stands for a list of one, as the Java build reads it. */
+export const listOfTexts = (value: Json | undefined): readonly string[] => {
+  if (value === undefined || value === null) {
+    return [];
+  }
+  return isList(value) ? elementTextsOf(value) : [textOf(value)];
+};

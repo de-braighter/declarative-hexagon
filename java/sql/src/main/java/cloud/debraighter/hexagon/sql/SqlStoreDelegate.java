@@ -299,7 +299,7 @@ public class SqlStoreDelegate extends Part implements StoredSnapshot.Reader, Que
       values.addAll(List.of(arguments));
     };
     if (resource.queryHook() != null) resource.queryHook().apply(remaining, add);
-    remaining.properties().forEach(parameter -> addDefault(parameter.getKey(), parameter.getValue(), add));
+    remaining.properties().forEach(parameter -> addDefault(parameter.getKey(), parameter.getValue(), call.unseen(), add));
     if (resource.own() != null && resource.own().limits(call.person())) {
       add.add(column(resource.own().by()) + " = ?", call.person().id());
     }
@@ -329,9 +329,13 @@ public class SqlStoreDelegate extends Part implements StoredSnapshot.Reader, Que
     call.output(new Page(items, total));
   }
 
-  private void addDefault(String name, JsonNode value, QueryHook.Conditions conditions) {
+  private void addDefault(String name, JsonNode value, Set<String> unseen, QueryHook.Conditions conditions) {
     if (name.equals(SearchParameters.TEXT)) {
-      List<String> searched = SearchParameters.searchable(resource.properties());
+      List<String> searched = SearchParameters.searchable(resource.properties()).stream().filter(property -> !unseen.contains(property)).toList();
+      if (searched.isEmpty()) {
+        conditions.add("1 = 0");
+        return;
+      }
       conditions.add(
           searched.stream().map(p -> "position(" + dialect.lower("?") + " in " + dialect.lower(column(p)) + ") > 0").collect(joining(" or ")),
           searched.stream().map(p -> value.asText()).toArray());

@@ -1,3 +1,4 @@
+import { type Admitted, admittedTextOf } from "./admitted.ts";
 import { listText } from "./contract-document.ts";
 import type { Entry } from "./contract-entry.ts";
 import { isTrueAt } from "./json.ts";
@@ -90,6 +91,9 @@ const nameProblemOf = (reading: OwnReading, { by, name }: OwnSpecification): str
   );
 };
 
+const admittedText = (all: Admitted): string =>
+  all.isEverybody || all.roles.length > 0 ? `, all for ${admittedTextOf(all)}` : "";
+
 /** As the model writes it, such as `by workerId named worker, all for [LEAD]`. */
 const descriptionOf = ({ by, name, all }: OwnSpecification): string =>
-  `by ${by}${name === undefined ? "" : ` named ${name}`}${all.length === 0 ? "" : `, all for ${listText(all)}`}`;
+  `by ${by}${name === undefined ? "" : ` named ${name}`}${admittedText(all)}`;

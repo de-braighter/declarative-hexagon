@@ -1,0 +1,169 @@
+{
+  "model" : {
+    "title" : "Own",
+    "ui" : null,
+    "documents" : null,
+    "parts" : { },
+    "hide" : [ ],
+    "required" : { },
+    "channels" : { },
+    "resources" : {
+      "/hours" : {
+        "name" : "Hour",
+        "http" : true,
+        "operations" : [ "Close", "Create", "List", "Read" ],
+        "schema" : {
+          "type" : "object",
+          "required" : [ "id", "status", "amount" ],
+          "properties" : {
+            "id" : {
+              "type" : "string",
+              "readOnly" : true
+            },
+            "workerId" : {
+              "type" : "string",
+              "readOnly" : true
+            },
+            "worker" : {
+              "type" : "string",
+              "readOnly" : true
+            },
+            "entry" : {
+              "type" : "string",
+              "readOnly" : true
+            },
+            "label" : {
+              "type" : "string",
+              "readOnly" : true
+            },
+            "hours" : {
+              "type" : "integer",
+              "readOnly" : true
+            },
+            "assignee" : {
+              "type" : "string"
+            },
+            "amount" : {
+              "type" : "number"
+            },
+            "status" : {
+              "type" : "string",
+              "readOnly" : true,
+              "enum" : [ "open", "closed" ],
+              "default" : "open"
+            }
+          },
+          "components" : {
+            "securitySchemes" : {
+              "signIn" : {
+                "type" : "http",
+                "scheme" : "bearer"
+              }
+            },
+            "schemas" : {
+              "Hour" : {
+                "type" : "object",
+                "required" : [ "id", "status", "amount" ],
+                "properties" : {
+                  "id" : {
+                    "type" : "string",
+                    "readOnly" : true
+                  },
+                  "workerId" : {
+                    "type" : "string",
+                    "readOnly" : true
+                  },
+                  "worker" : {
+                    "type" : "string",
+                    "readOnly" : true
+                  },
+                  "entry" : {
+                    "type" : "string",
+                    "readOnly" : true
+                  },
+                  "label" : {
+                    "type" : "string",
+                    "readOnly" : true
+                  },
+                  "hours" : {
+                    "type" : "integer",
+                    "readOnly" : true
+                  },
+                  "assignee" : {
+                    "type" : "string"
+                  },
+                  "amount" : {
+                    "type" : "number"
+                  },
+                  "status" : {
+                    "type" : "string",
+                    "readOnly" : true,
+                    "enum" : [ "open", "closed" ],
+                    "default" : "open"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "properties" : [ "amount", "assignee", "entry", "hours", "id", "label", "status", "worker", "workerId" ],
+        "parameters" : { },
+        "countsTotal" : false,
+        "versioning" : {
+          "answered" : false,
+          "expected" : false
+        },
+        "access" : {
+          "Close" : {
+            "open" : false,
+            "alternatives" : [ [ ] ]
+          },
+          "Create" : {
+            "open" : false,
+            "alternatives" : [ [ ] ]
+          },
+          "List" : {
+            "open" : false,
+            "alternatives" : [ [ ] ]
+          },
+          "Read" : {
+            "open" : false,
+            "alternatives" : [ [ ] ]
+          }
+        },
+        "delegates" : {
+          "driving" : "rest",
+          "usecase" : "crud",
+          "driven" : "sql"
+        },
+        "table" : "hours",
+        "columns" : {
+          "amount" : "amount",
+          "assignee" : "assignee",
+          "entry" : "entry",
+          "hours" : "hours",
+          "id" : "id",
+          "label" : "label",
+          "status" : "status",
+          "worker" : "worker",
+          "workerId" : "worker_id"
+        },
+        "own" : "by workerId, all for everybody",
+        "state" : "status",
+        "actions" : {
+          "close" : {
+            "from" : [ "open" ],
+            "to" : "closed",
+            "set" : { },
+            "input" : null
+          }
+        },
+        "receive" : { },
+        "send" : { },
+        "hooks" : { },
+        "ruleBindings" : { }
+      }
+    }
+  },
+  "problems" : [ ]
+}

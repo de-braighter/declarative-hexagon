@@ -1,0 +1,134 @@
+[ {
+  "status" : 201,
+  "headers" : {
+    "Content-Type" : "application/json",
+    "Cache-Control" : "no-store"
+  },
+  "body" : "{\"title\":\"roof\",\"hours\":5,\"price\":100,\"note\":\"late payer\",\"writer\":\"Leo\",\"id\":\"{1}\",\"status\":\"open\"}"
+}, {
+  "status" : 201,
+  "headers" : {
+    "Content-Type" : "application/json",
+    "Cache-Control" : "no-store"
+  },
+  "body" : "{\"title\":\"late wall\",\"hours\":6,\"price\":20,\"writer\":\"Leo\",\"id\":\"{2}\",\"status\":\"open\"}"
+}, {
+  "status" : 200,
+  "headers" : {
+    "Content-Type" : "application/json",
+    "X-Total-Count" : "2",
+    "Cache-Control" : "no-store"
+  },
+  "body" : "[{\"id\":\"{1}\",\"writer\":\"Leo\",\"title\":\"roof\",\"hours\":5,\"status\":\"open\"},{\"id\":\"{2}\",\"writer\":\"Leo\",\"title\":\"late wall\",\"hours\":6,\"status\":\"open\"}]"
+}, {
+  "status" : 200,
+  "headers" : {
+    "Content-Type" : "application/json",
+    "X-Total-Count" : "2",
+    "Cache-Control" : "no-store"
+  },
+  "body" : "[{\"id\":\"{1}\",\"writer\":\"Leo\",\"title\":\"roof\",\"hours\":5,\"note\":\"late payer\",\"status\":\"open\"},{\"id\":\"{2}\",\"writer\":\"Leo\",\"title\":\"late wall\",\"hours\":6,\"status\":\"open\"}]"
+}, {
+  "status" : 200,
+  "headers" : {
+    "Content-Type" : "application/json",
+    "X-Total-Count" : "2",
+    "Cache-Control" : "no-store"
+  },
+  "body" : "[{\"id\":\"{2}\",\"writer\":\"Leo\",\"title\":\"late wall\",\"hours\":6,\"price\":20,\"status\":\"open\"},{\"id\":\"{1}\",\"writer\":\"Leo\",\"title\":\"roof\",\"hours\":5,\"price\":100,\"note\":\"late payer\",\"status\":\"open\"}]"
+}, {
+  "status" : 200,
+  "headers" : {
+    "Content-Type" : "application/json",
+    "X-Total-Count" : "1",
+    "Cache-Control" : "no-store"
+  },
+  "body" : "[{\"id\":\"{2}\",\"writer\":\"Leo\",\"title\":\"late wall\",\"hours\":6,\"status\":\"open\"}]"
+}, {
+  "status" : 200,
+  "headers" : {
+    "Content-Type" : "application/json",
+    "X-Total-Count" : "2",
+    "Cache-Control" : "no-store"
+  },
+  "body" : "[{\"id\":\"{1}\",\"writer\":\"Leo\",\"title\":\"roof\",\"hours\":5,\"note\":\"late payer\",\"status\":\"open\"},{\"id\":\"{2}\",\"writer\":\"Leo\",\"title\":\"late wall\",\"hours\":6,\"status\":\"open\"}]"
+}, {
+  "status" : 200,
+  "headers" : {
+    "Content-Type" : "application/json",
+    "X-Total-Count" : "0",
+    "Cache-Control" : "no-store"
+  },
+  "body" : "[]"
+}, {
+  "status" : 200,
+  "headers" : {
+    "Content-Type" : "application/json",
+    "X-Total-Count" : "1",
+    "Cache-Control" : "no-store"
+  },
+  "body" : "[{\"id\":\"{1}\",\"writer\":\"Leo\",\"title\":\"roof\",\"hours\":5,\"price\":100,\"note\":\"late payer\",\"status\":\"open\"}]"
+}, {
+  "status" : 403,
+  "headers" : {
+    "Content-Type" : "application/problem+json"
+  },
+  "body" : "{\"status\":403,\"detail\":\"'price' needs a role that Mia does not have\",\"errors\":[{\"property\":\"price\",\"message\":\"needs a role that Mia does not have\"}]}"
+}, {
+  "status" : 403,
+  "headers" : {
+    "Content-Type" : "application/problem+json"
+  },
+  "body" : "{\"status\":403,\"detail\":\"'price' needs a role that Ona does not have\",\"errors\":[{\"property\":\"price\",\"message\":\"needs a role that Ona does not have\"}]}"
+}, {
+  "status" : 403,
+  "headers" : {
+    "Content-Type" : "application/problem+json"
+  },
+  "body" : "{\"status\":403,\"detail\":\"'price' needs a role that Mia does not have\",\"errors\":[{\"property\":\"price\",\"message\":\"needs a role that Mia does not have\"}]}"
+}, {
+  "status" : 200,
+  "headers" : {
+    "Content-Type" : "application/json",
+    "X-Total-Count" : "1",
+    "Cache-Control" : "no-store"
+  },
+  "body" : "[{\"id\":\"{1}\",\"writer\":\"Leo\",\"title\":\"roof\",\"hours\":5,\"price\":100,\"note\":\"late payer\",\"status\":\"open\"}]"
+}, {
+  "status" : 403,
+  "headers" : {
+    "Content-Type" : "application/problem+json"
+  },
+  "body" : "{\"status\":403,\"detail\":\"'price' needs a role that Mia does not have\",\"errors\":[{\"property\":\"price\",\"message\":\"needs a role that Mia does not have\"}]}"
+}, {
+  "status" : 200,
+  "headers" : {
+    "Content-Type" : "application/json",
+    "X-Total-Count" : "1",
+    "Cache-Control" : "no-store"
+  },
+  "body" : "[{\"id\":\"{2}\",\"writer\":\"Leo\",\"title\":\"late wall\",\"hours\":6,\"status\":\"open\"}]"
+}, {
+  "status" : 401,
+  "headers" : {
+    "Content-Type" : "application/problem+json",
+    "WWW-Authenticate" : "Session"
+  },
+  "body" : "{\"status\":401,\"detail\":\"Sign in first\"}"
+}, {
+  "status" : 200,
+  "headers" : {
+    "Content-Type" : "application/json",
+    "X-Total-Count" : "2",
+    "Cache-Control" : "no-store"
+  },
+  "body" : "[{\"id\":\"{1}\",\"writer\":\"Leo\",\"title\":\"roof\",\"hours\":5,\"status\":\"open\"}]"
+}, {
+  "status" : 200,
+  "headers" : {
+    "Content-Type" : "application/json",
+    "X-Total-Count" : "1",
+    "Cache-Control" : "no-store"
+  },
+  "body" : "[{\"id\":\"open\",\"status\":\"open\",\"price\":120,\"jobs\":2}]"
+} ]

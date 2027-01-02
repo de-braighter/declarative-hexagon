@@ -2,16 +2,17 @@ import type { ValidateFunction } from "ajv";
 import { Ajv2020 } from "ajv/dist/2020.js";
 import weaveSchema from "../../../schema/weave.schema.json" with { type: "json" };
 import type { ApplicationFile } from "./files.ts";
-import { elementTextsOf, isObject, type Json, type JsonObject, memberOf, membersOf, textAt } from "./json.ts";
 import {
-  type Delegates,
-  delegatesOf,
+  elementTextsOf,
+  isObject,
+  type Json,
+  type JsonObject,
   listOfTexts,
-  optionalText,
-  type Special,
-  specialOf,
-  textsOf,
-} from "./special.ts";
+  memberOf,
+  membersOf,
+  textAt,
+} from "./json.ts";
+import { type Delegates, delegatesOf, optionalText, type Special, specialOf, textsOf } from "./special.ts";
 import { WEAVE, yamlOf } from "./yaml-file.ts";
 
 /** A weave file whose form its schema refuses. Nothing of it is read. */

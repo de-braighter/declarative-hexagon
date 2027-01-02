@@ -69,6 +69,7 @@ ALL = [
     ("named", "whoever made the item, with the name, and two roles that see all",
      weave("{ by: workerId, name: worker, all: [LEAD, BOSS] }")),
     ("assigned", "whoever the item is assigned to, and one role that sees all", weave("{ by: assignee, all: LEAD }")),
+    ("everybody", "whoever made the item, and whoever is signed in sees all", weave("{ by: workerId, all: true }")),
     ("missing", "a property that the contract lacks", weave("{ by: owner }")),
     ("id", "the id of the item", weave("{ by: id }")),
     ("number", "a property that is no text", weave("{ by: amount }")),

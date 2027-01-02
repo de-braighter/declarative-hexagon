@@ -7,6 +7,8 @@ import type { Tags } from "./tags.ts";
 /** What every request says: who acts, or nobody where nobody is signed in. */
 export interface Request {
   readonly person?: Person | undefined;
+  /** The properties that this caller does not see. An update keeps them, and a search does not look at them. */
+  readonly unseen?: readonly string[];
 }
 
 /** What a request on an item says beside it: the versions of the item that the caller accepts, or none if any will do. */

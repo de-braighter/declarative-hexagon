@@ -25,11 +25,16 @@ public final class SearchParameters {
 
   private SearchParameters() {}
 
+  /** Whether the name has a meaning of its own, so that it does not ask for a property. */
+  static boolean isKnown(String name) {
+    return Set.of(TEXT, SORT, LIMIT, OFFSET).contains(name);
+  }
+
   /** Returns what is wrong with a parameter if only the default handles it, or null. */
   public static String problem(String name, ObjectNode schema, Map<String, ObjectNode> properties) {
     String type = schema.path("type").asText();
     boolean isProperty = properties.containsKey(name);
-    if (Set.of(TEXT, SORT, LIMIT, OFFSET).contains(name)) {
+    if (isKnown(name)) {
       if (isProperty) return "is also the name of a property, so its meaning is unclear";
       return switch (name) {
         case TEXT -> !type.equals("string") ? "must be a string"
