@@ -54,12 +54,17 @@ const entryOf = (others: Others, path: string): Entry => {
   return entry;
 };
 
-/** The question that `referenced.material.price` asks: the price of the item that the property material names. */
+/**
+ * The question that `referenced.material.price` asks: the price of the item that the property material names.
+ *
+ * @param isOptional whether something else stands in for a value that is missing
+ */
 export const referencedOf = (
   others: Others,
   text: string,
   expected: Type,
   named: (property: string) => Source,
+  isOptional = false,
 ): Asked | undefined => {
   const [, reference = "", property = ""] = REFERENCED.exec(text) ?? [];
   if (reference === "") {
@@ -71,11 +76,11 @@ export const referencedOf = (
   const schema = entry.properties.get(property);
   const isThere =
     schema !== undefined &&
-    !isBooleanAt(schema, "nullable") &&
     !isBooleanAt(schema, "writeOnly") &&
-    isRequiredIn(entry, property);
-  require(isThere, `expected a required readable property of ${of}, got '${text}'`);
-  const misfit = misfitOf(schema, expected, entry.schema);
+    (isOptional || (!isBooleanAt(schema, "nullable") && isRequiredIn(entry, property)));
+  const what = isOptional ? "readable" : "required readable";
+  require(isThere, `expected a ${what} property of ${of}, got '${text}'`);
+  const misfit = misfitOf(schema, expected, entry.schema, isOptional);
   require(misfit === undefined, `source '${text}' ${misfit}`);
   return {
     of,

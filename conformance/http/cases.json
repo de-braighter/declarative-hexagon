@@ -10983,6 +10983,292 @@
           }
         }
       ]
+    },
+    {
+      "name": "first-written",
+      "weave": "conformance/http/fixtures/first/weave.yaml",
+      "persons": "conformance/http/fixtures/first/persons.yaml",
+      "requests": [
+        {
+          "method": "POST",
+          "path": "/services",
+          "headers": {
+            "Content-Type": "application/json",
+            "Authorization": "Bearer {key}.Leo"
+          },
+          "body": "{\"title\":\"roofing\",\"price\":80}"
+        },
+        {
+          "method": "POST",
+          "path": "/services",
+          "headers": {
+            "Content-Type": "application/json",
+            "Authorization": "Bearer {key}.Mia"
+          },
+          "body": "{\"title\":\"travel\"}"
+        },
+        {
+          "method": "POST",
+          "path": "/entries",
+          "headers": {
+            "Content-Type": "application/json",
+            "Authorization": "Bearer {key}.Mia"
+          },
+          "body": "{\"service\":\"{1}\",\"hours\":2}"
+        },
+        {
+          "method": "GET",
+          "path": "/entries/{3}",
+          "headers": {
+            "Authorization": "Bearer {key}.Leo"
+          }
+        },
+        {
+          "method": "PUT",
+          "path": "/entries/{3}",
+          "headers": {
+            "Content-Type": "application/json",
+            "Authorization": "Bearer {key}.Mia",
+            "If-Match": "*"
+          },
+          "body": "{\"service\":\"{1}\",\"hours\":3,\"spare\":\"{1}\"}"
+        },
+        {
+          "method": "GET",
+          "path": "/entries/{3}",
+          "headers": {
+            "Authorization": "Bearer {key}.Leo"
+          }
+        },
+        {
+          "method": "PUT",
+          "path": "/entries/{3}",
+          "headers": {
+            "Content-Type": "application/json",
+            "Authorization": "Bearer {key}.Leo",
+            "If-Match": "*"
+          },
+          "body": "{\"service\":\"{1}\",\"hours\":3,\"price\":50}"
+        },
+        {
+          "method": "PUT",
+          "path": "/entries/{3}",
+          "headers": {
+            "Content-Type": "application/json",
+            "Authorization": "Bearer {key}.Mia",
+            "If-Match": "*"
+          },
+          "body": "{\"service\":\"{1}\",\"hours\":4}"
+        },
+        {
+          "method": "GET",
+          "path": "/entries/{3}",
+          "headers": {
+            "Authorization": "Bearer {key}.Leo"
+          }
+        },
+        {
+          "method": "PUT",
+          "path": "/entries/{3}",
+          "headers": {
+            "Content-Type": "application/json",
+            "Authorization": "Bearer {key}.Leo",
+            "If-Match": "*"
+          },
+          "body": "{\"service\":\"{1}\",\"hours\":4,\"price\":0}"
+        },
+        {
+          "method": "GET",
+          "path": "/entries/{3}",
+          "headers": {
+            "Authorization": "Bearer {key}.Leo"
+          }
+        }
+      ]
+    },
+    {
+      "name": "first-missing",
+      "weave": "conformance/http/fixtures/first/weave.yaml",
+      "persons": "conformance/http/fixtures/first/persons.yaml",
+      "requests": [
+        {
+          "method": "POST",
+          "path": "/services",
+          "headers": {
+            "Content-Type": "application/json",
+            "Authorization": "Bearer {key}.Leo"
+          },
+          "body": "{\"title\":\"travel\"}"
+        },
+        {
+          "method": "POST",
+          "path": "/entries",
+          "headers": {
+            "Content-Type": "application/json",
+            "Authorization": "Bearer {key}.Leo"
+          },
+          "body": "{\"service\":\"{1}\",\"hours\":2}"
+        },
+        {
+          "method": "POST",
+          "path": "/entries",
+          "headers": {
+            "Content-Type": "application/json",
+            "Authorization": "Bearer {key}.Leo"
+          },
+          "body": "{\"service\":\"{1}\",\"hours\":2,\"price\":null}"
+        },
+        {
+          "method": "POST",
+          "path": "/entries",
+          "headers": {
+            "Content-Type": "application/json",
+            "Authorization": "Bearer {key}.Leo"
+          },
+          "body": "{\"service\":\"{1}\",\"hours\":2,\"price\":7}"
+        },
+        {
+          "method": "POST",
+          "path": "/entries",
+          "headers": {
+            "Content-Type": "application/json",
+            "Authorization": "Bearer {key}.Leo"
+          },
+          "body": "{\"service\":\"nobody\",\"hours\":2}"
+        },
+        {
+          "method": "POST",
+          "path": "/entries",
+          "headers": {
+            "Content-Type": "application/json",
+            "Authorization": "Bearer {key}.Leo"
+          },
+          "body": "{\"service\":\"nobody\",\"hours\":2,\"price\":7}"
+        },
+        {
+          "method": "PUT",
+          "path": "/entries/{2}",
+          "headers": {
+            "Content-Type": "application/json",
+            "Authorization": "Bearer {key}.Leo",
+            "If-Match": "*"
+          },
+          "body": "{\"service\":\"{1}\",\"hours\":2}"
+        },
+        {
+          "method": "PUT",
+          "path": "/entries/{2}",
+          "headers": {
+            "Content-Type": "application/json",
+            "Authorization": "Bearer {key}.Leo",
+            "If-Match": "*"
+          },
+          "body": "{\"service\":\"{1}\",\"hours\":2,\"spare\":\"{1}\"}"
+        },
+        {
+          "method": "PUT",
+          "path": "/entries/{2}",
+          "headers": {
+            "Content-Type": "application/json",
+            "Authorization": "Bearer {key}.Leo",
+            "If-Match": "*"
+          },
+          "body": "{\"service\":\"{1}\",\"hours\":2,\"spare\":\"nobody\"}"
+        },
+        {
+          "method": "GET",
+          "path": "/entries/{2}",
+          "headers": {
+            "Authorization": "Bearer {key}.Leo"
+          }
+        }
+      ]
+    },
+    {
+      "name": "first-action",
+      "weave": "conformance/http/fixtures/first/weave.yaml",
+      "persons": "conformance/http/fixtures/first/persons.yaml",
+      "requests": [
+        {
+          "method": "POST",
+          "path": "/services",
+          "headers": {
+            "Content-Type": "application/json",
+            "Authorization": "Bearer {key}.Leo"
+          },
+          "body": "{\"title\":\"travel\",\"price\":1}"
+        },
+        {
+          "method": "POST",
+          "path": "/entries",
+          "headers": {
+            "Content-Type": "application/json",
+            "Authorization": "Bearer {key}.Leo"
+          },
+          "body": "{\"service\":\"{1}\",\"hours\":2}"
+        },
+        {
+          "method": "POST",
+          "path": "/entries/{2}/close",
+          "headers": {
+            "Content-Type": "application/json",
+            "Authorization": "Bearer {key}.Leo"
+          },
+          "body": "{\"rebate\":20}"
+        },
+        {
+          "method": "POST",
+          "path": "/entries/{2}/close",
+          "headers": {
+            "Content-Type": "application/json",
+            "Authorization": "Bearer {key}.Leo"
+          },
+          "body": "{\"rebate\":20,\"note\":\"none\"}"
+        },
+        {
+          "method": "POST",
+          "path": "/entries/{2}/close",
+          "headers": {
+            "Content-Type": "application/json",
+            "Authorization": "Bearer {key}.Leo"
+          },
+          "body": "{\"rebate\":20,\"note\":\"late\"}"
+        },
+        {
+          "method": "POST",
+          "path": "/entries",
+          "headers": {
+            "Content-Type": "application/json",
+            "Authorization": "Bearer {key}.Leo"
+          },
+          "body": "{\"service\":\"{1}\",\"hours\":2}"
+        },
+        {
+          "method": "POST",
+          "path": "/entries/{3}/close",
+          "headers": {
+            "Authorization": "Bearer {key}.Leo"
+          }
+        },
+        {
+          "method": "POST",
+          "path": "/entries",
+          "headers": {
+            "Content-Type": "application/json",
+            "Authorization": "Bearer {key}.Leo"
+          },
+          "body": "{\"service\":\"{1}\",\"hours\":2,\"note\":\"agreed\"}"
+        },
+        {
+          "method": "POST",
+          "path": "/entries/{4}/close",
+          "headers": {
+            "Content-Type": "application/json",
+            "Authorization": "Bearer {key}.Leo"
+          },
+          "body": "{\"rebate\":30}"
+        }
+      ]
     }
   ]
 }

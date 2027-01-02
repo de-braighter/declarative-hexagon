@@ -1,0 +1,20 @@
+openapi: openapi.yaml
+rules: rules.yaml
+context: { limit: 5 }
+resources:
+  /services: {}
+  /entries:
+    references: { service: /services, second: /services }
+    state: status
+    actions: { close: { from: open, to: closed, set: { rebate: rebate, noted: word, said: given } } }
+    hooks: { usecase.beforeCreate: counts }
+    ruleBindings:
+      counts:
+        rule: amount
+        inputs: { asked: { first: [proposed.price, referenced.service.price], else: 1 } }
+        store: { amount: $ }
+        checks:
+          - { proposed: { price: 4 }, others: { asked: 9 }, allowed: true, outputs: { amount: 8 } }
+          - { proposed: { price: null }, others: { asked: 9 }, allowed: true, outputs: { amount: 18 } }
+          - { proposed: {}, others: { asked: null }, allowed: true, outputs: { amount: 2 } }
+          - { proposed: {}, allowed: true, outputs: { amount: 2 } }

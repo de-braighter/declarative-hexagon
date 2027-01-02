@@ -10,6 +10,7 @@ export const SourceKind = {
   context: "context",
   jsonLogic: "jsonLogic",
   asked: "asked",
+  first: "first",
 } as const;
 export type SourceKind = (typeof SourceKind)[keyof typeof SourceKind];
 
@@ -17,8 +18,10 @@ export type SourceKind = (typeof SourceKind)[keyof typeof SourceKind];
 export interface Source {
   readonly kind: SourceKind;
   readonly property: string;
+  /** The fixed fact, or what stands in when the first of several sources finds nothing. */
   readonly value?: Value;
   readonly provider?: JsonLogicProvider;
+  /** The sources that this one reads. For the first of several the names are their places, from 1 to 9. */
   readonly arguments: ReadonlyMap<string, Source>;
   /** What the source asks of other items. Its arguments are the values that the question compares with. */
   readonly asked?: Asked;

@@ -129,7 +129,7 @@ final class Rules {
       RuleQuestion.Others others) {
     RuleQuestion total = RuleQuestion.of(others, specification, Type.scalar(kind), "stored", (source, type) -> {
       require(source.matches("(?s)(stored|context)\\..*"), "source '" + source + "': a total reads the stored item and the context only");
-      return source(entry, source, type, List.of(), transitions);
+      return source(entry, source, type, List.of(), transitions, false);
     });
     // The schema of the weave file allows nothing else.
     require(total != null, "expected a sum or a count");
@@ -307,9 +307,10 @@ final class Rules {
   private RuleBinding.Source source(Contract.Entry entry, JsonNode specification, Type expected, List<Operation<?, ?>> actions,
       Map<String, Resource.Transition> transitions, RuleQuestion.Others others) {
     RuleQuestion question = RuleQuestion.of(others, specification, expected, actions.isEmpty() ? "proposed" : "stored",
-        (source, type) -> source(entry, source, type, actions, transitions));
+        (source, type) -> source(entry, source, type, actions, transitions, false));
     if (question != null) return new RuleBinding.Source(question);
-    if (specification.isTextual()) return source(entry, specification.asText(), expected, actions, transitions);
+    if (specification.isTextual()) return source(entry, specification.asText(), expected, actions, transitions, false);
+    if (specification.has("first")) return first(entry, specification, expected, actions, transitions, others);
     String location = specification.path("jsonLogic").asText();
     Map<String, Type> contracts = new LinkedHashMap<>();
     Map<String, RuleBinding.Source> arguments = new LinkedHashMap<>();
@@ -317,7 +318,7 @@ final class Rules {
       String source = argument.getValue().asText();
       Type contract = providerInputType(entry, source);
       contracts.put(argument.getKey(), contract);
-      arguments.put(argument.getKey(), source(entry, source, contract, actions, transitions));
+      arguments.put(argument.getKey(), source(entry, source, contract, actions, transitions, false));
     });
     try {
       JsonLogicProvider provider = JsonLogicProvider.load(weave.resolveSibling(location), contracts, expected);
@@ -325,6 +326,21 @@ final class Rules {
     } catch (IOException failure) {
       throw new IllegalArgumentException("Cannot read JsonLogic document '" + location + "'", failure);
     }
+  }
+
+  /** The first of several sources that has a value, each of which may lack one, since a fixed value stands in at the end. */
+  private RuleBinding.Source first(Contract.Entry entry, JsonNode specification, Type expected, List<Operation<?, ?>> actions,
+      Map<String, Resource.Transition> transitions, RuleQuestion.Others others) {
+    List<RuleBinding.Source> sources = new ArrayList<>();
+    for (JsonNode one : specification.get("first")) {
+      RuleQuestion question = RuleQuestion.referenced(others, one.asText(), expected, actions.isEmpty() ? "proposed" : "stored",
+          (source, type) -> source(entry, source, type, actions, transitions, true), true);
+      sources.add(question != null ? new RuleBinding.Source(question) : source(entry, one.asText(), expected, actions, transitions, true));
+    }
+    require(sources.stream().filter(source -> source.question() != null).count() <= 1, "first: only one source may ask another item");
+    Object otherwise = RuleBinding.scalar(specification.get("else"));
+    Kernel.bind(Map.of("else", expected), Map.of("else", otherwise));
+    return RuleBinding.Source.first(sources, otherwise, specification.get("else").asText());
   }
 
   private Type providerInputType(Contract.Entry entry, String source) {
@@ -388,8 +404,9 @@ final class Rules {
     return schema.path("required").valueStream().anyMatch(name -> name.asText().equals(property));
   }
 
+  /** @param optional whether something else stands in for a value that is missing */
   private RuleBinding.Source source(Contract.Entry entry, String source, Type expected, List<Operation<?, ?>> actions,
-      Map<String, Resource.Transition> transitions) {
+      Map<String, Resource.Transition> transitions, boolean optional) {
     require(source.matches("(proposed|stored|input|context)\\.[^.]+"), "invalid rule input source '" + source + "'");
     int separator = source.indexOf('.');
     String property = source.substring(separator + 1);
@@ -401,39 +418,41 @@ final class Rules {
     }
     if (source.startsWith("input.")) {
       require(!actions.isEmpty(), "source '" + source + "' exists before an action only");
-      for (Operation<?, ?> action : actions) checkInput(entry.inputs().get(action.segment()), action, source, property, expected);
+      for (Operation<?, ?> action : actions) checkInput(entry.inputs().get(action.segment()), action, source, property, expected, optional);
       return new RuleBinding.Source(RuleBinding.Kind.INPUT, property, null);
     }
     boolean stored = source.startsWith("stored.");
     require(stored || actions.isEmpty(), "source '" + source + "' does not exist before an action, which proposes no item");
     JsonNode schema = entry.properties().get(property);
-    require(schema != null && !schema.path("nullable").asBoolean()
-            && !schema.path(stored ? "writeOnly" : "readOnly").asBoolean()
-            && required(entry, property),
-        "expected a required " + (stored ? "readable" : "writable") + " non-null source, got '" + source + "'");
-    String unfit = RuleFit.problem(schema, expected, entry.schema());
+    String what = stored ? "readable" : "writable";
+    require(schema != null && !schema.path(stored ? "writeOnly" : "readOnly").asBoolean()
+            && (optional || !schema.path("nullable").asBoolean() && required(entry, property)),
+        "expected a " + (optional ? what : "required " + what + " non-null") + " source, got '" + source + "'");
+    String unfit = RuleFit.problem(schema, expected, entry.schema(), optional);
     require(unfit == null, "source '" + source + "' " + unfit);
-    if (stored) checkSet(transitions, source, property, expected);
+    if (stored) checkSet(transitions, source, property, expected, optional);
     return new RuleBinding.Source(stored ? RuleBinding.Kind.STORED : RuleBinding.Kind.PROPOSED, property, null);
   }
 
   /** An action writes its input into the item as it came, so the rule meets what the input allows. */
-  private static void checkSet(Map<String, Resource.Transition> transitions, String source, String property, Type expected) {
+  private static void checkSet(Map<String, Resource.Transition> transitions, String source, String property, Type expected,
+      boolean optional) {
     new TreeMap<>(transitions).forEach((action, transition) -> {
       String name = transition.set().get(property);
       JsonNode schema = name == null || transition.input() == null ? null : transition.input().properties().get(name);
       if (schema == null) return; // Said elsewhere.
-      String unfit = RuleFit.problem(schema, expected, transition.input().schema());
+      String unfit = RuleFit.problem(schema, expected, transition.input().schema(), optional);
       require(unfit == null, "source '" + source + "': the action '" + action + "' sets it from the input '" + name + "', which " + unfit);
     });
   }
 
-  private static void checkInput(Resource.Input input, Operation<?, ?> action, String source, String property, Type expected) {
+  private static void checkInput(Resource.Input input, Operation<?, ?> action, String source, String property, Type expected,
+      boolean optional) {
     JsonNode schema = input == null ? null : input.properties().get(property);
     require(schema != null, "source '" + source + "': the action '" + action.segment() + "' takes no such input");
-    require(!schema.path("readOnly").asBoolean() && input.required() && input.schema().path("required").valueStream().anyMatch(name -> name.asText().equals(property)),
-        "expected a required input of the action '" + action.segment() + "', got '" + source + "'");
-    String unfit = RuleFit.problem(schema, expected, input.schema());
+    require(!schema.path("readOnly").asBoolean() && (optional || input.required() && required(input.schema(), property)),
+        "expected a " + (optional ? "writable" : "required") + " input of the action '" + action.segment() + "', got '" + source + "'");
+    String unfit = RuleFit.problem(schema, expected, input.schema(), optional);
     require(unfit == null, "source '" + source + "' " + unfit);
   }
 

@@ -8,18 +8,17 @@ import {
   membersOf,
   type Operation,
   type Others,
-  segmentOf,
 } from "@de-braighter/hexagon-core";
 import { InvalidRule, require } from "../invalid.ts";
 import { jsonLogicProviderOf } from "../jsonlogic/provider.ts";
 import { bindingsOfInputs } from "../run.ts";
 import { Kind, scalarType, type Type } from "../type.ts";
-import { isBooleanAt, isRequiredIn, jsonAt, kindAt, scalarAt, textAt } from "./json-values.ts";
+import { firstOf } from "./first.ts";
+import { jsonAt, kindAt, scalarAt, textAt } from "./json-values.ts";
 import { referencedOf, totalOf } from "./questions.ts";
-import { misfitOf } from "./rule-fit.ts";
 import { type Source, SourceKind } from "./source.ts";
+import { propertyOf, requireInputFits, requireSchemaFits, requireSetsFit } from "./source-fit.ts";
 import { sortedOf } from "./source-reads.ts";
-import { isAlwaysGiven } from "./stored-inputs.ts";
 
 /** What a source is read against: the contract's entry, the weave file's context and the weave file itself. */
 export interface Surroundings {
@@ -44,8 +43,6 @@ const KINDS_BY_SCHEMA_TYPE: ReadonlyMap<string, Kind> = new Map([
 // The decoder keeps a byte order mark, so the document's reader refuses it as Java's does.
 const UTF8 = new TextDecoder("utf-8", { fatal: true, ignoreBOM: true });
 
-const propertyOf = (source: string): string => source.slice(source.indexOf(".") + 1);
-
 /** The source of one input of a rule, checked against the input's contract. */
 export function sourceOf(around: Surroundings, specification: Json, expected: Type): Source {
   const asked = askedOf(around, specification, expected);
@@ -54,6 +51,13 @@ export function sourceOf(around: Surroundings, specification: Json, expected: Ty
   }
   if (typeof specification === "string") {
     return namedSourceOf(around, specification, expected);
+  }
+  if (jsonAt(specification, "first") !== undefined) {
+    return firstOf(
+      specification,
+      expected,
+      (source) => askedOf(around, source, expected, true) ?? namedSourceOf(around, source, expected, true),
+    );
   }
   const location = textAt(specification, "jsonLogic");
   const contracts = new Map<string, Type>();
@@ -69,13 +73,19 @@ export function sourceOf(around: Surroundings, specification: Json, expected: Ty
 }
 
 /** The source of an input that asks other items, or undefined for one of another kind. */
-function askedOf(around: Surroundings, specification: Json, expected: Type): Source | undefined {
-  const itemSourceOf = (source: string, type: Type): Source => namedSourceOf(around, source, type);
+function askedOf(
+  around: Surroundings,
+  specification: Json,
+  expected: Type,
+  isOptional = false,
+): Source | undefined {
+  const itemSourceOf = (source: string, type: Type): Source =>
+    namedSourceOf(around, source, type, isOptional);
   const holder = around.actions.length > 0 ? SourceKind.stored : SourceKind.proposed;
   const nameOf = (property: string): Source => itemSourceOf(`${holder}.${property}`, scalarType(Kind.string));
   const asked =
     typeof specification === "string"
-      ? referencedOf(around.others, specification, expected, nameOf)
+      ? referencedOf(around.others, specification, expected, nameOf, isOptional)
       : totalOf(around.others, specification, expected, itemSourceOf);
   return asked === undefined
     ? undefined
@@ -111,7 +121,13 @@ function providerInputTypeOf(around: Surroundings, source: string): Type {
   return scalarType(kind);
 }
 
-export function namedSourceOf(around: Surroundings, source: string, expected: Type): Source {
+/** @param isOptional whether something else stands in for a value that is missing */
+export function namedSourceOf(
+  around: Surroundings,
+  source: string,
+  expected: Type,
+  isOptional = false,
+): Source {
   require(SOURCE.test(source), `invalid rule input source '${source}'`);
   const property = propertyOf(source);
   if (source.startsWith("context.")) {
@@ -123,58 +139,16 @@ export function namedSourceOf(around: Surroundings, source: string, expected: Ty
   if (source.startsWith("input.")) {
     require(around.actions.length > 0, `source '${source}' exists before an action only`);
     for (const action of around.actions) {
-      requireInputFits(around.entry, action, source, expected);
+      requireInputFits(around.entry, action, source, expected, isOptional);
     }
     return { kind: SourceKind.input, property, arguments: new Map() };
   }
   const isStored = source.startsWith("stored.");
   const isThere = isStored || around.actions.length === 0;
   require(isThere, `source '${source}' does not exist before an action, which proposes no item`);
-  requireSchemaFits(around.entry, source, expected);
+  requireSchemaFits(around.entry, source, expected, isOptional);
   if (isStored) {
-    requireSetsFit(around.transitions, source, expected);
+    requireSetsFit(around.transitions, source, expected, isOptional);
   }
   return { kind: isStored ? SourceKind.stored : SourceKind.proposed, property, arguments: new Map() };
-}
-
-function requireSchemaFits(entry: Entry, source: string, expected: Type): void {
-  const property = propertyOf(source);
-  const isStored = source.startsWith("stored.");
-  const schema = entry.properties.get(property);
-  const isOffered =
-    schema !== undefined &&
-    !isBooleanAt(schema, "nullable") &&
-    !isBooleanAt(schema, isStored ? "writeOnly" : "readOnly") &&
-    isRequiredIn(entry, property);
-  const what = isStored ? "readable" : "writable";
-  require(isOffered, `expected a required ${what} non-null source, got '${source}'`);
-  const misfit = misfitOf(schema, expected, entry.schema);
-  require(misfit === undefined, `source '${source}' ${misfit}`);
-}
-
-/** An action writes its input into the item as it came, so the rule meets what the input allows. */
-function requireSetsFit(transitions: ReadonlyMap<string, Action>, source: string, expected: Type): void {
-  for (const [action, { set, input }] of sortedOf(transitions)) {
-    const name = set.get(propertyOf(source));
-    const schema = name === undefined ? undefined : input?.properties.get(name);
-    if (input !== undefined && schema !== undefined) {
-      const misfit = misfitOf(schema, expected, input.schema);
-      const setting = `the action '${action}' sets it from the input '${name}'`;
-      require(misfit === undefined, `source '${source}': ${setting}, which ${misfit}`);
-    }
-  }
-}
-
-/** An input of an action that every call gives, and whose values the rule takes. */
-function requireInputFits(entry: Entry, action: Operation, source: string, expected: Type): void {
-  const property = propertyOf(source);
-  const segment = segmentOf(action);
-  const input = entry.inputs.get(segment);
-  const schema = input?.properties.get(property);
-  const isKnown = input !== undefined && schema !== undefined;
-  require(isKnown, `source '${source}': the action '${segment}' takes no such input`);
-  const isGiven = !isBooleanAt(schema, "readOnly") && isAlwaysGiven(input, property);
-  require(isGiven, `expected a required input of the action '${segment}', got '${source}'`);
-  const misfit = misfitOf(schema, expected, input.schema);
-  require(misfit === undefined, `source '${source}' ${misfit}`);
 }

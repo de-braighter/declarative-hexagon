@@ -1,0 +1,548 @@
+{
+  "model" : {
+    "title" : "First",
+    "ui" : null,
+    "documents" : null,
+    "parts" : { },
+    "hide" : [ ],
+    "required" : { },
+    "channels" : { },
+    "resources" : {
+      "/entries" : {
+        "name" : "Entry",
+        "http" : true,
+        "operations" : [ "Close", "Create", "Read", "Update" ],
+        "schema" : {
+          "type" : "object",
+          "required" : [ "id", "service", "hours", "status" ],
+          "properties" : {
+            "id" : {
+              "type" : "string",
+              "readOnly" : true
+            },
+            "service" : {
+              "type" : "string"
+            },
+            "second" : {
+              "type" : "string"
+            },
+            "hours" : {
+              "type" : "number"
+            },
+            "price" : {
+              "type" : "number"
+            },
+            "empty" : {
+              "type" : [ "number", "null" ]
+            },
+            "small" : {
+              "type" : "number",
+              "minimum" : 0,
+              "maximum" : 9
+            },
+            "text" : {
+              "type" : "string"
+            },
+            "secret" : {
+              "type" : "number",
+              "writeOnly" : true
+            },
+            "amount" : {
+              "type" : "number",
+              "readOnly" : true
+            },
+            "rebate" : {
+              "type" : "number",
+              "readOnly" : true
+            },
+            "noted" : {
+              "type" : "string",
+              "readOnly" : true
+            },
+            "said" : {
+              "type" : "number",
+              "readOnly" : true
+            },
+            "status" : {
+              "type" : "string",
+              "readOnly" : true,
+              "enum" : [ "open", "closed" ],
+              "default" : "open"
+            }
+          },
+          "components" : {
+            "parameters" : {
+              "id" : {
+                "name" : "id",
+                "in" : "path",
+                "required" : true,
+                "schema" : {
+                  "type" : "string"
+                }
+              }
+            },
+            "schemas" : {
+              "Service" : {
+                "type" : "object",
+                "required" : [ "id" ],
+                "properties" : {
+                  "id" : {
+                    "type" : "string",
+                    "readOnly" : true
+                  },
+                  "price" : {
+                    "type" : "number"
+                  },
+                  "floor" : {
+                    "type" : [ "number", "null" ]
+                  },
+                  "text" : {
+                    "type" : "string"
+                  },
+                  "secret" : {
+                    "type" : "number",
+                    "writeOnly" : true
+                  }
+                }
+              },
+              "Limited" : {
+                "type" : "number",
+                "minimum" : 0,
+                "maximum" : 10
+              },
+              "Entry" : {
+                "type" : "object",
+                "required" : [ "id", "service", "hours", "status" ],
+                "properties" : {
+                  "id" : {
+                    "type" : "string",
+                    "readOnly" : true
+                  },
+                  "service" : {
+                    "type" : "string"
+                  },
+                  "second" : {
+                    "type" : "string"
+                  },
+                  "hours" : {
+                    "type" : "number"
+                  },
+                  "price" : {
+                    "type" : "number"
+                  },
+                  "empty" : {
+                    "type" : [ "number", "null" ]
+                  },
+                  "small" : {
+                    "type" : "number",
+                    "minimum" : 0,
+                    "maximum" : 9
+                  },
+                  "text" : {
+                    "type" : "string"
+                  },
+                  "secret" : {
+                    "type" : "number",
+                    "writeOnly" : true
+                  },
+                  "amount" : {
+                    "type" : "number",
+                    "readOnly" : true
+                  },
+                  "rebate" : {
+                    "type" : "number",
+                    "readOnly" : true
+                  },
+                  "noted" : {
+                    "type" : "string",
+                    "readOnly" : true
+                  },
+                  "said" : {
+                    "type" : "number",
+                    "readOnly" : true
+                  },
+                  "status" : {
+                    "type" : "string",
+                    "readOnly" : true,
+                    "enum" : [ "open", "closed" ],
+                    "default" : "open"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "properties" : [ "amount", "empty", "hours", "id", "noted", "price", "rebate", "said", "second", "secret", "service", "small", "status", "text" ],
+        "parameters" : { },
+        "countsTotal" : false,
+        "versioning" : {
+          "answered" : false,
+          "expected" : false
+        },
+        "access" : {
+          "Close" : {
+            "open" : true,
+            "alternatives" : [ ]
+          },
+          "Create" : {
+            "open" : true,
+            "alternatives" : [ ]
+          },
+          "Read" : {
+            "open" : true,
+            "alternatives" : [ ]
+          },
+          "Update" : {
+            "open" : true,
+            "alternatives" : [ ]
+          }
+        },
+        "delegates" : {
+          "driving" : "rest",
+          "usecase" : "crud",
+          "driven" : "sql"
+        },
+        "table" : "entries",
+        "columns" : {
+          "amount" : "amount",
+          "empty" : "empty",
+          "hours" : "hours",
+          "id" : "id",
+          "noted" : "noted",
+          "price" : "price",
+          "rebate" : "rebate",
+          "said" : "said",
+          "second" : "second",
+          "secret" : "secret",
+          "service" : "service",
+          "small" : "small",
+          "status" : "status",
+          "text" : "text"
+        },
+        "references" : {
+          "second" : "/services",
+          "service" : "/services"
+        },
+        "state" : "status",
+        "actions" : {
+          "close" : {
+            "from" : [ "open" ],
+            "to" : "closed",
+            "set" : {
+              "noted" : "word",
+              "rebate" : "rebate",
+              "said" : "given"
+            },
+            "input" : {
+              "required" : false,
+              "schema" : {
+                "type" : "object",
+                "properties" : {
+                  "rebate" : {
+                    "type" : "number"
+                  },
+                  "word" : {
+                    "type" : "string"
+                  },
+                  "given" : {
+                    "type" : "number",
+                    "readOnly" : true
+                  }
+                },
+                "components" : {
+                  "parameters" : {
+                    "id" : {
+                      "name" : "id",
+                      "in" : "path",
+                      "required" : true,
+                      "schema" : {
+                        "type" : "string"
+                      }
+                    }
+                  },
+                  "schemas" : {
+                    "Service" : {
+                      "type" : "object",
+                      "required" : [ "id" ],
+                      "properties" : {
+                        "id" : {
+                          "type" : "string",
+                          "readOnly" : true
+                        },
+                        "price" : {
+                          "type" : "number"
+                        },
+                        "floor" : {
+                          "type" : [ "number", "null" ]
+                        },
+                        "text" : {
+                          "type" : "string"
+                        },
+                        "secret" : {
+                          "type" : "number",
+                          "writeOnly" : true
+                        }
+                      }
+                    },
+                    "Limited" : {
+                      "type" : "number",
+                      "minimum" : 0,
+                      "maximum" : 10
+                    },
+                    "Entry" : {
+                      "type" : "object",
+                      "required" : [ "id", "service", "hours", "status" ],
+                      "properties" : {
+                        "id" : {
+                          "type" : "string",
+                          "readOnly" : true
+                        },
+                        "service" : {
+                          "type" : "string"
+                        },
+                        "second" : {
+                          "type" : "string"
+                        },
+                        "hours" : {
+                          "type" : "number"
+                        },
+                        "price" : {
+                          "type" : "number"
+                        },
+                        "empty" : {
+                          "type" : [ "number", "null" ]
+                        },
+                        "small" : {
+                          "type" : "number",
+                          "minimum" : 0,
+                          "maximum" : 9
+                        },
+                        "text" : {
+                          "type" : "string"
+                        },
+                        "secret" : {
+                          "type" : "number",
+                          "writeOnly" : true
+                        },
+                        "amount" : {
+                          "type" : "number",
+                          "readOnly" : true
+                        },
+                        "rebate" : {
+                          "type" : "number",
+                          "readOnly" : true
+                        },
+                        "noted" : {
+                          "type" : "string",
+                          "readOnly" : true
+                        },
+                        "said" : {
+                          "type" : "number",
+                          "readOnly" : true
+                        },
+                        "status" : {
+                          "type" : "string",
+                          "readOnly" : true,
+                          "enum" : [ "open", "closed" ],
+                          "default" : "open"
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "receive" : { },
+        "send" : { },
+        "hooks" : {
+          "usecase.beforeCreate" : "counts"
+        },
+        "ruleBindings" : {
+          "counts" : {
+            "rule" : "amount",
+            "inputs" : {
+              "asked" : "first(proposed.price, referenced.service.price) else 1.5"
+            },
+            "allow" : null,
+            "outputs" : {
+              "amount" : "$"
+            },
+            "usesStored" : false
+          }
+        }
+      },
+      "/services" : {
+        "name" : "Service",
+        "http" : true,
+        "operations" : [ "Create", "Read", "Update" ],
+        "schema" : {
+          "type" : "object",
+          "required" : [ "id" ],
+          "properties" : {
+            "id" : {
+              "type" : "string",
+              "readOnly" : true
+            },
+            "price" : {
+              "type" : "number"
+            },
+            "floor" : {
+              "type" : [ "number", "null" ]
+            },
+            "text" : {
+              "type" : "string"
+            },
+            "secret" : {
+              "type" : "number",
+              "writeOnly" : true
+            }
+          },
+          "components" : {
+            "parameters" : {
+              "id" : {
+                "name" : "id",
+                "in" : "path",
+                "required" : true,
+                "schema" : {
+                  "type" : "string"
+                }
+              }
+            },
+            "schemas" : {
+              "Service" : {
+                "type" : "object",
+                "required" : [ "id" ],
+                "properties" : {
+                  "id" : {
+                    "type" : "string",
+                    "readOnly" : true
+                  },
+                  "price" : {
+                    "type" : "number"
+                  },
+                  "floor" : {
+                    "type" : [ "number", "null" ]
+                  },
+                  "text" : {
+                    "type" : "string"
+                  },
+                  "secret" : {
+                    "type" : "number",
+                    "writeOnly" : true
+                  }
+                }
+              },
+              "Limited" : {
+                "type" : "number",
+                "minimum" : 0,
+                "maximum" : 10
+              },
+              "Entry" : {
+                "type" : "object",
+                "required" : [ "id", "service", "hours", "status" ],
+                "properties" : {
+                  "id" : {
+                    "type" : "string",
+                    "readOnly" : true
+                  },
+                  "service" : {
+                    "type" : "string"
+                  },
+                  "second" : {
+                    "type" : "string"
+                  },
+                  "hours" : {
+                    "type" : "number"
+                  },
+                  "price" : {
+                    "type" : "number"
+                  },
+                  "empty" : {
+                    "type" : [ "number", "null" ]
+                  },
+                  "small" : {
+                    "type" : "number",
+                    "minimum" : 0,
+                    "maximum" : 9
+                  },
+                  "text" : {
+                    "type" : "string"
+                  },
+                  "secret" : {
+                    "type" : "number",
+                    "writeOnly" : true
+                  },
+                  "amount" : {
+                    "type" : "number",
+                    "readOnly" : true
+                  },
+                  "rebate" : {
+                    "type" : "number",
+                    "readOnly" : true
+                  },
+                  "noted" : {
+                    "type" : "string",
+                    "readOnly" : true
+                  },
+                  "said" : {
+                    "type" : "number",
+                    "readOnly" : true
+                  },
+                  "status" : {
+                    "type" : "string",
+                    "readOnly" : true,
+                    "enum" : [ "open", "closed" ],
+                    "default" : "open"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "properties" : [ "floor", "id", "price", "secret", "text" ],
+        "parameters" : { },
+        "countsTotal" : false,
+        "versioning" : {
+          "answered" : false,
+          "expected" : false
+        },
+        "access" : {
+          "Create" : {
+            "open" : true,
+            "alternatives" : [ ]
+          },
+          "Read" : {
+            "open" : true,
+            "alternatives" : [ ]
+          },
+          "Update" : {
+            "open" : true,
+            "alternatives" : [ ]
+          }
+        },
+        "delegates" : {
+          "driving" : "rest",
+          "usecase" : "crud",
+          "driven" : "sql"
+        },
+        "table" : "services",
+        "columns" : {
+          "floor" : "floor",
+          "id" : "id",
+          "price" : "price",
+          "secret" : "secret",
+          "text" : "text"
+        },
+        "state" : null,
+        "actions" : { },
+        "receive" : { },
+        "send" : { },
+        "hooks" : { },
+        "ruleBindings" : { }
+      }
+    }
+  },
+  "problems" : [ ]
+}

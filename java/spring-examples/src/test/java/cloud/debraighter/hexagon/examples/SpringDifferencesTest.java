@@ -157,6 +157,11 @@ class SpringDifferencesTest {
   }
 
   @Test
+  void theReadableCodeKnowsNoValuesThatStandInForMissingOnes() throws Exception {
+    refuses("first/proposed", "/entries: the readable code knows no rules with a value that stands in for a missing one");
+  }
+
+  @Test
   void theReadableCodeKnowsNoPropertiesThatOnlySomePersonsSee() throws Exception {
     refuses("seen/open", "/hours: the readable code knows no properties that only some persons see");
   }

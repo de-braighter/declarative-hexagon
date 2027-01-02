@@ -1,0 +1,44 @@
+openapi: 3.1.0
+info: { title: First, version: 1.0.0 }
+security: [ { signIn: [] } ]
+paths:
+  /services:
+    post: { requestBody: { required: true, content: { application/json: { schema: { $ref: "#/components/schemas/Service" } } } }, responses: { "201": { description: Created, content: { application/json: { schema: { $ref: "#/components/schemas/Service" } } } } } }
+  /services/{id}:
+    parameters: [ { $ref: "#/components/parameters/id" } ]
+    get: { responses: { "200": { description: OK, content: { application/json: { schema: { $ref: "#/components/schemas/Service" } } } } } }
+  /entries:
+    post: { requestBody: { required: true, content: { application/json: { schema: { $ref: "#/components/schemas/Entry" } } } }, responses: { "201": { description: Created, content: { application/json: { schema: { $ref: "#/components/schemas/Entry" } } } } } }
+  /entries/{id}:
+    parameters: [ { $ref: "#/components/parameters/id" } ]
+    get: { responses: { "200": { description: OK, content: { application/json: { schema: { $ref: "#/components/schemas/Entry" } } } } } }
+    put: { requestBody: { required: true, content: { application/json: { schema: { $ref: "#/components/schemas/Entry" } } } }, responses: { "200": { description: OK, content: { application/json: { schema: { $ref: "#/components/schemas/Entry" } } } } } }
+  /entries/{id}/close:
+    parameters: [ { $ref: "#/components/parameters/id" } ]
+    post: { requestBody: { content: { application/json: { schema: { type: object, properties: { rebate: { type: number }, note: { type: string } } } } } }, responses: { "200": { description: OK, content: { application/json: { schema: { $ref: "#/components/schemas/Entry" } } } } } }
+components:
+  securitySchemes:
+    signIn: { type: http, scheme: bearer }
+  parameters:
+    id: { name: id, in: path, required: true, schema: { type: string } }
+  schemas:
+    Service:
+      type: object
+      required: [id, title]
+      properties:
+        id: { type: string, readOnly: true }
+        title: { type: string }
+        price: { type: number }
+    Entry:
+      type: object
+      required: [id, service, hours, status]
+      properties:
+        id: { type: string, readOnly: true }
+        service: { type: string }
+        spare: { type: string }
+        hours: { type: number }
+        price: { type: [number, "null"] }
+        note: { type: string }
+        amount: { type: number, readOnly: true }
+        rebate: { type: number, readOnly: true }
+        status: { type: string, readOnly: true, enum: [open, closed], default: open }

@@ -183,11 +183,12 @@ Each binding supplies exactly the declared argument names. The supported points 
 | `input.<property>` | A required input of an action whose request body is required. Only a rule before this action may use it. |
 | `context.<name>` | A fixed scalar fact declared in the top-level `context` map in Weave. |
 | `referenced.<reference>.<property>` | A required readable field of the item that a [reference](store.md#references-between-resources) names. See [asking other items](#a-rule-that-asks-other-items). |
+| `{first: [proposed.price, stored.price], else: 0}` | The first of these sources that has a value, otherwise the fixed one. See [a value that may be missing](#a-value-that-may-be-missing). |
 | `{count: /path, where: {…}}` | How many items of a resource fit. |
 | `{sum: property, of: /path, where: {…}}` | What a number of the items that fit adds up to, 0 if none fits. |
 | `{jsonLogic: document.json, inputs: {code: proposed.code}}` | A named rule input computed by an explicit JsonLogic provider over checked scalar sources. |
 
-Each field must be non-null and supply values within the rule's declared input contract, including any enumeration and value bounds.
+Each field must be non-null, unless [something stands in for it](#a-value-that-may-be-missing), and supply values within the rule's declared input contract, including any enumeration and value bounds.
 For a list or an object this holds down to the last field: what the rule needs must be required, of a type that fits, and within its bounds. If the rule names all fields, the contract must not allow others.
 The start decides this from `type`, `properties`, `required`, `additionalProperties`, `items`, `enum` and the bounds. It refuses what it cannot decide, such as `allOf` or `const` alone, although a value might fit. A limit beside a `$ref` counts inside a list or an object, and not beside the `$ref` of the property itself.
 What a rule reads of the stored item has to be there. A `readOnly` property needs a rule that stores it on creation, or an action that sets it on every way to the states in which the rule is asked. The start does not check this if handwritten hooks could fill it.
@@ -224,6 +225,31 @@ ruleBindings:
 ```
 
 The schemas that a rule can refer to know no limit such as `minItems`. A contract that limits its list names the form of the list a second time without the limit, here as `Lines`, with the same schema for an entry.
+
+### A value that may be missing
+
+The other sources have to be there in every call. Where a value may be missing, say what stands in for it. So the amount of an entry is right, although the worker who writes it does not [see the price](store.md#properties-that-not-everybody-sees):
+
+```yaml
+/entries:
+  references: { service: /services }
+  seen: { price: LEAD, amount: LEAD }
+  ruleBindings:
+    amount:
+      rule: amount
+      inputs:
+        hours: proposed.hours
+        price: { first: [proposed.price, referenced.service.price], else: 0 }
+      store: { amount: $ }
+```
+
+- **Order:** The rule takes the first source that has a value. A missing one and `null` count as none; `0`, `false` and an empty text are values. `else` is required, so the rule always gets a value.
+- **Sources:** One to nine of `proposed`, `stored`, `input` and `referenced`, at the points where each of them may stand alone. At most one is a `referenced`. It is asked only if no source before it has a value, and not if the reference itself is missing. One that names no item is 422 as always.
+- **Contract:** The properties and inputs need not be `required` and may be `null`, and nothing has to fill a `readOnly` one. Their type and bounds must fit the rule, and so must the value of `else`.
+- **An update:** What a person does not see keeps its value, so `proposed` holds the stored one then. If somebody who sees it leaves it out, it is empty, and the next source counts.
+- **Examples:** `checks` leave out what is missing. What the reference answers stands under `others` by the name of the input, such as `others: { price: 80 }`.
+
+The readable Spring code refuses such an input; the slim application knows it.
 
 ### A rule before an action
 

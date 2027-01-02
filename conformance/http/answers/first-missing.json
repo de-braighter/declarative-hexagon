@@ -1,0 +1,68 @@
+[ {
+  "status" : 201,
+  "headers" : {
+    "Content-Type" : "application/json",
+    "Cache-Control" : "no-store"
+  },
+  "body" : "{\"title\":\"travel\",\"id\":\"{1}\"}"
+}, {
+  "status" : 201,
+  "headers" : {
+    "Content-Type" : "application/json",
+    "Cache-Control" : "no-store"
+  },
+  "body" : "{\"service\":\"{1}\",\"hours\":2,\"id\":\"{2}\",\"status\":\"open\",\"amount\":0}"
+}, {
+  "status" : 201,
+  "headers" : {
+    "Content-Type" : "application/json",
+    "Cache-Control" : "no-store"
+  },
+  "body" : "{\"service\":\"{1}\",\"hours\":2,\"price\":null,\"id\":\"{3}\",\"status\":\"open\",\"amount\":0}"
+}, {
+  "status" : 201,
+  "headers" : {
+    "Content-Type" : "application/json",
+    "Cache-Control" : "no-store"
+  },
+  "body" : "{\"service\":\"{1}\",\"hours\":2,\"price\":7,\"id\":\"{4}\",\"status\":\"open\",\"amount\":14}"
+}, {
+  "status" : 422,
+  "headers" : {
+    "Content-Type" : "application/problem+json"
+  },
+  "body" : "{\"status\":422,\"detail\":\"'service' names no item of /services\",\"errors\":[{\"property\":\"service\",\"message\":\"names no item of /services\"}]}"
+}, {
+  "status" : 422,
+  "headers" : {
+    "Content-Type" : "application/problem+json"
+  },
+  "body" : "{\"status\":422,\"detail\":\"'service' names no item of /services\",\"errors\":[{\"property\":\"service\",\"message\":\"names no item of /services\"}]}"
+}, {
+  "status" : 200,
+  "headers" : {
+    "Content-Type" : "application/json",
+    "Cache-Control" : "no-store"
+  },
+  "body" : "{\"service\":\"{1}\",\"hours\":2,\"id\":\"{2}\",\"amount\":3,\"status\":\"open\"}"
+}, {
+  "status" : 200,
+  "headers" : {
+    "Content-Type" : "application/json",
+    "Cache-Control" : "no-store"
+  },
+  "body" : "{\"service\":\"{1}\",\"hours\":2,\"spare\":\"{1}\",\"id\":\"{2}\",\"amount\":3,\"status\":\"open\"}"
+}, {
+  "status" : 422,
+  "headers" : {
+    "Content-Type" : "application/problem+json"
+  },
+  "body" : "{\"status\":422,\"detail\":\"'spare' names no item of /services\",\"errors\":[{\"property\":\"spare\",\"message\":\"names no item of /services\"}]}"
+}, {
+  "status" : 200,
+  "headers" : {
+    "Content-Type" : "application/json",
+    "Cache-Control" : "no-store"
+  },
+  "body" : "{\"id\":\"{2}\",\"service\":\"{1}\",\"spare\":\"{1}\",\"hours\":2,\"amount\":3,\"status\":\"open\"}"
+} ]
