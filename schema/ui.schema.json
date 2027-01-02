@@ -175,6 +175,12 @@
           "uniqueItems": true,
           "items": { "$ref": "#/$defs/text" }
         },
+        "lists": {
+          "description": "Lists of other resources that an item shows below itself, such as its history, each narrowed to what names the item.",
+          "type": "array",
+          "minItems": 1,
+          "items": { "$ref": "#/$defs/itemList" }
+        },
         "sections": {
           "description": "Groups of the fields of an item, each with a title, in this order. A field that no section names follows after them.",
           "type": "array",
@@ -186,6 +192,21 @@
           "type": "object",
           "additionalProperties": { "$ref": "#/$defs/action" }
         }
+      }
+    },
+    "itemList": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["list", "by"],
+      "properties": {
+        "list": { "description": "The other resource, which the contract lists.", "type": "string", "pattern": "^/" },
+        "by": { "description": "The search of that list which takes the id of the item.", "$ref": "#/$defs/text" },
+        "where": {
+          "description": "More values of the list's search, such as sort: -at. A choice takes only a value that the contract names.",
+          "type": "object",
+          "additionalProperties": { "$ref": "#/$defs/text" }
+        },
+        "label": { "description": "Default: the title of the other page.", "$ref": "#/$defs/text" }
       }
     },
     "section": {

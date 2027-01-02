@@ -31,6 +31,7 @@ public final class Call<I, O> {
   private ObjectNode managedResult;
   private Question.Answers answers;
   private List<Question.Answered> asked = List.of();
+  private String action;
   private Consumer<ObjectNode> beforeWrite;
 
   private Call(Operation<I, O> operation, I input) {
@@ -160,6 +161,16 @@ public final class Call<I, O> {
 
   public Call<I, O> asked(List<Question.Answered> asked) {
     this.asked = List.copyOf(asked);
+    return this;
+  }
+
+  /** The name of the action that makes this update, or null. A history tells it. */
+  public String action() {
+    return action;
+  }
+
+  public Call<I, O> action(String name) {
+    this.action = name;
     return this;
   }
 

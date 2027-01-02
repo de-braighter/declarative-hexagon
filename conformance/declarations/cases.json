@@ -3815,6 +3815,167 @@
         "weave": "conformance/declarations/fixtures/first/checks-wrong/weave.yaml"
       },
       "answer": "answers/first-checks-wrong.json"
+    },
+    {
+      "name": "history: all: every word",
+      "input": {
+        "weave": "conformance/declarations/fixtures/history/all/weave.yaml"
+      },
+      "answer": "answers/history-all.json"
+    },
+    {
+      "name": "history: few: the item alone",
+      "input": {
+        "weave": "conformance/declarations/fixtures/history/few/weave.yaml"
+      },
+      "answer": "answers/history-few.json"
+    },
+    {
+      "name": "history: table: a table and columns of its own",
+      "input": {
+        "weave": "conformance/declarations/fixtures/history/table/weave.yaml"
+      },
+      "answer": "answers/history-table.json"
+    },
+    {
+      "name": "history: missing: properties that the contract lacks",
+      "input": {
+        "weave": "conformance/declarations/fixtures/history/missing/weave.yaml"
+      },
+      "answer": "answers/history-missing.json"
+    },
+    {
+      "name": "history: types: properties of another type",
+      "input": {
+        "weave": "conformance/declarations/fixtures/history/types/weave.yaml"
+      },
+      "answer": "answers/history-types.json"
+    },
+    {
+      "name": "history: id: the id of the entry",
+      "input": {
+        "weave": "conformance/declarations/fixtures/history/id/weave.yaml"
+      },
+      "answer": "answers/history-id.json"
+    },
+    {
+      "name": "history: twice: a property named twice, and one that nothing fills",
+      "input": {
+        "weave": "conformance/declarations/fixtures/history/twice/weave.yaml"
+      },
+      "answer": "answers/history-twice.json"
+    },
+    {
+      "name": "history: required: what an entry can lack, but the contract requires",
+      "input": {
+        "weave": "conformance/declarations/fixtures/history/required/weave.yaml"
+      },
+      "answer": "answers/history-required.json"
+    },
+    {
+      "name": "history: source: another resource that is not there",
+      "input": {
+        "weave": "conformance/declarations/fixtures/history/source/weave.yaml"
+      },
+      "answer": "answers/history-source.json"
+    },
+    {
+      "name": "history: source-store: another resource with a store of the application",
+      "input": {
+        "weave": "conformance/declarations/fixtures/history/source-store/weave.yaml"
+      },
+      "answer": "answers/history-source-store.json"
+    },
+    {
+      "name": "history: source-lacks: values that the item does not store",
+      "input": {
+        "weave": "conformance/declarations/fixtures/history/source-lacks/weave.yaml"
+      },
+      "answer": "answers/history-source-lacks.json"
+    },
+    {
+      "name": "history: write-only: a value that nobody reads",
+      "input": {
+        "weave": "conformance/declarations/fixtures/history/write-only/weave.yaml"
+      },
+      "answer": "answers/history-write-only.json"
+    },
+    {
+      "name": "history: itself: its own changes",
+      "input": {
+        "weave": "conformance/declarations/fixtures/history/itself/weave.yaml"
+      },
+      "answer": "answers/history-itself.json"
+    },
+    {
+      "name": "history: written: a contract that lets people write entries",
+      "input": {
+        "weave": "conformance/declarations/fixtures/history/written/weave.yaml"
+      },
+      "answer": "answers/history-written.json"
+    },
+    {
+      "name": "history: tag: an ETag",
+      "input": {
+        "weave": "conformance/declarations/fixtures/history/tag/weave.yaml"
+      },
+      "answer": "answers/history-tag.json"
+    },
+    {
+      "name": "history: store: a store of the application",
+      "input": {
+        "weave": "conformance/declarations/fixtures/history/store/weave.yaml"
+      },
+      "answer": "answers/history-store.json"
+    },
+    {
+      "name": "history: beside: words that have no effect",
+      "input": {
+        "weave": "conformance/declarations/fixtures/history/beside/weave.yaml"
+      },
+      "answer": "answers/history-beside.json"
+    },
+    {
+      "name": "history: seen: a value that not everybody sees",
+      "input": {
+        "weave": "conformance/declarations/fixtures/history/seen/weave.yaml"
+      },
+      "answer": "answers/history-seen.json"
+    },
+    {
+      "name": "history: seen-too: a value that not everybody sees in the entries either",
+      "input": {
+        "weave": "conformance/declarations/fixtures/history/seen-too/weave.yaml"
+      },
+      "answer": "answers/history-seen-too.json"
+    },
+    {
+      "name": "history: own: items that not everybody sees",
+      "input": {
+        "weave": "conformance/declarations/fixtures/history/own/weave.yaml"
+      },
+      "answer": "answers/history-own.json"
+    },
+    {
+      "name": "history: own-too: entries that not everybody sees either",
+      "input": {
+        "weave": "conformance/declarations/fixtures/history/own-too/weave.yaml"
+      },
+      "answer": "answers/history-own-too.json"
+    },
+    {
+      "name": "history: own-all: items that belong to somebody and that everybody sees",
+      "input": {
+        "weave": "conformance/declarations/fixtures/history/own-all/weave.yaml"
+      },
+      "answer": "answers/history-own-all.json"
+    },
+    {
+      "name": "history: no-item: a history that does not say of which item",
+      "input": {
+        "weave": "conformance/declarations/fixtures/history/no-item/weave.yaml"
+      },
+      "answer": "answers/history-no-item.json"
     }
   ]
 }

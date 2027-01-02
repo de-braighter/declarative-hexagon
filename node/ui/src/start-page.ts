@@ -1,17 +1,8 @@
-import {
-  type Declarations,
-  isList,
-  isObject,
-  type Json,
-  membersOf,
-  Operations,
-  type Resource,
-  SearchParameter,
-} from "@de-braighter/hexagon-core";
+import { type Declarations, isList, isObject, type Json } from "@de-braighter/hexagon-core";
 import type { ViewObject } from "./drawing.ts";
 import { hasMember, memberAt } from "./node-text.ts";
+import { chosenOf, listedResourceOf } from "./searches.ts";
 
-const PAGING: readonly string[] = [SearchParameter.limit, SearchParameter.offset];
 const ShownKind = { count: "count", list: "list" } as const;
 type ShownKind = (typeof ShownKind)[keyof typeof ShownKind];
 
@@ -70,46 +61,4 @@ const shownOf = (source: StartSource, where: string, own: Json): ViewObject | un
   const entry: ViewObject = typeof label === "string" ? { [kind]: shownPath, label } : { [kind]: shownPath };
   entry.where = chosenOf(source.problems, where, resource, memberAt(own, "where"));
   return entry;
-};
-
-const listedResourceOf = (declarations: Declarations, path: string): Resource | undefined => {
-  const resource = declarations.resources.get(path);
-  return resource?.http === true && resource.operations.has(Operations.list) ? resource : undefined;
-};
-
-/** The values of the search that the list knows; a choice takes only a value that the contract names. */
-const chosenOf = (
-  problems: string[],
-  where: string,
-  resource: Resource,
-  own: Json | undefined,
-): ViewObject => {
-  const chosen: ViewObject = {};
-  for (const [name, value] of membersOf(isObject(own) ? own : undefined)) {
-    if (typeof value === "string" && isSearch(problems, where, resource, name, value)) {
-      // Defined, not set, so that no name such as __proto__ reaches the prototype.
-      Object.defineProperty(chosen, name, { value, enumerable: true, writable: true, configurable: true });
-    }
-  }
-  return chosen;
-};
-
-const isSearch = (
-  problems: string[],
-  where: string,
-  resource: Resource,
-  name: string,
-  value: string,
-): boolean => {
-  const parameter = PAGING.includes(name) ? undefined : resource.parameters.get(name);
-  if (parameter === undefined) {
-    problems.push(`${where}: ${resource.path} has no search by ${name}`);
-    return false;
-  }
-  const values = memberAt(memberAt(parameter, "schema"), "enum");
-  if (!isList(values) || values.includes(value)) {
-    return true;
-  }
-  problems.push(`${where}: ${name} has no value '${value}'`);
-  return false;
 };

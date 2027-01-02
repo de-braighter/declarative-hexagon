@@ -92,6 +92,9 @@ final class ReadableCode {
       if (resource.groups() != null) {
         problems.add(resource.path() + ": the readable code knows no groups of other items. Use the slim application");
       }
+      if (resource.history() != null) {
+        problems.add(resource.path() + ": the readable code knows no history of other items. Use the slim application");
+      }
       if (!resource.totals().isEmpty()) {
         problems.add(resource.path() + ": the readable code knows no totals of other items. Use the slim application");
         continue;

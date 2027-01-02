@@ -1,0 +1,126 @@
+[ {
+  "status" : 201,
+  "headers" : {
+    "Content-Type" : "application/json"
+  },
+  "body" : "{\"customer\":\"Zoe\",\"amount\":10.5,\"lines\":[{\"text\":\"a\",\"price\":1.5}],\"id\":\"{1}\",\"status\":\"open\",\"changes\":1}"
+}, {
+  "status" : 200,
+  "headers" : {
+    "Content-Type" : "application/json",
+    "X-Total-Count" : "1"
+  },
+  "body" : "[{\"id\":\"{2}\",\"bill\":\"{1}\",\"at\":\"{time}\",\"what\":\"create\",\"workerId\":\"Leo\",\"worker\":\"Leo\",\"changed\":[\"customer\",\"amount\",\"lines\",\"status\"],\"status\":\"open\",\"amount\":10.5,\"lines\":[{\"text\":\"a\",\"price\":1.5}]}]"
+}, {
+  "status" : 200,
+  "headers" : {
+    "Content-Type" : "application/json"
+  },
+  "body" : "{\"customer\":\"Zoe\",\"amount\":10.5,\"lines\":[{\"text\":\"a\",\"price\":1.5}],\"id\":\"{1}\",\"status\":\"open\",\"changes\":1}"
+}, {
+  "status" : 200,
+  "headers" : {
+    "Content-Type" : "application/json"
+  },
+  "body" : "{\"customer\":\"Zoe Roth\",\"lines\":[{\"text\":\"a\",\"price\":1.5},{\"text\":\"b\"}],\"id\":\"{1}\",\"status\":\"open\",\"changes\":2}"
+}, {
+  "status" : 409,
+  "headers" : {
+    "Content-Type" : "application/problem+json"
+  },
+  "body" : "{\"status\":409,\"detail\":\"'pay' is not allowed in state 'open'\"}"
+}, {
+  "status" : 200,
+  "headers" : {
+    "Content-Type" : "application/json"
+  },
+  "body" : "{\"id\":\"{1}\",\"customer\":\"Zoe Roth\",\"lines\":[{\"text\":\"a\",\"price\":1.5},{\"text\":\"b\"}],\"status\":\"sent\",\"number\":\"R-001\",\"changes\":3}"
+}, {
+  "status" : 200,
+  "headers" : {
+    "Content-Type" : "application/json"
+  },
+  "body" : "{\"id\":\"{1}\",\"customer\":\"Zoe Roth\",\"amount\":10.5,\"lines\":[{\"text\":\"a\",\"price\":1.5},{\"text\":\"b\"}],\"number\":\"R-001\",\"status\":\"paid\",\"paidBy\":\"cash\",\"changes\":4}"
+}, {
+  "status" : 200,
+  "headers" : {
+    "Content-Type" : "application/json"
+  },
+  "body" : "{\"id\":\"{1}\",\"customer\":\"Zoe Roth\",\"amount\":10.5,\"lines\":[{\"text\":\"a\",\"price\":1.5},{\"text\":\"b\"}],\"number\":\"R-001\",\"paidBy\":\"cash\",\"status\":\"paid\",\"changes\":4}"
+}, {
+  "status" : 200,
+  "headers" : {
+    "Content-Type" : "application/json",
+    "X-Total-Count" : "4"
+  },
+  "body" : "[{\"id\":\"{2}\",\"bill\":\"{1}\",\"at\":\"{time}\",\"what\":\"create\",\"workerId\":\"Leo\",\"worker\":\"Leo\",\"changed\":[\"customer\",\"amount\",\"lines\",\"status\"],\"status\":\"open\",\"amount\":10.5,\"lines\":[{\"text\":\"a\",\"price\":1.5}]},{\"id\":\"{3}\",\"bill\":\"{1}\",\"at\":\"{time}\",\"what\":\"update\",\"workerId\":\"Mia\",\"worker\":\"Mia\",\"changed\":[\"customer\",\"lines\"],\"status\":\"open\",\"amount\":10.5,\"lines\":[{\"text\":\"a\",\"price\":1.5},{\"text\":\"b\"}]},{\"id\":\"{4}\",\"bill\":\"{1}\",\"at\":\"{time}\",\"what\":\"send\",\"changed\":[\"number\",\"status\"],\"status\":\"sent\",\"number\":\"R-001\",\"amount\":10.5,\"lines\":[{\"text\":\"a\",\"price\":1.5},{\"text\":\"b\"}]},{\"id\":\"{5}\",\"bill\":\"{1}\",\"at\":\"{time}\",\"what\":\"pay\",\"workerId\":\"Leo\",\"worker\":\"Leo\",\"changed\":[\"paidBy\",\"status\"],\"status\":\"paid\",\"number\":\"R-001\",\"amount\":10.5,\"lines\":[{\"text\":\"a\",\"price\":1.5},{\"text\":\"b\"}]}]"
+}, {
+  "status" : 200,
+  "headers" : {
+    "Content-Type" : "application/json",
+    "X-Total-Count" : "4"
+  },
+  "body" : "[{\"id\":\"{5}\",\"bill\":\"{1}\",\"at\":\"{time}\",\"what\":\"pay\",\"workerId\":\"Leo\",\"worker\":\"Leo\",\"changed\":[\"paidBy\",\"status\"],\"status\":\"paid\",\"number\":\"R-001\",\"lines\":[{\"text\":\"a\",\"price\":1.5},{\"text\":\"b\"}]},{\"id\":\"{4}\",\"bill\":\"{1}\",\"at\":\"{time}\",\"what\":\"send\",\"changed\":[\"number\",\"status\"],\"status\":\"sent\",\"number\":\"R-001\",\"lines\":[{\"text\":\"a\",\"price\":1.5},{\"text\":\"b\"}]}]"
+}, {
+  "status" : 200,
+  "headers" : {
+    "Content-Type" : "application/json"
+  },
+  "body" : "{\"id\":\"{2}\",\"bill\":\"{1}\",\"at\":\"{time}\",\"what\":\"create\",\"workerId\":\"Leo\",\"worker\":\"Leo\",\"changed\":[\"customer\",\"amount\",\"lines\",\"status\"],\"status\":\"open\",\"lines\":[{\"text\":\"a\",\"price\":1.5}]}"
+}, {
+  "status" : 200,
+  "headers" : {
+    "Content-Type" : "application/json",
+    "X-Total-Count" : "1"
+  },
+  "body" : "[{\"id\":\"{3}\",\"bill\":\"{1}\",\"at\":\"{time}\",\"what\":\"update\",\"workerId\":\"Mia\",\"worker\":\"Mia\",\"changed\":[\"customer\",\"lines\"],\"status\":\"open\",\"amount\":10.5,\"lines\":[{\"text\":\"a\",\"price\":1.5},{\"text\":\"b\"}]}]"
+}, {
+  "status" : 200,
+  "headers" : {
+    "Content-Type" : "application/json",
+    "X-Total-Count" : "1"
+  },
+  "body" : "[{\"id\":\"{5}\",\"bill\":\"{1}\",\"at\":\"{time}\",\"what\":\"pay\",\"workerId\":\"Leo\",\"worker\":\"Leo\",\"changed\":[\"paidBy\",\"status\"],\"status\":\"paid\",\"number\":\"R-001\",\"amount\":10.5,\"lines\":[{\"text\":\"a\",\"price\":1.5},{\"text\":\"b\"}]}]"
+}, {
+  "status" : 200,
+  "headers" : {
+    "Content-Type" : "application/json",
+    "X-Total-Count" : "0"
+  },
+  "body" : "[]"
+}, {
+  "status" : 204,
+  "headers" : { }
+}, {
+  "status" : 404,
+  "headers" : {
+    "Content-Type" : "application/problem+json"
+  },
+  "body" : "{\"status\":404,\"detail\":\"No item with id {1}\"}"
+}, {
+  "status" : 404,
+  "headers" : {
+    "Content-Type" : "application/problem+json"
+  },
+  "body" : "{\"status\":404,\"detail\":\"No item with id {1}\"}"
+}, {
+  "status" : 200,
+  "headers" : {
+    "Content-Type" : "application/json",
+    "X-Total-Count" : "1"
+  },
+  "body" : "[{\"id\":\"{6}\",\"bill\":\"{1}\",\"at\":\"{time}\",\"what\":\"delete\",\"workerId\":\"Leo\",\"worker\":\"Leo\",\"changed\":[],\"status\":\"paid\",\"number\":\"R-001\",\"amount\":10.5,\"lines\":[{\"text\":\"a\",\"price\":1.5},{\"text\":\"b\"}]}]"
+}, {
+  "status" : 200,
+  "headers" : {
+    "Content-Type" : "application/json",
+    "X-Total-Count" : "5"
+  },
+  "body" : "[{\"id\":\"{7}\",\"bill\":\"{1}\",\"what\":\"create\"},{\"id\":\"{8}\",\"bill\":\"{1}\",\"what\":\"update\"},{\"id\":\"{9}\",\"bill\":\"{1}\",\"what\":\"send\"},{\"id\":\"{10}\",\"bill\":\"{1}\",\"what\":\"pay\"},{\"id\":\"{11}\",\"bill\":\"{1}\",\"what\":\"delete\"}]"
+}, {
+  "status" : 404,
+  "headers" : {
+    "Content-Type" : "application/problem+json"
+  },
+  "body" : "{\"status\":404,\"detail\":\"No item with id {1}\"}"
+} ]

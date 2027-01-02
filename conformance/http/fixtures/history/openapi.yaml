@@ -1,0 +1,75 @@
+openapi: 3.1.0
+info: { title: History, version: 1.0.0 }
+paths:
+  /bills:
+    get: { responses: { "200": { description: OK, headers: { X-Total-Count: { schema: { type: integer } } }, content: { application/json: { schema: { type: array, items: { $ref: "#/components/schemas/Bill" } } } } } } }
+    post: { requestBody: { required: true, content: { application/json: { schema: { $ref: "#/components/schemas/Bill" } } } }, responses: { "201": { description: OK, content: { application/json: { schema: { $ref: "#/components/schemas/Bill" } } } } } }
+  /bills/{id}:
+    parameters: [ { name: id, in: path, required: true, schema: { type: string } } ]
+    get: { responses: { "200": { description: OK, content: { application/json: { schema: { $ref: "#/components/schemas/Bill" } } } } } }
+    put: { requestBody: { required: true, content: { application/json: { schema: { $ref: "#/components/schemas/Bill" } } } }, responses: { "200": { description: OK, content: { application/json: { schema: { $ref: "#/components/schemas/Bill" } } } } } }
+    delete: { responses: { "204": { description: Gone } } }
+  /bills/{id}/send:
+    parameters: [ { name: id, in: path, required: true, schema: { type: string } } ]
+    post: { responses: { "200": { description: OK, content: { application/json: { schema: { $ref: "#/components/schemas/Bill" } } } } } }
+  /bills/send:
+    post: { requestBody: { required: true, content: { application/json: { schema: { type: object, required: [ids], properties: { ids: { type: array, items: { type: string }, minItems: 1, maxItems: 3, uniqueItems: true } } } } } }, responses: { "200": { description: OK, content: { application/json: { schema: { type: array, items: { $ref: "#/components/schemas/Bill" } } } } } } }
+  /bills/{id}/pay:
+    parameters: [ { name: id, in: path, required: true, schema: { type: string } } ]
+    post: { requestBody: { required: true, content: { application/json: { schema: { type: object, required: [means], properties: { means: { type: string } } } } } }, responses: { "200": { description: OK, content: { application/json: { schema: { $ref: "#/components/schemas/Bill" } } } } } }
+  /bills/{id}/recount:
+    parameters: [ { name: id, in: path, required: true, schema: { type: string } } ]
+    post: { responses: { "200": { description: OK, content: { application/json: { schema: { $ref: "#/components/schemas/Bill" } } } } } }
+  /bill-changes:
+    get: { parameters: [ { name: q, in: query, schema: { type: string } }, { name: sort, in: query, schema: { type: string, enum: [at, -at] } }, { name: limit, in: query, schema: { type: integer } }, { name: bill, in: query, schema: { type: string } }, { name: what, in: query, schema: { type: string } }, { name: worker, in: query, schema: { type: string } } ], responses: { "200": { description: OK, headers: { X-Total-Count: { schema: { type: integer } } }, content: { application/json: { schema: { type: array, items: { $ref: "#/components/schemas/Change" } } } } } } }
+  /bill-changes/{id}:
+    parameters: [ { name: id, in: path, required: true, schema: { type: string } } ]
+    get: { responses: { "200": { description: OK, content: { application/json: { schema: { $ref: "#/components/schemas/Change" } } } } } }
+  /bill-events:
+    get: { responses: { "200": { description: OK, headers: { X-Total-Count: { schema: { type: integer } } }, content: { application/json: { schema: { type: array, items: { $ref: "#/components/schemas/Event" } } } } } } }
+  /notes:
+    post: { security: [ { signIn: [] } ], requestBody: { required: true, content: { application/json: { schema: { $ref: "#/components/schemas/Note" } } } }, responses: { "201": { description: OK, content: { application/json: { schema: { $ref: "#/components/schemas/Note" } } } } } }
+components:
+  securitySchemes:
+    signIn: { type: http, scheme: bearer }
+  schemas:
+    Bill:
+      type: object
+      required: [id, customer, status]
+      properties:
+        id: { type: string, readOnly: true }
+        customer: { type: string }
+        amount: { type: number }
+        lines: { type: array, items: { type: object, properties: { text: { type: string }, price: { type: number } } } }
+        number: { type: string, readOnly: true }
+        paidBy: { type: string, readOnly: true }
+        changes: { type: integer, readOnly: true }
+        status: { type: string, readOnly: true, enum: [open, sent, paid], default: open }
+    Change:
+      type: object
+      required: [id, bill, at, what, changed, status]
+      properties:
+        id: { type: string, readOnly: true }
+        bill: { type: string, readOnly: true }
+        at: { type: string, format: date-time, readOnly: true }
+        what: { type: string, readOnly: true }
+        workerId: { type: string, readOnly: true }
+        worker: { type: string, readOnly: true }
+        changed: { type: array, items: { type: string }, readOnly: true }
+        status: { type: string, readOnly: true }
+        number: { type: string, readOnly: true }
+        amount: { type: number, readOnly: true }
+        lines: { type: array, items: { type: object }, readOnly: true }
+    Event:
+      type: object
+      required: [id, bill, what]
+      properties:
+        id: { type: string, readOnly: true }
+        bill: { type: string, readOnly: true }
+        what: { type: string, readOnly: true }
+    Note:
+      type: object
+      required: [id]
+      properties:
+        id: { type: string, readOnly: true }
+        text: { type: string }

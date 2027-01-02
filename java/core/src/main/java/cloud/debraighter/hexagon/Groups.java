@@ -122,16 +122,8 @@ public record Groups(String of, Map<String, Key> by, Map<String, RuleQuestion> t
     List<String> words = new ArrayList<>();
     if (special.table() != null) words.add("table");
     if (special.state() != null) words.add("state");
-    Map<String, Map<String, ?>> beside = new LinkedHashMap<>();
-    beside.put("columns", special.columns());
-    beside.put("references", special.references());
-    beside.put("totals", special.totals());
-    beside.put("numbers", special.numbers());
-    beside.put("actions", special.actions());
-    beside.put("receive", special.receive());
-    beside.put("send", special.send());
-    beside.put("ruleBindings", special.ruleBindings());
-    beside.forEach((word, entries) -> {
+    if (!special.columns().isEmpty()) words.add("columns");
+    special.rowWords().forEach((word, entries) -> {
       if (!entries.isEmpty()) words.add(word);
     });
     return words;

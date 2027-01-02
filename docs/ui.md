@@ -47,6 +47,7 @@ pages:
   /orders:
     item: Bestellung
     parts: [order-way]
+    lists: [ { list: /order-changes, by: order, where: { sort: -at }, label: Verlauf } ]
     list: [title, customerId, amount, status]
     sections:
       - { title: Order, fields: [title, customerId, amount, status] }
@@ -58,6 +59,7 @@ pages:
     actions:
       reject: { label: Turn down, confirm: "Turn this order down?" }
   /customers: { menu: false }
+  /order-changes: { menu: false }
 ```
 
 | Entry | Meaning |
@@ -79,6 +81,7 @@ pages:
 | `fields` below a field | The differences of the values in an entry, by name |
 | `from`, `show` | The property holds the id of an item of another resource. A person chooses it by the property `show` |
 | `sections` | Groups of the fields of an item, each with a title. A field that no section names follows after them |
+| `lists` | Lists of other resources that an item shows below itself, such as its [history](store.md#the-history-of-an-item). `by` names the search of the other list that takes the id of the item, and `where` gives values for others, as on the start page. A person sees only what this person may list |
 | `tones` | A badge for each value of a choice: `neutral`, `info`, `success`, `warning` or `danger`. Only a value that the contract names may have one |
 | `values` | Words for the values of a choice, by the value. Only a value that the contract names may have them, and one without words shows as it is. The page shows the words in lists, items, forms and the search, and still sends the value |
 | `decimals` | The least number of decimal places that the page shows for a number, from 0 to 18. The page then groups the digits and writes the point as `language` does. It never rounds: a number with more places shows them all. In a form a person types the number plainly |

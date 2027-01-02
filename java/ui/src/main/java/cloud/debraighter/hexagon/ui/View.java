@@ -158,7 +158,27 @@ final class View {
       }
     });
     parts(where, own.path("parts"), page);
+    lists(where, own.path("lists"), page);
     return page;
+  }
+
+  /** The lists that an item of the page shows below itself, such as its history, narrowed to what names the item. */
+  private void lists(String where, JsonNode own, ObjectNode page) {
+    if (!own.isArray()) return;
+    ArrayNode shown = page.putArray("lists");
+    Searches searches = new Searches(declarations, problems);
+    for (int at = 0; at < own.size(); at++) {
+      JsonNode entry = own.get(at);
+      if (!entry.path("list").isTextual() || !entry.path("by").isTextual()) continue;
+      String place = where + ": lists[" + at + "]";
+      String path = entry.path("list").asText();
+      String by = entry.path("by").asText();
+      Resource resource = searches.listed(place, path);
+      if (resource == null || !searches.knows(place, resource, by)) continue;
+      ObjectNode list = shown.addObject().put("list", placed.place() + path).put("by", by);
+      if (entry.path("label").isTextual()) list.put("label", entry.path("label").asText());
+      list.set("where", searches.chosen(place, resource, entry.path("where")));
+    }
   }
 
   /** The parts that an item of the page shows: only those that ui.yaml names. */

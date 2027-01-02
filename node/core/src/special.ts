@@ -1,5 +1,6 @@
 import { type Admitted, admittedOf } from "./admitted.ts";
 import { type GroupSpecification, groupSpecificationOf } from "./groups.ts";
+import { type History, historyIn } from "./history.ts";
 import {
   elementTextsOf,
   isList,
@@ -65,6 +66,8 @@ export interface Special extends Delegates {
   readonly numbers: ReadonlyMap<string, NumberSpecification>;
   /** Whose items the resource puts into groups, if it does. */
   readonly groups?: GroupSpecification;
+  /** Whose changes the resource tells of, if it does. */
+  readonly history?: History;
   readonly own?: OwnSpecification;
   /** Who sees a property, for those that not everybody sees. */
   readonly seen: ReadonlyMap<string, Admitted>;
@@ -103,6 +106,7 @@ export const specialOf = (value: Json): Special => ({
   totals: new Map(membersOf(memberOf(value, "totals"))),
   numbers: new Map(membersOf(memberOf(value, "numbers")).map(([name, number]) => [name, numberOf(number)])),
   ...groupsIn(memberOf(value, "groups")),
+  ...historyIn(memberOf(value, "history")),
   ...ownIn(memberOf(value, "own")),
   seen: new Map(membersOf(memberOf(value, "seen")).map(([name, who]) => [name, admittedOf(who)])),
   actions: new Map(

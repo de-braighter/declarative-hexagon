@@ -1,15 +1,12 @@
 package cloud.debraighter.hexagon.ui;
 
 import cloud.debraighter.hexagon.Declarations;
-import cloud.debraighter.hexagon.Operation;
 import cloud.debraighter.hexagon.Resource;
-import cloud.debraighter.hexagon.SearchParameters;
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.node.ArrayNode;
 import com.fasterxml.jackson.databind.node.JsonNodeFactory;
 import com.fasterxml.jackson.databind.node.ObjectNode;
 import java.util.List;
-import java.util.Set;
 
 /**
  * The start page of ui.yaml: counts and lists of resources, each narrowed by values of its search. It names only a
@@ -17,17 +14,16 @@ import java.util.Set;
  * knows. A member of the wrong form is left out, since the schema of ui.yaml names it already.
  */
 final class StartPage {
-  private static final Set<String> PAGING = Set.of(SearchParameters.LIMIT, SearchParameters.OFFSET);
   private static final String COUNT = "count";
   private static final String LIST = "list";
 
-  private final Declarations declarations;
+  private final Searches searches;
   private final String place;
   private final List<String> problems;
 
   /** @param place what stands before the paths of the resources */
   StartPage(Declarations declarations, String place, List<String> problems) {
-    this.declarations = declarations;
+    this.searches = new Searches(declarations, problems);
     this.place = place;
     this.problems = problems;
   }
@@ -55,36 +51,15 @@ final class StartPage {
     String kind = own.has(COUNT) ? COUNT : LIST;
     if (!own.path(kind).isTextual()) return null;
     String path = own.path(kind).asText();
-    Resource resource = declarations.resources().get(path);
-    if (resource == null || !resource.http() || !resource.operations().contains(Operation.LIST)) {
-      problems.add(where + ": the contract has no list at " + path);
-      return null;
-    }
+    Resource resource = searches.listed(where, path);
+    if (resource == null) return null;
     if (kind.equals(COUNT) && !resource.countsTotal()) {
       problems.add(where + ": the contract counts no total of " + path);
       return null;
     }
     ObjectNode entry = JsonNodeFactory.instance.objectNode().put(kind, place + path);
     if (own.path("label").isTextual()) entry.put("label", own.path("label").asText());
-    ObjectNode chosen = entry.putObject("where");
-    own.path("where").fields().forEachRemaining(value -> {
-      if (value.getValue().isTextual() && isSearch(where, resource, value.getKey(), value.getValue().asText())) {
-        chosen.put(value.getKey(), value.getValue().asText());
-      }
-    });
+    entry.set("where", searches.chosen(where, resource, own.path("where")));
     return entry;
-  }
-
-  private boolean isSearch(String where, Resource resource, String name, String value) {
-    JsonNode parameter = PAGING.contains(name) ? null : resource.parameters().get(name);
-    if (parameter == null) {
-      problems.add(where + ": " + resource.path() + " has no search by " + name);
-      return false;
-    }
-    JsonNode values = parameter.path("schema").path("enum");
-    for (JsonNode known : values) if (known.isTextual() && known.asText().equals(value)) return true;
-    if (!values.isArray()) return true;
-    problems.add(where + ": " + name + " has no value '" + value + "'");
-    return false;
   }
 }

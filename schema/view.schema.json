@@ -104,6 +104,21 @@
           "type": "array",
           "items": { "type": "string" }
         },
+        "lists": {
+          "description": "Lists that an item shows below itself: the path of another resource, the search that takes the id of the item, and values for others.",
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["list", "by", "where"],
+            "properties": {
+              "list": { "type": "string" },
+              "by": { "type": "string" },
+              "label": { "type": "string" },
+              "where": { "type": "object", "additionalProperties": { "type": "string" } }
+            }
+          }
+        },
         "sections": {
           "description": "Groups of the fields of an item, each with a title and the names of its fields, in this order. A field that no section names follows after them.",
           "type": "array",

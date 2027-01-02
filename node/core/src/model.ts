@@ -4,6 +4,7 @@ import type { Channel } from "./channels.ts";
 import type { Declarations } from "./declarations.ts";
 import { dueTextOf } from "./due.ts";
 import { type Groups, keyTextOf } from "./groups.ts";
+import type { History } from "./history.ts";
 import type { Json, JsonObject } from "./json.ts";
 import type { Paths } from "./paths.ts";
 import type { Action, Resource, RuleBinding } from "./resource.ts";
@@ -86,6 +87,7 @@ const resourceOf = (resource: Resource): JsonObject => ({
         ),
       }),
   ...(resource.groups === undefined ? {} : { groups: groupsTextOf(resource.groups) }),
+  ...(resource.history === undefined ? {} : { history: historyTextOf(resource.history) }),
   ...personsOf(resource),
   state: resource.state ?? null,
   actions: sortedObjectOf(new Map([...resource.actions].map(([name, action]) => [name, actionOf(action)]))),
@@ -109,6 +111,12 @@ const groupsTextOf = ({ of, by, totals }: Groups): JsonObject => ({
   of,
   by: sortedObjectOf(new Map([...by].map(([name, key]) => [name, keyTextOf(key)]))),
   totals: sortedObjectOf(new Map([...totals].map(([name, total]) => [name, total.description]))),
+});
+
+const historyTextOf = ({ of, properties, values }: History): JsonObject => ({
+  of,
+  properties: sortedObjectOf(properties),
+  values,
 });
 
 /** What a rule binding reads, permits by and stores, as the decision archive records it. */

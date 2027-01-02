@@ -73,8 +73,8 @@ const readInto = async (resource: Resource, call: IdCall, store: Store): Promise
 };
 
 const updateFrom = async (call: ItemCall, store: Store): Promise<void> => {
-  const { expected, unchanged, stored, person, asked } = call;
-  const condition = { expected, unchanged, revision: stored?.revision, asked };
+  const { expected, unchanged, stored, person, asked, action } = call;
+  const condition = { expected, unchanged, revision: stored?.revision, asked, action };
   const updated = await store.update(call.input, condition, person);
   if (updated !== undefined) {
     call.output = updated;

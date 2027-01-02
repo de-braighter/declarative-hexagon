@@ -1,0 +1,5 @@
+openapi: openapi.yaml
+resources:
+  /bills: {  }
+  /bill-changes:
+    history: { of: /bills, at: at }

@@ -1,6 +1,6 @@
 // Values, forms and requests. Knows the view of the application, but no page.
 import { followWhen, groupsOf, tonedOf, wordsOfValue } from "./layout.js";
-import { inSentenceOf, numberOf, wordOf } from "./words.js";
+import { inSentenceOf, numberOf, timeOf, wordOf } from "./words.js";
 
 /** Text goes into the page as text only, so nothing that somebody has typed can become markup. */
 export const element = (tag, attributes = {}, ...children) => {
@@ -127,6 +127,9 @@ const nameOf = async (app, field, id) => {
   }
 };
 
+const isListOfTexts = (value) =>
+  Array.isArray(value) && value.length > 0 && value.every((one) => typeof one === "string");
+
 /** Turns values into text. Every name is asked for once. */
 export const textsOf = (app) => {
   const names = new Map();
@@ -136,6 +139,8 @@ export const textsOf = (app) => {
     if (field.fields && Array.isArray(value)) return String(value.length);
     if (field.decimals !== undefined && isNumber(field)) return numberOf(written(value), field.decimals);
     if (field.tones || field.values) return tonedOf(field, value, field.values ? wordsOfValue(field, value) : written(value));
+    if (field.schema.format === "date-time" && typeof value === "string") return timeOf(value);
+    if (isListOfTexts(value)) return value.join(", ");
     if (!field.from || typeof value === "object") return written(value);
     const key = `${field.from}/${value}`;
     if (!names.has(key)) names.set(key, nameOf(app, field, value));

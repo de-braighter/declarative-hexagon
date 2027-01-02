@@ -24,6 +24,8 @@ export interface UpdateCondition {
   readonly revision?: string | undefined;
   /** What a use case has read and builds on, by property; null where it had no value. */
   readonly unchanged?: JsonObject | undefined;
+  /** The name of the action that makes the change, if it is one, for a history to tell. */
+  readonly action?: string | undefined;
   /** What the rules were told of other items. */
   readonly asked?: readonly Asked[] | undefined;
 }

@@ -1,0 +1,35 @@
+[ {
+  "status" : 405,
+  "headers" : {
+    "Content-Type" : "application/problem+json",
+    "Allow" : "GET"
+  },
+  "body" : "{\"status\":405,\"detail\":\"The contract does not offer POST /bill-changes\"}"
+}, {
+  "status" : 405,
+  "headers" : {
+    "Content-Type" : "application/problem+json",
+    "Allow" : "GET"
+  },
+  "body" : "{\"status\":405,\"detail\":\"The contract does not offer PUT /bill-changes/x\"}"
+}, {
+  "status" : 405,
+  "headers" : {
+    "Content-Type" : "application/problem+json",
+    "Allow" : "GET"
+  },
+  "body" : "{\"status\":405,\"detail\":\"The contract does not offer DELETE /bill-changes/x\"}"
+}, {
+  "status" : 404,
+  "headers" : {
+    "Content-Type" : "application/problem+json"
+  },
+  "body" : "{\"status\":404,\"detail\":\"No item with id x\"}"
+}, {
+  "status" : 200,
+  "headers" : {
+    "Content-Type" : "application/json",
+    "X-Total-Count" : "0"
+  },
+  "body" : "[]"
+} ]

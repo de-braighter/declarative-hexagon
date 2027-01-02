@@ -378,6 +378,50 @@
             }
           }
         },
+        "history": {
+          "description": "sql only: the items of this resource tell of the changes of another one, such as who has approved a bill and when. The application writes an entry with each change, and nobody else writes one.",
+          "type": "object",
+          "required": ["of", "item"],
+          "additionalProperties": false,
+          "properties": {
+            "of": {
+              "description": "The resource of this file whose changes the entries tell of.",
+              "type": "string",
+              "pattern": "^/"
+            },
+            "item": {
+              "description": "The property that gets the id of the changed item. It is no reference, so the item can still be deleted.",
+              "type": "string"
+            },
+            "at": {
+              "description": "The property that gets the time of the change in UTC, a text of the format date-time.",
+              "type": "string"
+            },
+            "what": {
+              "description": "The property that gets what has happened: create, update, delete or the name of the action, such as approve.",
+              "type": "string"
+            },
+            "by": {
+              "description": "The property that gets the id of the person who has made the change. It stays empty where nobody is signed in.",
+              "type": "string"
+            },
+            "name": {
+              "description": "The property that gets the name of this person, for people to read.",
+              "type": "string"
+            },
+            "changed": {
+              "description": "The property that gets the names of the properties that hold something else now, a list of texts.",
+              "type": "string"
+            },
+            "values": {
+              "description": "The properties of the item that an entry shows too, as they were after the change, or at last before a deletion. Both resources have them under the same name.",
+              "type": "array",
+              "items": { "type": "string" },
+              "minItems": 1,
+              "uniqueItems": true
+            }
+          }
+        },
         "state": {
           "description": "The property that holds the state of an item. Needed for actions.",
           "type": "string"

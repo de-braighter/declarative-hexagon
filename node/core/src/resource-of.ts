@@ -1,5 +1,6 @@
 import type { Entry } from "./contract-entry.ts";
 import { groupsOf } from "./group-checks.ts";
+import { historyOf } from "./history-checks.ts";
 import { QUERY_HOOK } from "./hook-point.ts";
 import { memberOf } from "./json.ts";
 import { checkNames } from "./name-checks.ts";
@@ -75,7 +76,7 @@ export const resourceOf = (reading: ResourceReading, rules: Rules): Resource => 
     numbers,
     ...own,
     seen: seenOf(reading),
-    ...groupsOf(reading, rules, actions),
+    ...madeOf(reading, rules, actions),
     ...(special.state === undefined ? {} : { state: special.state }),
     actions,
     receive: special.receive,
@@ -85,6 +86,16 @@ export const resourceOf = (reading: ResourceReading, rules: Rules): Resource => 
     ruleBindings,
   };
 };
+
+/** What the items are where nobody writes them: groups of other items, or the changes of them. */
+const madeOf = (
+  reading: ResourceReading,
+  rules: Rules,
+  actions: Resource["actions"],
+): Pick<Resource, "groups" | "history"> => ({
+  ...groupsOf(reading, rules, actions),
+  ...historyOf(reading),
+});
 
 const isRevised = (entry: Entry, ruleBindings: ReadonlyMap<string, RuleBinding>): boolean =>
   entry.versioning.answered ||

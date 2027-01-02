@@ -65,6 +65,8 @@ final class HttpCases {
   private static final String OFFICE_TYPE = "application/vnd.openxmlformats-officedocument.";
   /** A created item's id, which the build chooses, stands in the answers as {1}, {2} and so on. */
   private static final String ID = "id";
+  /** The time at which a build makes an entry of a history. It stands in the answers as {time}. */
+  private static final String TIME = "\"\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}\\.\\d{3}Z\"";
   /** The member of an answer that names the problems for which the application does not start. */
   private static final String REFUSED = "refused";
   private static final String PROBLEM = "- ";
@@ -170,8 +172,10 @@ final class HttpCases {
     request.path("headers").properties().forEach(header -> builder.header(header.getKey(), header.getValue().asText()));
     HttpResponse<byte[]> response = CLIENT.send(builder.build(), BodyHandlers.ofByteArray());
     String text = textOf(response);
-    if (response.statusCode() == 201) rememberId(text, ids);
+    if (response.statusCode() == 201) rememberId(JSON.readTree(text), ids);
+    if (request.path("ids").asBoolean(false)) JSON.readTree(text).forEach(item -> rememberId(item, ids));
     for (int number = 1; number <= ids.size(); number++) text = text.replace(ids.get(number - 1), "{" + number + "}");
+    text = text.replaceAll(TIME, "\"{time}\"");
     ObjectNode answer = JSON.createObjectNode().put("status", response.statusCode());
     ObjectNode headers = answer.putObject("headers");
     for (String name : RECORDED) response.headers().firstValue(name).ifPresent(value -> headers.put(name, value));
@@ -197,8 +201,8 @@ final class HttpCases {
         : withIds(request.path("body").asText(), ids).getBytes(StandardCharsets.UTF_8);
   }
 
-  private static void rememberId(String text, List<String> ids) throws IOException {
-    String id = JSON.readTree(text).path(ID).asText();
+  private static void rememberId(JsonNode item, List<String> ids) {
+    String id = item.path(ID).asText();
     if (!id.isEmpty() && !ids.contains(id)) ids.add(id);
   }
 

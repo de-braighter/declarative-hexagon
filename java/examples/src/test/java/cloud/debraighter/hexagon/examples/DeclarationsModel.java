@@ -5,6 +5,7 @@ import cloud.debraighter.hexagon.Channels;
 import cloud.debraighter.hexagon.Declarations;
 import cloud.debraighter.hexagon.Operation;
 import cloud.debraighter.hexagon.Groups;
+import cloud.debraighter.hexagon.History;
 import cloud.debraighter.hexagon.Resource;
 import cloud.debraighter.hexagon.RuleBinding;
 import com.fasterxml.jackson.databind.JsonNode;
@@ -78,6 +79,7 @@ final class DeclarationsModel {
     }
     if (!resource.numbers().isEmpty()) node.set("numbers", JSON.objectNode().setAll(texts(resource.numberDescriptions())));
     if (resource.groups() != null) node.set("groups", groups(resource.groups()));
+    if (resource.history() != null) node.set("history", history(resource.history()));
     node.put("state", resource.state());
     node.set("actions", actions(resource.actions()));
     node.set("receive", JSON.objectNode().setAll(texts(resource.receive())));
@@ -122,6 +124,15 @@ final class DeclarationsModel {
     ObjectNode node = JSON.objectNode().put("of", groups.of());
     node.set("by", JSON.objectNode().setAll(texts(groups.keyDescriptions())));
     return node.set("totals", JSON.objectNode().setAll(texts(groups.totalDescriptions())));
+  }
+
+  private static ObjectNode history(History history) {
+    ObjectNode node = JSON.objectNode().put("of", history.of());
+    Map<String, String> properties = new TreeMap<>();
+    history.properties().forEach((word, property) -> properties.put(word.word, property));
+    node.set("properties", JSON.objectNode().setAll(texts(properties)));
+    history.values().forEach(node.putArray("values")::add);
+    return node;
   }
 
   private static ObjectNode actions(Map<String, Resource.Transition> actions) {

@@ -1,0 +1,42 @@
+openapi: 3.1.0
+info: { title: History, version: 1.0.0 }
+security: [ { signIn: [] } ]
+paths:
+  /bills:
+    get: { responses: { "200": { description: OK, content: { application/json: { schema: { type: array, items: { $ref: "#/components/schemas/Bill" } } } } } } }
+    post: { requestBody: { required: true, content: { application/json: { schema: { $ref: "#/components/schemas/Bill" } } } }, responses: { "201": { description: Made, content: { application/json: { schema: { $ref: "#/components/schemas/Bill" } } } } } }
+  /bills/{id}:
+    parameters: [ { name: id, in: path, required: true, schema: { type: string } } ]
+    get: { responses: { "200": { description: OK, content: { application/json: { schema: { $ref: "#/components/schemas/Bill" } } } } } }
+  /bill-changes:
+    get: { responses: { "200": { description: OK, content: { application/json: { schema: { type: array, items: { $ref: "#/components/schemas/Change" } } } } } } }
+  /bill-changes/{id}:
+    parameters: [ { name: id, in: path, required: true, schema: { type: string } } ]
+    get: { responses: { "200": { description: OK, content: { application/json: { schema: { $ref: "#/components/schemas/Change" } } } } } }
+components:
+  securitySchemes:
+    signIn: { type: http, scheme: bearer }
+  schemas:
+    Bill:
+      type: object
+      required: [id, status]
+      properties:
+        id: { type: string, readOnly: true }
+        writer: { type: string, readOnly: true }
+        note: { type: string }
+        amount: { type: number }
+        status: { type: string }
+        changes: { type: integer, readOnly: true }
+    Change:
+      type: object
+      required: [id, bill]
+      properties:
+        id: { type: string, readOnly: true }
+        bill: { type: integer }
+        at: { type: string }
+        what: { type: string }
+        workerId: { type: string }
+        worker: { type: string }
+        changed: { type: string }
+        status: { type: string }
+        amount: { type: string }

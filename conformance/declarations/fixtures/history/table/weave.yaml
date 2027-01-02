@@ -1,0 +1,7 @@
+openapi: openapi.yaml
+resources:
+  /bills: {  }
+  /bill-changes:
+    history: { of: /bills, item: bill, at: at, what: what, by: workerId, name: worker, changed: changed, values: [status, amount] }
+    table: changes_of_bills
+    columns: { at: changed_at }

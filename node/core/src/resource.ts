@@ -3,6 +3,7 @@ import type { Admitted } from "./admitted.ts";
 import type { Versioning } from "./contract-entry.ts";
 import type { Input } from "./contract-operation.ts";
 import type { Groups } from "./groups.ts";
+import type { History } from "./history.ts";
 import type { Json, JsonObject } from "./json.ts";
 import { type OperationSet, withCapitalOf } from "./operation.ts";
 import type { Question } from "./question.ts";
@@ -137,6 +138,8 @@ export interface Resource {
   readonly seen: ReadonlyMap<string, Admitted>;
   /** The groups that its items are, where nobody writes them. */
   readonly groups?: Groups;
+  /** The changes that its items tell of, where nobody writes them. */
+  readonly history?: History;
   readonly state?: string;
   readonly actions: ReadonlyMap<string, Action>;
   /** The operation to call, by channel. */
