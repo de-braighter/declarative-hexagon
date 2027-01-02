@@ -6,6 +6,7 @@ export { javaTextOfUtf8 } from "./java-utf8.ts";
 export { Judged } from "./mistake.ts";
 export { fileAnswerOf, type PageFile, type ServedFile, WHO_ASKS } from "./pages.ts";
 export { type Answer, bodyTextOf, ContentType, Header, type Request } from "./request.ts";
+export { type RequestBytesAt, requestBytesIn } from "./request-bytes.ts";
 export { restDelegateOf } from "./rest-delegate.ts";
 export { type Check, checkOf } from "./schema-check.ts";
 export { type SignIn, type SignInAnswer, SignInPath } from "./sign-in.ts";

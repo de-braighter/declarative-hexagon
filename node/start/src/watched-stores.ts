@@ -51,8 +51,14 @@ export const auditedStoreOf = (store: Store, place: PlaceOfStore, audit: Audit):
 });
 
 /** The rules, what is due and the changes of several items ask the store below. Without this, none of them could in an application that somebody watches. */
-const behindOf = ({ ask, findDue, transact }: Store): Pick<Store, "ask" | "findDue" | "transact"> => ({
+const behindOf = ({
+  ask,
+  contentOf,
+  findDue,
+  transact,
+}: Store): Pick<Store, "ask" | "contentOf" | "findDue" | "transact"> => ({
   ...(ask === undefined ? {} : { ask }),
+  ...(contentOf === undefined ? {} : { contentOf }),
   ...(findDue === undefined ? {} : { findDue }),
   ...(transact === undefined ? {} : { transact }),
 });

@@ -1,0 +1,231 @@
+[ {
+  "status" : 201,
+  "headers" : {
+    "Content-Type" : "application/json",
+    "Cache-Control" : "no-store"
+  },
+  "body" : "{\"customer\":\"Ada\",\"id\":\"{1}\",\"files\":0,\"bytes\":0}"
+}, {
+  "status" : 201,
+  "headers" : {
+    "Content-Type" : "application/json",
+    "Cache-Control" : "no-store"
+  },
+  "body" : "{\"bill\":\"{1}\",\"type\":\"image/png\",\"name\":\"Küche \\\"alt\\\"/1.png\",\"note\":\"vorher\",\"workerId\":\"Mia\",\"worker\":\"Mia\",\"id\":\"{2}\",\"size\":7,\"at\":\"{time}\"}"
+}, {
+  "status" : 201,
+  "headers" : {
+    "Content-Type" : "application/json",
+    "Cache-Control" : "no-store"
+  },
+  "body" : "{\"bill\":\"{1}\",\"type\":\"application/pdf\",\"workerId\":\"Mia\",\"worker\":\"Mia\",\"id\":\"{3}\",\"size\":3,\"at\":\"{time}\"}"
+}, {
+  "status" : 201,
+  "headers" : {
+    "Content-Type" : "application/json",
+    "Cache-Control" : "no-store"
+  },
+  "body" : "{\"bill\":\"{1}\",\"type\":\"image/png\",\"workerId\":\"Mia\",\"worker\":\"Mia\",\"id\":\"{4}\",\"size\":0,\"at\":\"{time}\"}"
+}, {
+  "status" : 200,
+  "headers" : {
+    "Content-Type" : "application/json",
+    "X-Total-Count" : "3",
+    "Cache-Control" : "no-store"
+  },
+  "body" : "[{\"id\":\"{4}\",\"bill\":\"{1}\",\"type\":\"image/png\",\"size\":0,\"at\":\"{time}\",\"workerId\":\"Mia\",\"worker\":\"Mia\"},{\"id\":\"{3}\",\"bill\":\"{1}\",\"type\":\"application/pdf\",\"size\":3,\"at\":\"{time}\",\"workerId\":\"Mia\",\"worker\":\"Mia\"},{\"id\":\"{2}\",\"bill\":\"{1}\",\"type\":\"image/png\",\"name\":\"Küche \\\"alt\\\"/1.png\",\"size\":7,\"at\":\"{time}\",\"workerId\":\"Mia\",\"worker\":\"Mia\",\"note\":\"vorher\"}]"
+}, {
+  "status" : 200,
+  "headers" : {
+    "Content-Type" : "application/json",
+    "Cache-Control" : "no-store",
+    "Vary" : "Accept"
+  },
+  "body" : "{\"id\":\"{2}\",\"bill\":\"{1}\",\"type\":\"image/png\",\"name\":\"Küche \\\"alt\\\"/1.png\",\"size\":7,\"at\":\"{time}\",\"workerId\":\"Mia\",\"worker\":\"Mia\",\"note\":\"vorher\"}"
+}, {
+  "status" : 200,
+  "headers" : {
+    "Content-Type" : "image/png",
+    "Cache-Control" : "no-store",
+    "Content-Security-Policy" : "default-src 'none'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'; sandbox",
+    "Content-Disposition" : "attachment; filename*=UTF-8''K%C3%BCche%20%20alt%20%201.png",
+    "Vary" : "Accept"
+  },
+  "body" : "photo 1"
+}, {
+  "status" : 200,
+  "headers" : {
+    "Content-Type" : "image/png",
+    "Cache-Control" : "no-store",
+    "Content-Security-Policy" : "default-src 'none'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'; sandbox",
+    "Content-Disposition" : "attachment; filename*=UTF-8''K%C3%BCche%20%20alt%20%201.png",
+    "Vary" : "Accept"
+  },
+  "body" : "photo 1"
+}, {
+  "status" : 200,
+  "headers" : {
+    "Content-Type" : "application/json",
+    "Cache-Control" : "no-store",
+    "Vary" : "Accept"
+  },
+  "body" : "{\"id\":\"{2}\",\"bill\":\"{1}\",\"type\":\"image/png\",\"name\":\"Küche \\\"alt\\\"/1.png\",\"size\":7,\"at\":\"{time}\",\"workerId\":\"Mia\",\"worker\":\"Mia\",\"note\":\"vorher\"}"
+}, {
+  "status" : 200,
+  "headers" : {
+    "Content-Type" : "application/json",
+    "Cache-Control" : "no-store",
+    "Vary" : "Accept"
+  },
+  "body" : "{\"id\":\"{2}\",\"bill\":\"{1}\",\"type\":\"image/png\",\"name\":\"Küche \\\"alt\\\"/1.png\",\"size\":7,\"at\":\"{time}\",\"workerId\":\"Mia\",\"worker\":\"Mia\",\"note\":\"vorher\"}"
+}, {
+  "status" : 200,
+  "headers" : {
+    "Content-Type" : "application/json",
+    "Cache-Control" : "no-store",
+    "Vary" : "Accept"
+  },
+  "body" : "{\"id\":\"{2}\",\"bill\":\"{1}\",\"type\":\"image/png\",\"name\":\"Küche \\\"alt\\\"/1.png\",\"size\":7,\"at\":\"{time}\",\"workerId\":\"Mia\",\"worker\":\"Mia\",\"note\":\"vorher\"}"
+}, {
+  "status" : 200,
+  "headers" : {
+    "Content-Type" : "application/pdf",
+    "Cache-Control" : "no-store",
+    "Content-Security-Policy" : "default-src 'none'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'; sandbox",
+    "Content-Disposition" : "attachment",
+    "Vary" : "Accept"
+  },
+  "body" : "<b>"
+}, {
+  "status" : 200,
+  "headers" : {
+    "Content-Type" : "image/png",
+    "Cache-Control" : "no-store",
+    "Content-Security-Policy" : "default-src 'none'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'; sandbox",
+    "Content-Disposition" : "attachment",
+    "Vary" : "Accept"
+  }
+}, {
+  "status" : 200,
+  "headers" : {
+    "Content-Type" : "application/json",
+    "Cache-Control" : "no-store"
+  },
+  "body" : "{\"id\":\"{1}\",\"customer\":\"Ada\",\"files\":3,\"bytes\":10}"
+}, {
+  "status" : 422,
+  "headers" : {
+    "Content-Type" : "application/problem+json"
+  },
+  "body" : "{\"status\":422,\"detail\":\"'content' is not base64\",\"errors\":[{\"property\":\"content\",\"message\":\"is not base64\"}]}"
+}, {
+  "status" : 422,
+  "headers" : {
+    "Content-Type" : "application/problem+json"
+  },
+  "body" : "{\"status\":422,\"detail\":\"'content' is not base64\",\"errors\":[{\"property\":\"content\",\"message\":\"is not base64\"}]}"
+}, {
+  "status" : 422,
+  "headers" : {
+    "Content-Type" : "application/problem+json"
+  },
+  "body" : "{\"status\":422,\"detail\":\"'content' is not base64\",\"errors\":[{\"property\":\"content\",\"message\":\"is not base64\"}]}"
+}, {
+  "status" : 422,
+  "headers" : {
+    "Content-Type" : "application/problem+json"
+  },
+  "body" : "{\"status\":422,\"detail\":\"'content' is not base64\",\"errors\":[{\"property\":\"content\",\"message\":\"is not base64\"}]}"
+}, {
+  "status" : 422,
+  "headers" : {
+    "Content-Type" : "application/problem+json"
+  },
+  "body" : "{\"status\":422,\"detail\":\"'content' is not base64\",\"errors\":[{\"property\":\"content\",\"message\":\"is not base64\"}]}"
+}, {
+  "status" : 400,
+  "headers" : {
+    "Content-Type" : "application/problem+json"
+  },
+  "body" : "{\"status\":400,\"detail\":\": required property 'content' not found\",\"errors\":[{\"property\":\"content\",\"message\":\"required property 'content' not found\",\"at\":\"/content\"}]}"
+}, {
+  "status" : 400,
+  "headers" : {
+    "Content-Type" : "application/problem+json"
+  },
+  "body" : "{\"status\":400,\"detail\":\"/content: null found, string expected\",\"errors\":[{\"property\":\"content\",\"message\":\"null found, string expected\",\"at\":\"/content\"}]}"
+}, {
+  "status" : 400,
+  "headers" : {
+    "Content-Type" : "application/problem+json"
+  },
+  "body" : "{\"status\":400,\"detail\":\"/type: does not have a value in the enumeration [\\\"image/png\\\", \\\"image/jpeg\\\", \\\"application/pdf\\\"]\",\"errors\":[{\"property\":\"type\",\"message\":\"does not have a value in the enumeration [\\\"image/png\\\", \\\"image/jpeg\\\", \\\"application/pdf\\\"]\",\"at\":\"/type\"}]}"
+}, {
+  "status" : 413,
+  "headers" : {
+    "Content-Type" : "application/problem+json"
+  },
+  "body" : "{\"status\":413,\"detail\":\"A file may hold 8 bytes at most\"}"
+}, {
+  "status" : 422,
+  "headers" : {
+    "Content-Type" : "application/problem+json"
+  },
+  "body" : "{\"status\":422,\"detail\":\"'bill' names no item of /bills\",\"errors\":[{\"property\":\"bill\",\"message\":\"names no item of /bills\"}]}"
+}, {
+  "status" : 201,
+  "headers" : {
+    "Content-Type" : "application/json",
+    "Cache-Control" : "no-store"
+  },
+  "body" : "{\"bill\":\"{1}\",\"type\":\"image/png\",\"workerId\":\"Mia\",\"worker\":\"Mia\",\"id\":\"{5}\",\"size\":7,\"at\":\"{time}\"}"
+}, {
+  "status" : 405,
+  "headers" : {
+    "Content-Type" : "application/problem+json",
+    "Allow" : "GET, DELETE"
+  },
+  "body" : "{\"status\":405,\"detail\":\"The contract does not offer PUT /bill-files/{2}\"}"
+}, {
+  "status" : 400,
+  "headers" : {
+    "Content-Type" : "application/problem+json"
+  },
+  "body" : "{\"status\":400,\"detail\":\"The contract has no query parameter 'content'\"}"
+}, {
+  "status" : 400,
+  "headers" : {
+    "Content-Type" : "application/problem+json"
+  },
+  "body" : "{\"status\":400,\"detail\":\"The contract has no query parameter 'q'\"}"
+}, {
+  "status" : 204,
+  "headers" : {
+    "Cache-Control" : "no-store"
+  }
+}, {
+  "status" : 404,
+  "headers" : {
+    "Content-Type" : "application/problem+json"
+  },
+  "body" : "{\"status\":404,\"detail\":\"No item with id {2}\"}"
+}, {
+  "status" : 204,
+  "headers" : {
+    "Cache-Control" : "no-store"
+  }
+}, {
+  "status" : 200,
+  "headers" : {
+    "Content-Type" : "application/json",
+    "X-Total-Count" : "0",
+    "Cache-Control" : "no-store"
+  },
+  "body" : "[]"
+}, {
+  "status" : 404,
+  "headers" : {
+    "Content-Type" : "application/problem+json"
+  },
+  "body" : "{\"status\":404,\"detail\":\"No item with id {3}\"}"
+} ]

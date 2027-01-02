@@ -1,0 +1,15 @@
+openapi: 3.1.0
+info: { title: Files, version: 1.0.0 }
+paths:
+  /bills:
+    get: { responses: { "200": { description: OK, headers: { X-Total-Count: { schema: { type: integer } } }, content: { application/json: { schema: { type: array, items: { $ref: "#/components/schemas/Bill" } } } } } } }
+    post: { requestBody: { required: true, content: { application/json: { schema: { $ref: "#/components/schemas/Bill" } } } }, responses: { "201": { description: Made, content: { application/json: { schema: { $ref: "#/components/schemas/Bill" } } } } } }
+  /bills/{id}:
+    parameters: [ { name: id, in: path, required: true, schema: { type: string } } ]
+    delete: { responses: { "204": { description: Gone } } }
+components:
+  schemas:
+    Bill:
+      type: object
+      required: [id]
+      properties: { id: { type: string, readOnly: true }, customer: { type: string } }

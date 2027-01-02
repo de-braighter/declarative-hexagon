@@ -43,6 +43,7 @@ export { type History, HistoryWord, historiesOf, historyPathsOf } from "./histor
 export { type HookPoint, hookPointOf, Layer, QUERY_HOOK } from "./hook-point.ts";
 export { channelsInsideOf, insideAddressesOf, resourceInsideOf } from "./inside.ts";
 export { carryIntegerTexts, integerTextAt, noteIntegerText } from "./integer-texts.ts";
+export { FileWord, fileLinksOf, filePropertyOf, type ItemFiles } from "./item-files.ts";
 export { type ItemReference, itemReferencesOf, relatedPathsOf } from "./item-references.ts";
 export {
   elementsOf,

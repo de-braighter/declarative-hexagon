@@ -1,0 +1,43 @@
+[ {
+  "started" : true
+}, {
+  "status" : 201,
+  "body" : "{\"customer\":\"Ada\",\"id\":\"{0}\"}"
+}, {
+  "status" : 201,
+  "body" : "{\"customer\":\"Bo\",\"id\":\"{1}\"}"
+}, {
+  "status" : 201,
+  "body" : "{\"bill\":\"{0}\",\"type\":\"image/png\",\"id\":\"{2}\",\"size\":3}"
+}, {
+  "status" : 201,
+  "body" : "{\"bill\":\"{1}\",\"type\":\"image/png\",\"id\":\"{3}\",\"size\":5}"
+}, {
+  "started" : true
+}, {
+  "status" : 200,
+  "total" : "2",
+  "body" : "[{\"id\":\"{2}\",\"bill\":\"{0}\",\"type\":\"image/png\",\"size\":3},{\"id\":\"{3}\",\"bill\":\"{1}\",\"type\":\"image/png\",\"size\":5}]"
+}, {
+  "status" : 200,
+  "body" : "one"
+}, {
+  "status" : 201,
+  "body" : "{\"bill\":\"{0}\",\"type\":\"image/png\",\"id\":\"{4}\",\"size\":5}"
+}, {
+  "status" : 204
+}, {
+  "status" : 200,
+  "total" : "1",
+  "body" : "[{\"id\":\"{3}\",\"bill\":\"{1}\",\"type\":\"image/png\",\"size\":5}]"
+}, {
+  "status" : 200,
+  "body" : "three"
+}, {
+  "columns" : [ "__hexagon_columns table_name character varying null", "__hexagon_columns column_name character varying null", "__hexagon_columns type character varying null", "__hexagon_columns served boolean null", "__hexagon_files id character varying null", "__hexagon_files content bytea null", "__hexagon_inbox receiver character varying null", "__hexagon_inbox id character varying null", "__hexagon_inbox received timestamp with time zone null", "__hexagon_migrations position integer null", "__hexagon_migrations name character varying null", "__hexagon_migrations fingerprint character varying null", "__hexagon_numbers name character varying null", "__hexagon_numbers last bigint null", "__hexagon_outbox position bigint null", "__hexagon_outbox id character varying null", "__hexagon_outbox channel character varying null", "__hexagon_outbox payload character varying null", "__hexagon_outbox attempts integer null", "__hexagon_outbox due timestamp with time zone null", "__hexagon_set_aside receiver character varying null", "__hexagon_set_aside id character varying null", "__hexagon_set_aside channel character varying null", "__hexagon_set_aside payload character varying null", "__hexagon_set_aside reason character varying null", "__hexagon_set_aside happened timestamp with time zone null", "__hexagon_shapes place character varying null", "__hexagon_shapes shape character varying null", "__hexagon_tables table_name character varying null", "__hexagon_tables checked character varying null", "__hexagon_words position integer null", "__hexagon_words fingerprint character varying null", "__hexagon_words words character varying null", "__hexagon_words visited boolean null", "bill_files bill character varying C", "bill_files id character varying C", "bill_files size bigint null", "bill_files type character varying C", "bills customer character varying C", "bills id character varying C" ],
+  "keys" : [ "__hexagon_columns table_name", "__hexagon_columns column_name", "__hexagon_files id", "__hexagon_inbox receiver", "__hexagon_inbox id", "__hexagon_migrations position", "__hexagon_numbers name", "__hexagon_outbox position", "__hexagon_set_aside receiver", "__hexagon_set_aside id", "__hexagon_shapes place", "__hexagon_tables table_name", "__hexagon_words position", "bill_files id", "bills id" ],
+  "record" : [ [ "bill_files bill string t", "bill_files id string t", "bill_files size integer t", "bill_files type string t", "bills customer string t", "bills id string t" ], [ "bill_files 45007ee4d5fc33bb8d5c28630c5e4eb70aee71ed96f4677a01139e04b0fad629", "bills 87c8d2e837991fe8fef796fbb02b0be6314c2064238a340402eda2f8a5b443bf" ], [ ], [ ], [ ] ]
+}, {
+  "started" : true,
+  "said" : [ "Migration 'no more photos' has run" ]
+} ]

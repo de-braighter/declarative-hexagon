@@ -1,7 +1,16 @@
-import { type ItemReference, type JsonObject, type Resource, textAt } from "@de-braighter/hexagon-core";
+import {
+  fileLinksOf,
+  historiesOf,
+  type ItemReference,
+  itemReferencesOf,
+  type JsonObject,
+  type Resource,
+  textAt,
+} from "@de-braighter/hexagon-core";
 import type { Ask, Asked } from "./asked.ts";
 import { ChangeWord, historiesTellerOf, type TellHistories } from "./history.ts";
 import { type Numbers, numberedOf } from "./numbering.ts";
+import type { Person } from "./person.ts";
 import { conflictProblemOf, missingItemsProblemOf } from "./problem.ts";
 import type { Store } from "./store.ts";
 import { changedPropertiesOf } from "./unchanged.ts";
@@ -19,6 +28,8 @@ export interface Neighbours {
   /** The answer to a question of a rule, or nothing if a reference names no item. */
   readonly ask: Ask;
   readonly numbers: Numbers;
+  /** Removes each item of the resource that refers whose property names this id, as its own store removes it. */
+  removeNaming(reference: ItemReference, id: string, person: Person | undefined): Promise<void>;
   /** Stores a new entry in the history of this path, as part of the work under way. */
   add(path: string, entry: JsonObject): Promise<void>;
 }
@@ -28,36 +39,47 @@ interface Related {
   readonly outgoing: readonly ItemReference[];
   readonly incoming: readonly ItemReference[];
   readonly histories: readonly Resource[];
+  /** The links of the files that lie at the items of this resource. */
+  readonly files: readonly ItemReference[];
 }
 
 /**
  * The store of a resource, which writes a reference only to an item that is there, and removes no item that another
  * one names. It gives the consecutive numbers and tells the histories of each change too. A resource without any of it
  * keeps its store as it is.
- * @param references every reference between the resources of the file
- * @param histories the resources that tell of the changes of this one
+ * @param resources all those of the file
  * @param isRelated whether a rule asks other items, or the rule of another resource asks those of this one, or whether the
  *   resource has references, consecutive numbers or a history
  */
 export const relatedStoreOf = (
   resource: Resource,
   store: Store,
-  references: readonly ItemReference[],
-  histories: readonly Resource[],
+  resources: ReadonlyMap<string, Resource>,
   neighbours: Neighbours,
   isRelated: boolean,
 ): Store => {
-  const outgoing = references.filter(({ from }) => from === resource.path);
-  const incoming = references.filter(({ to }) => to === resource.path);
-  return isRelated ? guardedStoreOf(resource, store, { outgoing, incoming, histories }, neighbours) : store;
+  if (!isRelated) {
+    return store;
+  }
+  const { path } = resource;
+  const references = itemReferencesOf(resources);
+  const links = fileLinksOf(resources);
+  const related = {
+    outgoing: [...references, ...links].filter(({ from }) => from === path),
+    incoming: references.filter(({ to }) => to === path),
+    histories: historiesOf(resources, path),
+    files: links.filter(({ to }) => to === path),
+  };
+  return guardedStoreOf(resource, store, related, neighbours);
 };
 
 const guardedStoreOf = (
   resource: Resource,
   store: Store,
-  { outgoing, incoming, histories }: Related,
+  related: Related,
   neighbours: Neighbours,
 ): Store => {
+  const { outgoing, histories } = related;
   const tell: TellHistories = historiesTellerOf(resource, histories, neighbours.add);
   return {
     list: (query, person) => store.list(query, person),
@@ -92,18 +114,38 @@ const guardedStoreOf = (
         }
         return updated;
       }),
-    delete: (id, expected, person) =>
-      neighbours.alone(async () => {
-        await requireUnnamed(id, incoming, neighbours);
-        const before = histories.length === 0 ? undefined : (await store.read(id, person))?.item;
-        await store.delete(id, expected, person);
-        await (before === undefined ? undefined : tell({ what: ChangeWord.delete, before, person }));
-      }),
+    delete: deletionOf(resource, store, related, neighbours, tell),
     ask: neighbours.ask,
     transact: (work) => neighbours.transact(resource.path, work),
-    ...(store.findDue === undefined ? {} : { findDue: store.findDue }),
+    ...unguardedOf(store),
   };
 };
+
+/** Removes an item that nothing names. Its files go with it, or the item stays too. */
+const deletionOf =
+  (
+    { path }: Resource,
+    store: Store,
+    { incoming, histories, files }: Related,
+    neighbours: Neighbours,
+    tell: TellHistories,
+  ): Store["delete"] =>
+  (id, expected, person) =>
+    neighbours.transact(path, async () => {
+      await requireUnnamed(id, incoming, neighbours);
+      const before = histories.length === 0 ? undefined : (await store.read(id, person))?.item;
+      await store.delete(id, expected, person);
+      await (before === undefined ? undefined : tell({ what: ChangeWord.delete, before, person }));
+      for (const link of files) {
+        await neighbours.removeNaming(link, id, person);
+      }
+    });
+
+/** What no other resource has a say in. */
+const unguardedOf = ({ contentOf, findDue }: Store): Pick<Store, "contentOf" | "findDue"> => ({
+  ...(contentOf === undefined ? {} : { contentOf }),
+  ...(findDue === undefined ? {} : { findDue }),
+});
 
 /** Ends the write if a rule would be told something else now, so that nothing is stored on what is no longer true. */
 const requireSameAnswers = async (

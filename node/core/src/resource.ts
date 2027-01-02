@@ -4,6 +4,7 @@ import type { Versioning } from "./contract-entry.ts";
 import type { Input } from "./contract-operation.ts";
 import type { Groups } from "./groups.ts";
 import type { History } from "./history.ts";
+import type { ItemFiles } from "./item-files.ts";
 import type { Json, JsonObject } from "./json.ts";
 import { type OperationSet, withCapitalOf } from "./operation.ts";
 import type { Question } from "./question.ts";
@@ -140,6 +141,8 @@ export interface Resource {
   readonly groups?: Groups;
   /** The changes that its items tell of, where nobody writes them. */
   readonly history?: History;
+  /** At whose items the files lie that its items are, if they are files. */
+  readonly files?: ItemFiles;
   readonly state?: string;
   readonly actions: ReadonlyMap<string, Action>;
   /** The operation to call, by channel. */

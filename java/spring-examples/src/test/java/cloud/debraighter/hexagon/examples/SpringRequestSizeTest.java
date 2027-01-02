@@ -9,6 +9,7 @@ import java.net.http.HttpClient;
 import java.net.http.HttpRequest;
 import java.net.http.HttpResponse;
 import java.nio.file.Path;
+import java.util.Base64;
 import org.junit.jupiter.api.Test;
 import org.springframework.boot.autoconfigure.EnableAutoConfiguration;
 import org.springframework.context.annotation.Configuration;
@@ -28,6 +29,19 @@ class SpringRequestSizeTest {
       URI products = SpringApplications.uri(application).resolve("/products");
       assertEquals(201, create(products, PRODUCT));
       assertEquals(413, create(products, PRODUCT + " "));
+    }
+  }
+
+  @Test
+  void takesAFileThatIsLargerThanAnyOtherRequest() throws Exception {
+    try (var application = SpringApplications.slim(Catalog.class, Path.of("../../conformance/sql/fixtures/files/weave.yaml"),
+        new InMemoryBroker(), SpringApplications.memory())) {
+      URI address = SpringApplications.uri(application);
+      String content = Base64.getEncoder().encodeToString(new byte[3 << 20]);
+      // The bill is missing, which the application says once it has read the whole file.
+      String file = "{\"bill\":\"none\",\"type\":\"image/png\",\"content\":\"" + content + "\"}";
+      assertEquals(422, create(address.resolve("/bill-files"), file));
+      assertEquals(413, create(address.resolve("/bills"), "{\"customer\":\"" + content + "\"}"));
     }
   }
 

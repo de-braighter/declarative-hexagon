@@ -59,6 +59,7 @@ Each of these was decided once; both builds now answer it alike, and a case hold
 
 - An entry of the start page names `count` or `list`, and one of them only. A search of `where` is one that the list knows, never `limit` or `offset`; only a value of a text counts, and a choice takes only a value that the contract names. A wrong entry or value is left out of the view.
 - An entry of `lists` below a page names a `list` and the search `by` that takes the id of the item. Its problems are those of an entry of the start page, and one with a wrong `list` or `by` is left out of the view. Members of a wrong form are told by the schema alone.
+- `files` of a page names the properties of a resource of files, each by its word in the weave file, and `maxBytes`.
 - A text is read from beside `ui.yaml`: never through a link, at most 65,536 bytes, strictly UTF-8, kept as it is, line ends too. Its path is none of the contract's. A case may name files beside `ui.yaml` under `files`, `filesHex` and `links`, which both harnesses write.
 
 - Every file that `ui.yaml` names lies below its folder, never behind a link: a text of at most 65,536 bytes, a style, a logo or a part of at most 1,048,576 bytes. Both builds read them through one reader each, Java's `BesideFile` and Node's `beside-file.ts`, so the case of a text that is too large stands for the others too. The page serves a style, a logo and a part below `/ui/own/`, by the type of its ending; an answer tells each such file by its type and size under `own`.

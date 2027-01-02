@@ -7,8 +7,10 @@ import cloud.debraighter.hexagon.Call;
 import cloud.debraighter.hexagon.DueItems;
 import cloud.debraighter.hexagon.HistoryEntry;
 import cloud.debraighter.hexagon.Hook;
+import cloud.debraighter.hexagon.ItemFiles;
 import cloud.debraighter.hexagon.ItemTable;
 import cloud.debraighter.hexagon.Nested;
+import cloud.debraighter.hexagon.Operation;
 import cloud.debraighter.hexagon.Page;
 import cloud.debraighter.hexagon.Part;
 import cloud.debraighter.hexagon.Person;
@@ -47,7 +49,7 @@ import javax.sql.DataSource;
  * The driven adapter for every resource, speaking SQL: one table, one column per property. It expects its
  * table to be there, see {@link Storage}.
  */
-public class SqlStoreDelegate extends Part implements StoredSnapshot.Reader, Question.Answers, DueItems, Together.Store {
+public class SqlStoreDelegate extends Part implements StoredSnapshot.Reader, Question.Answers, DueItems, Together.Store, ItemFiles.Contents {
   /** @param type the type of the contract */
   private record Column(String name, String type) {}
 
@@ -60,6 +62,9 @@ public class SqlStoreDelegate extends Part implements StoredSnapshot.Reader, Que
   private final Numbers numbers;
   /** The stores of the histories that tell of the changes of this one. */
   private final List<SqlStoreDelegate> histories;
+  private final FileContents contents;
+  /** The stores of the files that lie at the items of this one. */
+  private final List<SqlStoreDelegate> filed;
   private final Map<String, Column> columns = new LinkedHashMap<>();
 
   public SqlStoreDelegate(Resource resource, DataSource dataSource) {
@@ -70,6 +75,8 @@ public class SqlStoreDelegate extends Part implements StoredSnapshot.Reader, Que
     this.references = new ItemReferences(resource, connections, dialect);
     this.numbers = new Numbers(resource, connections);
     this.histories = resource.histories().stream().map(history -> new SqlStoreDelegate(history, connections)).toList();
+    this.contents = new FileContents(connections);
+    this.filed = resource.filed().stream().map(files -> new SqlStoreDelegate(files, connections)).toList();
     this.table = resource.groups() == null ? quote(resource.table()) : GroupedTable.of(resource, dialect);
     this.tracksRevision = resource.tracksRevision();
     resource.stored().properties().forEach((property, schema) ->
@@ -147,7 +154,9 @@ public class SqlStoreDelegate extends Part implements StoredSnapshot.Reader, Que
       requireSameAnswers(call);
       references.requireNamed(call.input(), null);
       numbers.give(call.input(), null);
+      byte[] content = resource.files() == null ? null : resource.files().take(call.input());
       insert(call.input());
+      if (content != null) contents.keep(call.input().path("id").asText(), content);
       tell(HistoryEntry.CREATE, null, call.input(), call.person());
       return null;
     });
@@ -261,12 +270,30 @@ public class SqlStoreDelegate extends Part implements StoredSnapshot.Reader, Que
   @Override
   protected void delete(Call<String, ObjectNode> call) {
     references.alone(() -> {
-      references.requireUnnamed(call.input());
-      ObjectNode before = histories.isEmpty() ? null : find(call.input()).orElse(null);
-      remove(call);
-      if (before != null) tell(HistoryEntry.DELETE, before, null, call.person());
+      removeWithFiles(call);
       return null;
     });
+  }
+
+  /** Removes an item that nothing names. Its files go with it, or the item stays too. */
+  private void removeWithFiles(Call<String, ObjectNode> call) {
+    references.requireUnnamed(call.input());
+    ObjectNode before = histories.isEmpty() ? null : find(call.input()).orElse(null);
+    remove(call);
+    if (resource.files() != null) contents.forget(call.input());
+    if (before != null) tell(HistoryEntry.DELETE, before, null, call.person());
+    for (SqlStoreDelegate files : filed) {
+      String item = files.column(files.resource.files().property(ItemFiles.Word.ITEM));
+      String sql = "select " + files.column("id") + " from " + files.table + " where " + item + " = ?";
+      for (String file : query(sql, List.of(call.input()), row -> row.getString(1))) {
+        files.removeWithFiles(Call.of(Operation.DELETE, file).person(call.person()));
+      }
+    }
+  }
+
+  @Override
+  public byte[] content(String id) {
+    return contents.of(id);
   }
 
   /**

@@ -11566,6 +11566,447 @@
           }
         }
       ]
+    },
+    {
+      "name": "files-item",
+      "weave": "conformance/http/fixtures/files/weave.yaml",
+      "persons": "conformance/http/fixtures/files/persons.yaml",
+      "requests": [
+        {
+          "method": "POST",
+          "path": "/bills",
+          "headers": {
+            "Content-Type": "application/json",
+            "Authorization": "Bearer {key}.Leo"
+          },
+          "body": "{\"customer\":\"Ada\"}"
+        },
+        {
+          "method": "POST",
+          "path": "/bill-files",
+          "headers": {
+            "Content-Type": "application/json",
+            "Authorization": "Bearer {key}.Mia"
+          },
+          "body": "{\"bill\":\"{1}\",\"content\":\"cGhvdG8gMQ==\",\"type\":\"image/png\",\"name\":\"Küche \\\"alt\\\"/1.png\",\"note\":\"vorher\"}"
+        },
+        {
+          "method": "POST",
+          "path": "/bill-files",
+          "headers": {
+            "Content-Type": "application/json",
+            "Authorization": "Bearer {key}.Mia"
+          },
+          "body": "{\"bill\":\"{1}\",\"content\":\"PGI+\",\"type\":\"application/pdf\"}"
+        },
+        {
+          "method": "POST",
+          "path": "/bill-files",
+          "headers": {
+            "Content-Type": "application/json",
+            "Authorization": "Bearer {key}.Mia"
+          },
+          "body": "{\"bill\":\"{1}\",\"content\":\"\",\"type\":\"image/png\"}"
+        },
+        {
+          "method": "GET",
+          "path": "/bill-files?sort=size",
+          "headers": {
+            "Authorization": "Bearer {key}.Mia"
+          }
+        },
+        {
+          "method": "GET",
+          "path": "/bill-files/{2}",
+          "headers": {
+            "Authorization": "Bearer {key}.Mia"
+          }
+        },
+        {
+          "method": "GET",
+          "path": "/bill-files/{2}",
+          "headers": {
+            "Accept": "image/png",
+            "Authorization": "Bearer {key}.Mia"
+          }
+        },
+        {
+          "method": "GET",
+          "path": "/bill-files/{2}",
+          "headers": {
+            "Accept": "image/*",
+            "Authorization": "Bearer {key}.Mia"
+          }
+        },
+        {
+          "method": "GET",
+          "path": "/bill-files/{2}",
+          "headers": {
+            "Accept": "*/*",
+            "Authorization": "Bearer {key}.Mia"
+          }
+        },
+        {
+          "method": "GET",
+          "path": "/bill-files/{2}",
+          "headers": {
+            "Accept": "application/pdf",
+            "Authorization": "Bearer {key}.Mia"
+          }
+        },
+        {
+          "method": "GET",
+          "path": "/bill-files/{2}",
+          "headers": {
+            "Accept": "image/png;q=0.5, application/json",
+            "Authorization": "Bearer {key}.Mia"
+          }
+        },
+        {
+          "method": "GET",
+          "path": "/bill-files/{3}",
+          "headers": {
+            "Accept": "application/pdf, image/png",
+            "Authorization": "Bearer {key}.Mia"
+          }
+        },
+        {
+          "method": "GET",
+          "path": "/bill-files/{4}",
+          "headers": {
+            "Accept": "image/png",
+            "Authorization": "Bearer {key}.Mia"
+          }
+        },
+        {
+          "method": "GET",
+          "path": "/bills/{1}",
+          "headers": {
+            "Authorization": "Bearer {key}.Mia"
+          }
+        },
+        {
+          "method": "POST",
+          "path": "/bill-files",
+          "headers": {
+            "Content-Type": "application/json",
+            "Authorization": "Bearer {key}.Mia"
+          },
+          "body": "{\"bill\":\"{1}\",\"content\":\"cGhvdG8\",\"type\":\"image/png\"}"
+        },
+        {
+          "method": "POST",
+          "path": "/bill-files",
+          "headers": {
+            "Content-Type": "application/json",
+            "Authorization": "Bearer {key}.Mia"
+          },
+          "body": "{\"bill\":\"{1}\",\"content\":\"cGhv\\ndG8=\",\"type\":\"image/png\"}"
+        },
+        {
+          "method": "POST",
+          "path": "/bill-files",
+          "headers": {
+            "Content-Type": "application/json",
+            "Authorization": "Bearer {key}.Mia"
+          },
+          "body": "{\"bill\":\"{1}\",\"content\":\"cGhvdG9=\",\"type\":\"image/png\"}"
+        },
+        {
+          "method": "POST",
+          "path": "/bill-files",
+          "headers": {
+            "Content-Type": "application/json",
+            "Authorization": "Bearer {key}.Mia"
+          },
+          "body": "{\"bill\":\"{1}\",\"content\":\"_-__\",\"type\":\"image/png\"}"
+        },
+        {
+          "method": "POST",
+          "path": "/bill-files",
+          "headers": {
+            "Content-Type": "application/json",
+            "Authorization": "Bearer {key}.Mia"
+          },
+          "body": "{\"bill\":\"{1}\",\"content\":\"é\",\"type\":\"image/png\"}"
+        },
+        {
+          "method": "POST",
+          "path": "/bill-files",
+          "headers": {
+            "Content-Type": "application/json",
+            "Authorization": "Bearer {key}.Mia"
+          },
+          "body": "{\"bill\":\"{1}\",\"type\":\"image/png\"}",
+          "words": false
+        },
+        {
+          "method": "POST",
+          "path": "/bill-files",
+          "headers": {
+            "Content-Type": "application/json",
+            "Authorization": "Bearer {key}.Mia"
+          },
+          "body": "{\"bill\":\"{1}\",\"content\":null,\"type\":\"image/png\"}",
+          "words": false
+        },
+        {
+          "method": "POST",
+          "path": "/bill-files",
+          "headers": {
+            "Content-Type": "application/json",
+            "Authorization": "Bearer {key}.Mia"
+          },
+          "body": "{\"bill\":\"{1}\",\"content\":\"cGhvdG8gMQ==\",\"type\":\"text/html\"}",
+          "words": false
+        },
+        {
+          "method": "POST",
+          "path": "/bill-files",
+          "headers": {
+            "Content-Type": "application/json",
+            "Authorization": "Bearer {key}.Mia"
+          },
+          "body": "{\"bill\":\"{1}\",\"content\":\"MTIzNDU2Nzg5\",\"type\":\"image/png\"}"
+        },
+        {
+          "method": "POST",
+          "path": "/bill-files",
+          "headers": {
+            "Content-Type": "application/json",
+            "Authorization": "Bearer {key}.Mia"
+          },
+          "body": "{\"bill\":\"none\",\"content\":\"cGhvdG8gMQ==\",\"type\":\"image/png\"}"
+        },
+        {
+          "method": "POST",
+          "path": "/bill-files",
+          "headers": {
+            "Content-Type": "application/json",
+            "Authorization": "Bearer {key}.Mia"
+          },
+          "body": "{\"bill\":\"{1}\",\"content\":\"cGhvdG8gMQ==\",\"type\":\"image/png\",\"size\":3}"
+        },
+        {
+          "method": "PUT",
+          "path": "/bill-files/{2}",
+          "headers": {
+            "Content-Type": "application/json",
+            "Authorization": "Bearer {key}.Mia"
+          },
+          "body": "{\"bill\":\"{1}\"}"
+        },
+        {
+          "method": "GET",
+          "path": "/bill-files?content=cGhvdG8gMQ==",
+          "headers": {
+            "Authorization": "Bearer {key}.Mia"
+          }
+        },
+        {
+          "method": "GET",
+          "path": "/bill-files?q=cGhvdG8",
+          "headers": {
+            "Authorization": "Bearer {key}.Mia"
+          }
+        },
+        {
+          "method": "DELETE",
+          "path": "/bill-files/{2}",
+          "headers": {
+            "Authorization": "Bearer {key}.Mia"
+          }
+        },
+        {
+          "method": "GET",
+          "path": "/bill-files/{2}",
+          "headers": {
+            "Accept": "image/png",
+            "Authorization": "Bearer {key}.Mia"
+          }
+        },
+        {
+          "method": "DELETE",
+          "path": "/bills/{1}",
+          "headers": {
+            "Authorization": "Bearer {key}.Leo"
+          }
+        },
+        {
+          "method": "GET",
+          "path": "/bill-files",
+          "headers": {
+            "Authorization": "Bearer {key}.Mia"
+          }
+        },
+        {
+          "method": "GET",
+          "path": "/bill-files/{3}",
+          "headers": {
+            "Accept": "application/pdf",
+            "Authorization": "Bearer {key}.Mia"
+          }
+        }
+      ]
+    },
+    {
+      "name": "files-own",
+      "weave": "conformance/http/fixtures/files/weave.yaml",
+      "persons": "conformance/http/fixtures/files/persons.yaml",
+      "requests": [
+        {
+          "method": "POST",
+          "path": "/bills",
+          "headers": {
+            "Content-Type": "application/json",
+            "Authorization": "Bearer {key}.Leo"
+          },
+          "body": "{\"customer\":\"Ada\"}"
+        },
+        {
+          "method": "POST",
+          "path": "/bills",
+          "headers": {
+            "Content-Type": "application/json",
+            "Authorization": "Bearer {key}.Leo"
+          },
+          "body": "{\"customer\":\"Cy\"}"
+        },
+        {
+          "method": "POST",
+          "path": "/bill-files",
+          "headers": {
+            "Content-Type": "application/json",
+            "Authorization": "Bearer {key}.Mia"
+          },
+          "body": "{\"bill\":\"{1}\",\"content\":\"cGhvdG8gMQ==\",\"type\":\"image/png\"}"
+        },
+        {
+          "method": "POST",
+          "path": "/bill-files",
+          "headers": {
+            "Content-Type": "application/json",
+            "Authorization": "Bearer {key}.Bo"
+          },
+          "body": "{\"bill\":\"{1}\",\"content\":\"cGhvdG8=\",\"type\":\"image/png\"}"
+        },
+        {
+          "method": "POST",
+          "path": "/bill-files",
+          "headers": {
+            "Content-Type": "application/json",
+            "Authorization": "Bearer {key}.Bo"
+          },
+          "body": "{\"bill\":\"{2}\",\"content\":\"cGhv\",\"type\":\"image/png\"}"
+        },
+        {
+          "method": "GET",
+          "path": "/bill-files",
+          "headers": {
+            "Authorization": "Bearer {key}.Mia"
+          }
+        },
+        {
+          "method": "GET",
+          "path": "/bill-files/{4}",
+          "headers": {
+            "Authorization": "Bearer {key}.Mia"
+          }
+        },
+        {
+          "method": "GET",
+          "path": "/bill-files/{4}",
+          "headers": {
+            "Accept": "image/png",
+            "Authorization": "Bearer {key}.Mia"
+          }
+        },
+        {
+          "method": "DELETE",
+          "path": "/bill-files/{4}",
+          "headers": {
+            "Authorization": "Bearer {key}.Mia"
+          }
+        },
+        {
+          "method": "GET",
+          "path": "/bill-files/{4}",
+          "headers": {
+            "Accept": "image/png",
+            "Authorization": "Bearer {key}.Leo"
+          }
+        },
+        {
+          "method": "POST",
+          "path": "/receipts",
+          "headers": {
+            "Content-Type": "application/json",
+            "Authorization": "Bearer {key}.Leo"
+          },
+          "body": "{\"bill\":\"{1}\",\"scan\":\"YSBzY2Fu\",\"form\":\"image/png\",\"title\":\"Bill 7\"}"
+        },
+        {
+          "method": "GET",
+          "path": "/receipts/{6}",
+          "headers": {
+            "Accept": "image/png",
+            "Authorization": "Bearer {key}.Leo"
+          }
+        },
+        {
+          "method": "GET",
+          "path": "/receipts/{6}",
+          "headers": {
+            "Accept": "image/png",
+            "Authorization": "Bearer {key}.Mia"
+          }
+        },
+        {
+          "method": "DELETE",
+          "path": "/bills/{1}",
+          "headers": {
+            "Authorization": "Bearer {key}.Mia"
+          }
+        },
+        {
+          "method": "GET",
+          "path": "/bill-files?sort=size",
+          "headers": {
+            "Authorization": "Bearer {key}.Leo"
+          }
+        },
+        {
+          "method": "GET",
+          "path": "/receipts",
+          "headers": {
+            "Authorization": "Bearer {key}.Leo"
+          }
+        },
+        {
+          "method": "GET",
+          "path": "/receipts/{6}",
+          "headers": {
+            "Accept": "image/png",
+            "Authorization": "Bearer {key}.Leo"
+          }
+        },
+        {
+          "method": "GET",
+          "path": "/bill-files/{5}",
+          "headers": {
+            "Accept": "image/png",
+            "Authorization": "Bearer {key}.Leo"
+          }
+        },
+        {
+          "method": "GET",
+          "path": "/file-changes",
+          "headers": {
+            "Authorization": "Bearer {key}.Leo"
+          },
+          "ids": true
+        }
+      ]
     }
   ]
 }

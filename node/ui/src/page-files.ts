@@ -40,6 +40,8 @@ const OWN_FILES: readonly (readonly [string, string, string])[] = [
   ["lists.js", "lists.js", "text/javascript; charset=utf-8"],
   ["start.js", "start.js", "text/javascript; charset=utf-8"],
   ["own.js", "own.js", "text/javascript; charset=utf-8"],
+  ["files.js", "files.js", "text/javascript; charset=utf-8"],
+  ["pictures.js", "pictures.js", "text/javascript; charset=utf-8"],
 ];
 
 /** The page that this project draws. */

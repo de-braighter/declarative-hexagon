@@ -1,6 +1,7 @@
 import { type Admitted, admittedOf } from "./admitted.ts";
 import { type GroupSpecification, groupSpecificationOf } from "./groups.ts";
 import { type History, historyIn } from "./history.ts";
+import { type ItemFiles, itemFilesIn } from "./item-files.ts";
 import {
   elementTextsOf,
   isList,
@@ -68,6 +69,8 @@ export interface Special extends Delegates {
   readonly groups?: GroupSpecification;
   /** Whose changes the resource tells of, if it does. */
   readonly history?: History;
+  /** At whose items the files lie that its items are, if they are files. */
+  readonly files?: ItemFiles;
   readonly own?: OwnSpecification;
   /** Who sees a property, for those that not everybody sees. */
   readonly seen: ReadonlyMap<string, Admitted>;
@@ -107,6 +110,7 @@ export const specialOf = (value: Json): Special => ({
   numbers: new Map(membersOf(memberOf(value, "numbers")).map(([name, number]) => [name, numberOf(number)])),
   ...groupsIn(memberOf(value, "groups")),
   ...historyIn(memberOf(value, "history")),
+  ...itemFilesIn(memberOf(value, "files")),
   ...ownIn(memberOf(value, "own")),
   seen: new Map(membersOf(memberOf(value, "seen")).map(([name, who]) => [name, admittedOf(who)])),
   actions: new Map(

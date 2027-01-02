@@ -1,4 +1,4 @@
 {
-  "files" : [ "/ui/", "/ui/app.json", "/ui/fields.js", "/ui/layout.js", "/ui/lists.js", "/ui/own.js", "/ui/person.json", "/ui/start.js", "/ui/ui.css", "/ui/ui.js", "/ui/words.js" ],
+  "files" : [ "/ui/", "/ui/app.json", "/ui/fields.js", "/ui/files.js", "/ui/layout.js", "/ui/lists.js", "/ui/own.js", "/ui/person.json", "/ui/pictures.js", "/ui/start.js", "/ui/ui.css", "/ui/ui.js", "/ui/words.js" ],
   "problems" : [ "ui: $.pages./bills.lists[3].where.what: integer found, string expected", "ui: $.pages./bills.lists[4]: required property 'list' not found", "ui: $.pages./bills.lists[5]: required property 'by' not found", "ui: $.pages./bills.lists[6].list: integer found, string expected", "ui: $.pages./bills.lists[7]: integer found, object expected", "ui: /bills: lists[0]: the contract has no list at /notes", "ui: /bills: lists[1]: /bill-events has no search by bill", "ui: /bills: lists[2]: /bill-changes has no search by limit", "ui: /bills: lists[3]: sort has no value 'what'", "ui: /bills: lists[3]: /bill-changes has no search by colour", "ui: /bills: lists[3]: /bill-changes has no search by offset" ]
 }

@@ -91,6 +91,7 @@ public record Declarations(Map<String, Resource> resources, Map<String, Channels
       Map<String, ConsecutiveNumber> numbers,
       Groups.Specification groups,
       History.Specification history,
+      ItemFiles.Specification files,
       Own own,
       Map<String, Admitted> seen,
       String state,
@@ -115,6 +116,11 @@ public record Declarations(Map<String, Resource> resources, Map<String, Channels
       ruleBindings = ruleBindings == null ? Map.of() : ruleBindings;
     }
 
+    /** The properties that no column holds. */
+    Set<String> unstored() {
+      return Resource.unstored(totals.keySet(), files == null ? null : files.files());
+    }
+
     /** What it says by the words that only make sense for items that somebody writes. */
     Map<String, Map<String, ?>> rowWords() {
       Map<String, Map<String, ?>> words = new LinkedHashMap<>();
@@ -129,7 +135,7 @@ public record Declarations(Map<String, Resource> resources, Map<String, Channels
     }
   }
 
-  private static final Special NOTHING = new Special(null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null);
+  private static final Special NOTHING = new Special(null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null);
   private static final List<String> CHANGES = List.of("create", "update", "delete");
   private static final ObjectMapper YAML =
       YAMLMapper.builder().enable(DeserializationFeature.ACCEPT_SINGLE_VALUE_AS_ARRAY)
@@ -195,7 +201,7 @@ public record Declarations(Map<String, Resource> resources, Map<String, Channels
     paths.addAll(file.resources().keySet());
     Map<String, Contract.Entry> kept = new TreeMap<>(contract);
     kept.keySet().removeIf(path -> !declarations.isKept(file, path));
-    kept.replaceAll((path, entry) -> file.resources().get(path) == null ? entry : entry.without(file.resources().get(path).totals().keySet()));
+    kept.replaceAll((path, entry) -> file.resources().get(path) == null ? entry : entry.without(file.resources().get(path).unstored()));
     for (String path : paths) {
       Special special = file.resources().get(path) == null ? NOTHING : file.resources().get(path);
       Contract.Entry entry = file.openapi() == null ? declarations.fromMessages(path, special) : contract.get(path);
@@ -210,6 +216,7 @@ public record Declarations(Map<String, Resource> resources, Map<String, Channels
     declarations.checkStoredRuleTables();
     declarations.relate();
     declarations.checkHistories();
+    declarations.checkFiles();
     return declarations;
   }
 
@@ -236,7 +243,8 @@ public record Declarations(Map<String, Resource> resources, Map<String, Channels
     Set<String> totalled = resources.values().stream().flatMap(resource -> totals(resource).stream()).collect(Collectors.toSet());
     Map<String, List<Resource>> histories = resources.values().stream().filter(resource -> resource.history() != null)
         .collect(Collectors.groupingBy(resource -> resource.history().of()));
-    if (references.isEmpty() && asked.isEmpty() && totalled.isEmpty() && histories.isEmpty()) return;
+    Map<String, ItemReference> links = fileLinks();
+    if (references.isEmpty() && asked.isEmpty() && totalled.isEmpty() && histories.isEmpty() && links.isEmpty()) return;
     Map<String, ItemTable> tables = new TreeMap<>();
     Stream.concat(asked.stream(), totalled.stream()).forEach(path -> tables.put(path, table(resources.get(path).stored())));
     resources.replaceAll((path, resource) -> {
@@ -244,10 +252,34 @@ public record Declarations(Map<String, Resource> resources, Map<String, Channels
       askable.keySet().removeIf(one -> !asks(resource).contains(one) && !(one.equals(path) && asked.contains(one)));
       Map<String, ItemTable> asksForTotals = new TreeMap<>(tables);
       asksForTotals.keySet().retainAll(totals(resource));
-      return resource.relatedBy(
-          references.stream().filter(one -> one.from().equals(path) || one.to().equals(path)).toList(), askable, asksForTotals,
-          histories.getOrDefault(path, List.of()));
+      return resource.relatedBy(related(path, references, links), askable, asksForTotals, histories.getOrDefault(path, List.of()), List.of());
     });
+    // The files of an item go with it as their own store removes them, so that store has to know what concerns them.
+    resources.replaceAll((path, resource) -> resource.relatedBy(resource.related(), resource.askable(), resource.totalled(), resource.histories(),
+        links.values().stream().filter(link -> link.to().equals(path)).map(link -> resources.get(link.from())).toList()));
+  }
+
+  /** The references of a resource and those to it. A link of a file concerns the file alone, since it lets the item go. */
+  private static List<ItemReference> related(String path, List<ItemReference> references, Map<String, ItemReference> links) {
+    return Stream.concat(references.stream().filter(one -> one.from().equals(path) || one.to().equals(path)), Stream.ofNullable(links.get(path))).toList();
+  }
+
+  /** The link of each file to its item, by the path of the files. */
+  private Map<String, ItemReference> fileLinks() {
+    Map<String, ItemReference> links = new TreeMap<>();
+    resources.values().stream().filter(resource -> resource.files() != null && resources.containsKey(resource.files().of())).forEach(resource -> {
+      String property = resource.files().property(ItemFiles.Word.ITEM);
+      String to = resource.files().of();
+      links.put(resource.path(), new ItemReference(resource.path(), property, to, held(resource, property), held(resources.get(to), "id")));
+    });
+    return links;
+  }
+
+  /** Files lie at items that somebody writes, and must not show people what the items themselves keep from them. */
+  private void checkFiles() {
+    resources.values().stream().filter(resource -> resource.files() != null && resources.containsKey(resource.files().of()))
+        .forEach(resource -> resource.files().sourceProblems(resource, resources.get(resource.files().of()))
+            .forEach(problem -> problems.add(resource.path() + ": files: " + problem)));
   }
 
   /** A history must not tell people what the items themselves keep from them. */
@@ -337,7 +369,7 @@ public record Declarations(Map<String, Resource> resources, Map<String, Channels
     Resource.Delegates delegates = delegates(defaults, special);
     boolean sql = delegates.driven().equals(Registry.SQL);
 
-    Contract.Entry kept = entry.without(special.totals().keySet());
+    Contract.Entry kept = entry.without(special.unstored());
     for (String property : special.columns().keySet()) {
       if (!entry.properties().containsKey(property)) {
         problems.add(path + ": columns: the contract has no property '" + property + "'");
@@ -385,7 +417,7 @@ public record Declarations(Map<String, Resource> resources, Map<String, Channels
     RuleQuestion.Others others = new RuleQuestion.Others(path, special.references(), entries);
     Map<String, RuleBinding> ruleBindings = Map.of();
     try {
-      ruleBindings = rules.bind(reached.without(special.totals().keySet()), delegates, special.hooks(), special.ruleBindings(), special.state(), actions,
+      ruleBindings = rules.bind(reached.without(special.unstored()), delegates, special.hooks(), special.ruleBindings(), special.state(), actions,
           others);
     } catch (IllegalArgumentException error) {
       problems.add(path + ": " + error.getMessage());
@@ -444,10 +476,14 @@ public record Declarations(Map<String, Resource> resources, Map<String, Channels
     History history = special.history() == null ? null : special.history().history();
     List<String> untold = history == null ? List.of() : history.problems(path, entry, delegates.driven(), special, entries);
     untold.forEach(problem -> problems.add(path + ": history: " + problem));
+    ItemFiles files = special.files() == null ? null : special.files().files();
+    List<String> unfiled = files == null ? List.of() : files.problems(path, entry, delegates.driven(), special, entries);
+    unfiled.forEach(problem -> problems.add(path + ": files: " + problem));
     return new Resource(
         path, entry.name(), http, entry.operations(), entry.schema(), entry.properties(), entry.parameters(),
         entry.countsTotal(), entry.versioning(), entry.access(), entry.words(), entry.documentTypes(), delegates, table, columns,
-        special.references(), List.of(), Map.of(), totals, Map.of(), numbers, groups, untold.isEmpty() ? history : null, List.of(), own, unfit.isEmpty() ? special.seen() : Map.of(), special.state(), actions, special.receive(),
+        special.references(), List.of(), Map.of(), totals, Map.of(), numbers, groups, untold.isEmpty() ? history : null, List.of(),
+        unfiled.isEmpty() ? files : null, List.of(), own, unfit.isEmpty() ? special.seen() : Map.of(), special.state(), actions, special.receive(),
         send(path, entry, special), special.hooks(), ruleBindings, Map.of(), null);
   }
 

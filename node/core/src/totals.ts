@@ -1,20 +1,22 @@
 import type { Entry } from "./contract-entry.ts";
+import { unstoredOf } from "./item-files.ts";
 import { elementTextsOf, isTrueAt, type Json, memberOf, membersOf } from "./json.ts";
 import { type Action, DefaultPart, type Resource, type Total } from "./resource.ts";
 import type { ResourceReading } from "./resource-checks.ts";
 import type { Rules } from "./rules-port.ts";
 import { SchemaType, typeOf } from "./schema-type.ts";
+import type { Special } from "./special.ts";
 import { withMember } from "./written.ts";
 
 type Named = Pick<Entry, "schema" | "properties">;
 
-/** What is stored of an item: its schema and properties without the totals, which each read asks anew. */
-const withoutTotals = <Kept extends Named>(kept: Kept, totals: ReadonlyMap<string, unknown>): Kept => {
-  if (totals.size === 0) {
+/** What the table of a resource holds of an item: its schema and properties without these. */
+const without = <Kept extends Named>(kept: Kept, unstored: ReadonlySet<string>): Kept => {
+  if (unstored.size === 0) {
     return kept;
   }
   const { schema } = kept;
-  const properties = membersOf(memberOf(schema, "properties")).filter(([name]) => !totals.has(name));
+  const properties = membersOf(memberOf(schema, "properties")).filter(([name]) => !unstored.has(name));
   const required = memberOf(schema, "required");
   const stored = withMember(schema, "properties", Object.fromEntries(properties));
   return {
@@ -25,17 +27,16 @@ const withoutTotals = <Kept extends Named>(kept: Kept, totals: ReadonlyMap<strin
         : withMember(
             stored,
             "required",
-            elementTextsOf(required).filter((name) => !totals.has(name)),
+            elementTextsOf(required).filter((name) => !unstored.has(name)),
           ),
-    properties: new Map([...kept.properties].filter(([name]) => !totals.has(name))),
+    properties: new Map([...kept.properties].filter(([name]) => !unstored.has(name))),
   };
 };
 
-export const storedEntryOf = (entry: Entry, totals: ReadonlyMap<string, unknown>): Entry =>
-  withoutTotals(entry, totals);
+export const storedEntryOf = (entry: Entry, special: Special): Entry => without(entry, unstoredOf(special));
 
-/** The resource as its store keeps it: without the totals. */
-export const storedResourceOf = (resource: Resource): Resource => withoutTotals(resource, resource.totals);
+/** The resource as its store keeps it: without the totals, and without the content of a file. */
+export const storedResourceOf = (resource: Resource): Resource => without(resource, unstoredOf(resource));
 
 /**
  * The totals of a resource, with every problem of how they fit the contract.

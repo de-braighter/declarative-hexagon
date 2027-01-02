@@ -1,0 +1,311 @@
+{
+  "model" : {
+    "title" : "Files",
+    "ui" : null,
+    "documents" : null,
+    "parts" : { },
+    "hide" : [ ],
+    "required" : { },
+    "channels" : { },
+    "resources" : {
+      "/bill-files" : {
+        "name" : "File",
+        "http" : true,
+        "operations" : [ "Create", "Delete", "List", "Read" ],
+        "schema" : {
+          "type" : "object",
+          "required" : [ "id", "bill", "content", "type" ],
+          "properties" : {
+            "id" : {
+              "type" : "string",
+              "readOnly" : true
+            },
+            "bill" : {
+              "type" : "string"
+            },
+            "content" : {
+              "type" : "string",
+              "format" : "byte",
+              "writeOnly" : true
+            },
+            "type" : {
+              "type" : "string",
+              "enum" : [ "image/png", "application/pdf" ]
+            },
+            "name" : {
+              "type" : "string"
+            },
+            "size" : {
+              "type" : "integer",
+              "readOnly" : true
+            },
+            "at" : {
+              "type" : "string",
+              "format" : "date-time",
+              "readOnly" : true
+            },
+            "workerId" : {
+              "type" : "string",
+              "readOnly" : true
+            }
+          },
+          "components" : {
+            "securitySchemes" : {
+              "signIn" : {
+                "type" : "http",
+                "scheme" : "bearer"
+              }
+            },
+            "schemas" : {
+              "Bill" : {
+                "type" : "object",
+                "required" : [ "id" ],
+                "properties" : {
+                  "id" : {
+                    "type" : "string",
+                    "readOnly" : true
+                  },
+                  "writer" : {
+                    "type" : "string",
+                    "readOnly" : true
+                  }
+                }
+              },
+              "Change" : {
+                "type" : "object",
+                "required" : [ "id", "bill" ],
+                "properties" : {
+                  "id" : {
+                    "type" : "string",
+                    "readOnly" : true
+                  },
+                  "bill" : {
+                    "type" : "string",
+                    "readOnly" : true
+                  }
+                }
+              },
+              "File" : {
+                "type" : "object",
+                "required" : [ "id", "bill", "content", "type" ],
+                "properties" : {
+                  "id" : {
+                    "type" : "string",
+                    "readOnly" : true
+                  },
+                  "bill" : {
+                    "type" : "string"
+                  },
+                  "content" : {
+                    "type" : "string",
+                    "format" : "byte",
+                    "writeOnly" : true
+                  },
+                  "type" : {
+                    "type" : "string",
+                    "enum" : [ "image/png", "application/pdf" ]
+                  },
+                  "name" : {
+                    "type" : "string"
+                  },
+                  "size" : {
+                    "type" : "integer",
+                    "readOnly" : true
+                  },
+                  "at" : {
+                    "type" : "string",
+                    "format" : "date-time",
+                    "readOnly" : true
+                  },
+                  "workerId" : {
+                    "type" : "string",
+                    "readOnly" : true
+                  }
+                }
+              }
+            }
+          }
+        },
+        "properties" : [ "at", "bill", "content", "id", "name", "size", "type", "workerId" ],
+        "parameters" : { },
+        "countsTotal" : false,
+        "versioning" : {
+          "answered" : false,
+          "expected" : false
+        },
+        "access" : {
+          "Create" : {
+            "open" : false,
+            "alternatives" : [ [ ] ]
+          },
+          "Delete" : {
+            "open" : false,
+            "alternatives" : [ [ ] ]
+          },
+          "List" : {
+            "open" : false,
+            "alternatives" : [ [ ] ]
+          },
+          "Read" : {
+            "open" : false,
+            "alternatives" : [ [ ] ]
+          }
+        },
+        "delegates" : {
+          "driving" : "rest",
+          "usecase" : "crud",
+          "driven" : "sql"
+        },
+        "table" : "bill_files",
+        "columns" : {
+          "at" : "at",
+          "bill" : "bill",
+          "id" : "id",
+          "name" : "name",
+          "size" : "size",
+          "type" : "type",
+          "workerId" : "worker_id"
+        },
+        "state" : null,
+        "actions" : { },
+        "receive" : { },
+        "send" : { },
+        "hooks" : { },
+        "ruleBindings" : { }
+      },
+      "/bills" : {
+        "name" : "Bill",
+        "http" : true,
+        "operations" : [ "Create", "List", "Read" ],
+        "schema" : {
+          "type" : "object",
+          "required" : [ "id" ],
+          "properties" : {
+            "id" : {
+              "type" : "string",
+              "readOnly" : true
+            },
+            "writer" : {
+              "type" : "string",
+              "readOnly" : true
+            }
+          },
+          "components" : {
+            "securitySchemes" : {
+              "signIn" : {
+                "type" : "http",
+                "scheme" : "bearer"
+              }
+            },
+            "schemas" : {
+              "Bill" : {
+                "type" : "object",
+                "required" : [ "id" ],
+                "properties" : {
+                  "id" : {
+                    "type" : "string",
+                    "readOnly" : true
+                  },
+                  "writer" : {
+                    "type" : "string",
+                    "readOnly" : true
+                  }
+                }
+              },
+              "Change" : {
+                "type" : "object",
+                "required" : [ "id", "bill" ],
+                "properties" : {
+                  "id" : {
+                    "type" : "string",
+                    "readOnly" : true
+                  },
+                  "bill" : {
+                    "type" : "string",
+                    "readOnly" : true
+                  }
+                }
+              },
+              "File" : {
+                "type" : "object",
+                "required" : [ "id", "bill", "content", "type" ],
+                "properties" : {
+                  "id" : {
+                    "type" : "string",
+                    "readOnly" : true
+                  },
+                  "bill" : {
+                    "type" : "string"
+                  },
+                  "content" : {
+                    "type" : "string",
+                    "format" : "byte",
+                    "writeOnly" : true
+                  },
+                  "type" : {
+                    "type" : "string",
+                    "enum" : [ "image/png", "application/pdf" ]
+                  },
+                  "name" : {
+                    "type" : "string"
+                  },
+                  "size" : {
+                    "type" : "integer",
+                    "readOnly" : true
+                  },
+                  "at" : {
+                    "type" : "string",
+                    "format" : "date-time",
+                    "readOnly" : true
+                  },
+                  "workerId" : {
+                    "type" : "string",
+                    "readOnly" : true
+                  }
+                }
+              }
+            }
+          }
+        },
+        "properties" : [ "id", "writer" ],
+        "parameters" : { },
+        "countsTotal" : false,
+        "versioning" : {
+          "answered" : false,
+          "expected" : false
+        },
+        "access" : {
+          "Create" : {
+            "open" : false,
+            "alternatives" : [ [ ] ]
+          },
+          "List" : {
+            "open" : false,
+            "alternatives" : [ [ ] ]
+          },
+          "Read" : {
+            "open" : false,
+            "alternatives" : [ [ ] ]
+          }
+        },
+        "delegates" : {
+          "driving" : "rest",
+          "usecase" : "crud",
+          "driven" : "sql"
+        },
+        "table" : "bills",
+        "columns" : {
+          "id" : "id",
+          "writer" : "writer"
+        },
+        "state" : null,
+        "actions" : { },
+        "receive" : { },
+        "send" : { },
+        "hooks" : { },
+        "ruleBindings" : { }
+      }
+    }
+  },
+  "problems" : [ "/bill-changes: in the contract, but not woven", "/bill-files: files: /offers is no resource of this file with the driven adapter 'sql'", "/pages: in the contract, but not woven" ]
+}

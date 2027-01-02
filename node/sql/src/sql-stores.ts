@@ -1,12 +1,13 @@
+import { type Resource, relatedPathsOf, storedResourceOf } from "@de-braighter/hexagon-core";
 import {
-  historiesOf,
-  itemReferencesOf,
-  type Resource,
-  relatedPathsOf,
-  storedResourceOf,
-} from "@de-braighter/hexagon-core";
-import { type Neighbours, relatedStoreOf, type Store, totalledStoreOf } from "@de-braighter/hexagon-flow";
+  fileStoreOf,
+  type Neighbours,
+  relatedStoreOf,
+  type Store,
+  totalledStoreOf,
+} from "@de-braighter/hexagon-flow";
 import type { Connections, Query } from "./connections.ts";
+import { sqlContentsOf } from "./file-table.ts";
 import { groupedTableOf } from "./grouped-table.ts";
 import { sqlNumbersOf } from "./number-table.ts";
 import { answerFrom } from "./sql-answers.ts";
@@ -22,25 +23,20 @@ export const sqlStoresOf = (
   resources: ReadonlyMap<string, Resource>,
   connections: Connections,
 ): ((resource: Resource) => Store) => {
-  const references = itemReferencesOf(resources);
   const relatedPaths = relatedPathsOf(resources);
   const tableAt = tablesAt(resources, connections.query);
-  const neighbours = neighboursOf(tableAt, connections);
+  const storesByPath = new Map<string, Store>();
+  const neighbours = neighboursOf(tableAt, connections, storesByPath);
+  const contents = sqlContentsOf(connections.query);
   return (resource) => {
     const { groups } = resource;
     if (groups !== undefined) {
       return storeOn(groupedTableOf(resource, groups, tableAt(groups.of), connections.query));
     }
-    const store = sqlStoreOf(storedResourceOf(resource), connections.query);
+    const store = fileStoreOf(resource, sqlStoreOf(storedResourceOf(resource), connections.query), contents);
     const isRelated = relatedPaths.has(resource.path);
-    const related = relatedStoreOf(
-      resource,
-      store,
-      references,
-      historiesOf(resources, resource.path),
-      neighbours,
-      isRelated,
-    );
+    const related = relatedStoreOf(resource, store, resources, neighbours, isRelated);
+    storesByPath.set(resource.path, related);
     return totalledStoreOf(resource, related, neighbours.ask);
   };
 };
@@ -58,7 +54,11 @@ const tablesAt =
     return tableOf(resource, query);
   };
 
-const neighboursOf = (tableAt: TableAt, { query, transactions }: Connections): Neighbours => {
+const neighboursOf = (
+  tableAt: TableAt,
+  { query, transactions }: Connections,
+  storesByPath: ReadonlyMap<string, Store>,
+): Neighbours => {
   const alone: Neighbours["alone"] = (work) =>
     transactions.transact(async () => {
       await query(`select pg_advisory_xact_lock(${RELATED})`);
@@ -77,6 +77,13 @@ const neighboursOf = (tableAt: TableAt, { query, transactions }: Connections): N
       const others = from === to ? ` and ${table.idColumn} <> $1` : "";
       const sql = `select 1 from ${table.name} where ${columnOf(table, property).name} = $1${others} limit 1`;
       return (await table.query(sql, [id])).length > 0;
+    },
+    removeNaming: async ({ from, property }, id, person) => {
+      const table = tableAt(from);
+      const sql = `select ${table.idColumn} as id from ${table.name} where ${columnOf(table, property).name} = $1`;
+      for (const named of await table.query(sql, [id])) {
+        await storesByPath.get(from)?.delete(String(named.id), undefined, person);
+      }
     },
     numbers: sqlNumbersOf(query, tableAt),
     add: async (path, entry) => {

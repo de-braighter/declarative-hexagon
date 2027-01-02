@@ -112,6 +112,11 @@ final class View {
 
     page.put("versioned", resource.versioning().expected());
     if (own.path("menu").isBoolean() && !own.path("menu").asBoolean()) page.put("menu", false);
+    if (resource.files() != null) {
+      ObjectNode files = page.putObject("files");
+      resource.files().properties().forEach((word, property) -> files.put(word.word, property));
+      files.put("maxBytes", resource.files().maxBytes());
+    }
 
     Map<String, ObjectNode> properties = resource.properties();
     page.set("fields", fields(where, properties, resource.schema(), own.path("fields"), properties));

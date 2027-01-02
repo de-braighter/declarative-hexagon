@@ -378,6 +378,50 @@
             }
           }
         },
+        "files": {
+          "description": "sql only: the items of this resource are files, such as photos and receipts, each at an item of another resource. Their contents lie in the database of the application, and they go with their item.",
+          "type": "object",
+          "required": ["of", "item", "content", "type"],
+          "additionalProperties": false,
+          "properties": {
+            "of": {
+              "description": "The resource of this file at whose items the files lie.",
+              "type": "string",
+              "pattern": "^/"
+            },
+            "item": {
+              "description": "The property with the id of the item that the file lies at.",
+              "type": "string"
+            },
+            "content": {
+              "description": "The property with the content of a new file in base64. It is write-only: reading one item answers the content to a caller who accepts the type of the file.",
+              "type": "string"
+            },
+            "type": {
+              "description": "The property with the media type of the file, such as image/jpeg. Its enum names the types that the application takes.",
+              "type": "string"
+            },
+            "name": {
+              "description": "The property with the name of the file, under which a browser saves it.",
+              "type": "string"
+            },
+            "size": {
+              "description": "The property that gets the size of the content in bytes, an integer.",
+              "type": "string"
+            },
+            "at": {
+              "description": "The property that gets the time in UTC at which the file came, a text of the format date-time.",
+              "type": "string"
+            },
+            "maxBytes": {
+              "description": "How many bytes one file may hold.",
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 104857600,
+              "default": 10485760
+            }
+          }
+        },
         "history": {
           "description": "sql only: the items of this resource tell of the changes of another one, such as who has approved a bill and when. The application writes an entry with each change, and nobody else writes one.",
           "type": "object",

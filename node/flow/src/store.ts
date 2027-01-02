@@ -42,6 +42,9 @@ export interface DueQuestion {
   readonly limit: number;
 }
 
+/** The bytes of the file with this id, or undefined where it is gone. */
+export type ContentOf = (id: string) => Promise<Uint8Array | undefined>;
+
 /** The ids of the items that are due, in their order. */
 export type FindDue = (question: DueQuestion) => Promise<readonly string[]>;
 
@@ -71,6 +74,8 @@ export interface Store {
    * items itself has it.
    */
   transact?<Answer>(work: () => Promise<Answer>): Promise<Answer>;
+  /** The content of a file. Only the store of a resource of files has it. */
+  contentOf?: ContentOf;
   /** Finds what is due. Only a store that keeps the items itself has it. */
   findDue?: FindDue;
 }

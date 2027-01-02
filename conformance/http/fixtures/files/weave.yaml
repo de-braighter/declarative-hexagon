@@ -1,0 +1,17 @@
+# Photos at a bill belong to whoever adds them. Everybody reads the scan of a receipt, but only a lead learns its name.
+openapi: openapi.yaml
+resources:
+  /bills:
+    totals:
+      files: { count: /bill-files, where: { bill: stored.id } }
+      bytes: { sum: size, of: /bill-files, where: { bill: stored.id } }
+  /bill-files:
+    own: { by: workerId, name: worker, all: LEAD }
+    files: { of: /bills, item: bill, content: content, type: type, name: name, size: size, at: at, maxBytes: 8 }
+  /receipts:
+    table: scans
+    columns: { bill: of_bill }
+    seen: { title: LEAD }
+    files: { of: /bills, item: bill, content: scan, type: form, name: title }
+  /file-changes:
+    history: { of: /receipts, item: file, what: what, by: person }

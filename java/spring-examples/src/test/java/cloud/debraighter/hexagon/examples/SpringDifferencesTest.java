@@ -152,6 +152,11 @@ class SpringDifferencesTest {
   }
 
   @Test
+  void theReadableCodeKnowsNoFilesOfItems() throws Exception {
+    refuses("../../sql/fixtures/files", "/bill-files: the readable code knows no files at other items");
+  }
+
+  @Test
   void theReadableCodeKnowsNoActionsThatAreDueByThemselves() throws Exception {
     refuses("due/after", "/bills: the readable code knows no actions that are due by themselves");
   }

@@ -4,7 +4,10 @@ import { type Lend, type Transactions, transactionsOn } from "./transactions.ts"
 import type { Row, SqlValue } from "./values.ts";
 
 /** A statement and its values, answered by its rows. */
-export type Query = (sql: string, values?: readonly (SqlValue | number)[]) => Promise<readonly Row[]>;
+export type Query = (
+  sql: string,
+  values?: readonly (SqlValue | number | Uint8Array)[],
+) => Promise<readonly Row[]>;
 
 /**
  * The connections of one application: a statement takes one, and gives it back when it is answered. Inside a

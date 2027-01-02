@@ -90,6 +90,7 @@ record Sql(Connection connection, Dialect dialect) {
   }
 
   void drop(String table, String column) throws SQLException {
+    if (column == null) FileContents.forgetAll(this, table, key(table));
     execute(column == null ? "drop table " + name(table) : "alter table " + name(table) + " drop column " + name(column));
   }
 

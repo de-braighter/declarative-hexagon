@@ -1,5 +1,6 @@
 // The start page, the lists below an item and the pages of text that ui.yaml names. The view in app.json says what they show.
 import { Refused, complaint, element, has, listed } from "./fields.js";
+import { filesOf } from "./files.js";
 import { listTableOf } from "./lists.js";
 import { wordOf } from "./words.js";
 
@@ -17,6 +18,7 @@ const shownOf = async ({ app, entry, shownPages, addressOf }) => {
   const all = element("a", { href: `${addressOf(page)}?${new URLSearchParams(entry.where)}` }, wordOf("Show all"));
   const heading = element("h2", {}, label);
   try {
+    if (page.files && entry.by !== undefined) return await filesOf({ page, entry, all, label });
     const part = await listed(page, entry.where);
     if (entry.count !== undefined) {
       const number = element("p", { class: "total" }, String(part.total));
@@ -33,7 +35,7 @@ const shownOf = async ({ app, entry, shownPages, addressOf }) => {
   }
 };
 
-/** The lists that an item shows below itself, such as its history, as far as this person may see them. */
+/** The lists that an item shows below itself, such as its history or its files, as far as this person may see them. */
 export const listsBelow = async ({ app, page, id, shownPages, addressOf }) => {
   const entries = (page.lists ?? []).map((entry) => ({ ...entry, where: { ...entry.where, [entry.by]: id } }));
   const shown = await Promise.all(entries.map((entry) => shownOf({ app, entry, shownPages, addressOf })));

@@ -20,6 +20,7 @@ import { fileAnswerOf, type ServedFile } from "./pages.ts";
 import { answerOfProblem, problemAnswerOf } from "./problem-answer.ts";
 import { queryOf } from "./query-string.ts";
 import { type Answer, ContentType, Header, type Request } from "./request.ts";
+import { requestBytesOf } from "./request-bytes.ts";
 import type { SignIn } from "./sign-in.ts";
 
 /** Speaks HTTP for the woven resources, whatever server receives the requests. */
@@ -121,7 +122,7 @@ const dispatch = async (
   const person = await signIn?.personOf(request);
   const outcome = await gate.call(
     offer,
-    inputOfRequest(offer.operation, request, id, maxRequestBytes),
+    inputOfRequest(offer.operation, request, id, requestBytesOf(offer, maxRequestBytes)),
     person,
   );
   const document = await documentAnswerOf(offer, outcome, request);
@@ -139,11 +140,16 @@ const documentAnswerOf = async (
   outcome: Outcome,
   request: Request,
 ): Promise<Answer | undefined> => {
-  const form = acceptedFormOf(request.headers.get(Header.accept), offer.documents);
-  if (form === undefined || !isObject(outcome.answer)) {
+  const { answer } = outcome;
+  if (!isObject(answer)) {
     return undefined;
   }
-  const written = await form.writtenOf(outcome.answer);
+  const forms = offer.documents.filter(({ isOf }) => isOf === undefined || isOf(answer));
+  const form = acceptedFormOf(request.headers.get(Header.accept), forms);
+  if (form === undefined) {
+    return undefined;
+  }
+  const written = await form.writtenOf(answer);
   // The ETag names the item as JSON, so another form of it goes without one.
   const { [Header.eTag]: _tag, ...headers } = headersOf(offer, outcome);
   return {

@@ -9,6 +9,8 @@ import { isUnchanged } from "./unchanged.ts";
 export interface Row {
   readonly item: JsonObject;
   readonly revision: string;
+  /** The content of a file, which no list and no item shows. */
+  readonly content?: Uint8Array;
 }
 
 /** The rows of one resource by id, with the writes of SQL: each writes only if its conditions hold. */
