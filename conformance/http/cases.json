@@ -10482,6 +10482,507 @@
           }
         }
       ]
+    },
+    {
+      "name": "seen-written",
+      "weave": "conformance/http/fixtures/seen/weave.yaml",
+      "persons": "conformance/http/fixtures/seen/persons.yaml",
+      "requests": [
+        {
+          "method": "POST",
+          "path": "/jobs",
+          "headers": {
+            "Content-Type": "application/json",
+            "Authorization": "Bearer {key}.Leo"
+          },
+          "body": "{\"title\":\"roof\",\"hours\":5,\"price\":100,\"note\":\"late payer\",\"phone\":\"044\"}"
+        },
+        {
+          "method": "POST",
+          "path": "/jobs",
+          "headers": {
+            "Content-Type": "application/json",
+            "Authorization": "Bearer {key}.Mia"
+          },
+          "body": "{\"title\":\"wall\",\"hours\":2}"
+        },
+        {
+          "method": "POST",
+          "path": "/jobs",
+          "headers": {
+            "Content-Type": "application/json",
+            "Authorization": "Bearer {key}.Mia"
+          },
+          "body": "{\"title\":\"wall\",\"hours\":2,\"price\":1}"
+        },
+        {
+          "method": "POST",
+          "path": "/jobs",
+          "headers": {
+            "Content-Type": "application/json",
+            "Authorization": "Bearer {key}.Mia"
+          },
+          "body": "{\"title\":\"wall\",\"hours\":2,\"note\":null}"
+        },
+        {
+          "method": "POST",
+          "path": "/jobs",
+          "headers": {
+            "Content-Type": "application/json",
+            "Authorization": "Bearer {key}.Ona"
+          },
+          "body": "{\"title\":\"door\",\"hours\":1,\"note\":\"ask\",\"phone\":\"055\"}"
+        },
+        {
+          "method": "POST",
+          "path": "/jobs",
+          "headers": {
+            "Content-Type": "application/json",
+            "Authorization": "Bearer {key}.Ona"
+          },
+          "body": "{\"title\":\"door\",\"hours\":1,\"price\":3,\"note\":\"ask\"}"
+        },
+        {
+          "method": "GET",
+          "path": "/jobs/{1}",
+          "headers": {
+            "Authorization": "Bearer {key}.Mia"
+          }
+        },
+        {
+          "method": "GET",
+          "path": "/jobs/{1}",
+          "headers": {
+            "Authorization": "Bearer {key}.Ona"
+          }
+        },
+        {
+          "method": "GET",
+          "path": "/jobs/{1}",
+          "headers": {
+            "Authorization": "Bearer {key}.Leo"
+          }
+        },
+        {
+          "method": "GET",
+          "path": "/jobs/{1}",
+          "headers": {}
+        },
+        {
+          "method": "GET",
+          "path": "/jobs/{2}",
+          "headers": {
+            "Authorization": "Bearer {key}.Leo"
+          }
+        },
+        {
+          "method": "PUT",
+          "path": "/jobs/{1}",
+          "headers": {
+            "Content-Type": "application/json",
+            "Authorization": "Bearer {key}.Mia",
+            "If-Match": "*"
+          },
+          "body": "{\"title\":\"roof\",\"hours\":6}"
+        },
+        {
+          "method": "GET",
+          "path": "/jobs/{1}",
+          "headers": {
+            "Authorization": "Bearer {key}.Leo"
+          }
+        },
+        {
+          "method": "PUT",
+          "path": "/jobs/{1}",
+          "headers": {
+            "Content-Type": "application/json",
+            "Authorization": "Bearer {key}.Mia",
+            "If-Match": "*"
+          },
+          "body": "{\"title\":\"roof\",\"hours\":6,\"price\":1}"
+        },
+        {
+          "method": "PUT",
+          "path": "/jobs/{1}",
+          "headers": {
+            "Content-Type": "application/json",
+            "Authorization": "Bearer {key}.Mia",
+            "If-Match": "*"
+          },
+          "body": "{\"title\":\"roof\",\"hours\":6,\"price\":null}"
+        },
+        {
+          "method": "PUT",
+          "path": "/jobs/{1}",
+          "headers": {
+            "Content-Type": "application/json",
+            "Authorization": "Bearer {key}.Ona",
+            "If-Match": "*"
+          },
+          "body": "{\"title\":\"roof\",\"hours\":7,\"phone\":\"066\"}"
+        },
+        {
+          "method": "PUT",
+          "path": "/jobs/{1}",
+          "headers": {
+            "Content-Type": "application/json",
+            "Authorization": "Bearer {key}.Mia",
+            "If-Match": "\"old\""
+          },
+          "body": "{\"title\":\"roof\",\"hours\":7}"
+        },
+        {
+          "method": "PUT",
+          "path": "/jobs/nobody",
+          "headers": {
+            "Content-Type": "application/json",
+            "Authorization": "Bearer {key}.Mia",
+            "If-Match": "*"
+          },
+          "body": "{\"title\":\"roof\",\"hours\":7}"
+        },
+        {
+          "method": "GET",
+          "path": "/jobs/{1}",
+          "headers": {
+            "Authorization": "Bearer {key}.Leo"
+          }
+        },
+        {
+          "method": "PUT",
+          "path": "/jobs/{1}",
+          "headers": {
+            "Content-Type": "application/json",
+            "Authorization": "Bearer {key}.Leo",
+            "If-Match": "*"
+          },
+          "body": "{\"title\":\"roof\",\"hours\":8}"
+        },
+        {
+          "method": "GET",
+          "path": "/jobs/{1}",
+          "headers": {
+            "Authorization": "Bearer {key}.Leo"
+          }
+        }
+      ]
+    },
+    {
+      "name": "seen-asked",
+      "weave": "conformance/http/fixtures/seen/weave.yaml",
+      "persons": "conformance/http/fixtures/seen/persons.yaml",
+      "requests": [
+        {
+          "method": "POST",
+          "path": "/jobs",
+          "headers": {
+            "Content-Type": "application/json",
+            "Authorization": "Bearer {key}.Leo"
+          },
+          "body": "{\"title\":\"roof\",\"hours\":5,\"price\":100,\"note\":\"late payer\"}"
+        },
+        {
+          "method": "POST",
+          "path": "/jobs",
+          "headers": {
+            "Content-Type": "application/json",
+            "Authorization": "Bearer {key}.Leo"
+          },
+          "body": "{\"title\":\"late wall\",\"hours\":6,\"price\":20}"
+        },
+        {
+          "method": "GET",
+          "path": "/jobs?sort=hours",
+          "headers": {
+            "Authorization": "Bearer {key}.Mia"
+          }
+        },
+        {
+          "method": "GET",
+          "path": "/jobs?sort=hours",
+          "headers": {
+            "Authorization": "Bearer {key}.Ona"
+          }
+        },
+        {
+          "method": "GET",
+          "path": "/jobs?sort=price",
+          "headers": {
+            "Authorization": "Bearer {key}.Leo"
+          }
+        },
+        {
+          "method": "GET",
+          "path": "/jobs?q=late&sort=hours",
+          "headers": {
+            "Authorization": "Bearer {key}.Mia"
+          }
+        },
+        {
+          "method": "GET",
+          "path": "/jobs?q=late&sort=hours",
+          "headers": {
+            "Authorization": "Bearer {key}.Ona"
+          }
+        },
+        {
+          "method": "GET",
+          "path": "/jobs?q=payer",
+          "headers": {
+            "Authorization": "Bearer {key}.Mia"
+          }
+        },
+        {
+          "method": "GET",
+          "path": "/jobs?q=payer",
+          "headers": {
+            "Authorization": "Bearer {key}.Leo"
+          }
+        },
+        {
+          "method": "GET",
+          "path": "/jobs?sort=price",
+          "headers": {
+            "Authorization": "Bearer {key}.Mia"
+          }
+        },
+        {
+          "method": "GET",
+          "path": "/jobs?sort=-price",
+          "headers": {
+            "Authorization": "Bearer {key}.Ona"
+          }
+        },
+        {
+          "method": "GET",
+          "path": "/jobs?price=100",
+          "headers": {
+            "Authorization": "Bearer {key}.Mia"
+          }
+        },
+        {
+          "method": "GET",
+          "path": "/jobs?price=100",
+          "headers": {
+            "Authorization": "Bearer {key}.Leo"
+          }
+        },
+        {
+          "method": "GET",
+          "path": "/jobs?price=many",
+          "headers": {
+            "Authorization": "Bearer {key}.Mia"
+          }
+        },
+        {
+          "method": "GET",
+          "path": "/jobs?hours=6",
+          "headers": {
+            "Authorization": "Bearer {key}.Mia"
+          }
+        },
+        {
+          "method": "GET",
+          "path": "/jobs?price=100",
+          "headers": {}
+        },
+        {
+          "method": "GET",
+          "path": "/jobs?sort=hours&limit=1",
+          "headers": {
+            "Authorization": "Bearer {key}.Mia"
+          }
+        },
+        {
+          "method": "GET",
+          "path": "/sums",
+          "headers": {
+            "Authorization": "Bearer {key}.Mia"
+          }
+        }
+      ]
+    },
+    {
+      "name": "seen-actions",
+      "weave": "conformance/http/fixtures/seen/weave.yaml",
+      "persons": "conformance/http/fixtures/seen/persons.yaml",
+      "requests": [
+        {
+          "method": "POST",
+          "path": "/jobs",
+          "headers": {
+            "Content-Type": "application/json",
+            "Authorization": "Bearer {key}.Leo"
+          },
+          "body": "{\"title\":\"roof\",\"hours\":5,\"price\":100}"
+        },
+        {
+          "method": "POST",
+          "path": "/jobs",
+          "headers": {
+            "Content-Type": "application/json",
+            "Authorization": "Bearer {key}.Mia"
+          },
+          "body": "{\"title\":\"wall\",\"hours\":2}"
+        },
+        {
+          "method": "POST",
+          "path": "/jobs/{1}/quote",
+          "headers": {
+            "Content-Type": "application/json",
+            "Authorization": "Bearer {key}.Ona",
+            "If-Match": "*"
+          },
+          "body": "{\"price\":120}"
+        },
+        {
+          "method": "POST",
+          "path": "/jobs/{1}/quote",
+          "headers": {
+            "Content-Type": "application/json",
+            "Authorization": "Bearer {key}.Mia",
+            "If-Match": "*"
+          },
+          "body": "{\"price\":1}"
+        },
+        {
+          "method": "GET",
+          "path": "/jobs/{1}",
+          "headers": {
+            "Authorization": "Bearer {key}.Leo"
+          }
+        },
+        {
+          "method": "POST",
+          "path": "/jobs/close",
+          "headers": {
+            "Content-Type": "application/json",
+            "Authorization": "Bearer {key}.Mia"
+          },
+          "body": "{\"ids\":[\"{1}\",\"{2}\"]}"
+        },
+        {
+          "method": "POST",
+          "path": "/jobs/{2}/close",
+          "headers": {
+            "Authorization": "Bearer {key}.Leo",
+            "If-Match": "*"
+          }
+        },
+        {
+          "method": "GET",
+          "path": "/jobs?sort=hours",
+          "headers": {
+            "Authorization": "Bearer {key}.Leo"
+          }
+        }
+      ]
+    },
+    {
+      "name": "seen-open",
+      "weave": "conformance/http/fixtures/seen/weave.yaml",
+      "persons": "conformance/http/fixtures/seen/persons.yaml",
+      "requests": [
+        {
+          "method": "POST",
+          "path": "/prices",
+          "headers": {
+            "Content-Type": "application/json",
+            "Authorization": "Bearer {key}.Leo"
+          },
+          "body": "{\"text\":\"nail\",\"amount\":2}"
+        },
+        {
+          "method": "POST",
+          "path": "/prices",
+          "headers": {
+            "Content-Type": "application/json",
+            "Authorization": "Bearer {key}.Mia"
+          },
+          "body": "{\"text\":\"nail\"}"
+        },
+        {
+          "method": "GET",
+          "path": "/prices/{1}",
+          "headers": {}
+        },
+        {
+          "method": "GET",
+          "path": "/prices/{1}",
+          "headers": {
+            "Authorization": "Bearer {key}.Leo"
+          }
+        },
+        {
+          "method": "GET",
+          "path": "/prices",
+          "headers": {}
+        },
+        {
+          "method": "GET",
+          "path": "/prices?q=nail",
+          "headers": {}
+        },
+        {
+          "method": "GET",
+          "path": "/prices?q=nail",
+          "headers": {
+            "Authorization": "Bearer {key}.Mia"
+          }
+        },
+        {
+          "method": "GET",
+          "path": "/prices?q=nail",
+          "headers": {
+            "Authorization": "Bearer {key}.Leo"
+          }
+        },
+        {
+          "method": "POST",
+          "path": "/prices",
+          "headers": {
+            "Content-Type": "application/json",
+            "Authorization": "Bearer {key}.Mia"
+          },
+          "body": "{}"
+        }
+      ]
+    },
+    {
+      "name": "seen-who",
+      "weave": "conformance/http/fixtures/seen/weave.yaml",
+      "persons": "conformance/http/fixtures/seen/persons.yaml",
+      "requests": [
+        {
+          "method": "GET",
+          "path": "/ui/person.json",
+          "headers": {
+            "Authorization": "Bearer {key}.Mia"
+          }
+        },
+        {
+          "method": "GET",
+          "path": "/ui/person.json",
+          "headers": {
+            "Authorization": "Bearer {key}.Ona"
+          }
+        },
+        {
+          "method": "GET",
+          "path": "/ui/person.json",
+          "headers": {
+            "Authorization": "Bearer {key}.Leo"
+          }
+        },
+        {
+          "method": "GET",
+          "path": "/ui/app.json",
+          "headers": {
+            "Authorization": "Bearer {key}.Mia"
+          }
+        }
+      ]
     }
   ]
 }

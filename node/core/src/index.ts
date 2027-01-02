@@ -1,4 +1,5 @@
 export { type Access, EVERYBODY } from "./access.ts";
+export type { Admitted } from "./admitted.ts";
 export { type Agreement, agreementOf, type Side } from "./agreement.ts";
 export { applicationOf, type ReadApplication } from "./application.ts";
 export type { Channel } from "./channels.ts";

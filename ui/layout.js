@@ -53,3 +53,19 @@ export const followWhen = (form, parts, givenOf) => {
   form.addEventListener("change", follow);
   follow();
 };
+
+/** Leaves out of a page what the application does not tell this person, also as a way to find or sort items. */
+export const hideUnseen = (page, unseen) => {
+  if (unseen.length === 0) return;
+  const isSeen = (name) => !unseen.includes(name);
+  page.fields = page.fields.filter(({ name }) => isSeen(name));
+  // Without any other property the id still leads to the item.
+  page.list = page.list.some(isSeen) ? page.list.filter(isSeen) : ["id"];
+  page.search = page.search.filter(({ name }) => isSeen(name)).flatMap((field) => sortOf(field, isSeen));
+};
+
+const sortOf = (field, isSeen) => {
+  if (field.name !== "sort" || !field.schema.enum) return [field];
+  const values = field.schema.enum.filter((value) => isSeen(value.replace(/^-/, "")));
+  return values.length > 0 ? [{ ...field, schema: { ...field.schema, enum: values } }] : [];
+};

@@ -1,0 +1,30 @@
+[ {
+  "status" : 200,
+  "headers" : {
+    "Content-Type" : "application/json",
+    "Cache-Control" : "no-store"
+  },
+  "body" : "{\"name\":\"Mia\",\"signIn\":true,\"may\":{\"/jobs\":{\"operations\":[\"list\",\"create\",\"read\",\"update\"],\"actions\":[\"close\"],\"together\":[\"close\"],\"unseen\":[\"note\",\"price\",\"quoted\"]},\"/prices\":{\"operations\":[\"list\",\"create\",\"read\"],\"actions\":[],\"unseen\":[\"amount\",\"text\"]},\"/sums\":{\"operations\":[\"list\"],\"actions\":[]}}}"
+}, {
+  "status" : 200,
+  "headers" : {
+    "Content-Type" : "application/json",
+    "Cache-Control" : "no-store"
+  },
+  "body" : "{\"name\":\"Ona\",\"signIn\":true,\"may\":{\"/jobs\":{\"operations\":[\"list\",\"create\",\"read\",\"update\"],\"actions\":[\"close\",\"quote\"],\"together\":[\"close\"],\"unseen\":[\"price\",\"quoted\"]},\"/prices\":{\"operations\":[\"list\",\"create\",\"read\"],\"actions\":[],\"unseen\":[\"amount\",\"text\"]},\"/sums\":{\"operations\":[\"list\"],\"actions\":[]}}}"
+}, {
+  "status" : 200,
+  "headers" : {
+    "Content-Type" : "application/json",
+    "Cache-Control" : "no-store"
+  },
+  "body" : "{\"name\":\"Leo\",\"signIn\":true,\"may\":{\"/jobs\":{\"operations\":[\"list\",\"create\",\"read\",\"update\"],\"actions\":[\"close\"],\"together\":[\"close\"]},\"/prices\":{\"operations\":[\"list\",\"create\",\"read\"],\"actions\":[]},\"/sums\":{\"operations\":[\"list\"],\"actions\":[]}}}"
+}, {
+  "status" : 200,
+  "headers" : {
+    "Content-Type" : "application/json",
+    "Cache-Control" : "no-cache",
+    "Content-Security-Policy" : "default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; font-src 'self'; connect-src 'self'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'"
+  },
+  "body" : "{\"title\":\"Seen\",\"pages\":[{\"path\":\"/jobs\",\"title\":\"Jobs\",\"item\":\"Job\",\"state\":\"status\",\"operations\":[\"list\",\"create\",\"read\",\"update\"],\"versioned\":true,\"fields\":[{\"name\":\"writer\",\"schema\":{\"type\":\"string\"},\"label\":\"Writer\",\"required\":false,\"readOnly\":true},{\"name\":\"title\",\"schema\":{\"type\":\"string\"},\"label\":\"Title\",\"required\":true,\"readOnly\":false},{\"name\":\"hours\",\"schema\":{\"type\":\"integer\"},\"label\":\"Hours\",\"required\":true,\"readOnly\":false},{\"name\":\"price\",\"schema\":{\"type\":\"number\"},\"label\":\"Price\",\"required\":false,\"readOnly\":false},{\"name\":\"quoted\",\"schema\":{\"type\":\"number\"},\"label\":\"Quoted\",\"required\":false,\"readOnly\":true},{\"name\":\"note\",\"schema\":{\"type\":\"string\"},\"label\":\"Note\",\"required\":false,\"readOnly\":false},{\"name\":\"phone\",\"schema\":{\"type\":\"string\"},\"label\":\"Phone\",\"required\":false,\"readOnly\":false},{\"name\":\"status\",\"schema\":{\"type\":\"string\",\"enum\":[\"open\",\"closed\"],\"default\":\"open\"},\"label\":\"Status\",\"required\":true,\"readOnly\":true}],\"list\":[\"writer\",\"title\",\"hours\",\"price\",\"quoted\",\"note\",\"phone\",\"status\"],\"search\":[{\"name\":\"q\",\"schema\":{\"type\":\"string\"},\"label\":\"Search\",\"required\":false},{\"name\":\"sort\",\"schema\":{\"type\":\"string\",\"enum\":[\"hours\",\"price\",\"-price\"]},\"label\":\"Sort by\",\"required\":false},{\"name\":\"price\",\"schema\":{\"type\":\"number\"},\"label\":\"Price\",\"required\":false},{\"name\":\"hours\",\"schema\":{\"type\":\"integer\"},\"label\":\"Hours\",\"required\":false}],\"actions\":[{\"name\":\"quote\",\"label\":\"Quote\",\"from\":[\"open\"],\"fields\":[{\"name\":\"price\",\"schema\":{\"type\":\"number\"},\"label\":\"Price\",\"required\":true,\"readOnly\":false}]},{\"name\":\"close\",\"label\":\"Close\",\"from\":[\"open\"],\"together\":3}]},{\"path\":\"/prices\",\"title\":\"Prices\",\"item\":\"Price\",\"state\":null,\"operations\":[\"list\",\"create\",\"read\"],\"versioned\":false,\"fields\":[{\"name\":\"text\",\"schema\":{\"type\":\"string\"},\"label\":\"Text\",\"required\":false,\"readOnly\":false},{\"name\":\"amount\",\"schema\":{\"type\":\"number\"},\"label\":\"Amount\",\"required\":false,\"readOnly\":false}],\"list\":[\"text\",\"amount\"],\"search\":[{\"name\":\"q\",\"schema\":{\"type\":\"string\"},\"label\":\"Search\",\"required\":false}],\"actions\":[]},{\"path\":\"/sums\",\"title\":\"Sums\",\"item\":\"Sum\",\"state\":null,\"operations\":[\"list\"],\"versioned\":false,\"fields\":[{\"name\":\"status\",\"schema\":{\"type\":\"string\"},\"label\":\"Status\",\"required\":false,\"readOnly\":true},{\"name\":\"price\",\"schema\":{\"type\":\"number\"},\"label\":\"Price\",\"required\":false,\"readOnly\":true},{\"name\":\"jobs\",\"schema\":{\"type\":\"integer\"},\"label\":\"Jobs\",\"required\":true,\"readOnly\":true}],\"list\":[\"status\",\"price\",\"jobs\"],\"search\":[],\"actions\":[]}]}"
+} ]

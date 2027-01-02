@@ -156,6 +156,11 @@ class SpringDifferencesTest {
     refuses("together/fits", "/bills: the readable code knows no actions with several items");
   }
 
+  @Test
+  void theReadableCodeKnowsNoPropertiesThatOnlySomePersonsSee() throws Exception {
+    refuses("seen/open", "/hours: the readable code knows no properties that only some persons see");
+  }
+
   private void refuses(String name, String message) throws Exception {
     Path fixture = Path.of("../../conformance/declarations/fixtures", name).toAbsolutePath().normalize();
     for (String file : List.of("openapi.yaml", "rules.yaml", "weave.yaml")) {

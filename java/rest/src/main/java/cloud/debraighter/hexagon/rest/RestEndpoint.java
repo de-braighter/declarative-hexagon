@@ -283,7 +283,9 @@ public final class RestEndpoint {
       if (!together.isEmpty()) {
         var names = here.putArray("together");
         together.forEach(one -> names.add(one.operation().segment()));
-      };
+      }
+      Set<String> unseen = woven.resource().unseen(person);
+      if (!unseen.isEmpty()) unseen.forEach(here.putArray("unseen")::add);
       may.put(place + path, here);
     });
     parts.values().forEach(part -> part.may(person, may));
@@ -380,7 +382,7 @@ public final class RestEndpoint {
     List<Call<String, ObjectNode>> calls = ((RestDelegate) woven.adapter()).calls(together, object(request.body()), person);
     ArrayNode items = woven.store().together(() -> {
       ArrayNode done = JSON.createArrayNode();
-      calls.forEach(call -> done.add(doneOrRefused(woven.adapter(), call)));
+      calls.forEach(call -> done.add(woven.resource().shown(doneOrRefused(woven.adapter(), call), person)));
       return done;
     });
     Map<String, String> headers = together.access().open() ? Map.of() : Map.of("Cache-Control", "no-store");
@@ -433,23 +435,25 @@ public final class RestEndpoint {
     allow(woven, chosen, person);
     Part adapter = woven.adapter();
     Resource resource = woven.resource();
+    Set<String> unseen = resource.unseen(person);
     Tags expected = resource.versioning().expected() ? input.expected() : null;
     if (chosen == Operation.LIST) {
-      Page page = handled(adapter, Call.of(Operation.LIST, new Query(input.read())).person(person));
-      ArrayNode items = JSON.createArrayNode().addAll(page.items());
+      Page page = handled(adapter, Call.of(Operation.LIST, new Query(resource.checkAsked(input.read(), person))).person(person).unseen(unseen));
+      ArrayNode items = JSON.createArrayNode();
+      page.items().forEach(item -> items.add(resource.shown(item, person)));
       return new Door.Outcome(null, items, resource.countsTotal() ? page.total() : null, null);
     }
     if (chosen == Operation.READ) {
       Call<String, ObjectNode> call = Call.of(Operation.READ, id).person(person);
       ObjectNode item = handled(adapter, call);
-      return new Door.Outcome(item, null, null, resource.versioning().answered() ? call.revision() : null);
+      return new Door.Outcome(resource.shown(item, person), null, null, resource.versioning().answered() ? call.revision() : null);
     }
     ObjectNode item = null;
     if (chosen == Operation.CREATE) {
-      item = handled(adapter, Call.of(Operation.CREATE, input.read()).person(person));
+      item = handled(adapter, Call.of(Operation.CREATE, resource.checkWritten(input.read(), person)).person(person));
     } else if (chosen == Operation.UPDATE) {
       // The answer has no ETag: RFC 9110 does not allow one here, because the application may have changed the item.
-      item = handled(adapter, Call.of(Operation.UPDATE, input.read().put("id", id)).expected(expected).person(person));
+      item = handled(adapter, Call.of(Operation.UPDATE, resource.checkWritten(input.read(), person).put("id", id)).expected(expected).person(person).unseen(unseen));
     } else if (chosen == Operation.DELETE) {
       adapter.handle(Call.of(Operation.DELETE, id).expected(expected).person(person));
     } else {
@@ -458,7 +462,7 @@ public final class RestEndpoint {
       if (asked != null && (asked.required() || input.given())) call.arguments(input.read());
       item = handled(adapter, call);
     }
-    return new Door.Outcome(item, null, null, null);
+    return new Door.Outcome(resource.shown(item, person), null, null, null);
   }
 
   private static <I, O> O handled(Part adapter, Call<I, O> call) {

@@ -14,7 +14,7 @@ import {
   textsOf,
   who,
 } from "./fields.js";
-import { groupsOf, isShown } from "./layout.js";
+import { groupsOf, hideUnseen, isShown } from "./layout.js";
 import { choiceOf, listTableOf } from "./lists.js";
 import { partsOf, takeOwn } from "./own.js";
 import { drawStart, drawText } from "./start.js";
@@ -34,6 +34,7 @@ for (const page of app.pages) {
       ...(may.together?.includes(action.name) && { together }),
       onItem: may.actions.includes(action.name),
     }));
+  hideUnseen(page, may.unseen ?? []);
 }
 const shownPages = app.pages.filter((page) => ["list", "create", "read"].some((operation) => has(page, operation)));
 const inMenu = shownPages.filter((page) => page.menu !== false);

@@ -43,7 +43,10 @@ public class CrudDelegate extends Part {
       String id = ((ObjectNode) call.input()).path("id").asText();
       call.stored(snapshot(driven, call, id));
     }
-    if (call.operation() == Operation.UPDATE) resource.keepWithOwner((ObjectNode) call.input(), call.person());
+    if (call.operation() == Operation.UPDATE) {
+      resource.keepWithOwner((ObjectNode) call.input(), call.person());
+      keepUnseen((ObjectNode) call.input(), call);
+    }
     if (call.operation() == Operation.CREATE) resource.giveToMaker((ObjectNode) call.input(), call.person());
     boolean asks = resource.asksOthers();
     if (asks) call.answers((Question.Answers) driven);
@@ -52,6 +55,13 @@ public class CrudDelegate extends Part {
       assignId((ObjectNode) call.input());
       call.rememberIdentity();
     }
+  }
+
+  /** What the caller does not see stays as it is, and a rule about the item sees it before the write. */
+  private void keepUnseen(ObjectNode item, Call<?, ?> call) {
+    if (call.unseen().isEmpty()) return;
+    ObjectNode stored = call.stored() == null ? existing(driven, call, item.path("id").asText()) : call.stored().item();
+    call.unseen().stream().filter(stored::has).forEach(name -> item.set(name, stored.get(name)));
   }
 
   @Override
@@ -88,11 +98,11 @@ public class CrudDelegate extends Part {
     ObjectNode existing = call.stored() == null ? existing(driven, call, id) : call.stored().item();
     // What is read-only, such as the state, is not replaced by an update: it keeps its value.
     // Because the old value is written back, what an action has done in between would get lost.
-    // So it is with the owner, where only the owner may write.
+    // So it is with the owner, where only the owner may write, and with what the caller does not see.
     Own owner = resource.own() != null && resource.own().limits(call.person()) ? resource.own() : null;
     ObjectNode kept = existing.objectNode();
     resource.properties().forEach((name, schema) -> {
-      if (!schema.path("readOnly").asBoolean()) {
+      if (!schema.path("readOnly").asBoolean() && !call.unseen().contains(name)) {
         if (owner != null && owner.by().equals(name)) kept.set(name, existing.get(name));
         return;
       }

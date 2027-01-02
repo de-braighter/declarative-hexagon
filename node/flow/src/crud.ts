@@ -67,6 +67,7 @@ export const crudOf = (
         await pinRevision(driven, call, textAt(call.input, "id"));
         await attachStored(resource, driven, call);
         call.input = keptByOwnerOf(resource, call.input, call.person);
+        await keepUnseen(driven, call);
         return runWithHooks(call, () => updateItem(resource, driven, outEvents, call));
       });
     },
@@ -162,10 +163,24 @@ const withFirstState = (resource: Resource, item: JsonObject): JsonObject => {
     : withExactMember(item, resource.state, first);
 };
 
+/** What the caller does not see stays as it is, and a rule about the item sees it before the write. */
+const keepUnseen = async (driven: HookedStore, call: ItemCall): Promise<void> => {
+  if (call.unseen === undefined) {
+    return;
+  }
+  const stored = call.stored?.item ?? (await storedOf(driven, textAt(call.input, "id"), call));
+  for (const name of call.unseen) {
+    const value = memberOf(stored, name);
+    if (value !== undefined) {
+      call.input = withExactMember(call.input, name, value, { holder: stored, key: name });
+    }
+  }
+};
+
 /**
  * What is read-only, such as the state, is not replaced by an update: it keeps its value. The store writes only
  * if those values are still stored, so that an action in between is not undone. So it is with the owner, where only
- * the owner may write.
+ * the owner may write, and with what the caller does not see.
  */
 const keepReadOnly = (resource: Resource, call: ItemCall, stored: JsonObject): void => {
   const kept: (readonly [string, Json])[] = [];
@@ -173,7 +188,7 @@ const keepReadOnly = (resource: Resource, call: ItemCall, stored: JsonObject): v
   let item = call.input;
   for (const [name, schema] of resource.properties) {
     const value = memberOf(stored, name);
-    if (memberOf(schema, "readOnly") !== true) {
+    if (memberOf(schema, "readOnly") !== true && call.unseen?.includes(name) !== true) {
       if (name === owner?.property) {
         kept.push([name, value ?? null]);
       }

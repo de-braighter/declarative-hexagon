@@ -26,6 +26,7 @@ import {
 } from "./resource-checks.ts";
 import type { Rules } from "./rules-port.ts";
 import { searchProblemOf } from "./search-parameters.ts";
+import { seenOf } from "./seen.ts";
 import type { Delegates, Special } from "./special.ts";
 import { togetherProblemsOf } from "./together.ts";
 import { storedEntryOf, totalsOf } from "./totals.ts";
@@ -73,6 +74,7 @@ export const resourceOf = (reading: ResourceReading, rules: Rules): Resource => 
     totals,
     numbers,
     ...own,
+    seen: seenOf(reading),
     ...groupsOf(reading, rules, actions),
     ...(special.state === undefined ? {} : { state: special.state }),
     actions,

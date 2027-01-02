@@ -36,7 +36,11 @@ export const hookedStoreOf = (resource: Resource, store: Store, hooks: Hooks): H
   return {
     list: withHooks(async (call: ListCall) => {
       const owner = ownerOf(resource, call.person);
-      const query = owner === undefined ? call.input : { ...call.input, owner };
+      const query = {
+        ...call.input,
+        ...(owner === undefined ? {} : { owner }),
+        ...(call.unseen === undefined ? {} : { unseen: call.unseen }),
+      };
       call.output = await store.list(query, call.person);
     }),
     create: withHooks(async (call: ItemCall) => {

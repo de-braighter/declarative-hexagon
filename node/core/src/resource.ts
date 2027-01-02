@@ -1,4 +1,5 @@
 import type { Access } from "./access.ts";
+import type { Admitted } from "./admitted.ts";
 import type { Versioning } from "./contract-entry.ts";
 import type { Input } from "./contract-operation.ts";
 import type { Groups } from "./groups.ts";
@@ -132,6 +133,8 @@ export interface Resource {
   readonly numbers: ReadonlyMap<string, ConsecutiveNumber>;
   /** Whose an item is, if each person sees only the own ones. */
   readonly own?: Own;
+  /** Who sees the properties that not everybody sees, by their name. */
+  readonly seen: ReadonlyMap<string, Admitted>;
   /** The groups that its items are, where nobody writes them. */
   readonly groups?: Groups;
   readonly state?: string;

@@ -72,6 +72,10 @@ final class DeclarationsModel {
     if (!resource.references().isEmpty()) node.set("references", JSON.objectNode().setAll(texts(resource.references())));
     if (!resource.totals().isEmpty()) node.set("totals", JSON.objectNode().setAll(texts(resource.totalDescriptions())));
     if (resource.own() != null) node.put("own", resource.own().description());
+    if (!resource.seen().isEmpty()) {
+      ObjectNode seen = node.putObject("seen");
+      new TreeMap<>(resource.seen()).forEach((property, admitted) -> seen.put(property, admitted.description()));
+    }
     if (!resource.numbers().isEmpty()) node.set("numbers", JSON.objectNode().setAll(texts(resource.numberDescriptions())));
     if (resource.groups() != null) node.set("groups", groups(resource.groups()));
     node.put("state", resource.state());

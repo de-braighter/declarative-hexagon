@@ -29,7 +29,7 @@ type Condition = (item: JsonObject) => boolean;
 export const listedPageOf = (
   resource: Resource,
   items: readonly JsonObject[],
-  { parameters, owner }: Query,
+  { parameters, owner, unseen = [] }: Query,
 ): Page => {
   const limit = numberAt(parameters, SearchParameter.limit);
   const offset = numberAt(parameters, SearchParameter.offset);
@@ -38,7 +38,7 @@ export const listedPageOf = (
   }
   const conditions = membersOf(parameters)
     .filter(([name]) => !PAGING.has(name))
-    .map(([name]) => conditionOf(resource, parameters, name));
+    .map(([name]) => conditionOf(resource, parameters, name, unseen));
   const matching = items.filter(
     (item) =>
       (owner === undefined || isOwnedBy(item, owner)) && conditions.every((condition) => condition(item)),
@@ -59,9 +59,17 @@ const numberAt = (parameters: JsonObject, name: string): number | undefined => {
 const textOrUndefinedAt = (parameters: JsonObject, name: string): string | undefined =>
   Object.hasOwn(parameters, name) ? textAt(parameters, name) : undefined;
 
-const conditionOf = (resource: Resource, parameters: JsonObject, name: string): Condition => {
+const conditionOf = (
+  resource: Resource,
+  parameters: JsonObject,
+  name: string,
+  unseen: readonly string[],
+): Condition => {
   if (name === SearchParameter.text) {
-    return textConditionOf(searchableOf(resource.properties), textAt(parameters, name));
+    return textConditionOf(
+      searchableOf(resource.properties).filter((property) => !unseen.includes(property)),
+      textAt(parameters, name),
+    );
   }
   if (resource.columns.has(name)) {
     const wanted = columnValueAt(parameters, name);

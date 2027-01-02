@@ -1,0 +1,7 @@
+openapi: openapi.yaml
+rules: rules.yaml
+resources:
+  /hours:
+    own: { by: workerId, all: true }
+    state: status
+    actions: { close: { from: open, to: closed } }

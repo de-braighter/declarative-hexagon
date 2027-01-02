@@ -79,6 +79,7 @@
   "SalesDeclarativeTest": 0.8,
   "SalesNodeTest": 0.8,
   "ScenariosTest": 1.5,
+  "SeenPageTest": 5.0,
   "SessionTest": 0.5,
   "SetTest": 1.1,
   "ShapeTest": 0.0,

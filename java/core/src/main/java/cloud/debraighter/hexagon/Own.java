@@ -11,11 +11,11 @@ import java.util.stream.Stream;
  *
  * @param by the property that holds the id of the person. If it is read-only, an item belongs to whoever has made it
  * @param name the property that holds the name of the person, for others to read, or null
- * @param all the roles of which one is enough to see and change the items of everybody
+ * @param all who sees and changes the items of everybody
  */
-public record Own(String by, String name, List<String> all) {
+public record Own(String by, String name, Admitted all) {
   public Own {
-    all = all == null ? List.of() : List.copyOf(all);
+    all = all == null ? Admitted.NOBODY : all;
   }
 
   /**
@@ -61,12 +61,12 @@ public record Own(String by, String name, List<String> all) {
 
   /** As the model writes it, such as {@code by workerId named worker, all for [LEAD]}. */
   public String description() {
-    return "by " + by + (name == null ? "" : " named " + name) + (all.isEmpty() ? "" : ", all for " + all);
+    return "by " + by + (name == null ? "" : " named " + name) + (all.equals(Admitted.NOBODY) ? "" : ", all for " + all.description());
   }
 
   /** Whether the person sees only the own items. Where nobody acts, such as for a message, all of them count. */
   public boolean limits(Person person) {
-    return person != null && all.stream().noneMatch(person::has);
+    return person != null && !all.includes(person);
   }
 
   /** An item of somebody else is not there for the person. */

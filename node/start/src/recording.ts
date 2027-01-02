@@ -129,13 +129,14 @@ const failureOf = (error: unknown): Ended =>
       }
     : { status: HttpStatus.internalServerError, members: { problem: { detail: String(error), errors: [] } } };
 
-/** Every role that the contracts and the owners of items name. A person only answers whether they have one. */
+/** Every role that the contracts and the weave files name. A person only answers whether they have one. */
 const rolesOf = (offers: readonly Offer[]): readonly string[] =>
   [
     ...new Set(
       offers.flatMap(({ resource }) => [
         ...callsOfResource(resource).flatMap((call) => accessOfCall(resource, call).alternatives.flat()),
-        ...(resource.own?.all ?? []),
+        ...(resource.own?.all.roles ?? []),
+        ...[...resource.seen.values()].flatMap(({ roles }) => roles),
       ]),
     ),
   ].sort();

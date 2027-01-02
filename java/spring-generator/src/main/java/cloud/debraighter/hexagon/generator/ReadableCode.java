@@ -77,6 +77,9 @@ final class ReadableCode {
       if (!resource.references().isEmpty()) {
         problems.add(resource.path() + ": the readable code knows no references between resources. Use the slim application");
       }
+      if (!resource.seen().isEmpty()) {
+        problems.add(resource.path() + ": the readable code knows no properties that only some persons see. Use the slim application");
+      }
       if (!resource.numbers().isEmpty()) {
         problems.add(resource.path() + ": the readable code knows no consecutive numbers. Use the slim application");
       }

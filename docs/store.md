@@ -142,7 +142,7 @@ resources:
 | :--- | :--- |
 | `by` | The property, a `string`, that holds the id of the person an item belongs to |
 | `name` | A property that gets the name of this person, for people to read. Then both stand in the contract as `readOnly` |
-| `all` | The role, or the list of roles, that sees and changes the items of everybody. Without it nobody does |
+| `all` | The role, or the list of roles, that sees and changes the items of everybody. `true` stands for whoever is signed in, so that the items only keep who made them. Without it nobody does |
 
 The contract decides between the two kinds. Where `by` is `readOnly`, the application writes it: an item belongs to whoever made it. Otherwise the caller writes it: an item is assigned.
 
@@ -155,6 +155,27 @@ The contract decides between the two kinds. Where `by` is `readOnly`, the applic
 - **What counts all items:** [Totals](#totals-of-an-item), [groups](#groups-of-items), [references](#references-between-resources) and [rules that ask other items](rules.md#a-rule-that-asks-other-items) go through the items of everybody. A group can have an `own` too, by a property of its `by`, so that everybody reads only the sum of one's own hours.
 
 Every operation of the resource needs a sign-in in the contract, and the resource uses the use case `crud` and the driven adapter `sql`. Otherwise the application does not start. Readable Spring code does not check who may do what, so it takes no `own` either; the slim application does.
+
+## Properties that not everybody sees
+
+Workers write what they did on a job, and only the office and a lead see what it costs. A resource says who sees a property:
+
+```yaml
+resources:
+  /jobs:
+    seen: { price: LEAD, note: [LEAD, OFFICE], phone: true }
+```
+
+A role, a list of roles of which one is enough, or `true` for whoever is signed in. Everybody who may read the item sees the other properties.
+
+- **Reading:** An answer to somebody else lacks the property, as if it had no value: in a list, in an item, after a change or an action, in a [document](documents.md) and for an [agent](agents.md). The [page](ui.md) leaves out its field.
+- **Writing:** A `POST` or `PUT` that names it is refused with 403, also with `null`. A `PUT` without it keeps its value, so nobody deletes what nobody showed them.
+- **Searching:** A list that is asked for it or sorted by it answers 403, since that would tell the value. `q` does not look into it.
+- **Actions:** Who may do an action may also give what it takes, and `set` can store that in the property. The answer lacks it all the same.
+- **What still reads it:** [Totals](#totals-of-an-item), [groups](#groups-of-items), [rules that ask other items](rules.md#a-rule-that-asks-other-items), messages and hooks get every value. A sum of a hidden property tells something of it, so the sum needs roles of its own: a total can stand in `seen` too, and a group is a resource with its own operations. The name of a file, and the text of a refusal that a rule or a hook writes, go to whoever asks.
+- **The contract:** An item that lacks the property must fit it, so the property is not `required`. A rule therefore cannot take it from `stored` or `proposed`. Say in the description who gets it. The contract itself is no secret, and neither is the name of the property.
+
+The `id`, the state and a property that the contract requires cannot be hidden. The resource has a REST operation and uses the use case `crud` and the driven adapter `sql`. Otherwise the application does not start. In an application without a sign-in nobody has a role, so nobody sees such a property. Readable Spring code takes no `seen`; the slim application does.
 
 ## Consecutive numbers
 

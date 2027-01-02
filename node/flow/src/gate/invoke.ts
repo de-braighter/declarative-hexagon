@@ -11,8 +11,9 @@ import type { Person } from "../person.ts";
 import { Problem } from "../problem.ts";
 import { HttpStatus } from "../status.ts";
 import type { Tags } from "../tags.ts";
-import type { ActRequest, ActTogetherRequest, UseCases } from "../use-case-port.ts";
+import type { ActRequest, ActTogetherRequest, Request, UseCases } from "../use-case-port.ts";
 import type { Served } from "./route.ts";
+import { checkAsked, checkWritten, unseenBy } from "./seen.ts";
 
 /** What a call answers: an item or a list of items, the count of all items, and the revision for the ETag. */
 export interface Outcome {
@@ -42,47 +43,69 @@ export const invoke = async (
   person: Person | undefined,
 ): Promise<Outcome> => {
   const { resource, adapter } = served;
+  const unseen = unseenBy(resource, person);
+  const who = { person, ...(unseen.length === 0 ? {} : { unseen }) };
+  const itemOf = (): JsonObject => {
+    const item = input.read();
+    checkWritten(item, unseen, person);
+    return item;
+  };
   const id = input.id ?? "";
   // The versions are read only where the contract protects the item, as only there they mean anything.
   const expectedTagsOf = (): Tags | undefined =>
     resource.versioning.expected ? input.expectedTags() : undefined;
   switch (operation.name) {
     case Operations.list.name: {
-      const page = await adapter.list({ person, parameters: input.read() });
+      const parameters = input.read();
+      checkAsked(parameters, unseen, person);
+      const page = await adapter.list({ ...who, parameters });
       return { answer: page.items, ...(resource.countsTotal ? { total: page.total } : {}) };
     }
     case Operations.read.name: {
-      const { item, revision } = await adapter.read({ person, id });
+      const { item, revision } = await adapter.read({ ...who, id });
       return {
         answer: item,
         ...(revision === undefined || !resource.versioning.answered ? {} : { revision }),
       };
     }
     case Operations.create.name:
-      return { answer: await adapter.create({ person, item: input.read() }) };
+      return { answer: await adapter.create({ ...who, item: itemOf() }) };
     case Operations.update.name: {
       // The answer has no ETag: RFC 9110 does not allow one here, as the application may have changed the item.
-      const item = withExactMember(input.read(), "id", id);
-      return { answer: await adapter.update({ person, item, expected: expectedTagsOf() }) };
+      const item = withExactMember(itemOf(), "id", id);
+      return { answer: await adapter.update({ ...who, item, expected: expectedTagsOf() }) };
     }
     case Operations.delete.name:
-      await adapter.delete({ person, id, expected: expectedTagsOf() });
+      await adapter.delete({ ...who, id, expected: expectedTagsOf() });
       return {};
-    default: {
-      if (isTogether(operation)) {
-        return { answer: await actTogetherOn(adapter, { operation, person, input: input.read() }) };
-      }
-      const request = {
-        operation,
-        person,
-        id,
-        expected: expectedTagsOf(),
-        input: givenTo(served, operation, input),
-      };
-      return { answer: await actOn(adapter, request) };
-    }
+    default:
+      return { answer: await actingOf(served, operation, input, { ...who, id, expected: expectedTagsOf }) };
   }
 };
+
+/** Who acts on which item. */
+interface Acting extends Request {
+  readonly id: string;
+  /** The versions are read only for an action with one item. */
+  readonly expected: () => Tags | undefined;
+}
+
+/** What an action answers: the item, or all items of one with several. */
+const actingOf = (
+  served: Served,
+  operation: Operation,
+  input: CallInput,
+  { id, expected, ...who }: Acting,
+): Promise<Json> =>
+  isTogether(operation)
+    ? actTogetherOn(served.adapter, { operation, ...who, input: input.read() })
+    : actOn(served.adapter, {
+        operation,
+        ...who,
+        id,
+        expected: expected(),
+        input: givenTo(served, operation, input),
+      });
 
 /** What the caller gives to an action, where the contract lets it give anything. */
 const givenTo = (served: Served, operation: Operation, input: CallInput): JsonObject | undefined => {

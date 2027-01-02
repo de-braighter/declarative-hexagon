@@ -12,6 +12,7 @@ import { HttpStatus } from "../status.ts";
 import { checkMayCall, mayCall } from "./access.ts";
 import { type CallInput, invoke, type Outcome } from "./invoke.ts";
 import { isAtOrBelow, operationsOfRoute, routeOf, type Served, type ServedPlace } from "./route.ts";
+import { unseenBy, withoutUnseen } from "./seen.ts";
 
 /** One operation that the application offers to the outside, at the path the outside knows, a part's place included. */
 export interface Offer {
@@ -41,6 +42,8 @@ export interface Gate {
   readonly offersAt: (path: string) => FoundOffers;
   /** What the person may call, by the path of each resource in order, also of one where that is nothing. */
   readonly allowedByPath: (person: Person | undefined) => ReadonlyMap<string, readonly Operation[]>;
+  /** The properties that the person does not see, by the path of each resource that has some. */
+  readonly unseenByPath: (person: Person | undefined) => ReadonlyMap<string, readonly string[]>;
   /** Does one call for a person, or throws the Problem that a role, the contract, the state or a rule raises. */
   readonly call: (offer: Offer, input: CallInput, person: Person | undefined) => Promise<Outcome>;
 }
@@ -76,6 +79,12 @@ export const gateOf = (whole: ServedPlace, hiddenCalls: ReadonlySet<string> = ne
     offers,
     offersAt: (path) => offersAt(whole, "", path, offersByCall),
     allowedByPath: (person) => allowedByPathOf(placed, offers, person),
+    unseenByPath: (person) =>
+      new Map(
+        placed
+          .map(({ path, served }) => [path, unseenBy(served.resource, person)] as const)
+          .filter(([, unseen]) => unseen.length > 0),
+      ),
     call: async (offer, input, person) => {
       const served = servedByOffer.get(offer);
       if (served === undefined) {
@@ -84,7 +93,11 @@ export const gateOf = (whole: ServedPlace, hiddenCalls: ReadonlySet<string> = ne
       // First who, then what: nobody hears anything about an item or an input that is not theirs to change.
       checkMayCall(offer, person);
       input.check();
-      return invoke(served, offer.operation, input, person);
+      const outcome = await invoke(served, offer.operation, input, person);
+      const { answer } = outcome;
+      return answer === undefined
+        ? outcome
+        : { ...outcome, answer: withoutUnseen(answer, unseenBy(served.resource, person)) };
     },
   };
 };

@@ -1,0 +1,141 @@
+[ {
+  "status" : 201,
+  "headers" : {
+    "Content-Type" : "application/json",
+    "Cache-Control" : "no-store"
+  },
+  "body" : "{\"title\":\"roof\",\"hours\":5,\"price\":100,\"note\":\"late payer\",\"phone\":\"044\",\"writer\":\"Leo\",\"id\":\"{1}\",\"status\":\"open\"}"
+}, {
+  "status" : 201,
+  "headers" : {
+    "Content-Type" : "application/json",
+    "Cache-Control" : "no-store"
+  },
+  "body" : "{\"title\":\"wall\",\"hours\":2,\"writer\":\"Mia\",\"id\":\"{2}\",\"status\":\"open\"}"
+}, {
+  "status" : 403,
+  "headers" : {
+    "Content-Type" : "application/problem+json"
+  },
+  "body" : "{\"status\":403,\"detail\":\"'price' needs a role that Mia does not have\",\"errors\":[{\"property\":\"price\",\"message\":\"needs a role that Mia does not have\"}]}"
+}, {
+  "status" : 403,
+  "headers" : {
+    "Content-Type" : "application/problem+json"
+  },
+  "body" : "{\"status\":403,\"detail\":\"'note' needs a role that Mia does not have\",\"errors\":[{\"property\":\"note\",\"message\":\"needs a role that Mia does not have\"}]}"
+}, {
+  "status" : 201,
+  "headers" : {
+    "Content-Type" : "application/json",
+    "Cache-Control" : "no-store"
+  },
+  "body" : "{\"title\":\"door\",\"hours\":1,\"note\":\"ask\",\"phone\":\"055\",\"writer\":\"Ona\",\"id\":\"{3}\",\"status\":\"open\"}"
+}, {
+  "status" : 403,
+  "headers" : {
+    "Content-Type" : "application/problem+json"
+  },
+  "body" : "{\"status\":403,\"detail\":\"'price' needs a role that Ona does not have\",\"errors\":[{\"property\":\"price\",\"message\":\"needs a role that Ona does not have\"}]}"
+}, {
+  "status" : 200,
+  "headers" : {
+    "Content-Type" : "application/json",
+    "Cache-Control" : "no-store"
+  },
+  "body" : "{\"id\":\"{1}\",\"writer\":\"Leo\",\"title\":\"roof\",\"hours\":5,\"phone\":\"044\",\"status\":\"open\"}"
+}, {
+  "status" : 200,
+  "headers" : {
+    "Content-Type" : "application/json",
+    "Cache-Control" : "no-store"
+  },
+  "body" : "{\"id\":\"{1}\",\"writer\":\"Leo\",\"title\":\"roof\",\"hours\":5,\"note\":\"late payer\",\"phone\":\"044\",\"status\":\"open\"}"
+}, {
+  "status" : 200,
+  "headers" : {
+    "Content-Type" : "application/json",
+    "Cache-Control" : "no-store"
+  },
+  "body" : "{\"id\":\"{1}\",\"writer\":\"Leo\",\"title\":\"roof\",\"hours\":5,\"price\":100,\"note\":\"late payer\",\"phone\":\"044\",\"status\":\"open\"}"
+}, {
+  "status" : 401,
+  "headers" : {
+    "Content-Type" : "application/problem+json",
+    "WWW-Authenticate" : "Session"
+  },
+  "body" : "{\"status\":401,\"detail\":\"Sign in first\"}"
+}, {
+  "status" : 200,
+  "headers" : {
+    "Content-Type" : "application/json",
+    "Cache-Control" : "no-store"
+  },
+  "body" : "{\"id\":\"{2}\",\"writer\":\"Mia\",\"title\":\"wall\",\"hours\":2,\"status\":\"open\"}"
+}, {
+  "status" : 200,
+  "headers" : {
+    "Content-Type" : "application/json",
+    "Cache-Control" : "no-store"
+  },
+  "body" : "{\"title\":\"roof\",\"hours\":6,\"id\":\"{1}\",\"writer\":\"Leo\",\"status\":\"open\"}"
+}, {
+  "status" : 200,
+  "headers" : {
+    "Content-Type" : "application/json",
+    "Cache-Control" : "no-store"
+  },
+  "body" : "{\"id\":\"{1}\",\"writer\":\"Leo\",\"title\":\"roof\",\"hours\":6,\"price\":100,\"note\":\"late payer\",\"status\":\"open\"}"
+}, {
+  "status" : 403,
+  "headers" : {
+    "Content-Type" : "application/problem+json"
+  },
+  "body" : "{\"status\":403,\"detail\":\"'price' needs a role that Mia does not have\",\"errors\":[{\"property\":\"price\",\"message\":\"needs a role that Mia does not have\"}]}"
+}, {
+  "status" : 403,
+  "headers" : {
+    "Content-Type" : "application/problem+json"
+  },
+  "body" : "{\"status\":403,\"detail\":\"'price' needs a role that Mia does not have\",\"errors\":[{\"property\":\"price\",\"message\":\"needs a role that Mia does not have\"}]}"
+}, {
+  "status" : 200,
+  "headers" : {
+    "Content-Type" : "application/json",
+    "Cache-Control" : "no-store"
+  },
+  "body" : "{\"title\":\"roof\",\"hours\":7,\"phone\":\"066\",\"id\":\"{1}\",\"writer\":\"Leo\",\"status\":\"open\"}"
+}, {
+  "status" : 412,
+  "headers" : {
+    "Content-Type" : "application/problem+json"
+  },
+  "body" : "{\"status\":412,\"detail\":\"The item has changed since it was read\"}"
+}, {
+  "status" : 404,
+  "headers" : {
+    "Content-Type" : "application/problem+json"
+  },
+  "body" : "{\"status\":404,\"detail\":\"No item with id nobody\"}"
+}, {
+  "status" : 200,
+  "headers" : {
+    "Content-Type" : "application/json",
+    "Cache-Control" : "no-store"
+  },
+  "body" : "{\"id\":\"{1}\",\"writer\":\"Leo\",\"title\":\"roof\",\"hours\":7,\"price\":100,\"phone\":\"066\",\"status\":\"open\"}"
+}, {
+  "status" : 200,
+  "headers" : {
+    "Content-Type" : "application/json",
+    "Cache-Control" : "no-store"
+  },
+  "body" : "{\"title\":\"roof\",\"hours\":8,\"id\":\"{1}\",\"writer\":\"Leo\",\"status\":\"open\"}"
+}, {
+  "status" : 200,
+  "headers" : {
+    "Content-Type" : "application/json",
+    "Cache-Control" : "no-store"
+  },
+  "body" : "{\"id\":\"{1}\",\"writer\":\"Leo\",\"title\":\"roof\",\"hours\":8,\"status\":\"open\"}"
+} ]
