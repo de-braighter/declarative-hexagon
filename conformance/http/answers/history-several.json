@@ -1,0 +1,65 @@
+[ {
+  "status" : 201,
+  "headers" : {
+    "Content-Type" : "application/json"
+  },
+  "body" : "{\"customer\":\"Ada\",\"amount\":3,\"id\":\"{1}\",\"status\":\"open\",\"changes\":1}"
+}, {
+  "status" : 201,
+  "headers" : {
+    "Content-Type" : "application/json"
+  },
+  "body" : "{\"customer\":\"Bo\",\"id\":\"{2}\",\"status\":\"open\",\"changes\":1}"
+}, {
+  "status" : 200,
+  "headers" : {
+    "Content-Type" : "application/json"
+  },
+  "body" : "[{\"id\":\"{1}\",\"customer\":\"Ada\",\"status\":\"sent\",\"number\":\"R-001\",\"changes\":2},{\"id\":\"{2}\",\"customer\":\"Bo\",\"status\":\"sent\",\"number\":\"R-002\",\"changes\":2}]"
+}, {
+  "status" : 201,
+  "headers" : {
+    "Content-Type" : "application/json"
+  },
+  "body" : "{\"customer\":\"Cy\",\"id\":\"{3}\",\"status\":\"open\",\"changes\":1}"
+}, {
+  "status" : 409,
+  "headers" : {
+    "Content-Type" : "application/problem+json"
+  },
+  "body" : "{\"status\":409,\"detail\":\"Item {1}: 'send' is not allowed in state 'sent'\"}"
+}, {
+  "status" : 200,
+  "headers" : {
+    "Content-Type" : "application/json",
+    "X-Total-Count" : "2"
+  },
+  "body" : "[{\"id\":\"{4}\",\"bill\":\"{1}\",\"at\":\"{time}\",\"what\":\"create\",\"workerId\":\"Leo\",\"worker\":\"Leo\",\"changed\":[\"customer\",\"amount\",\"status\"],\"status\":\"open\",\"amount\":3},{\"id\":\"{5}\",\"bill\":\"{1}\",\"at\":\"{time}\",\"what\":\"send\",\"workerId\":\"Mia\",\"worker\":\"Mia\",\"changed\":[\"number\",\"status\"],\"status\":\"sent\",\"number\":\"R-001\",\"amount\":3}]"
+}, {
+  "status" : 200,
+  "headers" : {
+    "Content-Type" : "application/json",
+    "X-Total-Count" : "2"
+  },
+  "body" : "[{\"id\":\"{6}\",\"bill\":\"{2}\",\"at\":\"{time}\",\"what\":\"create\",\"workerId\":\"Mia\",\"worker\":\"Mia\",\"changed\":[\"customer\",\"status\"],\"status\":\"open\"},{\"id\":\"{7}\",\"bill\":\"{2}\",\"at\":\"{time}\",\"what\":\"send\",\"workerId\":\"Mia\",\"worker\":\"Mia\",\"changed\":[\"number\",\"status\"],\"status\":\"sent\",\"number\":\"R-002\"}]"
+}, {
+  "status" : 200,
+  "headers" : {
+    "Content-Type" : "application/json",
+    "X-Total-Count" : "1"
+  },
+  "body" : "[{\"id\":\"{8}\",\"bill\":\"{3}\",\"at\":\"{time}\",\"what\":\"create\",\"workerId\":\"Mia\",\"worker\":\"Mia\",\"changed\":[\"customer\",\"status\"],\"status\":\"open\"}]"
+}, {
+  "status" : 200,
+  "headers" : {
+    "Content-Type" : "application/json"
+  },
+  "body" : "{\"id\":\"{3}\",\"customer\":\"Cy\",\"status\":\"open\",\"changes\":1}"
+}, {
+  "status" : 200,
+  "headers" : {
+    "Content-Type" : "application/json",
+    "X-Total-Count" : "1"
+  },
+  "body" : "[{\"id\":\"{8}\",\"bill\":\"{3}\",\"at\":\"{time}\",\"what\":\"create\",\"workerId\":\"Mia\",\"worker\":\"Mia\",\"changed\":[\"customer\",\"status\"],\"status\":\"open\"}]"
+} ]

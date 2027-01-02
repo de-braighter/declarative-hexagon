@@ -1,4 +1,5 @@
 import {
+  historyPathsOf,
   isGrouped,
   type ReadApplication,
   type Resource,
@@ -91,6 +92,9 @@ const ownProblemOf = (resource: Resource): string | undefined => {
 
 /** What only stores that share a database can do. */
 const relatedProblemOf = (resources: ReadonlyMap<string, Resource>, path: string): string | undefined => {
+  if (historyPathsOf(resources).has(path)) {
+    return "have a history, nor be one";
+  }
   if (relatedPathsOf(resources).has(path)) {
     return "refer to others, nor they to it";
   }

@@ -57,7 +57,7 @@ public class ApprovalDelegate extends Part implements RulesOnActions {
       if (value == null || value.isNull()) item.remove(property); else item.set(property, value);
     });
     Call<ObjectNode, ObjectNode> update = Call.of(Operation.UPDATE, item).unchanged(found).expected(call.expected())
-        .person(call.person()).asked(asked);
+        .person(call.person()).asked(asked).action(action);
     if (managed) {
       update.stored(snapshot);
       update.prepareManagedOutputs(resource.managedOutputs());

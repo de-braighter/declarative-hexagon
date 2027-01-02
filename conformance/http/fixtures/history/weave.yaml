@@ -1,0 +1,28 @@
+# Two histories tell of the bills: one in full, the other only that something has happened. Only a lead sees amounts.
+openapi: openapi.yaml
+resources:
+  /bills:
+    seen: { amount: LEAD }
+    numbers: { number: { form: "R-{number:3}", in: [sent, paid] } }
+    totals: { changes: { count: /bill-changes, where: { bill: stored.id } } }
+    state: status
+    actions:
+      send: { from: open, to: sent }
+      pay: { from: sent, to: paid, set: { paidBy: means } }
+      recount: { from: [open, sent], to: open }
+  /bill-changes:
+    table: changes_of_bills
+    columns: { at: changed_at }
+    seen: { amount: LEAD }
+    history:
+      of: /bills
+      item: bill
+      at: at
+      what: what
+      by: workerId
+      name: worker
+      changed: changed
+      values: [status, number, amount, lines]
+  /bill-events:
+    history: { of: /bills, item: bill, what: what }
+  /notes:

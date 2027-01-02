@@ -1,4 +1,4 @@
-// The start page and the pages of text that ui.yaml names. The view in app.json says what they show.
+// The start page, the lists below an item and the pages of text that ui.yaml names. The view in app.json says what they show.
 import { Refused, complaint, element, has, listed } from "./fields.js";
 import { listTableOf } from "./lists.js";
 import { wordOf } from "./words.js";
@@ -7,7 +7,7 @@ import { wordOf } from "./words.js";
 const topOf = (text) => element("div", { class: "top" }, element("h1", { tabindex: -1 }, text));
 
 /**
- * One count or one list of the start page, narrowed by values of its search, with the way to the whole list.
+ * One count or one list of another page, narrowed by values of its search, with the way to the whole list.
  * @param shownPages the pages that this person may see
  */
 const shownOf = async ({ app, entry, shownPages, addressOf }) => {
@@ -31,6 +31,14 @@ const shownOf = async ({ app, entry, shownPages, addressOf }) => {
     if (!(error instanceof Refused)) throw error;
     return element("section", {}, heading, element("p", { class: "problem", role: "alert" }, complaint(error)));
   }
+};
+
+/** The lists that an item shows below itself, such as its history, as far as this person may see them. */
+export const listsBelow = async ({ app, page, id, shownPages, addressOf }) => {
+  const entries = (page.lists ?? []).map((entry) => ({ ...entry, where: { ...entry.where, [entry.by]: id } }));
+  const shown = await Promise.all(entries.map((entry) => shownOf({ app, entry, shownPages, addressOf })));
+  const lists = shown.filter(Boolean);
+  return lists.length === 0 ? [] : [element("div", { class: "below" }, lists)];
 };
 
 /** The start page: what the application names, as far as this person may see it. */

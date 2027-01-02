@@ -34,6 +34,8 @@ export interface Call<Input, Output> {
   approval?: Approval;
   /** What the rules were told of other items. The write takes place only if they would be told the same again. */
   asked?: readonly Asked[];
+  /** The name of the action that makes this update, if it is one. */
+  action?: string;
 }
 
 export const callOf = <Input, Output>(operation: Operation, input: Input): Call<Input, Output> => ({

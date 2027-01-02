@@ -126,6 +126,53 @@ The contract describes `/sales` like any resource, with a `GET` of the list and,
 
 Both resources stand in the same file and use the driven adapter `sql`. Otherwise the application does not start. The readable Spring code refuses `groups`; the slim application knows them.
 
+## The history of an item
+
+Who changed a bill, and when? A resource can hold the history of another one. Nobody writes it: the application adds an entry with each change, in the transaction of the change.
+
+```yaml
+resources:
+  /bills:
+    state: status
+    actions: { send: { from: open, to: sent } }
+  /bill-changes:
+    history:
+      of: /bills
+      item: bill
+      at: at
+      what: what
+      by: workerId
+      name: worker
+      changed: changed
+      values: [status, amount]
+```
+
+The contract describes `/bill-changes` like any resource, with a `GET` of the list and, if you like, of one entry. `GET /bill-changes?bill=…&sort=-at` then answers the history of one bill, the latest change first:
+
+```json
+[{"id": "019f…", "bill": "42", "at": "2027-01-02T09:43:10.518Z", "what": "send", "workerId": "mia", "worker": "Mia", "changed": ["status"], "status": "sent", "amount": 20.2}]
+```
+
+| Word | Meaning |
+| :--- | :--- |
+| `of` | The resource whose changes are told. Required |
+| `item` | The property with the id of the changed item. Required. It is no [reference](#references-between-resources), so the item can be deleted |
+| `at` | The property with the time of the change, a `date-time` in UTC |
+| `what` | The property with what has happened: `create`, `update`, `delete` or the name of the action |
+| `by`, `name` | The properties with the id and the name of the person. Both are absent where nobody was signed in, and where the application acted by itself, as with an action that is [due](#actions-that-are-due-by-themselves) or a message |
+| `changed` | The property with the names of all properties that hold something else, a list of texts. It is empty for a deletion |
+| `values` | Properties of the item that the entry keeps under the same name, as they are after the change, or as they were last before a deletion |
+
+- **What counts:** Each item that is made, changed, moved by an action or deleted gets one entry, and so does each item of [an action with several items](#an-action-with-several-items). A change that leaves everything as it was gets none, and neither does one that is refused.
+- **What is not told:** [Totals](#totals-of-an-item) follow from other items, so their changes are not in the history. What happened before the resource had a history is not either.
+- **Names only:** `changed` also names a property that [not everybody sees](#properties-that-not-everybody-sees), but never its value. For a value in `values`, give the property its own `seen` below the history.
+- **Access:** The roles of the history count, not those of the items. An [`own`](#items-of-ones-own) of the items does not narrow their history.
+- **Lasting:** Entries stay when their item goes, and nothing removes them. They name persons and hold values, so think of this before you keep personal data in them.
+- **No writes:** The contract offers only reads of a history. A resource may have several histories, such as a full one for a lead and a short one for everybody.
+- **Size:** The history grows with each change. Give the column of `item` an index once there are very many.
+
+Both resources stand in the same file and use the driven adapter `sql`. Otherwise the application does not start. The readable Spring code refuses `history`; the slim application knows it. The [page](ui.md) of an item shows its history with `lists`. What the operator keeps about all resources is the [audit](running.md#who-changed-what).
+
 ## Items of one's own
 
 A role decides about an operation, and so about all items of a resource. Often that is too much: everybody writes hours, but only a lead sees those of the others. A resource says whose an item is:

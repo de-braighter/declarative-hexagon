@@ -11269,6 +11269,303 @@
           "body": "{\"rebate\":30}"
         }
       ]
+    },
+    {
+      "name": "history-item",
+      "weave": "conformance/http/fixtures/history/weave.yaml",
+      "persons": "conformance/http/fixtures/history/persons.yaml",
+      "requests": [
+        {
+          "method": "POST",
+          "path": "/bills",
+          "headers": {
+            "Content-Type": "application/json",
+            "Authorization": "Bearer {key}.Leo"
+          },
+          "body": "{\"customer\":\"Zoe\",\"amount\":10.50,\"lines\":[{\"text\":\"a\",\"price\":1.50}]}"
+        },
+        {
+          "method": "GET",
+          "path": "/bill-changes?bill={1}",
+          "headers": {
+            "Authorization": "Bearer {key}.Leo"
+          },
+          "ids": true
+        },
+        {
+          "method": "PUT",
+          "path": "/bills/{1}",
+          "headers": {
+            "Content-Type": "application/json",
+            "Authorization": "Bearer {key}.Leo"
+          },
+          "body": "{\"customer\":\"Zoe\",\"amount\":10.5,\"lines\":[{\"text\":\"a\",\"price\":1.5}]}"
+        },
+        {
+          "method": "PUT",
+          "path": "/bills/{1}",
+          "headers": {
+            "Content-Type": "application/json",
+            "Authorization": "Bearer {key}.Mia"
+          },
+          "body": "{\"customer\":\"Zoe Roth\",\"lines\":[{\"text\":\"a\",\"price\":1.5},{\"text\":\"b\"}]}"
+        },
+        {
+          "method": "POST",
+          "path": "/bills/{1}/pay",
+          "headers": {
+            "Content-Type": "application/json",
+            "Authorization": "Bearer {key}.Leo"
+          },
+          "body": "{\"means\":\"cash\"}"
+        },
+        {
+          "method": "POST",
+          "path": "/bills/{1}/send",
+          "headers": {}
+        },
+        {
+          "method": "POST",
+          "path": "/bills/{1}/pay",
+          "headers": {
+            "Content-Type": "application/json",
+            "Authorization": "Bearer {key}.Leo"
+          },
+          "body": "{\"means\":\"cash\"}"
+        },
+        {
+          "method": "GET",
+          "path": "/bills/{1}",
+          "headers": {
+            "Authorization": "Bearer {key}.Leo"
+          }
+        },
+        {
+          "method": "GET",
+          "path": "/bill-changes?sort=at",
+          "headers": {
+            "Authorization": "Bearer {key}.Leo"
+          },
+          "ids": true
+        },
+        {
+          "method": "GET",
+          "path": "/bill-changes?sort=-at&limit=2",
+          "headers": {
+            "Authorization": "Bearer {key}.Mia"
+          }
+        },
+        {
+          "method": "GET",
+          "path": "/bill-changes/{2}",
+          "headers": {
+            "Authorization": "Bearer {key}.Mia"
+          }
+        },
+        {
+          "method": "GET",
+          "path": "/bill-changes?worker=Mia",
+          "headers": {
+            "Authorization": "Bearer {key}.Leo"
+          }
+        },
+        {
+          "method": "GET",
+          "path": "/bill-changes?what=pay",
+          "headers": {
+            "Authorization": "Bearer {key}.Leo"
+          }
+        },
+        {
+          "method": "GET",
+          "path": "/bill-changes?q=roth",
+          "headers": {
+            "Authorization": "Bearer {key}.Leo"
+          }
+        },
+        {
+          "method": "DELETE",
+          "path": "/bills/{1}",
+          "headers": {
+            "Authorization": "Bearer {key}.Leo"
+          }
+        },
+        {
+          "method": "DELETE",
+          "path": "/bills/{1}",
+          "headers": {
+            "Authorization": "Bearer {key}.Leo"
+          }
+        },
+        {
+          "method": "PUT",
+          "path": "/bills/{1}",
+          "headers": {
+            "Content-Type": "application/json",
+            "Authorization": "Bearer {key}.Leo"
+          },
+          "body": "{\"customer\":\"Zoe\"}"
+        },
+        {
+          "method": "GET",
+          "path": "/bill-changes?what=delete",
+          "headers": {
+            "Authorization": "Bearer {key}.Leo"
+          },
+          "ids": true
+        },
+        {
+          "method": "GET",
+          "path": "/bill-events",
+          "headers": {
+            "Authorization": "Bearer {key}.Leo"
+          },
+          "ids": true
+        },
+        {
+          "method": "GET",
+          "path": "/bills/{1}",
+          "headers": {
+            "Authorization": "Bearer {key}.Leo"
+          }
+        }
+      ]
+    },
+    {
+      "name": "history-several",
+      "weave": "conformance/http/fixtures/history/weave.yaml",
+      "persons": "conformance/http/fixtures/history/persons.yaml",
+      "requests": [
+        {
+          "method": "POST",
+          "path": "/bills",
+          "headers": {
+            "Content-Type": "application/json",
+            "Authorization": "Bearer {key}.Leo"
+          },
+          "body": "{\"customer\":\"Ada\",\"amount\":3}"
+        },
+        {
+          "method": "POST",
+          "path": "/bills",
+          "headers": {
+            "Content-Type": "application/json",
+            "Authorization": "Bearer {key}.Mia"
+          },
+          "body": "{\"customer\":\"Bo\"}"
+        },
+        {
+          "method": "POST",
+          "path": "/bills/send",
+          "headers": {
+            "Content-Type": "application/json",
+            "Authorization": "Bearer {key}.Mia"
+          },
+          "body": "{\"ids\":[\"{1}\",\"{2}\"]}"
+        },
+        {
+          "method": "POST",
+          "path": "/bills",
+          "headers": {
+            "Content-Type": "application/json",
+            "Authorization": "Bearer {key}.Mia"
+          },
+          "body": "{\"customer\":\"Cy\"}"
+        },
+        {
+          "method": "POST",
+          "path": "/bills/send",
+          "headers": {
+            "Content-Type": "application/json",
+            "Authorization": "Bearer {key}.Mia"
+          },
+          "body": "{\"ids\":[\"{3}\",\"{1}\"]}"
+        },
+        {
+          "method": "GET",
+          "path": "/bill-changes?bill={1}",
+          "headers": {
+            "Authorization": "Bearer {key}.Leo"
+          },
+          "ids": true
+        },
+        {
+          "method": "GET",
+          "path": "/bill-changes?bill={2}",
+          "headers": {
+            "Authorization": "Bearer {key}.Leo"
+          },
+          "ids": true
+        },
+        {
+          "method": "GET",
+          "path": "/bill-changes?bill={3}",
+          "headers": {
+            "Authorization": "Bearer {key}.Leo"
+          },
+          "ids": true
+        },
+        {
+          "method": "POST",
+          "path": "/bills/{3}/recount",
+          "headers": {
+            "Authorization": "Bearer {key}.Mia"
+          }
+        },
+        {
+          "method": "GET",
+          "path": "/bill-changes?bill={3}",
+          "headers": {
+            "Authorization": "Bearer {key}.Leo"
+          }
+        }
+      ]
+    },
+    {
+      "name": "history-closed",
+      "weave": "conformance/http/fixtures/history/weave.yaml",
+      "persons": "conformance/http/fixtures/history/persons.yaml",
+      "requests": [
+        {
+          "method": "POST",
+          "path": "/bill-changes",
+          "headers": {
+            "Content-Type": "application/json",
+            "Authorization": "Bearer {key}.Leo"
+          },
+          "body": "{\"bill\":\"x\"}"
+        },
+        {
+          "method": "PUT",
+          "path": "/bill-changes/x",
+          "headers": {
+            "Content-Type": "application/json",
+            "Authorization": "Bearer {key}.Leo"
+          },
+          "body": "{\"bill\":\"x\"}"
+        },
+        {
+          "method": "DELETE",
+          "path": "/bill-changes/x",
+          "headers": {
+            "Authorization": "Bearer {key}.Leo"
+          }
+        },
+        {
+          "method": "GET",
+          "path": "/bill-changes/x",
+          "headers": {
+            "Authorization": "Bearer {key}.Leo"
+          }
+        },
+        {
+          "method": "GET",
+          "path": "/bill-changes",
+          "headers": {
+            "Authorization": "Bearer {key}.Leo"
+          }
+        }
+      ]
     }
   ]
 }

@@ -5,11 +5,13 @@ import static java.util.stream.Collectors.joining;
 import cloud.debraighter.hexagon.Aspect;
 import cloud.debraighter.hexagon.Call;
 import cloud.debraighter.hexagon.DueItems;
+import cloud.debraighter.hexagon.HistoryEntry;
 import cloud.debraighter.hexagon.Hook;
 import cloud.debraighter.hexagon.ItemTable;
 import cloud.debraighter.hexagon.Nested;
 import cloud.debraighter.hexagon.Page;
 import cloud.debraighter.hexagon.Part;
+import cloud.debraighter.hexagon.Person;
 import cloud.debraighter.hexagon.Problem;
 import cloud.debraighter.hexagon.Query;
 import cloud.debraighter.hexagon.QueryHook;
@@ -56,6 +58,8 @@ public class SqlStoreDelegate extends Part implements StoredSnapshot.Reader, Que
   private final boolean tracksRevision;
   private final ItemReferences references;
   private final Numbers numbers;
+  /** The stores of the histories that tell of the changes of this one. */
+  private final List<SqlStoreDelegate> histories;
   private final Map<String, Column> columns = new LinkedHashMap<>();
 
   public SqlStoreDelegate(Resource resource, DataSource dataSource) {
@@ -65,6 +69,7 @@ public class SqlStoreDelegate extends Part implements StoredSnapshot.Reader, Que
     this.dialect = Dialect.of(dataSource);
     this.references = new ItemReferences(resource, connections, dialect);
     this.numbers = new Numbers(resource, connections);
+    this.histories = resource.histories().stream().map(history -> new SqlStoreDelegate(history, connections)).toList();
     this.table = resource.groups() == null ? quote(resource.table()) : GroupedTable.of(resource, dialect);
     this.tracksRevision = resource.tracksRevision();
     resource.stored().properties().forEach((property, schema) ->
@@ -143,6 +148,7 @@ public class SqlStoreDelegate extends Part implements StoredSnapshot.Reader, Que
       references.requireNamed(call.input(), null);
       numbers.give(call.input(), null);
       insert(call.input());
+      tell(HistoryEntry.CREATE, null, call.input(), call.person());
       return null;
     });
     call.output(totalled(call.input()));
@@ -237,17 +243,18 @@ public class SqlStoreDelegate extends Part implements StoredSnapshot.Reader, Que
   /** The item as it is stored now, or null if there is none. */
   private ObjectNode updated(Call<ObjectNode, ObjectNode> call) {
     requireSameAnswers(call);
-    if (references.refers() || numbers.any()) {
-      find(call.input().path("id").asText()).ifPresent(before -> {
-        references.requireNamed(call.input(), before);
-        numbers.give(call.input(), before);
-      });
+    boolean needsBefore = references.refers() || numbers.any() || !histories.isEmpty();
+    ObjectNode before = needsBefore ? find(call.input().path("id").asText()).orElse(null) : null;
+    if (before != null) {
+      references.requireNamed(call.input(), before);
+      numbers.give(call.input(), before);
     }
     boolean updated = write(call);
     if (!updated) refuse(call.expected(), call.input().path("id").asText());
     if (!updated && find(call.input().path("id").asText()).isPresent()) {
       throw Problem.conflict("The stored item changed before the write");
     }
+    if (updated) tell(call.action() == null ? HistoryEntry.UPDATE : call.action(), before, call.input(), call.person());
     return updated ? call.input() : null;
   }
 
@@ -255,9 +262,26 @@ public class SqlStoreDelegate extends Part implements StoredSnapshot.Reader, Que
   protected void delete(Call<String, ObjectNode> call) {
     references.alone(() -> {
       references.requireUnnamed(call.input());
+      ObjectNode before = histories.isEmpty() ? null : find(call.input()).orElse(null);
       remove(call);
+      if (before != null) tell(HistoryEntry.DELETE, before, null, call.person());
       return null;
     });
+  }
+
+  /**
+   * Adds an entry to each history, or none if an update has changed nothing.
+   *
+   * @param before the item before the change, or null for a new one
+   * @param after the item after the change, or null for one that is gone
+   */
+  private void tell(String what, ObjectNode before, ObjectNode after, Person person) {
+    if (histories.isEmpty()) return;
+    List<String> changed = after == null ? List.of() : HistoryEntry.changed(resource, before, after);
+    if (before != null && after != null && changed.isEmpty()) return;
+    for (SqlStoreDelegate history : histories) {
+      history.insert(HistoryEntry.of(history.resource.history(), what, after == null ? before : after, changed, person));
+    }
   }
 
   private void remove(Call<String, ObjectNode> call) {

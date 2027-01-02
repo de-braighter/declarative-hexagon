@@ -1,4 +1,5 @@
 import {
+  historiesOf,
   itemReferencesOf,
   type Resource,
   relatedPathsOf,
@@ -11,6 +12,7 @@ import { sqlNumbersOf } from "./number-table.ts";
 import { answerFrom } from "./sql-answers.ts";
 import { sqlStoreOf, storeOn } from "./sql-store.ts";
 import { columnOf, type Table, tableOf } from "./table.ts";
+import { create } from "./writes.ts";
 
 /** The lock of every write of related resources, as the Java build takes it, beside the two of a start. */
 const RELATED = "1751480425, hashtext(current_schema())";
@@ -31,7 +33,14 @@ export const sqlStoresOf = (
     }
     const store = sqlStoreOf(storedResourceOf(resource), connections.query);
     const isRelated = relatedPaths.has(resource.path);
-    const related = relatedStoreOf(resource, store, references, neighbours, isRelated);
+    const related = relatedStoreOf(
+      resource,
+      store,
+      references,
+      historiesOf(resources, resource.path),
+      neighbours,
+      isRelated,
+    );
     return totalledStoreOf(resource, related, neighbours.ask);
   };
 };
@@ -70,5 +79,8 @@ const neighboursOf = (tableAt: TableAt, { query, transactions }: Connections): N
       return (await table.query(sql, [id])).length > 0;
     },
     numbers: sqlNumbersOf(query, tableAt),
+    add: async (path, entry) => {
+      await create(tableAt(path), entry);
+    },
   };
 };

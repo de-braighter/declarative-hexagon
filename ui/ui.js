@@ -17,7 +17,7 @@ import {
 import { groupsOf, hideUnseen, isShown } from "./layout.js";
 import { choiceOf, listTableOf } from "./lists.js";
 import { partsOf, takeOwn } from "./own.js";
-import { drawStart, drawText } from "./start.js";
+import { drawStart, drawText, listsBelow } from "./start.js";
 import { inSentenceOf, takeWords, wordOf } from "./words.js";
 
 const app = await (await fetch("app.json")).json();
@@ -342,6 +342,7 @@ const drawItem = async (page, id) => {
       actions.map((action) => element("button", { class: "main", onclick: () => start(action) }, action.label)),
       has(page, "delete") && element("button", { onclick: remove }, wordOf("Delete")),
     ),
+    ...(await listsBelow({ app, page, id, shownPages, addressOf })),
   ];
 };
 

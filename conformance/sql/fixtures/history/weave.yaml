@@ -1,0 +1,10 @@
+# A bill that is reminded by itself, and the history that tells of it, where no person has done anything.
+openapi: openapi.yaml
+resources:
+  /bills:
+    state: status
+    actions:
+      send: { from: draft, to: sent }
+      remind: { from: sent, to: reminded, due: { days: 30, after: issued } }
+  /bill-changes:
+    history: { of: /bills, item: bill, what: what, by: person, changed: changed, values: [amount] }

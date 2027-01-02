@@ -1,0 +1,320 @@
+{
+  "model" : {
+    "title" : "History",
+    "ui" : null,
+    "documents" : null,
+    "parts" : { },
+    "hide" : [ ],
+    "required" : { },
+    "channels" : { },
+    "resources" : {
+      "/bill-changes" : {
+        "name" : "Change",
+        "http" : true,
+        "operations" : [ "List", "Read" ],
+        "schema" : {
+          "type" : "object",
+          "required" : [ "id", "bill" ],
+          "properties" : {
+            "id" : {
+              "type" : "string",
+              "readOnly" : true
+            },
+            "bill" : {
+              "type" : "string"
+            },
+            "at" : {
+              "type" : "string",
+              "format" : "date-time"
+            },
+            "what" : {
+              "type" : "string"
+            },
+            "workerId" : {
+              "type" : "string"
+            },
+            "worker" : {
+              "type" : "string"
+            },
+            "changed" : {
+              "type" : "array",
+              "items" : {
+                "type" : "string"
+              }
+            },
+            "status" : {
+              "type" : "string"
+            },
+            "amount" : {
+              "type" : "number"
+            }
+          },
+          "components" : {
+            "securitySchemes" : {
+              "signIn" : {
+                "type" : "http",
+                "scheme" : "bearer"
+              }
+            },
+            "schemas" : {
+              "Bill" : {
+                "type" : "object",
+                "required" : [ "id", "status" ],
+                "properties" : {
+                  "id" : {
+                    "type" : "string",
+                    "readOnly" : true
+                  },
+                  "writer" : {
+                    "type" : "string",
+                    "readOnly" : true
+                  },
+                  "note" : {
+                    "type" : "string"
+                  },
+                  "amount" : {
+                    "type" : "number"
+                  },
+                  "status" : {
+                    "type" : "string"
+                  },
+                  "changes" : {
+                    "type" : "integer",
+                    "readOnly" : true
+                  }
+                }
+              },
+              "Change" : {
+                "type" : "object",
+                "required" : [ "id", "bill" ],
+                "properties" : {
+                  "id" : {
+                    "type" : "string",
+                    "readOnly" : true
+                  },
+                  "bill" : {
+                    "type" : "string"
+                  },
+                  "at" : {
+                    "type" : "string",
+                    "format" : "date-time"
+                  },
+                  "what" : {
+                    "type" : "string"
+                  },
+                  "workerId" : {
+                    "type" : "string"
+                  },
+                  "worker" : {
+                    "type" : "string"
+                  },
+                  "changed" : {
+                    "type" : "array",
+                    "items" : {
+                      "type" : "string"
+                    }
+                  },
+                  "status" : {
+                    "type" : "string"
+                  },
+                  "amount" : {
+                    "type" : "number"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "properties" : [ "amount", "at", "bill", "changed", "id", "status", "what", "worker", "workerId" ],
+        "parameters" : { },
+        "countsTotal" : false,
+        "versioning" : {
+          "answered" : false,
+          "expected" : false
+        },
+        "access" : {
+          "List" : {
+            "open" : false,
+            "alternatives" : [ [ ] ]
+          },
+          "Read" : {
+            "open" : false,
+            "alternatives" : [ [ ] ]
+          }
+        },
+        "delegates" : {
+          "driving" : "rest",
+          "usecase" : "crud",
+          "driven" : "sql"
+        },
+        "table" : "bill_changes",
+        "columns" : {
+          "amount" : "amount",
+          "at" : "at",
+          "bill" : "bill",
+          "changed" : "changed",
+          "id" : "id",
+          "status" : "status",
+          "what" : "what",
+          "worker" : "worker",
+          "workerId" : "worker_id"
+        },
+        "state" : null,
+        "actions" : { },
+        "receive" : { },
+        "send" : { },
+        "hooks" : { },
+        "ruleBindings" : { }
+      },
+      "/bills" : {
+        "name" : "Bill",
+        "http" : true,
+        "operations" : [ "Create", "List", "Read" ],
+        "schema" : {
+          "type" : "object",
+          "required" : [ "id", "status" ],
+          "properties" : {
+            "id" : {
+              "type" : "string",
+              "readOnly" : true
+            },
+            "writer" : {
+              "type" : "string",
+              "readOnly" : true
+            },
+            "note" : {
+              "type" : "string"
+            },
+            "amount" : {
+              "type" : "number"
+            },
+            "status" : {
+              "type" : "string"
+            },
+            "changes" : {
+              "type" : "integer",
+              "readOnly" : true
+            }
+          },
+          "components" : {
+            "securitySchemes" : {
+              "signIn" : {
+                "type" : "http",
+                "scheme" : "bearer"
+              }
+            },
+            "schemas" : {
+              "Bill" : {
+                "type" : "object",
+                "required" : [ "id", "status" ],
+                "properties" : {
+                  "id" : {
+                    "type" : "string",
+                    "readOnly" : true
+                  },
+                  "writer" : {
+                    "type" : "string",
+                    "readOnly" : true
+                  },
+                  "note" : {
+                    "type" : "string"
+                  },
+                  "amount" : {
+                    "type" : "number"
+                  },
+                  "status" : {
+                    "type" : "string"
+                  },
+                  "changes" : {
+                    "type" : "integer",
+                    "readOnly" : true
+                  }
+                }
+              },
+              "Change" : {
+                "type" : "object",
+                "required" : [ "id", "bill" ],
+                "properties" : {
+                  "id" : {
+                    "type" : "string",
+                    "readOnly" : true
+                  },
+                  "bill" : {
+                    "type" : "string"
+                  },
+                  "at" : {
+                    "type" : "string",
+                    "format" : "date-time"
+                  },
+                  "what" : {
+                    "type" : "string"
+                  },
+                  "workerId" : {
+                    "type" : "string"
+                  },
+                  "worker" : {
+                    "type" : "string"
+                  },
+                  "changed" : {
+                    "type" : "array",
+                    "items" : {
+                      "type" : "string"
+                    }
+                  },
+                  "status" : {
+                    "type" : "string"
+                  },
+                  "amount" : {
+                    "type" : "number"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "properties" : [ "amount", "changes", "id", "note", "status", "writer" ],
+        "parameters" : { },
+        "countsTotal" : false,
+        "versioning" : {
+          "answered" : false,
+          "expected" : false
+        },
+        "access" : {
+          "Create" : {
+            "open" : false,
+            "alternatives" : [ [ ] ]
+          },
+          "List" : {
+            "open" : false,
+            "alternatives" : [ [ ] ]
+          },
+          "Read" : {
+            "open" : false,
+            "alternatives" : [ [ ] ]
+          }
+        },
+        "delegates" : {
+          "driving" : "rest",
+          "usecase" : "crud",
+          "driven" : "sql"
+        },
+        "table" : "bills",
+        "columns" : {
+          "amount" : "amount",
+          "changes" : "changes",
+          "id" : "id",
+          "note" : "note",
+          "status" : "status",
+          "writer" : "writer"
+        },
+        "state" : null,
+        "actions" : { },
+        "receive" : { },
+        "send" : { },
+        "hooks" : { },
+        "ruleBindings" : { }
+      }
+    }
+  },
+  "problems" : [ "/bill-changes: history: 'workerId' is named twice", "/bill-changes: history: nothing gives 'worker' a value" ]
+}

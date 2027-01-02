@@ -75,6 +75,7 @@ const movedItemOf = async (
   );
   update.unchanged = basis;
   update.asked = asked;
+  update.action = segmentOf(call.operation);
   if (call.expected !== undefined) {
     update.expected = call.expected;
   }

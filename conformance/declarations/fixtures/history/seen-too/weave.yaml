@@ -1,0 +1,6 @@
+openapi: openapi.yaml
+resources:
+  /bills: { seen: { amount: LEAD } }
+  /bill-changes:
+    history: { of: /bills, item: bill, at: at, what: what, by: workerId, name: worker, changed: changed, values: [status, amount] }
+    seen: { amount: [LEAD, OFFICE] }

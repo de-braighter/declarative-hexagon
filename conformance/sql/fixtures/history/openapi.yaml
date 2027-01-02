@@ -1,0 +1,38 @@
+openapi: 3.1.0
+info: { title: History, version: 1.0.0 }
+paths:
+  /bills:
+    post: { requestBody: { required: true, content: { application/json: { schema: { $ref: "#/components/schemas/Bill" } } } }, responses: { "201": { description: Made, content: { application/json: { schema: { $ref: "#/components/schemas/Bill" } } } } } }
+  /bills/{id}:
+    parameters: [ { name: id, in: path, required: true, schema: { type: string } } ]
+    get: { responses: { "200": { description: OK, content: { application/json: { schema: { $ref: "#/components/schemas/Bill" } } } } } }
+    put: { requestBody: { required: true, content: { application/json: { schema: { $ref: "#/components/schemas/Bill" } } } }, responses: { "200": { description: OK, content: { application/json: { schema: { $ref: "#/components/schemas/Bill" } } } } } }
+    delete: { responses: { "204": { description: Gone } } }
+  /bills/{id}/send:
+    parameters: [ { name: id, in: path, required: true, schema: { type: string } } ]
+    post: { responses: { "200": { description: OK, content: { application/json: { schema: { $ref: "#/components/schemas/Bill" } } } } } }
+  /bills/{id}/remind:
+    parameters: [ { name: id, in: path, required: true, schema: { type: string } } ]
+    post: { responses: { "200": { description: OK, content: { application/json: { schema: { $ref: "#/components/schemas/Bill" } } } } } }
+  /bill-changes:
+    get: { responses: { "200": { description: OK, content: { application/json: { schema: { type: array, items: { $ref: "#/components/schemas/Change" } } } } } } }
+components:
+  schemas:
+    Bill:
+      type: object
+      required: [id, amount, status]
+      properties:
+        id: { type: string, readOnly: true }
+        amount: { type: number }
+        issued: { type: string, format: date }
+        status: { type: string, readOnly: true, enum: [draft, sent, reminded], default: draft }
+    Change:
+      type: object
+      required: [id, bill, what, changed]
+      properties:
+        id: { type: string, readOnly: true }
+        bill: { type: string, readOnly: true }
+        what: { type: string, readOnly: true }
+        person: { type: string, readOnly: true }
+        changed: { type: array, readOnly: true, items: { type: string } }
+        amount: { type: number, readOnly: true }

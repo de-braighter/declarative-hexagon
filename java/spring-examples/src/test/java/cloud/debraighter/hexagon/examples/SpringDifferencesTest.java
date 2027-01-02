@@ -147,6 +147,11 @@ class SpringDifferencesTest {
   }
 
   @Test
+  void theReadableCodeKnowsNoHistory() throws Exception {
+    refuses("../../sql/fixtures/history", "/bill-changes: the readable code knows no history of other items");
+  }
+
+  @Test
   void theReadableCodeKnowsNoActionsThatAreDueByThemselves() throws Exception {
     refuses("due/after", "/bills: the readable code knows no actions that are due by themselves");
   }

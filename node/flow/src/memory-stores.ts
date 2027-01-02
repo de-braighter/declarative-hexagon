@@ -1,6 +1,7 @@
 import { AsyncLocalStorage } from "node:async_hooks";
 import {
   highestNumberOf,
+  historiesOf,
   itemReferencesOf,
   type JsonObject,
   type Resource,
@@ -22,7 +23,7 @@ export const memoryStoresOf = (resources: ReadonlyMap<string, Resource>): ((reso
   const references = itemReferencesOf(resources);
   const relatedPaths = relatedPathsOf(resources);
   const tablesByPath = new Map<string, Table>();
-  const neighbours = neighboursIn(tablesByPath);
+  const neighbours = neighboursIn(resources, tablesByPath);
   return (resource) => {
     const { groups } = resource;
     if (groups !== undefined) {
@@ -33,7 +34,14 @@ export const memoryStoresOf = (resources: ReadonlyMap<string, Resource>): ((reso
     tablesByPath.set(resource.path, table);
     const store = memoryStoreOf(stored, table);
     const isRelated = relatedPaths.has(resource.path);
-    const related = relatedStoreOf(resource, store, references, neighbours, isRelated);
+    const related = relatedStoreOf(
+      resource,
+      store,
+      references,
+      historiesOf(resources, resource.path),
+      neighbours,
+      isRelated,
+    );
     return totalledStoreOf(resource, related, neighbours.ask);
   };
 };
@@ -57,17 +65,23 @@ const numbersIn = (tablesByPath: ReadonlyMap<string, Table>, lastByRow: Map<stri
   };
 };
 
-/** Does the work, and puts back the rows and the numbers if it fails. Nobody else writes them meanwhile. */
+/** Does the work, and puts back the rows of the tables and the numbers if it fails. Nobody else writes them meanwhile. */
 const undoneOnFailure = async <Answer>(
-  rowsById: Map<string, Row>,
+  tables: readonly Table[],
   lastByRow: Map<string, number>,
   work: () => Promise<Answer>,
 ): Promise<Answer> => {
-  const [rowsBefore, numbersBefore] = [new Map(rowsById), new Map(lastByRow)];
+  const rowsBefore = tables.map(({ rowsById }): readonly [Map<string, Row>, Map<string, Row>] => [
+    rowsById,
+    new Map(rowsById),
+  ]);
+  const numbersBefore = new Map(lastByRow);
   try {
     return await work();
   } catch (failure) {
-    putBack(rowsById, rowsBefore);
+    for (const [rowsById, before] of rowsBefore) {
+      putBack(rowsById, before);
+    }
     putBack(lastByRow, numbersBefore);
     throw failure;
   }
@@ -80,7 +94,10 @@ const putBack = <Value>(values: Map<string, Value>, before: ReadonlyMap<string, 
   }
 };
 
-const neighboursIn = (tablesByPath: ReadonlyMap<string, Table>): Neighbours => {
+const neighboursIn = (
+  resources: ReadonlyMap<string, Resource>,
+  tablesByPath: ReadonlyMap<string, Table>,
+): Neighbours => {
   const lastByRow = new Map<string, number>();
   const underWay = new AsyncLocalStorage<true>();
   let last: Promise<unknown> = Promise.resolve();
@@ -95,8 +112,11 @@ const neighboursIn = (tablesByPath: ReadonlyMap<string, Table>): Neighbours => {
   };
   return {
     alone,
-    transact: (path, work) =>
-      alone(() => undoneOnFailure(tablesByPath.get(path)?.rowsById ?? new Map(), lastByRow, work)),
+    transact: (path, work) => {
+      const written = [path, ...historiesOf(resources, path).map((history) => history.path)];
+      const tables = written.flatMap((one) => tablesByPath.get(one) ?? []);
+      return alone(() => undoneOnFailure(tables, lastByRow, work));
+    },
     ask: async (question) => answerIn(itemsIn(tablesByPath, question.of), question),
     has: async (path, id) => tablesByPath.get(path)?.rowsById.has(id) === true,
     isNamed: async ({ from, property, to }, id) =>
@@ -105,5 +125,6 @@ const neighboursIn = (tablesByPath: ReadonlyMap<string, Table>): Neighbours => {
           Object.hasOwn(item, property) && textAt(item, property) === id && !(from === to && other === id),
       ),
     numbers: numbersIn(tablesByPath, lastByRow),
+    add: async (path, entry) => tablesByPath.get(path)?.insert(entry),
   };
 };

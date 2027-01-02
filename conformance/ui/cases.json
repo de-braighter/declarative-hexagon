@@ -772,6 +772,27 @@
         "weave": "example/shop/weave.yaml",
         "ui": "pages:\n  /claims:\n    fields:\n      status: { values: { open: Waiting, declined: Turned down } }\n  /articles:\n    fields:\n      price: { decimals: 2 }\n"
       }
+    },
+    {
+      "name": "history-lists",
+      "input": {
+        "weave": "conformance/http/fixtures/history/weave.yaml",
+        "ui": "pages:\n  /bills:\n    lists:\n      - { list: /bill-changes, by: bill, where: { sort: -at }, label: History }\n      - { list: /bill-changes, by: bill }\n"
+      }
+    },
+    {
+      "name": "history-lists-wrong",
+      "input": {
+        "weave": "conformance/http/fixtures/history/weave.yaml",
+        "ui": "pages:\n  /bills:\n    lists:\n      - { list: /notes, by: bill }\n      - { list: /bill-events, by: bill }\n      - { list: /bill-changes, by: limit }\n      - { list: /bill-changes, by: bill, where: { sort: what, colour: red, offset: \"1\", what: 1 } }\n      - { by: bill }\n      - { list: /bill-changes }\n      - { list: 7, by: bill }\n      - 7\n"
+      }
+    },
+    {
+      "name": "history-lists-not-a-list",
+      "input": {
+        "weave": "conformance/http/fixtures/history/weave.yaml",
+        "ui": "pages:\n  /bills: { lists: { list: /bill-changes, by: bill } }\n"
+      }
     }
   ]
 }

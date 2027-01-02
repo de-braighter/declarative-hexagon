@@ -14,10 +14,10 @@ import org.junit.jupiter.api.DynamicTest;
 import org.junit.jupiter.api.TestFactory;
 import org.junit.jupiter.api.condition.EnabledIfEnvironmentVariable;
 
-/** Items of one owner, properties that not everybody sees, and actions with several items, answer in PostgreSQL as they do in memory, in both builds. */
+/** Items of one owner, properties that not everybody sees, actions with several items and histories answer in PostgreSQL as they do in memory, in both builds. */
 @EnabledIfEnvironmentVariable(named = Postgres.ADDRESS, matches = ".+")
 class CasesInPostgresTest {
-  private static final List<String> CASES = List.of("own-", "seen-", "together-");
+  private static final List<String> CASES = List.of("own-", "seen-", "together-", "history-");
 
   @TestFactory
   Stream<DynamicTest> theJavaBuildAnswersAlike() throws IOException {

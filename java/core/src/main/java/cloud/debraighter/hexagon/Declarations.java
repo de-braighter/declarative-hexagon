@@ -90,6 +90,7 @@ public record Declarations(Map<String, Resource> resources, Map<String, Channels
       Map<String, JsonNode> totals,
       Map<String, ConsecutiveNumber> numbers,
       Groups.Specification groups,
+      History.Specification history,
       Own own,
       Map<String, Admitted> seen,
       String state,
@@ -113,9 +114,22 @@ public record Declarations(Map<String, Resource> resources, Map<String, Channels
       hooks = hooks == null ? Map.of() : hooks;
       ruleBindings = ruleBindings == null ? Map.of() : ruleBindings;
     }
+
+    /** What it says by the words that only make sense for items that somebody writes. */
+    Map<String, Map<String, ?>> rowWords() {
+      Map<String, Map<String, ?>> words = new LinkedHashMap<>();
+      words.put("references", references);
+      words.put("totals", totals);
+      words.put("numbers", numbers);
+      words.put("actions", actions);
+      words.put("receive", receive);
+      words.put("send", send);
+      words.put("ruleBindings", ruleBindings);
+      return words;
+    }
   }
 
-  private static final Special NOTHING = new Special(null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null);
+  private static final Special NOTHING = new Special(null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null);
   private static final List<String> CHANGES = List.of("create", "update", "delete");
   private static final ObjectMapper YAML =
       YAMLMapper.builder().enable(DeserializationFeature.ACCEPT_SINGLE_VALUE_AS_ARRAY)
@@ -195,6 +209,7 @@ public record Declarations(Map<String, Resource> resources, Map<String, Channels
     }
     declarations.checkStoredRuleTables();
     declarations.relate();
+    declarations.checkHistories();
     return declarations;
   }
 
@@ -219,7 +234,9 @@ public record Declarations(Map<String, Resource> resources, Map<String, Channels
     }));
     Set<String> asked = resources.values().stream().flatMap(resource -> asks(resource).stream()).collect(Collectors.toSet());
     Set<String> totalled = resources.values().stream().flatMap(resource -> totals(resource).stream()).collect(Collectors.toSet());
-    if (references.isEmpty() && asked.isEmpty() && totalled.isEmpty()) return;
+    Map<String, List<Resource>> histories = resources.values().stream().filter(resource -> resource.history() != null)
+        .collect(Collectors.groupingBy(resource -> resource.history().of()));
+    if (references.isEmpty() && asked.isEmpty() && totalled.isEmpty() && histories.isEmpty()) return;
     Map<String, ItemTable> tables = new TreeMap<>();
     Stream.concat(asked.stream(), totalled.stream()).forEach(path -> tables.put(path, table(resources.get(path).stored())));
     resources.replaceAll((path, resource) -> {
@@ -228,8 +245,16 @@ public record Declarations(Map<String, Resource> resources, Map<String, Channels
       Map<String, ItemTable> asksForTotals = new TreeMap<>(tables);
       asksForTotals.keySet().retainAll(totals(resource));
       return resource.relatedBy(
-          references.stream().filter(one -> one.from().equals(path) || one.to().equals(path)).toList(), askable, asksForTotals);
+          references.stream().filter(one -> one.from().equals(path) || one.to().equals(path)).toList(), askable, asksForTotals,
+          histories.getOrDefault(path, List.of()));
     });
+  }
+
+  /** A history must not tell people what the items themselves keep from them. */
+  private void checkHistories() {
+    resources.values().stream().filter(resource -> resource.history() != null && resources.containsKey(resource.history().of()))
+        .forEach(resource -> resource.history().openProblems(resource, resources.get(resource.history().of()))
+            .forEach(problem -> problems.add(resource.path() + ": history: " + problem)));
   }
 
   private static Set<String> asks(Resource resource) {
@@ -416,10 +441,13 @@ public record Declarations(Map<String, Resource> resources, Map<String, Channels
     Groups groups = Groups.read(entry, delegates.driven(), special, entries,
         (specification, kind) -> rules.total(entry, specification, kind, actions, others), ungrouped);
     ungrouped.forEach(problem -> problems.add(path + ": groups: " + problem));
+    History history = special.history() == null ? null : special.history().history();
+    List<String> untold = history == null ? List.of() : history.problems(path, entry, delegates.driven(), special, entries);
+    untold.forEach(problem -> problems.add(path + ": history: " + problem));
     return new Resource(
         path, entry.name(), http, entry.operations(), entry.schema(), entry.properties(), entry.parameters(),
         entry.countsTotal(), entry.versioning(), entry.access(), entry.words(), entry.documentTypes(), delegates, table, columns,
-        special.references(), List.of(), Map.of(), totals, Map.of(), numbers, groups, own, unfit.isEmpty() ? special.seen() : Map.of(), special.state(), actions, special.receive(),
+        special.references(), List.of(), Map.of(), totals, Map.of(), numbers, groups, untold.isEmpty() ? history : null, List.of(), own, unfit.isEmpty() ? special.seen() : Map.of(), special.state(), actions, special.receive(),
         send(path, entry, special), special.hooks(), ruleBindings, Map.of(), null);
   }
 

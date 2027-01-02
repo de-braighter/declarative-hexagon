@@ -5459,6 +5459,63 @@
           }
         }
       ]
+    },
+    {
+      "name": "history: what a start does is told, and the entries stay when their item goes",
+      "weave": "conformance/sql/fixtures/history/weave.yaml",
+      "steps": [
+        {
+          "request": {
+            "method": "POST",
+            "path": "/bills",
+            "body": "{\"amount\":12.50,\"issued\":\"2000-01-01\"}"
+          }
+        },
+        {
+          "request": {
+            "method": "POST",
+            "path": "/bills/{0}/send"
+          }
+        },
+        {
+          "request": {
+            "method": "PUT",
+            "path": "/bills/{0}",
+            "body": "{\"amount\":12.5,\"issued\":\"2000-01-01\"}"
+          }
+        },
+        {
+          "restart": true
+        },
+        {
+          "request": {
+            "method": "GET",
+            "path": "/bills/{0}"
+          }
+        },
+        {
+          "request": {
+            "method": "PUT",
+            "path": "/bills/{0}",
+            "body": "{\"amount\":20,\"issued\":\"2000-01-01\"}"
+          }
+        },
+        {
+          "request": {
+            "method": "DELETE",
+            "path": "/bills/{0}"
+          }
+        },
+        {
+          "request": {
+            "method": "GET",
+            "path": "/bill-changes"
+          }
+        },
+        {
+          "tables": true
+        }
+      ]
     }
   ]
 }

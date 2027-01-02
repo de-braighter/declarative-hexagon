@@ -42,5 +42,15 @@ export const numberOf = (text, decimals) => {
   return new Intl.NumberFormat(spoken, { minimumFractionDigits: shown, maximumFractionDigits: shown }).format(text);
 };
 
+/** A date and a time of day with its offset, such as 2026-05-31T10:00:00.123Z. Another one says nothing of its moment. */
+const MOMENT = /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}.*(?:Z|[+-]\d{2}:\d{2})$/;
+
+/** A moment as the language writes it, at the time of whoever looks at it. */
+export const timeOf = (text) => {
+  const moment = new Date(text);
+  if (!MOMENT.test(text) || Number.isNaN(moment.getTime())) return text;
+  return new Intl.DateTimeFormat(spoken, { dateStyle: "medium", timeStyle: "short" }).format(moment);
+};
+
 /** A name as it stands inside a sentence: in small letters in English, as it is in other languages. */
 export const inSentenceOf = (name) => (isEnglish ? name.toLowerCase() : name);
