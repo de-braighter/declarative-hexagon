@@ -3,6 +3,7 @@ package cloud.debraighter.hexagon.examples;
 import cloud.debraighter.hexagon.Access;
 import cloud.debraighter.hexagon.Channels;
 import cloud.debraighter.hexagon.Declarations;
+import cloud.debraighter.hexagon.ItemFiles;
 import cloud.debraighter.hexagon.Operation;
 import cloud.debraighter.hexagon.Groups;
 import cloud.debraighter.hexagon.History;
@@ -80,6 +81,7 @@ final class DeclarationsModel {
     if (!resource.numbers().isEmpty()) node.set("numbers", JSON.objectNode().setAll(texts(resource.numberDescriptions())));
     if (resource.groups() != null) node.set("groups", groups(resource.groups()));
     if (resource.history() != null) node.set("history", history(resource.history()));
+    if (resource.files() != null) node.set("files", files(resource.files()));
     node.put("state", resource.state());
     node.set("actions", actions(resource.actions()));
     node.set("receive", JSON.objectNode().setAll(texts(resource.receive())));
@@ -133,6 +135,14 @@ final class DeclarationsModel {
     node.set("properties", JSON.objectNode().setAll(texts(properties)));
     history.values().forEach(node.putArray("values")::add);
     return node;
+  }
+
+  private static ObjectNode files(ItemFiles files) {
+    ObjectNode node = JSON.objectNode().put("of", files.of());
+    Map<String, String> properties = new TreeMap<>();
+    files.properties().forEach((word, property) -> properties.put(word.word, property));
+    node.set("properties", JSON.objectNode().setAll(texts(properties)));
+    return node.put("maxBytes", files.maxBytes());
   }
 
   private static ObjectNode actions(Map<String, Resource.Transition> actions) {

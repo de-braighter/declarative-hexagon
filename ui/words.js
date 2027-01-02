@@ -42,6 +42,16 @@ export const numberOf = (text, decimals) => {
   return new Intl.NumberFormat(spoken, { minimumFractionDigits: shown, maximumFractionDigits: shown }).format(text);
 };
 
+const UNITS = ["B", "kB", "MB"];
+const PER_UNIT = 1000;
+
+/** The size of a file, short enough to compare. */
+export const sizeOf = (bytes) => {
+  const at = Math.min(UNITS.length - 1, Math.floor(Math.log10(Math.max(1, bytes)) / 3));
+  const size = new Intl.NumberFormat(spoken, { maximumSignificantDigits: 3 }).format(bytes / PER_UNIT ** at);
+  return `${size} ${UNITS[at]}`;
+};
+
 /** A date and a time of day with its offset, such as 2026-05-31T10:00:00.123Z. Another one says nothing of its moment. */
 const MOMENT = /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}.*(?:Z|[+-]\d{2}:\d{2})$/;
 

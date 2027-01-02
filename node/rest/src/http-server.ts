@@ -5,7 +5,9 @@ import { DEFAULT_MAX_REQUEST_BYTES } from "./body.ts";
 import type { Endpoint } from "./endpoint.ts";
 import { hostsOf, requestOf } from "./incoming-request.ts";
 import { ContentType, RequestMethod } from "./request.ts";
+import type { RequestBytesAt } from "./request-bytes.ts";
 import { isRefusal, pageOf, type Refusal, type Target, targetOf } from "./request-target.ts";
+import { textOfEscapes } from "./url-decoding.ts";
 
 /** The host a server listens on unless it is told another. The tests reach it there, and nothing else should. */
 export const LOOPBACK = "127.0.0.1";
@@ -33,6 +35,8 @@ export interface ServerOptions {
   readonly host?: string | undefined;
   /** How many bytes a request may hold, as the endpoint judges it, 1 MiB where nothing is said. */
   readonly maxRequestBytes?: number | undefined;
+  /** The same for one call where it may differ, such as for a new file; it counts before the number for all. */
+  readonly requestBytesAt?: RequestBytesAt | undefined;
 }
 
 /** Starts a server on this machine that hands every request to the endpoint. Port 0 picks a free port. */
@@ -57,7 +61,7 @@ const exchange = async (
   endpoint: Endpoint,
   incoming: IncomingMessage,
   response: ServerResponse,
-  { publicHost, maxRequestBytes = DEFAULT_MAX_REQUEST_BYTES }: ServerOptions,
+  { publicHost, maxRequestBytes = DEFAULT_MAX_REQUEST_BYTES, requestBytesAt }: ServerOptions,
 ): Promise<void> => {
   const target = targetOf(incoming.url ?? "/");
   const hosts = hostsOf(incoming);
@@ -71,7 +75,9 @@ const exchange = async (
     return;
   }
   // The refusal of the target was answered just above, so it is a target here.
-  const answer = await endpoint(await requestOf(incoming, target as Target, maxRequestBytes));
+  const { path } = target as Target;
+  const most = requestBytesAt?.(incoming.method ?? "", textOfEscapes(path, false)) ?? maxRequestBytes;
+  const answer = await endpoint(await requestOf(incoming, target as Target, most));
   response.statusCode = answer.status;
   for (const [name, value] of Object.entries(answer.headers)) {
     response.setHeader(name, value);

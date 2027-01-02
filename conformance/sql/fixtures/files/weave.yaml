@@ -1,0 +1,6 @@
+# The contents of the photos lie in a table of their own, which both builds share.
+openapi: openapi.yaml
+resources:
+  /bills:
+  /bill-files:
+    files: { of: /bills, item: bill, content: content, type: type, size: size }

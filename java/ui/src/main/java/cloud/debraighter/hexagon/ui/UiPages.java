@@ -27,6 +27,8 @@ import java.util.stream.Stream;
 
 /** A page for every resource of the contract, below /ui/. The browser gets a view of the declarations and draws it. */
 public final class UiPages implements Pages {
+  private static final List<String> SCRIPTS = List.of(
+      "ui.js", "fields.js", "layout.js", "words.js", "lists.js", "start.js", "own.js", "files.js", "pictures.js");
   private static final String START = "/ui/";
   private static final ObjectMapper YAML =
       YAMLMapper.builder().enable(StreamReadFeature.STRICT_DUPLICATE_DETECTION).build();
@@ -54,11 +56,8 @@ public final class UiPages implements Pages {
   /** The own page, without a registry, as the shared cases of the page ask it. */
   public static Pages pages() {
     try {
-      Map<String, File> own = Map.of("", file(INDEX, "text/html"), "ui.css", file("ui.css", "text/css"),
-          "ui.js", file("ui.js", "text/javascript"), "fields.js", file("fields.js", "text/javascript"),
-          "layout.js", file("layout.js", "text/javascript"), "words.js", file("words.js", "text/javascript"),
-          "lists.js", file("lists.js", "text/javascript"), "start.js", file("start.js", "text/javascript"),
-          "own.js", file("own.js", "text/javascript"));
+      Map<String, File> own = new TreeMap<>(Map.of("", file(INDEX, "text/html"), "ui.css", file("ui.css", "text/css")));
+      for (String script : SCRIPTS) own.put(script, file(script, "text/javascript"));
       return new UiPages(own);
     } catch (IOException e) {
       throw new UncheckedIOException(e);

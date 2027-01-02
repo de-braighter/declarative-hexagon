@@ -81,11 +81,27 @@ pages:
 | `fields` below a field | The differences of the values in an entry, by name |
 | `from`, `show` | The property holds the id of an item of another resource. A person chooses it by the property `show` |
 | `sections` | Groups of the fields of an item, each with a title. A field that no section names follows after them |
-| `lists` | Lists of other resources that an item shows below itself, such as its [history](store.md#the-history-of-an-item). `by` names the search of the other list that takes the id of the item, and `where` gives values for others, as on the start page. A person sees only what this person may list |
+| `lists` | Lists of other resources that an item shows below itself, such as its [history](store.md#the-history-of-an-item) or its [files](#files-of-an-item). `by` names the search of the other list that takes the id of the item, and `where` gives values for others, as on the start page. A person sees only what this person may list |
 | `tones` | A badge for each value of a choice: `neutral`, `info`, `success`, `warning` or `danger`. Only a value that the contract names may have one |
 | `values` | Words for the values of a choice, by the value. Only a value that the contract names may have them, and one without words shows as it is. The page shows the words in lists, items, forms and the search, and still sends the value |
 | `decimals` | The least number of decimal places that the page shows for a number, from 0 to 18. The page then groups the digits and writes the point as `language` does. It never rounds: a number with more places shows them all. In a form a person types the number plainly |
 | `when` | The field of an item shows only while another choice of the item holds one of these values. It changes what the page shows, not what the application accepts; a hidden field goes back as it is |
+
+### Files of an item
+
+An entry of `lists` that leads to a resource of [files](store.md#files-of-an-item) shows cards in place of a table, if its `by` is the property of the item:
+
+```yaml
+pages:
+  /bills: { lists: [ { list: /bill-files, by: bill, label: Photos and receipts } ] }
+  /bill-files: { menu: false }
+```
+
+A person adds one or several files at once, from a phone also straight from the camera. Each card shows a preview of a JPEG, PNG or WebP, the name, the size and the time, with buttons to download and to delete the file. What a person types into the form of the item in the meantime stays.
+
+The browser makes photos smaller before it sends them, to at most 2048 points on the longer side, and removes what the camera has written into them, such as the place. Only a PNG of at most 1 MB stays as it is. A photo then goes out as JPEG if the contract takes `image/jpeg`.
+
+The page sends only what `files` names, so another property of the file must be optional. Files are added at their item only: the page of the files itself has no form for a new one.
 
 The [schema](../schema/ui.schema.json) describes the format. The file must be UTF-8; a file that is not is reported as `ui: the file cannot be read as YAML`, and so is a tag such as `!!str`, which YAML 1.1 and 1.2 read apart. A name that the contract does not know is reported at the start, or without a start by `Start --check weave.yaml`. The format belongs to this project and to no drawing.
 

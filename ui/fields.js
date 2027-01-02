@@ -57,8 +57,10 @@ const canKeep = (text) =>
 /** A value as text, also a number that is kept as it was. */
 const written = (value) => (typeof value === "object" ? JSON.stringify(value) : String(value));
 
-const send = async (method, path, body, tag) => {
+/** @param type what the answer shall be, where it is not the JSON of an item */
+const send = async (method, path, body, tag, type) => {
   const headers = {
+    ...(type !== undefined && { Accept: type }),
     ...(body !== undefined && { "Content-Type": "application/json" }),
     ...(tag && { "If-Match": tag }),
   };
@@ -84,6 +86,9 @@ export const tagged = async (path) => {
   const text = await answer.text();
   return [contentOf(text), answer.headers.get("ETag"), canKeep(text)];
 };
+
+/** What a file holds, in the type that it has. */
+export const contentAt = async (path, type) => (await send("GET", path, undefined, undefined, type)).blob();
 
 /** One part of a list, and whether there is more after it. */
 export const listed = async (page, parameters = {}, offset = 0) => {

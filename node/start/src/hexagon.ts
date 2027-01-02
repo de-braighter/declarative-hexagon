@@ -4,7 +4,14 @@ import { diskFiles } from "@de-braighter/hexagon-files";
 import type { Audit, Store } from "@de-braighter/hexagon-flow";
 import { mcpDoorOf } from "@de-braighter/hexagon-mcp";
 import { type Broker, lostTo, processBrokerOf } from "@de-braighter/hexagon-messages";
-import { type Endpoint, endpointOf, type SignIn, startHttpServer } from "@de-braighter/hexagon-rest";
+import {
+  type Endpoint,
+  endpointOf,
+  type RequestBytesAt,
+  requestBytesIn,
+  type SignIn,
+  startHttpServer,
+} from "@de-braighter/hexagon-rest";
 import { authorityOf, openIdSignInOf, providerOf } from "@de-braighter/hexagon-security";
 import { type Database, DatabaseKind, databaseOf } from "@de-braighter/hexagon-sql";
 import { codeOf } from "./code.ts";
@@ -69,6 +76,8 @@ export interface HexagonOptions {
 export interface Hexagon {
   /** Answers a request as the start's own server answers it, for a process that has a server of its own. */
   readonly endpoint: Endpoint;
+  /** How many bytes of a request the endpoint takes, which a server of the own has to read: more for a new file. */
+  readonly requestBytesAt: RequestBytesAt;
   readonly signIn?: SignIn;
   readonly persons?: InventedPersons;
   /**
@@ -178,11 +187,13 @@ export const hexagonOf = async (options: HexagonOptions): Promise<Hexagon> => {
   const authority = address === undefined ? undefined : authorityOf(address);
   const { maxRequestBytes } = options;
   const endpoint = servedEndpointOf(application, maxRequestBytes, hears);
+  const requestBytesAt = requestBytesIn(application.gate, maxRequestBytes);
   return {
     endpoint,
     ...(signIn === undefined ? {} : { signIn }),
     ...(persons === undefined ? {} : { persons }),
-    listen: (port, host) => startHttpServer(endpoint, port, { publicHost: authority, host, maxRequestBytes }),
+    listen: (port, host) => startHttpServer(endpoint, port, { publicHost: authority, host, requestBytesAt }),
+    requestBytesAt,
     isCurrent: () => application.isCurrent(),
     stopReceiving: () => application.stopReceiving(),
     close: () => application.close(),

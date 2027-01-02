@@ -17,7 +17,7 @@ export const keptEntriesOf = (
       special.groups === undefined &&
       partsOf(special, file.delegates).driven === DefaultPart.driven
     ) {
-      kept.set(path, storedEntryOf(entry, special.totals));
+      kept.set(path, storedEntryOf(entry, special));
     }
   }
   return kept;

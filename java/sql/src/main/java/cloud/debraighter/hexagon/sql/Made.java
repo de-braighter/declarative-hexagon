@@ -51,6 +51,7 @@ final class Made {
     sql.execute("create table if not exists " + SHAPES + " (place varchar primary key, shape varchar)");
     MessageTables.make(sql);
     Numbers.make(sql);
+    FileContents.make(sql);
   }
 
   static Made read(Sql sql) throws SQLException {

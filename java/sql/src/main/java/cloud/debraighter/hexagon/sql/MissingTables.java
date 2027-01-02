@@ -40,6 +40,7 @@ final class MissingTables implements Storage {
         sql.makeTable(table.getKey(), table.getValue(), ids.get(table.getKey()));
       }
       if (resources.stream().anyMatch(resource -> !resource.numbers().isEmpty())) Numbers.make(sql);
+      if (resources.stream().anyMatch(resource -> resource.files() != null)) FileContents.make(sql);
       for (Resource resource : resources) {
         if (!resource.tracksRevision()) continue;
         String table = Sql.name(resource.table());

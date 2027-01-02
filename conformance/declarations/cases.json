@@ -3976,6 +3976,181 @@
         "weave": "conformance/declarations/fixtures/history/no-item/weave.yaml"
       },
       "answer": "answers/history-no-item.json"
+    },
+    {
+      "name": "files: all: every word",
+      "input": {
+        "weave": "conformance/declarations/fixtures/files/all/weave.yaml"
+      },
+      "answer": "answers/files-all.json"
+    },
+    {
+      "name": "files: few: only what it takes",
+      "input": {
+        "weave": "conformance/declarations/fixtures/files/few/weave.yaml"
+      },
+      "answer": "answers/files-few.json"
+    },
+    {
+      "name": "files: encoding: a content by its contentEncoding, a table and columns of its own",
+      "input": {
+        "weave": "conformance/declarations/fixtures/files/encoding/weave.yaml"
+      },
+      "answer": "answers/files-encoding.json"
+    },
+    {
+      "name": "files: missing: properties that the contract lacks",
+      "input": {
+        "weave": "conformance/declarations/fixtures/files/missing/weave.yaml"
+      },
+      "answer": "answers/files-missing.json"
+    },
+    {
+      "name": "files: types: properties of another type",
+      "input": {
+        "weave": "conformance/declarations/fixtures/files/types/weave.yaml"
+      },
+      "answer": "answers/files-types.json"
+    },
+    {
+      "name": "files: writers: properties that somebody else writes",
+      "input": {
+        "weave": "conformance/declarations/fixtures/files/writers/weave.yaml"
+      },
+      "answer": "answers/files-writers.json"
+    },
+    {
+      "name": "files: id: the id of the file",
+      "input": {
+        "weave": "conformance/declarations/fixtures/files/id/weave.yaml"
+      },
+      "answer": "answers/files-id.json"
+    },
+    {
+      "name": "files: twice: a property named twice",
+      "input": {
+        "weave": "conformance/declarations/fixtures/files/twice/weave.yaml"
+      },
+      "answer": "answers/files-twice.json"
+    },
+    {
+      "name": "files: no-enum: a type that may be anything",
+      "input": {
+        "weave": "conformance/declarations/fixtures/files/no-enum/weave.yaml"
+      },
+      "answer": "answers/files-no-enum.json"
+    },
+    {
+      "name": "files: other-types: another list of types at the reading",
+      "input": {
+        "weave": "conformance/declarations/fixtures/files/other-types/weave.yaml"
+      },
+      "answer": "answers/files-other-types.json"
+    },
+    {
+      "name": "files: no-read: no reading of one file",
+      "input": {
+        "weave": "conformance/declarations/fixtures/files/no-read/weave.yaml"
+      },
+      "answer": "answers/files-no-read.json"
+    },
+    {
+      "name": "files: source: another resource that is not there",
+      "input": {
+        "weave": "conformance/declarations/fixtures/files/source/weave.yaml"
+      },
+      "answer": "answers/files-source.json"
+    },
+    {
+      "name": "files: source-store: another resource with a store of the application",
+      "input": {
+        "weave": "conformance/declarations/fixtures/files/source-store/weave.yaml"
+      },
+      "answer": "answers/files-source-store.json"
+    },
+    {
+      "name": "files: itself: files at themselves",
+      "input": {
+        "weave": "conformance/declarations/fixtures/files/itself/weave.yaml"
+      },
+      "answer": "answers/files-itself.json"
+    },
+    {
+      "name": "files: file: files at files",
+      "input": {
+        "weave": "conformance/declarations/fixtures/files/file/weave.yaml"
+      },
+      "answer": "answers/files-file.json"
+    },
+    {
+      "name": "files: history: files at a history",
+      "input": {
+        "weave": "conformance/declarations/fixtures/files/history/weave.yaml"
+      },
+      "answer": "answers/files-history.json"
+    },
+    {
+      "name": "files: changed: a contract that lets people change a file",
+      "input": {
+        "weave": "conformance/declarations/fixtures/files/changed/weave.yaml"
+      },
+      "answer": "answers/files-changed.json"
+    },
+    {
+      "name": "files: tag: an ETag",
+      "input": {
+        "weave": "conformance/declarations/fixtures/files/tag/weave.yaml"
+      },
+      "answer": "answers/files-tag.json"
+    },
+    {
+      "name": "files: store: a store of the application",
+      "input": {
+        "weave": "conformance/declarations/fixtures/files/store/weave.yaml"
+      },
+      "answer": "answers/files-store.json"
+    },
+    {
+      "name": "files: beside: words that have no effect",
+      "input": {
+        "weave": "conformance/declarations/fixtures/files/beside/weave.yaml"
+      },
+      "answer": "answers/files-beside.json"
+    },
+    {
+      "name": "files: own: items that not everybody sees",
+      "input": {
+        "weave": "conformance/declarations/fixtures/files/own/weave.yaml"
+      },
+      "answer": "answers/files-own.json"
+    },
+    {
+      "name": "files: own-too: files that not everybody sees either",
+      "input": {
+        "weave": "conformance/declarations/fixtures/files/own-too/weave.yaml"
+      },
+      "answer": "answers/files-own-too.json"
+    },
+    {
+      "name": "files: own-all: items that belong to somebody and that everybody sees",
+      "input": {
+        "weave": "conformance/declarations/fixtures/files/own-all/weave.yaml"
+      },
+      "answer": "answers/files-own-all.json"
+    },
+    {
+      "name": "files: no-content: files without a content",
+      "input": {
+        "weave": "conformance/declarations/fixtures/files/no-content/weave.yaml"
+      },
+      "answer": "answers/files-no-content.json"
+    },
+    {
+      "name": "files: huge: files of any size",
+      "input": {
+        "weave": "conformance/declarations/fixtures/files/huge/weave.yaml"
+      },
+      "answer": "answers/files-huge.json"
     }
   ]
 }

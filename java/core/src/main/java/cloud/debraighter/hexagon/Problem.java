@@ -65,6 +65,12 @@ public class Problem extends RuntimeException {
     return new Problem(422, "'" + date + "' " + message, List.of(new Error(date, message)));
   }
 
+  /** A file whose content is not written as the contract says. */
+  static Problem notBase64(String property) {
+    String message = "is not base64";
+    return new Problem(422, "'" + property + "' " + message, List.of(new Error(property, message)));
+  }
+
   /** The request is fine, but not in the state the item is in. */
   public static Problem conflict(String message) {
     return new Problem(409, message);

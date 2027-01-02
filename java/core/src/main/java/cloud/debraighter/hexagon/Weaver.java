@@ -859,6 +859,12 @@ public final class Weaver {
     return new Checked(declared.woven(hooks, queryHook), driving, useCase, driven);
   }
 
+  /** The forms beside JSON: the content of a file, or the documents of an item. */
+  private List<DocumentForm> forms(Resource resource, Part store) {
+    if (resource.files() != null && store instanceof ItemFiles.Contents contents) return resource.files().forms(resource.documentTypes(), contents);
+    return registry.documents == null ? List.of() : registry.documents.forms(resource.path());
+  }
+
   private Woven build(Checked checked, DueRounds dueRounds) {
     Resource resource = checked.resource();
     Map<Hook.Point, Hook<?, ?>> hooks = resource.hooks();
@@ -892,7 +898,7 @@ public final class Weaver {
       }
       dueRounds.add(resource, store, useCases);
       return new Woven(resource, checked.driving() == null ? null : checked.driving().apply(resource, useCases), useCases,
-          registry.documents == null ? List.of() : registry.documents.forms(resource.path()),
+          forms(resource, store),
           together ? announcing((Together.Store) store) : null);
     } catch (IllegalArgumentException e) {
       problems.add(resource.path() + ": " + e.getMessage());

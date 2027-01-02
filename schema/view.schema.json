@@ -90,6 +90,21 @@
           "type": "boolean"
         },
         "menu": { "description": "False if the menu leaves the page out. Its address stays valid. Missing otherwise.", "const": false },
+        "files": {
+          "description": "The items are files at the items of another resource: the property that holds each of these, and how many bytes one file may hold. Missing otherwise. POST takes the content as base64; GET of an item answers the content to whoever accepts its type.",
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["item", "content", "type", "maxBytes"],
+          "properties": {
+            "item": { "type": "string" },
+            "content": { "type": "string" },
+            "type": { "type": "string" },
+            "name": { "type": "string" },
+            "size": { "type": "string" },
+            "at": { "type": "string" },
+            "maxBytes": { "type": "integer", "minimum": 1 }
+          }
+        },
         "fields": { "description": "The properties of an item without its id.", "type": "array", "items": { "$ref": "#/$defs/field" } },
         "list": { "description": "The properties that the list shows, in this order. The id is not among the fields.", "type": "array", "items": { "type": "string" } },
         "search": { "description": "The parameters of the list, without those that turn the pages.", "type": "array", "items": { "$ref": "#/$defs/field" } },

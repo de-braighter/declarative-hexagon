@@ -2,6 +2,7 @@ package cloud.debraighter.hexagon.documents;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 
+import cloud.debraighter.hexagon.FileName;
 import com.fasterxml.jackson.core.type.TypeReference;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import java.io.IOException;

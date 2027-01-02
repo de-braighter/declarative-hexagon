@@ -5516,6 +5516,101 @@
           "tables": true
         }
       ]
+    },
+    {
+      "name": "files: the contents outlive a start, and go with the item of their file",
+      "weave": "conformance/sql/fixtures/files/weave.yaml",
+      "steps": [
+        {
+          "request": {
+            "method": "POST",
+            "path": "/bills",
+            "body": "{\"customer\":\"Ada\"}"
+          }
+        },
+        {
+          "request": {
+            "method": "POST",
+            "path": "/bills",
+            "body": "{\"customer\":\"Bo\"}"
+          }
+        },
+        {
+          "request": {
+            "method": "POST",
+            "path": "/bill-files",
+            "body": "{\"bill\":\"{0}\",\"content\":\"b25l\",\"type\":\"image/png\"}"
+          }
+        },
+        {
+          "request": {
+            "method": "POST",
+            "path": "/bill-files",
+            "body": "{\"bill\":\"{1}\",\"content\":\"dGhyZWU=\",\"type\":\"image/png\"}"
+          }
+        },
+        {
+          "restart": true
+        },
+        {
+          "request": {
+            "method": "GET",
+            "path": "/bill-files?sort=size"
+          }
+        },
+        {
+          "request": {
+            "method": "GET",
+            "path": "/bill-files/{2}",
+            "headers": {
+              "Accept": "image/png"
+            }
+          }
+        },
+        {
+          "request": {
+            "method": "POST",
+            "path": "/bill-files",
+            "body": "{\"bill\":\"{0}\",\"content\":\"c2V2ZW4=\",\"type\":\"image/png\"}"
+          }
+        },
+        {
+          "sql": "do $$ begin if (select count(*) from \"__hexagon_files\") <> 3 then raise exception 'other contents'; end if; end $$"
+        },
+        {
+          "request": {
+            "method": "DELETE",
+            "path": "/bills/{0}"
+          }
+        },
+        {
+          "sql": "do $$ begin if (select count(*) from \"__hexagon_files\") <> 1 then raise exception 'other contents'; end if; end $$"
+        },
+        {
+          "request": {
+            "method": "GET",
+            "path": "/bill-files"
+          }
+        },
+        {
+          "request": {
+            "method": "GET",
+            "path": "/bill-files/{3}",
+            "headers": {
+              "Accept": "image/png"
+            }
+          }
+        },
+        {
+          "tables": true
+        },
+        {
+          "start": "conformance/sql/fixtures/files/gone/weave.yaml"
+        },
+        {
+          "sql": "do $$ begin if (select count(*) from \"__hexagon_files\") <> 0 then raise exception 'other contents'; end if; end $$"
+        }
+      ]
     }
   ]
 }

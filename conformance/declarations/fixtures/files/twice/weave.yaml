@@ -1,0 +1,5 @@
+openapi: openapi.yaml
+resources:
+  /bills: {  }
+  /bill-files:
+    files: { of: /bills, item: bill, content: content, type: type, name: bill, size: size, at: at, maxBytes: 2000 }

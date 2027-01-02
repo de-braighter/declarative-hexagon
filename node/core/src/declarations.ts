@@ -3,6 +3,7 @@ import { entriesOf } from "./contract.ts";
 import type { Entry } from "./contract-entry.ts";
 import { type ApplicationFile, type ApplicationFiles, fileBesideOf } from "./files.ts";
 import { historyProblemsOf } from "./history.ts";
+import { fileProblemsOf } from "./item-files.ts";
 import { referenceProblemsOf } from "./item-references.ts";
 import { memberOf, textAt } from "./json.ts";
 import { keptEntriesOf } from "./kept-entries.ts";
@@ -79,7 +80,7 @@ export const declarationsOf = (
   const rules = compileRules(ruleFilesOf(weaveFile, file, fileOf));
   const resources = resourcesOf({ file, contract, channels, rules, problems });
   checkStoredRuleTables(resources, problems);
-  problems.push(...referenceProblemsOf(resources), ...historyProblemsOf(resources));
+  problems.push(...neighbourProblemsOf(resources));
   const info = openapi === undefined ? undefined : memberOf(openapi, "info");
   const titleValue = memberOf(info, "title");
   // As Jackson's asText(null): a missing title or null is none, any other value its text, 100.0 as 1E+2.
@@ -103,6 +104,13 @@ export const declarationsOf = (
     problems,
   };
 };
+
+/** What is wrong between the resources of the file, once all of them are read. */
+const neighbourProblemsOf = (resources: ReadonlyMap<string, Resource>): readonly string[] => [
+  ...referenceProblemsOf(resources),
+  ...historyProblemsOf(resources),
+  ...fileProblemsOf(resources),
+];
 
 const isRequiring = (resource: Resource): boolean => resource.required.size > 0;
 

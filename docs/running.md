@@ -71,7 +71,7 @@ Only variables of the environment. The command takes no argument but the folder.
 | `BROKER_URL`, `BROKER_USER`, `BROKER_PASSWORD` | The [broker](#messages-between-applications) | messages stay in the application |
 | `SIGN_IN_ISSUER`, `SIGN_IN_CLIENT`, `SIGN_IN_SECRET`, `SIGN_IN_ROLES` | The provider of the [sign-in](sign-in.md) | nobody can sign in |
 | `SIGN_IN_PROGRAMS` | The programs that may act [in their own name](agents.md#in-its-own-name), with their roles | no program may |
-| `MAX_REQUEST_BYTES` | How many bytes the body of a request may hold, up to 268435456, which is 256 MiB | 1048576, which is 1 MiB |
+| `MAX_REQUEST_BYTES` | How many bytes the body of a request may hold, up to 268435456, which is 256 MiB. The upload of a [file](store.md#files-of-an-item) may hold as much more as its `maxBytes` needs | 1048576, which is 1 MiB |
 | `STOP_SECONDS` | How long calls and messages under way may take when it stops | 20 |
 | `TIME_ZONE` | Where a day begins, for [actions that are due by themselves](store.md#actions-that-are-due-by-themselves): `Europe/Zurich` | `UTC` |
 | `LOG_FORMAT` | `text`, or `json` for one object in each line | `text`; `json` in the image |

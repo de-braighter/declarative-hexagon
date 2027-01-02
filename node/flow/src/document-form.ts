@@ -13,5 +13,7 @@ export interface WrittenDocument {
 export interface DocumentForm {
   /** What a caller names in Accept, in small letters and without a parameter. */
   readonly mediaType: string;
+  /** Whether this item has the form; without it every item has it. */
+  readonly isOf?: (item: JsonObject) => boolean;
   readonly writtenOf: (item: JsonObject) => WrittenDocument | Promise<WrittenDocument>;
 }

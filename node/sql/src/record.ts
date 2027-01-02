@@ -1,4 +1,5 @@
 import type { Query } from "./connections.ts";
+import { makeFileTable } from "./file-table.ts";
 import { makeMessageTables } from "./message-tables.ts";
 import { makeNumberTable } from "./number-table.ts";
 import type { Row } from "./values.ts";
@@ -50,6 +51,7 @@ export const makeRecord = async (query: Query): Promise<void> => {
   await query(`create table if not exists ${SHAPES} (place varchar primary key, shape varchar)`);
   await makeMessageTables(query);
   await makeNumberTable(query);
+  await makeFileTable(query);
 };
 
 export const madeOf = async (query: Query): Promise<Made> => {

@@ -2,6 +2,7 @@ export { type Audit, type AuditEntry, ChangeKind } from "./audit.ts";
 export type { Call } from "./call.ts";
 export type { DocumentForm, WrittenDocument } from "./document-form.ts";
 export { type Origin, withExactMember, withoutMember } from "./exact-member.ts";
+export { type Contents, fileStoreOf } from "./file-store.ts";
 export { isOpen, mayCall } from "./gate/access.ts";
 export { type FoundOffers, type Gate, gateOf, type Offer } from "./gate/gate.ts";
 export { actOn, actTogetherOn, type CallInput, type Outcome } from "./gate/invoke.ts";
@@ -26,7 +27,15 @@ export {
 export { type Neighbours, relatedStoreOf } from "./related-store.ts";
 export { isRuleCheck } from "./rule-checks.ts";
 export { HttpStatus } from "./status.ts";
-export type { DueQuestion, FindDue, Snapshot, Store, StoredItem, UpdateCondition } from "./store.ts";
+export type {
+  ContentOf,
+  DueQuestion,
+  FindDue,
+  Snapshot,
+  Store,
+  StoredItem,
+  UpdateCondition,
+} from "./store.ts";
 export { isAccepted, onlyTagsOf, type Tags, tagsOf, tagTextOf } from "./tags.ts";
 export { givenToEach } from "./together.ts";
 export { totalledStoreOf } from "./totalled-store.ts";

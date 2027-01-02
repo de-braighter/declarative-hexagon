@@ -154,7 +154,7 @@ public final class RestEndpoint {
 
   private Answer through(Door door, Request request) throws IOException {
     Origin.checkProgram(request, signIn);
-    checkBody(request.body(), request.header("Content-Type"));
+    checkBody(request.body(), request.header("Content-Type"), maxRequestBytes);
     Door.Answer answer = door.answer(new Door.Request(asked(request), request.body()), calls);
     return new Answer(answer.status(), answer.contentType(), answer.headers(), answer.body());
   }
@@ -233,8 +233,26 @@ public final class RestEndpoint {
         answer.html() == null ? null : answer.html().getBytes(StandardCharsets.UTF_8));
   }
 
+  /**
+   * How many bytes a server has to read of the body of a call, which is more for a new file than for any other. The
+   * endpoint refuses what is longer, so one byte more is enough.
+   *
+   * @param path the decoded path
+   */
+  public int maxRequestBytes(String method, String path) {
+    for (var part : parts.entrySet()) {
+      if (path.startsWith(part.getKey() + "/")) return part.getValue().maxRequestBytes(method, path.substring(part.getKey().length()));
+    }
+    Weaver.Woven woven = resources.get(path);
+    return woven == null || !method.equals("POST") ? maxRequestBytes : maxRequestBytes(woven.resource(), Operation.CREATE);
+  }
+
+  private int maxRequestBytes(Resource resource, Operation<?, ?> operation) {
+    return resource.files() == null || operation != Operation.CREATE ? maxRequestBytes : maxRequestBytes + resource.files().maxWrittenBytes();
+  }
+
   /** @param body as far as a server reads it, so one byte too many is enough */
-  private void checkBody(byte[] body, String type) {
+  private static void checkBody(byte[] body, String type, int maxRequestBytes) {
     if (body.length == 0) return;
     if (body.length > maxRequestBytes) throw new Problem(413, "The request body is too large");
     if (type == null || !type.split(";")[0].strip().equalsIgnoreCase("application/json")) {
@@ -337,7 +355,7 @@ public final class RestEndpoint {
     // First who, then what: nobody hears anything about an item or a body that is not theirs to change.
     Person person = signIn == null ? null : signIn.person(asked(request));
     allow(woven, chosen, person);
-    checkBody(body, request.header("Content-Type"));
+    checkBody(body, request.header("Content-Type"), maxRequestBytes(woven.resource(), chosen));
     Door.Outcome outcome = invoke(woven, chosen, id, new Input() {
       @Override
       public boolean given() {
@@ -361,7 +379,8 @@ public final class RestEndpoint {
     if (outcome.version() != null) headers.put("ETag", Tags.of(outcome.version()));
     if (chosen == Operation.READ && !woven.documents().isEmpty()) {
       headers.put("Vary", "Accept");
-      DocumentForm form = Accepted.of(request.header("Accept"), woven.documents());
+      var forms = woven.documents().stream().filter(one -> one.fits().test(outcome.item())).toList();
+      DocumentForm form = Accepted.of(request.header("Accept"), forms);
       if (form != null) return document(chosen, form.written().apply(outcome.item()), headers);
     }
     JsonNode answer = outcome.items() != null ? outcome.items() : outcome.item();
@@ -378,7 +397,7 @@ public final class RestEndpoint {
   private Answer together(Weaver.Woven woven, Together together, Request request) throws IOException {
     Person person = signIn == null ? null : signIn.person(asked(request));
     allow(together.access(), person);
-    checkBody(request.body(), request.header("Content-Type"));
+    checkBody(request.body(), request.header("Content-Type"), maxRequestBytes);
     List<Call<String, ObjectNode>> calls = ((RestDelegate) woven.adapter()).calls(together, object(request.body()), person);
     ArrayNode items = woven.store().together(() -> {
       ArrayNode done = JSON.createArrayNode();

@@ -793,6 +793,12 @@
         "weave": "conformance/http/fixtures/history/weave.yaml",
         "ui": "pages:\n  /bills: { lists: { list: /bill-changes, by: bill } }\n"
       }
+    },
+    {
+      "name": "files",
+      "input": {
+        "weave": "conformance/http/fixtures/files/weave.yaml"
+      }
     }
   ]
 }

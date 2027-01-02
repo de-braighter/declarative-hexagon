@@ -1,0 +1,5 @@
+# A later version that gives the photos up.
+openapi: openapi.yaml
+migrations: migrations.yaml
+resources:
+  /bills:

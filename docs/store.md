@@ -173,6 +173,56 @@ The contract describes `/bill-changes` like any resource, with a `GET` of the li
 
 Both resources stand in the same file and use the driven adapter `sql`. Otherwise the application does not start. The readable Spring code refuses `history`; the slim application knows it. The [page](ui.md) of an item shows its history with `lists`. What the operator keeps about all resources is the [audit](running.md#who-changed-what).
 
+## Files of an item
+
+A photo of the damage, the receipt of an expense: a resource can hold files at the items of another one. They lie in the same database, so one backup holds everything.
+
+```yaml
+resources:
+  /bills: {}
+  /bill-files:
+    files:
+      of: /bills
+      item: bill
+      content: content
+      type: type
+      name: name
+      size: size
+      at: at
+      maxBytes: 10485760
+```
+
+The contract describes `/bill-files` like any resource with `GET`, `POST` and `DELETE`. The `content` is a `string` with `format: byte` and `writeOnly`. The `enum` of the `type` names the types that the application takes, and the `GET` of one file names the same ones beside `application/json`:
+
+```sh
+curl -X POST …/bill-files -H 'Content-Type: application/json' \
+  -d '{"bill": "42", "type": "image/jpeg", "name": "roof.jpg", "content": "/9j/4AAQ…"}'
+curl …/bill-files?bill=42                                  # what is known of the files
+curl …/bill-files/019f… -H 'Accept: image/jpeg' -o roof.jpg # the file itself
+```
+
+| Word | Meaning |
+| :--- | :--- |
+| `of` | The resource at whose items the files lie. Required |
+| `item` | The property with the id of the item. Required, and it must be there |
+| `content` | The property with the content as base64. Required. No answer repeats it |
+| `type` | The property with the type of the file, an `enum`. Required |
+| `name` | The property with the name of the file, which a download gets |
+| `size`, `at` | The properties with the number of bytes and the time of the upload, both `readOnly` |
+| `maxBytes` | How many bytes one file may hold, up to 104857600, which is 100 MiB. Without the word 10485760, which is 10 MiB |
+
+- **Large requests:** Only a `POST` of a file may be as large as `maxBytes` needs. Everything else ends at [`MAX_REQUEST_BYTES`](running.md#what-the-environment-sets). A larger file gets 413.
+- **Never changed:** A file is added, read and deleted. Another version of it is another file.
+- **With the item:** When the item is deleted, its files go too, in the same transaction. They do not stand in the way of the deletion. No hook of the files runs then and nobody's role for the files is asked, but a [history](#the-history-of-an-item) of the files tells of each one.
+- **Access:** The roles of the files count, not those of the item. Whoever may read `/bill-files` sees the files of all bills, unless the files have an [`own`](#items-of-ones-own) themselves, which then names the person who has uploaded them. Where the items have an `own` that hides some from others, the files need one too.
+- **Safety:** Nobody looks for viruses, and nobody checks that a file is what its `type` says. A browser gets each file as a download that may run and load nothing.
+- **Memory:** A file lies in memory as a whole while it is sent, several times over. Set `maxBytes` no higher than you need.
+- **Agents and documents:** An [agent](agents.md) can add a file and read what is known of it, but not its content. A resource of files has no [documents](documents.md).
+
+The contents stand in a table `__hexagon_files` of the application's own. A [migration](#when-the-contract-changes) that drops the table of the files deletes them too. The [page](ui.md#files-of-an-item) of an item shows its files with `lists`, and there a person adds photos.
+
+Both resources stand in the same file and use the driven adapter `sql`. Otherwise the application does not start. The readable Spring code refuses `files`; the slim application knows them.
+
 ## Items of one's own
 
 A role decides about an operation, and so about all items of a resource. Often that is too much: everybody writes hours, but only a lead sees those of the others. A resource says whose an item is:

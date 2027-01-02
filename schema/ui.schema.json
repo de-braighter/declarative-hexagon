@@ -20,15 +20,20 @@
       "type": "object",
       "additionalProperties": false,
       "properties": {
+        "Add files": { "$ref": "#/$defs/text" },
         "Add {entry}": { "$ref": "#/$defs/text" },
+        "Adding {number} of {total}": { "$ref": "#/$defs/text" },
         "All": { "$ref": "#/$defs/text" },
         "Back": { "$ref": "#/$defs/text" },
         "Back to the list": { "$ref": "#/$defs/text" },
         "Cancel": { "$ref": "#/$defs/text" },
         "Choose": { "$ref": "#/$defs/text" },
+        "Close": { "$ref": "#/$defs/text" },
         "Delete": { "$ref": "#/$defs/text" },
         "Delete this {item}?": { "$ref": "#/$defs/text" },
+        "Delete {name}?": { "$ref": "#/$defs/text" },
         "Deleted": { "$ref": "#/$defs/text" },
+        "Download": { "$ref": "#/$defs/text" },
         "Id": { "$ref": "#/$defs/text" },
         "Load the latest state": { "$ref": "#/$defs/text" },
         "New": { "$ref": "#/$defs/text" },
@@ -47,6 +52,7 @@
         "Search {field}": { "$ref": "#/$defs/text" },
         "Select all": { "$ref": "#/$defs/text" },
         "Select {item}": { "$ref": "#/$defs/text" },
+        "Show": { "$ref": "#/$defs/text" },
         "Show all": { "$ref": "#/$defs/text" },
         "Show more": { "$ref": "#/$defs/text" },
         "Sign in": { "$ref": "#/$defs/text" },
@@ -67,7 +73,10 @@
         "{action}: done": { "$ref": "#/$defs/text" },
         "{entry} {number}": { "$ref": "#/$defs/text" },
         "{from} to {to}": { "$ref": "#/$defs/text" },
-        "{from} to {to} of {total}": { "$ref": "#/$defs/text" }
+        "{from} to {to} of {total}": { "$ref": "#/$defs/text" },
+        "{name} cannot be read": { "$ref": "#/$defs/text" },
+        "{name} is larger than {size}": { "$ref": "#/$defs/text" },
+        "{name}: this type of file is not taken here": { "$ref": "#/$defs/text" }
       }
     },
     "look": {

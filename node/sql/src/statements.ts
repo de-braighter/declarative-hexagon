@@ -1,6 +1,7 @@
 import { SchemaType } from "@de-braighter/hexagon-core";
 import type { Query } from "./connections.ts";
 import { columnTypeOf, quotedOf } from "./dialect.ts";
+import { forgetFilesOf } from "./file-table.ts";
 import type { SqlValue } from "./values.ts";
 
 /** The statements that change the tables, on the connection of the start, as the Java build's Sql writes them. */
@@ -73,6 +74,10 @@ const changesOf = (query: Query): Omit<Statements, keyof Readings | "query"> => 
     await query(`alter table ${quotedOf(table)} rename column ${quotedOf(column)} to ${quotedOf(to)}`);
   },
   drop: async (table, column) => {
+    const keys = column === undefined ? await query(KEY, [table]) : [];
+    for (const { column_name: key } of keys) {
+      await forgetFilesOf(query, quotedOf(table), quotedOf(String(key)));
+    }
     await query(
       column === undefined
         ? `drop table ${quotedOf(table)}`

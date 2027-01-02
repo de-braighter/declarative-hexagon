@@ -1,0 +1,53 @@
+openapi: 3.1.0
+info: { title: Files, version: 1.0.0 }
+security: [ { signIn: [] } ]
+paths:
+  /bills:
+    get: { responses: { "200": { description: OK, content: { application/json: { schema: { type: array, items: { $ref: "#/components/schemas/Bill" } } } } } } }
+    post: { requestBody: { required: true, content: { application/json: { schema: { $ref: "#/components/schemas/Bill" } } } }, responses: { "201": { description: Made, content: { application/json: { schema: { $ref: "#/components/schemas/Bill" } } } } } }
+  /bills/{id}:
+    parameters: [ { name: id, in: path, required: true, schema: { type: string } } ]
+    get: { responses: { "200": { description: OK, content: { application/json: { schema: { $ref: "#/components/schemas/Bill" } } } } } }
+  /bill-files:
+    get: { responses: { "200": { description: OK, content: { application/json: { schema: { type: array, items: { $ref: "#/components/schemas/File" } } } } } } }
+    post: { requestBody: { required: true, content: { application/json: { schema: { $ref: "#/components/schemas/File" } } } }, responses: { "201": { description: Made, content: { application/json: { schema: { $ref: "#/components/schemas/File" } } } } } }
+  /bill-files/{id}:
+    parameters: [ { name: id, in: path, required: true, schema: { type: string } } ]
+    get: { responses: { "200": { description: OK, content: { application/json: { schema: { $ref: "#/components/schemas/File" } }, image/png: { schema: { type: string, format: binary } }, application/pdf: { schema: { type: string, format: binary } } } } } }
+    delete: { responses: { "204": { description: Gone } } }
+  /bill-changes:
+    get: { responses: { "200": { description: OK, content: { application/json: { schema: { type: array, items: { $ref: "#/components/schemas/Change" } } } } } } }
+  /pages:
+    get: { responses: { "200": { description: OK, content: { application/json: { schema: { type: array, items: { $ref: "#/components/schemas/File" } } } } } } }
+    post: { requestBody: { required: true, content: { application/json: { schema: { $ref: "#/components/schemas/File" } } } }, responses: { "201": { description: Made, content: { application/json: { schema: { $ref: "#/components/schemas/File" } } } } } }
+  /pages/{id}:
+    parameters: [ { name: id, in: path, required: true, schema: { type: string } } ]
+    get: { responses: { "200": { description: OK, content: { application/json: { schema: { $ref: "#/components/schemas/File" } }, image/png: { schema: { type: string, format: binary } }, application/pdf: { schema: { type: string, format: binary } } } } } }
+components:
+  securitySchemes:
+    signIn: { type: http, scheme: bearer }
+  schemas:
+    Bill:
+      type: object
+      required: [id]
+      properties:
+        id: { type: string, readOnly: true }
+        writer: { type: string, readOnly: true }
+    Change:
+      type: object
+      required: [id, bill]
+      properties:
+        id: { type: string, readOnly: true }
+        bill: { type: string, readOnly: true }
+    File:
+      type: object
+      required: [id, bill, content, type]
+      properties:
+        id: { type: string, readOnly: true }
+        bill: { type: integer }
+        content: { type: string, writeOnly: true }
+        type: { type: string, enum: [image/png, application/pdf] }
+        name: { type: integer }
+        size: { type: number, readOnly: true }
+        at: { type: string, readOnly: true }
+        workerId: { type: string, readOnly: true }

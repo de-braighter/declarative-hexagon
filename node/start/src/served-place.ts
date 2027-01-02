@@ -18,6 +18,7 @@ import {
 import { checkOf, Judged, restDelegateOf } from "@de-braighter/hexagon-rest";
 import { type Code, hooksOfPart } from "./code.ts";
 import { declaredDocumentsOf } from "./documents/declared-documents.ts";
+import { fileFormsOf } from "./documents/file-forms.ts";
 import type { DueRounds } from "./due-rounds.ts";
 import { ownStoreOf } from "./own-stores.ts";
 
@@ -98,7 +99,7 @@ const ownServedOf = (
     receiveMessages(resource, useCases, messaging);
     inputs.dueRounds.add(resource, store, useCases);
     if (resource.http) {
-      const documents = documentsByPath.get(resource.path)?.forms ?? [];
+      const documents = documentsByPath.get(resource.path)?.forms ?? fileFormsOf(resource, store);
       servedByPath.set(resource.path, { resource, adapter: restDelegateOf(resource, useCases), documents });
     }
   }

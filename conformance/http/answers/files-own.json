@@ -1,0 +1,144 @@
+[ {
+  "status" : 201,
+  "headers" : {
+    "Content-Type" : "application/json",
+    "Cache-Control" : "no-store"
+  },
+  "body" : "{\"customer\":\"Ada\",\"id\":\"{1}\",\"files\":0,\"bytes\":0}"
+}, {
+  "status" : 201,
+  "headers" : {
+    "Content-Type" : "application/json",
+    "Cache-Control" : "no-store"
+  },
+  "body" : "{\"customer\":\"Cy\",\"id\":\"{2}\",\"files\":0,\"bytes\":0}"
+}, {
+  "status" : 201,
+  "headers" : {
+    "Content-Type" : "application/json",
+    "Cache-Control" : "no-store"
+  },
+  "body" : "{\"bill\":\"{1}\",\"type\":\"image/png\",\"workerId\":\"Mia\",\"worker\":\"Mia\",\"id\":\"{3}\",\"size\":7,\"at\":\"{time}\"}"
+}, {
+  "status" : 201,
+  "headers" : {
+    "Content-Type" : "application/json",
+    "Cache-Control" : "no-store"
+  },
+  "body" : "{\"bill\":\"{1}\",\"type\":\"image/png\",\"workerId\":\"Bo\",\"worker\":\"Bo\",\"id\":\"{4}\",\"size\":5,\"at\":\"{time}\"}"
+}, {
+  "status" : 201,
+  "headers" : {
+    "Content-Type" : "application/json",
+    "Cache-Control" : "no-store"
+  },
+  "body" : "{\"bill\":\"{2}\",\"type\":\"image/png\",\"workerId\":\"Bo\",\"worker\":\"Bo\",\"id\":\"{5}\",\"size\":3,\"at\":\"{time}\"}"
+}, {
+  "status" : 200,
+  "headers" : {
+    "Content-Type" : "application/json",
+    "X-Total-Count" : "1",
+    "Cache-Control" : "no-store"
+  },
+  "body" : "[{\"id\":\"{3}\",\"bill\":\"{1}\",\"type\":\"image/png\",\"size\":7,\"at\":\"{time}\",\"workerId\":\"Mia\",\"worker\":\"Mia\"}]"
+}, {
+  "status" : 404,
+  "headers" : {
+    "Content-Type" : "application/problem+json"
+  },
+  "body" : "{\"status\":404,\"detail\":\"No item with id {4}\"}"
+}, {
+  "status" : 404,
+  "headers" : {
+    "Content-Type" : "application/problem+json"
+  },
+  "body" : "{\"status\":404,\"detail\":\"No item with id {4}\"}"
+}, {
+  "status" : 404,
+  "headers" : {
+    "Content-Type" : "application/problem+json"
+  },
+  "body" : "{\"status\":404,\"detail\":\"No item with id {4}\"}"
+}, {
+  "status" : 200,
+  "headers" : {
+    "Content-Type" : "image/png",
+    "Cache-Control" : "no-store",
+    "Content-Security-Policy" : "default-src 'none'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'; sandbox",
+    "Content-Disposition" : "attachment",
+    "Vary" : "Accept"
+  },
+  "body" : "photo"
+}, {
+  "status" : 201,
+  "headers" : {
+    "Content-Type" : "application/json",
+    "Cache-Control" : "no-store"
+  },
+  "body" : "{\"bill\":\"{1}\",\"form\":\"image/png\",\"title\":\"Bill 7\",\"id\":\"{6}\"}"
+}, {
+  "status" : 200,
+  "headers" : {
+    "Content-Type" : "image/png",
+    "Cache-Control" : "no-store",
+    "Content-Security-Policy" : "default-src 'none'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'; sandbox",
+    "Content-Disposition" : "attachment; filename*=UTF-8''Bill%207",
+    "Vary" : "Accept"
+  },
+  "body" : "a scan"
+}, {
+  "status" : 200,
+  "headers" : {
+    "Content-Type" : "image/png",
+    "Cache-Control" : "no-store",
+    "Content-Security-Policy" : "default-src 'none'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'; sandbox",
+    "Content-Disposition" : "attachment",
+    "Vary" : "Accept"
+  },
+  "body" : "a scan"
+}, {
+  "status" : 204,
+  "headers" : {
+    "Cache-Control" : "no-store"
+  }
+}, {
+  "status" : 200,
+  "headers" : {
+    "Content-Type" : "application/json",
+    "X-Total-Count" : "1",
+    "Cache-Control" : "no-store"
+  },
+  "body" : "[{\"id\":\"{5}\",\"bill\":\"{2}\",\"type\":\"image/png\",\"size\":3,\"at\":\"{time}\",\"workerId\":\"Bo\",\"worker\":\"Bo\"}]"
+}, {
+  "status" : 200,
+  "headers" : {
+    "Content-Type" : "application/json",
+    "X-Total-Count" : "0",
+    "Cache-Control" : "no-store"
+  },
+  "body" : "[]"
+}, {
+  "status" : 404,
+  "headers" : {
+    "Content-Type" : "application/problem+json"
+  },
+  "body" : "{\"status\":404,\"detail\":\"No item with id {6}\"}"
+}, {
+  "status" : 200,
+  "headers" : {
+    "Content-Type" : "image/png",
+    "Cache-Control" : "no-store",
+    "Content-Security-Policy" : "default-src 'none'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'; sandbox",
+    "Content-Disposition" : "attachment",
+    "Vary" : "Accept"
+  },
+  "body" : "pho"
+}, {
+  "status" : 200,
+  "headers" : {
+    "Content-Type" : "application/json",
+    "X-Total-Count" : "2",
+    "Cache-Control" : "no-store"
+  },
+  "body" : "[{\"id\":\"{7}\",\"file\":\"{6}\",\"what\":\"create\",\"person\":\"Leo\"},{\"id\":\"{8}\",\"file\":\"{6}\",\"what\":\"delete\",\"person\":\"Mia\"}]"
+} ]

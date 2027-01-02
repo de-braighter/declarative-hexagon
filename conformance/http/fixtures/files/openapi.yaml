@@ -1,0 +1,83 @@
+openapi: 3.1.0
+info: { title: Files, version: 1.0.0 }
+security: [ { signIn: [] } ]
+paths:
+  /bills:
+    get: { responses: { "200": { description: OK, headers: { X-Total-Count: { schema: { type: integer } } }, content: { application/json: { schema: { type: array, items: { $ref: "#/components/schemas/Bill" } } } } } } }
+    post: { requestBody: { required: true, content: { application/json: { schema: { $ref: "#/components/schemas/Bill" } } } }, responses: { "201": { description: Made, content: { application/json: { schema: { $ref: "#/components/schemas/Bill" } } } } } }
+  /bills/{id}:
+    parameters: [ { name: id, in: path, required: true, schema: { type: string } } ]
+    get: { responses: { "200": { description: OK, content: { application/json: { schema: { $ref: "#/components/schemas/Bill" } } } } } }
+    delete: { responses: { "204": { description: Gone } } }
+  /bill-files:
+    get: { parameters: [ { name: sort, in: query, schema: { type: string, enum: [size, name] } } ], responses: { "200": { description: OK, headers: { X-Total-Count: { schema: { type: integer } } }, content: { application/json: { schema: { type: array, items: { $ref: "#/components/schemas/File" } } } } } } }
+    post: { requestBody: { required: true, content: { application/json: { schema: { $ref: "#/components/schemas/File" } } } }, responses: { "201": { description: Made, content: { application/json: { schema: { $ref: "#/components/schemas/File" } } } } } }
+  /bill-files/{id}:
+    parameters: [ { name: id, in: path, required: true, schema: { type: string } } ]
+    get:
+      responses:
+        "200":
+          description: The file, or what is known of it
+          content:
+            application/json: { schema: { $ref: "#/components/schemas/File" } }
+            image/png: { schema: { type: string, format: binary } }
+            image/jpeg: { schema: { type: string, format: binary } }
+            application/pdf: { schema: { type: string, format: binary } }
+    delete: { responses: { "204": { description: Gone } } }
+  /receipts:
+    get: { responses: { "200": { description: OK, headers: { X-Total-Count: { schema: { type: integer } } }, content: { application/json: { schema: { type: array, items: { $ref: "#/components/schemas/Receipt" } } } } } } }
+    post: { requestBody: { required: true, content: { application/json: { schema: { $ref: "#/components/schemas/Receipt" } } } }, responses: { "201": { description: Made, content: { application/json: { schema: { $ref: "#/components/schemas/Receipt" } } } } } }
+  /receipts/{id}:
+    parameters: [ { name: id, in: path, required: true, schema: { type: string } } ]
+    get:
+      responses:
+        "200":
+          description: The file, or what is known of it
+          content:
+            application/json: { schema: { $ref: "#/components/schemas/Receipt" } }
+            image/png: { schema: { type: string, format: binary } }
+  /file-changes:
+    get: { responses: { "200": { description: OK, headers: { X-Total-Count: { schema: { type: integer } } }, content: { application/json: { schema: { type: array, items: { $ref: "#/components/schemas/Change" } } } } } } }
+components:
+  securitySchemes:
+    signIn: { type: http, scheme: bearer }
+  schemas:
+    Bill:
+      type: object
+      required: [id, customer]
+      properties:
+        id: { type: string, readOnly: true }
+        customer: { type: string }
+        files: { type: integer, readOnly: true }
+        bytes: { type: number, readOnly: true }
+    File:
+      type: object
+      required: [id, bill, content, type]
+      properties:
+        id: { type: string, readOnly: true }
+        bill: { type: string }
+        content: { type: string, format: byte, writeOnly: true }
+        type: { type: string, enum: [image/png, image/jpeg, application/pdf] }
+        name: { type: string, maxLength: 80 }
+        size: { type: integer, readOnly: true }
+        at: { type: string, format: date-time, readOnly: true }
+        workerId: { type: string, readOnly: true }
+        worker: { type: string, readOnly: true }
+        note: { type: string }
+    Receipt:
+      type: object
+      required: [id, bill, scan, form]
+      properties:
+        id: { type: string, readOnly: true }
+        bill: { type: string }
+        scan: { type: string, contentEncoding: base64, writeOnly: true }
+        form: { type: string, enum: [image/png] }
+        title: { type: string }
+    Change:
+      type: object
+      required: [id, file, what]
+      properties:
+        id: { type: string, readOnly: true }
+        file: { type: string, readOnly: true }
+        what: { type: string, readOnly: true }
+        person: { type: string, readOnly: true }

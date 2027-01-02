@@ -35,6 +35,12 @@ for (const page of app.pages) {
       onItem: may.actions.includes(action.name),
     }));
   hideUnseen(page, may.unseen ?? []);
+  // A file is added below its item, where there is a way to choose one. Its content is no text to read.
+  if (page.files) {
+    page.canAdd = has(page, "create");
+    page.operations = page.operations.filter((operation) => operation !== "create");
+    hideUnseen(page, [page.files.content]);
+  }
 }
 const shownPages = app.pages.filter((page) => ["list", "create", "read"].some((operation) => has(page, operation)));
 const inMenu = shownPages.filter((page) => page.menu !== false);

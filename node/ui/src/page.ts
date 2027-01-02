@@ -42,6 +42,10 @@ export const pageOf = (drawing: Drawing, resource: Resource, own: Json | undefin
   if (memberAt(own, "menu") === false) {
     page.menu = false;
   }
+  if (resource.files !== undefined) {
+    const { properties, maxBytes } = resource.files;
+    page.files = { ...Object.fromEntries(properties), maxBytes };
+  }
   page.fields = fieldsOf(drawing, {
     where,
     properties: resource.properties,

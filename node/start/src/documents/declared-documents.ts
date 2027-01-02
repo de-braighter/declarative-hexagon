@@ -110,6 +110,9 @@ const documentOf = (resource: Resource | undefined, entry: Json): ReadDocument =
   if (resource === undefined || !resource.http) {
     return { mistakes: ["the contract has no such resource"] };
   }
+  if (resource.files !== undefined) {
+    return { mistakes: ["its items are files, which are read as they are"] };
+  }
   const schema = itemSchemaOf(resource.schema);
   const source: Source = {
     definition: { ...standardDefinitionOf(resource, schema), ...Object.fromEntries(membersOf(entry)) },

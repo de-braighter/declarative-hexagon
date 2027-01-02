@@ -1,4 +1,5 @@
 import type { Entry } from "./contract-entry.ts";
+import { filesOf } from "./file-checks.ts";
 import { groupsOf } from "./group-checks.ts";
 import { historyOf } from "./history-checks.ts";
 import { QUERY_HOOK } from "./hook-point.ts";
@@ -45,7 +46,7 @@ const isDefaultFlow = (parts: Parts): boolean =>
 /** The resource of a path, with every problem of how the contract and the weave file fit together. */
 export const resourceOf = (reading: ResourceReading, rules: Rules): Resource => {
   const { path, entry, special, parts } = reading;
-  const stored = storedEntryOf(entry, special.totals);
+  const stored = storedEntryOf(entry, special);
   checkResource(reading, stored, parts.driven === DefaultPart.driven);
   const actions = actionsOf(reading, stored);
   const ruleBindings = ruleBindingsOf({ ...reading, entry: stored }, rules, actions);
@@ -87,14 +88,15 @@ export const resourceOf = (reading: ResourceReading, rules: Rules): Resource => 
   };
 };
 
-/** What the items are where nobody writes them: groups of other items, or the changes of them. */
+/** What the items are where they are none of their own: groups of other items, the changes of them, or their files. */
 const madeOf = (
   reading: ResourceReading,
   rules: Rules,
   actions: Resource["actions"],
-): Pick<Resource, "groups" | "history"> => ({
+): Pick<Resource, "groups" | "history" | "files"> => ({
   ...groupsOf(reading, rules, actions),
   ...historyOf(reading),
+  ...filesOf(reading),
 });
 
 const isRevised = (entry: Entry, ruleBindings: ReadonlyMap<string, RuleBinding>): boolean =>

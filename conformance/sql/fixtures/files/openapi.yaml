@@ -1,0 +1,37 @@
+openapi: 3.1.0
+info: { title: Files, version: 1.0.0 }
+paths:
+  /bills:
+    get: { responses: { "200": { description: OK, headers: { X-Total-Count: { schema: { type: integer } } }, content: { application/json: { schema: { type: array, items: { $ref: "#/components/schemas/Bill" } } } } } } }
+    post: { requestBody: { required: true, content: { application/json: { schema: { $ref: "#/components/schemas/Bill" } } } }, responses: { "201": { description: Made, content: { application/json: { schema: { $ref: "#/components/schemas/Bill" } } } } } }
+  /bills/{id}:
+    parameters: [ { name: id, in: path, required: true, schema: { type: string } } ]
+    delete: { responses: { "204": { description: Gone } } }
+  /bill-files:
+    get: { parameters: [ { name: sort, in: query, schema: { type: string, enum: [size] } } ], responses: { "200": { description: OK, headers: { X-Total-Count: { schema: { type: integer } } }, content: { application/json: { schema: { type: array, items: { $ref: "#/components/schemas/File" } } } } } } }
+    post: { requestBody: { required: true, content: { application/json: { schema: { $ref: "#/components/schemas/File" } } } }, responses: { "201": { description: Made, content: { application/json: { schema: { $ref: "#/components/schemas/File" } } } } } }
+  /bill-files/{id}:
+    parameters: [ { name: id, in: path, required: true, schema: { type: string } } ]
+    get:
+      responses:
+        "200":
+          description: The file, or what is known of it
+          content:
+            application/json: { schema: { $ref: "#/components/schemas/File" } }
+            image/png: { schema: { type: string, format: binary } }
+    delete: { responses: { "204": { description: Gone } } }
+components:
+  schemas:
+    Bill:
+      type: object
+      required: [id]
+      properties: { id: { type: string, readOnly: true }, customer: { type: string } }
+    File:
+      type: object
+      required: [id, bill, content, type]
+      properties:
+        id: { type: string, readOnly: true }
+        bill: { type: string }
+        content: { type: string, format: byte, writeOnly: true }
+        type: { type: string, enum: [image/png] }
+        size: { type: integer, readOnly: true }
